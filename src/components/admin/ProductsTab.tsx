@@ -46,6 +46,7 @@ type Form = {
   image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
   stock: "ready" | "preorder";
+  stockQuantity: string;
   hasBox: boolean;
   boxPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
 };
@@ -55,7 +56,7 @@ const empty: Form = {
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
-  stock: "ready", hasBox: false,
+  stock: "ready", stockQuantity: "", hasBox: false,
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
 
