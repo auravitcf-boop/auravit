@@ -19,6 +19,7 @@ export type Product = {
   dosesPerUnit: number;
   weeksPerDose: number;
   stock?: StockType;
+  stockQuantity?: number | null;
   createdAt: number;
 };
 
