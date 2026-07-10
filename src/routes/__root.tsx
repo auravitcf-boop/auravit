@@ -90,7 +90,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Catálogo público, carrinho e pedidos pelo WhatsApp, com painel administrativo para clientes, produtos e pedidos.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Auravit" },
+      { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#0060c0" },
+      { name: "format-detection", content: "telephone=no" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -100,6 +104,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Auravit",
+          url: "https://sunny-loops-hub.lovable.app/",
+          logo: "https://sunny-loops-hub.lovable.app/favicon.ico",
+          slogan: "Saúde & Performance",
+        }),
       },
     ],
   }),
