@@ -111,7 +111,7 @@ import {
   getMyClient, updateMyClient, listMyOrders,
   listFavorites, addFavorite, removeFavorite,
 } from "@/services/db";
-import { supabase } from "@/integrations/supabase/client";
+
 
 export function useMyClient() {
   return useQuery({ queryKey: ["me", "client"], queryFn: getMyClient, staleTime: 30_000 });
