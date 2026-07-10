@@ -89,44 +89,45 @@ export function CategoriesTab() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5">
+      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="glass pl-9" />
+            placeholder="Buscar categorias..."
+            className="h-10 border-border/60 bg-white pl-9" />
         </div>
-        <Button onClick={() => { setCreating(true); setNewName(""); }} className="gradient-brand text-primary-foreground">
+        <Button onClick={() => { setCreating(true); setNewName(""); }} className="gradient-brand text-primary-foreground shadow-elegant">
           <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
         </Button>
       </div>
 
-      <div className="glass overflow-hidden rounded-2xl">
+      <div className="surface overflow-hidden">
         {rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
+          <div className="p-12 text-center text-sm text-muted-foreground">
             Nenhuma categoria encontrada.
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="divide-y divide-border/50">
             {rows.map((r) => (
-              <li key={r.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
+              <li key={r.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="min-w-0">
-                  <div className="truncate font-medium">{r.name}</div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="truncate text-sm font-semibold text-foreground">{r.name}</div>
+                  <div className="num mt-0.5 text-[11px] text-muted-foreground">
                     {r.count} {r.count === 1 ? "produto" : "produtos"}
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5">
                   <button
                     onClick={() => { setEditing(r.name); setName(r.name); }}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Renomear"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setToDelete(r.name)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-red-50 hover:text-destructive"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
                     aria-label="Excluir"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -137,6 +138,7 @@ export function CategoriesTab() {
           </ul>
         )}
       </div>
+
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="glass-strong">
