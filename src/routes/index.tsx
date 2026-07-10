@@ -20,8 +20,10 @@ function CatalogPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
   const [cartCount, setCartCount] = useState(0);
+  const { session, isAdmin } = useAuth();
 
   const { data: products = [] } = useProducts(true);
+
 
   useEffect(() => {
     const refresh = () => {
