@@ -149,7 +149,7 @@ function CatalogPage() {
     [visible],
   );
   const filtered = useMemo(() => {
-    return visible.filter((p) => {
+    const list = visible.filter((p) => {
       const matchCat = category === "Todos" || p.category === category;
       const matchSub = !subcategory || p.subcategory === subcategory;
       const matchBrand = !brand || p.brand === brand;
@@ -157,7 +157,20 @@ function CatalogPage() {
         : `${p.name} ${p.description} ${p.category} ${p.subcategory} ${p.brand}`.toLowerCase().includes(query.toLowerCase());
       return matchCat && matchSub && matchBrand && matchQ;
     });
-  }, [visible, category, subcategory, brand, query]);
+    const sorted = [...list];
+    switch (sort) {
+      case "name-desc":
+        sorted.sort((a, b) => b.name.localeCompare(a.name, "pt-BR")); break;
+      case "price-asc":
+        sorted.sort((a, b) => (a.price ?? 0) - (b.price ?? 0)); break;
+      case "price-desc":
+        sorted.sort((a, b) => (b.price ?? 0) - (a.price ?? 0)); break;
+      default:
+        sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    }
+    return sorted;
+  }, [visible, category, subcategory, brand, query, sort]);
+
 
   const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
 
