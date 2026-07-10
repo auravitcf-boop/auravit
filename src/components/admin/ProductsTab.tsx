@@ -250,7 +250,9 @@ export function ProductsTab() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-foreground">{p.name}</div>
-                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{p.category}</div>
+                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground truncate">
+                        {p.category}{p.subcategory ? ` › ${p.subcategory}` : ""}{p.brand ? ` · ${p.brand}` : ""}
+                      </div>
                     </div>
                     <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
                   </div>
