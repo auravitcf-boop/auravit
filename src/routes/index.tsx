@@ -175,3 +175,49 @@ function Greeting({ name }: { name: string | null }) {
   return <>Olá{first ? `, ${first}` : ""}, {saudacao}!</>;
 }
 
+type NavItemProps = {
+  icon: React.ReactNode;
+  label: string;
+  badge?: number;
+} & (
+  | { as: "link"; to: string; search?: Record<string, string>; onClick?: never; href?: never }
+  | { as: "a"; href: string; onClick?: never; to?: never; search?: never }
+  | { as: "button"; onClick: () => void; to?: never; search?: never; href?: never }
+);
+
+function NavItem(props: NavItemProps) {
+  const base =
+    "relative inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-[13px] font-medium text-foreground/80 transition hover:bg-white hover:text-foreground";
+  const inner = (
+    <>
+      {props.icon}
+      <span className="hidden md:inline">{props.label}</span>
+      {props.badge !== undefined && (
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+          {props.badge}
+        </span>
+      )}
+    </>
+  );
+  if (props.as === "link") {
+    return (
+      <Link to={props.to} search={props.search as never} className={base} aria-label={props.label}>
+        {inner}
+      </Link>
+    );
+  }
+  if (props.as === "a") {
+    return (
+      <a href={props.href} className={base} aria-label={props.label}>
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={props.onClick} className={base} aria-label={props.label}>
+      {inner}
+    </button>
+  );
+}
+
+
