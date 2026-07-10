@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LockKeyhole, Search, ShoppingBag } from "lucide-react";
+import { LogIn, Search, ShoppingBag, UserRound } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -8,10 +8,12 @@ import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { Input } from "@/components/ui/input";
 import { cartStorage } from "@/services/storage";
 import { useProducts } from "@/hooks/useDb";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/")({
   component: CatalogPage,
 });
+
 
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
