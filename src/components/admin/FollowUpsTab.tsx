@@ -33,6 +33,9 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 
+type StatusKind = "upcoming" | "due" | "overdue" | "done";
+
+
 type OrderRow = {
   kind: "order";
   id: string;
