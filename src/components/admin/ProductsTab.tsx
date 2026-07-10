@@ -171,10 +171,16 @@ export function ProductsTab() {
       unitsPerBox: num(form.unitsPerBox) || 1,
     } : { boxPrice: undefined, boxCostPrice: undefined, boxShippingCost: undefined, unitsPerBox: undefined };
 
+    const rawQty = form.stockQuantity.trim();
+    const stockQuantity = rawQty === "" ? null : Math.max(0, Math.floor(num(rawQty)));
+    // Enforce preorder when quantity is zero
+    const effectiveStock = stockQuantity != null && stockQuantity <= 0 ? "preorder" : form.stock;
+
     const base: Partial<Product> = {
       ...parsed.data, ...boxFields,
       available: form.available, featured: form.featured,
-      publicVisible: form.publicVisible, stock: form.stock,
+      publicVisible: form.publicVisible, stock: effectiveStock,
+      stockQuantity,
     };
 
     try {
