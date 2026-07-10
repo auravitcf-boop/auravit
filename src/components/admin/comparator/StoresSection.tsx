@@ -1,0 +1,178 @@
+import { useMemo, useState } from "react";
+import { Pencil, Plus, Search, Store as StoreIcon, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  useCompCities, useCompStores, useCompStoreMutations,
+} from "@/hooks/useComparator";
+import type { CompStore } from "@/services/comparator";
+
+type Form = { id?: string; name: string; city_id: string; notes: string; active: boolean };
+const emptyForm: Form = { name: "", city_id: "", notes: "", active: true };
+
+export function StoresSection() {
+  const { data: cities = [] } = useCompCities();
+  const { data: stores = [] } = useCompStores();
+  const { upsert, remove } = useCompStoreMutations();
+
+  const [q, setQ] = useState("");
+  const [cityFilter, setCityFilter] = useState<string>("all");
+  const [form, setForm] = useState<Form | null>(null);
+  const [toDelete, setToDelete] = useState<string | null>(null);
+
+  const cityMap = useMemo(() => new Map(cities.map((c) => [c.id, c.name])), [cities]);
+
+  const rows = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return stores
+      .filter((st) => (cityFilter === "all" ? true : st.city_id === cityFilter))
+      .filter((st) => (s ? st.name.toLowerCase().includes(s) : true));
+  }, [stores, q, cityFilter]);
+
+  const openNew = () => {
+    if (cities.length === 0) return toast.error("Cadastre uma cidade antes");
+    setForm({ ...emptyForm, city_id: cities[0].id });
+  };
+  const openEdit = (st: CompStore) => setForm({
+    id: st.id, name: st.name, city_id: st.city_id, notes: st.notes ?? "", active: st.active,
+  });
+
+  const doSave = async () => {
+    if (!form) return;
+    if (form.name.trim().length < 2) return toast.error("Nome muito curto");
+    if (!form.city_id) return toast.error("Selecione a cidade");
+    await upsert.mutateAsync({
+      id: form.id, name: form.name.trim(), city_id: form.city_id,
+      notes: form.notes.trim() || null, active: form.active,
+    });
+    toast.success(form.id ? "Loja atualizada" : "Loja criada");
+    setForm(null);
+  };
+  const doRemove = async () => {
+    if (!toDelete) return;
+    await remove.mutateAsync(toDelete);
+    toast.success("Loja excluída");
+    setToDelete(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="toolbar-rail">
+        <div className="relative w-full max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar lojas..." className="h-9 border-border/60 bg-white pl-9 text-sm" />
+        </div>
+        <Select value={cityFilter} onValueChange={setCityFilter}>
+          <SelectTrigger className="h-9 w-40 border-border/60 bg-white text-sm">
+            <SelectValue placeholder="Cidade" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as cidades</SelectItem>
+            {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="chip hidden sm:inline-flex">{rows.length} lojas</span>
+          <Button onClick={openNew} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+            <Plus className="mr-1.5 h-4 w-4" /> Nova loja
+          </Button>
+        </div>
+      </div>
+
+      <div className="surface overflow-hidden">
+        {rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma loja cadastrada.</div>
+        ) : (
+          <ul className="divide-y divide-border/50">
+            {rows.map((st) => (
+              <li key={st.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${st.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                    <StoreIcon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <div className="truncate text-sm font-semibold text-foreground">{st.name}</div>
+                      {!st.active && <span className="chip text-[10px]">Inativa</span>}
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                      {cityMap.get(st.city_id) ?? "—"} {st.notes ? `· ${st.notes}` : ""}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-0.5">
+                  <button onClick={() => openEdit(st)}
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                    aria-label="Editar"><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => setToDelete(st.id)}
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
+                    aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
+        <DialogContent className="glass-strong">
+          <DialogHeader><DialogTitle className="font-display text-xl">{form?.id ? "Editar loja" : "Nova loja"}</DialogTitle></DialogHeader>
+          {form && (
+            <div className="space-y-4">
+              <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div>
+                <Label>Cidade</Label>
+                <Select value={form.city_id} onValueChange={(v) => setForm({ ...form, city_id: v })}>
+                  <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+                  <SelectContent>
+                    {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+              <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
+                <div>
+                  <div className="text-sm font-medium">Ativa</div>
+                  <div className="text-[11px] text-muted-foreground">Só lojas ativas aparecem no comparador.</div>
+                </div>
+                <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
+            <Button onClick={doSave} className="gradient-brand text-primary-foreground">Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir loja?</AlertDialogTitle>
+            <AlertDialogDescription>Todos os preços cadastrados nessa loja serão apagados.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={doRemove}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
