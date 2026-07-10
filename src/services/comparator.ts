@@ -119,28 +119,25 @@ export async function deleteCompFreighter(id: string): Promise<void> {
   if (error) throw error;
 }
 
-// ---------- Products ----------
+// ---------- Products (usa catálogo público: public.products) ----------
 export async function listCompProducts(): Promise<CompProduct[]> {
-  const res = await supabase.from("comp_products").select("*").order("name", { ascending: true });
-  return guard(res) ?? [];
+  const res = await supabase
+    .from("products")
+    .select("id, name, category, description, created_at, updated_at")
+    .order("name", { ascending: true });
+  const rows = guard(res) as any[] | null;
+  return (rows ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    code: null,
+    category: p.category ?? null,
+    brand: null,
+    notes: (p.description ?? null) as string | null,
+    created_at: p.created_at,
+    updated_at: p.updated_at,
+  }));
 }
-export async function upsertCompProduct(input: Partial<CompProduct> & { name: string }): Promise<CompProduct> {
-  const payload = {
-    name: input.name,
-    code: input.code ?? null,
-    category: input.category ?? null,
-    brand: input.brand ?? null,
-    notes: input.notes ?? null,
-  };
-  const q = input.id
-    ? supabase.from("comp_products").update(payload).eq("id", input.id).select("*").single()
-    : supabase.from("comp_products").insert(payload).select("*").single();
-  return guard(await q);
-}
-export async function deleteCompProduct(id: string): Promise<void> {
-  const { error } = await supabase.from("comp_products").delete().eq("id", id);
-  if (error) throw error;
-}
+
 
 // ---------- Prices ----------
 export async function listCompPrices(productId?: string): Promise<CompPrice[]> {
