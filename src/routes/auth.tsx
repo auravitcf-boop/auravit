@@ -69,12 +69,12 @@ function AuthPage() {
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     const parsed = mode === "login"
       ? loginSchema.safeParse({ email, password })
-      : signupSchema.safeParse({ name, email, password });
+      : signupSchema.safeParse({ name, phone, email, password });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados informados.");
       return;
     }
-    const clean = parsed.data as { email: string; password: string; name?: string };
+    const clean = parsed.data as { email: string; password: string; name?: string; phone?: string };
 
     setBusy(true);
     try {
