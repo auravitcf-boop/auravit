@@ -39,6 +39,7 @@ export function CompareSection() {
   const { data: stores = [] } = useCompStores();
   const { data: freighters = [] } = useCompFreighters();
   const [productId, setProductId] = useState<string>("");
+  const [qty, setQty] = useState<number>(1);
 
   const effectiveProductId = productId || products[0]?.id || "";
   const { data: prices = [] } = useCompPrices(effectiveProductId || undefined);
@@ -46,35 +47,42 @@ export function CompareSection() {
   const cityMap = useMemo(() => new Map(cities.map((c) => [c.id, c.name])), [cities]);
   const storeMap = useMemo(() => new Map(stores.map((s) => [s.id, s])), [stores]);
 
+  const safeQty = Math.max(1, Math.floor(qty || 1));
+
   const rows = useMemo<Row[]>(() => {
     if (!effectiveProductId) return [];
     const out: Row[] = [];
     for (const price of prices) {
       const store = storeMap.get(price.store_id);
       if (!store || !store.active) continue;
+      const productTotal = price.price * safeQty;
       const cityFreighters = freighters.filter((f) => f.city_id === store.city_id && f.active);
       if (cityFreighters.length === 0) {
         out.push({
           key: `${store.id}::none`, storeId: store.id, storeName: store.name,
           cityName: cityMap.get(store.city_id) ?? "—",
-          freighterId: "", freighterName: "Sem freteiro", freightValue: 0,
-          productPrice: price.price, total: price.price,
+          freighterId: "", freighterName: "Sem freteiro",
+          freightUnit: 0, freightType: "none", freightTotal: 0,
+          productPrice: price.price, productTotal, total: productTotal,
         });
         continue;
       }
       for (const f of cityFreighters) {
+        const freightTotal = f.freight_type === "per_product" ? f.freight_value * safeQty : f.freight_value;
         out.push({
           key: `${store.id}::${f.id}`,
           storeId: store.id, storeName: store.name,
           cityName: cityMap.get(store.city_id) ?? "—",
-          freighterId: f.id, freighterName: f.name, freightValue: f.freight_value,
-          productPrice: price.price, total: price.price + f.freight_value,
+          freighterId: f.id, freighterName: f.name,
+          freightUnit: f.freight_value, freightType: f.freight_type, freightTotal,
+          productPrice: price.price, productTotal,
+          total: productTotal + freightTotal,
         });
       }
     }
     out.sort((a, b) => a.total - b.total);
     return out;
-  }, [prices, storeMap, freighters, cityMap, effectiveProductId]);
+  }, [prices, storeMap, freighters, cityMap, effectiveProductId, safeQty]);
 
   const best = rows[0];
   const worst = rows[rows.length - 1];
