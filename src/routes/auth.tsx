@@ -1,0 +1,118 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { LogIn, Mail, ShieldCheck, UserPlus } from "lucide-react";
+
+import { Logo } from "@/components/brand/Logo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Acesso admin — Auravit" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const { session, loading } = useAuth();
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!loading && session) navigate({ to: "/admin", replace: true });
+  }, [session, loading, navigate]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (mode === "login") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        toast.success("Bem-vindo(a)");
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email, password,
+          options: {
+            data: { name },
+            emailRedirectTo: `${window.location.origin}/admin`,
+          },
+        });
+        if (error) throw error;
+        toast.success("Conta criada. Confirme por email se solicitado.");
+      }
+    } catch (err: any) {
+      toast.error(err?.message ?? "Falha ao autenticar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <form onSubmit={submit} className="glass-strong w-full max-w-sm rounded-3xl p-8 animate-fade-in">
+        <div className="mb-6 flex flex-col items-center gap-3">
+          <Logo size={44} />
+          <div className="mt-1 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">
+            <ShieldCheck className="h-3 w-3" /> Área administrativa
+          </div>
+        </div>
+
+        <h1 className="font-display text-2xl">
+          {mode === "login" ? "Entrar" : "Criar conta"}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {mode === "login"
+            ? "Acesse o painel Auravit com seu email e senha."
+            : "Cadastre-se para acessar. O primeiro cadastro vira admin automaticamente."}
+        </p>
+
+        <div className="mt-6 space-y-4">
+          {mode === "signup" && (
+            <div>
+              <Label htmlFor="name">Nome</Label>
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+            </div>
+          )}
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input id="email" type="email" autoFocus value={email}
+                onChange={(e) => setEmail(e.target.value)} className="pl-9" required />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="password">Senha</Label>
+            <Input id="password" type="password" value={password}
+              onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+          </div>
+
+          <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
+            {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
+              <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</>}
+          </Button>
+
+          <button
+            type="button"
+            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+            className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+          >
+            {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

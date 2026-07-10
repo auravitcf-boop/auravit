@@ -1,0 +1,103 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  listProducts, createProduct, updateProduct, deleteProduct,
+  listCategories, createCategory, renameCategory, deleteCategory,
+  listClients, upsertClient, deleteClient,
+  listOrders, createOrder, updateOrderStatus, updateOrderFollowUp,
+  deleteOrder, updateOrderDiscount, type OrderInput,
+  listExpenses, upsertExpense, deleteExpense,
+} from "@/services/db";
+import type { DiscountType, Expense, OrderItem, Product } from "@/types";
+
+// -------- Products --------
+export function useProducts(publicOnly = false) {
+  return useQuery({
+    queryKey: ["products", publicOnly ? "public" : "all"],
+    queryFn: () => listProducts(publicOnly),
+    staleTime: 30_000,
+  });
+}
+export function useProductMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["products"] });
+  return {
+    create: useMutation({ mutationFn: (p: Partial<Product>) => createProduct(p), onSuccess: invalidate }),
+    update: useMutation({
+      mutationFn: ({ id, patch }: { id: string; patch: Partial<Product> }) => updateProduct(id, patch),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => deleteProduct(id), onSuccess: invalidate }),
+  };
+}
+
+// -------- Categories --------
+export function useCategories() {
+  return useQuery({ queryKey: ["categories"], queryFn: listCategories, staleTime: 30_000 });
+}
+export function useCategoryMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["categories"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+  };
+  return {
+    create: useMutation({ mutationFn: (name: string) => createCategory(name), onSuccess: invalidate }),
+    rename: useMutation({
+      mutationFn: ({ oldName, newName }: { oldName: string; newName: string }) => renameCategory(oldName, newName),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: (name: string) => deleteCategory(name), onSuccess: invalidate }),
+  };
+}
+
+// -------- Clients --------
+export function useClients() {
+  return useQuery({ queryKey: ["clients"], queryFn: listClients, staleTime: 30_000 });
+}
+export function useClientMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["clients"] });
+  return {
+    upsert: useMutation({ mutationFn: upsertClient, onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => deleteClient(id), onSuccess: invalidate }),
+  };
+}
+
+// -------- Orders --------
+export function useOrders() {
+  return useQuery({ queryKey: ["orders"], queryFn: listOrders, staleTime: 15_000 });
+}
+export function useOrderMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["orders"] });
+  return {
+    create: useMutation({ mutationFn: (input: OrderInput) => createOrder(input), onSuccess: invalidate }),
+    setStatus: useMutation({
+      mutationFn: ({ id, status }: { id: string; status: any }) => updateOrderStatus(id, status),
+      onSuccess: invalidate,
+    }),
+    setFollowUp: useMutation({
+      mutationFn: ({ id, done }: { id: string; done: boolean }) => updateOrderFollowUp(id, done),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => deleteOrder(id), onSuccess: invalidate }),
+    setDiscount: useMutation({
+      mutationFn: (input: { id: string; items: OrderItem[]; discountType: DiscountType; discountValue: number }) =>
+        updateOrderDiscount(input.id, input.items, input.discountType, input.discountValue),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+// -------- Expenses --------
+export function useExpenses() {
+  return useQuery({ queryKey: ["expenses"], queryFn: listExpenses, staleTime: 15_000 });
+}
+export function useExpenseMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["expenses"] });
+  return {
+    upsert: useMutation({ mutationFn: (e: Partial<Expense> & { item: string }) => upsertExpense(e), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => deleteExpense(id), onSuccess: invalidate }),
+  };
+}

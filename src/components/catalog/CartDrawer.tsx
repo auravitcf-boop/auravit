@@ -1,15 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { storage } from "@/services/storage";
-import { useLocalValue } from "@/hooks/useLocalState";
-import { cartKey, parseCartKey, type Order, type Product } from "@/types";
+import { cartStorage } from "@/services/storage";
+import { cartKey, parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, maskPhone } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useProducts } from "@/hooks/useDb";
+import { createOrder } from "@/services/db";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe seu nome").max(80),
@@ -25,18 +26,28 @@ type Line = {
   displayName: string;
 };
 
-export function CartDrawer({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
-  const cart = useLocalValue("auravit:cart", storage.getCart);
-  const products = useLocalValue("auravit:products", storage.getProducts);
+function useCart(): Record<string, number> {
+  const [cart, setCart] = useState<Record<string, number>>({});
+  useEffect(() => {
+    setCart(cartStorage.get());
+    const handler = () => setCart(cartStorage.get());
+    window.addEventListener("auravit:auravit:cart", handler as EventListener);
+    window.addEventListener("storage", handler);
+    return () => {
+      window.removeEventListener("auravit:auravit:cart", handler as EventListener);
+      window.removeEventListener("storage", handler);
+    };
+  }, []);
+  return cart;
+}
+
+export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const cart = useCart();
+  const { data: products = [] } = useProducts(true);
   const [checkout, setCheckout] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const lines: Line[] = useMemo(() => {
     return Object.entries(cart)
@@ -55,117 +66,77 @@ export function CartDrawer({
   const total = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
 
   const setQty = (key: string, qty: number) => {
-    const c = { ...storage.getCart() };
-    if (qty <= 0) delete c[key];
-    else c[key] = qty;
-    storage.setCart(c);
+    const c = { ...cartStorage.get() };
+    if (qty <= 0) delete c[key]; else c[key] = qty;
+    cartStorage.set(c);
   };
 
-  const clear = () => storage.setCart({});
+  const clear = () => cartStorage.set({});
 
-  const submit = () => {
+  const submit = async () => {
     const parsed = schema.safeParse({ name, phone });
-    if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
-      return;
-    }
-    if (lines.length === 0) {
-      toast.error("Seu carrinho está vazio");
-      return;
-    }
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique");
+    if (lines.length === 0) return toast.error("Carrinho vazio");
+    setBusy(true);
+    try {
+      await createOrder({
+        clientName: parsed.data.name,
+        clientPhone: parsed.data.phone,
+        discountType: "none",
+        discountValue: 0,
+        status: "pending",
+        items: lines.map((l) => {
+          const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
+          return {
+            productId: l.product.id,
+            name: l.displayName,
+            price: l.unitPrice,
+            quantity: l.qty,
+            dosesPerUnit: (l.product.dosesPerUnit ?? 1) * units,
+            weeksPerDose: l.product.weeksPerDose ?? 1,
+            variant: l.variant,
+            itemDiscountType: "none",
+            itemDiscountValue: 0,
+          };
+        }),
+      });
 
-    const wa = digitsOnly(parsed.data.phone);
-    const clients = storage.getClients();
-    let client = clients.find((c) => digitsOnly(c.whatsapp) === wa);
-    if (!client) {
-      client = {
-        id: crypto.randomUUID(),
-        name: parsed.data.name,
-        whatsapp: parsed.data.phone,
-        createdAt: Date.now(),
-      };
-      storage.setClients([client, ...clients]);
-    }
+      const wa = digitsOnly(parsed.data.phone);
+      const msg = [
+        `*Novo pedido — Auravit*`, ``,
+        `Cliente: ${parsed.data.name}`,
+        `WhatsApp: ${parsed.data.phone}`, ``,
+        `*Itens:*`,
+        ...lines.map((l) => `• ${l.qty}× ${l.displayName} — ${brl(l.unitPrice)} = ${brl(l.unitPrice * l.qty)}`),
+        ``, `*Total: ${brl(total)}*`,
+      ].join("\n");
+      const url = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+      const a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      document.body.appendChild(a); a.click(); a.remove();
 
-    const order: Order = {
-      id: crypto.randomUUID(),
-      clientId: client.id,
-      clientName: parsed.data.name,
-      clientPhone: parsed.data.phone,
-      items: lines.map((l) => {
-        const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
-        return {
-          productId: l.product.id,
-          name: l.displayName,
-          price: l.unitPrice,
-          quantity: l.qty,
-          dosesPerUnit: (l.product.dosesPerUnit ?? 1) * units,
-          weeksPerDose: l.product.weeksPerDose ?? 1,
-          variant: l.variant,
-        };
-      }),
-      total,
-      status: "pending",
-      createdAt: Date.now(),
-    };
-    storage.setOrders([order, ...storage.getOrders()]);
-
-    const msg = [
-      `*Novo pedido — Auravit*`,
-      ``,
-      `Cliente: ${parsed.data.name}`,
-      `WhatsApp: ${parsed.data.phone}`,
-      ``,
-      `*Itens:*`,
-      ...lines.map(
-        (l) => `• ${l.qty}× ${l.displayName} — ${brl(l.unitPrice)} = ${brl(l.unitPrice * l.qty)}`,
-      ),
-      ``,
-      `*Total: ${brl(total)}*`,
-    ].join("\n");
-    const url = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    toast.success("Pedido enviado ao WhatsApp");
-    clear();
-    setCheckout(false);
-    setName("");
-    setPhone("");
-    onClose();
+      toast.success("Pedido enviado ao WhatsApp");
+      clear();
+      setCheckout(false); setName(""); setPhone(""); onClose();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao registrar pedido");
+    } finally { setBusy(false); }
   };
 
-  // silence unused import warning for cartKey when tree-shaken elsewhere
   void cartKey;
 
   return (
     <>
-      <div
-        className={`fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm transition-opacity ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        onClick={onClose}
-      />
-      <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col glass-strong transition-transform duration-300 ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
+      <div className={`fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        onClick={onClose} />
+      <aside className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col glass-strong transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}>
         <header className="flex items-center justify-between border-b border-border/60 p-5">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-primary" />
             <h2 className="font-display text-lg">Seu carrinho</h2>
           </div>
-          <button
-            aria-label="Fechar"
-            onClick={onClose}
-            className="rounded-full p-2 text-muted-foreground hover:bg-white/70"
-          >
+          <button aria-label="Fechar" onClick={onClose}
+            className="rounded-full p-2 text-muted-foreground hover:bg-white/70">
             <X className="h-5 w-5" />
           </button>
         </header>
@@ -177,55 +148,34 @@ export function CartDrawer({
                 <ShoppingBag className="h-7 w-7" />
               </div>
               <p className="mt-4 font-display text-lg">Carrinho vazio</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Adicione produtos do catálogo para continuar.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">Adicione produtos do catálogo.</p>
             </div>
           ) : (
             <ul className="space-y-3">
               {lines.map((l) => (
-                <li
-                  key={l.key}
-                  className="glass flex gap-3 rounded-2xl p-3 animate-fade-in"
-                >
-                  <img
-                    src={l.product.image}
-                    alt={l.displayName}
-                    className="h-16 w-16 rounded-xl object-cover"
-                  />
+                <li key={l.key} className="glass flex gap-3 rounded-2xl p-3 animate-fade-in">
+                  <img src={l.product.image} alt={l.displayName} loading="lazy" decoding="async"
+                    className="h-16 w-16 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{l.displayName}</div>
-                    <div className="font-mono text-xs text-muted-foreground">
-                      {brl(l.unitPrice)}
-                    </div>
+                    <div className="font-mono text-xs text-muted-foreground">{brl(l.unitPrice)}</div>
                     <div className="mt-2 flex items-center gap-2">
-                      <button
-                        className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
-                        onClick={() => setQty(l.key, l.qty - 1)}
-                        aria-label="Diminuir"
-                      >
+                      <button className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
+                        onClick={() => setQty(l.key, l.qty - 1)} aria-label="Diminuir">
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="font-mono text-sm">{l.qty}</span>
-                      <button
-                        className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
-                        onClick={() => setQty(l.key, l.qty + 1)}
-                        aria-label="Aumentar"
-                      >
+                      <button className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
+                        onClick={() => setQty(l.key, l.qty + 1)} aria-label="Aumentar">
                         <Plus className="h-3.5 w-3.5" />
                       </button>
-                      <button
-                        className="ml-auto rounded-full p-1 text-muted-foreground hover:text-destructive"
-                        onClick={() => setQty(l.key, 0)}
-                        aria-label="Remover"
-                      >
+                      <button className="ml-auto rounded-full p-1 text-muted-foreground hover:text-destructive"
+                        onClick={() => setQty(l.key, 0)} aria-label="Remover">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
-                  <div className="text-right font-mono text-sm">
-                    {brl(l.unitPrice * l.qty)}
-                  </div>
+                  <div className="text-right font-mono text-sm">{brl(l.unitPrice * l.qty)}</div>
                 </li>
               ))}
             </ul>
@@ -245,49 +195,24 @@ export function CartDrawer({
 
             {!checkout ? (
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <Button variant="outline" onClick={clear}>
-                  Esvaziar
-                </Button>
-                <Button
-                  onClick={() => setCheckout(true)}
-                  className="gradient-brand text-primary-foreground shadow-md"
-                >
-                  Finalizar
-                </Button>
+                <Button variant="outline" onClick={clear}>Esvaziar</Button>
+                <Button onClick={() => setCheckout(true)} className="gradient-brand text-primary-foreground shadow-md">Finalizar</Button>
               </div>
             ) : (
               <div className="mt-4 space-y-3 animate-fade-in">
                 <div>
                   <Label htmlFor="ck-name">Nome</Label>
-                  <Input
-                    id="ck-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Como você se chama?"
-                  />
+                  <Input id="ck-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Como você se chama?" />
                 </div>
                 <div>
                   <Label htmlFor="ck-phone">WhatsApp</Label>
-                  <Input
-                    id="ck-phone"
-                    value={phone}
-                    onChange={(e) => setPhone(maskPhone(e.target.value))}
-                    placeholder="(11) 99999-9999"
-                    inputMode="tel"
-                  />
+                  <Input id="ck-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    placeholder="(11) 99999-9999" inputMode="tel" />
                 </div>
-                <Button
-                  onClick={submit}
-                  className="w-full gradient-brand text-primary-foreground shadow-md"
-                >
-                  Enviar pedido pelo WhatsApp
+                <Button onClick={submit} disabled={busy} className="w-full gradient-brand text-primary-foreground shadow-md">
+                  {busy ? "Enviando..." : "Enviar pedido pelo WhatsApp"}
                 </Button>
-                <button
-                  onClick={() => setCheckout(false)}
-                  className="w-full text-xs text-muted-foreground hover:text-foreground"
-                >
-                  Voltar
-                </button>
+                <button onClick={() => setCheckout(false)} className="w-full text-xs text-muted-foreground hover:text-foreground">Voltar</button>
               </div>
             )}
           </div>

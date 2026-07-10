@@ -6,31 +6,36 @@ import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { Input } from "@/components/ui/input";
-import { storage, seedIfEmpty } from "@/services/storage";
-import { useHydrated, useLocalValue } from "@/hooks/useLocalState";
+import { cartStorage } from "@/services/storage";
+import { useProducts } from "@/hooks/useDb";
 
 export const Route = createFileRoute("/")({
   component: CatalogPage,
 });
 
 function CatalogPage() {
-  const hydrated = useHydrated();
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
+  const [cartCount, setCartCount] = useState(0);
+
+  const { data: products = [] } = useProducts(true);
 
   useEffect(() => {
-    seedIfEmpty();
+    const refresh = () => {
+      const c = cartStorage.get();
+      setCartCount(Object.values(c).reduce((s, n) => s + n, 0));
+    };
+    refresh();
+    window.addEventListener("auravit:auravit:cart", refresh as EventListener);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("auravit:auravit:cart", refresh as EventListener);
+      window.removeEventListener("storage", refresh);
+    };
   }, []);
 
-  const products = useLocalValue("auravit:products", storage.getProducts);
-  const cart = useLocalValue("auravit:cart", storage.getCart);
-  const cartCount = Object.values(cart).reduce((s, n) => s + n, 0);
-
-  const visible = useMemo(
-    () => products.filter((p) => p.publicVisible),
-    [products],
-  );
+  const visible = useMemo(() => products.filter((p) => p.publicVisible), [products]);
   const categories = useMemo(
     () => ["Todos", ...Array.from(new Set(visible.map((p) => p.category)))],
     [visible],
@@ -38,60 +43,43 @@ function CatalogPage() {
   const filtered = useMemo(() => {
     return visible.filter((p) => {
       const matchCat = category === "Todos" || p.category === category;
-      const matchQ = query.trim().length === 0
-        ? true
-        : `${p.name} ${p.description} ${p.category}`
-            .toLowerCase()
-            .includes(query.toLowerCase());
+      const matchQ = query.trim().length === 0 ? true
+        : `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(query.toLowerCase());
       return matchCat && matchQ;
     });
   }, [visible, category, query]);
-
-  
 
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-white/40 glass">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
-          <a
-            href="#catalogo"
-            className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground md:inline"
-          >
-            Catálogo
-          </a>
+          <a href="#catalogo" className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground md:inline">Catálogo</a>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCartOpen(true)}
-              className="relative rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white"
-            >
+            <button onClick={() => setCartOpen(true)}
+              className="relative rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
               <ShoppingBag className="mr-1.5 inline h-4 w-4" />
               <span className="hidden sm:inline">Carrinho</span>
-              {hydrated && cartCount > 0 && (
+              {cartCount > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                   {cartCount}
                 </span>
               )}
             </button>
-            <Link
-              to="/admin"
-              aria-label="Admin"
-              className="rounded-full glass p-2 text-muted-foreground transition hover:text-foreground"
-            >
+            <Link to="/admin" aria-label="Admin"
+              className="rounded-full glass p-2 text-muted-foreground transition hover:text-foreground">
               <LockKeyhole className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero — boas-vindas enxutas */}
       <section className="relative overflow-hidden border-b border-border/40">
         <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[520px] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-[420px] rounded-full bg-gold/15 blur-3xl" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center sm:px-6 md:py-32 animate-fade-in">
           <span className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-            Auravit
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Auravit
           </span>
           <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
             Bem-vindo à <span className="italic text-primary">Auravit.</span>
@@ -100,18 +88,12 @@ function CatalogPage() {
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
             Tirzepatida, peptídeos e suplementação de alta performance.
           </p>
-          <a
-            href="#catalogo"
-            className="mt-9 inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
-          >
+          <a href="#catalogo" className="mt-9 inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110">
             Ver catálogo
           </a>
         </div>
       </section>
 
-
-
-      {/* Catálogo */}
       <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
@@ -122,12 +104,8 @@ function CatalogPage() {
           </div>
           <div className="relative w-full md:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar..."
-              className="h-10 border-border/60 bg-white/70 pl-9"
-            />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar..." className="h-10 border-border/60 bg-white/70 pl-9" />
           </div>
         </div>
 
@@ -136,15 +114,10 @@ function CatalogPage() {
             {categories.map((c) => {
               const active = category === c;
               return (
-                <button
-                  key={c}
-                  onClick={() => setCategory(c)}
+                <button key={c} onClick={() => setCategory(c)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"
-                  }`}
-                >
+                    active ? "bg-primary text-primary-foreground"
+                      : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
                   {c}
                 </button>
               );
@@ -155,20 +128,14 @@ function CatalogPage() {
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
             <p className="font-display text-lg">Nada encontrado</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Tente outros termos ou categorias.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou categorias.</p>
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {filtered.map((p) => (<ProductCard key={p.id} product={p} />))}
           </div>
         )}
       </section>
-
-
 
       <footer className="border-t border-white/40 py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">

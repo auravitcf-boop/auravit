@@ -1,20 +1,27 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Percent, Plus, Search, Trash2, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { storage } from "@/services/storage";
-import { useLocalValue } from "@/hooks/useLocalState";
-import type { Order, OrderStatus } from "@/types";
-import { brl, formatDate } from "@/utils/format";
+import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
+import { computeLineTotal, computeOrderTotals, hasBoxVariant } from "@/types";
+import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  useOrders, useOrderMutations, useProducts, useClients, useClientMutations,
+} from "@/hooks/useDb";
 
 const STATUSES: OrderStatus[] = ["pending", "confirmed", "completed", "cancelled"];
 const LABEL: Record<OrderStatus, string> = {
@@ -23,28 +30,27 @@ const LABEL: Record<OrderStatus, string> = {
 };
 
 export function OrdersTab() {
-  const orders = useLocalValue("auravit:orders", storage.getOrders);
+  const { data: orders = [] } = useOrders();
+  const { data: products = [] } = useProducts();
+  const { data: clients = [] } = useClients();
+  const { setStatus, remove, create, setDiscount } = useOrderMutations();
+  const { upsert: upsertClient } = useClientMutations();
+
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | OrderStatus>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Order | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const filtered = useMemo(() => {
     return orders
       .filter((o) => (filter === "all" ? true : o.status === filter))
-      .filter((o) =>
-        !q.trim() ? true : `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(q.toLowerCase()),
-      );
+      .filter((o) => !q.trim() ? true : `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(q.toLowerCase()));
   }, [orders, filter, q]);
 
-  const setStatus = (id: string, status: OrderStatus) => {
-    storage.setOrders(storage.getOrders().map((o) => (o.id === id ? { ...o, status } : o)));
-    toast.success("Status atualizado");
-  };
-
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!toDelete) return;
-    storage.setOrders(storage.getOrders().filter((o) => o.id !== toDelete.id));
+    await remove.mutateAsync(toDelete.id);
     toast.success("Pedido excluído");
     setToDelete(null);
   };
@@ -58,28 +64,25 @@ export function OrdersTab() {
             placeholder="Buscar por cliente ou telefone..."
             className="h-9 border-border/60 bg-white pl-9 text-sm" />
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
+            <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s
-                  ? "bg-foreground text-white shadow-sm"
-                  : "border border-border/60 bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground"
-              }`}
-            >
+                filter === s ? "bg-foreground text-white shadow-sm"
+                  : "border border-border/60 bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
         </div>
+        <div className="ml-auto">
+          <Button onClick={() => setCreating(true)} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+            <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
+          </Button>
+        </div>
       </div>
 
-
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground">
-          Nenhum pedido encontrado.
-        </div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground">Nenhum pedido encontrado.</div>
       ) : (
         <ul className="space-y-2.5">
           {filtered.map((o) => {
@@ -87,10 +90,7 @@ export function OrdersTab() {
             return (
               <li key={o.id} className="surface surface-hover overflow-hidden">
                 <div className="flex flex-wrap items-center gap-4 p-4">
-                  <button
-                    onClick={() => setExpanded(open ? null : o.id)}
-                    className="flex flex-1 items-center gap-3 text-left"
-                  >
+                  <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left">
                     <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 font-semibold text-sm text-primary">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
@@ -98,70 +98,59 @@ export function OrdersTab() {
                       <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
                       <div className="num mt-0.5 text-[11px] text-muted-foreground">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
+                        {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
                       </div>
                     </div>
-                    <ChevronDown
-                      className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
-                    />
+                    <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
                   </button>
 
                   <StatusBadge status={o.status} />
 
-                  <Select value={o.status} onValueChange={(v) => setStatus(o.id, v as OrderStatus)}>
+                  <Select value={o.status} onValueChange={(v) => setStatus.mutate({ id: o.id, status: v as OrderStatus })}>
                     <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {STATUSES.map((s) => (
-                        <SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>
-                      ))}
+                      {STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}
                     </SelectContent>
                   </Select>
 
-                  <button
-                    onClick={() => setToDelete(o)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
-                    aria-label="Excluir"
-                  >
+                  <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
 
-                {open && (
-                  <div className="border-t border-border/60 bg-secondary/30 p-4 animate-fade-in">
-                    <div className="mb-3 text-xs text-muted-foreground">
-                      Contato: <span className="num font-medium text-foreground">{o.clientPhone}</span>
-                    </div>
-                    <ul className="divide-y divide-border/50">
-                      {o.items.map((it) => (
-                        <li key={it.productId} className="flex items-center justify-between py-2 text-sm">
-                          <span className="text-foreground">
-                            <span className="num text-muted-foreground">{it.quantity}×</span> {it.name}
-                          </span>
-                          <span className="num font-medium">{brl(it.price * it.quantity)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3 text-sm">
-                      <span className="font-semibold text-foreground">Total</span>
-                      <span className="num font-semibold text-foreground">{brl(o.total)}</span>
-                    </div>
-                  </div>
-                )}
+                {open && <OrderExpanded order={o} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
               </li>
             );
           })}
         </ul>
       )}
 
+      <NewOrderDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        products={products}
+        clients={clients}
+        onSubmit={async (input) => {
+          try {
+            let clientId = input.clientId ?? null;
+            if (!clientId && input.clientPhone && input.clientName) {
+              const c = await upsertClient.mutateAsync({ name: input.clientName, whatsapp: input.clientPhone });
+              clientId = c.id;
+            }
+            await create.mutateAsync({ ...input, clientId });
+            toast.success("Pedido criado");
+            setCreating(false);
+          } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
+        }}
+      />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir pedido?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Essa ação é permanente.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Essa ação é permanente.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
@@ -169,6 +158,353 @@ export function OrdersTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+// ---------- Expanded order (edit discounts) ----------
+function OrderExpanded({
+  order, onSaveDiscount,
+}: {
+  order: Order;
+  onSaveDiscount: (items: OrderItem[], dt: DiscountType, dv: number) => void;
+}) {
+  const [items, setItems] = useState<OrderItem[]>(order.items);
+  const [dt, setDt] = useState<DiscountType>(order.discountType);
+  const [dv, setDv] = useState<number>(order.discountValue);
+  const totals = computeOrderTotals(items, dt, dv);
+  const changed =
+    JSON.stringify(items) !== JSON.stringify(order.items) ||
+    dt !== order.discountType || dv !== order.discountValue;
+
+  const patchItem = (id: string, patch: Partial<OrderItem>) =>
+    setItems((cur) => cur.map((it) => (it.id === id ? { ...it, ...patch, lineTotal: computeLineTotal({ ...it, ...patch }) } : it)));
+
+  return (
+    <div className="border-t border-border/60 bg-secondary/30 p-4 animate-fade-in">
+      <div className="mb-3 text-xs text-muted-foreground">
+        Contato: <span className="num font-medium text-foreground">{order.clientPhone}</span>
+      </div>
+
+      <ul className="space-y-2">
+        {items.map((it) => (
+          <li key={it.id} className="rounded-lg border border-border/60 bg-white p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold">{it.name}</div>
+                <div className="num text-[11px] text-muted-foreground">
+                  {it.quantity}× {brl(it.price)}
+                </div>
+              </div>
+              <div className="num text-sm font-semibold">{brl(computeLineTotal(it))}</div>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-muted-foreground">Desconto item:</span>
+              <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patchItem(it.id!, { itemDiscountType: v as DiscountType })}>
+                <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Nenhum</SelectItem>
+                  <SelectItem value="amount">R$</SelectItem>
+                  <SelectItem value="percent">%</SelectItem>
+                </SelectContent>
+              </Select>
+              <Input type="number" min={0} step="0.01"
+                value={it.itemDiscountValue ?? 0}
+                onChange={(e) => patchItem(it.id!, { itemDiscountValue: Number(e.target.value) })}
+                disabled={(it.itemDiscountType ?? "none") === "none"}
+                className="h-7 w-24 text-[11px]" />
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 rounded-lg border border-border/60 bg-white p-3 text-sm">
+        <div className="flex items-center justify-between">
+          <span className="text-muted-foreground">Subtotal</span>
+          <span className="num">{brl(totals.subtotal)}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Percent className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground">Desconto pedido</span>
+            <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
+              <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Nenhum</SelectItem>
+                <SelectItem value="amount">R$</SelectItem>
+                <SelectItem value="percent">%</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input type="number" min={0} step="0.01" value={dv} disabled={dt === "none"}
+              onChange={(e) => setDv(Number(e.target.value))}
+              className="h-7 w-24 text-[11px]" />
+          </div>
+          <span className="num text-leaf">−{brl(totals.discountAmount)}</span>
+        </div>
+        <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2 font-semibold">
+          <span>Total</span>
+          <span className="num">{brl(totals.total)}</span>
+        </div>
+        {changed && (
+          <div className="mt-3 flex justify-end">
+            <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="gradient-brand text-primary-foreground">
+              Salvar alterações
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- New order dialog ----------
+type DraftItem = OrderItem & { _key: string };
+
+function NewOrderDialog({
+  open, onClose, products, clients, onSubmit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  products: Product[];
+  clients: { id: string; name: string; whatsapp: string }[];
+  onSubmit: (input: {
+    clientId: string | null;
+    clientName: string;
+    clientPhone: string;
+    items: OrderItem[];
+    discountType: DiscountType;
+    discountValue: number;
+    status: OrderStatus;
+    notes?: string;
+  }) => void;
+}) {
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [items, setItems] = useState<DraftItem[]>([]);
+  const [dt, setDt] = useState<DiscountType>("none");
+  const [dv, setDv] = useState(0);
+  const [status, setStatus] = useState<OrderStatus>("pending");
+  const [notes, setNotes] = useState("");
+
+  const totals = computeOrderTotals(items, dt, dv);
+
+  const reset = () => {
+    setClientId(null); setClientName(""); setClientPhone("");
+    setItems([]); setDt("none"); setDv(0); setStatus("pending"); setNotes("");
+  };
+
+  const pickClient = (id: string) => {
+    setClientId(id);
+    const c = clients.find((x) => x.id === id);
+    if (c) { setClientName(c.name); setClientPhone(c.whatsapp); }
+  };
+
+  const addProduct = (productId: string, variant: "unit" | "box") => {
+    const p = products.find((x) => x.id === productId);
+    if (!p) return;
+    const isBox = variant === "box" && hasBoxVariant(p);
+    const price = isBox ? p.boxPrice! : p.price;
+    const item: DraftItem = {
+      _key: `${productId}-${variant}-${Date.now()}`,
+      productId, name: isBox ? `${p.name} · Caixa` : p.name,
+      price, quantity: 1, variant, dosesPerUnit: p.dosesPerUnit, weeksPerDose: p.weeksPerDose,
+      itemDiscountType: "none", itemDiscountValue: 0,
+      lineTotal: price,
+    };
+    setItems((cur) => [...cur, item]);
+  };
+
+  const patch = (key: string, p: Partial<DraftItem>) =>
+    setItems((cur) => cur.map((it) => (it._key === key ? { ...it, ...p, lineTotal: computeLineTotal({ ...it, ...p }) } : it)));
+
+  const removeItem = (key: string) => setItems((cur) => cur.filter((it) => it._key !== key));
+
+  const submit = () => {
+    if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o cliente");
+    if (items.length === 0) return toast.error("Adicione ao menos um item");
+    onSubmit({
+      clientId, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
+      items: items.map(({ _key, ...rest }) => rest),
+      discountType: dt, discountValue: dv,
+      status, notes,
+    });
+    reset();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); reset(); } }}>
+      <DialogContent className="glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
+        <div className="flex max-h-[92vh] flex-col">
+          <DialogHeader className="border-b border-border/60 px-6 py-5">
+            <DialogTitle className="font-display text-xl">Novo pedido</DialogTitle>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto space-y-5 p-6">
+            {/* Client */}
+            <section className="rounded-2xl border border-border/60 bg-white/60 p-4">
+              <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Cliente</h4>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-3">
+                  <Label>Cliente existente</Label>
+                  <Select value={clientId ?? "__none"} onValueChange={(v) => v === "__none" ? (setClientId(null), setClientName(""), setClientPhone("")) : pickClient(v)}>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder="Selecione ou preencha abaixo" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none">Novo cliente</SelectItem>
+                      {clients.map((c) => (<SelectItem key={c.id} value={c.id}>{c.name} — {c.whatsapp}</SelectItem>))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Nome</Label><Input value={clientName} onChange={(e) => setClientName(e.target.value)} /></div>
+                <div><Label>WhatsApp</Label><Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} inputMode="tel" /></div>
+                <div>
+                  <Label>Status inicial</Label>
+                  <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
+                    <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                    <SelectContent>{STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </section>
+
+            {/* Items */}
+            <section className="rounded-2xl border border-border/60 bg-white/60 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Itens</h4>
+                <ProductPicker products={products} onPick={addProduct} />
+              </div>
+              {items.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">Nenhum item adicionado.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {items.map((it) => (
+                    <li key={it._key} className="rounded-lg border border-border/50 bg-white p-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold">{it.name}</div>
+                        </div>
+                        <button onClick={() => removeItem(it._key)} className="text-muted-foreground hover:text-destructive">
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
+                        <div>
+                          <Label className="text-[10px]">Qtd</Label>
+                          <Input type="number" min={1} value={it.quantity}
+                            onChange={(e) => patch(it._key, { quantity: Math.max(1, Number(e.target.value)) })}
+                            className="h-8 text-xs" />
+                        </div>
+                        <div>
+                          <Label className="text-[10px]">Preço unit.</Label>
+                          <Input type="number" min={0} step="0.01" value={it.price}
+                            onChange={(e) => patch(it._key, { price: Number(e.target.value) })}
+                            className="h-8 text-xs" />
+                        </div>
+                        <div>
+                          <Label className="text-[10px]">Desconto</Label>
+                          <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patch(it._key, { itemDiscountType: v as DiscountType })}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">Nenhum</SelectItem>
+                              <SelectItem value="amount">R$</SelectItem>
+                              <SelectItem value="percent">%</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-[10px]">Valor desc.</Label>
+                          <Input type="number" min={0} step="0.01" value={it.itemDiscountValue ?? 0}
+                            disabled={(it.itemDiscountType ?? "none") === "none"}
+                            onChange={(e) => patch(it._key, { itemDiscountValue: Number(e.target.value) })}
+                            className="h-8 text-xs" />
+                        </div>
+                      </div>
+                      <div className="mt-2 flex justify-end text-xs">
+                        <span className="num font-semibold">Subtotal: {brl(computeLineTotal(it))}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {/* Totals */}
+            <section className="rounded-2xl border border-border/60 bg-white/60 p-4">
+              <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Total</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="num">{brl(totals.subtotal)}</span></div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Label className="text-[11px]">Desconto pedido</Label>
+                  <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
+                    <SelectTrigger className="h-8 w-24 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Nenhum</SelectItem>
+                      <SelectItem value="amount">R$</SelectItem>
+                      <SelectItem value="percent">%</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Input type="number" min={0} step="0.01" value={dv} disabled={dt === "none"}
+                    onChange={(e) => setDv(Number(e.target.value))}
+                    className="h-8 w-28 text-xs" />
+                  <span className="num ml-auto text-leaf">−{brl(totals.discountAmount)}</span>
+                </div>
+                <div className="flex justify-between border-t border-border/60 pt-2 font-semibold">
+                  <span>Total</span><span className="num">{brl(totals.total)}</span>
+                </div>
+              </div>
+              <div className="mt-3">
+                <Label>Observações</Label>
+                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Opcional" />
+              </div>
+            </section>
+          </div>
+
+          <DialogFooter className="border-t border-border/60 px-6 py-4">
+            <Button variant="outline" onClick={onClose}>Cancelar</Button>
+            <Button onClick={submit} className="gradient-brand text-primary-foreground">
+              <Plus className="mr-1 h-4 w-4" /> Criar pedido
+            </Button>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id: string, v: "unit" | "box") => void }) {
+  const [open, setOpen] = useState(false);
+  const [term, setTerm] = useState("");
+  const filtered = products.filter((p) => p.available && p.name.toLowerCase().includes(term.toLowerCase())).slice(0, 20);
+  return (
+    <div className="relative">
+      <Button size="sm" onClick={() => setOpen((o) => !o)}>
+        <Plus className="mr-1 h-3.5 w-3.5" /> Adicionar item
+      </Button>
+      {open && (
+        <div className="absolute right-0 z-20 mt-2 w-80 rounded-xl border border-border/60 bg-white p-2 shadow-elegant">
+          <Input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 text-sm" autoFocus />
+          <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto">
+            {filtered.map((p) => (
+              <li key={p.id} className="rounded-md p-2 hover:bg-secondary/60">
+                <div className="text-xs font-semibold">{p.name}</div>
+                <div className="mt-1 flex gap-1">
+                  <button onClick={() => { onPick(p.id, "unit"); setOpen(false); setTerm(""); }}
+                    className="rounded-md bg-primary/10 px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+                    Ampola · {brl(p.price)}
+                  </button>
+                  {hasBoxVariant(p) && (
+                    <button onClick={() => { onPick(p.id, "box"); setOpen(false); setTerm(""); }}
+                      className="rounded-md bg-leaf-soft px-2 py-0.5 text-[10.5px] font-semibold text-leaf">
+                      Caixa · {brl(p.boxPrice!)}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+            {filtered.length === 0 && <li className="p-3 text-center text-xs text-muted-foreground">Nenhum produto.</li>}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

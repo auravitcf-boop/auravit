@@ -1,32 +1,26 @@
-import { AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp, ArrowUpRight } from "lucide-react";
-import { storage } from "@/services/storage";
-import { useLocalValue } from "@/hooks/useLocalState";
+import { AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp, ArrowUpRight, Wallet } from "lucide-react";
 import { brl, formatDate } from "@/utils/format";
-import { productProfit } from "@/types";
+import { productProfit, type Product, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
+import { useProducts, useClients, useOrders, useExpenses } from "@/hooks/useDb";
 
 function StatCard({
-  icon: Icon,
-  label,
-  value,
-  accent = "brand",
-  hint,
+  icon: Icon, label, value, accent = "brand", hint,
 }: {
-  icon: any;
-  label: string;
-  value: string | number;
-  accent?: "brand" | "leaf" | "warn" | "gold";
-  hint?: string;
+  icon: any; label: string; value: string | number;
+  accent?: "brand" | "leaf" | "warn" | "gold" | "alert"; hint?: string;
 }) {
   const tint =
     accent === "leaf" ? "bg-leaf-soft text-leaf ring-leaf/25"
     : accent === "warn" ? "bg-amber-50 text-amber-700 ring-amber-200"
     : accent === "gold" ? "bg-gold-soft text-gold ring-gold/25"
+    : accent === "alert" ? "bg-red-50 text-red-700 ring-red-200"
     : "bg-primary/10 text-primary ring-primary/20";
   const bar =
     accent === "leaf" ? "bg-leaf"
     : accent === "warn" ? "bg-amber-500"
     : accent === "gold" ? "bg-gold"
+    : accent === "alert" ? "bg-destructive"
     : "bg-primary";
   return (
     <div className="surface surface-hover relative overflow-hidden p-5">
@@ -46,28 +40,32 @@ function StatCard({
 }
 
 export function DashboardTab() {
-  const products = useLocalValue("auravit:products", storage.getProducts);
-  const clients = useLocalValue("auravit:clients", storage.getClients);
-  const orders = useLocalValue("auravit:orders", storage.getOrders);
+  const { data: products = [] } = useProducts();
+  const { data: clients = [] } = useClients();
+  const { data: orders = [] } = useOrders();
+  const { data: expenses = [] } = useExpenses();
 
   const pending = orders.filter((o) => o.status === "pending").length;
   const active = products.filter((p) => p.available && p.publicVisible).length;
-  const revenue = orders
-    .filter((o) => o.status !== "cancelled")
-    .reduce((s, o) => s + o.total, 0);
-  const profit = orders
-    .filter((o) => o.status === "completed")
-    .reduce((s, o) => {
-      return s + o.items.reduce((acc, it) => {
-        const p = products.find((x) => x.id === it.productId);
-        const unit = p ? productProfit(p) : 0;
-        return acc + unit * it.quantity;
-      }, 0);
+  const revenue = orders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
+  const profit = orders.filter((o) => o.status === "completed").reduce((s, o) => {
+    return s + o.items.reduce((acc, it) => {
+      const p = products.find((x) => x.id === it.productId);
+      const unit = p ? productProfit(p) : 0;
+      return acc + unit * it.quantity;
     }, 0);
+  }, 0);
   const followUpsDue = orders.filter((o) => {
-    const s = followUpStatus(o);
+    const s = followUpStatus(o as Order);
     return s === "due" || s === "overdue";
   }).length;
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const expensesMonth = expenses
+    .filter((e) => new Date(e.purchasedAt).getTime() >= monthStart)
+    .reduce((s, e) => s + e.totalValue, 0);
+  const netMonth = revenue - expensesMonth;
 
   return (
     <div className="space-y-8">
@@ -76,6 +74,12 @@ export function DashboardTab() {
         <StatCard icon={Package} label="Produtos ativos" value={active} accent="leaf" hint={`${products.length} no catálogo`} />
         <StatCard icon={ShoppingCart} label="Pedidos" value={orders.length} hint={`${brl(revenue)} em receita bruta`} />
         <StatCard icon={AlarmClock} label="Follow-ups" value={followUpsDue} accent="warn" hint="Contatos pendentes hoje" />
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard icon={Wallet} label="Despesas do mês" value={brl(expensesMonth)} accent="alert" hint={`${expenses.length} lançamentos totais`} />
+        <StatCard icon={TrendingUp} label="Resultado bruto do mês" value={brl(netMonth)} accent={netMonth >= 0 ? "leaf" : "alert"} hint="Receita − despesas" />
+        <StatCard icon={CheckCircle2} label="Lucro em pedidos concluídos" value={brl(profit)} accent="gold" hint="Considerando custo + frete" />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-3">
@@ -100,9 +104,7 @@ export function DashboardTab() {
             </div>
           </header>
           {orders.length === 0 ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">
-              Nenhum pedido registrado ainda.
-            </p>
+            <p className="py-12 text-center text-sm text-muted-foreground">Nenhum pedido registrado ainda.</p>
           ) : (
             <ul className="divide-y divide-border/50">
               {orders.slice(0, 6).map((o) => (
@@ -149,7 +151,7 @@ export function DashboardTab() {
   );
 }
 
-function CategoryBars({ products }: { products: ReturnType<typeof storage.getProducts> }) {
+function CategoryBars({ products }: { products: Product[] }) {
   const map = new Map<string, number>();
   for (const p of products) map.set(p.category, (map.get(p.category) ?? 0) + 1);
   const total = products.length || 1;
@@ -165,10 +167,7 @@ function CategoryBars({ products }: { products: ReturnType<typeof storage.getPro
             <span className="num font-semibold text-muted-foreground">{n}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full rounded-full gradient-brand transition-all"
-              style={{ width: `${(n / total) * 100}%` }}
-            />
+            <div className="h-full rounded-full gradient-brand transition-all" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -180,19 +179,13 @@ export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string; icon?: any }> = {
     pending: { label: "Pendente", cls: "bg-amber-50 text-amber-700 ring-amber-200", icon: Clock },
     confirmed: { label: "Confirmado", cls: "bg-primary/10 text-primary ring-primary/20" },
-    completed: {
-      label: "Concluído",
-      cls: "bg-leaf-soft text-leaf ring-leaf/20",
-      icon: CheckCircle2,
-    },
+    completed: { label: "Concluído", cls: "bg-leaf-soft text-leaf ring-leaf/20", icon: CheckCircle2 },
     cancelled: { label: "Cancelado", cls: "bg-red-50 text-red-700 ring-red-200" },
   };
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${it.cls}`}
-    >
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${it.cls}`}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
   );

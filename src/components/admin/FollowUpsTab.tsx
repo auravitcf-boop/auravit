@@ -2,18 +2,16 @@ import { useMemo } from "react";
 import { AlarmClock, CheckCircle2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
-import { storage } from "@/services/storage";
-import { useLocalValue } from "@/hooks/useLocalState";
 import { brl, digitsOnly, formatDate } from "@/utils/format";
+import type { Order, OrderItem } from "@/types";
 import {
-  daysUntil,
-  followUpStatus,
-  itemDurationDays,
-  orderFollowUpAt,
+  daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt,
 } from "@/utils/followup";
+import { useOrders, useOrderMutations } from "@/hooks/useDb";
 
 export function FollowUpsTab() {
-  const orders = useLocalValue("auravit:orders", storage.getOrders);
+  const { data: orders = [] } = useOrders();
+  const { setFollowUp } = useOrderMutations();
 
   const rows = useMemo(() => {
     return orders
@@ -29,22 +27,11 @@ export function FollowUpsTab() {
     done: rows.filter((r) => r.status === "done"),
   };
 
-  const markDone = (id: string) => {
-    storage.setOrders(
-      storage.getOrders().map((o) =>
-        o.id === id ? { ...o, followUpDone: true } : o,
-      ),
-    );
+  const markDone = async (id: string) => {
+    await setFollowUp.mutateAsync({ id, done: true });
     toast.success("Follow-up concluído");
   };
-
-  const reopen = (id: string) => {
-    storage.setOrders(
-      storage.getOrders().map((o) =>
-        o.id === id ? { ...o, followUpDone: false } : o,
-      ),
-    );
-  };
+  const reopen = async (id: string) => { await setFollowUp.mutateAsync({ id, done: false }); };
 
   return (
     <div className="space-y-6">
@@ -62,31 +49,24 @@ export function FollowUpsTab() {
   );
 }
 
-type Row = { o: ReturnType<typeof storage.getOrders>[number]; status: string | null; at: number | null };
+type Row = { o: Order; status: string | null; at: number | null };
 
 function Section({
   title, items, onDone, onReopen, emptyLabel, muted,
 }: {
-  title: string;
-  items: Row[];
-  onDone: (id: string) => void;
-  onReopen: (id: string) => void;
-  emptyLabel: string;
-  muted?: boolean;
+  title: string; items: Row[];
+  onDone: (id: string) => void; onReopen: (id: string) => void;
+  emptyLabel: string; muted?: boolean;
 }) {
   return (
     <div className="space-y-3">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-        {title}
-      </h3>
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>
       {items.length === 0 ? (
-        <div className="surface p-8 text-center text-sm text-muted-foreground">
-          {emptyLabel}
-        </div>
+        <div className="surface p-8 text-center text-sm text-muted-foreground">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
           {items.map(({ o, status, at }) => {
-            const maxDur = Math.max(...o.items.map(itemDurationDays));
+            const maxDur = Math.max(...o.items.map((it) => itemDurationDays(it as OrderItem)));
             const endsAt = o.createdAt + maxDur * 24 * 3600 * 1000;
             const d = at ? daysUntil(at) : 0;
             const wa = digitsOnly(o.clientPhone);
@@ -100,11 +80,9 @@ function Section({
               status === "due" ? "bg-amber-50 text-amber-700 ring-amber-200" :
               status === "done" ? "bg-leaf-soft text-leaf ring-leaf/20" :
               "bg-primary/10 text-primary ring-primary/20";
-
             const waMsg = encodeURIComponent(
               `Olá ${o.clientName.split(" ")[0]}, aqui é da Auravit! Seu tratamento (${o.items.map((it) => it.name).join(", ")}) está próximo do fim. Podemos preparar sua próxima remessa?`,
             );
-
             return (
               <li key={o.id} className={`surface surface-hover p-4 ${muted ? "opacity-70" : ""}`}>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
@@ -119,34 +97,26 @@ function Section({
                       Pedido {formatDate(o.createdAt)} · fim {formatDate(endsAt)} · <span className="font-semibold text-foreground">{brl(o.total)}</span>
                     </div>
                     <ul className="mt-2 flex flex-wrap gap-1 text-[11px] text-muted-foreground">
-                      {o.items.map((it) => (
-                        <li key={it.productId} className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5">
+                      {o.items.map((it, idx) => (
+                        <li key={it.id ?? idx} className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5">
                           <span className="num text-foreground/80">{it.quantity}×</span> {it.name}
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <a
-                      href={`https://wa.me/${wa}?text=${waMsg}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-elegant"
-                    >
+                    <a href={`https://wa.me/${wa}?text=${waMsg}`} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-elegant">
                       <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                     </a>
                     {status === "done" ? (
-                      <button
-                        onClick={() => onReopen(o.id)}
-                        className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground"
-                      >
+                      <button onClick={() => onReopen(o.id)}
+                        className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
                         Reabrir
                       </button>
                     ) : (
-                      <button
-                        onClick={() => onDone(o.id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-soft px-3 py-1.5 text-xs font-medium text-leaf ring-1 ring-inset ring-leaf/20 transition hover:brightness-95"
-                      >
+                      <button onClick={() => onDone(o.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-soft px-3 py-1.5 text-xs font-medium text-leaf ring-1 ring-inset ring-leaf/20 transition hover:brightness-95">
                         <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
                       </button>
                     )}
@@ -161,15 +131,8 @@ function Section({
   );
 }
 
-function MiniStat({
-  label, value, tone,
-}: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
-  const cls = {
-    danger: "text-red-700",
-    warn: "text-amber-700",
-    brand: "text-primary",
-    leaf: "text-leaf",
-  }[tone];
+function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
+  const cls = { danger: "text-red-700", warn: "text-amber-700", brand: "text-primary", leaf: "text-leaf" }[tone];
   return (
     <div className="surface p-4">
       <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
@@ -177,4 +140,3 @@ function MiniStat({
     </div>
   );
 }
-
