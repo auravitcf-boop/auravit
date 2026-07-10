@@ -49,6 +49,7 @@ export function ComparatorTab() {
       {sub === "freighters" && <FreightersSection />}
       {sub === "products"   && <ProductsSection />}
       {sub === "compare"    && <CompareSection />}
+      {sub === "basket"     && <BasketSection />}
     </div>
   );
 }
