@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Heart, LogIn, Package, Search, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -74,12 +74,7 @@ function CatalogPage() {
                 <NavItem as="link" to="/minha-conta" search={{ tab: "orders" }} icon={<Package className="h-4 w-4" />} label="Meus pedidos" />
                 <NavItem as="link" to="/minha-conta" search={{ tab: "profile" }} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
                 {isAdmin && (
-                  <Link
-                    to="/admin"
-                    className="ml-1 hidden rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary transition hover:bg-primary/10 md:inline-flex"
-                  >
-                    Admin
-                  </Link>
+                  <NavItem as="link" to="/admin" icon={<ShieldCheck className="h-4 w-4" />} label="Admin" accent />
                 )}
               </>
             ) : (
@@ -179,6 +174,7 @@ type NavItemProps = {
   icon: React.ReactNode;
   label: string;
   badge?: number;
+  accent?: boolean;
 } & (
   | { as: "link"; to: string; search?: Record<string, string>; onClick?: never; href?: never }
   | { as: "a"; href: string; onClick?: never; to?: never; search?: never }
@@ -186,38 +182,45 @@ type NavItemProps = {
 );
 
 function NavItem(props: NavItemProps) {
-  const base =
-    "relative inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-[13px] font-medium text-foreground/80 transition hover:bg-white hover:text-foreground";
+  const base = [
+    "group relative inline-flex h-9 w-9 items-center justify-center rounded-full transition",
+    props.accent
+      ? "bg-primary text-primary-foreground shadow-[0_4px_14px_-4px_hsl(var(--primary)/0.55)] hover:opacity-90"
+      : "text-foreground/70 hover:bg-white hover:text-foreground hover:shadow-sm",
+  ].join(" ");
   const inner = (
     <>
       {props.icon}
-      <span className="hidden md:inline">{props.label}</span>
       {props.badge !== undefined && (
-        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground ring-2 ring-white/80">
           {props.badge}
         </span>
       )}
+      <span className="pointer-events-none absolute top-full mt-2 whitespace-nowrap rounded-md bg-foreground/90 px-2 py-1 text-[10.5px] font-medium text-background opacity-0 shadow-md transition group-hover:opacity-100">
+        {props.label}
+      </span>
     </>
   );
   if (props.as === "link") {
     return (
-      <Link to={props.to} search={props.search as never} className={base} aria-label={props.label}>
+      <Link to={props.to} search={props.search as never} className={base} aria-label={props.label} title={props.label}>
         {inner}
       </Link>
     );
   }
   if (props.as === "a") {
     return (
-      <a href={props.href} className={base} aria-label={props.label}>
+      <a href={props.href} className={base} aria-label={props.label} title={props.label}>
         {inner}
       </a>
     );
   }
   return (
-    <button type="button" onClick={props.onClick} className={base} aria-label={props.label}>
+    <button type="button" onClick={props.onClick} className={base} aria-label={props.label} title={props.label}>
       {inner}
     </button>
   );
 }
+
 
 
