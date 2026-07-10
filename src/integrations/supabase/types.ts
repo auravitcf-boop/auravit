@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      brands: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -473,6 +491,7 @@ export type Database = {
           box_cost_price: number | null
           box_price: number | null
           box_shipping_cost: number | null
+          brand: string
           category: string
           cost_price: number
           created_at: string
@@ -486,6 +505,7 @@ export type Database = {
           public_visible: boolean
           shipping_cost: number
           stock: string
+          subcategory: string
           units_per_box: number | null
           updated_at: string
           weeks_per_dose: number
@@ -495,6 +515,7 @@ export type Database = {
           box_cost_price?: number | null
           box_price?: number | null
           box_shipping_cost?: number | null
+          brand?: string
           category?: string
           cost_price?: number
           created_at?: string
@@ -508,6 +529,7 @@ export type Database = {
           public_visible?: boolean
           shipping_cost?: number
           stock?: string
+          subcategory?: string
           units_per_box?: number | null
           updated_at?: string
           weeks_per_dose?: number
@@ -517,6 +539,7 @@ export type Database = {
           box_cost_price?: number | null
           box_price?: number | null
           box_shipping_cost?: number | null
+          brand?: string
           category?: string
           cost_price?: number
           created_at?: string
@@ -530,6 +553,7 @@ export type Database = {
           public_visible?: boolean
           shipping_cost?: number
           stock?: string
+          subcategory?: string
           units_per_box?: number | null
           updated_at?: string
           weeks_per_dose?: number
@@ -554,6 +578,27 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
+        }
+        Relationships: []
+      }
+      subcategories: {
+        Row: {
+          category_name: string
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          category_name: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          category_name?: string
+          created_at?: string
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -584,6 +629,8 @@ export type Database = {
         Row: {
           available: boolean | null
           box_price: number | null
+          box_shipping_cost: number | null
+          brand: string | null
           category: string | null
           created_at: string | null
           description: string | null
@@ -594,7 +641,9 @@ export type Database = {
           name: string | null
           price: number | null
           public_visible: boolean | null
+          shipping_cost: number | null
           stock: string | null
+          subcategory: string | null
           units_per_box: number | null
           updated_at: string | null
           weeks_per_dose: number | null
@@ -602,6 +651,8 @@ export type Database = {
         Insert: {
           available?: boolean | null
           box_price?: number | null
+          box_shipping_cost?: number | null
+          brand?: string | null
           category?: string | null
           created_at?: string | null
           description?: string | null
@@ -612,7 +663,9 @@ export type Database = {
           name?: string | null
           price?: number | null
           public_visible?: boolean | null
+          shipping_cost?: number | null
           stock?: string | null
+          subcategory?: string | null
           units_per_box?: number | null
           updated_at?: string | null
           weeks_per_dose?: number | null
@@ -620,6 +673,8 @@ export type Database = {
         Update: {
           available?: boolean | null
           box_price?: number | null
+          box_shipping_cost?: number | null
+          brand?: string | null
           category?: string | null
           created_at?: string | null
           description?: string | null
@@ -630,7 +685,9 @@ export type Database = {
           name?: string | null
           price?: number | null
           public_visible?: boolean | null
+          shipping_cost?: number | null
           stock?: string | null
+          subcategory?: string | null
           units_per_box?: number | null
           updated_at?: string | null
           weeks_per_dose?: number | null
