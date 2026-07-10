@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { storage } from "@/services/storage";
 import { useLocalValue } from "@/hooks/useLocalState";
-import type { Order, Product } from "@/types";
+import { cartKey, parseCartKey, type Order, type Product } from "@/types";
 import { brl, digitsOnly, maskPhone } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,15 @@ const schema = z.object({
   name: z.string().trim().min(2, "Informe seu nome").max(80),
   phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
 });
+
+type Line = {
+  key: string;
+  product: Product;
+  variant: "unit" | "box";
+  qty: number;
+  unitPrice: number;
+  displayName: string;
+};
 
 export function CartDrawer({
   open,
@@ -29,21 +38,26 @@ export function CartDrawer({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
 
-  const lines = useMemo(() => {
+  const lines: Line[] = useMemo(() => {
     return Object.entries(cart)
-      .map(([id, qty]) => {
-        const p = products.find((x) => x.id === id);
-        return p ? { product: p, qty } : null;
+      .map(([key, qty]) => {
+        const { productId, variant } = parseCartKey(key);
+        const product = products.find((x) => x.id === productId);
+        if (!product) return null;
+        const isBox = variant === "box" && product.boxPrice;
+        const unitPrice = isBox ? (product.boxPrice ?? 0) : product.price;
+        const displayName = isBox ? `${product.name} · Caixa` : product.name;
+        return { key, product, variant: isBox ? "box" : "unit", qty, unitPrice, displayName } as Line;
       })
-      .filter(Boolean) as { product: Product; qty: number }[];
+      .filter(Boolean) as Line[];
   }, [cart, products]);
 
-  const total = lines.reduce((s, l) => s + l.product.price * l.qty, 0);
+  const total = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
 
-  const setQty = (id: string, qty: number) => {
+  const setQty = (key: string, qty: number) => {
     const c = { ...storage.getCart() };
-    if (qty <= 0) delete c[id];
-    else c[id] = qty;
+    if (qty <= 0) delete c[key];
+    else c[key] = qty;
     storage.setCart(c);
   };
 
@@ -60,7 +74,6 @@ export function CartDrawer({
       return;
     }
 
-    // Upsert cliente por WhatsApp
     const wa = digitsOnly(parsed.data.phone);
     const clients = storage.getClients();
     let client = clients.find((c) => digitsOnly(c.whatsapp) === wa);
@@ -79,21 +92,24 @@ export function CartDrawer({
       clientId: client.id,
       clientName: parsed.data.name,
       clientPhone: parsed.data.phone,
-      items: lines.map((l) => ({
-        productId: l.product.id,
-        name: l.product.name,
-        price: l.product.price,
-        quantity: l.qty,
-        dosesPerUnit: l.product.dosesPerUnit ?? 1,
-        weeksPerDose: l.product.weeksPerDose ?? 1,
-      })),
+      items: lines.map((l) => {
+        const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
+        return {
+          productId: l.product.id,
+          name: l.displayName,
+          price: l.unitPrice,
+          quantity: l.qty,
+          dosesPerUnit: (l.product.dosesPerUnit ?? 1) * units,
+          weeksPerDose: l.product.weeksPerDose ?? 1,
+          variant: l.variant,
+        };
+      }),
       total,
       status: "pending",
       createdAt: Date.now(),
     };
     storage.setOrders([order, ...storage.getOrders()]);
 
-    const digits = wa;
     const msg = [
       `*Novo pedido — Auravit*`,
       ``,
@@ -102,12 +118,12 @@ export function CartDrawer({
       ``,
       `*Itens:*`,
       ...lines.map(
-        (l) => `• ${l.qty}× ${l.product.name} — ${brl(l.product.price)} = ${brl(l.product.price * l.qty)}`,
+        (l) => `• ${l.qty}× ${l.displayName} — ${brl(l.unitPrice)} = ${brl(l.unitPrice * l.qty)}`,
       ),
       ``,
       `*Total: ${brl(total)}*`,
     ].join("\n");
-    const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+    const url = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
     const a = document.createElement("a");
     a.href = url;
     a.target = "_blank";
@@ -123,6 +139,9 @@ export function CartDrawer({
     setPhone("");
     onClose();
   };
+
+  // silence unused import warning for cartKey when tree-shaken elsewhere
+  void cartKey;
 
   return (
     <>
@@ -166,23 +185,23 @@ export function CartDrawer({
             <ul className="space-y-3">
               {lines.map((l) => (
                 <li
-                  key={l.product.id}
+                  key={l.key}
                   className="glass flex gap-3 rounded-2xl p-3 animate-fade-in"
                 >
                   <img
                     src={l.product.image}
-                    alt={l.product.name}
+                    alt={l.displayName}
                     className="h-16 w-16 rounded-xl object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{l.product.name}</div>
+                    <div className="truncate text-sm font-medium">{l.displayName}</div>
                     <div className="font-mono text-xs text-muted-foreground">
-                      {brl(l.product.price)}
+                      {brl(l.unitPrice)}
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
-                        onClick={() => setQty(l.product.id, l.qty - 1)}
+                        onClick={() => setQty(l.key, l.qty - 1)}
                         aria-label="Diminuir"
                       >
                         <Minus className="h-3.5 w-3.5" />
@@ -190,14 +209,14 @@ export function CartDrawer({
                       <span className="font-mono text-sm">{l.qty}</span>
                       <button
                         className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
-                        onClick={() => setQty(l.product.id, l.qty + 1)}
+                        onClick={() => setQty(l.key, l.qty + 1)}
                         aria-label="Aumentar"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                       <button
                         className="ml-auto rounded-full p-1 text-muted-foreground hover:text-destructive"
-                        onClick={() => setQty(l.product.id, 0)}
+                        onClick={() => setQty(l.key, 0)}
                         aria-label="Remover"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -205,7 +224,7 @@ export function CartDrawer({
                     </div>
                   </div>
                   <div className="text-right font-mono text-sm">
-                    {brl(l.product.price * l.qty)}
+                    {brl(l.unitPrice * l.qty)}
                   </div>
                 </li>
               ))}

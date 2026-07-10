@@ -3,12 +3,18 @@ export type Product = {
   name: string;
   description: string;
   category: string;
-  /** Preço de venda ao público */
+  /** Preço de venda (unidade / ampola) */
   price: number;
   /** Preço de custo (admin) */
   costPrice: number;
   /** Valor pago ao freteiro (admin) */
   shippingCost: number;
+  /** Preço da caixa (opcional; quando existe, o produto tem 2 variantes) */
+  boxPrice?: number;
+  boxCostPrice?: number;
+  boxShippingCost?: number;
+  /** Quantas unidades/ampolas há em uma caixa */
+  unitsPerBox?: number;
   image: string;
   available: boolean;
   featured: boolean;
@@ -23,7 +29,6 @@ export type Product = {
 export type Client = {
   id: string;
   name: string;
-  /** WhatsApp / telefone principal */
   whatsapp: string;
   createdAt: number;
 };
@@ -33,9 +38,9 @@ export type OrderItem = {
   name: string;
   price: number;
   quantity: number;
-  /** snapshot para cálculo de follow-up */
   dosesPerUnit: number;
   weeksPerDose: number;
+  variant?: "unit" | "box";
 };
 
 export type OrderStatus = "pending" | "confirmed" | "completed" | "cancelled";
@@ -44,13 +49,11 @@ export type Order = {
   id: string;
   clientId?: string;
   clientName: string;
-  /** WhatsApp do cliente */
   clientPhone: string;
   items: OrderItem[];
   total: number;
   status: OrderStatus;
   createdAt: number;
-  /** true quando equipe já contatou o cliente */
   followUpDone?: boolean;
 };
 
@@ -61,4 +64,23 @@ export type CartItem = {
 
 export function productProfit(p: Pick<Product, "price" | "costPrice" | "shippingCost">) {
   return (p.price ?? 0) - (p.costPrice ?? 0) - (p.shippingCost ?? 0);
+}
+
+export function productBoxProfit(p: Product) {
+  if (!p.boxPrice) return 0;
+  return p.boxPrice - (p.boxCostPrice ?? 0) - (p.boxShippingCost ?? 0);
+}
+
+export function hasBoxVariant(p: Product) {
+  return !!(p.boxPrice && p.boxPrice > 0);
+}
+
+/** Chave usada no carrinho — variante box recebe sufixo */
+export function cartKey(productId: string, variant: "unit" | "box" = "unit") {
+  return variant === "box" ? `${productId}::box` : productId;
+}
+
+export function parseCartKey(key: string): { productId: string; variant: "unit" | "box" } {
+  if (key.endsWith("::box")) return { productId: key.slice(0, -5), variant: "box" };
+  return { productId: key, variant: "unit" };
 }
