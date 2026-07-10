@@ -37,18 +37,21 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          user_id: string | null
           whatsapp: string
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
+          user_id?: string | null
           whatsapp?: string
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
+          user_id?: string | null
           whatsapp?: string
         }
         Relationships: []
@@ -91,6 +94,35 @@ export type Database = {
           unit_value?: number
         }
         Relationships: []
+      }
+      favorites: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_items: {
         Row: {
@@ -341,7 +373,15 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user"
       discount_type: "none" | "amount" | "percent"
-      order_status: "pending" | "confirmed" | "completed" | "cancelled"
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "completed"
+        | "cancelled"
+        | "received"
+        | "separating"
+        | "delivering"
+        | "delivered"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -471,7 +511,16 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user"],
       discount_type: ["none", "amount", "percent"],
-      order_status: ["pending", "confirmed", "completed", "cancelled"],
+      order_status: [
+        "pending",
+        "confirmed",
+        "completed",
+        "cancelled",
+        "received",
+        "separating",
+        "delivering",
+        "delivered",
+      ],
     },
   },
 } as const
