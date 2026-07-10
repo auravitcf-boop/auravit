@@ -20,7 +20,13 @@ import { cartStorage } from "@/services/storage";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { cartKey, ORDER_STATUS_LABEL, type Order, type Product } from "@/types";
 
+type TabValue = "orders" | "favorites" | "profile";
+
 export const Route = createFileRoute("/minha-conta")({
+  validateSearch: (s: Record<string, unknown>): { tab?: TabValue } => {
+    const t = s.tab;
+    return t === "favorites" || t === "profile" || t === "orders" ? { tab: t } : {};
+  },
   head: () => ({
     meta: [
       { title: "Minha conta — Auravit" },
