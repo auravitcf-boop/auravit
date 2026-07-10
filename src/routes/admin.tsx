@@ -123,11 +123,7 @@ function AdminPage() {
                 <div className="min-w-0">
                   <h1 className="font-display text-[28px] leading-[1.1] tracking-tight text-foreground sm:text-[34px]">
                     {meta.title}
-                    {count != null && (
-                      <span className="num ml-3 align-middle text-base font-medium text-muted-foreground">
-                        {count.toLocaleString("pt-BR")}
-                      </span>
-                    )}
+                    <TabCount tab={tab} />
                   </h1>
                   <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">
                     {meta.subtitle}
@@ -136,6 +132,7 @@ function AdminPage() {
               </div>
             </div>
           </div>
+
 
           {/* Content */}
           <main className="flex-1 px-4 py-8 sm:px-8 sm:py-10">
