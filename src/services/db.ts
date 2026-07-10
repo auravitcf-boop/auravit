@@ -205,7 +205,7 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 export async function listOrders(): Promise<Order[]> {
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*)")
+    .select("*, order_items(*), deliverers(name)")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r: any) =>
