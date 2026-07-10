@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LogIn, Search, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, LogIn, Package, Search, ShoppingBag, UserRound } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { Input } from "@/components/ui/input";
 import { cartStorage } from "@/services/storage";
-import { useProducts } from "@/hooks/useDb";
+import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/")({
@@ -21,6 +21,7 @@ function CatalogPage() {
   const [category, setCategory] = useState<string>("Todos");
   const [cartCount, setCartCount] = useState(0);
   const { session, isAdmin } = useAuth();
+  const { data: client } = useMyClient();
 
   const { data: products = [] } = useProducts(true);
 
