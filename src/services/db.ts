@@ -332,7 +332,11 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       line_total: it.lineTotal ?? 0,
     }));
     const { error: e2 } = await supabase.from("order_items").insert(rows);
-    if (e2) throw e2;
+    if (e2) {
+      // Evita pedido órfão quando os itens forem recusados (ex.: preço inválido / produto inexistente)
+      await supabase.from("orders").delete().eq("id", order.id);
+      throw e2;
+    }
   }
   return mapOrder(order, items);
 }
