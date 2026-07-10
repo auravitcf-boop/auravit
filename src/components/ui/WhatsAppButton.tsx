@@ -1,5 +1,5 @@
 import { MessageCircle } from "lucide-react";
-import { digitsOnly } from "@/utils/format";
+import { waLink } from "@/utils/format";
 
 /** Botão redondo verde que abre wa.me/55<numero> em nova aba. */
 export function WhatsAppButton({
@@ -13,10 +13,9 @@ export function WhatsAppButton({
   size?: "sm" | "md";
   className?: string;
 }) {
-  const digits = digitsOnly(phone ?? "");
-  if (!digits || digits.length < 10) return null;
-  const withCountry = digits.startsWith("55") ? digits : `55${digits}`;
-  const url = `https://wa.me/${withCountry}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+  const url = waLink(phone, message);
+  if (!url) return null;
+
   const dim = size === "md" ? "h-9 w-9" : "h-8 w-8";
   const icon = size === "md" ? "h-4 w-4" : "h-3.5 w-3.5";
   return (
