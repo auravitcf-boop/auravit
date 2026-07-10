@@ -302,8 +302,18 @@ function CatalogPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-            <p className="font-display text-lg">Nada encontrado</p>
-            <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou filtros.</p>
+            <p className="font-display text-lg">Nenhum resultado</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Não encontramos produtos com essa combinação de filtros.
+            </p>
+            {hasActiveFilters && (
+              <button
+                onClick={() => { clearFilters(); setQueryInput(""); }}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+              >
+                Limpar filtros
+              </button>
+            )}
           </div>
         ) : !hasActiveFilters && categories.length > 2 ? (
           <div className="space-y-12">
@@ -322,7 +332,7 @@ function CatalogPage() {
                     </button>
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {items.map((p, i) => (
+                    {items.slice(0, 8).map((p, i) => (
                       <ProductCard key={p.id} product={p} priority={i < 2} />
                     ))}
                   </div>
@@ -331,10 +341,53 @@ function CatalogPage() {
             })}
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
-          </div>
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span className="num">
+                {filtered.length === 0
+                  ? "0 resultados"
+                  : `Mostrando ${pageStart + 1}–${Math.min(pageStart + pageSize, filtered.length)} de ${filtered.length}`}
+              </span>
+              <label className="flex items-center gap-2">
+                Por página
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  className="num rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
+            </div>
+            {totalPages > 1 && (
+              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginação">
+                <button
+                  onClick={() => setPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage <= 1}
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Anterior
+                </button>
+                <span className="num rounded-full bg-secondary/60 px-3 py-1 text-xs">
+                  {currentPage} / {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                  disabled={currentPage >= totalPages}
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                >
+                  Próxima <ChevronRight className="h-4 w-4" />
+                </button>
+              </nav>
+            )}
+          </>
         )}
+
 
 
       </section>
