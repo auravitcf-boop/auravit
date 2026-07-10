@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
-import { createOrder } from "@/services/db";
+import { createOrder, ensureMyClient } from "@/services/db";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe seu nome").max(80),
