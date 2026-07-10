@@ -422,12 +422,29 @@ export async function getMyClient(): Promise<Client | null> {
   return data ? mapClient(data) : null;
 }
 
+// Sanitização/validação defensiva para dados pessoais (LGPD: minimização + integridade)
+function sanitizeName(v: string): string {
+  const cleaned = v.replace(/[\u0000-\u001F\u007F<>]/g, "").trim();
+  if (cleaned.length < 1) throw new Error("Nome inválido");
+  return cleaned.slice(0, 120);
+}
+function sanitizeWhatsapp(v: string): string {
+  const digits = v.replace(/\D/g, "").slice(0, 15);
+  if (digits.length && digits.length < 10) throw new Error("WhatsApp inválido");
+  return digits;
+}
+
 export async function updateMyClient(patch: { name?: string; whatsapp?: string }): Promise<Client> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Não autenticado");
   const row: any = {};
-  if (patch.name != null) row.name = patch.name;
-  if (patch.whatsapp != null) row.whatsapp = patch.whatsapp;
+  if (patch.name != null) row.name = sanitizeName(patch.name);
+  if (patch.whatsapp != null) row.whatsapp = sanitizeWhatsapp(patch.whatsapp);
+  if (Object.keys(row).length === 0) {
+    const existing = await getMyClient();
+    if (!existing) throw new Error("Ficha de cliente não encontrada");
+    return existing;
+  }
   const { data, error } = await supabase.from("clients").update(row).eq("user_id", user.id).select().single();
   if (error) throw error;
   return mapClient(data);
@@ -439,9 +456,11 @@ export async function ensureMyClient(fallback: { name: string; whatsapp: string 
   if (!user) throw new Error("Não autenticado");
   const existing = await getMyClient();
   if (existing) return existing;
+  const safeName = sanitizeName(fallback.name || (user.email?.split("@")[0] ?? "Cliente"));
+  const safePhone = sanitizeWhatsapp(fallback.whatsapp ?? "");
   const { data, error } = await supabase
     .from("clients")
-    .insert({ user_id: user.id, name: fallback.name, whatsapp: fallback.whatsapp })
+    .insert({ user_id: user.id, name: safeName, whatsapp: safePhone })
     .select()
     .single();
   if (error) throw error;
