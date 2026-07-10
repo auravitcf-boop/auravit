@@ -380,3 +380,70 @@ div[style*="Edit with Lovable"],
   position: absolute !important;
   z-index: -9999 !important;
 }
+
+/* ---------- Sonner premium enter/exit ---------- */
+@keyframes toast-in {
+  0%   { opacity: 0; transform: translateY(-14px) scale(0.96); filter: blur(4px); }
+  60%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes toast-out {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+@keyframes toast-swipe-out {
+  0%   { opacity: 1; transform: translateY(var(--swipe-amount, 0px)); }
+  100% { opacity: 0; transform: translateY(calc(var(--swipe-amount, 0px) + -60px)); }
+}
+
+[data-sonner-toaster] [data-sonner-toast] {
+  will-change: transform, opacity, filter;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity   260ms ease-out;
+  animation: toast-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-sonner-toaster] [data-sonner-toast][data-removed="true"] {
+  animation: toast-out 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+[data-sonner-toaster] [data-sonner-toast][data-swiping="true"] {
+  transition: none;
+}
+[data-sonner-toaster] [data-sonner-toast][data-swipe-out="true"] {
+  animation: toast-swipe-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* Icon pop */
+@keyframes toast-icon-pop {
+  0%   { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  60%  { transform: scale(1.08) rotate(0); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+[data-sonner-toaster] [data-sonner-toast] [data-icon] {
+  animation: toast-icon-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+/* Left accent bar sweeps in */
+[data-sonner-toaster] [data-sonner-toast]::before {
+  transform-origin: top;
+  animation: toast-bar-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+@keyframes toast-bar-in {
+  0%   { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast],
+  [data-sonner-toaster] [data-sonner-toast][data-removed="true"],
+  [data-sonner-toaster] [data-sonner-toast][data-swipe-out="true"],
+  [data-sonner-toaster] [data-sonner-toast] [data-icon],
+  [data-sonner-toaster] [data-sonner-toast]::before {
+    animation: none !important;
+    transition: opacity 120ms linear !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
