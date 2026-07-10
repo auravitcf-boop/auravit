@@ -196,7 +196,10 @@ function OrderCard({
             {timeAgo(order.createdAt)} · <span className="num">{brl(order.total)}</span> · {order.items.length} it.
           </div>
         </div>
-        <Badge variant="outline" className="text-[10px]">{ORDER_STATUS_LABEL[order.status]}</Badge>
+        <div className="flex flex-col items-end gap-1.5">
+          <Badge variant="outline" className="text-[10px]">{ORDER_STATUS_LABEL[order.status]}</Badge>
+          <QuickMessageMenu order={order} />
+        </div>
       </div>
 
       {nextStatus === "delivering" && (
