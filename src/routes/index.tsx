@@ -64,6 +64,8 @@ function CatalogPage() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
+  const [subcategory, setSubcategory] = useState<string>("");
+  const [brand, setBrand] = useState<string>("");
   const cartCount = useCartCount();
   const { session, isAdmin } = useAuth();
   const { data: client } = useMyClient();
@@ -72,17 +74,29 @@ function CatalogPage() {
 
   const visible = useMemo(() => products.filter((p) => p.publicVisible), [products]);
   const categories = useMemo(
-    () => ["Todos", ...Array.from(new Set(visible.map((p) => p.category)))],
+    () => ["Todos", ...Array.from(new Set(visible.map((p) => p.category).filter(Boolean)))],
+    [visible],
+  );
+  const subcategories = useMemo(() => {
+    const scope = category === "Todos" ? visible : visible.filter((p) => p.category === category);
+    return Array.from(new Set(scope.map((p) => p.subcategory).filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }, [visible, category]);
+  const brands = useMemo(
+    () => Array.from(new Set(visible.map((p) => p.brand).filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR")),
     [visible],
   );
   const filtered = useMemo(() => {
     return visible.filter((p) => {
       const matchCat = category === "Todos" || p.category === category;
+      const matchSub = !subcategory || p.subcategory === subcategory;
+      const matchBrand = !brand || p.brand === brand;
       const matchQ = query.trim().length === 0 ? true
-        : `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(query.toLowerCase());
-      return matchCat && matchQ;
+        : `${p.name} ${p.description} ${p.category} ${p.subcategory} ${p.brand}`.toLowerCase().includes(query.toLowerCase());
+      return matchCat && matchSub && matchBrand && matchQ;
     });
-  }, [visible, category, query]);
+  }, [visible, category, subcategory, brand, query]);
+
+  const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
 
 
   return (
