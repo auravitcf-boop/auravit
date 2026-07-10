@@ -184,7 +184,7 @@ function RootComponent() {
         richColors={false}
         closeButton
       />
-      <LgpdBanner />
+      <Suspense fallback={null}><LgpdBanner /></Suspense>
     </QueryClientProvider>
 
   );
