@@ -54,10 +54,12 @@ function CatalogPage() {
       <header className="sticky top-0 z-30 border-b border-white/40 glass">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
-          <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#catalogo" className="hover:text-foreground">Catálogo</a>
-            <a href="#destaques" className="hover:text-foreground">Destaques</a>
-          </div>
+          <a
+            href="#catalogo"
+            className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground md:inline"
+          >
+            Catálogo
+          </a>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCartOpen(true)}
