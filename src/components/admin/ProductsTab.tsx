@@ -562,3 +562,21 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha..." }
     </Popover>
   );
 }
+
+function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void; disabled?: boolean }) {
+  return (
+    <div className="relative">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 w-full appearance-none rounded-md border border-border/60 bg-white pl-3 pr-8 text-sm text-foreground"
+      >
+        <option value="">Todas as {label.toLowerCase()}</option>
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    </div>
+  );
+}
