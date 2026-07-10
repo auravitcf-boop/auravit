@@ -1,19 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Circle, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { DashboardTab } from "@/components/admin/DashboardTab";
-import { ClientsTab } from "@/components/admin/ClientsTab";
-import { ProductsTab } from "@/components/admin/ProductsTab";
-import { CategoriesTab } from "@/components/admin/CategoriesTab";
-import { OrdersTab } from "@/components/admin/OrdersTab";
-import { FollowUpsTab } from "@/components/admin/FollowUpsTab";
-import { ExpensesTab } from "@/components/admin/ExpensesTab";
-import { OperationTab } from "@/components/admin/OperationTab";
+const DashboardTab  = lazy(() => import("@/components/admin/DashboardTab").then(m => ({ default: m.DashboardTab })));
+const ClientsTab    = lazy(() => import("@/components/admin/ClientsTab").then(m => ({ default: m.ClientsTab })));
+const ProductsTab   = lazy(() => import("@/components/admin/ProductsTab").then(m => ({ default: m.ProductsTab })));
+const CategoriesTab = lazy(() => import("@/components/admin/CategoriesTab").then(m => ({ default: m.CategoriesTab })));
+const OrdersTab     = lazy(() => import("@/components/admin/OrdersTab").then(m => ({ default: m.OrdersTab })));
+const FollowUpsTab  = lazy(() => import("@/components/admin/FollowUpsTab").then(m => ({ default: m.FollowUpsTab })));
+const ExpensesTab   = lazy(() => import("@/components/admin/ExpensesTab").then(m => ({ default: m.ExpensesTab })));
+const OperationTab  = lazy(() => import("@/components/admin/OperationTab").then(m => ({ default: m.OperationTab })));
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -148,14 +148,16 @@ function AdminPage() {
 
           <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
             <div className="mx-auto max-w-7xl animate-fade-in">
-              {tab === "dashboard" && <DashboardTab />}
-              {tab === "operation" && <OperationTab />}
-              {tab === "products" && <ProductsTab />}
-              {tab === "categories" && <CategoriesTab />}
-              {tab === "clients" && <ClientsTab />}
-              {tab === "orders" && <OrdersTab />}
-              {tab === "followups" && <FollowUpsTab />}
-              {tab === "expenses" && <ExpensesTab />}
+              <Suspense fallback={<div className="grid min-h-[40vh] place-items-center text-sm text-muted-foreground">Carregando…</div>}>
+                {tab === "dashboard" && <DashboardTab />}
+                {tab === "operation" && <OperationTab />}
+                {tab === "products" && <ProductsTab />}
+                {tab === "categories" && <CategoriesTab />}
+                {tab === "clients" && <ClientsTab />}
+                {tab === "orders" && <OrdersTab />}
+                {tab === "followups" && <FollowUpsTab />}
+                {tab === "expenses" && <ExpensesTab />}
+              </Suspense>
             </div>
           </main>
         </div>
