@@ -151,7 +151,14 @@ export type Database = {
             foreignKeyName: "comp_prices_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: "comp_products"
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comp_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_public"
             referencedColumns: ["id"]
           },
           {
@@ -162,39 +169,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      comp_products: {
-        Row: {
-          brand: string | null
-          category: string | null
-          code: string | null
-          created_at: string
-          id: string
-          name: string
-          notes: string | null
-          updated_at: string
-        }
-        Insert: {
-          brand?: string | null
-          category?: string | null
-          code?: string | null
-          created_at?: string
-          id?: string
-          name: string
-          notes?: string | null
-          updated_at?: string
-        }
-        Update: {
-          brand?: string | null
-          category?: string | null
-          code?: string | null
-          created_at?: string
-          id?: string
-          name?: string
-          notes?: string | null
-          updated_at?: string
-        }
-        Relationships: []
       }
       comp_stores: {
         Row: {
