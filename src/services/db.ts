@@ -1,10 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Client, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product,
+  Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product,
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 
 export type Favorite = { id: string; productId: string; createdAt: number };
+
 
 
 // ---------- mappers ----------
