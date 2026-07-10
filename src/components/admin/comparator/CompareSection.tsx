@@ -94,7 +94,7 @@ export function CompareSection() {
   return (
     <div className="space-y-6">
       <div className="glass rounded-3xl p-5 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
           <div>
             <label className="eyebrow">Produto para comparar</label>
             <Select value={effectiveProductId} onValueChange={setProductId}>
@@ -107,6 +107,24 @@ export function CompareSection() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div>
+            <label className="eyebrow">Quantidade</label>
+            <div className="mt-2 flex h-11 items-center gap-1 rounded-md border border-border/60 bg-white px-1">
+              <Button type="button" variant="ghost" size="icon" className="h-9 w-9"
+                onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Diminuir">
+                <Minus className="h-4 w-4" />
+              </Button>
+              <Input
+                type="number" min={1} value={safeQty}
+                onChange={(e) => setQty(Number(e.target.value) || 1)}
+                className="num h-9 w-16 border-0 text-center text-base font-semibold shadow-none focus-visible:ring-0"
+              />
+              <Button type="button" variant="ghost" size="icon" className="h-9 w-9"
+                onClick={() => setQty((q) => q + 1)} aria-label="Aumentar">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           {best && (
             <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-4 text-white shadow-elegant">
