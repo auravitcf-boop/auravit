@@ -151,13 +151,13 @@ function AdminPage() {
   );
 }
 
-function useTabCount(tab: Tab): number | null {
+function TabCount({ tab }: { tab: Tab }) {
   const [n, setN] = useState<number | null>(null);
   useEffect(() => {
-    const compute = () => {
+    const compute = (): number | null => {
       switch (tab) {
         case "products":   return storage.getProducts().length;
-        case "categories": return new Set(storage.getProducts().map(p => p.category)).size + storage.getCategories().length;
+        case "categories": return new Set(storage.getProducts().map((p) => p.category)).size + storage.getCategories().length;
         case "clients":    return storage.getClients().length;
         case "orders":     return storage.getOrders().length;
         default: return null;
@@ -168,8 +168,14 @@ function useTabCount(tab: Tab): number | null {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, [tab]);
-  return n;
+  if (n == null) return null;
+  return (
+    <span className="num ml-3 align-middle text-base font-medium text-muted-foreground">
+      {n.toLocaleString("pt-BR")}
+    </span>
+  );
 }
+
 
 function AdminSidebar({
   tab, setTab, onLogout,
