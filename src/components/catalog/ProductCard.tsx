@@ -49,9 +49,21 @@ export function ProductCard({ product }: { product: Product }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-5">
+        <div className="flex items-center gap-2">
+          {product.stock === "preorder" ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Sob encomenda
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-leaf">
+              <span className="h-1.5 w-1.5 rounded-full bg-leaf" /> Pronta entrega
+            </span>
+          )}
+        </div>
         <h3 className="font-display text-[1.15rem] leading-snug text-foreground">
           {product.name}
         </h3>
+
         <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
           {product.description}
         </p>
