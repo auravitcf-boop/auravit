@@ -286,14 +286,15 @@ function NewOrderDialog({
   const [items, setItems] = useState<DraftItem[]>([]);
   const [dt, setDt] = useState<DiscountType>("none");
   const [dv, setDv] = useState(0);
+  const [deliveryFee, setDeliveryFee] = useState(0);
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
 
-  const totals = computeOrderTotals(items, dt, dv);
+  const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
   const reset = () => {
     setClientId(null); setClientName(""); setClientPhone("");
-    setItems([]); setDt("none"); setDv(0); setStatus("pending"); setNotes("");
+    setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
   };
 
   const pickClient = (id: string) => {
