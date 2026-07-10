@@ -140,13 +140,6 @@ function CatalogPage() {
               />
               <div className="pointer-events-none absolute inset-2 rounded-[1.6rem] ring-1 ring-white/40" />
             </div>
-            <div className="glass absolute -bottom-6 left-6 hidden items-center gap-3 rounded-2xl px-4 py-3 sm:flex">
-              <div className="grid h-9 w-9 place-items-center rounded-full gradient-gold text-[13px] font-bold text-foreground">A+</div>
-              <div>
-                <div className="text-xs font-semibold text-foreground">Follow-up clínico</div>
-                <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Alerta na 5ª semana</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
