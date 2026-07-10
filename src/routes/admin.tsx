@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
-  BarChart3, LogOut, Package, ShoppingCart, Users, ArrowLeft,
+  AlarmClock, BarChart3, LogOut, Package, ShoppingCart, Users, ArrowLeft,
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
@@ -10,9 +10,9 @@ import { DashboardTab } from "@/components/admin/DashboardTab";
 import { ClientsTab } from "@/components/admin/ClientsTab";
 import { ProductsTab } from "@/components/admin/ProductsTab";
 import { OrdersTab } from "@/components/admin/OrdersTab";
+import { FollowUpsTab } from "@/components/admin/FollowUpsTab";
 import { useHydrated } from "@/hooks/useLocalState";
 import { seedIfEmpty } from "@/services/storage";
-import { useEffect } from "react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -24,13 +24,14 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "clients" | "products" | "orders";
+type Tab = "dashboard" | "clients" | "products" | "orders" | "followups";
 
 const TABS: { id: Tab; label: string; icon: any }[] = [
   { id: "dashboard", label: "Dashboard", icon: BarChart3 },
   { id: "products", label: "Produtos", icon: Package },
   { id: "clients", label: "Clientes", icon: Users },
   { id: "orders", label: "Pedidos", icon: ShoppingCart },
+  { id: "followups", label: "Follow-ups", icon: AlarmClock },
 ];
 
 function AdminPage() {
@@ -70,9 +71,9 @@ function AdminPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="mb-6">
-          <h1 className="font-display text-3xl">Painel Auravit</h1>
+          <h1 className="font-display text-4xl">Painel Auravit</h1>
           <p className="text-sm text-muted-foreground">
-            Gerencie produtos, clientes e pedidos com elegância.
+            Gerencie produtos, clientes, pedidos e follow-ups de tratamento.
           </p>
         </div>
 
@@ -102,6 +103,7 @@ function AdminPage() {
           {tab === "products" && <ProductsTab />}
           {tab === "clients" && <ClientsTab />}
           {tab === "orders" && <OrdersTab />}
+          {tab === "followups" && <FollowUpsTab />}
         </div>
       </main>
     </div>
