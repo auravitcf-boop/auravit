@@ -20,6 +20,14 @@ import {
   useCompCities, useCompStores, useCompStoreMutations,
 } from "@/hooks/useComparator";
 import type { CompStore } from "@/services/comparator";
+import { waLink } from "@/utils/format";
+
+function normalizeUrl(u: string | null | undefined): string | null {
+  if (!u) return null;
+  const t = u.trim();
+  if (!t) return null;
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+}
 
 type Form = { id?: string; name: string; city_id: string; notes: string; whatsapp: string; website: string; active: boolean };
 const emptyForm: Form = { name: "", city_id: "", notes: "", whatsapp: "", website: "", active: true };
