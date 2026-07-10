@@ -79,46 +79,46 @@ export function ClientsTab() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5">
+      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar clientes..."
-            className="glass pl-9"
+            placeholder="Buscar por nome ou WhatsApp..."
+            className="h-10 border-border/60 bg-white pl-9"
           />
         </div>
-        <Button onClick={openNew} className="gradient-brand text-primary-foreground">
+        <Button onClick={openNew} className="gradient-brand text-primary-foreground shadow-elegant">
           <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
         </Button>
       </div>
 
-      <div className="glass overflow-hidden rounded-2xl">
+      <div className="surface overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
+          <div className="p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0
               ? "Nenhum cliente cadastrado ainda."
               : "Nenhum cliente corresponde à busca."}
           </div>
         ) : (
-          <ul className="divide-y divide-border/60">
+          <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 p-4">
-                <div className="grid h-10 w-10 place-items-center rounded-full gradient-brand font-mono text-sm text-white shrink-0">
+              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-secondary/40">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-medium">{c.name}</div>
-                  <div className="font-mono text-xs text-muted-foreground">
-                    WhatsApp {c.whatsapp}
+                  <div className="truncate text-sm font-semibold text-foreground">{c.name}</div>
+                  <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                    {c.whatsapp}
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5">
                   <button
                     onClick={() => setHistoryOf(c)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Histórico"
                     title="Ver histórico"
                   >
@@ -126,14 +126,14 @@ export function ClientsTab() {
                   </button>
                   <button
                     onClick={() => openEdit(c)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Editar"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setToDelete(c)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-red-50 hover:text-destructive"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
                     aria-label="Excluir"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -144,6 +144,7 @@ export function ClientsTab() {
           </ul>
         )}
       </div>
+
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="glass-strong">
