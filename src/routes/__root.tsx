@@ -13,6 +13,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
+import { AuthGate } from "@/components/auth/AuthGate";
 
 
 function NotFoundComponent() {
@@ -145,7 +146,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <AuthGate>
+        <Outlet />
+      </AuthGate>
       <Toaster
         position="top-center"
         offset={16}

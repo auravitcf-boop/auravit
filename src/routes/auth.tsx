@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { LogIn, Mail, ShieldCheck, UserPlus } from "lucide-react";
+import { LogIn, Mail, Phone, ShieldCheck, UserPlus } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { digitsOnly, maskPhone } from "@/utils/format";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
@@ -18,6 +19,7 @@ const loginSchema = z.object({
 
 const signupSchema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80, "Nome muito longo"),
+  phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
   email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
   password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres").max(200, "Senha muito longa"),
 });
@@ -42,6 +44,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -66,12 +69,12 @@ function AuthPage() {
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     const parsed = mode === "login"
       ? loginSchema.safeParse({ email, password })
-      : signupSchema.safeParse({ name, email, password });
+      : signupSchema.safeParse({ name, phone, email, password });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados informados.");
       return;
     }
-    const clean = parsed.data as { email: string; password: string; name?: string };
+    const clean = parsed.data as { email: string; password: string; name?: string; phone?: string };
 
     setBusy(true);
     try {
@@ -106,7 +109,7 @@ function AuthPage() {
           email: clean.email,
           password: clean.password,
           options: {
-            data: { name: clean.name },
+            data: { name: clean.name, whatsapp: digitsOnly(clean.phone ?? "") },
             emailRedirectTo: `${window.location.origin}/minha-conta`,
           },
         });
@@ -147,10 +150,21 @@ function AuthPage() {
 
         <div className="mt-6 space-y-4">
           {mode === "signup" && (
-            <div>
-              <Label htmlFor="name">Nome</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
-            </div>
+            <>
+              <div>
+                <Label htmlFor="name">Nome</Label>
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div>
+                <Label htmlFor="phone">Telefone / WhatsApp</Label>
+                <div className="relative">
+                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input id="phone" value={phone} inputMode="tel"
+                    onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    placeholder="(11) 99999-9999" className="pl-9" required />
+                </div>
+              </div>
+            </>
           )}
           <div>
             <Label htmlFor="email">Email</Label>
