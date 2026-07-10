@@ -51,7 +51,7 @@ type Form = {
 const empty: Form = {
   name: "", description: "", category: "",
   price: "", costPrice: "", shippingCost: "",
-  dosesPerUnit: "1", weeksPerDose: "1",
+  dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
   stock: "ready", hasBox: false,
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
