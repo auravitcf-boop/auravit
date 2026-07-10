@@ -75,24 +75,20 @@ function CatalogPage() {
       </header>
 
       <section className="relative overflow-hidden border-b border-border/40">
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[520px] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-[420px] rounded-full bg-gold/15 blur-3xl" />
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center sm:px-6 md:py-32 animate-fade-in">
-          <span className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Auravit
-          </span>
-          <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
-            Bem-vindo à <span className="italic text-primary">Auravit.</span>
-          </h1>
-          <div className="mt-5 h-px w-24 gold-underline" />
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-            Tirzepatida, peptídeos e suplementação de alta performance.
+        <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 animate-fade-in">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            Auravit
           </p>
-          <a href="#catalogo" className="mt-9 inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110">
-            Ver catálogo
-          </a>
+          <h1 className="mt-2 font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
+            <Greeting />
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Confira os produtos disponíveis logo abaixo.
+          </p>
         </div>
       </section>
+
 
       <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -150,3 +146,14 @@ function CatalogPage() {
     </div>
   );
 }
+
+function Greeting() {
+  const [greeting, setGreeting] = useState("Olá, seja bem-vindo!");
+  useEffect(() => {
+    const h = new Date().getHours();
+    const saudacao = h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite";
+    setGreeting(`Olá, ${saudacao}!`);
+  }, []);
+  return <>{greeting}</>;
+}
+
