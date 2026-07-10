@@ -190,65 +190,80 @@ function AdminSidebar({
   const collapsed = state === "collapsed";
 
   return (
-    <Sidebar collapsible="icon" className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-[hsl(222_38%_9%)] [&>[data-sidebar=sidebar]]:!text-slate-200">
-      <SidebarHeader className="border-b border-white/[0.06] px-4 py-5">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md gradient-brand shadow-elegant">
-            <span className="font-display text-[13px] font-bold text-primary-foreground">A</span>
-          </div>
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <div className="font-display text-[13px] font-semibold tracking-tight text-white">Auravit</div>
-              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">Admin console</div>
+    <Sidebar
+      collapsible="icon"
+      className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&>[data-sidebar=sidebar]]:!backdrop-blur-none"
+    >
+      <div className="admin-sidebar-inner flex h-full flex-col">
+        <SidebarHeader className="border-b border-white/40 px-4 py-5">
+          <div className="flex items-center gap-2.5">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl gradient-brand shadow-elegant">
+              <span className="font-display text-[13px] font-bold text-primary-foreground">A</span>
             </div>
-          )}
-        </div>
-      </SidebarHeader>
-
-      <SidebarContent className="px-2 py-4">
-        {NAV.map((g) => (
-          <SidebarGroup key={g.group} className="mb-2">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {g.group}
-              </SidebarGroupLabel>
+              <div className="min-w-0 flex-1">
+                <div className="font-display text-[13px] font-semibold tracking-tight text-foreground">Auravit</div>
+                <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Admin console</div>
+              </div>
             )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {g.items.map((item) => {
-                  const active = tab === item.id;
-                  const Icon = item.icon;
-                  return (
-                    <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton isActive={active} tooltip={item.label} onClick={() => setTab(item.id)}
-                        className={`relative h-9 rounded-md px-2.5 text-[13px] font-medium transition ${
-                          active ? "!bg-white/[0.08] !text-white data-[active=true]:!bg-white/[0.08] data-[active=true]:!text-white"
-                            : "!text-slate-400 hover:!bg-white/[0.04] hover:!text-white"}`}>
-                        {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />}
-                        <Icon className="h-4 w-4" /><span>{item.label}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
+          </div>
+        </SidebarHeader>
 
-      <SidebarFooter className="border-t border-white/[0.06] p-2">
-        {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10.5px] text-slate-500">{email}</div>
-        )}
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Sair" onClick={onLogout}
-              className="h-9 rounded-md px-2.5 text-[13px] font-medium !text-slate-400 hover:!bg-white/[0.04] hover:!text-white">
-              <LogOut className="h-4 w-4" /><span>Sair</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+        <SidebarContent className="px-2 py-4">
+          {NAV.map((g) => (
+            <SidebarGroup key={g.group} className="mb-2">
+              {!collapsed && (
+                <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/80">
+                  {g.group}
+                </SidebarGroupLabel>
+              )}
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {g.items.map((item) => {
+                    const active = tab === item.id;
+                    const Icon = item.icon;
+                    return (
+                      <SidebarMenuItem key={item.id}>
+                        <SidebarMenuButton
+                          isActive={active}
+                          tooltip={item.label}
+                          onClick={() => setTab(item.id)}
+                          className={`relative h-9 rounded-xl px-2.5 text-[13px] font-medium transition ${
+                            active
+                              ? "!bg-white/70 !text-foreground shadow-[0_1px_0_0_rgba(255,255,255,0.9)_inset,0_8px_20px_-12px_color-mix(in_oklab,var(--brand)_30%,transparent)] data-[active=true]:!bg-white/70 data-[active=true]:!text-foreground"
+                              : "!text-muted-foreground hover:!bg-white/40 hover:!text-foreground"
+                          }`}
+                        >
+                          {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />}
+                          <Icon className="h-4 w-4" /><span>{item.label}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+
+        <SidebarFooter className="border-t border-white/40 p-2">
+          {!collapsed && email && (
+            <div className="mb-2 truncate px-2.5 text-[10.5px] text-muted-foreground">{email}</div>
+          )}
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Sair"
+                onClick={onLogout}
+                className="h-9 rounded-xl px-2.5 text-[13px] font-medium !text-muted-foreground hover:!bg-white/40 hover:!text-foreground"
+              >
+                <LogOut className="h-4 w-4" /><span>Sair</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </div>
     </Sidebar>
   );
 }
+
