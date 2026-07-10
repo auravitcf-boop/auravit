@@ -112,7 +112,14 @@ function AuthPage() {
           <div>
             <Label htmlFor="password">Senha</Label>
             <Input id="password" type="password" value={password}
-              onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+              onChange={(e) => setPassword(e.target.value)} required
+              minLength={mode === "signup" ? 8 : 6}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+            {mode === "signup" && (
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                Mínimo 8 caracteres. Evite senhas comuns (ex.: "12345678", "senha123") — elas são bloqueadas por segurança.
+              </p>
+            )}
           </div>
 
           <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
