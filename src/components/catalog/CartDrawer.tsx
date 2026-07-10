@@ -116,7 +116,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       }
 
       await createOrder({
-        clientId: myClient.id,
+        clientId: client.id,
         clientName: parsed.data.name,
         clientPhone: parsed.data.phone,
         discountType: "none",
