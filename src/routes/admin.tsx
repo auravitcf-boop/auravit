@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowUpRight, Circle, Wallet,
+  ShoppingCart, Users, ArrowUpRight, Circle, Wallet, Scale,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ const OrdersTab     = lazy(() => import("@/components/admin/OrdersTab").then(m =
 const FollowUpsTab  = lazy(() => import("@/components/admin/FollowUpsTab").then(m => ({ default: m.FollowUpsTab })));
 const ExpensesTab   = lazy(() => import("@/components/admin/ExpensesTab").then(m => ({ default: m.ExpensesTab })));
 const OperationTab  = lazy(() => import("@/components/admin/OperationTab").then(m => ({ default: m.OperationTab })));
+const ComparatorTab = lazy(() => import("@/components/admin/ComparatorTab").then(m => ({ default: m.ComparatorTab })));
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "operation" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses";
+type Tab = "dashboard" | "operation" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses" | "comparator";
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
   { group: "Visão geral", items: [
@@ -55,6 +56,9 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
   ]},
+  { group: "Ferramentas", items: [
+    { id: "comparator", label: "Comparador", icon: Scale },
+  ]},
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
@@ -66,6 +70,7 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Criação, descontos e status por operação." },
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos clínicos e reengajamento agendado." },
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento." },
+  comparator:{ eyebrow: "Ferramentas", title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros — encontre a melhor combinação." },
 };
 
 function AdminPage() {
@@ -158,6 +163,7 @@ function AdminPage() {
                 {tab === "orders" && <OrdersTab />}
                 {tab === "followups" && <FollowUpsTab />}
                 {tab === "expenses" && <ExpensesTab />}
+                {tab === "comparator" && <ComparatorTab />}
               </Suspense>
             </div>
           </main>
@@ -175,7 +181,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: cats = [] } = useCategories();
   const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, operation: null, followups: null,
+    dashboard: null, operation: null, followups: null, comparator: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
