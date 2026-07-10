@@ -1,0 +1,324 @@
+import { useMemo, useState } from "react";
+import {
+  Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
+  MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { brl } from "@/utils/format";
+import {
+  useOrders, useDeliverers, useDelivererMutations,
+  useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
+} from "@/hooks/useDb";
+import type { Order, OrderStatus, PaymentMethod } from "@/types";
+import { ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
+
+const METHODS: PaymentMethod[] = ["pix", "cartao", "boleto", "dinheiro", "transferencia"];
+
+function isToday(ts: number) {
+  const d = new Date(ts);
+  const t = new Date();
+  return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+}
+
+function timeAgo(ts: number) {
+  const mins = Math.floor((Date.now() - ts) / 60000);
+  if (mins < 1) return "agora";
+  if (mins < 60) return `${mins} min`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} h`;
+  return `${Math.floor(hrs / 24)} d`;
+}
+
+export function OperationTab() {
+  useRealtimeOperations(true);
+  const { data: orders = [] } = useOrders();
+  const { data: deliverers = [] } = useDeliverers();
+
+  const todayOrders = useMemo(() => orders.filter((o) => isToday(o.createdAt)), [orders]);
+  const active = useMemo(
+    () => orders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
+    [orders],
+  );
+
+  const pending = active.filter((o) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
+  const separating = active.filter((o) => o.status === "separating");
+  const delivering = active.filter((o) => o.status === "delivering");
+  const deliveredToday = todayOrders.filter((o) => o.status === "delivered" || o.status === "completed");
+  const aReceber = active.filter((o) => !o.paymentReceived).reduce((s, o) => s + o.total, 0);
+  const aguardandoContato = active.filter((o) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending" || o.status === "received"));
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
+          <Radio className="h-3.5 w-3.5 animate-pulse text-leaf" />
+          Painel em tempo real · atualiza automaticamente
+        </div>
+        <DelivererManager deliverers={deliverers} />
+      </div>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes"     value={pending.length}     tone="amber" />
+        <Kpi icon={<Boxes className="h-4 w-4" />} label="Em separação"  value={separating.length}  tone="blue" />
+        <Kpi icon={<Truck className="h-4 w-4" />} label="Saíram"        value={delivering.length}  tone="violet" />
+        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Entregues hoje" value={deliveredToday.length} tone="leaf" />
+        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A receber" value={brl(aReceber)}     tone="rose" />
+        <Kpi icon={<MessageCircle className="h-4 w-4" />} label="Aguardando contato" value={aguardandoContato.length} tone="orange" />
+      </div>
+
+      {/* Colunas por status */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Column title="Pendentes / Confirmados" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
+        <Column title="Em separação" icon={<Boxes className="h-4 w-4" />} orders={separating} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
+        <Column title="Saíram para entrega" icon={<Truck className="h-4 w-4" />} orders={delivering} deliverers={deliverers} nextStatus="delivered" nextLabel="Marcar entregue" />
+      </div>
+
+      {aguardandoContato.length > 0 && (
+        <section className="glass rounded-2xl p-5">
+          <div className="mb-3 flex items-center gap-2">
+            <MessageCircle className="h-4 w-4 text-orange-500" />
+            <h3 className="font-display text-base">Clientes aguardando contato</h3>
+            <span className="text-xs text-muted-foreground">(pedido parado há mais de 30 min)</span>
+          </div>
+          <ul className="divide-y divide-border/60">
+            {aguardandoContato.map((o) => (
+              <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <div className="min-w-0">
+                  <div className="truncate font-medium">{o.clientName}</div>
+                  <div className="text-xs text-muted-foreground">Pedido há {timeAgo(o.createdAt)} · {brl(o.total)}</div>
+                </div>
+                {o.clientPhone && (
+                  <a
+                    href={`https://wa.me/${o.clientPhone.replace(/\D/g, "")}`}
+                    target="_blank" rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
+                  >
+                    <Phone className="h-3 w-3" /> WhatsApp
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+// ----------------- KPI card -----------------
+const TONE: Record<string, string> = {
+  amber: "text-amber-600 bg-amber-500/10",
+  blue: "text-blue-600 bg-blue-500/10",
+  violet: "text-violet-600 bg-violet-500/10",
+  leaf: "text-leaf bg-leaf/10",
+  rose: "text-rose-600 bg-rose-500/10",
+  orange: "text-orange-600 bg-orange-500/10",
+};
+
+function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
+  return (
+    <div className="glass rounded-2xl p-4">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
+        <span className={`grid h-7 w-7 place-items-center rounded-full ${TONE[tone] ?? ""}`}>{icon}</span>
+      </div>
+      <div className="num mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+    </div>
+  );
+}
+
+// ----------------- Column -----------------
+function Column({
+  title, icon, orders, deliverers, nextStatus, nextLabel,
+}: {
+  title: string; icon: React.ReactNode; orders: Order[];
+  deliverers: { id: string; name: string; active: boolean }[];
+  nextStatus: OrderStatus; nextLabel: string;
+}) {
+  return (
+    <section className="glass rounded-2xl p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
+          <h3 className="font-display text-sm">{title}</h3>
+        </div>
+        <span className="num text-xs text-muted-foreground">{orders.length}</span>
+      </div>
+      {orders.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border/60 py-8 text-center text-xs text-muted-foreground">
+          Sem pedidos nesta etapa.
+        </div>
+      ) : (
+        <ul className="space-y-2">
+          {orders.map((o) => (
+            <OrderCard key={o.id} order={o} deliverers={deliverers} nextStatus={nextStatus} nextLabel={nextLabel} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function OrderCard({
+  order, deliverers, nextStatus, nextLabel,
+}: {
+  order: Order;
+  deliverers: { id: string; name: string; active: boolean }[];
+  nextStatus: OrderStatus; nextLabel: string;
+}) {
+  const { setStatus } = useOrderMutations();
+  const { assignDeliverer, markPayment } = useOrderOperationMutations();
+  const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
+
+  return (
+    <li className="rounded-xl border border-border/60 bg-white/60 p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-sm font-medium">{order.clientName}</div>
+          <div className="text-[11px] text-muted-foreground">
+            {timeAgo(order.createdAt)} · <span className="num">{brl(order.total)}</span> · {order.items.length} it.
+          </div>
+        </div>
+        <Badge variant="outline" className="text-[10px]">{ORDER_STATUS_LABEL[order.status]}</Badge>
+      </div>
+
+      {nextStatus === "delivering" && (
+        <div className="mt-2 flex items-center gap-1.5">
+          <Bike className="h-3.5 w-3.5 text-muted-foreground" />
+          <Select
+            value={order.delivererId ?? "none"}
+            onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
+          >
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Entregador" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sem entregador</SelectItem>
+              {activeDeliverers.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {order.delivererName && nextStatus !== "delivering" && (
+        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <Bike className="h-3 w-3" /> {order.delivererName}
+        </div>
+      )}
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Select
+            value={order.paymentMethod ?? "none"}
+            onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
+          >
+            <SelectTrigger className="h-7 w-[110px] text-[11px]"><SelectValue placeholder="Pagamento" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">—</SelectItem>
+              {METHODS.map((m) => <SelectItem key={m} value={m}>{PAYMENT_LABELS[m]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Switch
+              checked={!!order.paymentReceived}
+              onCheckedChange={(v) => markPayment.mutate({ id: order.id, received: v })}
+            /> Pago
+          </label>
+        </div>
+        <Button
+          size="sm" className="h-7 text-[11px]"
+          onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
+            onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
+          })}
+        >
+          {nextLabel}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+// ----------------- Deliverer manager dialog -----------------
+function DelivererManager({ deliverers }: { deliverers: { id: string; name: string; phone: string; active: boolean }[] }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const { upsert, remove } = useDelivererMutations();
+
+  const submit = () => {
+    if (!name.trim()) { toast.error("Informe o nome"); return; }
+    upsert.mutate({ name: name.trim(), phone: phone.trim(), active: true }, {
+      onSuccess: () => { setName(""); setPhone(""); toast.success("Entregador cadastrado"); },
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="h-8 text-xs">
+          <UserCog className="mr-1.5 h-3.5 w-3.5" /> Entregadores
+          <span className="num ml-1.5 text-muted-foreground">({deliverers.length})</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>Entregadores</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-xs">Nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: João" />
+            </div>
+            <div>
+              <Label className="text-xs">Telefone</Label>
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(00) 00000-0000" />
+            </div>
+          </div>
+          <Button onClick={submit} className="w-full" size="sm">
+            <Plus className="mr-1.5 h-4 w-4" /> Adicionar
+          </Button>
+
+          <div className="max-h-64 overflow-y-auto rounded-lg border border-border/60">
+            {deliverers.length === 0 ? (
+              <div className="p-6 text-center text-xs text-muted-foreground">Nenhum entregador cadastrado.</div>
+            ) : (
+              <ul className="divide-y divide-border/60">
+                {deliverers.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between gap-2 p-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium">{d.name}</div>
+                      <div className="text-[11px] text-muted-foreground">{d.phone || "sem telefone"}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={d.active}
+                        onCheckedChange={(v) => upsert.mutate({ id: d.id, name: d.name, phone: d.phone, active: v })}
+                      />
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                        onClick={() => remove.mutate(d.id)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Fechar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
