@@ -2,42 +2,34 @@ import { useMemo } from "react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { storage } from "@/services/storage";
-import { useLocalValue } from "@/hooks/useLocalState";
 import { brl, digitsOnly, formatDate } from "@/utils/format";
 import type { Client, Order } from "@/types";
 import { StatusBadge } from "./DashboardTab";
 import { followUpStatus, orderFollowUpAt } from "@/utils/followup";
+import { useOrders } from "@/hooks/useDb";
 
 export function ClientHistoryDialog({
-  client,
-  onClose,
+  client, onClose,
 }: {
   client: Client | null;
   onClose: () => void;
 }) {
-  const orders = useLocalValue("auravit:orders", storage.getOrders);
+  const { data: orders = [] } = useOrders();
 
   const clientOrders = useMemo<Order[]>(() => {
     if (!client) return [];
     const wa = digitsOnly(client.whatsapp);
     return orders
-      .filter(
-        (o) =>
-          o.clientId === client.id || digitsOnly(o.clientPhone) === wa,
-      )
+      .filter((o) => o.clientId === client.id || digitsOnly(o.clientPhone) === wa)
       .sort((a, b) => b.createdAt - a.createdAt);
   }, [orders, client]);
 
   const stats = useMemo(() => {
-    const total = clientOrders
-      .filter((o) => o.status !== "cancelled")
-      .reduce((s, o) => s + o.total, 0);
+    const total = clientOrders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
     const first = clientOrders[clientOrders.length - 1]?.createdAt;
     const last = clientOrders[0]?.createdAt;
     const days = first && last && clientOrders.length > 1
-      ? Math.max(1, Math.round((last - first) / (24 * 3600 * 1000)))
-      : 0;
+      ? Math.max(1, Math.round((last - first) / (24 * 3600 * 1000))) : 0;
     const freq = days > 0 ? (clientOrders.length / (days / 30)).toFixed(1) : "—";
     return { total, count: clientOrders.length, freq };
   }, [clientOrders]);
@@ -46,12 +38,8 @@ export function ClientHistoryDialog({
     <Dialog open={!!client} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="glass-strong max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">
-            {client?.name}
-          </DialogTitle>
-          <p className="font-mono text-xs text-muted-foreground">
-            WhatsApp {client?.whatsapp}
-          </p>
+          <DialogTitle className="font-display text-2xl">{client?.name}</DialogTitle>
+          <p className="font-mono text-xs text-muted-foreground">WhatsApp {client?.whatsapp}</p>
         </DialogHeader>
 
         <div className="grid grid-cols-3 gap-3">
@@ -63,9 +51,7 @@ export function ClientHistoryDialog({
         <div className="mt-4">
           <h4 className="mb-2 text-sm font-medium">Histórico de compras</h4>
           {clientOrders.length === 0 ? (
-            <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">
-              Nenhuma compra registrada.
-            </div>
+            <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">Nenhuma compra registrada.</div>
           ) : (
             <ul className="space-y-2">
               {clientOrders.map((o) => {
@@ -75,9 +61,7 @@ export function ClientHistoryDialog({
                   <li key={o.id} className="glass rounded-2xl p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="text-sm font-medium">
-                          {formatDate(o.createdAt)}
-                        </div>
+                        <div className="text-sm font-medium">{formatDate(o.createdAt)}</div>
                         <div className="text-xs text-muted-foreground">
                           {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                         </div>
@@ -88,10 +72,10 @@ export function ClientHistoryDialog({
                       </div>
                     </div>
                     <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                      {o.items.map((it) => (
-                        <li key={it.productId} className="flex justify-between">
+                      {o.items.map((it, idx) => (
+                        <li key={it.id ?? idx} className="flex justify-between">
                           <span>{it.quantity}× {it.name}</span>
-                          <span className="font-mono">{brl(it.price * it.quantity)}</span>
+                          <span className="font-mono">{brl((it.lineTotal ?? it.price * it.quantity))}</span>
                         </li>
                       ))}
                     </ul>
@@ -114,9 +98,7 @@ export function ClientHistoryDialog({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="glass rounded-2xl p-3 text-center">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </div>
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-1 font-mono text-lg font-semibold">{value}</div>
     </div>
   );

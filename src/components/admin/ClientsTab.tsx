@@ -13,11 +13,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { storage } from "@/services/storage";
-import { useLocalValue } from "@/hooks/useLocalState";
 import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
+import { useClients, useClientMutations } from "@/hooks/useDb";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
@@ -25,7 +24,8 @@ const schema = z.object({
 });
 
 export function ClientsTab() {
-  const clients = useLocalValue("auravit:clients", storage.getClients);
+  const { data: clients = [] } = useClients();
+  const { upsert, remove } = useClientMutations();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
@@ -35,45 +35,25 @@ export function ClientsTab() {
 
   const filtered = useMemo(() => {
     if (!q.trim()) return clients;
-    return clients.filter((c) =>
-      `${c.name} ${c.whatsapp}`.toLowerCase().includes(q.toLowerCase()),
-    );
+    return clients.filter((c) => `${c.name} ${c.whatsapp}`.toLowerCase().includes(q.toLowerCase()));
   }, [clients, q]);
 
-  const openNew = () => {
-    setEditing(null);
-    setForm({ name: "", whatsapp: "" });
-    setOpen(true);
-  };
-  const openEdit = (c: Client) => {
-    setEditing(c);
-    setForm({ name: c.name, whatsapp: c.whatsapp });
-    setOpen(true);
-  };
+  const openNew = () => { setEditing(null); setForm({ name: "", whatsapp: "" }); setOpen(true); };
+  const openEdit = (c: Client) => { setEditing(c); setForm({ name: c.name, whatsapp: c.whatsapp }); setOpen(true); };
 
-  const save = () => {
+  const save = async () => {
     const parsed = schema.safeParse(form);
-    if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
-      return;
-    }
-    const list = storage.getClients();
-    if (editing) {
-      storage.setClients(
-        list.map((x) => (x.id === editing.id ? { ...editing, ...parsed.data } : x)),
-      );
-      toast.success("Cliente atualizado");
-    } else {
-      const c: Client = { id: crypto.randomUUID(), createdAt: Date.now(), ...parsed.data };
-      storage.setClients([c, ...list]);
-      toast.success("Cliente cadastrado");
-    }
-    setOpen(false);
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
+    try {
+      await upsert.mutateAsync({ id: editing?.id, ...parsed.data });
+      toast.success(editing ? "Cliente atualizado" : "Cliente cadastrado");
+      setOpen(false);
+    } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!toDelete) return;
-    storage.setClients(storage.getClients().filter((x) => x.id !== toDelete.id));
+    await remove.mutateAsync(toDelete.id);
     toast.success("Cliente excluído");
     setToDelete(null);
   };
@@ -83,12 +63,9 @@ export function ClientsTab() {
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+          <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nome ou WhatsApp..."
-            className="h-9 border-border/60 bg-white pl-9 text-sm"
-          />
+            className="h-9 border-border/60 bg-white pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
@@ -98,13 +75,10 @@ export function ClientsTab() {
         </div>
       </div>
 
-
       <div className="surface overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">
-            {clients.length === 0
-              ? "Nenhum cliente cadastrado ainda."
-              : "Nenhum cliente corresponde à busca."}
+            {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
           </div>
         ) : (
           <ul className="divide-y divide-border/50">
@@ -115,33 +89,18 @@ export function ClientsTab() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-foreground">{c.name}</div>
-                  <div className="num mt-0.5 text-[11px] text-muted-foreground">
-                    {c.whatsapp}
-                  </div>
+                  <div className="num mt-0.5 text-[11px] text-muted-foreground">{c.whatsapp}</div>
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <button
-                    onClick={() => setHistoryOf(c)}
+                  <button onClick={() => setHistoryOf(c)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
-                    aria-label="Histórico"
-                    title="Ver histórico"
-                  >
-                    <History className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={() => openEdit(c)}
+                    aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
+                  <button onClick={() => openEdit(c)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
-                    aria-label="Editar"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={() => setToDelete(c)}
+                    aria-label="Editar"><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => setToDelete(c)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
-                    aria-label="Excluir"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </li>
             ))}
@@ -149,37 +108,20 @@ export function ClientsTab() {
         )}
       </div>
 
-
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="glass-strong">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl">
-              {editing ? "Editar cliente" : "Novo cliente"}
-            </DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div>
-              <Label>Nome</Label>
-              <Input
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </div>
+            <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
             <div>
               <Label>WhatsApp</Label>
-              <Input
-                value={form.whatsapp}
-                onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })}
-                inputMode="tel"
-                placeholder="(11) 99999-9999"
-              />
+              <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })}
+                inputMode="tel" placeholder="(11) 99999-9999" />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="gradient-brand text-primary-foreground">
-              <Plus className="mr-1 h-4 w-4" /> Salvar
-            </Button>
+            <Button onClick={save} className="gradient-brand text-primary-foreground"><Plus className="mr-1 h-4 w-4" /> Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -190,9 +132,7 @@ export function ClientsTab() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir cliente?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Essa ação não pode ser desfeita. O cliente será removido permanentemente.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Essa ação não pode ser desfeita.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
