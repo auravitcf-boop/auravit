@@ -76,7 +76,14 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
 function AdminPage() {
   const navigate = useNavigate();
   const { session, isAdmin, loading, user } = useAuth();
-  const [tab, setTab] = useState<Tab>("dashboard");
+  const [tab, setTab] = useState<Tab>(() => {
+    if (typeof window === "undefined") return "dashboard";
+    const saved = window.localStorage.getItem("admin.tab") as Tab | null;
+    return saved && saved in TAB_META ? saved : "dashboard";
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") window.localStorage.setItem("admin.tab", tab);
+  }, [tab]);
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
