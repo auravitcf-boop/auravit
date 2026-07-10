@@ -21,8 +21,8 @@ import {
 } from "@/hooks/useComparator";
 import type { CompStore } from "@/services/comparator";
 
-type Form = { id?: string; name: string; city_id: string; notes: string; active: boolean };
-const emptyForm: Form = { name: "", city_id: "", notes: "", active: true };
+type Form = { id?: string; name: string; city_id: string; notes: string; whatsapp: string; website: string; active: boolean };
+const emptyForm: Form = { name: "", city_id: "", notes: "", whatsapp: "", website: "", active: true };
 
 export function StoresSection() {
   const { data: cities = [] } = useCompCities();
@@ -48,7 +48,8 @@ export function StoresSection() {
     setForm({ ...emptyForm, city_id: cities[0].id });
   };
   const openEdit = (st: CompStore) => setForm({
-    id: st.id, name: st.name, city_id: st.city_id, notes: st.notes ?? "", active: st.active,
+    id: st.id, name: st.name, city_id: st.city_id, notes: st.notes ?? "",
+    whatsapp: st.whatsapp ?? "", website: st.website ?? "", active: st.active,
   });
 
   const doSave = async () => {
@@ -57,7 +58,10 @@ export function StoresSection() {
     if (!form.city_id) return toast.error("Selecione a cidade");
     await upsert.mutateAsync({
       id: form.id, name: form.name.trim(), city_id: form.city_id,
-      notes: form.notes.trim() || null, active: form.active,
+      notes: form.notes.trim() || null,
+      whatsapp: form.whatsapp.trim() || null,
+      website: form.website.trim() || null,
+      active: form.active,
     });
     toast.success(form.id ? "Loja atualizada" : "Loja criada");
     setForm(null);
