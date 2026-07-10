@@ -31,8 +31,8 @@ function AuthPage() {
 
   useEffect(() => {
     if (loading || !session) return;
-    navigate({ to: isAdmin ? "/admin" : "/minha-conta", replace: true });
-  }, [session, isAdmin, loading, navigate]);
+    navigate({ to: "/", replace: true });
+  }, [session, loading, navigate]);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
