@@ -64,7 +64,8 @@ export function FreightersSection() {
   const openEdit = (f: CompFreighter) => setForm({
     id: f.id, name: f.name, city_id: f.city_id,
     freight_value: String(f.freight_value),
-    freight_type: f.freight_type, notes: f.notes ?? "", active: f.active,
+    freight_type: f.freight_type, notes: f.notes ?? "",
+    whatsapp: f.whatsapp ?? "", active: f.active,
   });
 
   const doSave = async () => {
@@ -76,7 +77,9 @@ export function FreightersSection() {
     await upsert.mutateAsync({
       id: form.id, name: form.name.trim(), city_id: form.city_id,
       freight_value: value, freight_type: form.freight_type,
-      notes: form.notes.trim() || null, active: form.active,
+      notes: form.notes.trim() || null,
+      whatsapp: form.whatsapp.trim() || null,
+      active: form.active,
     });
     toast.success(form.id ? "Freteiro atualizado" : "Freteiro criado");
     setForm(null);
