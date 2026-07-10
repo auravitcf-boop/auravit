@@ -57,54 +57,38 @@ function CatalogPage() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-white/40 glass">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Logo />
-          <a href="#catalogo" className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground md:inline">Catálogo</a>
-          <div className="flex items-center gap-2">
-            <button onClick={() => setCartOpen(true)}
-              className="relative rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
-              <ShoppingBag className="mr-1.5 inline h-4 w-4" />
-              <span className="hidden sm:inline">Carrinho</span>
-              {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+          <nav className="flex items-center gap-1 sm:gap-1.5">
+            <NavItem as="a" href="#catalogo" icon={<Search className="h-4 w-4" />} label="Catálogo" />
+            <NavItem
+              as="button"
+              onClick={() => setCartOpen(true)}
+              icon={<ShoppingBag className="h-4 w-4" />}
+              label="Carrinho"
+              badge={cartCount > 0 ? cartCount : undefined}
+            />
             {session ? (
               <>
-                <Link to="/minha-conta" search={{ tab: "favorites" }}
-                  className="hidden rounded-full glass px-3 py-2 text-sm font-medium text-foreground transition hover:bg-white sm:inline-flex"
-                  aria-label="Favoritos">
-                  <Heart className="h-4 w-4" />
-                </Link>
-                <Link to="/minha-conta" search={{ tab: "orders" }}
-                  className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
-                  <Package className="mr-1.5 inline h-4 w-4" />
-                  <span className="hidden sm:inline">Meus pedidos</span>
-                </Link>
-                <Link to="/minha-conta" search={{ tab: "profile" }}
-                  className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
-                  <UserRound className="mr-1.5 inline h-4 w-4" />
-                  <span className="hidden sm:inline">Minha conta</span>
-                </Link>
+                <NavItem as="link" to="/minha-conta" search={{ tab: "favorites" }} icon={<Heart className="h-4 w-4" />} label="Favoritos" />
+                <NavItem as="link" to="/minha-conta" search={{ tab: "orders" }} icon={<Package className="h-4 w-4" />} label="Meus pedidos" />
+                <NavItem as="link" to="/minha-conta" search={{ tab: "profile" }} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
                 {isAdmin && (
-                  <Link to="/admin"
-                    className="hidden rounded-full glass px-3 py-2 text-xs font-medium text-muted-foreground transition hover:text-foreground sm:inline-flex">
+                  <Link
+                    to="/admin"
+                    className="ml-1 hidden rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary transition hover:bg-primary/10 md:inline-flex"
+                  >
                     Admin
                   </Link>
                 )}
               </>
             ) : (
-              <Link to="/auth"
-                className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
-                <LogIn className="mr-1.5 inline h-4 w-4" />
-                <span className="hidden sm:inline">Entrar</span>
-              </Link>
+              <NavItem as="link" to="/auth" icon={<LogIn className="h-4 w-4" />} label="Entrar" />
             )}
-          </div>
+          </nav>
         </div>
       </header>
+
 
 
       <section className="relative overflow-hidden border-b border-border/40">
@@ -190,4 +174,50 @@ function Greeting({ name }: { name: string | null }) {
   if (!saudacao) return <>Olá, seja bem-vindo!</>;
   return <>Olá{first ? `, ${first}` : ""}, {saudacao}!</>;
 }
+
+type NavItemProps = {
+  icon: React.ReactNode;
+  label: string;
+  badge?: number;
+} & (
+  | { as: "link"; to: string; search?: Record<string, string>; onClick?: never; href?: never }
+  | { as: "a"; href: string; onClick?: never; to?: never; search?: never }
+  | { as: "button"; onClick: () => void; to?: never; search?: never; href?: never }
+);
+
+function NavItem(props: NavItemProps) {
+  const base =
+    "relative inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-[13px] font-medium text-foreground/80 transition hover:bg-white hover:text-foreground";
+  const inner = (
+    <>
+      {props.icon}
+      <span className="hidden md:inline">{props.label}</span>
+      {props.badge !== undefined && (
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+          {props.badge}
+        </span>
+      )}
+    </>
+  );
+  if (props.as === "link") {
+    return (
+      <Link to={props.to} search={props.search as never} className={base} aria-label={props.label}>
+        {inner}
+      </Link>
+    );
+  }
+  if (props.as === "a") {
+    return (
+      <a href={props.href} className={base} aria-label={props.label}>
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={props.onClick} className={base} aria-label={props.label}>
+      {inner}
+    </button>
+  );
+}
+
 
