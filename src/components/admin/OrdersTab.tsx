@@ -1,3 +1,4 @@
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
 import { ChevronDown, Percent, Plus, Search, Trash2, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
@@ -107,6 +108,12 @@ export function OrdersTab() {
 
                   <StatusBadge status={o.status} />
 
+                  <WhatsAppButton
+                    phone={o.clientPhone}
+                    message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
+                    size="md"
+                  />
+
                   <Select value={o.status} onValueChange={(v) => setStatus.mutate({ id: o.id, status: v as OrderStatus })}>
                     <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
                       <SelectValue />
@@ -119,6 +126,7 @@ export function OrdersTab() {
                   <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
                     <Trash2 className="h-4 w-4" />
                   </button>
+
                 </div>
 
                 {open && <OrderExpanded order={o} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
