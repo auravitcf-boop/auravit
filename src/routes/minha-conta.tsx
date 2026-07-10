@@ -46,10 +46,17 @@ function MyAccountPage() {
   const { data: products = [] } = useProducts(true);
   const { remove: rmFav } = useFavoriteMutations();
   const signOut = useSignOut();
+  const [activeTab, setActiveTab] = useState<TabValue>(() => {
+    if (typeof window === "undefined") return "orders";
+    const p = new URLSearchParams(window.location.search).get("tab");
+    return p === "favorites" || p === "profile" ? p : "orders";
+  });
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
   }, [session, loading, navigate]);
+
+
 
   const favProducts = useMemo(
     () => favs.map((f) => products.find((p) => p.id === f.productId)).filter(Boolean) as Product[],
@@ -107,7 +114,7 @@ function MyAccountPage() {
           <p className="mt-1 text-sm text-muted-foreground">Acompanhe seus pedidos, favoritos e dados de contato.</p>
         </div>
 
-        <Tabs value={Route.useSearch().tab ?? "orders"} onValueChange={(v) => navigate({ to: "/minha-conta", search: { tab: v as TabValue } })} className="w-full">
+        <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as TabValue); window.history.replaceState(null, "", `/minha-conta?tab=${v}`); }} className="w-full">
           <TabsList className="grid w-full grid-cols-3 max-w-md">
             <TabsTrigger value="orders"><Package className="mr-1.5 h-4 w-4" />Pedidos</TabsTrigger>
             <TabsTrigger value="favorites"><Heart className="mr-1.5 h-4 w-4" />Favoritos</TabsTrigger>
