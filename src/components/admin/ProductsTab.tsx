@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
-import { Pencil, PackagePlus, Search, Trash2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ImagePlus, Pencil, PackagePlus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,7 @@ const schema = z.object({
   shippingCost: z.number().nonnegative(),
   dosesPerUnit: z.number().positive(),
   weeksPerDose: z.number().positive(),
-  image: z.string().trim().url("URL inválida"),
+  image: z.string().trim().min(1, "Envie uma imagem do produto"),
 });
 
 type Form = {
