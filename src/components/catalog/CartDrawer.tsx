@@ -94,7 +94,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   };
 
   const submit = async () => {
-    if (!session || !myClient) {
+    if (authLoading) return;
+    if (!session) {
       toast.error("Faça login para finalizar o pedido");
       goLogin();
       return;
@@ -104,8 +105,13 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     if (lines.length === 0) return toast.error("Carrinho vazio");
     setBusy(true);
     try {
+      // Garante que exista uma ficha de cliente para o usuário logado
+      const client = myClient
+        ? myClient
+        : await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
+
       // Atualiza dados de contato se o cliente ajustou
-      if (parsed.data.name !== myClient.name || digitsOnly(parsed.data.phone) !== digitsOnly(myClient.whatsapp)) {
+      if (parsed.data.name !== client.name || digitsOnly(parsed.data.phone) !== digitsOnly(client.whatsapp)) {
         await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
       }
 
