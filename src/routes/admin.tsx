@@ -145,6 +145,7 @@ function AdminPage() {
           <main className="flex-1 px-4 py-8 sm:px-8 sm:py-10">
             <div className="mx-auto max-w-7xl animate-fade-in">
               {tab === "dashboard" && <DashboardTab />}
+              {tab === "operation" && <OperationTab />}
               {tab === "products" && <ProductsTab />}
               {tab === "categories" && <CategoriesTab />}
               {tab === "clients" && <ClientsTab />}
