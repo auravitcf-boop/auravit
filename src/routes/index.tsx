@@ -97,24 +97,24 @@ function CatalogPage() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (queryInput !== query) {
-        navigate({ search: (prev) => ({ ...prev, q: queryInput, page: 1 }), replace: true });
+        navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: queryInput, page: 1 }), replace: true });
       }
     }, 250);
     return () => clearTimeout(t);
   }, [queryInput, query, navigate]);
 
   const setCategory = (c: string) =>
-    navigate({ search: (prev) => ({ ...prev, cat: c, sub: "", page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, cat: c, sub: "", page: 1 }), replace: true });
   const setSubcategory = (s: string) =>
-    navigate({ search: (prev) => ({ ...prev, sub: s, page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sub: s, page: 1 }), replace: true });
   const setBrand = (b: string) =>
-    navigate({ search: (prev) => ({ ...prev, brand: b, page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, brand: b, page: 1 }), replace: true });
   const setPage = (p: number) =>
-    navigate({ search: (prev) => ({ ...prev, page: p }), replace: false });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }), replace: false });
   const setPageSize = (s: number) =>
-    navigate({ search: (prev) => ({ ...prev, size: s, page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, size: s, page: 1 }), replace: true });
   const clearFilters = () =>
-    navigate({ search: (prev) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
 
   const cartCount = useCartCount();
   const { session, isAdmin } = useAuth();
@@ -158,7 +158,7 @@ function CatalogPage() {
 
   useEffect(() => {
     if (page > totalPages) {
-      navigate({ search: (prev) => ({ ...prev, page: totalPages }), replace: true });
+      navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: totalPages }), replace: true });
     }
   }, [page, totalPages, navigate]);
 
