@@ -8,6 +8,8 @@ export type CompStore = {
   city_id: string;
   name: string;
   notes: string | null;
+  whatsapp: string | null;
+  website: string | null;
   active: boolean;
   created_at: string;
   updated_at: string;
@@ -21,6 +23,7 @@ export type CompFreighter = {
   freight_value: number;
   freight_type: CompFreightType;
   notes: string | null;
+  whatsapp: string | null;
   active: boolean;
   created_at: string;
   updated_at: string;
@@ -80,6 +83,8 @@ export async function upsertCompStore(input: Partial<CompStore> & { name: string
     name: input.name,
     city_id: input.city_id,
     notes: input.notes ?? null,
+    whatsapp: input.whatsapp ?? null,
+    website: input.website ?? null,
     active: input.active ?? true,
   };
   const q = input.id
@@ -106,6 +111,7 @@ export async function upsertCompFreighter(
     freight_value: input.freight_value ?? 0,
     freight_type: (input.freight_type ?? "fixed") as CompFreightType,
     notes: input.notes ?? null,
+    whatsapp: input.whatsapp ?? null,
     active: input.active ?? true,
   };
   const q = input.id
