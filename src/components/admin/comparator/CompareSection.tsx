@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Trophy, TrendingDown, Package } from "lucide-react";
+import { Trophy, TrendingDown, Package, Minus, Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -7,7 +9,14 @@ import {
   useCompCities, useCompStores, useCompFreighters,
   useCompProducts, useCompPrices,
 } from "@/hooks/useComparator";
+import type { CompFreightType } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+
+const FREIGHT_LABEL: Record<CompFreightType, string> = {
+  fixed: "fixo",
+  per_product: "por produto",
+  per_order: "por pedido",
+};
 
 type Row = {
   key: string;
@@ -16,8 +25,11 @@ type Row = {
   cityName: string;
   freighterId: string;
   freighterName: string;
-  freightValue: number;
+  freightUnit: number;
+  freightType: CompFreightType | "none";
+  freightTotal: number;
   productPrice: number;
+  productTotal: number;
   total: number;
 };
 
@@ -27,6 +39,7 @@ export function CompareSection() {
   const { data: stores = [] } = useCompStores();
   const { data: freighters = [] } = useCompFreighters();
   const [productId, setProductId] = useState<string>("");
+  const [qty, setQty] = useState<number>(1);
 
   const effectiveProductId = productId || products[0]?.id || "";
   const { data: prices = [] } = useCompPrices(effectiveProductId || undefined);
@@ -34,35 +47,42 @@ export function CompareSection() {
   const cityMap = useMemo(() => new Map(cities.map((c) => [c.id, c.name])), [cities]);
   const storeMap = useMemo(() => new Map(stores.map((s) => [s.id, s])), [stores]);
 
+  const safeQty = Math.max(1, Math.floor(qty || 1));
+
   const rows = useMemo<Row[]>(() => {
     if (!effectiveProductId) return [];
     const out: Row[] = [];
     for (const price of prices) {
       const store = storeMap.get(price.store_id);
       if (!store || !store.active) continue;
+      const productTotal = price.price * safeQty;
       const cityFreighters = freighters.filter((f) => f.city_id === store.city_id && f.active);
       if (cityFreighters.length === 0) {
         out.push({
           key: `${store.id}::none`, storeId: store.id, storeName: store.name,
           cityName: cityMap.get(store.city_id) ?? "—",
-          freighterId: "", freighterName: "Sem freteiro", freightValue: 0,
-          productPrice: price.price, total: price.price,
+          freighterId: "", freighterName: "Sem freteiro",
+          freightUnit: 0, freightType: "none", freightTotal: 0,
+          productPrice: price.price, productTotal, total: productTotal,
         });
         continue;
       }
       for (const f of cityFreighters) {
+        const freightTotal = f.freight_type === "per_product" ? f.freight_value * safeQty : f.freight_value;
         out.push({
           key: `${store.id}::${f.id}`,
           storeId: store.id, storeName: store.name,
           cityName: cityMap.get(store.city_id) ?? "—",
-          freighterId: f.id, freighterName: f.name, freightValue: f.freight_value,
-          productPrice: price.price, total: price.price + f.freight_value,
+          freighterId: f.id, freighterName: f.name,
+          freightUnit: f.freight_value, freightType: f.freight_type, freightTotal,
+          productPrice: price.price, productTotal,
+          total: productTotal + freightTotal,
         });
       }
     }
     out.sort((a, b) => a.total - b.total);
     return out;
-  }, [prices, storeMap, freighters, cityMap, effectiveProductId]);
+  }, [prices, storeMap, freighters, cityMap, effectiveProductId, safeQty]);
 
   const best = rows[0];
   const worst = rows[rows.length - 1];
@@ -74,7 +94,7 @@ export function CompareSection() {
   return (
     <div className="space-y-6">
       <div className="glass rounded-3xl p-5 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
           <div>
             <label className="eyebrow">Produto para comparar</label>
             <Select value={effectiveProductId} onValueChange={setProductId}>
@@ -87,6 +107,24 @@ export function CompareSection() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div>
+            <label className="eyebrow">Quantidade</label>
+            <div className="mt-2 flex h-11 items-center gap-1 rounded-md border border-border/60 bg-white px-1">
+              <Button type="button" variant="ghost" size="icon" className="h-9 w-9"
+                onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Diminuir">
+                <Minus className="h-4 w-4" />
+              </Button>
+              <Input
+                type="number" min={1} value={safeQty}
+                onChange={(e) => setQty(Number(e.target.value) || 1)}
+                className="num h-9 w-16 border-0 text-center text-base font-semibold shadow-none focus-visible:ring-0"
+              />
+              <Button type="button" variant="ghost" size="icon" className="h-9 w-9"
+                onClick={() => setQty((q) => q + 1)} aria-label="Aumentar">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           {best && (
             <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-4 text-white shadow-elegant">
@@ -139,8 +177,14 @@ export function CompareSection() {
                   </div>
                   <div className="num mt-1 text-[12px] text-muted-foreground">
                     Freteiro: <span className="font-medium text-foreground">{r.freighterName}</span>
-                    {" · "}Produto: {formatBRL(r.productPrice)}
-                    {" · "}Frete: {formatBRL(r.freightValue)}
+                    {r.freightType !== "none" && (
+                      <> {" "}<span className="chip text-[10px]">{FREIGHT_LABEL[r.freightType]}</span></>
+                    )}
+                    {" · "}Produto: {formatBRL(r.productPrice)} × {safeQty} = {formatBRL(r.productTotal)}
+                    {" · "}Frete: {formatBRL(r.freightTotal)}
+                    {r.freightType === "per_product" && safeQty > 1 && (
+                      <span className="opacity-70"> ({formatBRL(r.freightUnit)}/un)</span>
+                    )}
                   </div>
                 </div>
                 <div className="text-right">
