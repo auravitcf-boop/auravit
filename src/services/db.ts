@@ -77,6 +77,7 @@ function mapOrder(r: any, items: OrderItem[]): Order {
     discountType: (r.discount_type ?? "none") as DiscountType,
     discountValue: Number(r.discount_value ?? 0),
     discountAmount: Number(r.discount_amount ?? 0),
+    deliveryFee: Number(r.delivery_fee ?? 0),
     total: Number(r.total ?? 0),
     notes: r.notes ?? "",
     status: r.status,
