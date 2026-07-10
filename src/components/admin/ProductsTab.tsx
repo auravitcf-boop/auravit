@@ -119,6 +119,7 @@ export function ProductsTab() {
       dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
+      stockQuantity: p.stockQuantity != null ? String(p.stockQuantity) : "",
       hasBox: !!p.boxPrice,
       boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
       boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
