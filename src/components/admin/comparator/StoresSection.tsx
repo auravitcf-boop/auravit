@@ -128,6 +128,16 @@ export function StoresSection() {
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5">
+                  {(() => { const wa = waLink(st.whatsapp); return wa ? (
+                    <a href={wa} target="_blank" rel="noreferrer"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-50 hover:text-emerald-600"
+                      aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
+                  ) : null; })()}
+                  {(() => { const site = normalizeUrl(st.website); return site ? (
+                    <a href={site} target="_blank" rel="noreferrer"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                      aria-label="Site"><ExternalLink className="h-4 w-4" /></a>
+                  ) : null; })()}
                   <button onClick={() => openEdit(st)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
