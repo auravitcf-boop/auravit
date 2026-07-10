@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { LogIn, Mail, ShieldCheck, UserPlus } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
@@ -9,6 +10,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+
+const loginSchema = z.object({
+  email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
+  password: z.string().min(1, "Informe sua senha").max(200, "Senha muito longa"),
+});
+
+const signupSchema = z.object({
+  name: z.string().trim().min(2, "Nome muito curto").max(80, "Nome muito longo"),
+  email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
+  password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres").max(200, "Senha muito longa"),
+});
+
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -47,17 +60,26 @@ function AuthPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === "signup" && password.length < 8) {
-      toast.error("Use uma senha com pelo menos 8 caracteres.");
+
+    // Validação + sanitização (trim/max) antes de qualquer chamada.
+    const parsed = mode === "login"
+      ? loginSchema.safeParse({ email, password })
+      : signupSchema.safeParse({ name, email, password });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados informados.");
       return;
     }
+    const clean = parsed.data as { email: string; password: string; name?: string };
+
     setBusy(true);
     try {
       if (mode === "login") {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: clean.email, password: clean.password,
+        });
         if (error) throw error;
         const meta = (data.user?.user_metadata ?? {}) as { name?: string };
-        const rawName = (meta.name ?? email.split("@")[0] ?? "").trim();
+        const rawName = (meta.name ?? clean.email.split("@")[0] ?? "").trim();
         const first = rawName.split(" ")[0] || "por aqui";
         const now = new Date();
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -79,14 +101,15 @@ function AuthPage() {
 
       } else {
         const { error } = await supabase.auth.signUp({
-          email, password,
+          email: clean.email,
+          password: clean.password,
           options: {
-            data: { name },
+            data: { name: clean.name },
             emailRedirectTo: `${window.location.origin}/minha-conta`,
           },
         });
         if (error) throw error;
-        const first = name.trim().split(" ")[0] || "por aqui";
+        const first = (clean.name ?? "").split(" ")[0] || "por aqui";
         toast.success(`Bem-vindo(a), ${first}`, {
           description: "Sua conta Auravit foi criada com sucesso.",
           duration: 3500,
@@ -98,6 +121,7 @@ function AuthPage() {
     } finally {
       setBusy(false);
     }
+
   };
 
   return (
