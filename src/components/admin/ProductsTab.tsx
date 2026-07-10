@@ -105,12 +105,21 @@ export function ProductsTab() {
     setOpen(true);
   };
 
-  // Auto-ativa variação Caixa quando categoria for Tirzepatida
+  // Ao escolher Tirzepatida, aplicamos o protocolo padrão:
+  // ampola = 6 semanas, caixa = 4 ampolas × 6 sem = 24 semanas.
   const setCategory = (v: string) => {
+    const isTirz = v.trim().toLowerCase() === "tirzepatida";
     setForm((f) => ({
       ...f,
       category: v,
-      hasBox: f.hasBox || v.trim().toLowerCase() === "tirzepatida",
+      hasBox: f.hasBox || isTirz,
+      ...(isTirz
+        ? {
+            dosesPerUnit: "6",
+            weeksPerDose: "1",
+            unitsPerBox: f.unitsPerBox && num(f.unitsPerBox) > 0 ? f.unitsPerBox : "4",
+          }
+        : {}),
     }));
   };
 
