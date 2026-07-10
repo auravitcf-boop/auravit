@@ -329,7 +329,7 @@ function NewOrderDialog({
     onSubmit({
       clientId, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
       items: items.map(({ _key, ...rest }) => rest),
-      discountType: dt, discountValue: dv,
+      discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
     });
     reset();
