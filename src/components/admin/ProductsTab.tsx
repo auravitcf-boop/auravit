@@ -46,6 +46,7 @@ type Form = {
   image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
   stock: "ready" | "preorder";
+  stockQuantity: string;
   hasBox: boolean;
   boxPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
 };
@@ -55,7 +56,7 @@ const empty: Form = {
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
-  stock: "ready", hasBox: false,
+  stock: "ready", stockQuantity: "", hasBox: false,
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
 
@@ -118,6 +119,7 @@ export function ProductsTab() {
       dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
+      stockQuantity: p.stockQuantity != null ? String(p.stockQuantity) : "",
       hasBox: !!p.boxPrice,
       boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
       boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
@@ -169,10 +171,16 @@ export function ProductsTab() {
       unitsPerBox: num(form.unitsPerBox) || 1,
     } : { boxPrice: undefined, boxCostPrice: undefined, boxShippingCost: undefined, unitsPerBox: undefined };
 
+    const rawQty = form.stockQuantity.trim();
+    const stockQuantity = rawQty === "" ? null : Math.max(0, Math.floor(num(rawQty)));
+    // Enforce preorder when quantity is zero
+    const effectiveStock = stockQuantity != null && stockQuantity <= 0 ? "preorder" : form.stock;
+
     const base: Partial<Product> = {
       ...parsed.data, ...boxFields,
       available: form.available, featured: form.featured,
-      publicVisible: form.publicVisible, stock: form.stock,
+      publicVisible: form.publicVisible, stock: effectiveStock,
+      stockQuantity,
     };
 
     try {
@@ -240,6 +248,14 @@ export function ProductsTab() {
                       <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 backdrop-blur">Encomenda</span>
                     ) : (
                       <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf backdrop-blur">Pronta entrega</span>
+                    )}
+                    {p.stockQuantity != null && (
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur ${
+                        p.stockQuantity <= 0 ? "bg-red-500/90 text-white"
+                          : p.stockQuantity <= 3 ? "bg-amber-500/90 text-white"
+                          : "bg-white/95 text-foreground"}`}>
+                        {p.stockQuantity} un
+                      </span>
                     )}
                     {!p.publicVisible && (
                       <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">Oculto</span>
@@ -367,6 +383,23 @@ export function ProductsTab() {
                         </button>
                       </div>
                     </div>
+                  </div>
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Quantidade em estoque <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional — vazio = não controlar)</span>
+                    </Label>
+                    <Input
+                      value={form.stockQuantity}
+                      onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })}
+                      inputMode="numeric"
+                      placeholder="Ex.: 12"
+                      className="mt-1 bg-white/70"
+                    />
+                    {form.stockQuantity.trim() !== "" && num(form.stockQuantity) <= 0 && (
+                      <p className="mt-1.5 text-[11px] font-medium text-amber-700">
+                        Estoque zerado — o produto será exibido como <strong>Encomenda</strong> automaticamente.
+                      </p>
+                    )}
                   </div>
                   <div>
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Descrição (opcional)</Label>

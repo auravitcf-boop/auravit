@@ -29,6 +29,7 @@ const catalogSearchSchema = z.object({
   cat: fallback(z.string(), "Todos").default("Todos"),
   sub: fallback(z.string(), "").default(""),
   brand: fallback(z.string(), "").default(""),
+  stock: fallback(z.string(), "all").default("all"),
   sort: fallback(z.string(), "name-asc").default("name-asc"),
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
@@ -94,6 +95,7 @@ function CatalogPage() {
   const category = search.cat;
   const subcategory = search.sub;
   const brand = search.brand;
+  const stockFilter = (["all", "ready", "preorder"] as const).includes(search.stock as any) ? search.stock : "all";
   const sort = SORT_OPTIONS.some((o) => o.value === search.sort) ? search.sort : "name-asc";
   const page = Math.max(1, search.page);
   const pageSize = PAGE_SIZE_OPTIONS.includes(search.size as typeof PAGE_SIZE_OPTIONS[number])
@@ -119,6 +121,8 @@ function CatalogPage() {
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, sub: s, page: 1 }) });
   const setBrand = (b: string) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, brand: b, page: 1 }) });
+  const setStock = (s: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, stock: s, page: 1 }) });
   const setPage = (p: number) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }) });
   const setPageSize = (s: number) =>
@@ -127,7 +131,7 @@ function CatalogPage() {
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, sort: s, page: 1 }) });
 
   const clearFilters = () =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }) });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", stock: "all", page: 1 }) });
 
 
   const cartCount = useCartCount();
@@ -154,9 +158,12 @@ function CatalogPage() {
       const matchCat = category === "Todos" || p.category === category;
       const matchSub = !subcategory || p.subcategory === subcategory;
       const matchBrand = !brand || p.brand === brand;
+      const matchStock = stockFilter === "all"
+        || (stockFilter === "ready" && p.stock !== "preorder")
+        || (stockFilter === "preorder" && p.stock === "preorder");
       const matchQ = query.trim().length === 0 ? true
         : `${p.name} ${p.description} ${p.category} ${p.subcategory} ${p.brand}`.toLowerCase().includes(query.toLowerCase());
-      return matchCat && matchSub && matchBrand && matchQ;
+      return matchCat && matchSub && matchBrand && matchStock && matchQ;
     });
     const sorted = [...list];
     switch (sort) {
@@ -170,10 +177,10 @@ function CatalogPage() {
         sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     }
     return sorted;
-  }, [visible, category, subcategory, brand, query, sort]);
+  }, [visible, category, subcategory, brand, stockFilter, query, sort]);
 
 
-  const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
+  const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || stockFilter !== "all" || query.trim().length > 0;
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -276,7 +283,7 @@ function CatalogPage() {
           </div>
         )}
 
-        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters) && (
+        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters || visible.length > 0) && (
           <div className="mb-8 flex flex-wrap items-center gap-2">
             {subcategories.length > 0 && (
               <>
@@ -312,6 +319,20 @@ function CatalogPage() {
                 ))}
               </>
             )}
+            <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Disponibilidade</span>
+            {([
+              { v: "all", label: "Todos" },
+              { v: "ready", label: "Pronta entrega" },
+              { v: "preorder", label: "Encomenda" },
+            ] as const).map((opt) => (
+              <button key={opt.v} onClick={() => setStock(opt.v)}
+                className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                  stockFilter === opt.v
+                    ? (opt.v === "preorder" ? "bg-amber-100 text-amber-800" : opt.v === "ready" ? "bg-leaf/15 text-leaf" : "bg-foreground text-background")
+                    : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
+                {opt.label}
+              </button>
+            ))}
             {hasActiveFilters && (
               <button onClick={() => { clearFilters(); setQueryInput(""); }}
                 className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">

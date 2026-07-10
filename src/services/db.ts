@@ -31,6 +31,7 @@ function mapProduct(r: any): Product {
     dosesPerUnit: Number(r.doses_per_unit ?? 1),
     weeksPerDose: Number(r.weeks_per_dose ?? 1),
     stock: r.stock === "preorder" ? "preorder" : "ready",
+    stockQuantity: r.stock_quantity != null ? Number(r.stock_quantity) : null,
     createdAt: new Date(r.created_at).getTime(),
   };
 }
@@ -56,6 +57,7 @@ function productToRow(p: Partial<Product>): any {
     doses_per_unit: p.dosesPerUnit ?? 1,
     weeks_per_dose: p.weeksPerDose ?? 1,
     stock: p.stock ?? "ready",
+    stock_quantity: p.stockQuantity === undefined ? null : p.stockQuantity,
   };
 }
 
