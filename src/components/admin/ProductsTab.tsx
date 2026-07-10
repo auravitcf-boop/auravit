@@ -28,14 +28,14 @@ import { productBoxProfit, productProfit, type Product } from "@/types";
 
 
 const schema = z.object({
-  name: z.string().trim().min(2).max(80),
-  description: z.string().trim().min(2).max(400),
-  category: z.string().trim().min(2).max(40),
-  price: z.number().nonnegative(),
-  costPrice: z.number().nonnegative(),
-  shippingCost: z.number().nonnegative(),
-  dosesPerUnit: z.number().positive(),
-  weeksPerDose: z.number().positive(),
+  name: z.string().trim().min(2, "Informe o nome do produto").max(80, "Nome muito longo (máx. 80)"),
+  description: z.string().trim().min(2, "Adicione uma descrição").max(400, "Descrição muito longa (máx. 400)"),
+  category: z.string().trim().min(1, "Selecione uma categoria").max(40, "Categoria muito longa"),
+  price: z.number({ invalid_type_error: "Informe o preço de venda" }).nonnegative("Preço inválido"),
+  costPrice: z.number({ invalid_type_error: "Informe o custo" }).nonnegative("Custo inválido"),
+  shippingCost: z.number({ invalid_type_error: "Informe o frete" }).nonnegative("Frete inválido"),
+  dosesPerUnit: z.number({ invalid_type_error: "Doses por ampola inválidas" }).positive("Informe as doses por ampola"),
+  weeksPerDose: z.number({ invalid_type_error: "Semanas por dose inválidas" }).positive("Informe as semanas por dose"),
   image: z.string().trim().min(1, "Envie uma imagem do produto"),
 });
 
