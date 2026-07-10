@@ -238,7 +238,7 @@ function RowItem({
   const isOrder = row.kind === "order";
   const name = isOrder ? row.o.clientName : row.c.clientName;
   const phone = isOrder ? row.o.clientPhone : row.c.clientPhone;
-  const wa = digitsOnly(phone);
+  const phoneRaw = phone;
   const d = daysUntil(row.at);
   const status = row.status;
   const label =
