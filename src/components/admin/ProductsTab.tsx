@@ -114,6 +114,30 @@ export function ProductsTab() {
     }));
   };
 
+  // Divide o valor da caixa pelo nº de ampolas → custo unitário formatado em pt-BR.
+  const perUnit = (total: string, units: string) => {
+    const t = num(total);
+    const u = num(units);
+    if (!isFinite(t) || !isFinite(u) || u <= 0 || t <= 0) return "";
+    return (t / u).toFixed(2).replace(".", ",");
+  };
+
+  // Atualiza um campo de caixa e recalcula custo/frete unitário da ampola.
+  const updateBoxField = (
+    patch: Partial<Pick<Form, "boxCostPrice" | "boxShippingCost" | "unitsPerBox">>,
+  ) => {
+    setForm((f) => {
+      const next = { ...f, ...patch };
+      const cost = perUnit(next.boxCostPrice, next.unitsPerBox);
+      const ship = perUnit(next.boxShippingCost, next.unitsPerBox);
+      return {
+        ...next,
+        ...(cost ? { costPrice: cost } : {}),
+        ...(ship ? { shippingCost: ship } : {}),
+      };
+    });
+  };
+
   const save = () => {
     const parsed = schema.safeParse({
       ...form,
@@ -391,31 +415,26 @@ export function ProductsTab() {
 
               <FormSection
                 index="02"
-                title="Preço & margem — ampola"
-                hint="Só o preço de venda aparece publicamente."
-              >
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <MoneyField label="Custo" value={form.costPrice}
-                    onChange={(v) => setForm({ ...form, costPrice: v })} />
-                  <MoneyField label="Frete" value={form.shippingCost}
-                    onChange={(v) => setForm({ ...form, shippingCost: v })} />
-                  <MoneyField label="Venda" value={form.price} accent
-                    onChange={(v) => setForm({ ...form, price: v })} />
-                </div>
-                <ProfitBar label="Lucro por ampola" value={previewProfit} pct={margin} />
-              </FormSection>
-
-              <FormSection
-                index="03"
                 title="Venda em caixa"
-                hint="Opcional — ativa uma segunda variante do produto."
+                hint={
+                  form.hasBox
+                    ? "Ao informar o valor da caixa e nº de ampolas, o custo unitário é calculado automaticamente."
+                    : "Opcional — ative se você compra do fornecedor em caixas fechadas."
+                }
                 right={
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-medium text-muted-foreground">
                       {form.hasBox ? "Ativa" : "Desativada"}
                     </span>
                     <Switch checked={form.hasBox}
-                      onCheckedChange={(v) => setForm({ ...form, hasBox: v })} />
+                      onCheckedChange={(v) => {
+                        if (v) {
+                          updateBoxField({});
+                          setForm((f) => ({ ...f, hasBox: true }));
+                        } else {
+                          setForm((f) => ({ ...f, hasBox: false }));
+                        }
+                      }} />
                   </div>
                 }
               >
@@ -427,14 +446,14 @@ export function ProductsTab() {
                           Ampolas/caixa
                         </Label>
                         <Input inputMode="decimal" value={form.unitsPerBox}
-                          onChange={(e) => setForm({ ...form, unitsPerBox: e.target.value })}
+                          onChange={(e) => updateBoxField({ unitsPerBox: e.target.value })}
                           className="mt-1 h-11 bg-white/70 font-mono" />
                       </div>
-                      <MoneyField label="Custo" value={form.boxCostPrice}
-                        onChange={(v) => setForm({ ...form, boxCostPrice: v })} />
-                      <MoneyField label="Frete" value={form.boxShippingCost}
-                        onChange={(v) => setForm({ ...form, boxShippingCost: v })} />
-                      <MoneyField label="Venda" value={form.boxPrice} accent
+                      <MoneyField label="Custo da caixa" value={form.boxCostPrice}
+                        onChange={(v) => updateBoxField({ boxCostPrice: v })} />
+                      <MoneyField label="Frete da caixa" value={form.boxShippingCost}
+                        onChange={(v) => updateBoxField({ boxShippingCost: v })} />
+                      <MoneyField label="Venda da caixa" value={form.boxPrice} accent
                         onChange={(v) => setForm({ ...form, boxPrice: v })} />
                     </div>
                     <ProfitBar label="Lucro por caixa" value={previewBoxProfit} pct={boxMargin} />
@@ -445,6 +464,31 @@ export function ProductsTab() {
                   </p>
                 )}
               </FormSection>
+
+              <FormSection
+                index="03"
+                title="Preço & margem — ampola"
+                hint={
+                  form.hasBox
+                    ? "Custo e frete são calculados automaticamente a partir da caixa. Defina apenas o preço de venda."
+                    : "Só o preço de venda aparece publicamente."
+                }
+              >
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <MoneyField label="Custo" value={form.costPrice}
+                    readOnly={form.hasBox}
+                    hint={form.hasBox ? "= caixa ÷ ampolas" : undefined}
+                    onChange={(v) => setForm({ ...form, costPrice: v })} />
+                  <MoneyField label="Frete" value={form.shippingCost}
+                    readOnly={form.hasBox}
+                    hint={form.hasBox ? "= frete da caixa ÷ ampolas" : undefined}
+                    onChange={(v) => setForm({ ...form, shippingCost: v })} />
+                  <MoneyField label="Venda" value={form.price} accent
+                    onChange={(v) => setForm({ ...form, price: v })} />
+                </div>
+                <ProfitBar label="Lucro por ampola" value={previewProfit} pct={margin} />
+              </FormSection>
+
 
               <FormSection
                 index="04"
@@ -558,12 +602,14 @@ function FormSection({
 }
 
 function MoneyField({
-  label, value, onChange, accent,
+  label, value, onChange, accent, readOnly, hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   accent?: boolean;
+  readOnly?: boolean;
+  hint?: string;
 }) {
   return (
     <div>
@@ -577,14 +623,22 @@ function MoneyField({
         <Input
           inputMode="decimal"
           value={value}
+          readOnly={readOnly}
+          tabIndex={readOnly ? -1 : undefined}
           onChange={(e) => onChange(e.target.value)}
           placeholder="0,00"
-          className={`h-11 bg-white/70 pl-9 font-mono ${accent ? "border-primary/40 ring-1 ring-primary/10" : ""}`}
+          className={`h-11 pl-9 font-mono ${
+            readOnly
+              ? "cursor-not-allowed bg-secondary/60 text-muted-foreground"
+              : "bg-white/70"
+          } ${accent ? "border-primary/40 ring-1 ring-primary/10" : ""}`}
         />
       </div>
+      {hint && <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">{hint}</p>}
     </div>
   );
 }
+
 
 function ProfitBar({ label, value, pct }: { label: string; value: number; pct: number }) {
   const positive = value >= 0;
