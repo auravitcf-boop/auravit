@@ -336,6 +336,25 @@ export function ProductsTab() {
                       <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} />
                     </div>
                     <div>
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subcategoria <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
+                      <CategoryPicker
+                        value={form.subcategory}
+                        options={form.category ? subcategoryOptionsFor(form.category) : []}
+                        onChange={(v) => setForm((f) => ({ ...f, subcategory: v }))}
+                        placeholder={form.category ? "Escolha..." : "Selecione a categoria primeiro"}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Marca <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
+                      <CategoryPicker
+                        value={form.brand}
+                        options={brandOptions}
+                        onChange={(v) => setForm((f) => ({ ...f, brand: v }))}
+                      />
+                    </div>
+                    <div>
                       <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estoque</Label>
                       <div className="mt-1 grid grid-cols-2 gap-1 rounded-full border border-border/60 bg-white/70 p-1 text-xs">
                         <button type="button" onClick={() => setForm({ ...form, stock: "ready" })}
