@@ -56,13 +56,47 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Pré-preenche a partir da ficha do cliente logado
+  // Pré-preenche a partir da ficha do cliente logado (ou do cadastro auth)
   useEffect(() => {
     if (myClient) {
       setName((n) => n || myClient.name || "");
       setPhone((p) => p || (myClient.whatsapp ? maskPhone(myClient.whatsapp) : ""));
+      return;
     }
-  }, [myClient]);
+    if (session?.user) {
+      const meta = (session.user.user_metadata ?? {}) as { name?: string; full_name?: string; whatsapp?: string; phone?: string };
+      const fallbackName =
+        meta.name || meta.full_name || (session.user.email ? session.user.email.split("@")[0] : "");
+      const fallbackPhone = meta.whatsapp || meta.phone || "";
+      if (fallbackName) setName((n) => n || fallbackName);
+      if (fallbackPhone) setPhone((p) => p || maskPhone(fallbackPhone));
+    }
+  }, [myClient, session]);
+
+  // Persistência automática: quando o usuário sai do campo, salva contato para próximos pedidos.
+  const persistContact = async (nextName?: string, nextPhone?: string) => {
+    if (!session) return;
+    const finalName = (nextName ?? name).trim();
+    const finalPhoneRaw = digitsOnly(nextPhone ?? phone);
+    if (finalName.length < 2 && finalPhoneRaw.length < 10) return;
+    try {
+      const current = myClient ?? await ensureMyClient({
+        name: finalName || (session.user.email?.split("@")[0] ?? ""),
+        whatsapp: finalPhoneRaw,
+      });
+      const patch: { name?: string; whatsapp?: string } = {};
+      if (finalName.length >= 2 && finalName !== current.name) patch.name = finalName;
+      if (finalPhoneRaw.length >= 10 && finalPhoneRaw !== digitsOnly(current.whatsapp)) {
+        patch.whatsapp = finalPhoneRaw;
+      }
+      if (Object.keys(patch).length > 0) {
+        await updateMyClient.mutateAsync(patch);
+      }
+    } catch {
+      /* silencioso — não interrompe checkout se falhar salvar */
+    }
+  };
+
 
   const lines: Line[] = useMemo(() => {
     return Object.entries(cart)
@@ -237,13 +271,19 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <div className="mt-4 space-y-3 animate-fade-in">
                 <div>
                   <Label htmlFor="ck-name">Nome</Label>
-                  <Input id="ck-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Como você se chama?" />
+                  <Input id="ck-name" value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={(e) => persistContact(e.target.value, undefined)}
+                    placeholder="Como você se chama?" />
                 </div>
                 <div>
                   <Label htmlFor="ck-phone">WhatsApp</Label>
-                  <Input id="ck-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
+                  <Input id="ck-phone" value={phone}
+                    onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    onBlur={(e) => persistContact(undefined, e.target.value)}
                     placeholder="(11) 99999-9999" inputMode="tel" />
                 </div>
+
                 <Button onClick={submit} disabled={busy} className="w-full gradient-brand text-primary-foreground shadow-md">
                   {busy ? "Enviando..." : "Confirmar pedido"}
                 </Button>
