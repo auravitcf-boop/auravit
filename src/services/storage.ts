@@ -25,6 +25,55 @@ function write<T>(key: string, value: T) {
   window.dispatchEvent(new CustomEvent(`auravit:${key}`));
 }
 
+function normalizeProduct(p: any): Product {
+  return {
+    id: p.id,
+    name: p.name ?? "",
+    description: p.description ?? "",
+    category: p.category ?? "Geral",
+    price: Number(p.price ?? 0),
+    costPrice: Number(p.costPrice ?? 0),
+    shippingCost: Number(p.shippingCost ?? 0),
+    image: p.image ?? "",
+    available: p.available ?? true,
+    featured: p.featured ?? false,
+    publicVisible: p.publicVisible ?? true,
+    dosesPerUnit: Number(p.dosesPerUnit ?? 1),
+    weeksPerDose: Number(p.weeksPerDose ?? 1),
+    createdAt: Number(p.createdAt ?? Date.now()),
+  };
+}
+
+function normalizeClient(c: any): Client {
+  return {
+    id: c.id,
+    name: c.name ?? "",
+    whatsapp: c.whatsapp ?? c.phone ?? "",
+    createdAt: Number(c.createdAt ?? Date.now()),
+  };
+}
+
+function normalizeOrder(o: any): Order {
+  return {
+    id: o.id,
+    clientId: o.clientId,
+    clientName: o.clientName ?? "",
+    clientPhone: o.clientPhone ?? "",
+    items: (o.items ?? []).map((it: any) => ({
+      productId: it.productId,
+      name: it.name,
+      price: Number(it.price ?? 0),
+      quantity: Number(it.quantity ?? 1),
+      dosesPerUnit: Number(it.dosesPerUnit ?? 1),
+      weeksPerDose: Number(it.weeksPerDose ?? 1),
+    })),
+    total: Number(o.total ?? 0),
+    status: o.status ?? "pending",
+    createdAt: Number(o.createdAt ?? Date.now()),
+    followUpDone: !!o.followUpDone,
+  };
+}
+
 export const storage = {
   keys: KEYS,
   getPin: () => read<string | null>(KEYS.pin, null),
@@ -33,13 +82,13 @@ export const storage = {
     if (typeof window !== "undefined") window.localStorage.removeItem(KEYS.pin);
   },
 
-  getProducts: () => read<Product[]>(KEYS.products, []),
+  getProducts: () => read<any[]>(KEYS.products, []).map(normalizeProduct),
   setProducts: (v: Product[]) => write(KEYS.products, v),
 
-  getClients: () => read<Client[]>(KEYS.clients, []),
+  getClients: () => read<any[]>(KEYS.clients, []).map(normalizeClient),
   setClients: (v: Client[]) => write(KEYS.clients, v),
 
-  getOrders: () => read<Order[]>(KEYS.orders, []),
+  getOrders: () => read<any[]>(KEYS.orders, []).map(normalizeOrder),
   setOrders: (v: Order[]) => write(KEYS.orders, v),
 
   getCart: () => read<Record<string, number>>(KEYS.cart, {}),
@@ -50,84 +99,72 @@ export function seedIfEmpty() {
   if (typeof window === "undefined") return;
   if (storage.getProducts().length === 0) {
     const now = Date.now();
+    const base = {
+      available: true,
+      featured: false,
+      publicVisible: true,
+      createdAt: now,
+    };
     const seed: Product[] = [
       {
+        ...base,
         id: crypto.randomUUID(),
-        name: "Sérum Facial Aura Glow",
-        description: "Vitamina C estabilizada e ácido hialurônico para brilho natural.",
-        category: "Skincare",
-        price: 189.9,
+        name: "Tirzepatida 15 mg",
+        description:
+          "Ampola de tirzepatida — protocolo semanal com até 6 doses de 2,5 mg por unidade.",
+        category: "Peptídeos",
+        price: 1290,
+        costPrice: 720,
+        shippingCost: 60,
         image:
-          "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=800&auto=format&fit=crop",
-        available: true,
+          "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=800&auto=format&fit=crop",
         featured: true,
-        publicVisible: true,
-        createdAt: now,
+        dosesPerUnit: 6,
+        weeksPerDose: 1,
       },
       {
+        ...base,
         id: crypto.randomUUID(),
-        name: "Óleo Corporal Botânico",
-        description: "Mistura de óleos vegetais nutritivos com toque seco.",
-        category: "Corpo",
-        price: 129.0,
+        name: "Semaglutida 5 mg",
+        description:
+          "Peptídeo semanal para controle glicêmico e composição corporal.",
+        category: "Peptídeos",
+        price: 890,
+        costPrice: 480,
+        shippingCost: 55,
         image:
-          "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=800&auto=format&fit=crop",
-        available: true,
-        featured: false,
-        publicVisible: true,
-        createdAt: now,
-      },
-      {
-        id: crypto.randomUUID(),
-        name: "Vela Aromática Repouso",
-        description: "Notas de lavanda e cedro em cera vegetal.",
-        category: "Bem-estar",
-        price: 89.0,
-        image:
-          "https://images.unsplash.com/photo-1602874801007-aa24aecbc264?w=800&auto=format&fit=crop",
-        available: true,
+          "https://images.unsplash.com/photo-1631549916768-4119b2e5f926?w=800&auto=format&fit=crop",
         featured: true,
-        publicVisible: true,
-        createdAt: now,
+        dosesPerUnit: 4,
+        weeksPerDose: 1,
       },
       {
+        ...base,
         id: crypto.randomUUID(),
-        name: "Chá Detox Herbal",
-        description: "Blend orgânico com hibisco, gengibre e capim-limão.",
-        category: "Bem-estar",
-        price: 54.9,
-        image:
-          "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=800&auto=format&fit=crop",
-        available: true,
-        featured: false,
-        publicVisible: true,
-        createdAt: now,
-      },
-      {
-        id: crypto.randomUUID(),
-        name: "Suplemento Colágeno Verisol",
-        description: "Peptídeos bioativos para pele, cabelo e unhas.",
-        category: "Suplementos",
-        price: 219.0,
+        name: "BPC-157 5 mg",
+        description: "Peptídeo de recuperação tecidual. Protocolo diário.",
+        category: "Peptídeos",
+        price: 420,
+        costPrice: 210,
+        shippingCost: 45,
         image:
           "https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=800&auto=format&fit=crop",
-        available: true,
-        featured: true,
-        publicVisible: true,
-        createdAt: now,
+        dosesPerUnit: 30,
+        weeksPerDose: 0.15,
       },
       {
+        ...base,
         id: crypto.randomUUID(),
-        name: "Difusor Ultrassônico",
-        description: "Design minimalista com iluminação suave e timer.",
-        category: "Bem-estar",
-        price: 349.0,
+        name: "Kit aplicação (seringas + agulhas)",
+        description: "10 seringas 0,3 ml com agulhas ultrafinas.",
+        category: "Acessórios",
+        price: 89,
+        costPrice: 32,
+        shippingCost: 18,
         image:
-          "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=800&auto=format&fit=crop",
-        available: false,
-        featured: false,
-        publicVisible: true,
-        createdAt: now,
+          "https://images.unsplash.com/photo-1615486364245-3d63e3d2c4d3?w=800&auto=format&fit=crop",
+        dosesPerUnit: 1,
+        weeksPerDose: 1,
       },
     ];
     storage.setProducts(seed);
