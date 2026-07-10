@@ -180,13 +180,14 @@ function CatalogPage() {
   );
 }
 
-function Greeting() {
-  const [greeting, setGreeting] = useState("Olá, seja bem-vindo!");
+function Greeting({ name }: { name: string | null }) {
+  const [saudacao, setSaudacao] = useState<string | null>(null);
   useEffect(() => {
     const h = new Date().getHours();
-    const saudacao = h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite";
-    setGreeting(`Olá, ${saudacao}!`);
+    setSaudacao(h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite");
   }, []);
-  return <>{greeting}</>;
+  const first = name?.trim().split(" ")[0];
+  if (!saudacao) return <>Olá, seja bem-vindo!</>;
+  return <>Olá{first ? `, ${first}` : ""}, {saudacao}!</>;
 }
 
