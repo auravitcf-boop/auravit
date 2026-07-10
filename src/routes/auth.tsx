@@ -54,9 +54,16 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success("Bem-vindo(a)");
+        const meta = (data.user?.user_metadata ?? {}) as { name?: string };
+        const first = (meta.name ?? email).trim().split(" ")[0];
+        const h = new Date().getHours();
+        const saud = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+        toast.success(`${saud}, ${first}`, {
+          description: "Sessão iniciada — tudo pronto para continuar.",
+          duration: 3200,
+        });
       } else {
         const { error } = await supabase.auth.signUp({
           email, password,
@@ -66,8 +73,13 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        toast.success("Conta criada!");
+        const first = name.trim().split(" ")[0] || "por aqui";
+        toast.success(`Bem-vindo(a), ${first}`, {
+          description: "Sua conta Auravit foi criada com sucesso.",
+          duration: 3500,
+        });
       }
+
     } catch (err: any) {
       toast.error(translateError(err?.message ?? "Falha ao autenticar"));
     } finally {
