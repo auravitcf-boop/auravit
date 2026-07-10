@@ -79,7 +79,7 @@ function AdminPage() {
   if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
 
   const meta = TAB_META[tab];
-  const count = useTabCount(tab);
+
 
   return (
     <SidebarProvider>
