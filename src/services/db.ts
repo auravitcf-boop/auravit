@@ -370,6 +370,21 @@ export async function updateMyClient(patch: { name?: string; whatsapp?: string }
   return mapClient(data);
 }
 
+/** Garante que o usuário logado tenha uma ficha de cliente; cria se não existir. */
+export async function ensureMyClient(fallback: { name: string; whatsapp: string }): Promise<Client> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autenticado");
+  const existing = await getMyClient();
+  if (existing) return existing;
+  const { data, error } = await supabase
+    .from("clients")
+    .insert({ user_id: user.id, name: fallback.name, whatsapp: fallback.whatsapp })
+    .select()
+    .single();
+  if (error) throw error;
+  return mapClient(data);
+}
+
 export async function listMyOrders(): Promise<Order[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
