@@ -57,7 +57,6 @@ function CatalogPage() {
           <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             <a href="#catalogo" className="hover:text-foreground">Catálogo</a>
             <a href="#destaques" className="hover:text-foreground">Destaques</a>
-            <a href="#sobre" className="hover:text-foreground">Nossa marca</a>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -83,50 +82,28 @@ function CatalogPage() {
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero — boas-vindas enxutas */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-[1.05fr_1fr] md:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.05fr_1fr] md:py-24">
           <div className="flex flex-col justify-center animate-fade-in">
             <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              Auravit · Saúde &amp; Performance
+              Auravit
             </span>
             <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
-              Protocolos premium, <br className="hidden sm:block" />
-              <span className="italic text-primary">acompanhamento próximo.</span>
+              Bem-vindo à <span className="italic text-primary">Auravit.</span>
             </h1>
             <div className="mt-5 h-px w-24 gold-underline" />
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Tirzepatida, peptídeos e suplementação de alta performance com curadoria clínica
-              e atendimento direto pelo WhatsApp — do primeiro contato ao follow-up de tratamento.
+              Tirzepatida, peptídeos e suplementação de alta performance.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="mt-9">
               <a
                 href="#catalogo"
-                className="rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
+                className="inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
               >
-                Ver catálogo completo
+                Ver catálogo
               </a>
-              <a
-                href="#sobre"
-                className="rounded-full border border-border/70 bg-white/50 px-7 py-3.5 text-sm font-semibold text-foreground transition hover:bg-white"
-              >
-                Como funciona
-              </a>
-            </div>
-            <div className="mt-10 grid max-w-md grid-cols-3 gap-4 text-center">
-              {[
-                { k: "100%", v: "Procedência verificada" },
-                { k: "1:1", v: "Atendimento consultivo" },
-                { k: "24h", v: "Resposta pelo WhatsApp" },
-              ].map((s) => (
-                <div key={s.v} className="rounded-2xl border border-border/60 bg-white/50 p-3">
-                  <div className="font-display text-lg text-primary">{s.k}</div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    {s.v}
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
           <div className="relative animate-fade-in">
@@ -143,6 +120,7 @@ function CatalogPage() {
           </div>
         </div>
       </section>
+
 
 
       {/* Featured */}
@@ -212,42 +190,6 @@ function CatalogPage() {
             ))}
           </div>
         )}
-      </section>
-
-      <section id="sobre" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-        <div className="glass-strong grid gap-10 rounded-[2rem] p-10 md:grid-cols-3 md:p-14">
-          <div className="md:col-span-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-              A metodologia Auravit
-            </span>
-            <h3 className="mt-3 font-display text-3xl md:text-4xl">
-              Ciência, curadoria e acompanhamento contínuo.
-            </h3>
-            <div className="mt-4 h-px w-24 gold-underline" />
-          </div>
-          {[
-            {
-              t: "Curadoria clínica",
-              d: "Peptídeos, tirzepatida e suplementação selecionados por procedência, pureza e evidência.",
-            },
-            {
-              t: "Protocolo personalizado",
-              d: "Dosagem, frequência e duração alinhadas ao objetivo — do emagrecimento à performance.",
-            },
-            {
-              t: "Follow-up dedicado",
-              d: "Nossa equipe acompanha cada ciclo e aciona o cliente antes da próxima etapa.",
-            },
-          ].map((b, i) => (
-            <div key={b.t}>
-              <div className="mb-3 grid h-9 w-9 place-items-center rounded-full bg-secondary font-mono text-xs text-primary">
-                0{i + 1}
-              </div>
-              <h4 className="font-display text-lg">{b.t}</h4>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{b.d}</p>
-            </div>
-          ))}
-        </div>
       </section>
 
 
