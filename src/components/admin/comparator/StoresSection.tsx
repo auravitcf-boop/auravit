@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Search, Store as StoreIcon, Trash2 } from "lucide-react";
+import { ExternalLink, MessageCircle, Pencil, Plus, Search, Store as StoreIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
