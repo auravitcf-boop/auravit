@@ -329,3 +329,61 @@ export async function deleteExpense(id: string) {
   const { error } = await supabase.from("expenses").delete().eq("id", id);
   if (error) throw error;
 }
+
+// ---------- Área do cliente logado ----------
+export async function getMyClient(): Promise<Client | null> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data, error } = await supabase.from("clients").select("*").eq("user_id", user.id).maybeSingle();
+  if (error) throw error;
+  return data ? mapClient(data) : null;
+}
+
+export async function updateMyClient(patch: { name?: string; whatsapp?: string }): Promise<Client> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autenticado");
+  const row: any = {};
+  if (patch.name != null) row.name = patch.name;
+  if (patch.whatsapp != null) row.whatsapp = patch.whatsapp;
+  const { data, error } = await supabase.from("clients").update(row).eq("user_id", user.id).select().single();
+  if (error) throw error;
+  return mapClient(data);
+}
+
+export async function listMyOrders(): Promise<Order[]> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  const client = await getMyClient();
+  if (!client) return [];
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*, order_items(*)")
+    .eq("client_id", client.id)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r: any) =>
+    mapOrder(r, (r.order_items ?? []).map(mapOrderItem).sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? ""))),
+  );
+}
+
+// ---------- Favoritos ----------
+export async function listFavorites(): Promise<Favorite[]> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  const { data, error } = await supabase.from("favorites").select("*").eq("user_id", user.id);
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({
+    id: r.id, productId: r.product_id, createdAt: new Date(r.created_at).getTime(),
+  }));
+}
+export async function addFavorite(productId: string) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Faça login para favoritar");
+  const { error } = await supabase.from("favorites").insert({ user_id: user.id, product_id: productId });
+  if (error && !`${error.message}`.includes("duplicate")) throw error;
+}
+export async function removeFavorite(productId: string) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  await supabase.from("favorites").delete().eq("user_id", user.id).eq("product_id", productId);
+}
