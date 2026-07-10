@@ -211,3 +211,39 @@
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 55%, transparent);
 }
 
+/* Enterprise admin surfaces — solid, precise, no glass. */
+@utility surface {
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, white 60%, transparent) inset,
+    0 1px 2px 0 color-mix(in oklab, var(--foreground) 4%, transparent),
+    0 8px 24px -12px color-mix(in oklab, var(--brand) 8%, transparent);
+}
+
+@utility surface-muted {
+  background: color-mix(in oklab, var(--secondary) 60%, white);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: 0.875rem;
+}
+
+@utility surface-hover {
+  transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+@utility surface-hover:where(:hover) {
+  border-color: color-mix(in oklab, var(--brand) 32%, var(--border));
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, white 60%, transparent) inset,
+    0 2px 4px 0 color-mix(in oklab, var(--foreground) 5%, transparent),
+    0 16px 32px -12px color-mix(in oklab, var(--brand) 14%, transparent);
+}
+
+/* Numeric emphasis for KPIs and tables */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  letter-spacing: -0.01em;
+}
+
+

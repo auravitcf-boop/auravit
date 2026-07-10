@@ -222,20 +222,21 @@ export function ProductsTab() {
     : 0;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5">
+      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produtos..." className="glass pl-9" />
+            placeholder="Buscar produtos, categorias..."
+            className="h-10 border-border/60 bg-white pl-9" />
         </div>
-        <Button onClick={openNew} className="gradient-brand text-primary-foreground">
+        <Button onClick={openNew} className="gradient-brand text-primary-foreground shadow-elegant">
           <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
         </Button>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="glass rounded-2xl p-10 text-center text-sm text-muted-foreground">
+        <div className="surface p-12 text-center text-sm text-muted-foreground">
           Nenhum produto encontrado.
         </div>
       ) : (
@@ -244,80 +245,81 @@ export function ProductsTab() {
             const profit = productProfit(p);
             const boxProfit = productBoxProfit(p);
             return (
-              <div key={p.id} className="glass overflow-hidden rounded-2xl animate-fade-in">
-                <div className="aspect-[4/3] overflow-hidden bg-secondary">
+              <div key={p.id} className="surface surface-hover overflow-hidden animate-fade-in">
+                <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
                   <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                  <div className="absolute left-3 top-3 flex flex-wrap gap-1">
+                    {p.stock === "preorder" ? (
+                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 backdrop-blur">
+                        Encomenda
+                      </span>
+                    ) : (
+                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf backdrop-blur">
+                        Pronta entrega
+                      </span>
+                    )}
+                    {!p.publicVisible && (
+                      <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">
+                        Oculto
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="space-y-2 p-4">
+                <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{p.name}</div>
-                      <div className="text-xs text-muted-foreground">{p.category}</div>
+                      <div className="truncate text-sm font-semibold text-foreground">{p.name}</div>
+                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{p.category}</div>
                     </div>
-                    <span className="font-mono text-sm">{brl(p.price)}</span>
+                    <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-secondary/50 p-2.5 text-[11px]">
-                    <div className="col-span-2 border-b border-border/50 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Ampola</div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="font-mono">{brl(p.costPrice)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="font-mono">{brl(p.shippingCost)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="font-mono">{brl(p.price)}</dd></div>
+                  <dl className="surface-muted grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
+                    <div className="col-span-2 mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Ampola</div>
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.costPrice)}</dd></div>
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.shippingCost)}</dd></div>
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.price)}</dd></div>
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">Lucro</dt>
-                      <dd className={`font-mono font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
+                      <dd className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
                     </div>
                     {p.boxPrice != null && (
                       <>
-                        <div className="col-span-2 mt-1 border-b border-border/50 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Caixa ({p.unitsPerBox ?? 1} un)</div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="font-mono">{brl(p.boxCostPrice ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="font-mono">{brl(p.boxShippingCost ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="font-mono">{brl(p.boxPrice)}</dd></div>
+                        <div className="col-span-2 mt-2 border-t border-border/50 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Caixa · {p.unitsPerBox ?? 1} un</div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.boxCostPrice ?? 0)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.boxShippingCost ?? 0)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.boxPrice)}</dd></div>
                         <div className="flex justify-between">
                           <dt className="text-muted-foreground">Lucro</dt>
-                          <dd className={`font-mono font-semibold ${boxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(boxProfit)}</dd>
+                          <dd className={`num font-semibold ${boxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(boxProfit)}</dd>
                         </div>
                       </>
                     )}
                   </dl>
 
-                  <div className="text-[11px] text-muted-foreground">
-                    Tratamento: {p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/un · {p.weeksPerDose} sem/dose
-                  </div>
-
-                  <div className="flex flex-wrap gap-1">
-                    {p.stock === "preorder" ? (
-                      <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/80">
-                        Sob encomenda
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf">
-                        Pronta entrega
-                      </span>
-                    )}
-                    {p.available ? (
-                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Disponível</span>
-                    ) : (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">Indisponível</span>
-                    )}
-                    {p.featured && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Destaque</span>}
-                    {!p.publicVisible && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Oculto</span>}
-                  </div>
-
-                  <div className="flex justify-end gap-1 pt-1">
-                    <button onClick={() => openEdit(p)}
-                      className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary">
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => setToDelete(p)}
-                      className="rounded-full p-2 text-muted-foreground hover:bg-red-50 hover:text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                  <div className="flex items-center justify-between border-t border-border/50 pt-3">
+                    <span className="num text-[11px] text-muted-foreground">
+                      {p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola · {p.weeksPerDose} sem/dose
+                    </span>
+                    <div className="flex items-center gap-0.5">
+                      <button onClick={() => openEdit(p)}
+                        aria-label="Editar"
+                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-primary">
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => setToDelete(p)}
+                        aria-label="Excluir"
+                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
+
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>

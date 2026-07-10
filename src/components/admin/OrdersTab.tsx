@@ -50,22 +50,23 @@ export function OrdersTab() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5">
+      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar pedidos..." className="glass pl-9" />
+            placeholder="Buscar pedidos por cliente ou telefone..."
+            className="h-10 border-border/60 bg-white pl-9" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button
               key={s}
               onClick={() => setFilter(s)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 filter === s
-                  ? "gradient-brand text-primary-foreground shadow"
-                  : "glass hover:bg-white"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "border border-border/60 bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground"
               }`}
             >
               {s === "all" ? "Todos" : LABEL[s]}
@@ -75,27 +76,27 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="glass rounded-2xl p-12 text-center text-sm text-muted-foreground">
+        <div className="surface p-12 text-center text-sm text-muted-foreground">
           Nenhum pedido encontrado.
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2.5">
           {filtered.map((o) => {
             const open = expanded === o.id;
             return (
-              <li key={o.id} className="glass overflow-hidden rounded-2xl">
+              <li key={o.id} className="surface surface-hover overflow-hidden">
                 <div className="flex flex-wrap items-center gap-4 p-4">
                   <button
                     onClick={() => setExpanded(open ? null : o.id)}
                     className="flex flex-1 items-center gap-3 text-left"
                   >
-                    <div className="grid h-10 w-10 place-items-center rounded-full gradient-brand font-mono text-sm text-white">
+                    <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 font-semibold text-sm text-primary">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{o.clientName}</div>
-                      <div className="font-mono text-xs text-muted-foreground">
-                        {formatDate(o.createdAt)} · {o.items.length} itens · {brl(o.total)}
+                      <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
+                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                        {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
                       </div>
                     </div>
                     <ChevronDown
@@ -106,7 +107,7 @@ export function OrdersTab() {
                   <StatusBadge status={o.status} />
 
                   <Select value={o.status} onValueChange={(v) => setStatus(o.id, v as OrderStatus)}>
-                    <SelectTrigger className="w-40 bg-white/80">
+                    <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -118,7 +119,7 @@ export function OrdersTab() {
 
                   <button
                     onClick={() => setToDelete(o)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-red-50 hover:text-destructive"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
                     aria-label="Excluir"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -126,23 +127,23 @@ export function OrdersTab() {
                 </div>
 
                 {open && (
-                  <div className="border-t border-border/60 bg-white/50 p-4 animate-fade-in">
-                    <div className="mb-2 text-xs text-muted-foreground">
-                      Contato: <span className="font-mono">{o.clientPhone}</span>
+                  <div className="border-t border-border/60 bg-secondary/30 p-4 animate-fade-in">
+                    <div className="mb-3 text-xs text-muted-foreground">
+                      Contato: <span className="num font-medium text-foreground">{o.clientPhone}</span>
                     </div>
-                    <ul className="divide-y divide-border/60">
+                    <ul className="divide-y divide-border/50">
                       {o.items.map((it) => (
                         <li key={it.productId} className="flex items-center justify-between py-2 text-sm">
-                          <span>
-                            {it.quantity}× {it.name}
+                          <span className="text-foreground">
+                            <span className="num text-muted-foreground">{it.quantity}×</span> {it.name}
                           </span>
-                          <span className="font-mono">{brl(it.price * it.quantity)}</span>
+                          <span className="num font-medium">{brl(it.price * it.quantity)}</span>
                         </li>
                       ))}
                     </ul>
-                    <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2 text-sm">
-                      <span className="font-medium">Total</span>
-                      <span className="font-mono">{brl(o.total)}</span>
+                    <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3 text-sm">
+                      <span className="font-semibold text-foreground">Total</span>
+                      <span className="num font-semibold text-foreground">{brl(o.total)}</span>
                     </div>
                   </div>
                 )}
@@ -151,6 +152,7 @@ export function OrdersTab() {
           })}
         </ul>
       )}
+
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
