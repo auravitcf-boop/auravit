@@ -60,8 +60,23 @@ export function CartDrawer({
       return;
     }
 
+    // Upsert cliente por WhatsApp
+    const wa = digitsOnly(parsed.data.phone);
+    const clients = storage.getClients();
+    let client = clients.find((c) => digitsOnly(c.whatsapp) === wa);
+    if (!client) {
+      client = {
+        id: crypto.randomUUID(),
+        name: parsed.data.name,
+        whatsapp: parsed.data.phone,
+        createdAt: Date.now(),
+      };
+      storage.setClients([client, ...clients]);
+    }
+
     const order: Order = {
       id: crypto.randomUUID(),
+      clientId: client.id,
       clientName: parsed.data.name,
       clientPhone: parsed.data.phone,
       items: lines.map((l) => ({
@@ -69,6 +84,8 @@ export function CartDrawer({
         name: l.product.name,
         price: l.product.price,
         quantity: l.qty,
+        dosesPerUnit: l.product.dosesPerUnit ?? 1,
+        weeksPerDose: l.product.weeksPerDose ?? 1,
       })),
       total,
       status: "pending",
@@ -76,12 +93,12 @@ export function CartDrawer({
     };
     storage.setOrders([order, ...storage.getOrders()]);
 
-    const digits = digitsOnly(parsed.data.phone);
+    const digits = wa;
     const msg = [
       `*Novo pedido — Auravit*`,
       ``,
       `Cliente: ${parsed.data.name}`,
-      `Telefone: ${parsed.data.phone}`,
+      `WhatsApp: ${parsed.data.phone}`,
       ``,
       `*Itens:*`,
       ...lines.map(
