@@ -71,17 +71,25 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
         className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col glass-strong transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <header className="flex items-center justify-between border-b border-border/60 p-5">
-          <div className="flex items-center gap-2">
-            <UserRound className="h-5 w-5 text-primary" />
-            <div>
-              <h2 className="font-display text-lg leading-tight">
+          <Link
+            to="/"
+            onClick={onClose}
+            aria-label="Ir para a página inicial"
+            className="group flex items-center gap-2 rounded-full p-1 -m-1 transition hover:bg-white/60"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full gradient-brand text-primary-foreground shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.55)] ring-1 ring-white/60 transition group-hover:scale-105">
+              <UserRound className="h-5 w-5" />
+            </span>
+            <div className="pr-1">
+              <h2 className="font-display text-lg leading-tight group-hover:text-primary">
                 Olá{client?.name ? `, ${client.name.split(" ")[0]}` : ""}
               </h2>
               {session?.user?.email && (
                 <p className="text-[11px] text-muted-foreground">{session.user.email}</p>
               )}
             </div>
-          </div>
+          </Link>
+
           <button
             aria-label="Fechar"
             onClick={onClose}
