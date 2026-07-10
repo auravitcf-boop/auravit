@@ -57,8 +57,10 @@ function mapClient(r: any): Client {
     name: r.name,
     whatsapp: r.whatsapp ?? "",
     createdAt: new Date(r.created_at).getTime(),
+    userId: r.user_id ?? null,
   };
 }
+
 
 function mapOrder(r: any, items: OrderItem[]): Order {
   return {
