@@ -17,16 +17,24 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCartCount } from "@/hooks/useCart";
 
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96] as const;
+const SORT_OPTIONS = [
+  { value: "name-asc", label: "Nome (A–Z)" },
+  { value: "name-desc", label: "Nome (Z–A)" },
+  { value: "price-asc", label: "Menor preço" },
+  { value: "price-desc", label: "Maior preço" },
+] as const;
 
 const catalogSearchSchema = z.object({
   q: fallback(z.string(), "").default(""),
   cat: fallback(z.string(), "Todos").default("Todos"),
   sub: fallback(z.string(), "").default(""),
   brand: fallback(z.string(), "").default(""),
+  sort: fallback(z.string(), "name-asc").default("name-asc"),
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
 });
 type CatalogSearch = z.infer<typeof catalogSearchSchema>;
+
 
 
 export const Route = createFileRoute("/")({
@@ -86,10 +94,12 @@ function CatalogPage() {
   const category = search.cat;
   const subcategory = search.sub;
   const brand = search.brand;
+  const sort = SORT_OPTIONS.some((o) => o.value === search.sort) ? search.sort : "name-asc";
   const page = Math.max(1, search.page);
   const pageSize = PAGE_SIZE_OPTIONS.includes(search.size as typeof PAGE_SIZE_OPTIONS[number])
     ? search.size
     : 24;
+
 
   // Local input for search debounce
   const [queryInput, setQueryInput] = useState(query);
@@ -113,6 +123,9 @@ function CatalogPage() {
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }), replace: false });
   const setPageSize = (s: number) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, size: s, page: 1 }), replace: true });
+  const setSort = (s: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sort: s, page: 1 }), replace: true });
+
   const clearFilters = () =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
 
@@ -136,7 +149,7 @@ function CatalogPage() {
     [visible],
   );
   const filtered = useMemo(() => {
-    return visible.filter((p) => {
+    const list = visible.filter((p) => {
       const matchCat = category === "Todos" || p.category === category;
       const matchSub = !subcategory || p.subcategory === subcategory;
       const matchBrand = !brand || p.brand === brand;
@@ -144,7 +157,20 @@ function CatalogPage() {
         : `${p.name} ${p.description} ${p.category} ${p.subcategory} ${p.brand}`.toLowerCase().includes(query.toLowerCase());
       return matchCat && matchSub && matchBrand && matchQ;
     });
-  }, [visible, category, subcategory, brand, query]);
+    const sorted = [...list];
+    switch (sort) {
+      case "name-desc":
+        sorted.sort((a, b) => b.name.localeCompare(a.name, "pt-BR")); break;
+      case "price-asc":
+        sorted.sort((a, b) => (a.price ?? 0) - (b.price ?? 0)); break;
+      case "price-desc":
+        sorted.sort((a, b) => (b.price ?? 0) - (a.price ?? 0)); break;
+      default:
+        sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    }
+    return sorted;
+  }, [visible, category, subcategory, brand, query, sort]);
+
 
   const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
 
@@ -315,7 +341,7 @@ function CatalogPage() {
               </button>
             )}
           </div>
-        ) : !hasActiveFilters && categories.length > 2 ? (
+        ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
           <div className="space-y-12">
             {categories.filter((c) => c !== "Todos").map((cat) => {
               const items = visible.filter((p) => p.category === cat);
@@ -348,18 +374,33 @@ function CatalogPage() {
                   ? "0 resultados"
                   : `Mostrando ${pageStart + 1}–${Math.min(pageStart + pageSize, filtered.length)} de ${filtered.length}`}
               </span>
-              <label className="flex items-center gap-2">
-                Por página
-                <select
-                  value={pageSize}
-                  onChange={(e) => setPageSize(Number(e.target.value))}
-                  className="num rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
-                >
-                  {PAGE_SIZE_OPTIONS.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2">
+                  Ordenar
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    className="rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                  >
+                    {SORT_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2">
+                  Por página
+                  <select
+                    value={pageSize}
+                    onChange={(e) => setPageSize(Number(e.target.value))}
+                    className="num rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                  >
+                    {PAGE_SIZE_OPTIONS.map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
