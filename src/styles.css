@@ -65,18 +65,20 @@
 :root {
   --radius: 1rem;
 
-  /* Auravit — paleta premium saúde (Emerald Prestige + Gold) */
-  --brand: oklch(0.42 0.09 165);            /* emerald deep #0d5f47 */
-  --brand-soft: oklch(0.955 0.028 165);     /* #e8f2ed */
-  --leaf: oklch(0.58 0.13 155);             /* #2f8f6a */
-  --leaf-soft: oklch(0.958 0.035 155);      /* #e7f4ec */
-  --gold: oklch(0.72 0.13 82);              /* #c9a84c */
-  --gold-soft: oklch(0.96 0.05 88);         /* #f5ecd2 */
-  --warn: oklch(0.65 0.14 75);
-  --alert: oklch(0.6 0.17 30);
+  /* Auravit — paleta oficial da marca (azul vibrante + verde folha) */
+  --brand: oklch(0.55 0.19 255);            /* #0060c0 — azul Auravit */
+  --brand-strong: oklch(0.48 0.20 255);     /* #004a9a — azul profundo */
+  --brand-soft: oklch(0.96 0.03 250);       /* #e6efff — lavado */
+  --leaf: oklch(0.74 0.19 130);             /* #86c232 — verde folha */
+  --leaf-strong: oklch(0.66 0.20 130);      /* verde mais intenso */
+  --leaf-soft: oklch(0.96 0.05 130);        /* #edf7db */
+  --gold: oklch(0.78 0.15 85);
+  --gold-soft: oklch(0.96 0.05 88);
+  --warn: oklch(0.72 0.16 75);
+  --alert: oklch(0.62 0.20 27);
 
-  --background: oklch(0.985 0.008 100);     /* cream #faf8f3 */
-  --foreground: oklch(0.22 0.03 165);       /* deep ink teal */
+  --background: oklch(0.985 0.006 250);     /* branco levemente azulado */
+  --foreground: oklch(0.20 0.05 255);       /* tinta azul-marinho */
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -84,17 +86,17 @@
   --popover-foreground: var(--foreground);
 
   --primary: var(--brand);
-  --primary-foreground: oklch(0.99 0.005 100);
+  --primary-foreground: oklch(0.99 0.005 250);
   --secondary: var(--brand-soft);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.96 0.01 120);
-  --muted-foreground: oklch(0.5 0.02 180);
-  --accent: var(--gold-soft);
+  --muted: oklch(0.96 0.01 240);
+  --muted-foreground: oklch(0.48 0.03 250);
+  --accent: var(--leaf-soft);
   --accent-foreground: var(--foreground);
   --destructive: var(--alert);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0.02 150 / 0.6);
-  --input: oklch(0.88 0.02 150 / 0.55);
+  --border: oklch(0.88 0.03 245 / 0.65);
+  --input: oklch(0.88 0.03 245 / 0.6);
   --ring: var(--brand);
 
   --chart-1: var(--brand);
@@ -109,9 +111,10 @@
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: var(--brand-soft);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(0.88 0.02 150 / 0.6);
+  --sidebar-border: oklch(0.88 0.03 245 / 0.65);
   --sidebar-ring: var(--brand);
 }
+
 
 @layer base {
   * {
@@ -177,7 +180,11 @@
 }
 
 @utility gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand) 0%, color-mix(in oklab, var(--brand) 50%, var(--leaf)) 100%);
+  background-image: linear-gradient(135deg, var(--brand-strong) 0%, var(--brand) 55%, var(--leaf) 130%);
+}
+
+@utility gradient-leaf {
+  background-image: linear-gradient(135deg, var(--leaf-strong), var(--leaf));
 }
 
 @utility gradient-gold {
@@ -185,9 +192,10 @@
 }
 
 @utility gold-underline {
-  background-image: linear-gradient(90deg, transparent, var(--gold), transparent);
+  background-image: linear-gradient(90deg, transparent, var(--leaf), transparent);
   height: 1px;
 }
+
 
 @utility text-balance {
   text-wrap: balance;
