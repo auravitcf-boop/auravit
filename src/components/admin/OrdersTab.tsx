@@ -451,6 +451,15 @@ function NewOrderDialog({
                     className="h-8 w-28 text-xs" />
                   <span className="num ml-auto text-leaf">−{brl(totals.discountAmount)}</span>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Label className="text-[11px]">Taxa de entrega</Label>
+                  <Input
+                    type="number" min={0} step="0.01" value={deliveryFee}
+                    onChange={(e) => setDeliveryFee(Math.max(0, Number(e.target.value) || 0))}
+                    className="h-8 w-28 text-xs" placeholder="0,00"
+                  />
+                  <span className="num ml-auto">{deliveryFee > 0 ? `+${brl(deliveryFee)}` : brl(0)}</span>
+                </div>
                 <div className="flex justify-between border-t border-border/60 pt-2 font-semibold">
                   <span>Total</span><span className="num">{brl(totals.total)}</span>
                 </div>
