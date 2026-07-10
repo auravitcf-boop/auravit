@@ -18,6 +18,7 @@ export const Route = createFileRoute("/")({
 
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
   const cartCount = useCartCount();
