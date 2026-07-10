@@ -1,61 +1,208 @@
-import { useMemo } from "react";
-import { AlarmClock, CheckCircle2, MessageCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  AlarmClock, CheckCircle2, ChevronDown, MessageCircle, Pencil,
+  Plus, Settings2, Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 
-import { brl, digitsOnly, formatDate } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import type { Order, OrderItem } from "@/types";
 import {
   daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt,
 } from "@/utils/followup";
-import { useOrders, useOrderMutations } from "@/hooks/useDb";
+import { useOrders, useOrderMutations, useClients } from "@/hooks/useDb";
+import {
+  useFollowUpTemplates, renderTemplate, newTemplateId,
+  TEMPLATE_VARS, type FollowUpTemplate,
+} from "@/utils/followupTemplates";
+import {
+  useCustomFollowUps, newCustomFollowUpId, type CustomFollowUp,
+} from "@/utils/customFollowUps";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const DAY = 24 * 60 * 60 * 1000;
+
+type StatusKind = "upcoming" | "due" | "overdue" | "done";
+
+
+type OrderRow = {
+  kind: "order";
+  id: string;
+  o: Order;
+  status: StatusKind;
+  at: number;
+};
+type CustomRow = {
+  kind: "custom";
+  id: string;
+  c: CustomFollowUp;
+  status: StatusKind;
+  at: number;
+};
+type Row = OrderRow | CustomRow;
+
+function customStatus(c: CustomFollowUp, now = Date.now()): StatusKind {
+  if (c.done) return "done";
+  const diff = c.dueAt - now;
+  if (diff <= -DAY) return "overdue";
+  if (diff <= DAY) return "due";
+  return "upcoming";
+}
+
 
 export function FollowUpsTab() {
   const { data: orders = [] } = useOrders();
   const { setFollowUp } = useOrderMutations();
+  const { templates, save: saveTpl, remove: removeTpl, reset: resetTpl } = useFollowUpTemplates();
+  const { customFollowUps, save: saveCF, remove: removeCF, setDone: setCFDone } = useCustomFollowUps();
 
-  const rows = useMemo(() => {
-    return orders
-      .map((o) => ({ o, status: followUpStatus(o), at: orderFollowUpAt(o) }))
-      .filter((r) => r.status && r.at != null)
-      .sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
-  }, [orders]);
+  const [manageOpen, setManageOpen] = useState(false);
+  const [editingTpl, setEditingTpl] = useState<FollowUpTemplate | null>(null);
+  const [newFuOpen, setNewFuOpen] = useState(false);
+  const [editingFu, setEditingFu] = useState<CustomFollowUp | null>(null);
+
+  const rows = useMemo<Row[]>(() => {
+    const fromOrders: Row[] = orders
+      .map((o) => {
+        const status = followUpStatus(o);
+        const at = orderFollowUpAt(o);
+        return status && at != null ? { kind: "order" as const, id: o.id, o, status, at } : null;
+      })
+      .filter((r): r is OrderRow => !!r);
+    const fromCustom: Row[] = customFollowUps.map((c) => ({
+      kind: "custom" as const,
+      id: c.id,
+      c,
+      status: customStatus(c),
+      at: c.dueAt,
+    }));
+    return [...fromOrders, ...fromCustom].sort((a, b) => a.at - b.at);
+  }, [orders, customFollowUps]);
 
   const buckets = {
-    due: rows.filter((r) => r.status === "due"),
     overdue: rows.filter((r) => r.status === "overdue"),
+    due: rows.filter((r) => r.status === "due"),
     upcoming: rows.filter((r) => r.status === "upcoming"),
     done: rows.filter((r) => r.status === "done"),
   };
 
-  const markDone = async (id: string) => {
-    await setFollowUp.mutateAsync({ id, done: true });
+  const markDone = async (r: Row) => {
+    if (r.kind === "order") {
+      await setFollowUp.mutateAsync({ id: r.id, done: true });
+    } else {
+      setCFDone(r.id, true);
+    }
     toast.success("Follow-up concluído");
   };
-  const reopen = async (id: string) => { await setFollowUp.mutateAsync({ id, done: false }); };
+  const reopen = async (r: Row) => {
+    if (r.kind === "order") {
+      await setFollowUp.mutateAsync({ id: r.id, done: false });
+    } else {
+      setCFDone(r.id, false);
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-4">
-        <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
-        <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
-        <MiniStat label="Próximos" value={buckets.upcoming.length} tone="brand" />
-        <MiniStat label="Concluídos" value={buckets.done.length} tone="leaf" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="grid flex-1 gap-3 sm:grid-cols-4">
+          <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
+          <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
+          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="brand" />
+          <MiniStat label="Concluídos" value={buckets.done.length} tone="leaf" />
+        </div>
       </div>
 
-      <Section title="Precisam de contato agora" items={[...buckets.overdue, ...buckets.due]} onDone={markDone} onReopen={reopen} emptyLabel="Nenhum follow-up pendente 🎉" />
-      <Section title="Próximos follow-ups" items={buckets.upcoming} onDone={markDone} onReopen={reopen} emptyLabel="Nada agendado por enquanto." />
-      <Section title="Concluídos" items={buckets.done} onDone={markDone} onReopen={reopen} emptyLabel="—" muted />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={() => setManageOpen(true)}>
+          <Settings2 className="mr-1.5 h-4 w-4" /> Modelos de mensagem
+        </Button>
+        <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }}>
+          <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
+        </Button>
+      </div>
+
+      <Section
+        title="Precisam de contato agora"
+        items={[...buckets.overdue, ...buckets.due]}
+        templates={templates}
+        onDone={markDone} onReopen={reopen}
+        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+        onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+        emptyLabel="Nenhum follow-up pendente 🎉"
+      />
+      <Section
+        title="Próximos follow-ups" items={buckets.upcoming} templates={templates}
+        onDone={markDone} onReopen={reopen}
+        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+        onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+        emptyLabel="Nada agendado por enquanto."
+      />
+      <Section
+        title="Concluídos" items={buckets.done} templates={templates}
+        onDone={markDone} onReopen={reopen}
+        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+        onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+        emptyLabel="—" muted
+      />
+
+      <ManageTemplatesDialog
+        open={manageOpen} onOpenChange={setManageOpen}
+        templates={templates}
+        onEdit={(t) => setEditingTpl(t)}
+        onNew={() => setEditingTpl({ id: newTemplateId(), name: "", message: "" })}
+        onDelete={(id) => { removeTpl(id); toast.success("Modelo removido"); }}
+        onReset={() => { resetTpl(); toast.success("Modelos restaurados"); }}
+      />
+      <TemplateEditorDialog
+        template={editingTpl}
+        onClose={() => setEditingTpl(null)}
+        onSave={(t) => {
+          if (!t.name.trim() || !t.message.trim()) {
+            toast.error("Preencha nome e mensagem");
+            return;
+          }
+          saveTpl(t);
+          setEditingTpl(null);
+          toast.success("Modelo salvo");
+        }}
+      />
+      <CustomFollowUpDialog
+        open={newFuOpen}
+        onOpenChange={(v) => { setNewFuOpen(v); if (!v) setEditingFu(null); }}
+        initial={editingFu}
+        templates={templates}
+        onSave={(f) => {
+          saveCF(f);
+          setNewFuOpen(false);
+          setEditingFu(null);
+          toast.success(editingFu ? "Follow-up atualizado" : "Follow-up criado");
+        }}
+      />
     </div>
   );
 }
 
-type Row = { o: Order; status: string | null; at: number | null };
-
 function Section({
-  title, items, onDone, onReopen, emptyLabel, muted,
+  title, items, templates, onDone, onReopen, onEditCustom, onDeleteCustom,
+  emptyLabel, muted,
 }: {
   title: string; items: Row[];
-  onDone: (id: string) => void; onReopen: (id: string) => void;
+  templates: FollowUpTemplate[];
+  onDone: (r: Row) => void; onReopen: (r: Row) => void;
+  onEditCustom: (c: CustomFollowUp) => void;
+  onDeleteCustom: (id: string) => void;
   emptyLabel: string; muted?: boolean;
 }) {
   return (
@@ -65,70 +212,203 @@ function Section({
         <div className="surface p-8 text-center text-sm text-muted-foreground">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
-          {items.map(({ o, status, at }) => {
-            const maxDur = Math.max(...o.items.map((it) => itemDurationDays(it as OrderItem)));
-            const endsAt = o.createdAt + maxDur * 24 * 3600 * 1000;
-            const d = at ? daysUntil(at) : 0;
-            const wa = digitsOnly(o.clientPhone);
-            const label =
-              status === "overdue" ? "Atrasado" :
-              status === "due" ? "Hoje" :
-              status === "done" ? "Concluído" :
-              d === 1 ? "Amanhã" : `Em ${d} dias`;
-            const tone =
-              status === "overdue" ? "bg-red-50 text-red-700 ring-red-200" :
-              status === "due" ? "bg-amber-50 text-amber-700 ring-amber-200" :
-              status === "done" ? "bg-leaf-soft text-leaf ring-leaf/20" :
-              "bg-primary/10 text-primary ring-primary/20";
-            const waMsg = encodeURIComponent(
-              `Olá ${o.clientName.split(" ")[0]}, aqui é da Auravit! Seu tratamento (${o.items.map((it) => it.name).join(", ")}) está próximo do fim. Podemos preparar sua próxima remessa?`,
-            );
-            return (
-              <li key={o.id} className={`surface surface-hover p-4 ${muted ? "opacity-70" : ""}`}>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${tone}`}>
-                        <AlarmClock className="h-3 w-3" /> {label}
-                      </span>
-                      <span className="truncate text-sm font-semibold text-foreground">{o.clientName}</span>
-                    </div>
-                    <div className="num mt-1.5 text-[11px] text-muted-foreground">
-                      Pedido {formatDate(o.createdAt)} · fim {formatDate(endsAt)} · <span className="font-semibold text-foreground">{brl(o.total)}</span>
-                    </div>
-                    <ul className="mt-2 flex flex-wrap gap-1 text-[11px] text-muted-foreground">
-                      {o.items.map((it, idx) => (
-                        <li key={it.id ?? idx} className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5">
-                          <span className="num text-foreground/80">{it.quantity}×</span> {it.name}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <a href={`https://wa.me/${wa}?text=${waMsg}`} target="_blank" rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-elegant">
-                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                    </a>
-                    {status === "done" ? (
-                      <button onClick={() => onReopen(o.id)}
-                        className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
-                        Reabrir
-                      </button>
-                    ) : (
-                      <button onClick={() => onDone(o.id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-soft px-3 py-1.5 text-xs font-medium text-leaf ring-1 ring-inset ring-leaf/20 transition hover:brightness-95">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+          {items.map((r) => (
+            <RowItem
+              key={`${r.kind}-${r.id}`} row={r} templates={templates}
+              onDone={onDone} onReopen={onReopen}
+              onEditCustom={onEditCustom} onDeleteCustom={onDeleteCustom}
+              muted={muted}
+            />
+          ))}
         </ul>
       )}
     </div>
   );
+}
+
+function RowItem({
+  row, templates, onDone, onReopen, onEditCustom, onDeleteCustom, muted,
+}: {
+  row: Row; templates: FollowUpTemplate[];
+  onDone: (r: Row) => void; onReopen: (r: Row) => void;
+  onEditCustom: (c: CustomFollowUp) => void;
+  onDeleteCustom: (id: string) => void;
+  muted?: boolean;
+}) {
+  const isOrder = row.kind === "order";
+  const name = isOrder ? row.o.clientName : row.c.clientName;
+  const phone = isOrder ? row.o.clientPhone : row.c.clientPhone;
+  const wa = digitsOnly(phone);
+  const d = daysUntil(row.at);
+  const status = row.status;
+  const label =
+    status === "overdue" ? "Atrasado" :
+    status === "due" ? "Hoje" :
+    status === "done" ? "Concluído" :
+    d === 1 ? "Amanhã" : `Em ${d} dias`;
+  const tone =
+    status === "overdue" ? "bg-red-50 text-red-700 ring-red-200" :
+    status === "due" ? "bg-amber-50 text-amber-700 ring-amber-200" :
+    status === "done" ? "bg-leaf-soft text-leaf ring-leaf/20" :
+    "bg-primary/10 text-primary ring-primary/20";
+
+  const vars = buildVars(row);
+  const preferredTplId = isOrder ? undefined : row.c.templateId;
+  const primaryTpl =
+    templates.find((t) => t.id === preferredTplId) ?? templates[0];
+  const primaryHref = primaryTpl
+    ? `https://wa.me/${wa}?text=${encodeURIComponent(renderTemplate(primaryTpl.message, vars))}`
+    : `https://wa.me/${wa}`;
+
+  return (
+    <li className={`surface surface-hover p-4 ${muted ? "opacity-70" : ""}`}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${tone}`}>
+              <AlarmClock className="h-3 w-3" /> {label}
+            </span>
+            <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+            {!isOrder && (
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                manual
+              </span>
+            )}
+          </div>
+          {isOrder ? (
+            <>
+              <div className="num mt-1.5 text-[11px] text-muted-foreground">
+                Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-semibold text-foreground">{brl(row.o.total)}</span>
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-1 text-[11px] text-muted-foreground">
+                {row.o.items.map((it, idx) => (
+                  <li key={it.id ?? idx} className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5">
+                    <span className="num text-foreground/80">{it.quantity}×</span> {it.name}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <div className="num mt-1.5 text-[11px] text-muted-foreground">
+                Agendado para {formatDate(row.c.dueAt)} · {maskPhone(row.c.clientPhone)}
+              </div>
+              {row.c.note && (
+                <p className="mt-2 text-[12px] text-muted-foreground">{row.c.note}</p>
+              )}
+            </>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex overflow-hidden rounded-lg shadow-elegant">
+            <a
+              href={primaryHref} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground"
+            >
+              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+            </a>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  aria-label="Escolher modelo"
+                  className="inline-flex items-center border-l border-white/20 gradient-brand px-1.5 text-primary-foreground hover:brightness-110"
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel>Enviar com modelo</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {templates.map((t) => {
+                  const href = `https://wa.me/${wa}?text=${encodeURIComponent(renderTemplate(t.message, vars))}`;
+                  return (
+                    <DropdownMenuItem key={t.id} asChild>
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {t.name}
+                      </a>
+                    </DropdownMenuItem>
+                  );
+                })}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">
+                    Sem modelo (mensagem vazia)
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          {status === "done" ? (
+            <button onClick={() => onReopen(row)}
+              className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
+              Reabrir
+            </button>
+          ) : (
+            <button onClick={() => onDone(row)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-soft px-3 py-1.5 text-xs font-medium text-leaf ring-1 ring-inset ring-leaf/20 transition hover:brightness-95">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
+            </button>
+          )}
+          {!isOrder && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  aria-label="Mais opções"
+                  className="rounded-lg border border-border/60 bg-white p-1.5 text-muted-foreground hover:text-foreground"
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)}>
+                  <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-red-600 focus:text-red-600"
+                  onClick={() => onDeleteCustom(row.c.id)}
+                >
+                  <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function orderEnd(o: Order) {
+  const maxDur = Math.max(...o.items.map((it) => itemDurationDays(it as OrderItem)));
+  return o.createdAt + maxDur * DAY;
+}
+
+function buildVars(row: Row): Record<string, string> {
+  if (row.kind === "order") {
+    const o = row.o;
+    const end = orderEnd(o);
+    return {
+      nome: o.clientName,
+      primeiro_nome: o.clientName.split(" ")[0] ?? o.clientName,
+      itens: o.items.map((it) => it.name).join(", "),
+      total: brl(o.total),
+      data_pedido: formatDate(o.createdAt),
+      fim_tratamento: formatDate(end),
+      dias_restantes: String(Math.max(0, daysUntil(end))),
+      nota: "",
+    };
+  }
+  const c = row.c;
+  return {
+    nome: c.clientName,
+    primeiro_nome: c.clientName.split(" ")[0] ?? c.clientName,
+    itens: "",
+    total: "",
+    data_pedido: "",
+    fim_tratamento: formatDate(c.dueAt),
+    dias_restantes: String(Math.max(0, daysUntil(c.dueAt))),
+    nota: c.note ?? "",
+  };
 }
 
 function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
@@ -139,4 +419,253 @@ function MiniStat({ label, value, tone }: { label: string; value: number; tone: 
       <div className={`num mt-2 text-2xl font-semibold leading-none ${cls}`}>{value}</div>
     </div>
   );
+}
+
+/* ---------------- Dialogs ---------------- */
+
+function ManageTemplatesDialog({
+  open, onOpenChange, templates, onEdit, onNew, onDelete, onReset,
+}: {
+  open: boolean; onOpenChange: (v: boolean) => void;
+  templates: FollowUpTemplate[];
+  onEdit: (t: FollowUpTemplate) => void;
+  onNew: () => void;
+  onDelete: (id: string) => void;
+  onReset: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Modelos de mensagem</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-2">
+          {templates.map((t) => (
+            <div key={t.id} className="surface flex items-start justify-between gap-3 p-3">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-foreground">{t.name}</div>
+                <div className="mt-0.5 line-clamp-2 text-[12px] text-muted-foreground">{t.message}</div>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <Button size="sm" variant="ghost" onClick={() => onEdit(t)}>
+                  <Pencil className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  size="sm" variant="ghost"
+                  className="text-red-600 hover:text-red-700"
+                  onClick={() => onDelete(t.id)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <DialogFooter className="flex-row justify-between sm:justify-between">
+          <Button variant="ghost" size="sm" onClick={onReset}>Restaurar padrões</Button>
+          <Button size="sm" onClick={onNew}>
+            <Plus className="mr-1 h-4 w-4" /> Novo modelo
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TemplateEditorDialog({
+  template, onClose, onSave,
+}: {
+  template: FollowUpTemplate | null;
+  onClose: () => void;
+  onSave: (t: FollowUpTemplate) => void;
+}) {
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+
+  useMemoSync(() => {
+    setName(template?.name ?? "");
+    setMessage(template?.message ?? "");
+  }, [template?.id]);
+
+  const insertVar = (v: string) => setMessage((m) => `${m}{${v}}`);
+
+  return (
+    <Dialog open={!!template} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label>Nome</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Reposição de tratamento" />
+          </div>
+          <div>
+            <Label>Mensagem</Label>
+            <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)}
+              placeholder="Olá {primeiro_nome}, ..." />
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Use variáveis entre chaves. Clique para inserir:
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {TEMPLATE_VARS.map((v) => (
+                <button
+                  key={v.key} type="button" onClick={() => insertVar(v.key)}
+                  className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  title={v.label}
+                >
+                  {`{${v.key}}`}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          <Button onClick={() => template && onSave({ ...template, name, message })}>Salvar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function templateIsExisting(t: FollowUpTemplate) {
+  return !!t.name || !!t.message;
+}
+
+// Small helper to reset form state when template id changes.
+function useMemoSync(fn: () => void, deps: unknown[]) {
+  useMemo(fn, deps); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+function CustomFollowUpDialog({
+  open, onOpenChange, initial, templates, onSave,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  initial: CustomFollowUp | null;
+  templates: FollowUpTemplate[];
+  onSave: (f: CustomFollowUp) => void;
+}) {
+  const { data: clients = [] } = useClients();
+  const [clientId, setClientId] = useState<string>("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [dueAt, setDueAt] = useState<string>(() => toDateInput(Date.now() + DAY));
+  const [note, setNote] = useState("");
+  const [templateId, setTemplateId] = useState<string>("");
+
+  useMemoSync(() => {
+    if (initial) {
+      setClientId(initial.clientId ?? "");
+      setName(initial.clientName);
+      setPhone(initial.clientPhone);
+      setDueAt(toDateInput(initial.dueAt));
+      setNote(initial.note ?? "");
+      setTemplateId(initial.templateId ?? "");
+    } else {
+      setClientId(""); setName(""); setPhone("");
+      setDueAt(toDateInput(Date.now() + DAY));
+      setNote(""); setTemplateId("");
+    }
+  }, [initial?.id, open]);
+
+  const pickClient = (id: string) => {
+    setClientId(id);
+    const c = clients.find((x) => x.id === id);
+    if (c) { setName(c.name); setPhone(c.whatsapp); }
+  };
+
+  const handleSave = () => {
+    if (!name.trim()) { toast.error("Informe o nome do contato"); return; }
+    if (digitsOnly(phone).length < 10) { toast.error("Informe um WhatsApp válido"); return; }
+    const ts = fromDateInput(dueAt);
+    if (!ts) { toast.error("Informe uma data válida"); return; }
+    onSave({
+      id: initial?.id ?? newCustomFollowUpId(),
+      clientId: clientId || null,
+      clientName: name.trim(),
+      clientPhone: phone.trim(),
+      dueAt: ts,
+      note: note.trim() || undefined,
+      templateId: templateId || undefined,
+      done: initial?.done ?? false,
+      createdAt: initial?.createdAt ?? Date.now(),
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label>Cliente existente</Label>
+            <select
+              value={clientId}
+              onChange={(e) => pickClient(e.target.value)}
+              className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+            >
+              <option value="">— Novo contato —</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label>Nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <Label>WhatsApp</Label>
+              <Input value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 90000-0000" />
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label>Data do contato</Label>
+              <Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+            </div>
+            <div>
+              <Label>Modelo padrão</Label>
+              <select
+                value={templateId}
+                onChange={(e) => setTemplateId(e.target.value)}
+                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+              >
+                <option value="">— Primeiro modelo —</option>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div>
+            <Label>Observação</Label>
+            <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button onClick={handleSave}>Salvar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function toDateInput(ts: number) {
+  const d = new Date(ts);
+  const off = d.getTimezoneOffset();
+  const local = new Date(ts - off * 60000);
+  return local.toISOString().slice(0, 10);
+}
+function fromDateInput(s: string): number | null {
+  if (!s) return null;
+  const [y, m, day] = s.split("-").map(Number);
+  if (!y || !m || !day) return null;
+  return new Date(y, m - 1, day, 9, 0, 0).getTime();
 }
