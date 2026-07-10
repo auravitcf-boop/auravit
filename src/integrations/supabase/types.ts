@@ -56,6 +56,33 @@ export type Database = {
         }
         Relationships: []
       }
+      deliverers: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          phone?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       expenses: {
         Row: {
           created_at: string
@@ -193,12 +220,15 @@ export type Database = {
           client_name: string
           client_phone: string
           created_at: string
+          deliverer_id: string | null
           discount_amount: number
           discount_type: Database["public"]["Enums"]["discount_type"]
           discount_value: number
           follow_up_done: boolean
           id: string
           notes: string | null
+          payment_method: string | null
+          payment_received: boolean
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
@@ -209,12 +239,15 @@ export type Database = {
           client_name: string
           client_phone?: string
           created_at?: string
+          deliverer_id?: string | null
           discount_amount?: number
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
           follow_up_done?: boolean
           id?: string
           notes?: string | null
+          payment_method?: string | null
+          payment_received?: boolean
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
@@ -225,12 +258,15 @@ export type Database = {
           client_name?: string
           client_phone?: string
           created_at?: string
+          deliverer_id?: string | null
           discount_amount?: number
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
           follow_up_done?: boolean
           id?: string
           notes?: string | null
+          payment_method?: string | null
+          payment_received?: boolean
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
@@ -242,6 +278,13 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers"
             referencedColumns: ["id"]
           },
         ]
