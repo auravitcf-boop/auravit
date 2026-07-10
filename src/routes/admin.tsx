@@ -103,46 +103,50 @@ function AdminPage() {
 
   return (
     <SidebarProvider>
-      <div className="admin-bg flex min-h-screen w-full">
+      <div className="admin-shell flex min-h-screen w-full">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <div className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/60 bg-white/85 px-4 backdrop-blur-md sm:px-8">
-            <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-            <div className="h-5 w-px bg-border/70" />
-            <nav aria-label="breadcrumb" className="flex items-center gap-2 text-[11px] font-medium">
-              <span className="tracking-[0.14em] uppercase text-muted-foreground">Auravit</span>
-              <span className="text-muted-foreground/50">/</span>
-              <span className="tracking-[0.14em] uppercase text-muted-foreground">Admin</span>
-              <span className="text-muted-foreground/50">/</span>
-              <span className="tracking-[0.14em] uppercase text-foreground">{meta.title}</span>
-            </nav>
-            <div className="ml-auto flex items-center gap-2">
-              <div className="hidden items-center gap-2 rounded-md border border-border/60 bg-white px-2.5 py-1 text-[11px] font-medium sm:flex">
-                <Circle className="h-1.5 w-1.5 fill-leaf text-leaf" />
-                <span className="text-foreground">Operando</span>
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 px-4 sm:px-8">
+            <div className="glass flex h-11 w-full items-center gap-3 rounded-2xl px-3 sm:px-4">
+              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+              <div className="h-5 w-px bg-border/60" />
+              <nav aria-label="breadcrumb" className="flex items-center gap-2 text-[11px] font-medium">
+                <span className="tracking-[0.14em] uppercase text-muted-foreground">Auravit</span>
+                <span className="text-muted-foreground/50">/</span>
+                <span className="tracking-[0.14em] uppercase text-muted-foreground">Admin</span>
+                <span className="text-muted-foreground/50">/</span>
+                <span className="tracking-[0.14em] uppercase text-foreground">{meta.title}</span>
+              </nav>
+              <div className="ml-auto flex items-center gap-2">
+                <div className="hidden items-center gap-2 rounded-full border border-leaf/25 bg-leaf-soft/60 px-2.5 py-1 text-[11px] font-medium text-foreground sm:flex">
+                  <Circle className="h-1.5 w-1.5 fill-leaf text-leaf" />
+                  <span>Operando</span>
+                </div>
+                <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-white/70 px-3 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
+                  Ver loja <ArrowUpRight className="h-3 w-3" />
+                </Link>
               </div>
-              <Link to="/" className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-white px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
-                Ver loja <ArrowUpRight className="h-3 w-3" />
-              </Link>
             </div>
           </header>
 
-          <div className="border-b border-border/60 bg-white/60 px-4 py-7 sm:px-8 sm:py-9">
+          <div className="px-4 pt-4 sm:px-8">
             <div className="mx-auto max-w-7xl">
-              <div className="eyebrow">{meta.eyebrow}</div>
-              <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-                <div className="min-w-0">
-                  <h1 className="font-display text-[28px] leading-[1.1] tracking-tight text-foreground sm:text-[34px]">
-                    {meta.title}<TabCount tab={tab} />
-                  </h1>
-                  <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">{meta.subtitle}</p>
+              <div className="glass rounded-3xl px-6 py-7 sm:px-9 sm:py-9">
+                <div className="eyebrow">{meta.eyebrow}</div>
+                <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+                  <div className="min-w-0">
+                    <h1 className="font-display text-[28px] leading-[1.1] tracking-tight text-foreground sm:text-[34px]">
+                      {meta.title}<TabCount tab={tab} />
+                    </h1>
+                    <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">{meta.subtitle}</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <main className="flex-1 px-4 py-8 sm:px-8 sm:py-10">
+          <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
             <div className="mx-auto max-w-7xl animate-fade-in">
               {tab === "dashboard" && <DashboardTab />}
               {tab === "operation" && <OperationTab />}
@@ -159,6 +163,7 @@ function AdminPage() {
     </SidebarProvider>
   );
 }
+
 
 function TabCount({ tab }: { tab: Tab }) {
   const { data: products = [] } = useProducts();
@@ -185,16 +190,19 @@ function AdminSidebar({
   const collapsed = state === "collapsed";
 
   return (
-    <Sidebar collapsible="icon" className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-[hsl(222_38%_9%)] [&>[data-sidebar=sidebar]]:!text-slate-200">
-      <SidebarHeader className="border-b border-white/[0.06] px-4 py-5">
+    <Sidebar
+      collapsible="icon"
+      className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
+    >
+      <SidebarHeader className="border-b border-white/40 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md gradient-brand shadow-elegant">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl gradient-brand shadow-elegant">
             <span className="font-display text-[13px] font-bold text-primary-foreground">A</span>
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display text-[13px] font-semibold tracking-tight text-white">Auravit</div>
-              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">Admin console</div>
+              <div className="font-display text-[13px] font-semibold tracking-tight text-foreground">Auravit</div>
+              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Admin console</div>
             </div>
           )}
         </div>
@@ -204,7 +212,7 @@ function AdminSidebar({
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className="mb-2">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/80">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -215,10 +223,16 @@ function AdminSidebar({
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton isActive={active} tooltip={item.label} onClick={() => setTab(item.id)}
-                        className={`relative h-9 rounded-md px-2.5 text-[13px] font-medium transition ${
-                          active ? "!bg-white/[0.08] !text-white data-[active=true]:!bg-white/[0.08] data-[active=true]:!text-white"
-                            : "!text-slate-400 hover:!bg-white/[0.04] hover:!text-white"}`}>
+                      <SidebarMenuButton
+                        isActive={active}
+                        tooltip={item.label}
+                        onClick={() => setTab(item.id)}
+                        className={`relative h-9 rounded-xl px-2.5 text-[13px] font-medium transition ${
+                          active
+                            ? "!bg-white/80 !text-foreground shadow-[0_1px_0_0_rgba(255,255,255,0.9)_inset,0_8px_20px_-12px_color-mix(in_oklab,var(--brand)_30%,transparent)] data-[active=true]:!bg-white/80 data-[active=true]:!text-foreground"
+                            : "!text-muted-foreground hover:!bg-white/50 hover:!text-foreground"
+                        }`}
+                      >
                         {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />}
                         <Icon className="h-4 w-4" /><span>{item.label}</span>
                       </SidebarMenuButton>
@@ -231,14 +245,17 @@ function AdminSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/[0.06] p-2">
+      <SidebarFooter className="border-t border-white/40 p-2">
         {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10.5px] text-slate-500">{email}</div>
+          <div className="mb-2 truncate px-2.5 text-[10.5px] text-muted-foreground">{email}</div>
         )}
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Sair" onClick={onLogout}
-              className="h-9 rounded-md px-2.5 text-[13px] font-medium !text-slate-400 hover:!bg-white/[0.04] hover:!text-white">
+            <SidebarMenuButton
+              tooltip="Sair"
+              onClick={onLogout}
+              className="h-9 rounded-xl px-2.5 text-[13px] font-medium !text-muted-foreground hover:!bg-white/50 hover:!text-foreground"
+            >
               <LogOut className="h-4 w-4" /><span>Sair</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -247,3 +264,5 @@ function AdminSidebar({
     </Sidebar>
   );
 }
+
+
