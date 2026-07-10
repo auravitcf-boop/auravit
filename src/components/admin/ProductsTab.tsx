@@ -68,6 +68,8 @@ const num = (v: string) => {
 export function ProductsTab() {
   const { data: products = [] } = useProducts();
   const { data: storedCats = [] } = useCategories();
+  const { data: storedSubs = [] } = useSubcategories();
+  const { data: storedBrands = [] } = useBrands();
   const { create, update, remove } = useProductMutations();
 
   const [q, setQ] = useState("");
@@ -75,23 +77,43 @@ export function ProductsTab() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [form, setForm] = useState<Form>(empty);
+  const [filterCategory, setFilterCategory] = useState<string>("");
+  const [filterSubcategory, setFilterSubcategory] = useState<string>("");
+  const [filterBrand, setFilterBrand] = useState<string>("");
 
   const categoryOptions = useMemo(
-    () => Array.from(new Set([...storedCats, ...products.map((p) => p.category)])).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    () => Array.from(new Set([...storedCats, ...products.map((p) => p.category)].filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR")),
     [products, storedCats],
   );
 
+  const subcategoryOptionsFor = (cat: string) => {
+    const fromStored = storedSubs.filter((s) => s.categoryName === cat).map((s) => s.name);
+    const fromProducts = products.filter((p) => p.category === cat && p.subcategory).map((p) => p.subcategory);
+    return Array.from(new Set([...fromStored, ...fromProducts])).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  };
+
+  const brandOptions = useMemo(
+    () => Array.from(new Set([...storedBrands, ...products.map((p) => p.brand).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [products, storedBrands],
+  );
+
   const filtered = useMemo(() => {
-    if (!q.trim()) return products;
-    return products.filter((p) =>
-      `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q.toLowerCase()));
-  }, [products, q]);
+    return products.filter((p) => {
+      const matchQ = !q.trim() ? true
+        : `${p.name} ${p.category} ${p.subcategory} ${p.brand} ${p.description}`.toLowerCase().includes(q.toLowerCase());
+      const matchCat = !filterCategory || p.category === filterCategory;
+      const matchSub = !filterSubcategory || p.subcategory === filterSubcategory;
+      const matchBrand = !filterBrand || p.brand === filterBrand;
+      return matchQ && matchCat && matchSub && matchBrand;
+    });
+  }, [products, q, filterCategory, filterSubcategory, filterBrand]);
 
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
   const openEdit = (p: Product) => {
     setEditing(p);
     setForm({
       name: p.name, description: p.description, category: p.category,
+      subcategory: p.subcategory ?? "", brand: p.brand ?? "",
       price: String(p.price), costPrice: String(p.costPrice ?? 0), shippingCost: String(p.shippingCost ?? 0),
       dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
@@ -109,6 +131,8 @@ export function ProductsTab() {
     const isTirz = v.trim().toLowerCase() === "tirzepatida";
     setForm((f) => ({
       ...f, category: v,
+      // reset subcategory when category changes
+      subcategory: f.category === v ? f.subcategory : "",
       hasBox: f.hasBox || isTirz,
       ...(isTirz ? { dosesPerUnit: "6", weeksPerDose: "1",
         unitsPerBox: f.unitsPerBox && num(f.unitsPerBox) > 0 ? f.unitsPerBox : "4" } : {}),
