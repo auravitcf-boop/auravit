@@ -73,7 +73,17 @@ function CatalogPage() {
             </button>
             {session ? (
               <>
-                <Link to="/minha-conta"
+                <Link to="/minha-conta" search={{ tab: "favorites" }}
+                  className="hidden rounded-full glass px-3 py-2 text-sm font-medium text-foreground transition hover:bg-white sm:inline-flex"
+                  aria-label="Favoritos">
+                  <Heart className="h-4 w-4" />
+                </Link>
+                <Link to="/minha-conta" search={{ tab: "orders" }}
+                  className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
+                  <Package className="mr-1.5 inline h-4 w-4" />
+                  <span className="hidden sm:inline">Meus pedidos</span>
+                </Link>
+                <Link to="/minha-conta" search={{ tab: "profile" }}
                   className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
                   <UserRound className="mr-1.5 inline h-4 w-4" />
                   <span className="hidden sm:inline">Minha conta</span>
