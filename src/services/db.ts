@@ -131,13 +131,18 @@ function mapExpense(r: any): Expense {
 }
 
 // ---------- Products ----------
+// Public catalog reads go through the safe view `products_public` which excludes
+// all cost/margin columns. Admin reads (publicOnly=false) hit the base table,
+// which is admin-only via RLS.
 export async function listProducts(publicOnly = false): Promise<Product[]> {
-  let q = supabase.from("products").select("*").order("created_at", { ascending: false });
+  const source = publicOnly ? "products_public" : "products";
+  let q = (supabase as any).from(source).select("*").order("created_at", { ascending: false });
   if (publicOnly) q = q.eq("public_visible", true);
   const { data, error } = await q;
   if (error) throw error;
   return (data ?? []).map(mapProduct);
 }
+
 
 export async function createProduct(p: Partial<Product>): Promise<Product> {
   const { data, error } = await supabase.from("products").insert(productToRow(p)).select().single();
