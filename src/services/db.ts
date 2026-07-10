@@ -4,6 +4,9 @@ import type {
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 
+export type Favorite = { id: string; productId: string; createdAt: number };
+
+
 // ---------- mappers ----------
 function mapProduct(r: any): Product {
   return {
