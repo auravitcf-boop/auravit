@@ -12,6 +12,8 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
+
 
 function NotFoundComponent() {
   return (
@@ -128,6 +130,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <Toaster position="top-right" richColors closeButton />
+      <LgpdBanner />
     </QueryClientProvider>
+
   );
 }
