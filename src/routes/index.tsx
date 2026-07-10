@@ -148,16 +148,20 @@ function CatalogPage() {
           </div>
         </div>
 
-        {categories.length > 2 && (
+        {categories.length > 1 && (
           <div className="mb-8 -mx-1 flex flex-wrap gap-1.5">
             {categories.map((c) => {
               const active = category === c;
+              const count = c === "Todos" ? visible.length : visible.filter((p) => p.category === c).length;
               return (
                 <button key={c} onClick={() => setCategory(c)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                     active ? "bg-primary text-primary-foreground"
                       : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
                   {c}
+                  <span className={`num rounded-full px-1.5 text-[10px] ${active ? "bg-white/20" : "bg-secondary/70 text-muted-foreground"}`}>
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -175,11 +179,37 @@ function CatalogPage() {
             <p className="font-display text-lg">Nada encontrado</p>
             <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou categorias.</p>
           </div>
+        ) : category === "Todos" && query.trim().length === 0 && categories.length > 2 ? (
+          <div className="space-y-12">
+            {categories.filter((c) => c !== "Todos").map((cat) => {
+              const items = visible.filter((p) => p.category === cat);
+              if (items.length === 0) return null;
+              return (
+                <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
+                  <div className="mb-4 flex items-end justify-between gap-3">
+                    <h3 className="font-display text-xl text-foreground">{cat}</h3>
+                    <button
+                      onClick={() => setCategory(cat)}
+                      className="text-[11px] font-medium text-primary hover:underline"
+                    >
+                      Ver só {cat.toLowerCase()} →
+                    </button>
+                  </div>
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {items.map((p, i) => (
+                      <ProductCard key={p.id} product={p} priority={i < 2} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
           </div>
         )}
+
 
       </section>
 
@@ -205,7 +235,12 @@ function CatalogPage() {
   );
 }
 
+function slugify(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 function Greeting({ name }: { name: string | null }) {
+
   const [saudacao, setSaudacao] = useState<string | null>(null);
   useEffect(() => {
     const h = new Date().getHours();
