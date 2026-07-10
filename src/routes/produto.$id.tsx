@@ -113,7 +113,7 @@ function ProductPage() {
                   <VariantOption
                     active={variant === "unit"}
                     onClick={() => setVariant("unit")}
-                    label="Unidade"
+                    label="Ampola"
                     price={brl(product.price)}
                   />
                   <VariantOption

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { storage } from "@/services/storage";
@@ -8,16 +9,26 @@ import { brl } from "@/utils/format";
 
 export function ProductCard({ product }: { product: Product }) {
   const withBox = hasBoxVariant(product);
+  const [variant, setVariant] = useState<"unit" | "box">("unit");
+  const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
 
   const add = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (!product.available) return;
     const c = { ...storage.getCart() };
-    const key = cartKey(product.id, "unit");
+    const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     storage.setCart(c);
-    toast.success(`${product.name} adicionado`);
+    toast.success(
+      `${product.name} • ${variant === "box" ? "Caixa" : "Ampola"} adicionado`,
+    );
+  };
+
+  const pick = (e: React.MouseEvent, v: "unit" | "box") => {
+    e.preventDefault();
+    e.stopPropagation();
+    setVariant(v);
   };
 
   return (
@@ -50,17 +61,35 @@ export function ProductCard({ product }: { product: Product }) {
           {product.description}
         </p>
 
-        <div className="mt-5 flex items-end justify-between">
-          <div className="flex flex-col">
-            <span className="font-mono text-lg font-semibold text-foreground">
-              {brl(product.price)}
-            </span>
-            {withBox && (
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                Caixa {brl(product.boxPrice!)}
-              </span>
-            )}
+        {withBox && (
+          <div className="mt-4 inline-flex self-start rounded-full border border-border/60 bg-white/60 p-0.5 text-[11px] font-medium">
+            <button
+              onClick={(e) => pick(e, "unit")}
+              className={`rounded-full px-3 py-1 transition ${
+                variant === "unit"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Ampola
+            </button>
+            <button
+              onClick={(e) => pick(e, "box")}
+              className={`rounded-full px-3 py-1 transition ${
+                variant === "box"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Caixa{product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}
+            </button>
           </div>
+        )}
+
+        <div className="mt-5 flex items-end justify-between">
+          <span className="font-mono text-lg font-semibold text-foreground">
+            {brl(activePrice)}
+          </span>
           <button
             onClick={add}
             disabled={!product.available}
