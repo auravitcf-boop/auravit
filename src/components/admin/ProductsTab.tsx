@@ -525,7 +525,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-function CategoryPicker({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+function CategoryPicker({ value, options, onChange, placeholder = "Escolha..." }: { value: string; options: string[]; onChange: (v: string) => void; placeholder?: string }) {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
   const filtered = options.filter((o) => o.toLowerCase().includes(term.toLowerCase()));
@@ -534,7 +534,7 @@ function CategoryPicker({ value, options, onChange }: { value: string; options: 
       <PopoverTrigger asChild>
         <button type="button"
           className="mt-1 flex w-full items-center justify-between rounded-md border border-border/60 bg-white/70 px-3 py-2 text-sm">
-          <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || "Escolha..."}</span>
+          <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-muted-foreground" />
         </button>
       </PopoverTrigger>
