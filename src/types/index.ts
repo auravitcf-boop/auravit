@@ -92,6 +92,18 @@ export type Order = {
   status: OrderStatus;
   createdAt: number;
   followUpDone?: boolean;
+  delivererId?: string | null;
+  delivererName?: string | null;
+  paymentReceived?: boolean;
+  paymentMethod?: PaymentMethod | null;
+};
+
+export type Deliverer = {
+  id: string;
+  name: string;
+  phone: string;
+  active: boolean;
+  createdAt: number;
 };
 
 export type PaymentMethod = "pix" | "cartao" | "boleto" | "dinheiro" | "transferencia";
