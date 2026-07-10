@@ -3,10 +3,11 @@ import {
   listCompCities, createCompCity, updateCompCity, deleteCompCity,
   listCompStores, upsertCompStore, deleteCompStore,
   listCompFreighters, upsertCompFreighter, deleteCompFreighter,
-  listCompProducts, upsertCompProduct, deleteCompProduct,
+  listCompProducts,
   listCompPrices, saveCompPricesForProduct,
-  type CompStore, type CompFreighter, type CompProduct,
+  type CompStore, type CompFreighter,
 } from "@/services/comparator";
+
 
 const KEY = {
   cities: ["comp", "cities"] as const,
@@ -72,24 +73,11 @@ export function useCompFreighterMutations() {
   };
 }
 
-// -------- Products --------
+// -------- Products (catálogo) --------
 export function useCompProducts() {
   return useQuery({ queryKey: KEY.products, queryFn: listCompProducts, staleTime: 30_000 });
 }
-export function useCompProductMutations() {
-  const qc = useQueryClient();
-  const invalidate = () => {
-    qc.invalidateQueries({ queryKey: KEY.products });
-    qc.invalidateQueries({ queryKey: ["comp", "prices"] });
-  };
-  return {
-    upsert: useMutation({
-      mutationFn: (p: Partial<CompProduct> & { name: string }) => upsertCompProduct(p),
-      onSuccess: invalidate,
-    }),
-    remove: useMutation({ mutationFn: (id: string) => deleteCompProduct(id), onSuccess: invalidate }),
-  };
-}
+
 
 // -------- Prices --------
 export function useCompPrices(productId?: string) {
