@@ -56,6 +56,184 @@ export type Database = {
         }
         Relationships: []
       }
+      comp_cities: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      comp_freighters: {
+        Row: {
+          active: boolean
+          city_id: string
+          created_at: string
+          freight_type: Database["public"]["Enums"]["comp_freight_type"]
+          freight_value: number
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          city_id: string
+          created_at?: string
+          freight_type?: Database["public"]["Enums"]["comp_freight_type"]
+          freight_value?: number
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          city_id?: string
+          created_at?: string
+          freight_type?: Database["public"]["Enums"]["comp_freight_type"]
+          freight_value?: number
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comp_freighters_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "comp_cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comp_prices: {
+        Row: {
+          created_at: string
+          id: string
+          price: number
+          product_id: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          price: number
+          product_id: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          price?: number
+          product_id?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comp_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "comp_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comp_prices_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "comp_stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comp_products: {
+        Row: {
+          brand: string | null
+          category: string | null
+          code: string | null
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          brand?: string | null
+          category?: string | null
+          code?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          brand?: string | null
+          category?: string | null
+          code?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      comp_stores: {
+        Row: {
+          active: boolean
+          city_id: string
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          city_id: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          city_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comp_stores_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "comp_cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deliverers: {
         Row: {
           active: boolean
@@ -485,6 +663,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      comp_freight_type: "fixed" | "per_product" | "per_order"
       discount_type: "none" | "amount" | "percent"
       order_status:
         | "pending"
@@ -623,6 +802,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      comp_freight_type: ["fixed", "per_product", "per_order"],
       discount_type: ["none", "amount", "percent"],
       order_status: [
         "pending",
