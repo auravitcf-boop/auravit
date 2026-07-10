@@ -85,43 +85,30 @@ function CatalogPage() {
       </header>
 
       {/* Hero — boas-vindas enxutas */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.05fr_1fr] md:py-24">
-          <div className="flex flex-col justify-center animate-fade-in">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              Auravit
-            </span>
-            <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
-              Bem-vindo à <span className="italic text-primary">Auravit.</span>
-            </h1>
-            <div className="mt-5 h-px w-24 gold-underline" />
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Tirzepatida, peptídeos e suplementação de alta performance.
-            </p>
-            <div className="mt-9">
-              <a
-                href="#catalogo"
-                className="inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
-              >
-                Ver catálogo
-              </a>
-            </div>
-          </div>
-          <div className="relative animate-fade-in">
-            <div className="absolute -left-10 -top-10 h-48 w-48 rounded-full bg-primary/25 blur-3xl" />
-            <div className="absolute -bottom-10 -right-8 h-56 w-56 rounded-full bg-gold/25 blur-3xl" />
-            <div className="glass-strong relative overflow-hidden rounded-[2rem] p-2">
-              <img
-                src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=1200&auto=format&fit=crop"
-                alt="Coleção Auravit"
-                className="h-[440px] w-full rounded-[1.6rem] object-cover"
-              />
-              <div className="pointer-events-none absolute inset-2 rounded-[1.6rem] ring-1 ring-white/40" />
-            </div>
-          </div>
+      <section className="relative overflow-hidden border-b border-border/40">
+        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[520px] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-[420px] rounded-full bg-gold/15 blur-3xl" />
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center sm:px-6 md:py-32 animate-fade-in">
+          <span className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+            Auravit
+          </span>
+          <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
+            Bem-vindo à <span className="italic text-primary">Auravit.</span>
+          </h1>
+          <div className="mt-5 h-px w-24 gold-underline" />
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+            Tirzepatida, peptídeos e suplementação de alta performance.
+          </p>
+          <a
+            href="#catalogo"
+            className="mt-9 inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
+          >
+            Ver catálogo
+          </a>
         </div>
       </section>
+
 
 
       {/* Catálogo */}
