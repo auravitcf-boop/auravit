@@ -148,14 +148,16 @@ function AdminPage() {
 
           <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
             <div className="mx-auto max-w-7xl animate-fade-in">
-              {tab === "dashboard" && <DashboardTab />}
-              {tab === "operation" && <OperationTab />}
-              {tab === "products" && <ProductsTab />}
-              {tab === "categories" && <CategoriesTab />}
-              {tab === "clients" && <ClientsTab />}
-              {tab === "orders" && <OrdersTab />}
-              {tab === "followups" && <FollowUpsTab />}
-              {tab === "expenses" && <ExpensesTab />}
+              <Suspense fallback={<div className="grid min-h-[40vh] place-items-center text-sm text-muted-foreground">Carregando…</div>}>
+                {tab === "dashboard" && <DashboardTab />}
+                {tab === "operation" && <OperationTab />}
+                {tab === "products" && <ProductsTab />}
+                {tab === "categories" && <CategoriesTab />}
+                {tab === "clients" && <ClientsTab />}
+                {tab === "orders" && <OrdersTab />}
+                {tab === "followups" && <FollowUpsTab />}
+                {tab === "expenses" && <ExpensesTab />}
+              </Suspense>
             </div>
           </main>
         </div>
