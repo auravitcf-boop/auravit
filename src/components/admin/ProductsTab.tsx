@@ -203,7 +203,7 @@ export function ProductsTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produtos, categorias..."
+            placeholder="Buscar produtos, categorias, marcas..."
             className="h-9 border-border/60 bg-white pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -212,6 +212,16 @@ export function ProductsTab() {
             <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         </div>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        <FilterSelect label="Categoria" value={filterCategory} options={categoryOptions}
+          onChange={(v) => { setFilterCategory(v); setFilterSubcategory(""); }} />
+        <FilterSelect label="Subcategoria" value={filterSubcategory}
+          options={filterCategory ? subcategoryOptionsFor(filterCategory) : Array.from(new Set(storedSubs.map(s => s.name).concat(products.map(p => p.subcategory).filter(Boolean)))).sort((a, b) => a.localeCompare(b, "pt-BR"))}
+          onChange={setFilterSubcategory}
+          disabled={false} />
+        <FilterSelect label="Marca" value={filterBrand} options={brandOptions} onChange={setFilterBrand} />
       </div>
 
       {filtered.length === 0 ? (
