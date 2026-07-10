@@ -1,20 +1,27 @@
-import { Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Heart, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
 import { cartKey, hasBoxVariant, type Product } from "@/types";
 import { brl } from "@/utils/format";
+import { useAuth } from "@/hooks/useAuth";
+import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
 
 export function ProductCard({ product }: { product: Product }) {
+  const navigate = useNavigate();
+  const { session } = useAuth();
   const withBox = hasBoxVariant(product);
   const [variant, setVariant] = useState<"unit" | "box">("unit");
   const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
 
+  const { data: favs = [] } = useFavorites();
+  const { add: addFav, remove: rmFav } = useFavoriteMutations();
+  const isFav = favs.some((f) => f.productId === product.id);
+
   const add = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     if (!product.available) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
@@ -24,14 +31,35 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     setVariant(v);
+  };
+
+  const toggleFav = (e: React.MouseEvent) => {
+    e.preventDefault(); e.stopPropagation();
+    if (!session) {
+      toast.info("Entre para favoritar produtos");
+      navigate({ to: "/auth" });
+      return;
+    }
+    if (isFav) rmFav.mutate(product.id);
+    else addFav.mutate(product.id);
   };
 
   return (
     <Link to="/produto/$id" params={{ id: product.id }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-elegant">
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-elegant">
+      <button
+        onClick={toggleFav}
+        aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        aria-pressed={isFav}
+        className={`absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/85 backdrop-blur transition hover:bg-white ${
+          isFav ? "text-rose-500" : "text-muted-foreground"
+        }`}
+      >
+        <Heart className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
+      </button>
+
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
         <img src={product.image} alt={product.name} loading="lazy" decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
