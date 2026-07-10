@@ -192,10 +192,30 @@ function CatalogPage() {
 
 
 
+  const showToolbar = filtered.length > 0;
+  const filtersPanel = (
+    <FiltersPanel
+      query={queryInput}
+      onQueryChange={setQueryInput}
+      category={category}
+      categories={categories}
+      visible={visible}
+      onCategory={setCategory}
+      subcategory={subcategory}
+      subcategories={subcategories}
+      onSubcategory={setSubcategory}
+      brand={brand}
+      brands={brands}
+      onBrand={setBrand}
+      hasActiveFilters={hasActiveFilters}
+      onClear={() => { clearFilters(); setQueryInput(""); }}
+    />
+  );
+
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-white/40 glass">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <div className="min-h-screen" style={{ fontFamily: "var(--font-catalog)" }}>
+      <header className="sticky top-0 z-30 border-b border-border/40 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6 py-4 sm:px-10">
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-1.5">
             <NavItem as="a" href="#catalogo" icon={<Search className="h-4 w-4" />} label="Catálogo" />
@@ -222,178 +242,93 @@ function CatalogPage() {
         </div>
       </header>
 
-
-
-      <section className="relative overflow-hidden border-b border-border/40">
-        <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 animate-fade-in">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-            Auravit
-          </p>
-          <h1 className="mt-2 font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
-            <Greeting name={client?.name ?? null} />
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Confira os produtos disponíveis logo abaixo.
-          </p>
-        </div>
+      <section id="catalogo" className="mx-auto max-w-[1400px] px-6 pt-12 pb-6 sm:px-10 sm:pt-16">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-primary/80">
+          <Greeting name={client?.name ?? null} />
+        </p>
+        <h1
+          className="mt-4 max-w-3xl text-4xl leading-[1.02] text-foreground sm:text-6xl md:text-7xl"
+          style={{ fontFamily: "var(--font-editorial)", fontWeight: 400, letterSpacing: "-0.02em" }}
+        >
+          Catálogo de <em className="italic text-primary/90">alta performance</em>.
+        </h1>
+        <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+          Formulações e produtos curados de saúde e performance com pedido direto pelo WhatsApp.
+          Explore por categoria, marca ou termo — ordene por preço e monte seu pedido.
+        </p>
       </section>
 
+      <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-6 pb-24 sm:px-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+        {/* Desktop sidebar */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 space-y-8">{filtersPanel}</div>
+        </aside>
 
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="font-display text-3xl">Catálogo</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {visible.length} {visible.length === 1 ? "produto" : "produtos"} disponíveis
-            </p>
-          </div>
-          <div className="relative w-full md:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={queryInput} onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Buscar..." className="h-10 border-border/60 bg-white/70 pl-9" />
-
-          </div>
+        {/* Mobile: filter trigger sheet */}
+        <div className="lg:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <button className="inline-flex w-full items-center justify-between gap-2 border border-border/70 bg-white/80 px-4 py-3 text-sm font-medium text-foreground">
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4" /> Filtros
+                </span>
+                {hasActiveFilters && (
+                  <span className="rounded-none bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground">
+                    ativos
+                  </span>
+                )}
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto p-6" style={{ fontFamily: "var(--font-catalog)" }}>
+              <SheetHeader className="mb-6 space-y-1 p-0 text-left">
+                <SheetTitle
+                  className="text-2xl"
+                  style={{ fontFamily: "var(--font-editorial)", fontWeight: 400 }}
+                >
+                  Filtros
+                </SheetTitle>
+                <SheetDescription className="text-xs text-muted-foreground">
+                  Refine o catálogo por categoria, subcategoria ou marca.
+                </SheetDescription>
+              </SheetHeader>
+              {filtersPanel}
+            </SheetContent>
+          </Sheet>
         </div>
 
-        {categories.length > 1 && (
-          <div className="mb-3 -mx-1 flex flex-wrap gap-1.5">
-            {categories.map((c) => {
-              const active = category === c;
-              const count = c === "Todos" ? visible.length : visible.filter((p) => p.category === c).length;
-              return (
-                <button key={c} onClick={() => { setCategory(c); setSubcategory(""); }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                    active ? "bg-primary text-primary-foreground"
-                      : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
-                  {c}
-                  <span className={`num rounded-full px-1.5 text-[10px] ${active ? "bg-white/20" : "bg-secondary/70 text-muted-foreground"}`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters) && (
-          <div className="mb-8 flex flex-wrap items-center gap-2">
-            {subcategories.length > 0 && (
-              <>
-                <span className="text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Subcategoria</span>
-                <button onClick={() => setSubcategory("")}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                    !subcategory ? "bg-foreground text-background" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                  Todas
-                </button>
-                {subcategories.map((s) => (
-                  <button key={s} onClick={() => setSubcategory(s === subcategory ? "" : s)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                      subcategory === s ? "bg-foreground text-background" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                    {s}
-                  </button>
-                ))}
-              </>
-            )}
-            {brands.length > 0 && (
-              <>
-                <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Marca</span>
-                <button onClick={() => setBrand("")}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                    !brand ? "bg-primary/10 text-primary" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                  Todas
-                </button>
-                {brands.map((b) => (
-                  <button key={b} onClick={() => setBrand(b === brand ? "" : b)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                      brand === b ? "bg-primary/10 text-primary" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                    {b}
-                  </button>
-                ))}
-              </>
-            )}
-            {hasActiveFilters && (
-              <button onClick={() => { clearFilters(); setQueryInput(""); }}
-                className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
-                Limpar filtros
-              </button>
-            )}
-          </div>
-        )}
-
-        {isPending && products.length === 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <ProductCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-            <p className="font-display text-lg">Nenhum resultado</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Não encontramos produtos com essa combinação de filtros.
-            </p>
-            {hasActiveFilters && (
-              <button
-                onClick={() => { clearFilters(); setQueryInput(""); }}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
-              >
-                Limpar filtros
-              </button>
-            )}
-          </div>
-        ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
-          <div className="space-y-12">
-            {categories.filter((c) => c !== "Todos").map((cat) => {
-              const items = visible.filter((p) => p.category === cat);
-              if (items.length === 0) return null;
-              return (
-                <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
-                  <div className="mb-4 flex items-end justify-between gap-3">
-                    <h3 className="font-display text-xl text-foreground">{cat}</h3>
-                    <button
-                      onClick={() => setCategory(cat)}
-                      className="text-[11px] font-medium text-primary hover:underline"
-                    >
-                      Ver só {cat.toLowerCase()} →
-                    </button>
-                  </div>
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {items.slice(0, 8).map((p, i) => (
-                      <ProductCard key={p.id} product={p} priority={i < 2} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-              <span className="num">
-                {filtered.length === 0
-                  ? "0 resultados"
-                  : `Mostrando ${pageStart + 1}–${Math.min(pageStart + pageSize, filtered.length)} de ${filtered.length}`}
+        {/* Main column */}
+        <div className="min-w-0">
+          {showToolbar && (
+            <div className="mb-10 flex flex-col gap-4 border-b border-border/50 pb-6 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-medium text-muted-foreground">
+                Exibindo <span className="num text-foreground">{Math.min(pageSize, filtered.length - pageStart)}</span>{" "}
+                de <span className="num text-foreground">{filtered.length}</span>{" "}
+                {filtered.length === 1 ? "produto" : "produtos"}
               </span>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
                 <label className="flex items-center gap-2">
-                  Ordenar
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70">
+                    Ordenar
+                  </span>
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value)}
-                    className="rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                    className="cursor-pointer border-0 border-b border-transparent bg-transparent pr-2 text-sm font-medium text-foreground focus:border-primary focus:outline-none"
                   >
                     {SORT_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </label>
+                <span className="hidden h-4 w-px bg-border/60 sm:inline-block" />
                 <label className="flex items-center gap-2">
-                  Por página
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70">
+                    Por página
+                  </span>
                   <select
                     value={pageSize}
                     onChange={(e) => setPageSize(Number(e.target.value))}
-                    className="num rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                    className="num cursor-pointer border-0 border-b border-transparent bg-transparent pr-2 text-sm font-medium text-foreground focus:border-primary focus:outline-none"
                   >
                     {PAGE_SIZE_OPTIONS.map((n) => (
                       <option key={n} value={n}>{n}</option>
@@ -401,41 +336,83 @@ function CatalogPage() {
                   </select>
                 </label>
               </div>
-
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
+          )}
+
+          {isPending && products.length === 0 ? (
+            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => <ProductCardSkeleton key={i} />)}
             </div>
-            {totalPages > 1 && (
-              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginação">
+          ) : filtered.length === 0 ? (
+            <div className="border border-border/60 bg-white/50 p-14 text-center">
+              <p
+                className="text-3xl text-foreground"
+                style={{ fontFamily: "var(--font-editorial)", fontWeight: 400 }}
+              >
+                Nenhum resultado
+              </p>
+              <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+                Não encontramos produtos com essa combinação de filtros. Ajuste os critérios ou limpe os filtros para ver o catálogo completo.
+              </p>
+              {hasActiveFilters && (
                 <button
-                  onClick={() => setPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage <= 1}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                  onClick={() => { clearFilters(); setQueryInput(""); }}
+                  className="mt-6 inline-flex items-center gap-2 bg-foreground px-5 py-3 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-background transition hover:bg-primary"
                 >
-                  <ChevronLeft className="h-4 w-4" /> Anterior
+                  Limpar filtros
                 </button>
-                <span className="num rounded-full bg-secondary/60 px-3 py-1 text-xs">
-                  {currentPage} / {totalPages}
-                </span>
-                <button
-                  onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage >= totalPages}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
-                >
-                  Próxima <ChevronRight className="h-4 w-4" />
-                </button>
-              </nav>
-            )}
-          </>
-        )}
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
+                {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 3} />))}
+              </div>
 
-
-
+              {totalPages > 1 && (
+                <nav className="mt-16 flex items-center justify-between border-t border-border/50 pt-8" aria-label="Paginação">
+                  <button
+                    onClick={() => setPage(Math.max(1, currentPage - 1))}
+                    disabled={currentPage <= 1}
+                    className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground transition hover:text-foreground disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" /> Anterior
+                  </button>
+                  <div className="flex items-center gap-4 sm:gap-6">
+                    {pageNumbers(currentPage, totalPages).map((n, idx) =>
+                      n === "…" ? (
+                        <span key={`gap-${idx}`} className="text-sm text-muted-foreground/40">…</span>
+                      ) : (
+                        <button
+                          key={n}
+                          onClick={() => setPage(n)}
+                          className={`num text-sm transition ${
+                            n === currentPage
+                              ? "font-semibold text-foreground"
+                              : "text-muted-foreground/60 hover:text-foreground"
+                          }`}
+                        >
+                          {String(n).padStart(2, "0")}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                  <button
+                    onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                    disabled={currentPage >= totalPages}
+                    className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground transition hover:text-foreground disabled:opacity-30"
+                  >
+                    Próxima <ChevronRight className="h-4 w-4" />
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
+        </div>
       </section>
 
-      <footer className="border-t border-white/40 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+      <footer className="border-t border-border/40 py-10">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-3 px-6 sm:flex-row sm:px-10">
           <Logo size={32} />
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <Link to="/privacidade" className="hover:text-foreground">
@@ -447,7 +424,6 @@ function CatalogPage() {
         </div>
       </footer>
 
-
       <Suspense fallback={null}>
         {cartOpen && <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />}
         {accountOpen && <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} />}
@@ -455,6 +431,174 @@ function CatalogPage() {
     </div>
   );
 }
+
+function pageNumbers(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const out: (number | "…")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) out.push("…");
+  for (let i = start; i <= end; i++) out.push(i);
+  if (end < total - 1) out.push("…");
+  out.push(total);
+  return out;
+}
+
+type FiltersPanelProps = {
+  query: string;
+  onQueryChange: (v: string) => void;
+  category: string;
+  categories: string[];
+  visible: { category: string }[];
+  onCategory: (v: string) => void;
+  subcategory: string;
+  subcategories: string[];
+  onSubcategory: (v: string) => void;
+  brand: string;
+  brands: string[];
+  onBrand: (v: string) => void;
+  hasActiveFilters: boolean;
+  onClear: () => void;
+};
+
+function FiltersPanel(props: FiltersPanelProps) {
+  const {
+    query, onQueryChange, category, categories, visible, onCategory,
+    subcategory, subcategories, onSubcategory,
+    brand, brands, onBrand, hasActiveFilters, onClear,
+  } = props;
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-3">
+        <SectionLabel>Busca</SectionLabel>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+          <input
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Nome, marca ou categoria..."
+            className="w-full border-0 border-b border-border/70 bg-transparent py-2.5 pl-6 pr-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {categories.length > 1 && (
+        <div className="space-y-3">
+          <SectionLabel>Categoria</SectionLabel>
+          <div className="flex flex-wrap gap-1.5">
+            {categories.map((c) => {
+              const active = category === c;
+              const count = c === "Todos" ? visible.length : visible.filter((p) => p.category === c).length;
+              return (
+                <button
+                  key={c}
+                  onClick={() => onCategory(c)}
+                  className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-medium transition ${
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border/60 bg-white/60 text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+                  }`}
+                >
+                  {c}
+                  <span className={`num text-[9.5px] ${active ? "text-background/70" : "text-muted-foreground/60"}`}>
+                    {String(count).padStart(2, "0")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {subcategories.length > 0 && (
+        <div className="space-y-3">
+          <SectionLabel>Subcategoria</SectionLabel>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => onSubcategory("")}
+              className={`border px-2.5 py-1 text-[11px] font-medium transition ${
+                !subcategory
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border/60 bg-white/60 text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+              }`}
+            >
+              Todas
+            </button>
+            {subcategories.map((s) => (
+              <button
+                key={s}
+                onClick={() => onSubcategory(s === subcategory ? "" : s)}
+                className={`border px-2.5 py-1 text-[11px] font-medium transition ${
+                  subcategory === s
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border/60 bg-white/60 text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {brands.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between">
+            <SectionLabel>Marcas</SectionLabel>
+            <span className="num text-[10px] text-muted-foreground/50">
+              {String(brands.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            <button
+              onClick={() => onBrand("")}
+              className={`flex w-full items-center justify-between border-l-2 py-1.5 pl-2.5 pr-1 text-left text-sm transition ${
+                !brand
+                  ? "border-l-primary font-medium text-foreground"
+                  : "border-l-transparent text-muted-foreground hover:border-l-border hover:text-foreground"
+              }`}
+            >
+              <span>Todas as marcas</span>
+            </button>
+            {brands.map((b) => (
+              <button
+                key={b}
+                onClick={() => onBrand(b === brand ? "" : b)}
+                className={`flex w-full items-center justify-between border-l-2 py-1.5 pl-2.5 pr-1 text-left text-sm transition ${
+                  brand === b
+                    ? "border-l-primary font-medium text-foreground"
+                    : "border-l-transparent text-muted-foreground hover:border-l-border hover:text-foreground"
+                }`}
+              >
+                <span className="truncate">{b}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {hasActiveFilters && (
+        <button
+          onClick={onClear}
+          className="w-full border border-border/70 bg-white/60 py-3 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground transition hover:border-foreground hover:text-foreground"
+        >
+          Limpar todos os filtros
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground/60">
+      {children}
+    </h3>
+  );
+}
+
+
 
 function slugify(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
