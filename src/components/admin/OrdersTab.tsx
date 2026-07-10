@@ -275,6 +275,7 @@ function NewOrderDialog({
     items: OrderItem[];
     discountType: DiscountType;
     discountValue: number;
+    deliveryFee: number;
     status: OrderStatus;
     notes?: string;
   }) => void;
