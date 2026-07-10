@@ -177,8 +177,14 @@ export function CompareSection() {
                   </div>
                   <div className="num mt-1 text-[12px] text-muted-foreground">
                     Freteiro: <span className="font-medium text-foreground">{r.freighterName}</span>
-                    {" · "}Produto: {formatBRL(r.productPrice)}
-                    {" · "}Frete: {formatBRL(r.freightValue)}
+                    {r.freightType !== "none" && (
+                      <> {" "}<span className="chip text-[10px]">{FREIGHT_LABEL[r.freightType]}</span></>
+                    )}
+                    {" · "}Produto: {formatBRL(r.productPrice)} × {safeQty} = {formatBRL(r.productTotal)}
+                    {" · "}Frete: {formatBRL(r.freightTotal)}
+                    {r.freightType === "per_product" && safeQty > 1 && (
+                      <span className="opacity-70"> ({formatBRL(r.freightUnit)}/un)</span>
+                    )}
                   </div>
                 </div>
                 <div className="text-right">
