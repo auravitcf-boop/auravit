@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
-  AlarmClock, BarChart3, LogOut, Package, ShoppingCart, Users, ArrowLeft,
+  AlarmClock, BarChart3, FolderTree, LogOut, Package, ShoppingCart, Users, ArrowLeft,
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
@@ -9,6 +9,7 @@ import { PinGate } from "@/components/admin/PinGate";
 import { DashboardTab } from "@/components/admin/DashboardTab";
 import { ClientsTab } from "@/components/admin/ClientsTab";
 import { ProductsTab } from "@/components/admin/ProductsTab";
+import { CategoriesTab } from "@/components/admin/CategoriesTab";
 import { OrdersTab } from "@/components/admin/OrdersTab";
 import { FollowUpsTab } from "@/components/admin/FollowUpsTab";
 import { useHydrated } from "@/hooks/useLocalState";
@@ -24,11 +25,12 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "clients" | "products" | "orders" | "followups";
+type Tab = "dashboard" | "clients" | "products" | "categories" | "orders" | "followups";
 
 const TABS: { id: Tab; label: string; icon: any }[] = [
   { id: "dashboard", label: "Dashboard", icon: BarChart3 },
   { id: "products", label: "Produtos", icon: Package },
+  { id: "categories", label: "Categorias", icon: FolderTree },
   { id: "clients", label: "Clientes", icon: Users },
   { id: "orders", label: "Pedidos", icon: ShoppingCart },
   { id: "followups", label: "Follow-ups", icon: AlarmClock },
