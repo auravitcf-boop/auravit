@@ -57,7 +57,6 @@ function CatalogPage() {
           <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             <a href="#catalogo" className="hover:text-foreground">Catálogo</a>
             <a href="#destaques" className="hover:text-foreground">Destaques</a>
-            <a href="#sobre" className="hover:text-foreground">Nossa marca</a>
           </div>
           <div className="flex items-center gap-2">
             <button
