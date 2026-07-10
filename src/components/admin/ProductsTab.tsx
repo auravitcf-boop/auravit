@@ -91,7 +91,7 @@ export function ProductsTab() {
     setForm({
       name: p.name, description: p.description, category: p.category,
       price: String(p.price), costPrice: String(p.costPrice ?? 0), shippingCost: String(p.shippingCost ?? 0),
-      dosesPerUnit: String(p.dosesPerUnit ?? 1), weeksPerDose: String(p.weeksPerDose ?? 1),
+      dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
       hasBox: !!p.boxPrice,
