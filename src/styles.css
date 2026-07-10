@@ -15,10 +15,7 @@
 
   --font-display: "Montserrat", "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Poppins", "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-editorial: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-catalog: "Work Sans", "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

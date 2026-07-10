@@ -46,94 +46,55 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     else addFav.mutate(product.id);
   };
 
-  const eyebrow = [product.brand, product.category].filter(Boolean).join(" · ");
-
   return (
-    <Link
-      to="/produto/$id"
-      params={{ id: product.id }}
-      className="group relative flex flex-col"
-    >
-      <div className="relative aspect-[4/5] overflow-hidden bg-[color-mix(in_oklab,var(--brand)_5%,white)] ring-1 ring-border/50 transition-all duration-500 group-hover:ring-primary/30">
-        <img
-          src={product.image}
-          alt={product.name}
-          width={640}
-          height={800}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
+    <Link to="/produto/$id" params={{ id: product.id }}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-elegant">
+      <button
+        onClick={toggleFav}
+        aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        aria-pressed={isFav}
+        className={`absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/85 backdrop-blur transition hover:bg-white ${
+          isFav ? "text-rose-500" : "text-muted-foreground"
+        }`}
+      >
+        <Heart className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
+      </button>
+
+      <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
+        <img src={product.image} alt={product.name} width={640} height={480}
+          loading={priority ? "eager" : "lazy"} decoding="async"
           fetchPriority={priority ? "high" : "auto"}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-        />
-
-        <button
-          onClick={toggleFav}
-          aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-          aria-pressed={isFav}
-          className={`absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:bg-white ${
-            isFav ? "text-rose-500" : "text-foreground/60"
-          }`}
-        >
-          <Heart className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
-        </button>
-
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         {!product.available && (
-          <span className="absolute left-3 top-3 rounded-none bg-foreground px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-background">
-            Indisponível
-          </span>
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 backdrop-blur-[2px]">
+            <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-foreground">Indisponível</span>
+          </div>
         )}
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-3 items-end justify-end p-3 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-          <button
-            onClick={add}
-            disabled={!product.available}
-            aria-label={`Adicionar ${product.name}`}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-none bg-foreground px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-background shadow-lg transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus className="h-3 w-3" /> Adicionar
-          </button>
-        </div>
       </div>
 
-      <div className="flex flex-1 flex-col pt-4">
-        {eyebrow && (
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/80">
-            {eyebrow}
-          </p>
-        )}
-        <h3
-          className="mt-1.5 text-[1.35rem] leading-[1.15] text-foreground transition-colors group-hover:text-primary"
-          style={{ fontFamily: "var(--font-editorial)", fontWeight: 400, letterSpacing: "-0.01em" }}
-        >
-          {product.name}
-        </h3>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-[1.05rem] leading-snug text-foreground">{product.name}</h3>
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
 
         {withBox && (
-          <div className="mt-3 inline-flex self-start rounded-none border border-border/60 bg-white/60 p-0.5 text-[10px] font-medium">
-            <button
-              onClick={(e) => pick(e, "unit")}
-              className={`px-2.5 py-1 uppercase tracking-widest transition ${
-                variant === "unit" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
+          <div className="mt-4 inline-flex self-start rounded-full border border-border/60 bg-white/60 p-0.5 text-[11px] font-medium">
+            <button onClick={(e) => pick(e, "unit")}
+              className={`rounded-full px-3 py-1 transition ${variant === "unit" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
               Ampola
             </button>
-            <button
-              onClick={(e) => pick(e, "box")}
-              className={`px-2.5 py-1 uppercase tracking-widest transition ${
-                variant === "box" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+            <button onClick={(e) => pick(e, "box")}
+              className={`rounded-full px-3 py-1 transition ${variant === "box" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              Caixa{product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}
             </button>
           </div>
         )}
 
-        <div className="mt-3 flex items-baseline gap-1">
-          <span className="text-[11px] font-medium text-muted-foreground/70">R$</span>
-          <span className="num text-lg font-medium text-foreground">
-            {brl(activePrice).replace("R$", "").trim()}
-          </span>
+        <div className="mt-5 flex items-end justify-between">
+          <span className="font-mono text-lg font-semibold text-foreground">{brl(activePrice)}</span>
+          <button onClick={add} disabled={!product.available} aria-label={`Adicionar ${product.name}`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full gradient-brand text-primary-foreground shadow-elegant transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+            <Plus className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </Link>
