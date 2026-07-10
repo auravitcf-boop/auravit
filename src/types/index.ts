@@ -23,8 +23,13 @@ export type Product = {
   dosesPerUnit: number;
   /** Semanas entre doses (ex.: 1 dose/semana) */
   weeksPerDose: number;
+  /** Disponibilidade de estoque */
+  stock?: StockType;
   createdAt: number;
 };
+
+export type StockType = "ready" | "preorder";
+
 
 export type Client = {
   id: string;

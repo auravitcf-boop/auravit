@@ -39,6 +39,7 @@ type Form = {
   dosesPerUnit: string; weeksPerDose: string;
   image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
+  stock: "ready" | "preorder";
   hasBox: boolean;
   boxPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
 };
@@ -48,9 +49,11 @@ const empty: Form = {
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "1", weeksPerDose: "1",
   image: "", available: true, featured: false, publicVisible: true,
+  stock: "ready",
   hasBox: false,
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
+
 
 const num = (v: string) => Number(v.replace(",", "."));
 
@@ -83,6 +86,8 @@ export function ProductsTab() {
       weeksPerDose: String(p.weeksPerDose ?? 1),
       image: p.image,
       available: p.available, featured: p.featured, publicVisible: p.publicVisible,
+      stock: p.stock === "preorder" ? "preorder" : "ready",
+
       hasBox: !!p.boxPrice,
       boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
       boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
@@ -134,7 +139,9 @@ export function ProductsTab() {
       available: form.available,
       featured: form.featured,
       publicVisible: form.publicVisible,
+      stock: form.stock,
     };
+
     if (editing) {
       storage.setProducts(
         list.map((x) => (x.id === editing.id ? { ...editing, ...base } : x)),
@@ -237,14 +244,24 @@ export function ProductsTab() {
                   </div>
 
                   <div className="flex flex-wrap gap-1">
+                    {p.stock === "preorder" ? (
+                      <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/80">
+                        Sob encomenda
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf">
+                        Pronta entrega
+                      </span>
+                    )}
                     {p.available ? (
-                      <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-medium text-leaf">Disponível</span>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Disponível</span>
                     ) : (
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">Indisponível</span>
                     )}
                     {p.featured && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Destaque</span>}
                     {!p.publicVisible && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Oculto</span>}
                   </div>
+
                   <div className="flex justify-end gap-1 pt-1">
                     <button onClick={() => openEdit(p)}
                       className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary">
@@ -392,6 +409,30 @@ export function ProductsTab() {
               </p>
             </fieldset>
 
+            <div>
+              <Label>Disponibilidade de estoque</Label>
+              <div className="mt-1 grid grid-cols-2 gap-1 rounded-full bg-secondary/60 p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, stock: "ready" })}
+                  className={`rounded-full px-3 py-2 font-semibold transition ${
+                    form.stock === "ready" ? "bg-white text-leaf shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  Pronta entrega
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, stock: "preorder" })}
+                  className={`rounded-full px-3 py-2 font-semibold transition ${
+                    form.stock === "preorder" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  Sob encomenda
+                </button>
+              </div>
+            </div>
+
             <div className="grid gap-2 sm:grid-cols-3">
               <Toggle label="Disponível" checked={form.available}
                 onChange={(v) => setForm({ ...form, available: v })} />
@@ -400,6 +441,7 @@ export function ProductsTab() {
               <Toggle label="Exibir no catálogo" checked={form.publicVisible}
                 onChange={(v) => setForm({ ...form, publicVisible: v })} />
             </div>
+
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>

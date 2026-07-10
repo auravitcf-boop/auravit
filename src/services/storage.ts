@@ -45,9 +45,11 @@ function normalizeProduct(p: any): Product {
     publicVisible: p.publicVisible ?? true,
     dosesPerUnit: Number(p.dosesPerUnit ?? 1),
     weeksPerDose: Number(p.weeksPerDose ?? 1),
+    stock: p.stock === "preorder" ? "preorder" : "ready",
     createdAt: Number(p.createdAt ?? Date.now()),
   };
 }
+
 
 function normalizeClient(c: any): Client {
   return {
