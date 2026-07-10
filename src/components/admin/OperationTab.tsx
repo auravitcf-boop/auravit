@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { brl } from "@/utils/format";
+import { brl, waLink, waNumber } from "@/utils/format";
 import {
   useOrders, useDeliverers, useDelivererMutations,
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
@@ -104,15 +104,19 @@ export function OperationTab() {
                   <div className="truncate font-medium">{o.clientName}</div>
                   <div className="text-xs text-muted-foreground">Pedido há {timeAgo(o.createdAt)} · {brl(o.total)}</div>
                 </div>
-                {o.clientPhone && (
-                  <a
-                    href={`https://wa.me/${o.clientPhone.replace(/\D/g, "")}`}
-                    target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
-                  >
-                    <Phone className="h-3 w-3" /> WhatsApp
-                  </a>
-                )}
+                {(() => {
+                  const url = waLink(o.clientPhone);
+                  return url ? (
+                    <a
+                      href={url}
+                      target="_blank" rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
+                    >
+                      <Phone className="h-3 w-3" /> WhatsApp
+                    </a>
+                  ) : null;
+                })()}
+
               </li>
             ))}
           </ul>
@@ -306,13 +310,15 @@ const MSG_TEMPLATES: MsgTemplate[] = [
 ];
 
 function QuickMessageMenu({ order }: { order: Order }) {
-  const phone = (order.clientPhone ?? "").replace(/\D/g, "");
+  const phone = waNumber(order.clientPhone);
   const disabled = !phone;
 
   const send = (tpl: MsgTemplate) => {
-    const text = encodeURIComponent(tpl.build(order));
-    window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener,noreferrer");
+    const url = waLink(order.clientPhone, tpl.build(order));
+    if (!url) return;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
+
 
   return (
     <DropdownMenu>

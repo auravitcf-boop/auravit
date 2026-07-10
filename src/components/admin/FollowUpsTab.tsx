@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone, waLink } from "@/utils/format";
 import type { Order, OrderItem } from "@/types";
 import {
   daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt,
@@ -238,7 +238,7 @@ function RowItem({
   const isOrder = row.kind === "order";
   const name = isOrder ? row.o.clientName : row.c.clientName;
   const phone = isOrder ? row.o.clientPhone : row.c.clientPhone;
-  const wa = digitsOnly(phone);
+  const phoneRaw = phone;
   const d = daysUntil(row.at);
   const status = row.status;
   const label =
@@ -257,8 +257,11 @@ function RowItem({
   const primaryTpl =
     templates.find((t) => t.id === preferredTplId) ?? templates[0];
   const primaryHref = primaryTpl
-    ? `https://wa.me/${wa}?text=${encodeURIComponent(renderTemplate(primaryTpl.message, vars))}`
-    : `https://wa.me/${wa}`;
+    ? waLink(phoneRaw, renderTemplate(primaryTpl.message, vars))
+    : waLink(phoneRaw);
+  const emptyHref = waLink(phoneRaw);
+  const waDisabled = !emptyHref;
+
 
   return (
     <li className={`surface surface-hover p-4 ${muted ? "opacity-70" : ""}`}>
@@ -300,44 +303,55 @@ function RowItem({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg shadow-elegant">
-            <a
-              href={primaryHref} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground"
+          {waDisabled ? (
+            <span
+              title="Cliente sem WhatsApp válido"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border/60 px-3 py-1.5 text-xs font-medium text-muted-foreground"
             >
-              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-            </a>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  aria-label="Escolher modelo"
-                  className="inline-flex items-center border-l border-white/20 gradient-brand px-1.5 text-primary-foreground hover:brightness-110"
-                >
-                  <ChevronDown className="h-3.5 w-3.5" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel>Enviar com modelo</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {templates.map((t) => {
-                  const href = `https://wa.me/${wa}?text=${encodeURIComponent(renderTemplate(t.message, vars))}`;
-                  return (
-                    <DropdownMenuItem key={t.id} asChild>
-                      <a href={href} target="_blank" rel="noopener noreferrer">
-                        {t.name}
-                      </a>
-                    </DropdownMenuItem>
-                  );
-                })}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">
-                    Sem modelo (mensagem vazia)
-                  </a>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+              <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
+            </span>
+          ) : (
+            <div className="flex overflow-hidden rounded-lg shadow-elegant">
+              <a
+                href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground"
+              >
+                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+              </a>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    aria-label="Escolher modelo"
+                    className="inline-flex items-center border-l border-white/20 gradient-brand px-1.5 text-primary-foreground hover:brightness-110"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuLabel>Enviar com modelo</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {templates.map((t) => {
+                    const href = waLink(phoneRaw, renderTemplate(t.message, vars));
+                    if (!href) return null;
+                    return (
+                      <DropdownMenuItem key={t.id} asChild>
+                        <a href={href} target="_blank" rel="noopener noreferrer">
+                          {t.name}
+                        </a>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <a href={emptyHref!} target="_blank" rel="noopener noreferrer">
+                      Sem modelo (mensagem vazia)
+                    </a>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
               className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
