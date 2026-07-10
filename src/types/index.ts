@@ -3,33 +3,24 @@ export type Product = {
   name: string;
   description: string;
   category: string;
-  /** Preço de venda (unidade / ampola) */
   price: number;
-  /** Preço de custo (admin) */
   costPrice: number;
-  /** Valor pago ao freteiro (admin) */
   shippingCost: number;
-  /** Preço da caixa (opcional; quando existe, o produto tem 2 variantes) */
   boxPrice?: number;
   boxCostPrice?: number;
   boxShippingCost?: number;
-  /** Quantas unidades/ampolas há em uma caixa */
   unitsPerBox?: number;
   image: string;
   available: boolean;
   featured: boolean;
   publicVisible: boolean;
-  /** Doses por unidade (ex.: tirzepatida = 6) */
   dosesPerUnit: number;
-  /** Semanas entre doses (ex.: 1 dose/semana) */
   weeksPerDose: number;
-  /** Disponibilidade de estoque */
   stock?: StockType;
   createdAt: number;
 };
 
 export type StockType = "ready" | "preorder";
-
 
 export type Client = {
   id: string;
@@ -38,28 +29,62 @@ export type Client = {
   createdAt: number;
 };
 
+export type DiscountType = "none" | "amount" | "percent";
+
 export type OrderItem = {
-  productId: string;
+  id?: string;
+  productId?: string;
   name: string;
   price: number;
   quantity: number;
   dosesPerUnit: number;
   weeksPerDose: number;
   variant?: "unit" | "box";
+  itemDiscountType?: DiscountType;
+  itemDiscountValue?: number;
+  lineTotal?: number;
 };
 
 export type OrderStatus = "pending" | "confirmed" | "completed" | "cancelled";
 
 export type Order = {
   id: string;
-  clientId?: string;
+  clientId?: string | null;
   clientName: string;
   clientPhone: string;
   items: OrderItem[];
+  subtotal: number;
+  discountType: DiscountType;
+  discountValue: number;
+  discountAmount: number;
   total: number;
+  notes?: string;
   status: OrderStatus;
   createdAt: number;
   followUpDone?: boolean;
+};
+
+export type PaymentMethod = "pix" | "cartao" | "boleto" | "dinheiro" | "transferencia";
+
+export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  cartao: "Cartão",
+  boleto: "Boleto",
+  dinheiro: "Dinheiro",
+  transferencia: "Transferência",
+};
+
+export type Expense = {
+  id: string;
+  item: string;
+  quantity: number;
+  unitValue: number;
+  totalValue: number;
+  supplier: string;
+  paymentMethod: PaymentMethod;
+  notes?: string;
+  purchasedAt: string; // YYYY-MM-DD
+  createdAt: number;
 };
 
 export type CartItem = {
@@ -80,7 +105,6 @@ export function hasBoxVariant(p: Product) {
   return !!(p.boxPrice && p.boxPrice > 0);
 }
 
-/** Chave usada no carrinho — variante box recebe sufixo */
 export function cartKey(productId: string, variant: "unit" | "box" = "unit") {
   return variant === "box" ? `${productId}::box` : productId;
 }
@@ -88,4 +112,29 @@ export function cartKey(productId: string, variant: "unit" | "box" = "unit") {
 export function parseCartKey(key: string): { productId: string; variant: "unit" | "box" } {
   if (key.endsWith("::box")) return { productId: key.slice(0, -5), variant: "box" };
   return { productId: key, variant: "unit" };
+}
+
+export function computeLineTotal(item: Pick<OrderItem, "price" | "quantity" | "itemDiscountType" | "itemDiscountValue">) {
+  const base = (item.price ?? 0) * (item.quantity ?? 0);
+  const t = item.itemDiscountType ?? "none";
+  const v = item.itemDiscountValue ?? 0;
+  if (t === "amount") return Math.max(0, base - v);
+  if (t === "percent") return Math.max(0, base * (1 - v / 100));
+  return base;
+}
+
+export function computeOrderTotals(
+  items: OrderItem[],
+  discountType: DiscountType,
+  discountValue: number,
+) {
+  const subtotal = items.reduce((s, it) => s + computeLineTotal(it), 0);
+  const discountAmount =
+    discountType === "amount"
+      ? Math.min(subtotal, discountValue)
+      : discountType === "percent"
+      ? subtotal * (discountValue / 100)
+      : 0;
+  const total = Math.max(0, subtotal - discountAmount);
+  return { subtotal, discountAmount, total };
 }

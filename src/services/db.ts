@@ -1,0 +1,326 @@
+import { supabase } from "@/integrations/supabase/client";
+import type {
+  Client, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product,
+} from "@/types";
+import { computeLineTotal, computeOrderTotals } from "@/types";
+
+// ---------- mappers ----------
+function mapProduct(r: any): Product {
+  return {
+    id: r.id,
+    name: r.name,
+    description: r.description ?? "",
+    category: r.category ?? "Geral",
+    price: Number(r.price ?? 0),
+    costPrice: Number(r.cost_price ?? 0),
+    shippingCost: Number(r.shipping_cost ?? 0),
+    boxPrice: r.box_price != null ? Number(r.box_price) : undefined,
+    boxCostPrice: r.box_cost_price != null ? Number(r.box_cost_price) : undefined,
+    boxShippingCost: r.box_shipping_cost != null ? Number(r.box_shipping_cost) : undefined,
+    unitsPerBox: r.units_per_box != null ? Number(r.units_per_box) : undefined,
+    image: r.image ?? "",
+    available: !!r.available,
+    featured: !!r.featured,
+    publicVisible: !!r.public_visible,
+    dosesPerUnit: Number(r.doses_per_unit ?? 1),
+    weeksPerDose: Number(r.weeks_per_dose ?? 1),
+    stock: r.stock === "preorder" ? "preorder" : "ready",
+    createdAt: new Date(r.created_at).getTime(),
+  };
+}
+
+function productToRow(p: Partial<Product>) {
+  return {
+    name: p.name,
+    description: p.description ?? "",
+    category: p.category ?? "Geral",
+    price: p.price ?? 0,
+    cost_price: p.costPrice ?? 0,
+    shipping_cost: p.shippingCost ?? 0,
+    box_price: p.boxPrice ?? null,
+    box_cost_price: p.boxCostPrice ?? null,
+    box_shipping_cost: p.boxShippingCost ?? null,
+    units_per_box: p.unitsPerBox ?? null,
+    image: p.image ?? "",
+    available: p.available ?? true,
+    featured: p.featured ?? false,
+    public_visible: p.publicVisible ?? true,
+    doses_per_unit: p.dosesPerUnit ?? 1,
+    weeks_per_dose: p.weeksPerDose ?? 1,
+    stock: p.stock ?? "ready",
+  };
+}
+
+function mapClient(r: any): Client {
+  return {
+    id: r.id,
+    name: r.name,
+    whatsapp: r.whatsapp ?? "",
+    createdAt: new Date(r.created_at).getTime(),
+  };
+}
+
+function mapOrder(r: any, items: OrderItem[]): Order {
+  return {
+    id: r.id,
+    clientId: r.client_id,
+    clientName: r.client_name,
+    clientPhone: r.client_phone ?? "",
+    items,
+    subtotal: Number(r.subtotal ?? 0),
+    discountType: (r.discount_type ?? "none") as DiscountType,
+    discountValue: Number(r.discount_value ?? 0),
+    discountAmount: Number(r.discount_amount ?? 0),
+    total: Number(r.total ?? 0),
+    notes: r.notes ?? "",
+    status: r.status,
+    createdAt: new Date(r.created_at).getTime(),
+    followUpDone: !!r.follow_up_done,
+  };
+}
+
+function mapOrderItem(r: any): OrderItem {
+  return {
+    id: r.id,
+    productId: r.product_id ?? undefined,
+    name: r.name,
+    price: Number(r.price ?? 0),
+    quantity: Number(r.quantity ?? 1),
+    variant: (r.variant ?? "unit") as "unit" | "box",
+    dosesPerUnit: Number(r.doses_per_unit ?? 1),
+    weeksPerDose: Number(r.weeks_per_dose ?? 1),
+    itemDiscountType: (r.item_discount_type ?? "none") as DiscountType,
+    itemDiscountValue: Number(r.item_discount_value ?? 0),
+    lineTotal: Number(r.line_total ?? 0),
+  };
+}
+
+function mapExpense(r: any): Expense {
+  return {
+    id: r.id,
+    item: r.item,
+    quantity: Number(r.quantity ?? 1),
+    unitValue: Number(r.unit_value ?? 0),
+    totalValue: Number(r.total_value ?? 0),
+    supplier: r.supplier ?? "",
+    paymentMethod: (r.payment_method ?? "pix") as PaymentMethod,
+    notes: r.notes ?? "",
+    purchasedAt: r.purchased_at,
+    createdAt: new Date(r.created_at).getTime(),
+  };
+}
+
+// ---------- Products ----------
+export async function listProducts(publicOnly = false): Promise<Product[]> {
+  let q = supabase.from("products").select("*").order("created_at", { ascending: false });
+  if (publicOnly) q = q.eq("public_visible", true);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []).map(mapProduct);
+}
+
+export async function createProduct(p: Partial<Product>): Promise<Product> {
+  const { data, error } = await supabase.from("products").insert(productToRow(p)).select().single();
+  if (error) throw error;
+  return mapProduct(data);
+}
+
+export async function updateProduct(id: string, p: Partial<Product>): Promise<Product> {
+  const { data, error } = await supabase.from("products").update(productToRow(p)).eq("id", id).select().single();
+  if (error) throw error;
+  return mapProduct(data);
+}
+
+export async function deleteProduct(id: string) {
+  const { error } = await supabase.from("products").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---------- Categories ----------
+export async function listCategories(): Promise<string[]> {
+  const { data, error } = await supabase.from("categories").select("name").order("name");
+  if (error) throw error;
+  return (data ?? []).map((c: any) => c.name);
+}
+export async function createCategory(name: string) {
+  const { error } = await supabase.from("categories").insert({ name });
+  if (error) throw error;
+}
+export async function renameCategory(oldName: string, newName: string) {
+  await supabase.from("categories").update({ name: newName }).eq("name", oldName);
+  await supabase.from("products").update({ category: newName }).eq("category", oldName);
+}
+export async function deleteCategory(name: string, fallback = "Sem categoria") {
+  await supabase.from("products").update({ category: fallback }).eq("category", name);
+  await supabase.from("categories").delete().eq("name", name);
+}
+
+// ---------- Clients ----------
+export async function listClients(): Promise<Client[]> {
+  const { data, error } = await supabase.from("clients").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(mapClient);
+}
+export async function upsertClient(c: Partial<Client> & { name: string; whatsapp: string }): Promise<Client> {
+  if (c.id) {
+    const { data, error } = await supabase.from("clients").update({ name: c.name, whatsapp: c.whatsapp }).eq("id", c.id).select().single();
+    if (error) throw error;
+    return mapClient(data);
+  }
+  const { data, error } = await supabase.from("clients").insert({ name: c.name, whatsapp: c.whatsapp }).select().single();
+  if (error) throw error;
+  return mapClient(data);
+}
+export async function deleteClient(id: string) {
+  const { error } = await supabase.from("clients").delete().eq("id", id);
+  if (error) throw error;
+}
+export async function findClientByPhone(digits: string): Promise<Client | null> {
+  const { data } = await supabase.from("clients").select("*").ilike("whatsapp", `%${digits}%`).limit(1);
+  const first = (data ?? [])[0];
+  return first ? mapClient(first) : null;
+}
+
+// ---------- Orders ----------
+export async function listOrders(): Promise<Order[]> {
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*, order_items(*)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r: any) =>
+    mapOrder(
+      r,
+      (r.order_items ?? [])
+        .map(mapOrderItem)
+        .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
+    ),
+  );
+}
+
+export type OrderInput = {
+  clientId?: string | null;
+  clientName: string;
+  clientPhone: string;
+  items: OrderItem[];
+  discountType: DiscountType;
+  discountValue: number;
+  status?: Order["status"];
+  notes?: string;
+};
+
+export async function createOrder(input: OrderInput): Promise<Order> {
+  const items = input.items.map((it) => ({
+    ...it,
+    itemDiscountType: it.itemDiscountType ?? "none",
+    itemDiscountValue: it.itemDiscountValue ?? 0,
+    lineTotal: computeLineTotal(it),
+  }));
+  const { subtotal, discountAmount, total } = computeOrderTotals(items, input.discountType, input.discountValue);
+
+  const { data: order, error } = await supabase
+    .from("orders")
+    .insert({
+      client_id: input.clientId ?? null,
+      client_name: input.clientName,
+      client_phone: input.clientPhone,
+      status: input.status ?? "pending",
+      subtotal, total,
+      discount_type: input.discountType,
+      discount_value: input.discountValue,
+      discount_amount: discountAmount,
+      notes: input.notes ?? "",
+    })
+    .select()
+    .single();
+  if (error) throw error;
+
+  if (items.length) {
+    const rows = items.map((it) => ({
+      order_id: order.id,
+      product_id: it.productId ?? null,
+      name: it.name,
+      price: it.price,
+      quantity: it.quantity,
+      variant: it.variant ?? "unit",
+      doses_per_unit: it.dosesPerUnit,
+      weeks_per_dose: it.weeksPerDose,
+      item_discount_type: it.itemDiscountType ?? "none",
+      item_discount_value: it.itemDiscountValue ?? 0,
+      line_total: it.lineTotal ?? 0,
+    }));
+    const { error: e2 } = await supabase.from("order_items").insert(rows);
+    if (e2) throw e2;
+  }
+  return mapOrder(order, items);
+}
+
+export async function updateOrderStatus(id: string, status: Order["status"]) {
+  const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function updateOrderFollowUp(id: string, done: boolean) {
+  const { error } = await supabase.from("orders").update({ follow_up_done: done }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteOrder(id: string) {
+  const { error } = await supabase.from("orders").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/** Recalcula totais e persiste; útil ao editar descontos */
+export async function updateOrderDiscount(
+  id: string, items: OrderItem[], discountType: DiscountType, discountValue: number,
+) {
+  const withLines = items.map((it) => ({ ...it, lineTotal: computeLineTotal(it) }));
+  const { subtotal, discountAmount, total } = computeOrderTotals(withLines, discountType, discountValue);
+
+  await supabase.from("orders").update({
+    subtotal, total,
+    discount_type: discountType, discount_value: discountValue, discount_amount: discountAmount,
+  }).eq("id", id);
+
+  for (const it of withLines) {
+    if (!it.id) continue;
+    await supabase.from("order_items").update({
+      item_discount_type: it.itemDiscountType ?? "none",
+      item_discount_value: it.itemDiscountValue ?? 0,
+      line_total: it.lineTotal ?? 0,
+      price: it.price,
+      quantity: it.quantity,
+    }).eq("id", it.id);
+  }
+}
+
+// ---------- Expenses ----------
+export async function listExpenses(): Promise<Expense[]> {
+  const { data, error } = await supabase.from("expenses").select("*").order("purchased_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(mapExpense);
+}
+export async function upsertExpense(e: Partial<Expense> & { item: string }): Promise<Expense> {
+  const row = {
+    item: e.item,
+    quantity: e.quantity ?? 1,
+    unit_value: e.unitValue ?? 0,
+    total_value: (e.quantity ?? 1) * (e.unitValue ?? 0),
+    supplier: e.supplier ?? "",
+    payment_method: e.paymentMethod ?? "pix",
+    notes: e.notes ?? "",
+    purchased_at: e.purchasedAt ?? new Date().toISOString().slice(0, 10),
+  };
+  if (e.id) {
+    const { data, error } = await supabase.from("expenses").update(row).eq("id", e.id).select().single();
+    if (error) throw error;
+    return mapExpense(data);
+  }
+  const { data, error } = await supabase.from("expenses").insert(row).select().single();
+  if (error) throw error;
+  return mapExpense(data);
+}
+export async function deleteExpense(id: string) {
+  const { error } = await supabase.from("expenses").delete().eq("id", id);
+  if (error) throw error;
+}
