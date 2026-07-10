@@ -18,9 +18,13 @@ export function useProducts(publicOnly = false) {
   return useQuery({
     queryKey: ["products", publicOnly ? "public" : "all"],
     queryFn: () => listProducts(publicOnly),
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    placeholderData: (prev) => prev,
   });
 }
+
 export function useProductMutations() {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["products"] });

@@ -4,6 +4,8 @@ import { Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } fr
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
+
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then(m => ({ default: m.CartDrawer })));
 const AccountDrawer = lazy(() => import("@/components/account/AccountDrawer").then(m => ({ default: m.AccountDrawer })));
 import { Input } from "@/components/ui/input";
@@ -66,7 +68,7 @@ function CatalogPage() {
   const { session, isAdmin } = useAuth();
   const { data: client } = useMyClient();
 
-  const { data: products = [] } = useProducts(true);
+  const { data: products = [], isPending } = useProducts(true);
 
   const visible = useMemo(() => products.filter((p) => p.publicVisible), [products]);
   const categories = useMemo(
@@ -81,6 +83,7 @@ function CatalogPage() {
       return matchCat && matchQ;
     });
   }, [visible, category, query]);
+
 
   return (
     <div className="min-h-screen">
@@ -161,7 +164,13 @@ function CatalogPage() {
           </div>
         )}
 
-        {filtered.length === 0 ? (
+        {isPending && products.length === 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
             <p className="font-display text-lg">Nada encontrado</p>
             <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou categorias.</p>
@@ -171,6 +180,7 @@ function CatalogPage() {
             {filtered.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
           </div>
         )}
+
       </section>
 
       <footer className="border-t border-white/40 py-8">
