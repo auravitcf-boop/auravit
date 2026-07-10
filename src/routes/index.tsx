@@ -283,7 +283,7 @@ function CatalogPage() {
           </div>
         )}
 
-        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters) && (
+        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters || visible.length > 0) && (
           <div className="mb-8 flex flex-wrap items-center gap-2">
             {subcategories.length > 0 && (
               <>
