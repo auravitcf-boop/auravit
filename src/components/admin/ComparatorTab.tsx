@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MapPin, Package, Store as StoreIcon, Truck, GaugeCircle, ListChecks } from "lucide-react";
+import { MapPin, Package, Store as StoreIcon, Truck, GaugeCircle, ListChecks, ShoppingBasket } from "lucide-react";
 import {
   useCompCities, useCompStores, useCompFreighters, useCompProducts,
 } from "@/hooks/useComparator";
@@ -8,8 +8,9 @@ import { StoresSection } from "./comparator/StoresSection";
 import { FreightersSection } from "./comparator/FreightersSection";
 import { ProductsSection } from "./comparator/ProductsSection";
 import { CompareSection } from "./comparator/CompareSection";
+import { BasketSection } from "./comparator/BasketSection";
 
-type SubTab = "dashboard" | "cities" | "stores" | "freighters" | "products" | "compare";
+type SubTab = "dashboard" | "cities" | "stores" | "freighters" | "products" | "compare" | "basket";
 
 const TABS: { id: SubTab; label: string; icon: any }[] = [
   { id: "dashboard",  label: "Visão geral", icon: GaugeCircle },
@@ -18,6 +19,7 @@ const TABS: { id: SubTab; label: string; icon: any }[] = [
   { id: "freighters", label: "Freteiros",   icon: Truck },
   { id: "products",   label: "Produtos",    icon: Package },
   { id: "compare",    label: "Comparar",    icon: ListChecks },
+  { id: "basket",     label: "Cesta",       icon: ShoppingBasket },
 ];
 
 export function ComparatorTab() {
