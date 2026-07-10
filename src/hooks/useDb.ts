@@ -149,3 +149,48 @@ export function useSignOut() {
     qc.invalidateQueries();
   };
 }
+
+// -------- Deliverers --------
+export function useDeliverers() {
+  return useQuery({ queryKey: ["deliverers"], queryFn: listDeliverers, staleTime: 30_000 });
+}
+export function useDelivererMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["deliverers"] });
+  return {
+    upsert: useMutation({ mutationFn: (d: Partial<Deliverer> & { name: string }) => upsertDeliverer(d), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => deleteDeliverer(id), onSuccess: invalidate }),
+  };
+}
+
+// -------- Order operation mutations --------
+export function useOrderOperationMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["orders"] });
+  return {
+    assignDeliverer: useMutation({
+      mutationFn: ({ id, delivererId }: { id: string; delivererId: string | null }) => assignOrderDeliverer(id, delivererId),
+      onSuccess: invalidate,
+    }),
+    markPayment: useMutation({
+      mutationFn: ({ id, received, method }: { id: string; received: boolean; method?: PaymentMethod | null }) => markOrderPayment(id, received, method),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+// -------- Realtime: invalidates queries when orders/deliverers change --------
+export function useRealtimeOperations(enabled: boolean = true) {
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!enabled) return;
+    const channel = supabase
+      .channel("ops-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" },
+        () => qc.invalidateQueries({ queryKey: ["orders"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "deliverers" },
+        () => qc.invalidateQueries({ queryKey: ["deliverers"] }))
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [enabled, qc]);
+}
