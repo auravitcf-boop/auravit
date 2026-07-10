@@ -409,6 +409,30 @@ export function ProductsTab() {
               </p>
             </fieldset>
 
+            <div>
+              <Label>Disponibilidade de estoque</Label>
+              <div className="mt-1 grid grid-cols-2 gap-1 rounded-full bg-secondary/60 p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, stock: "ready" })}
+                  className={`rounded-full px-3 py-2 font-semibold transition ${
+                    form.stock === "ready" ? "bg-white text-leaf shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  Pronta entrega
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, stock: "preorder" })}
+                  className={`rounded-full px-3 py-2 font-semibold transition ${
+                    form.stock === "preorder" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"
+                  }`}
+                >
+                  Sob encomenda
+                </button>
+              </div>
+            </div>
+
             <div className="grid gap-2 sm:grid-cols-3">
               <Toggle label="Disponível" checked={form.available}
                 onChange={(v) => setForm({ ...form, available: v })} />
@@ -417,6 +441,7 @@ export function ProductsTab() {
               <Toggle label="Exibir no catálogo" checked={form.publicVisible}
                 onChange={(v) => setForm({ ...form, publicVisible: v })} />
             </div>
+
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
