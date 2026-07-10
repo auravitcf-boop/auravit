@@ -77,6 +77,7 @@ function mapOrder(r: any, items: OrderItem[]): Order {
     discountType: (r.discount_type ?? "none") as DiscountType,
     discountValue: Number(r.discount_value ?? 0),
     discountAmount: Number(r.discount_amount ?? 0),
+    deliveryFee: Number(r.delivery_fee ?? 0),
     total: Number(r.total ?? 0),
     notes: r.notes ?? "",
     status: r.status,
@@ -230,6 +231,7 @@ export type OrderInput = {
   items: OrderItem[];
   discountType: DiscountType;
   discountValue: number;
+  deliveryFee?: number;
   status?: Order["status"];
   notes?: string;
 };
@@ -241,7 +243,8 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     itemDiscountValue: it.itemDiscountValue ?? 0,
     lineTotal: computeLineTotal(it),
   }));
-  const { subtotal, discountAmount, total } = computeOrderTotals(items, input.discountType, input.discountValue);
+  const { subtotal, discountAmount, deliveryFee, total } =
+    computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
 
   const { data: order, error } = await supabase
     .from("orders")
@@ -254,6 +257,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       discount_type: input.discountType,
       discount_value: input.discountValue,
       discount_amount: discountAmount,
+      delivery_fee: deliveryFee,
       notes: input.notes ?? "",
     })
     .select()

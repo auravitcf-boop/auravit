@@ -87,6 +87,7 @@ export type Order = {
   discountType: DiscountType;
   discountValue: number;
   discountAmount: number;
+  deliveryFee: number;
   total: number;
   notes?: string;
   status: OrderStatus;
@@ -169,6 +170,7 @@ export function computeOrderTotals(
   items: OrderItem[],
   discountType: DiscountType,
   discountValue: number,
+  deliveryFee: number = 0,
 ) {
   const subtotal = items.reduce((s, it) => s + computeLineTotal(it), 0);
   const discountAmount =
@@ -177,6 +179,7 @@ export function computeOrderTotals(
       : discountType === "percent"
       ? subtotal * (discountValue / 100)
       : 0;
-  const total = Math.max(0, subtotal - discountAmount);
-  return { subtotal, discountAmount, total };
+  const fee = Math.max(0, Number(deliveryFee) || 0);
+  const total = Math.max(0, subtotal - discountAmount) + fee;
+  return { subtotal, discountAmount, deliveryFee: fee, total };
 }

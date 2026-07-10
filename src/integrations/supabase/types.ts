@@ -413,6 +413,7 @@ export type Database = {
           client_phone: string
           created_at: string
           deliverer_id: string | null
+          delivery_fee: number
           discount_amount: number
           discount_type: Database["public"]["Enums"]["discount_type"]
           discount_value: number
@@ -432,6 +433,7 @@ export type Database = {
           client_phone?: string
           created_at?: string
           deliverer_id?: string | null
+          delivery_fee?: number
           discount_amount?: number
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
@@ -451,6 +453,7 @@ export type Database = {
           client_phone?: string
           created_at?: string
           deliverer_id?: string | null
+          delivery_fee?: number
           discount_amount?: number
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number

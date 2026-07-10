@@ -173,7 +173,7 @@ function OrderExpanded({
   const [items, setItems] = useState<OrderItem[]>(order.items);
   const [dt, setDt] = useState<DiscountType>(order.discountType);
   const [dv, setDv] = useState<number>(order.discountValue);
-  const totals = computeOrderTotals(items, dt, dv);
+  const totals = computeOrderTotals(items, dt, dv, order.deliveryFee ?? 0);
   const changed =
     JSON.stringify(items) !== JSON.stringify(order.items) ||
     dt !== order.discountType || dv !== order.discountValue;
@@ -242,6 +242,12 @@ function OrderExpanded({
           </div>
           <span className="num text-leaf">−{brl(totals.discountAmount)}</span>
         </div>
+        {(order.deliveryFee ?? 0) > 0 && (
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Taxa de entrega</span>
+            <span className="num">+{brl(order.deliveryFee)}</span>
+          </div>
+        )}
         <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2 font-semibold">
           <span>Total</span>
           <span className="num">{brl(totals.total)}</span>
@@ -275,6 +281,7 @@ function NewOrderDialog({
     items: OrderItem[];
     discountType: DiscountType;
     discountValue: number;
+    deliveryFee: number;
     status: OrderStatus;
     notes?: string;
   }) => void;
@@ -285,14 +292,15 @@ function NewOrderDialog({
   const [items, setItems] = useState<DraftItem[]>([]);
   const [dt, setDt] = useState<DiscountType>("none");
   const [dv, setDv] = useState(0);
+  const [deliveryFee, setDeliveryFee] = useState(0);
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
 
-  const totals = computeOrderTotals(items, dt, dv);
+  const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
   const reset = () => {
     setClientId(null); setClientName(""); setClientPhone("");
-    setItems([]); setDt("none"); setDv(0); setStatus("pending"); setNotes("");
+    setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
   };
 
   const pickClient = (id: string) => {
@@ -327,7 +335,7 @@ function NewOrderDialog({
     onSubmit({
       clientId, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
       items: items.map(({ _key, ...rest }) => rest),
-      discountType: dt, discountValue: dv,
+      discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
     });
     reset();
@@ -448,6 +456,15 @@ function NewOrderDialog({
                     onChange={(e) => setDv(Number(e.target.value))}
                     className="h-8 w-28 text-xs" />
                   <span className="num ml-auto text-leaf">−{brl(totals.discountAmount)}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Label className="text-[11px]">Taxa de entrega</Label>
+                  <Input
+                    type="number" min={0} step="0.01" value={deliveryFee}
+                    onChange={(e) => setDeliveryFee(Math.max(0, Number(e.target.value) || 0))}
+                    className="h-8 w-28 text-xs" placeholder="0,00"
+                  />
+                  <span className="num ml-auto">{deliveryFee > 0 ? `+${brl(deliveryFee)}` : brl(0)}</span>
                 </div>
                 <div className="flex justify-between border-t border-border/60 pt-2 font-semibold">
                   <span>Total</span><span className="num">{brl(totals.total)}</span>
