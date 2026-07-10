@@ -5,6 +5,7 @@ import { Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } fr
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
+import { AccountDrawer } from "@/components/account/AccountDrawer";
 import { Input } from "@/components/ui/input";
 import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/")({
 
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
   const cartCount = useCartCount();
@@ -57,7 +59,7 @@ function CatalogPage() {
               <>
                 <NavItem as="link" to="/minha-conta" search={{ tab: "favorites" }} icon={<Heart className="h-4 w-4" />} label="Favoritos" />
                 <NavItem as="link" to="/minha-conta" search={{ tab: "orders" }} icon={<Package className="h-4 w-4" />} label="Meus pedidos" />
-                <NavItem as="link" to="/minha-conta" search={{ tab: "profile" }} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
+                <NavItem as="button" onClick={() => setAccountOpen(true)} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
                 {isAdmin && (
                   <NavItem as="link" to="/admin" icon={<ShieldCheck className="h-4 w-4" />} label="Admin" accent />
                 )}
@@ -140,6 +142,7 @@ function CatalogPage() {
       </footer>
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} />
     </div>
   );
 }
