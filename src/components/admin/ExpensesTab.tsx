@@ -1,0 +1,228 @@
+import { useMemo, useState } from "react";
+import { Pencil, Plus, Search, Trash2, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { brl } from "@/utils/format";
+import type { Expense, PaymentMethod } from "@/types";
+import { PAYMENT_LABELS } from "@/types";
+import { useExpenses, useExpenseMutations } from "@/hooks/useDb";
+
+const METHODS: PaymentMethod[] = ["pix", "cartao", "boleto", "dinheiro", "transferencia"];
+
+const schema = z.object({
+  item: z.string().trim().min(2, "Descreva o item").max(120),
+  quantity: z.number().positive("Quantidade inválida"),
+  unitValue: z.number().nonnegative("Valor inválido"),
+  supplier: z.string().trim().max(120).optional().transform((v) => v ?? ""),
+  paymentMethod: z.enum(["pix", "cartao", "boleto", "dinheiro", "transferencia"]),
+  purchasedAt: z.string().min(1),
+  notes: z.string().max(400).optional().transform((v) => v ?? ""),
+});
+
+type Form = {
+  item: string; quantity: string; unitValue: string;
+  supplier: string; paymentMethod: PaymentMethod;
+  purchasedAt: string; notes: string;
+};
+
+const today = () => new Date().toISOString().slice(0, 10);
+const emptyForm = (): Form => ({
+  item: "", quantity: "1", unitValue: "",
+  supplier: "", paymentMethod: "pix",
+  purchasedAt: today(), notes: "",
+});
+
+export function ExpensesTab() {
+  const { data: expenses = [] } = useExpenses();
+  const { upsert, remove } = useExpenseMutations();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Expense | null>(null);
+  const [toDelete, setToDelete] = useState<Expense | null>(null);
+  const [form, setForm] = useState<Form>(emptyForm());
+
+  const filtered = useMemo(() => {
+    if (!q.trim()) return expenses;
+    return expenses.filter((e) =>
+      `${e.item} ${e.supplier}`.toLowerCase().includes(q.toLowerCase()));
+  }, [expenses, q]);
+
+  const totalPeriod = filtered.reduce((s, e) => s + e.totalValue, 0);
+
+  const openNew = () => { setEditing(null); setForm(emptyForm()); setOpen(true); };
+  const openEdit = (e: Expense) => {
+    setEditing(e);
+    setForm({
+      item: e.item, quantity: String(e.quantity), unitValue: String(e.unitValue),
+      supplier: e.supplier, paymentMethod: e.paymentMethod,
+      purchasedAt: e.purchasedAt, notes: e.notes ?? "",
+    });
+    setOpen(true);
+  };
+
+  const save = async () => {
+    const parsed = schema.safeParse({
+      ...form,
+      quantity: Number(form.quantity.replace(",", ".")),
+      unitValue: Number(form.unitValue.replace(",", ".")),
+    });
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique");
+    try {
+      await upsert.mutateAsync({ id: editing?.id, ...parsed.data });
+      toast.success(editing ? "Despesa atualizada" : "Despesa lançada");
+      setOpen(false);
+    } catch (err: any) { toast.error(err?.message ?? "Falha ao salvar"); }
+  };
+
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    await remove.mutateAsync(toDelete.id);
+    toast.success("Despesa excluída");
+    setToDelete(null);
+  };
+
+  const totalPreview = (Number(form.quantity.replace(",", ".")) || 0) * (Number(form.unitValue.replace(",", ".")) || 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="toolbar-rail">
+        <div className="relative w-full max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por item ou fornecedor..."
+            className="h-9 border-border/60 bg-white pl-9 text-sm" />
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
+          <Button onClick={openNew} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+            <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
+          </Button>
+        </div>
+      </div>
+
+      <div className="surface overflow-hidden">
+        {filtered.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/60 text-left text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <th className="px-4 py-3">Data</th>
+                  <th className="px-4 py-3">Item</th>
+                  <th className="px-4 py-3 text-right">Qtd</th>
+                  <th className="px-4 py-3 text-right">Valor un.</th>
+                  <th className="px-4 py-3 text-right">Total</th>
+                  <th className="px-4 py-3">Fornecedor</th>
+                  <th className="px-4 py-3">Pagamento</th>
+                  <th className="px-4 py-3"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((e) => (
+                  <tr key={e.id} className="border-b border-border/40 last:border-b-0 hover:bg-secondary/40">
+                    <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
+                    <td className="px-4 py-3 font-medium">{e.item}</td>
+                    <td className="px-4 py-3 num text-right">{e.quantity}</td>
+                    <td className="px-4 py-3 num text-right">{brl(e.unitValue)}</td>
+                    <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
+                    <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
+                    <td className="px-4 py-3 text-xs">
+                      <span className="rounded-md bg-secondary px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+                        {PAYMENT_LABELS[e.paymentMethod]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-0.5">
+                        <button onClick={() => openEdit(e)} aria-label="Editar"
+                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-primary">
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => setToDelete(e)} aria-label="Excluir"
+                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="glass-strong sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl flex items-center gap-2">
+              <Wallet className="h-5 w-5 text-primary" />
+              {editing ? "Editar despesa" : "Nova despesa"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div><Label>Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" /></div>
+              <div><Label>Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" /></div>
+            </div>
+            <div className="rounded-lg bg-secondary/60 p-3 text-sm flex justify-between">
+              <span className="text-muted-foreground">Valor total</span>
+              <span className="num font-semibold">{brl(totalPreview)}</span>
+            </div>
+            <div><Label>Fornecedor</Label><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Forma de pagamento</Label>
+                <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {METHODS.map((m) => (<SelectItem key={m} value={m}>{PAYMENT_LABELS[m]}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div><Label>Data</Label><Input type="date" value={form.purchasedAt} onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} /></div>
+            </div>
+            <div><Label>Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={save} className="gradient-brand text-primary-foreground">Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir despesa?</AlertDialogTitle>
+            <AlertDialogDescription>Essa ação é permanente.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function formatDate(iso: string) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+}

@@ -1,24 +1,28 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, type ReactNode } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   AlarmClock, BarChart3, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowUpRight, Circle,
+  ShoppingCart, Users, ArrowUpRight, Circle, Wallet,
 } from "lucide-react";
+import { toast } from "sonner";
 
-import { PinGate } from "@/components/admin/PinGate";
 import { DashboardTab } from "@/components/admin/DashboardTab";
 import { ClientsTab } from "@/components/admin/ClientsTab";
 import { ProductsTab } from "@/components/admin/ProductsTab";
 import { CategoriesTab } from "@/components/admin/CategoriesTab";
 import { OrdersTab } from "@/components/admin/OrdersTab";
 import { FollowUpsTab } from "@/components/admin/FollowUpsTab";
+import { ExpensesTab } from "@/components/admin/ExpensesTab";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
   SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
 } from "@/components/ui/sidebar";
-import { useHydrated } from "@/hooks/useLocalState";
-import { seedIfEmpty, storage } from "@/services/storage";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  useProducts, useClients, useOrders, useCategories, useExpenses,
+} from "@/hooks/useDb";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -30,31 +34,22 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "clients" | "products" | "categories" | "orders" | "followups";
+type Tab = "dashboard" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses";
 
-const NAV: {
-  group: string;
-  items: { id: Tab; label: string; icon: any }[];
-}[] = [
-  {
-    group: "Visão geral",
-    items: [{ id: "dashboard", label: "Dashboard", icon: BarChart3 }],
-  },
-  {
-    group: "Catálogo",
-    items: [
-      { id: "products", label: "Produtos", icon: Package },
-      { id: "categories", label: "Categorias", icon: FolderTree },
-    ],
-  },
-  {
-    group: "Vendas",
-    items: [
-      { id: "orders", label: "Pedidos", icon: ShoppingCart },
-      { id: "clients", label: "Clientes", icon: Users },
-      { id: "followups", label: "Follow-ups", icon: AlarmClock },
-    ],
-  },
+const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
+  { group: "Visão geral", items: [{ id: "dashboard", label: "Dashboard", icon: BarChart3 }] },
+  { group: "Catálogo", items: [
+    { id: "products", label: "Produtos", icon: Package },
+    { id: "categories", label: "Categorias", icon: FolderTree },
+  ]},
+  { group: "Vendas", items: [
+    { id: "orders", label: "Pedidos", icon: ShoppingCart },
+    { id: "clients", label: "Clientes", icon: Users },
+    { id: "followups", label: "Follow-ups", icon: AlarmClock },
+  ]},
+  { group: "Financeiro", items: [
+    { id: "expenses", label: "Despesas", icon: Wallet },
+  ]},
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
@@ -62,36 +57,54 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastro, estoque, custo e margens por item." },
   categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Organização e agrupamento do catálogo." },
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base ativa, contato e histórico de pedidos." },
-  orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Fluxo comercial e status por operação." },
+  orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Criação, descontos e status por operação." },
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos clínicos e reengajamento agendado." },
+  expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento." },
 };
 
 function AdminPage() {
-  const hydrated = useHydrated();
-  const [unlocked, setUnlocked] = useState(false);
+  const navigate = useNavigate();
+  const { session, isAdmin, loading, user } = useAuth();
   const [tab, setTab] = useState<Tab>("dashboard");
 
   useEffect(() => {
-    seedIfEmpty();
-  }, []);
+    if (!loading && !session) navigate({ to: "/auth", replace: true });
+  }, [session, loading, navigate]);
 
-  if (!hydrated) return null;
-  if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
+  if (loading) return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
+  if (!session) return null;
+
+  if (!isAdmin) {
+    return (
+      <div className="grid min-h-screen place-items-center p-6">
+        <div className="glass max-w-md rounded-3xl p-10 text-center">
+          <h1 className="font-display text-2xl">Acesso restrito</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Sua conta ({user?.email}) ainda não tem permissão de admin. Peça a um admin existente para promover.</p>
+          <button
+            onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}
+            className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground"
+          >Sair</button>
+        </div>
+      </div>
+    );
+  }
 
   const meta = TAB_META[tab];
-
+  const logout = async () => {
+    await supabase.auth.signOut();
+    toast.success("Sessão encerrada");
+    navigate({ to: "/auth" });
+  };
 
   return (
     <SidebarProvider>
       <div className="admin-bg flex min-h-screen w-full">
-        <AdminSidebar tab={tab} setTab={setTab} onLogout={() => setUnlocked(false)} />
+        <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <div className="flex min-h-screen flex-1 flex-col">
-          {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/60 bg-white/85 px-4 backdrop-blur-md sm:px-8">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
             <div className="h-5 w-px bg-border/70" />
-
             <nav aria-label="breadcrumb" className="flex items-center gap-2 text-[11px] font-medium">
               <span className="tracking-[0.14em] uppercase text-muted-foreground">Auravit</span>
               <span className="text-muted-foreground/50">/</span>
@@ -99,42 +112,31 @@ function AdminPage() {
               <span className="text-muted-foreground/50">/</span>
               <span className="tracking-[0.14em] uppercase text-foreground">{meta.title}</span>
             </nav>
-
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden items-center gap-2 rounded-md border border-border/60 bg-white px-2.5 py-1 text-[11px] font-medium sm:flex">
                 <Circle className="h-1.5 w-1.5 fill-leaf text-leaf" />
                 <span className="text-foreground">Operando</span>
               </div>
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-white px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground"
-              >
-                Ver loja
-                <ArrowUpRight className="h-3 w-3" />
+              <Link to="/" className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-white px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
+                Ver loja <ArrowUpRight className="h-3 w-3" />
               </Link>
             </div>
           </header>
 
-          {/* Page hero */}
           <div className="border-b border-border/60 bg-white/60 px-4 py-7 sm:px-8 sm:py-9">
             <div className="mx-auto max-w-7xl">
               <div className="eyebrow">{meta.eyebrow}</div>
               <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
                   <h1 className="font-display text-[28px] leading-[1.1] tracking-tight text-foreground sm:text-[34px]">
-                    {meta.title}
-                    <TabCount tab={tab} />
+                    {meta.title}<TabCount tab={tab} />
                   </h1>
-                  <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">
-                    {meta.subtitle}
-                  </p>
+                  <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">{meta.subtitle}</p>
                 </div>
               </div>
             </div>
           </div>
 
-
-          {/* Content */}
           <main className="flex-1 px-4 py-8 sm:px-8 sm:py-10">
             <div className="mx-auto max-w-7xl animate-fade-in">
               {tab === "dashboard" && <DashboardTab />}
@@ -143,6 +145,7 @@ function AdminPage() {
               {tab === "clients" && <ClientsTab />}
               {tab === "orders" && <OrdersTab />}
               {tab === "followups" && <FollowUpsTab />}
+              {tab === "expenses" && <ExpensesTab />}
             </div>
           </main>
         </div>
@@ -152,46 +155,31 @@ function AdminPage() {
 }
 
 function TabCount({ tab }: { tab: Tab }) {
-  const [n, setN] = useState<number | null>(null);
-  useEffect(() => {
-    const compute = (): number | null => {
-      switch (tab) {
-        case "products":   return storage.getProducts().length;
-        case "categories": return new Set(storage.getProducts().map((p) => p.category)).size + storage.getCategories().length;
-        case "clients":    return storage.getClients().length;
-        case "orders":     return storage.getOrders().length;
-        default: return null;
-      }
-    };
-    setN(compute());
-    const onStorage = () => setN(compute());
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [tab]);
+  const { data: products = [] } = useProducts();
+  const { data: clients = [] } = useClients();
+  const { data: orders = [] } = useOrders();
+  const { data: cats = [] } = useCategories();
+  const { data: expenses = [] } = useExpenses();
+  const map: Record<Tab, number | null> = {
+    dashboard: null, followups: null,
+    products: products.length, clients: clients.length,
+    orders: orders.length,
+    categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
+    expenses: expenses.length,
+  };
+  const n = map[tab];
   if (n == null) return null;
-  return (
-    <span className="num ml-3 align-middle text-base font-medium text-muted-foreground">
-      {n.toLocaleString("pt-BR")}
-    </span>
-  );
+  return <span className="num ml-3 align-middle text-base font-medium text-muted-foreground">{n.toLocaleString("pt-BR")}</span>;
 }
 
-
 function AdminSidebar({
-  tab, setTab, onLogout,
-}: {
-  tab: Tab;
-  setTab: (t: Tab) => void;
-  onLogout: () => void;
-}) {
+  tab, setTab, onLogout, email,
+}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string }) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
 
   return (
-    <Sidebar
-      collapsible="icon"
-      className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-[hsl(222_38%_9%)] [&>[data-sidebar=sidebar]]:!text-slate-200"
-    >
+    <Sidebar collapsible="icon" className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-[hsl(222_38%_9%)] [&>[data-sidebar=sidebar]]:!text-slate-200">
       <SidebarHeader className="border-b border-white/[0.06] px-4 py-5">
         <div className="flex items-center gap-2.5">
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md gradient-brand shadow-elegant">
@@ -200,9 +188,7 @@ function AdminSidebar({
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <div className="font-display text-[13px] font-semibold tracking-tight text-white">Auravit</div>
-              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-                Admin console
-              </div>
+              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">Admin console</div>
             </div>
           )}
         </div>
@@ -223,21 +209,12 @@ function AdminSidebar({
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton
-                        isActive={active}
-                        tooltip={item.label}
-                        onClick={() => setTab(item.id)}
+                      <SidebarMenuButton isActive={active} tooltip={item.label} onClick={() => setTab(item.id)}
                         className={`relative h-9 rounded-md px-2.5 text-[13px] font-medium transition ${
-                          active
-                            ? "!bg-white/[0.08] !text-white data-[active=true]:!bg-white/[0.08] data-[active=true]:!text-white"
-                            : "!text-slate-400 hover:!bg-white/[0.04] hover:!text-white"
-                        }`}
-                      >
-                        {active && (
-                          <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />
-                        )}
-                        <Icon className="h-4 w-4" />
-                        <span>{item.label}</span>
+                          active ? "!bg-white/[0.08] !text-white data-[active=true]:!bg-white/[0.08] data-[active=true]:!text-white"
+                            : "!text-slate-400 hover:!bg-white/[0.04] hover:!text-white"}`}>
+                        {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />}
+                        <Icon className="h-4 w-4" /><span>{item.label}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
@@ -249,15 +226,14 @@ function AdminSidebar({
       </SidebarContent>
 
       <SidebarFooter className="border-t border-white/[0.06] p-2">
+        {!collapsed && email && (
+          <div className="mb-2 truncate px-2.5 text-[10.5px] text-slate-500">{email}</div>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Sair"
-              onClick={onLogout}
-              className="h-9 rounded-md px-2.5 text-[13px] font-medium !text-slate-400 hover:!bg-white/[0.04] hover:!text-white"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>Sair</span>
+            <SidebarMenuButton tooltip="Sair" onClick={onLogout}
+              className="h-9 rounded-md px-2.5 text-[13px] font-medium !text-slate-400 hover:!bg-white/[0.04] hover:!text-white">
+              <LogOut className="h-4 w-4" /><span>Sair</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -265,6 +241,3 @@ function AdminSidebar({
     </Sidebar>
   );
 }
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-type _R = ReactNode;
