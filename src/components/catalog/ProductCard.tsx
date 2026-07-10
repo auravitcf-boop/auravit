@@ -9,7 +9,7 @@ import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
   const { session } = useAuth();
   const withBox = hasBoxVariant(product);
