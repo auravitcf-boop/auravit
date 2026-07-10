@@ -79,21 +79,25 @@ export function ClientsTab() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nome ou WhatsApp..."
-            className="h-10 border-border/60 bg-white pl-9"
+            className="h-9 border-border/60 bg-white pl-9 text-sm"
           />
         </div>
-        <Button onClick={openNew} className="gradient-brand text-primary-foreground shadow-elegant">
-          <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
+          <Button onClick={openNew} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+            <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
+          </Button>
+        </div>
       </div>
+
 
       <div className="surface overflow-hidden">
         {filtered.length === 0 ? (
