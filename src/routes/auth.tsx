@@ -22,7 +22,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { session, isAdmin, loading } = useAuth();
+  const { session, loading } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,8 +31,8 @@ function AuthPage() {
 
   useEffect(() => {
     if (loading || !session) return;
-    navigate({ to: isAdmin ? "/admin" : "/minha-conta", replace: true });
-  }, [session, isAdmin, loading, navigate]);
+    navigate({ to: "/", replace: true });
+  }, [session, loading, navigate]);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
