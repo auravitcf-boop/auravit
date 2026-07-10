@@ -64,6 +64,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <img src={product.image} alt={product.name} width={640} height={480}
           loading={priority ? "eager" : "lazy"} decoding="async"
           fetchPriority={priority ? "high" : "auto"}
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1">
           {product.stock === "preorder" ? (
