@@ -249,6 +249,14 @@ export function ProductsTab() {
                     ) : (
                       <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf backdrop-blur">Pronta entrega</span>
                     )}
+                    {p.stockQuantity != null && (
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur ${
+                        p.stockQuantity <= 0 ? "bg-red-500/90 text-white"
+                          : p.stockQuantity <= 3 ? "bg-amber-500/90 text-white"
+                          : "bg-white/95 text-foreground"}`}>
+                        {p.stockQuantity} un
+                      </span>
+                    )}
                     {!p.publicVisible && (
                       <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">Oculto</span>
                     )}
