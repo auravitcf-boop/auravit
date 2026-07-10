@@ -47,17 +47,19 @@ function CatalogPage() {
     });
   }, [visible, category, query]);
 
-  const featured = visible.filter((p) => p.featured).slice(0, 3);
+  
 
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-white/40 glass">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
-          <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#catalogo" className="hover:text-foreground">Catálogo</a>
-            <a href="#destaques" className="hover:text-foreground">Destaques</a>
-          </div>
+          <a
+            href="#catalogo"
+            className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground md:inline"
+          >
+            Catálogo
+          </a>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCartOpen(true)}
@@ -122,63 +124,50 @@ function CatalogPage() {
       </section>
 
 
-
-      {/* Featured */}
-      {featured.length > 0 && (
-        <section id="destaques" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
-          <div className="mb-6 flex items-end justify-between">
-            <div>
-              <h2 className="font-display text-3xl">Destaques da temporada</h2>
-              <p className="text-sm text-muted-foreground">Nossas escolhas do momento.</p>
-            </div>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Catalog */}
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      {/* Catálogo */}
+      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="font-display text-3xl">Catálogo completo</h2>
-            <p className="text-sm text-muted-foreground">
-              {visible.length} {visible.length === 1 ? "produto disponível" : "produtos disponíveis"}
+            <h2 className="font-display text-3xl">Catálogo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {visible.length} {visible.length === 1 ? "produto" : "produtos"} disponíveis
             </p>
           </div>
-          <div className="relative w-full max-w-sm">
+          <div className="relative w-full md:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar produtos, categorias..."
-              className="glass border-white/60 pl-9"
+              placeholder="Buscar..."
+              className="h-10 border-border/60 bg-white/70 pl-9"
             />
           </div>
         </div>
 
-        <div className="mb-6 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                category === c
-                  ? "gradient-brand text-primary-foreground shadow-md"
-                  : "glass text-foreground hover:bg-white"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        {categories.length > 2 && (
+          <div className="mb-8 -mx-1 flex flex-wrap gap-1.5">
+            {categories.map((c) => {
+              const active = category === c;
+              return (
+                <button
+                  key={c}
+                  onClick={() => setCategory(c)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  }`}
+                >
+                  {c}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {filtered.length === 0 ? (
-          <div className="glass mt-8 rounded-3xl p-12 text-center">
-            <p className="font-display text-xl">Nada encontrado</p>
+          <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
+            <p className="font-display text-lg">Nada encontrado</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Tente outros termos ou categorias.
             </p>
@@ -191,6 +180,7 @@ function CatalogPage() {
           </div>
         )}
       </section>
+
 
 
       <footer className="border-t border-white/40 py-8">
