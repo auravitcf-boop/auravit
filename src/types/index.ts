@@ -87,6 +87,7 @@ export type Order = {
   discountType: DiscountType;
   discountValue: number;
   discountAmount: number;
+  deliveryFee: number;
   total: number;
   notes?: string;
   status: OrderStatus;
