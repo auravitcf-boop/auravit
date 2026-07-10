@@ -17,16 +17,24 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCartCount } from "@/hooks/useCart";
 
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96] as const;
+const SORT_OPTIONS = [
+  { value: "name-asc", label: "Nome (A–Z)" },
+  { value: "name-desc", label: "Nome (Z–A)" },
+  { value: "price-asc", label: "Menor preço" },
+  { value: "price-desc", label: "Maior preço" },
+] as const;
 
 const catalogSearchSchema = z.object({
   q: fallback(z.string(), "").default(""),
   cat: fallback(z.string(), "Todos").default("Todos"),
   sub: fallback(z.string(), "").default(""),
   brand: fallback(z.string(), "").default(""),
+  sort: fallback(z.string(), "name-asc").default("name-asc"),
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
 });
 type CatalogSearch = z.infer<typeof catalogSearchSchema>;
+
 
 
 export const Route = createFileRoute("/")({
