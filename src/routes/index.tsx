@@ -192,42 +192,6 @@ function CatalogPage() {
         )}
       </section>
 
-      <section id="sobre" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
-        <div className="glass-strong grid gap-10 rounded-[2rem] p-10 md:grid-cols-3 md:p-14">
-          <div className="md:col-span-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-              A metodologia Auravit
-            </span>
-            <h3 className="mt-3 font-display text-3xl md:text-4xl">
-              Ciência, curadoria e acompanhamento contínuo.
-            </h3>
-            <div className="mt-4 h-px w-24 gold-underline" />
-          </div>
-          {[
-            {
-              t: "Curadoria clínica",
-              d: "Peptídeos, tirzepatida e suplementação selecionados por procedência, pureza e evidência.",
-            },
-            {
-              t: "Protocolo personalizado",
-              d: "Dosagem, frequência e duração alinhadas ao objetivo — do emagrecimento à performance.",
-            },
-            {
-              t: "Follow-up dedicado",
-              d: "Nossa equipe acompanha cada ciclo e aciona o cliente antes da próxima etapa.",
-            },
-          ].map((b, i) => (
-            <div key={b.t}>
-              <div className="mb-3 grid h-9 w-9 place-items-center rounded-full bg-secondary font-mono text-xs text-primary">
-                0{i + 1}
-              </div>
-              <h4 className="font-display text-lg">{b.t}</h4>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{b.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
 
       <footer className="border-t border-white/40 py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
