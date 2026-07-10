@@ -39,6 +39,8 @@ export const Route = createFileRoute("/minha-conta")({
 function MyAccountPage() {
   const navigate = useNavigate();
   const { session, isAdmin, loading } = useAuth();
+  const search = Route.useSearch();
+  const activeTab: TabValue = search.tab ?? "orders";
   const { data: client } = useMyClient();
   const { update: updateClient } = useMyClientMutations();
   const { data: orders = [] } = useMyOrders();
@@ -50,6 +52,7 @@ function MyAccountPage() {
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
   }, [session, loading, navigate]);
+
 
   const favProducts = useMemo(
     () => favs.map((f) => products.find((p) => p.id === f.productId)).filter(Boolean) as Product[],
