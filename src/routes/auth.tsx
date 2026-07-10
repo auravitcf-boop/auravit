@@ -34,8 +34,23 @@ function AuthPage() {
     navigate({ to: isAdmin ? "/admin" : "/minha-conta", replace: true });
   }, [session, isAdmin, loading, navigate]);
 
+  const translateError = (msg: string): string => {
+    const m = msg.toLowerCase();
+    if (m.includes("pwned") || m.includes("leaked") || m.includes("compromised") ||
+        m.includes("weak") || m.includes("easy to guess"))
+      return "Essa senha é fraca ou já apareceu em vazamentos. Escolha outra, com no mínimo 8 caracteres e misturando letras, números e símbolos.";
+    if (m.includes("invalid login credentials")) return "Email ou senha incorretos.";
+    if (m.includes("user already registered")) return "Este email já tem cadastro. Faça login.";
+    if (m.includes("password should be")) return "A senha precisa ter pelo menos 8 caracteres.";
+    return msg;
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "signup" && password.length < 8) {
+      toast.error("Use uma senha com pelo menos 8 caracteres.");
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "login") {
@@ -54,7 +69,7 @@ function AuthPage() {
         toast.success("Conta criada!");
       }
     } catch (err: any) {
-      toast.error(err?.message ?? "Falha ao autenticar");
+      toast.error(translateError(err?.message ?? "Falha ao autenticar"));
     } finally {
       setBusy(false);
     }
@@ -97,7 +112,14 @@ function AuthPage() {
           <div>
             <Label htmlFor="password">Senha</Label>
             <Input id="password" type="password" value={password}
-              onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+              onChange={(e) => setPassword(e.target.value)} required
+              minLength={mode === "signup" ? 8 : 6}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+            {mode === "signup" && (
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                Mínimo 8 caracteres. Evite senhas comuns (ex.: "12345678", "senha123") — elas são bloqueadas por segurança.
+              </p>
+            )}
           </div>
 
           <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
