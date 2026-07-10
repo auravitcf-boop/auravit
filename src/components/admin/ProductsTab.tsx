@@ -602,12 +602,14 @@ function FormSection({
 }
 
 function MoneyField({
-  label, value, onChange, accent,
+  label, value, onChange, accent, readOnly, hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   accent?: boolean;
+  readOnly?: boolean;
+  hint?: string;
 }) {
   return (
     <div>
@@ -621,14 +623,22 @@ function MoneyField({
         <Input
           inputMode="decimal"
           value={value}
+          readOnly={readOnly}
+          tabIndex={readOnly ? -1 : undefined}
           onChange={(e) => onChange(e.target.value)}
           placeholder="0,00"
-          className={`h-11 bg-white/70 pl-9 font-mono ${accent ? "border-primary/40 ring-1 ring-primary/10" : ""}`}
+          className={`h-11 pl-9 font-mono ${
+            readOnly
+              ? "cursor-not-allowed bg-secondary/60 text-muted-foreground"
+              : "bg-white/70"
+          } ${accent ? "border-primary/40 ring-1 ring-primary/10" : ""}`}
         />
       </div>
+      {hint && <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">{hint}</p>}
     </div>
   );
 }
+
 
 function ProfitBar({ label, value, pct }: { label: string; value: number; pct: number }) {
   const positive = value >= 0;
