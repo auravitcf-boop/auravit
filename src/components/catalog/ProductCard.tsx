@@ -61,7 +61,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       </button>
 
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
-        <img src={product.image} alt={product.name} loading="lazy" decoding="async"
+        <img src={product.image} alt={product.name} width={640} height={480}
+          loading={priority ? "eager" : "lazy"} decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         {!product.available && (
           <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 backdrop-blur-[2px]">
