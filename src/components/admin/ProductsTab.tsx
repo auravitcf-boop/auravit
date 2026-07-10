@@ -515,6 +515,17 @@ export function ProductsTab() {
   );
 }
 
+function Toggle({
+  label, checked, onChange,
+}: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="glass flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5">
+      <span className="text-xs font-semibold">{label}</span>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </label>
+  );
+
+
 function FormSection({
   index, title, hint, right, children,
 }: {
