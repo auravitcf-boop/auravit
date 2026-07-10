@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LogIn, Search, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, LogIn, Package, Search, ShoppingBag, UserRound } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { Input } from "@/components/ui/input";
 import { cartStorage } from "@/services/storage";
-import { useProducts } from "@/hooks/useDb";
+import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/")({
@@ -21,6 +21,7 @@ function CatalogPage() {
   const [category, setCategory] = useState<string>("Todos");
   const [cartCount, setCartCount] = useState(0);
   const { session, isAdmin } = useAuth();
+  const { data: client } = useMyClient();
 
   const { data: products = [] } = useProducts(true);
 
@@ -72,7 +73,17 @@ function CatalogPage() {
             </button>
             {session ? (
               <>
-                <Link to="/minha-conta"
+                <Link to="/minha-conta" search={{ tab: "favorites" }}
+                  className="hidden rounded-full glass px-3 py-2 text-sm font-medium text-foreground transition hover:bg-white sm:inline-flex"
+                  aria-label="Favoritos">
+                  <Heart className="h-4 w-4" />
+                </Link>
+                <Link to="/minha-conta" search={{ tab: "orders" }}
+                  className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
+                  <Package className="mr-1.5 inline h-4 w-4" />
+                  <span className="hidden sm:inline">Meus pedidos</span>
+                </Link>
+                <Link to="/minha-conta" search={{ tab: "profile" }}
                   className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
                   <UserRound className="mr-1.5 inline h-4 w-4" />
                   <span className="hidden sm:inline">Minha conta</span>
@@ -103,7 +114,7 @@ function CatalogPage() {
             Auravit
           </p>
           <h1 className="mt-2 font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
-            <Greeting />
+            <Greeting name={client?.name ?? null} />
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Confira os produtos disponíveis logo abaixo.
@@ -169,13 +180,14 @@ function CatalogPage() {
   );
 }
 
-function Greeting() {
-  const [greeting, setGreeting] = useState("Olá, seja bem-vindo!");
+function Greeting({ name }: { name: string | null }) {
+  const [saudacao, setSaudacao] = useState<string | null>(null);
   useEffect(() => {
     const h = new Date().getHours();
-    const saudacao = h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite";
-    setGreeting(`Olá, ${saudacao}!`);
+    setSaudacao(h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite");
   }, []);
-  return <>{greeting}</>;
+  const first = name?.trim().split(" ")[0];
+  if (!saudacao) return <>Olá, seja bem-vindo!</>;
+  return <>Olá{first ? `, ${first}` : ""}, {saudacao}!</>;
 }
 

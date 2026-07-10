@@ -20,7 +20,13 @@ import { cartStorage } from "@/services/storage";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { cartKey, ORDER_STATUS_LABEL, type Order, type Product } from "@/types";
 
+type TabValue = "orders" | "favorites" | "profile";
+
 export const Route = createFileRoute("/minha-conta")({
+  validateSearch: (s: Record<string, unknown>): { tab?: TabValue } => {
+    const t = s.tab;
+    return t === "favorites" || t === "profile" || t === "orders" ? { tab: t } : {};
+  },
   head: () => ({
     meta: [
       { title: "Minha conta — Auravit" },
@@ -101,7 +107,7 @@ function MyAccountPage() {
           <p className="mt-1 text-sm text-muted-foreground">Acompanhe seus pedidos, favoritos e dados de contato.</p>
         </div>
 
-        <Tabs defaultValue="orders" className="w-full">
+        <Tabs value={Route.useSearch().tab ?? "orders"} onValueChange={(v) => navigate({ to: "/minha-conta", search: { tab: v as TabValue } })} className="w-full">
           <TabsList className="grid w-full grid-cols-3 max-w-md">
             <TabsTrigger value="orders"><Package className="mr-1.5 h-4 w-4" />Pedidos</TabsTrigger>
             <TabsTrigger value="favorites"><Heart className="mr-1.5 h-4 w-4" />Favoritos</TabsTrigger>
