@@ -1,6 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import { fallback, zodValidator } from "@tanstack/zod-adapter";
+import { z } from "zod";
+import { ChevronLeft, ChevronRight, Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -13,7 +16,21 @@ import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
 import { useCartCount } from "@/hooks/useCart";
 
+const PAGE_SIZE_OPTIONS = [12, 24, 48, 96] as const;
+
+const catalogSearchSchema = z.object({
+  q: fallback(z.string(), "").default(""),
+  cat: fallback(z.string(), "Todos").default("Todos"),
+  sub: fallback(z.string(), "").default(""),
+  brand: fallback(z.string(), "").default(""),
+  page: fallback(z.number().int(), 1).default(1),
+  size: fallback(z.number().int(), 24).default(24),
+});
+type CatalogSearch = z.infer<typeof catalogSearchSchema>;
+
+
 export const Route = createFileRoute("/")({
+  validateSearch: zodValidator(catalogSearchSchema),
   head: () => ({
     meta: [
       { title: "Auravit — Catálogo premium e pedidos por WhatsApp" },
@@ -62,10 +79,43 @@ export const Route = createFileRoute("/")({
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("Todos");
-  const [subcategory, setSubcategory] = useState<string>("");
-  const [brand, setBrand] = useState<string>("");
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+
+  const query = search.q;
+  const category = search.cat;
+  const subcategory = search.sub;
+  const brand = search.brand;
+  const page = Math.max(1, search.page);
+  const pageSize = PAGE_SIZE_OPTIONS.includes(search.size as typeof PAGE_SIZE_OPTIONS[number])
+    ? search.size
+    : 24;
+
+  // Local input for search debounce
+  const [queryInput, setQueryInput] = useState(query);
+  useEffect(() => { setQueryInput(query); }, [query]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (queryInput !== query) {
+        navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: queryInput, page: 1 }), replace: true });
+      }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [queryInput, query, navigate]);
+
+  const setCategory = (c: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, cat: c, sub: "", page: 1 }), replace: true });
+  const setSubcategory = (s: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sub: s, page: 1 }), replace: true });
+  const setBrand = (b: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, brand: b, page: 1 }), replace: true });
+  const setPage = (p: number) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }), replace: false });
+  const setPageSize = (s: number) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, size: s, page: 1 }), replace: true });
+  const clearFilters = () =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
+
   const cartCount = useCartCount();
   const { session, isAdmin } = useAuth();
   const { data: client } = useMyClient();
@@ -97,6 +147,22 @@ function CatalogPage() {
   }, [visible, category, subcategory, brand, query]);
 
   const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const paginated = useMemo(
+    () => filtered.slice(pageStart, pageStart + pageSize),
+    [filtered, pageStart, pageSize],
+  );
+
+  useEffect(() => {
+    if (page > totalPages) {
+      navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: totalPages }), replace: true });
+    }
+  }, [page, totalPages, navigate]);
+
+
 
 
   return (
@@ -157,8 +223,9 @@ function CatalogPage() {
           </div>
           <div className="relative w-full md:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)}
+            <Input value={queryInput} onChange={(e) => setQueryInput(e.target.value)}
               placeholder="Buscar..." className="h-10 border-border/60 bg-white/70 pl-9" />
+
           </div>
         </div>
 
@@ -219,7 +286,7 @@ function CatalogPage() {
               </>
             )}
             {hasActiveFilters && (
-              <button onClick={() => { setCategory("Todos"); setSubcategory(""); setBrand(""); setQuery(""); }}
+              <button onClick={() => { clearFilters(); setQueryInput(""); }}
                 className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
                 Limpar filtros
               </button>
@@ -235,8 +302,18 @@ function CatalogPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-            <p className="font-display text-lg">Nada encontrado</p>
-            <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou filtros.</p>
+            <p className="font-display text-lg">Nenhum resultado</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Não encontramos produtos com essa combinação de filtros.
+            </p>
+            {hasActiveFilters && (
+              <button
+                onClick={() => { clearFilters(); setQueryInput(""); }}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+              >
+                Limpar filtros
+              </button>
+            )}
           </div>
         ) : !hasActiveFilters && categories.length > 2 ? (
           <div className="space-y-12">
@@ -255,7 +332,7 @@ function CatalogPage() {
                     </button>
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {items.map((p, i) => (
+                    {items.slice(0, 8).map((p, i) => (
                       <ProductCard key={p.id} product={p} priority={i < 2} />
                     ))}
                   </div>
@@ -264,10 +341,53 @@ function CatalogPage() {
             })}
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
-          </div>
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span className="num">
+                {filtered.length === 0
+                  ? "0 resultados"
+                  : `Mostrando ${pageStart + 1}–${Math.min(pageStart + pageSize, filtered.length)} de ${filtered.length}`}
+              </span>
+              <label className="flex items-center gap-2">
+                Por página
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  className="num rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
+            </div>
+            {totalPages > 1 && (
+              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginação">
+                <button
+                  onClick={() => setPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage <= 1}
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Anterior
+                </button>
+                <span className="num rounded-full bg-secondary/60 px-3 py-1 text-xs">
+                  {currentPage} / {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                  disabled={currentPage >= totalPages}
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                >
+                  Próxima <ChevronRight className="h-4 w-4" />
+                </button>
+              </nav>
+            )}
+          </>
         )}
+
 
 
       </section>
