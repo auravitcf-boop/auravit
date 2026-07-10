@@ -221,8 +221,9 @@ function CatalogPage() {
           </div>
           <div className="relative w-full md:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)}
+            <Input value={queryInput} onChange={(e) => setQueryInput(e.target.value)}
               placeholder="Buscar..." className="h-10 border-border/60 bg-white/70 pl-9" />
+
           </div>
         </div>
 
