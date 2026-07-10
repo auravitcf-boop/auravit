@@ -26,6 +26,8 @@ const catalogSearchSchema = z.object({
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
 });
+type CatalogSearch = z.infer<typeof catalogSearchSchema>;
+
 
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(catalogSearchSchema),
