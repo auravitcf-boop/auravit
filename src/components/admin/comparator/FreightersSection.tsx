@@ -138,6 +138,11 @@ export function FreightersSection() {
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5">
+                  {(() => { const wa = waLink(f.whatsapp); return wa ? (
+                    <a href={wa} target="_blank" rel="noreferrer"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-50 hover:text-emerald-600"
+                      aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
+                  ) : null; })()}
                   <button onClick={() => openEdit(f)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
@@ -185,6 +190,7 @@ export function FreightersSection() {
                   </Select>
                 </div>
               </div>
+              <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
               <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
                 <div>
