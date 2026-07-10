@@ -6,6 +6,7 @@ const KEYS = {
   clients: "auravit:clients",
   orders: "auravit:orders",
   cart: "auravit:cart",
+  categories: "auravit:categories",
   settings: "auravit:settings",
 } as const;
 
@@ -34,6 +35,10 @@ function normalizeProduct(p: any): Product {
     price: Number(p.price ?? 0),
     costPrice: Number(p.costPrice ?? 0),
     shippingCost: Number(p.shippingCost ?? 0),
+    boxPrice: p.boxPrice != null ? Number(p.boxPrice) : undefined,
+    boxCostPrice: p.boxCostPrice != null ? Number(p.boxCostPrice) : undefined,
+    boxShippingCost: p.boxShippingCost != null ? Number(p.boxShippingCost) : undefined,
+    unitsPerBox: p.unitsPerBox != null ? Number(p.unitsPerBox) : undefined,
     image: p.image ?? "",
     available: p.available ?? true,
     featured: p.featured ?? false,
@@ -66,6 +71,7 @@ function normalizeOrder(o: any): Order {
       quantity: Number(it.quantity ?? 1),
       dosesPerUnit: Number(it.dosesPerUnit ?? 1),
       weeksPerDose: Number(it.weeksPerDose ?? 1),
+      variant: it.variant ?? "unit",
     })),
     total: Number(o.total ?? 0),
     status: o.status ?? "pending",
@@ -93,7 +99,22 @@ export const storage = {
 
   getCart: () => read<Record<string, number>>(KEYS.cart, {}),
   setCart: (v: Record<string, number>) => write(KEYS.cart, v),
+
+  getCategories: () => read<string[]>(KEYS.categories, []),
+  setCategories: (v: string[]) => write(KEYS.categories, v),
 };
+
+/**
+ * Lista consolidada de categorias: união entre storage customizado e as
+ * categorias efetivamente usadas nos produtos.
+ */
+export function allCategories(): string[] {
+  const fromProducts = Array.from(new Set(storage.getProducts().map((p) => p.category).filter(Boolean)));
+  const stored = storage.getCategories();
+  return Array.from(new Set([...stored, ...fromProducts])).sort((a, b) =>
+    a.localeCompare(b, "pt-BR"),
+  );
+}
 
 export function seedIfEmpty() {
   if (typeof window === "undefined") return;
@@ -112,10 +133,14 @@ export function seedIfEmpty() {
         name: "Tirzepatida 15 mg",
         description:
           "Ampola de tirzepatida — protocolo semanal com até 6 doses de 2,5 mg por unidade.",
-        category: "Peptídeos",
+        category: "Tirzepatida",
         price: 1290,
         costPrice: 720,
         shippingCost: 60,
+        boxPrice: 6900,
+        boxCostPrice: 4100,
+        boxShippingCost: 90,
+        unitsPerBox: 6,
         image:
           "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=800&auto=format&fit=crop",
         featured: true,

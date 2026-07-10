@@ -1,17 +1,25 @@
 import { Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { useState } from "react";
 
 import { storage } from "@/services/storage";
-import type { Product } from "@/types";
+import { cartKey, hasBoxVariant, type Product } from "@/types";
 import { brl } from "@/utils/format";
 
 export function ProductCard({ product }: { product: Product }) {
+  const withBox = hasBoxVariant(product);
+  const [variant, setVariant] = useState<"unit" | "box">("unit");
+  const active = variant === "box" && withBox ? "box" : "unit";
+  const price = active === "box" ? product.boxPrice! : product.price;
+  const label = active === "box" ? "Caixa" : "Ampola";
+
   const add = () => {
     if (!product.available) return;
     const c = { ...storage.getCart() };
-    c[product.id] = (c[product.id] ?? 0) + 1;
+    const key = cartKey(product.id, active);
+    c[key] = (c[key] ?? 0) + 1;
     storage.setCart(c);
-    toast.success(`${product.name} adicionado ao carrinho`);
+    toast.success(`${product.name} · ${withBox ? label : ""} adicionado`.trim());
   };
 
   return (
@@ -46,9 +54,31 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="line-clamp-2 text-sm text-muted-foreground">
           {product.description}
         </p>
+
+        {withBox && (
+          <div className="mt-1 grid grid-cols-2 gap-1 rounded-full bg-secondary/60 p-1 text-xs">
+            <button
+              onClick={() => setVariant("unit")}
+              className={`rounded-full px-2 py-1 font-medium transition ${
+                variant === "unit" ? "bg-white shadow text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Ampola · {brl(product.price)}
+            </button>
+            <button
+              onClick={() => setVariant("box")}
+              className={`rounded-full px-2 py-1 font-medium transition ${
+                variant === "box" ? "bg-white shadow text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Caixa · {brl(product.boxPrice!)}
+            </button>
+          </div>
+        )}
+
         <div className="mt-auto flex items-center justify-between pt-3">
           <span className="font-mono text-lg font-semibold text-foreground">
-            {brl(product.price)}
+            {brl(price)}
           </span>
           <button
             onClick={add}
