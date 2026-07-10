@@ -148,6 +148,10 @@ export function StoresSection() {
                   </SelectContent>
                 </Select>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
+                <div><Label>Site (opcional)</Label><Input placeholder="https://…" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></div>
+              </div>
               <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
                 <div>
