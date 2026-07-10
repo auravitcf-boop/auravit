@@ -29,9 +29,9 @@ function mapProduct(r: any): Product {
   };
 }
 
-function productToRow(p: Partial<Product>) {
+function productToRow(p: Partial<Product>): any {
   return {
-    name: p.name,
+    name: p.name ?? "",
     description: p.description ?? "",
     category: p.category ?? "Geral",
     price: p.price ?? 0,
