@@ -121,6 +121,12 @@
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
     font-family: var(--font-sans);
     background:
@@ -132,6 +138,34 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     font-feature-settings: "ss01" 1, "cv11" 1;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  /* Fluid media by default — prevents any image/video/svg from causing overflow */
+  img, video, svg, canvas, iframe {
+    max-width: 100%;
+    height: auto;
+  }
+  svg { height: revert-layer; }
+
+  /* Prevent iOS input zoom-in on focus (font-size < 16px triggers zoom) */
+  @media (max-width: 640px) {
+    input, select, textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+
+  /* Comfortable touch targets on coarse pointers (phones/tablets) */
+  @media (pointer: coarse) {
+    button, [role="button"], a.btn, .btn, [data-touch-target] {
+      min-height: 40px;
+    }
   }
 
   h1, h2, h3, h4, .font-display {
@@ -151,6 +185,14 @@
     background: color-mix(in oklab, var(--brand) 22%, transparent);
     color: var(--foreground);
   }
+}
+
+/* Sticky headers respect iOS safe-area (notch / dynamic island) */
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 @utility glass {
