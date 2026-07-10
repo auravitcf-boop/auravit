@@ -109,7 +109,7 @@ function AuthPage() {
           email: clean.email,
           password: clean.password,
           options: {
-            data: { name: clean.name },
+            data: { name: clean.name, whatsapp: digitsOnly(clean.phone ?? "") },
             emailRedirectTo: `${window.location.origin}/minha-conta`,
           },
         });
