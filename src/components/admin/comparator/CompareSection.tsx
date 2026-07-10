@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Trophy, TrendingDown, Package } from "lucide-react";
+import { Trophy, TrendingDown, Package, Minus, Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -7,7 +9,14 @@ import {
   useCompCities, useCompStores, useCompFreighters,
   useCompProducts, useCompPrices,
 } from "@/hooks/useComparator";
+import type { CompFreightType } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+
+const FREIGHT_LABEL: Record<CompFreightType, string> = {
+  fixed: "fixo",
+  per_product: "por produto",
+  per_order: "por pedido",
+};
 
 type Row = {
   key: string;
@@ -16,8 +25,11 @@ type Row = {
   cityName: string;
   freighterId: string;
   freighterName: string;
-  freightValue: number;
+  freightUnit: number;
+  freightType: CompFreightType | "none";
+  freightTotal: number;
   productPrice: number;
+  productTotal: number;
   total: number;
 };
 
