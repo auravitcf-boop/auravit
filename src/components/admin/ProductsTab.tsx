@@ -436,3 +436,117 @@ function Toggle({
     </label>
   );
 }
+
+const MAX_IMAGE_BYTES = 2_500_000; // ~2.5 MB após compressão
+
+async function fileToCompressedDataUrl(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error("Imagem inválida"));
+    i.src = dataUrl;
+  });
+  const MAX = 1200;
+  const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+  const w = Math.round(img.width * scale);
+  const h = Math.round(img.height * scale);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+function ImageUploader({
+  value, onChange,
+}: { value: string; onChange: (v: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const pick = () => inputRef.current?.click();
+
+  const handleFile = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Selecione um arquivo de imagem");
+      return;
+    }
+    setBusy(true);
+    try {
+      const out = await fileToCompressedDataUrl(file);
+      if (out.length > MAX_IMAGE_BYTES * 1.4) {
+        toast.error("Imagem muito grande, escolha outra ou reduza a resolução");
+        return;
+      }
+      onChange(out);
+      toast.success("Imagem carregada");
+    } catch (e: any) {
+      toast.error(e?.message || "Falha ao processar a imagem");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-1">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleFile(f);
+          e.target.value = "";
+        }}
+      />
+      {value ? (
+        <div className="glass relative overflow-hidden rounded-2xl">
+          <img src={value} alt="Prévia" className="h-48 w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/60 to-transparent p-3">
+            <button
+              type="button"
+              onClick={pick}
+              disabled={busy}
+              className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-foreground shadow hover:bg-white disabled:opacity-60"
+            >
+              {busy ? "Processando..." : "Trocar imagem"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-destructive shadow hover:bg-white"
+            >
+              <X className="h-3.5 w-3.5" /> Remover
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={pick}
+          disabled={busy}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer.files?.[0];
+            if (f) handleFile(f);
+          }}
+          className="glass flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border/70 text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-60"
+        >
+          <ImagePlus className="h-6 w-6" />
+          <span className="text-sm font-medium">
+            {busy ? "Processando imagem..." : "Clique ou arraste uma imagem"}
+          </span>
+          <span className="text-[11px]">JPG, PNG ou WEBP — otimizada automaticamente</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
