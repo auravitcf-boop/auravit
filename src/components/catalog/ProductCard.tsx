@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,7 +9,9 @@ import { brl } from "@/utils/format";
 export function ProductCard({ product }: { product: Product }) {
   const withBox = hasBoxVariant(product);
 
-  const add = () => {
+  const add = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (!product.available) return;
     const c = { ...storage.getCart() };
     const key = cartKey(product.id, "unit");
@@ -18,7 +21,11 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-elegant">
+    <Link
+      to="/produto/$id"
+      params={{ id: product.id }}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-elegant"
+    >
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
         <img
           src={product.image}
@@ -64,6 +71,6 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
