@@ -88,6 +88,7 @@ export type Database = {
           name: string
           notes: string | null
           updated_at: string
+          whatsapp: string | null
         }
         Insert: {
           active?: boolean
@@ -99,6 +100,7 @@ export type Database = {
           name: string
           notes?: string | null
           updated_at?: string
+          whatsapp?: string | null
         }
         Update: {
           active?: boolean
@@ -110,6 +112,7 @@ export type Database = {
           name?: string
           notes?: string | null
           updated_at?: string
+          whatsapp?: string | null
         }
         Relationships: [
           {
@@ -179,6 +182,8 @@ export type Database = {
           name: string
           notes: string | null
           updated_at: string
+          website: string | null
+          whatsapp: string | null
         }
         Insert: {
           active?: boolean
@@ -188,6 +193,8 @@ export type Database = {
           name: string
           notes?: string | null
           updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
         }
         Update: {
           active?: boolean
@@ -197,6 +204,8 @@ export type Database = {
           name?: string
           notes?: string | null
           updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
         }
         Relationships: [
           {

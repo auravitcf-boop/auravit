@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Search, Store as StoreIcon, Trash2 } from "lucide-react";
+import { ExternalLink, MessageCircle, Pencil, Plus, Search, Store as StoreIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,9 +20,17 @@ import {
   useCompCities, useCompStores, useCompStoreMutations,
 } from "@/hooks/useComparator";
 import type { CompStore } from "@/services/comparator";
+import { waLink } from "@/utils/format";
 
-type Form = { id?: string; name: string; city_id: string; notes: string; active: boolean };
-const emptyForm: Form = { name: "", city_id: "", notes: "", active: true };
+function normalizeUrl(u: string | null | undefined): string | null {
+  if (!u) return null;
+  const t = u.trim();
+  if (!t) return null;
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+}
+
+type Form = { id?: string; name: string; city_id: string; notes: string; whatsapp: string; website: string; active: boolean };
+const emptyForm: Form = { name: "", city_id: "", notes: "", whatsapp: "", website: "", active: true };
 
 export function StoresSection() {
   const { data: cities = [] } = useCompCities();
@@ -48,7 +56,8 @@ export function StoresSection() {
     setForm({ ...emptyForm, city_id: cities[0].id });
   };
   const openEdit = (st: CompStore) => setForm({
-    id: st.id, name: st.name, city_id: st.city_id, notes: st.notes ?? "", active: st.active,
+    id: st.id, name: st.name, city_id: st.city_id, notes: st.notes ?? "",
+    whatsapp: st.whatsapp ?? "", website: st.website ?? "", active: st.active,
   });
 
   const doSave = async () => {
@@ -57,7 +66,10 @@ export function StoresSection() {
     if (!form.city_id) return toast.error("Selecione a cidade");
     await upsert.mutateAsync({
       id: form.id, name: form.name.trim(), city_id: form.city_id,
-      notes: form.notes.trim() || null, active: form.active,
+      notes: form.notes.trim() || null,
+      whatsapp: form.whatsapp.trim() || null,
+      website: form.website.trim() || null,
+      active: form.active,
     });
     toast.success(form.id ? "Loja atualizada" : "Loja criada");
     setForm(null);
@@ -116,6 +128,16 @@ export function StoresSection() {
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5">
+                  {(() => { const wa = waLink(st.whatsapp); return wa ? (
+                    <a href={wa} target="_blank" rel="noreferrer"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-50 hover:text-emerald-600"
+                      aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
+                  ) : null; })()}
+                  {(() => { const site = normalizeUrl(st.website); return site ? (
+                    <a href={site} target="_blank" rel="noreferrer"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                      aria-label="Site"><ExternalLink className="h-4 w-4" /></a>
+                  ) : null; })()}
                   <button onClick={() => openEdit(st)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
@@ -143,6 +165,10 @@ export function StoresSection() {
                     {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
+                <div><Label>Site (opcional)</Label><Input placeholder="https://…" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></div>
               </div>
               <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
