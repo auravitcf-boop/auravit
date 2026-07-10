@@ -114,7 +114,7 @@ function CatalogPage() {
             Auravit
           </p>
           <h1 className="mt-2 font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
-            <Greeting />
+            <Greeting name={client?.name ?? null} />
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Confira os produtos disponíveis logo abaixo.
