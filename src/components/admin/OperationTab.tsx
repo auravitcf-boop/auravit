@@ -310,13 +310,15 @@ const MSG_TEMPLATES: MsgTemplate[] = [
 ];
 
 function QuickMessageMenu({ order }: { order: Order }) {
-  const phone = (order.clientPhone ?? "").replace(/\D/g, "");
+  const phone = waNumber(order.clientPhone);
   const disabled = !phone;
 
   const send = (tpl: MsgTemplate) => {
-    const text = encodeURIComponent(tpl.build(order));
-    window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener,noreferrer");
+    const url = waLink(order.clientPhone, tpl.build(order));
+    if (!url) return;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
+
 
   return (
     <DropdownMenu>
