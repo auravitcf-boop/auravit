@@ -135,11 +135,16 @@ function CatalogPage() {
       <footer className="border-t border-white/40 py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
           <Logo size={32} />
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Auravit. Todos os direitos reservados.
-          </p>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <Link to="/privacidade" className="hover:text-foreground">
+              Política de Privacidade
+            </Link>
+            <span className="hidden text-border sm:inline">·</span>
+            <p>© {new Date().getFullYear()} Auravit. Todos os direitos reservados.</p>
+          </div>
         </div>
       </footer>
+
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} />
