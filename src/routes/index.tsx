@@ -284,7 +284,7 @@ function CatalogPage() {
               </>
             )}
             {hasActiveFilters && (
-              <button onClick={() => { setCategory("Todos"); setSubcategory(""); setBrand(""); setQuery(""); }}
+              <button onClick={() => { clearFilters(); setQueryInput(""); }}
                 className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
                 Limpar filtros
               </button>
