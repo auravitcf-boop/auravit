@@ -13,9 +13,8 @@ import { useProducts } from "@/hooks/useDb";
 export const Route = createFileRoute("/produto/$id")({
   loader: async ({ params, context }) => {
     const { listProducts } = await import("@/services/db");
-    const { queryKeys } = await import("@/hooks/useDb");
     const products = await context.queryClient.ensureQueryData({
-      queryKey: queryKeys.products(true),
+      queryKey: ["products", "public"],
       queryFn: () => listProducts(true),
     });
     return products.find((p) => p.id === params.id && p.publicVisible) ?? null;
