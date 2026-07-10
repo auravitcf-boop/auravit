@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
-  AlarmClock, BarChart3, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowLeft,
+  AlarmClock, BarChart3, ChevronRight, FolderTree, LogOut, Package,
+  ShoppingCart, Users, ArrowUpRight, Circle,
 } from "lucide-react";
 
-import { Logo } from "@/components/brand/Logo";
 import { PinGate } from "@/components/admin/PinGate";
 import { DashboardTab } from "@/components/admin/DashboardTab";
 import { ClientsTab } from "@/components/admin/ClientsTab";
@@ -59,12 +58,12 @@ const NAV: {
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string }> = {
-  dashboard: { title: "Dashboard", subtitle: "Resumo de vendas, estoque e clientes." },
-  products: { title: "Produtos", subtitle: "Cadastre e organize seu catálogo." },
-  categories: { title: "Categorias", subtitle: "Estruture os grupos do catálogo." },
-  clients: { title: "Clientes", subtitle: "Base completa com histórico de compras." },
-  orders: { title: "Pedidos", subtitle: "Acompanhe cada venda em andamento." },
-  followups: { title: "Follow-ups", subtitle: "Retornos clínicos programados." },
+  dashboard: { title: "Dashboard", subtitle: "Visão consolidada do negócio" },
+  products: { title: "Produtos", subtitle: "Catálogo, estoque e margens" },
+  categories: { title: "Categorias", subtitle: "Organização do catálogo" },
+  clients: { title: "Clientes", subtitle: "Base ativa e histórico" },
+  orders: { title: "Pedidos", subtitle: "Vendas em andamento" },
+  followups: { title: "Follow-ups", subtitle: "Retornos clínicos agendados" },
 };
 
 function AdminPage() {
@@ -83,22 +82,47 @@ function AdminPage() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
+      <div className="flex min-h-screen w-full bg-[hsl(220_20%_97%)]">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={() => setUnlocked(false)} />
 
         <div className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border/60 bg-background/80 px-4 backdrop-blur sm:px-6">
+          {/* Top bar */}
+          <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-border/60 bg-background/95 px-5 backdrop-blur sm:px-8">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-            <div className="mx-1 h-5 w-px bg-border" />
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-lg leading-tight">{meta.title}</h1>
-              <p className="hidden truncate text-xs text-muted-foreground sm:block">
-                {meta.subtitle}
-              </p>
+
+            <nav className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <span className="uppercase tracking-[0.16em]">Auravit</span>
+              <ChevronRight className="h-3 w-3 opacity-50" />
+              <span className="uppercase tracking-[0.16em] text-foreground">Admin</span>
+              <ChevronRight className="h-3 w-3 opacity-50" />
+              <span className="uppercase tracking-[0.16em] text-primary">{meta.title}</span>
+            </nav>
+
+            <div className="ml-auto flex items-center gap-2">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground"
+              >
+                Ver loja
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <div className="hidden items-center gap-2 rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs sm:flex">
+                <Circle className="h-2 w-2 fill-leaf text-leaf" />
+                <span className="font-medium text-foreground">Operando</span>
+              </div>
             </div>
           </header>
 
-          <main className="flex-1 px-4 py-8 sm:px-8">
+          {/* Page title */}
+          <div className="border-b border-border/60 bg-background px-5 py-6 sm:px-8 sm:py-8">
+            <h1 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-[2rem]">
+              {meta.title}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{meta.subtitle}</p>
+          </div>
+
+          {/* Content */}
+          <main className="flex-1 px-5 py-8 sm:px-8">
             <div className="mx-auto max-w-6xl animate-fade-in">
               {tab === "dashboard" && <DashboardTab />}
               {tab === "products" && <ProductsTab />}
@@ -125,29 +149,31 @@ function AdminSidebar({
   const collapsed = state === "collapsed";
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/60">
-      <SidebarHeader className="border-b border-border/60 p-3">
-        <div className="flex items-center gap-2">
-          <Link
-            to="/"
-            aria-label="Voltar para o site"
-            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
+    <Sidebar
+      collapsible="icon"
+      className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-[hsl(220_35%_10%)] [&>[data-sidebar=sidebar]]:!text-slate-200"
+    >
+      <SidebarHeader className="border-b border-white/5 px-4 py-5">
+        <div className="flex items-center gap-2.5">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg gradient-brand shadow-elegant">
+            <span className="font-display text-sm font-bold text-primary-foreground">A</span>
+          </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <Logo size={26} />
+              <div className="font-display text-sm font-semibold text-white">Auravit</div>
+              <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
+                Admin console
+              </div>
             </div>
           )}
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-1 py-2">
+      <SidebarContent className="px-2 py-4">
         {NAV.map((g) => (
-          <SidebarGroup key={g.group}>
+          <SidebarGroup key={g.group} className="mb-1">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+              <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -162,12 +188,15 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={
+                        className={`relative h-9 rounded-lg px-2.5 text-sm transition ${
                           active
-                            ? "bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
-                            : ""
-                        }
+                            ? "!bg-white/10 !text-white font-medium data-[active=true]:!bg-white/10 data-[active=true]:!text-white"
+                            : "!text-slate-300 hover:!bg-white/5 hover:!text-white"
+                        }`}
                       >
+                        {active && (
+                          <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary" />
+                        )}
                         <Icon className="h-4 w-4" />
                         <span>{item.label}</span>
                       </SidebarMenuButton>
@@ -180,13 +209,13 @@ function AdminSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border/60 p-2">
+      <SidebarFooter className="border-t border-white/5 p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Sair"
               onClick={onLogout}
-              className="text-muted-foreground hover:text-destructive"
+              className="h-9 rounded-lg px-2.5 !text-slate-400 hover:!bg-white/5 hover:!text-white"
             >
               <LogOut className="h-4 w-4" />
               <span>Sair</span>
