@@ -146,3 +146,14 @@ function CatalogPage() {
     </div>
   );
 }
+
+function Greeting() {
+  const [greeting, setGreeting] = useState("Olá, seja bem-vindo!");
+  useEffect(() => {
+    const h = new Date().getHours();
+    const saudacao = h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite";
+    setGreeting(`Olá, ${saudacao}!`);
+  }, []);
+  return <>{greeting}</>;
+}
+
