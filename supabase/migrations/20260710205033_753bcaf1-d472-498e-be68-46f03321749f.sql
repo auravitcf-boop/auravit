@@ -1,0 +1,1 @@
+CREATE POLICY "clients self insert" ON public.clients FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
