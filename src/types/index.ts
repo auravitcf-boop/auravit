@@ -27,7 +27,9 @@ export type Client = {
   name: string;
   whatsapp: string;
   createdAt: number;
+  userId?: string | null;
 };
+
 
 export type DiscountType = "none" | "amount" | "percent";
 
