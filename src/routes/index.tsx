@@ -77,10 +77,43 @@ export const Route = createFileRoute("/")({
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("Todos");
-  const [subcategory, setSubcategory] = useState<string>("");
-  const [brand, setBrand] = useState<string>("");
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+
+  const query = search.q;
+  const category = search.cat;
+  const subcategory = search.sub;
+  const brand = search.brand;
+  const page = Math.max(1, search.page);
+  const pageSize = PAGE_SIZE_OPTIONS.includes(search.size as typeof PAGE_SIZE_OPTIONS[number])
+    ? search.size
+    : 24;
+
+  // Local input for search debounce
+  const [queryInput, setQueryInput] = useState(query);
+  useEffect(() => { setQueryInput(query); }, [query]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (queryInput !== query) {
+        navigate({ search: (prev) => ({ ...prev, q: queryInput, page: 1 }), replace: true });
+      }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [queryInput, query, navigate]);
+
+  const setCategory = (c: string) =>
+    navigate({ search: (prev) => ({ ...prev, cat: c, sub: "", page: 1 }), replace: true });
+  const setSubcategory = (s: string) =>
+    navigate({ search: (prev) => ({ ...prev, sub: s, page: 1 }), replace: true });
+  const setBrand = (b: string) =>
+    navigate({ search: (prev) => ({ ...prev, brand: b, page: 1 }), replace: true });
+  const setPage = (p: number) =>
+    navigate({ search: (prev) => ({ ...prev, page: p }), replace: false });
+  const setPageSize = (s: number) =>
+    navigate({ search: (prev) => ({ ...prev, size: s, page: 1 }), replace: true });
+  const clearFilters = () =>
+    navigate({ search: (prev) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
+
   const cartCount = useCartCount();
   const { session, isAdmin } = useAuth();
   const { data: client } = useMyClient();
@@ -112,6 +145,22 @@ function CatalogPage() {
   }, [visible, category, subcategory, brand, query]);
 
   const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const paginated = useMemo(
+    () => filtered.slice(pageStart, pageStart + pageSize),
+    [filtered, pageStart, pageSize],
+  );
+
+  useEffect(() => {
+    if (page > totalPages) {
+      navigate({ search: (prev) => ({ ...prev, page: totalPages }), replace: true });
+    }
+  }, [page, totalPages, navigate]);
+
+
 
 
   return (
