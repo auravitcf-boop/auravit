@@ -18,26 +18,36 @@ import {
 import { storage } from "@/services/storage";
 import { useLocalValue } from "@/hooks/useLocalState";
 import { brl } from "@/utils/format";
-import type { Product } from "@/types";
+import { productProfit, type Product } from "@/types";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().min(2).max(400),
   category: z.string().trim().min(2).max(40),
   price: z.number().nonnegative(),
+  costPrice: z.number().nonnegative(),
+  shippingCost: z.number().nonnegative(),
+  dosesPerUnit: z.number().positive(),
+  weeksPerDose: z.number().positive(),
   image: z.string().trim().url("URL inválida"),
 });
 
 type Form = {
   name: string; description: string; category: string;
-  price: string; image: string; available: boolean;
+  price: string; costPrice: string; shippingCost: string;
+  dosesPerUnit: string; weeksPerDose: string;
+  image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
 };
 
 const empty: Form = {
-  name: "", description: "", category: "", price: "",
+  name: "", description: "", category: "",
+  price: "", costPrice: "", shippingCost: "",
+  dosesPerUnit: "1", weeksPerDose: "1",
   image: "", available: true, featured: false, publicVisible: true,
 };
+
+const num = (v: string) => Number(v.replace(",", "."));
 
 export function ProductsTab() {
   const products = useLocalValue("auravit:products", storage.getProducts);
@@ -59,38 +69,47 @@ export function ProductsTab() {
     setEditing(p);
     setForm({
       name: p.name, description: p.description, category: p.category,
-      price: String(p.price), image: p.image,
+      price: String(p.price),
+      costPrice: String(p.costPrice ?? 0),
+      shippingCost: String(p.shippingCost ?? 0),
+      dosesPerUnit: String(p.dosesPerUnit ?? 1),
+      weeksPerDose: String(p.weeksPerDose ?? 1),
+      image: p.image,
       available: p.available, featured: p.featured, publicVisible: p.publicVisible,
     });
     setOpen(true);
   };
 
   const save = () => {
-    const price = Number(form.price.replace(",", "."));
-    const parsed = schema.safeParse({ ...form, price });
+    const parsed = schema.safeParse({
+      ...form,
+      price: num(form.price),
+      costPrice: num(form.costPrice),
+      shippingCost: num(form.shippingCost),
+      dosesPerUnit: num(form.dosesPerUnit),
+      weeksPerDose: num(form.weeksPerDose),
+    });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
       return;
     }
     const list = storage.getProducts();
+    const base = {
+      ...parsed.data,
+      available: form.available,
+      featured: form.featured,
+      publicVisible: form.publicVisible,
+    };
     if (editing) {
       storage.setProducts(
-        list.map((x) =>
-          x.id === editing.id
-            ? {
-                ...editing, ...parsed.data,
-                available: form.available, featured: form.featured,
-                publicVisible: form.publicVisible,
-              }
-            : x,
-        ),
+        list.map((x) => (x.id === editing.id ? { ...editing, ...base } : x)),
       );
       toast.success("Produto atualizado");
     } else {
       const p: Product = {
-        id: crypto.randomUUID(), createdAt: Date.now(),
-        ...parsed.data,
-        available: form.available, featured: form.featured, publicVisible: form.publicVisible,
+        id: crypto.randomUUID(),
+        createdAt: Date.now(),
+        ...base,
       };
       storage.setProducts([p, ...list]);
       toast.success("Produto cadastrado");
@@ -104,6 +123,13 @@ export function ProductsTab() {
     toast.success("Produto excluído");
     setToDelete(null);
   };
+
+  const previewProfit = productProfit({
+    price: num(form.price) || 0,
+    costPrice: num(form.costPrice) || 0,
+    shippingCost: num(form.shippingCost) || 0,
+  });
+  const margin = num(form.price) > 0 ? (previewProfit / num(form.price)) * 100 : 0;
 
   return (
     <div className="space-y-4">
@@ -124,64 +150,70 @@ export function ProductsTab() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p) => (
-            <div key={p.id} className="glass overflow-hidden rounded-2xl animate-fade-in">
-              <div className="aspect-[4/3] overflow-hidden bg-secondary">
-                <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
-              </div>
-              <div className="space-y-2 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="truncate font-medium">{p.name}</div>
-                    <div className="text-xs text-muted-foreground">{p.category}</div>
+          {filtered.map((p) => {
+            const profit = productProfit(p);
+            return (
+              <div key={p.id} className="glass overflow-hidden rounded-2xl animate-fade-in">
+                <div className="aspect-[4/3] overflow-hidden bg-secondary">
+                  <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                </div>
+                <div className="space-y-2 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{p.name}</div>
+                      <div className="text-xs text-muted-foreground">{p.category}</div>
+                    </div>
+                    <span className="font-mono text-sm">{brl(p.price)}</span>
                   </div>
-                  <span className="font-mono text-sm">{brl(p.price)}</span>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {p.available ? (
-                    <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-medium text-leaf">
-                      Disponível
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                      Indisponível
-                    </span>
-                  )}
-                  {p.featured && (
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">
-                      Destaque
-                    </span>
-                  )}
-                  {!p.publicVisible && (
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                      Oculto
-                    </span>
-                  )}
-                </div>
-                <div className="flex justify-end gap-1 pt-1">
-                  <button onClick={() => openEdit(p)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary">
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button onClick={() => setToDelete(p)}
-                    className="rounded-full p-2 text-muted-foreground hover:bg-red-50 hover:text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-secondary/50 p-2.5 text-[11px]">
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="font-mono">{brl(p.costPrice)}</dd></div>
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="font-mono">{brl(p.shippingCost)}</dd></div>
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="font-mono">{brl(p.price)}</dd></div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Lucro</dt>
+                      <dd className={`font-mono font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="text-[11px] text-muted-foreground">
+                    Tratamento: {p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/un · {p.weeksPerDose} sem/dose
+                  </div>
+
+                  <div className="flex flex-wrap gap-1">
+                    {p.available ? (
+                      <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-medium text-leaf">Disponível</span>
+                    ) : (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">Indisponível</span>
+                    )}
+                    {p.featured && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Destaque</span>}
+                    {!p.publicVisible && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Oculto</span>}
+                  </div>
+                  <div className="flex justify-end gap-1 pt-1">
+                    <button onClick={() => openEdit(p)}
+                      className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary">
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => setToDelete(p)}
+                      className="rounded-full p-2 text-muted-foreground hover:bg-red-50 hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="glass-strong max-h-[92vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">
+            <DialogTitle className="font-display text-2xl">
               {editing ? "Editar produto" : "Novo produto"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div>
               <Label>Nome</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -198,17 +230,63 @@ export function ProductsTab() {
                   onChange={(e) => setForm({ ...form, category: e.target.value })} />
               </div>
               <div>
-                <Label>Valor (R$)</Label>
-                <Input inputMode="decimal" value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })} />
+                <Label>URL da imagem</Label>
+                <Input value={form.image}
+                  onChange={(e) => setForm({ ...form, image: e.target.value })}
+                  placeholder="https://..." />
               </div>
             </div>
-            <div>
-              <Label>URL da imagem</Label>
-              <Input value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
-                placeholder="https://..." />
-            </div>
+
+            <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
+              <legend className="px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Financeiro (uso interno)
+              </legend>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <Label>Preço de custo</Label>
+                  <Input inputMode="decimal" value={form.costPrice}
+                    onChange={(e) => setForm({ ...form, costPrice: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Frete</Label>
+                  <Input inputMode="decimal" value={form.shippingCost}
+                    onChange={(e) => setForm({ ...form, shippingCost: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Preço de venda</Label>
+                  <Input inputMode="decimal" value={form.price}
+                    onChange={(e) => setForm({ ...form, price: e.target.value })} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">Lucro estimado</span>
+                <span className={`font-mono font-semibold ${previewProfit >= 0 ? "text-leaf" : "text-destructive"}`}>
+                  {brl(previewProfit)} {isFinite(margin) && `(${margin.toFixed(0)}%)`}
+                </span>
+              </div>
+            </fieldset>
+
+            <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
+              <legend className="px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Protocolo de tratamento (follow-up)
+              </legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label>Doses por unidade</Label>
+                  <Input inputMode="decimal" value={form.dosesPerUnit}
+                    onChange={(e) => setForm({ ...form, dosesPerUnit: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Semanas por dose</Label>
+                  <Input inputMode="decimal" value={form.weeksPerDose}
+                    onChange={(e) => setForm({ ...form, weeksPerDose: e.target.value })} />
+                </div>
+              </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Ex.: tirzepatida = 6 doses/un e 1 sem/dose → alerta na 5ª semana.
+              </p>
+            </fieldset>
+
             <div className="grid gap-2 sm:grid-cols-3">
               <Toggle label="Disponível" checked={form.available}
                 onChange={(v) => setForm({ ...form, available: v })} />
