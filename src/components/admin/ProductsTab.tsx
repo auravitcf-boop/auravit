@@ -377,6 +377,23 @@ export function ProductsTab() {
                     </div>
                   </div>
                   <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Quantidade em estoque <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional — vazio = não controlar)</span>
+                    </Label>
+                    <Input
+                      value={form.stockQuantity}
+                      onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })}
+                      inputMode="numeric"
+                      placeholder="Ex.: 12"
+                      className="mt-1 bg-white/70"
+                    />
+                    {form.stockQuantity.trim() !== "" && num(form.stockQuantity) <= 0 && (
+                      <p className="mt-1.5 text-[11px] font-medium text-amber-700">
+                        Estoque zerado — o produto será exibido como <strong>Encomenda</strong> automaticamente.
+                      </p>
+                    )}
+                  </div>
+                  <div>
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Descrição (opcional)</Label>
                     <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                       rows={3} className="mt-1 bg-white/70" placeholder="Detalhes do protocolo, indicação..." />
