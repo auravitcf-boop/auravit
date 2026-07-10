@@ -112,3 +112,16 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     </Link>
   );
 }
+
+export const ProductCard = memo(ProductCardComponent, (prev, next) =>
+  prev.priority === next.priority &&
+  prev.product.id === next.product.id &&
+  prev.product.price === next.product.price &&
+  prev.product.boxPrice === next.product.boxPrice &&
+  prev.product.available === next.product.available &&
+  prev.product.stock === next.product.stock &&
+  prev.product.stockQuantity === next.product.stockQuantity &&
+  prev.product.image === next.product.image &&
+  prev.product.name === next.product.name &&
+  prev.product.description === next.product.description,
+);
