@@ -279,26 +279,27 @@ export function ProductsTab() {
               <Textarea rows={3} value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label>Categoria</Label>
-                <Input
-                  value={form.category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  list="prod-categories"
-                  placeholder="Ex.: Tirzepatida"
-                />
-                <datalist id="prod-categories">
-                  {categoryOptions.map((c) => <option key={c} value={c} />)}
-                </datalist>
-              </div>
-              <div>
-                <Label>URL da imagem</Label>
-                <Input value={form.image}
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  placeholder="https://..." />
-              </div>
+            <div>
+              <Label>Categoria</Label>
+              <Input
+                value={form.category}
+                onChange={(e) => setCategory(e.target.value)}
+                list="prod-categories"
+                placeholder="Ex.: Tirzepatida"
+              />
+              <datalist id="prod-categories">
+                {categoryOptions.map((c) => <option key={c} value={c} />)}
+              </datalist>
             </div>
+
+            <div>
+              <Label>Imagem do produto</Label>
+              <ImageUploader
+                value={form.image}
+                onChange={(v) => setForm({ ...form, image: v })}
+              />
+            </div>
+
 
             <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
               <legend className="px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
