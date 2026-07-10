@@ -103,6 +103,7 @@ function AdminPage() {
         <div className="animate-fade-in">
           {tab === "dashboard" && <DashboardTab />}
           {tab === "products" && <ProductsTab />}
+          {tab === "categories" && <CategoriesTab />}
           {tab === "clients" && <ClientsTab />}
           {tab === "orders" && <OrdersTab />}
           {tab === "followups" && <FollowUpsTab />}
