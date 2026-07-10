@@ -244,14 +244,24 @@ export function ProductsTab() {
                   </div>
 
                   <div className="flex flex-wrap gap-1">
+                    {p.stock === "preorder" ? (
+                      <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/80">
+                        Sob encomenda
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf">
+                        Pronta entrega
+                      </span>
+                    )}
                     {p.available ? (
-                      <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-medium text-leaf">Disponível</span>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Disponível</span>
                     ) : (
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">Indisponível</span>
                     )}
                     {p.featured && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-primary">Destaque</span>}
                     {!p.publicVisible && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Oculto</span>}
                   </div>
+
                   <div className="flex justify-end gap-1 pt-1">
                     <button onClick={() => openEdit(p)}
                       className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary">
