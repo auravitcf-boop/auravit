@@ -158,9 +158,12 @@ function CatalogPage() {
       const matchCat = category === "Todos" || p.category === category;
       const matchSub = !subcategory || p.subcategory === subcategory;
       const matchBrand = !brand || p.brand === brand;
+      const matchStock = stockFilter === "all"
+        || (stockFilter === "ready" && p.stock !== "preorder")
+        || (stockFilter === "preorder" && p.stock === "preorder");
       const matchQ = query.trim().length === 0 ? true
         : `${p.name} ${p.description} ${p.category} ${p.subcategory} ${p.brand}`.toLowerCase().includes(query.toLowerCase());
-      return matchCat && matchSub && matchBrand && matchQ;
+      return matchCat && matchSub && matchBrand && matchStock && matchQ;
     });
     const sorted = [...list];
     switch (sort) {
@@ -174,10 +177,10 @@ function CatalogPage() {
         sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     }
     return sorted;
-  }, [visible, category, subcategory, brand, query, sort]);
+  }, [visible, category, subcategory, brand, stockFilter, query, sort]);
 
 
-  const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || query.trim().length > 0;
+  const hasActiveFilters = category !== "Todos" || subcategory !== "" || brand !== "" || stockFilter !== "all" || query.trim().length > 0;
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
