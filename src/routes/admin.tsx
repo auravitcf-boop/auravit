@@ -35,10 +35,13 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses";
+type Tab = "dashboard" | "operation" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses";
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
-  { group: "Visão geral", items: [{ id: "dashboard", label: "Dashboard", icon: BarChart3 }] },
+  { group: "Visão geral", items: [
+    { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+    { id: "operation", label: "Operação do Dia", icon: Activity },
+  ]},
   { group: "Catálogo", items: [
     { id: "products", label: "Produtos", icon: Package },
     { id: "categories", label: "Categorias", icon: FolderTree },
@@ -55,6 +58,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Métricas consolidadas de vendas, catálogo e retenção." },
+  operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Painel em tempo real dos pedidos, entregadores e pagamentos do dia." },
   products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastro, estoque, custo e margens por item." },
   categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Organização e agrupamento do catálogo." },
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base ativa, contato e histórico de pedidos." },
