@@ -47,7 +47,7 @@ function CatalogPage() {
     });
   }, [visible, category, query]);
 
-  const featured = visible.filter((p) => p.featured).slice(0, 3);
+  
 
   return (
     <div className="min-h-screen">
