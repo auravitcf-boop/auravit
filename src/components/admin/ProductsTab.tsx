@@ -105,12 +105,21 @@ export function ProductsTab() {
     setOpen(true);
   };
 
-  // Auto-ativa variação Caixa quando categoria for Tirzepatida
+  // Ao escolher Tirzepatida, aplicamos o protocolo padrão:
+  // ampola = 6 semanas, caixa = 4 ampolas × 6 sem = 24 semanas.
   const setCategory = (v: string) => {
+    const isTirz = v.trim().toLowerCase() === "tirzepatida";
     setForm((f) => ({
       ...f,
       category: v,
-      hasBox: f.hasBox || v.trim().toLowerCase() === "tirzepatida",
+      hasBox: f.hasBox || isTirz,
+      ...(isTirz
+        ? {
+            dosesPerUnit: "6",
+            weeksPerDose: "1",
+            unitsPerBox: f.unitsPerBox && num(f.unitsPerBox) > 0 ? f.unitsPerBox : "4",
+          }
+        : {}),
     }));
   };
 
@@ -498,7 +507,7 @@ export function ProductsTab() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Doses por unidade
+                      Doses por ampola
                     </Label>
                     <Input inputMode="decimal" value={form.dosesPerUnit}
                       onChange={(e) => setForm({ ...form, dosesPerUnit: e.target.value })}
@@ -513,8 +522,33 @@ export function ProductsTab() {
                       className="mt-1 h-11 bg-white/70 font-mono" />
                   </div>
                 </div>
+                {(() => {
+                  const doses = num(form.dosesPerUnit) || 0;
+                  const wpd = num(form.weeksPerDose) || 0;
+                  const perAmp = doses * wpd;
+                  const perBox = form.hasBox ? perAmp * (num(form.unitsPerBox) || 0) : 0;
+                  if (perAmp <= 0) return null;
+                  return (
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <div className="rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs">
+                        <span className="text-muted-foreground">Duração por ampola</span>
+                        <div className="font-display text-base text-foreground">
+                          até {perAmp} {perAmp === 1 ? "semana" : "semanas"}
+                        </div>
+                      </div>
+                      {form.hasBox && perBox > 0 && (
+                        <div className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+                          <span className="text-muted-foreground">Duração por caixa</span>
+                          <div className="font-display text-base text-primary">
+                            até {perBox} {perBox === 1 ? "semana" : "semanas"}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 <p className="mt-2 rounded-xl bg-secondary/60 px-3 py-2 text-[11px] text-muted-foreground">
-                  Ex.: tirzepatida = 6 doses/un e 1 sem/dose → alerta na 5ª semana.
+                  Tirzepatida: 1 ampola cobre até 6 semanas · 1 caixa (4 ampolas) cobre até 24 semanas.
                 </p>
               </FormSection>
 
