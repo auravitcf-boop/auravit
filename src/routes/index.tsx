@@ -4,6 +4,8 @@ import { Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } fr
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
+
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then(m => ({ default: m.CartDrawer })));
 const AccountDrawer = lazy(() => import("@/components/account/AccountDrawer").then(m => ({ default: m.AccountDrawer })));
 import { Input } from "@/components/ui/input";
