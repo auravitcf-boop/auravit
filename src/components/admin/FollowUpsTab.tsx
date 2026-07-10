@@ -40,25 +40,26 @@ type OrderRow = {
   kind: "order";
   id: string;
   o: Order;
-  status: string | null;
+  status: StatusKind;
   at: number;
 };
 type CustomRow = {
   kind: "custom";
   id: string;
   c: CustomFollowUp;
-  status: string;
+  status: StatusKind;
   at: number;
 };
 type Row = OrderRow | CustomRow;
 
-function customStatus(c: CustomFollowUp, now = Date.now()): "upcoming" | "due" | "overdue" | "done" {
+function customStatus(c: CustomFollowUp, now = Date.now()): StatusKind {
   if (c.done) return "done";
   const diff = c.dueAt - now;
   if (diff <= -DAY) return "overdue";
   if (diff <= DAY) return "due";
   return "upcoming";
 }
+
 
 export function FollowUpsTab() {
   const { data: orders = [] } = useOrders();
