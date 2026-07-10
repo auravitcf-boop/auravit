@@ -173,7 +173,7 @@ function OrderExpanded({
   const [items, setItems] = useState<OrderItem[]>(order.items);
   const [dt, setDt] = useState<DiscountType>(order.discountType);
   const [dv, setDv] = useState<number>(order.discountValue);
-  const totals = computeOrderTotals(items, dt, dv);
+  const totals = computeOrderTotals(items, dt, dv, order.deliveryFee ?? 0);
   const changed =
     JSON.stringify(items) !== JSON.stringify(order.items) ||
     dt !== order.discountType || dv !== order.discountValue;
