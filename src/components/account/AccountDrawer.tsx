@@ -229,11 +229,14 @@ function ProfileForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim().length < 2) return toast.error("Nome muito curto");
-    if (digitsOnly(phone).length < 10) return toast.error("WhatsApp inválido");
+    const cleanName = name.trim().slice(0, 80);
+    const digits = digitsOnly(phone);
+    if (cleanName.length < 2) return toast.error("Nome muito curto");
+    if (digits.length < 10 || digits.length > 13) return toast.error("WhatsApp inválido");
     setBusy(true);
-    try { await onSave(name.trim(), phone); } finally { setBusy(false); }
+    try { await onSave(cleanName, digits); } finally { setBusy(false); }
   };
+
 
   return (
     <form onSubmit={submit} className="glass space-y-3 rounded-2xl border border-border/60 p-4">
