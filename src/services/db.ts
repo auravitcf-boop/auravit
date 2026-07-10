@@ -231,6 +231,7 @@ export type OrderInput = {
   items: OrderItem[];
   discountType: DiscountType;
   discountValue: number;
+  deliveryFee?: number;
   status?: Order["status"];
   notes?: string;
 };
