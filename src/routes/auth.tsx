@@ -150,10 +150,21 @@ function AuthPage() {
 
         <div className="mt-6 space-y-4">
           {mode === "signup" && (
-            <div>
-              <Label htmlFor="name">Nome</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
-            </div>
+            <>
+              <div>
+                <Label htmlFor="name">Nome</Label>
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div>
+                <Label htmlFor="phone">Telefone / WhatsApp</Label>
+                <div className="relative">
+                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input id="phone" value={phone} inputMode="tel"
+                    onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    placeholder="(11) 99999-9999" className="pl-9" required />
+                </div>
+              </div>
+            </>
           )}
           <div>
             <Label htmlFor="email">Email</Label>
