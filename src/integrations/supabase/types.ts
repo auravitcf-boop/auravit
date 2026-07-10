@@ -149,6 +149,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       order_items: {
@@ -210,6 +217,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_public"
             referencedColumns: ["id"]
           },
         ]
@@ -402,7 +416,63 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      products_public: {
+        Row: {
+          available: boolean | null
+          box_price: number | null
+          category: string | null
+          created_at: string | null
+          description: string | null
+          doses_per_unit: number | null
+          featured: boolean | null
+          id: string | null
+          image: string | null
+          name: string | null
+          price: number | null
+          public_visible: boolean | null
+          stock: string | null
+          units_per_box: number | null
+          updated_at: string | null
+          weeks_per_dose: number | null
+        }
+        Insert: {
+          available?: boolean | null
+          box_price?: number | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          doses_per_unit?: number | null
+          featured?: boolean | null
+          id?: string | null
+          image?: string | null
+          name?: string | null
+          price?: number | null
+          public_visible?: boolean | null
+          stock?: string | null
+          units_per_box?: number | null
+          updated_at?: string | null
+          weeks_per_dose?: number | null
+        }
+        Update: {
+          available?: boolean | null
+          box_price?: number | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          doses_per_unit?: number | null
+          featured?: boolean | null
+          id?: string | null
+          image?: string | null
+          name?: string | null
+          price?: number | null
+          public_visible?: boolean | null
+          stock?: string | null
+          units_per_box?: number | null
+          updated_at?: string | null
+          weeks_per_dose?: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
