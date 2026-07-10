@@ -32,8 +32,8 @@ const schema = z.object({
   price: z.number({ invalid_type_error: "Preço" }).nonnegative(),
   costPrice: z.number({ invalid_type_error: "Custo" }).nonnegative(),
   shippingCost: z.number({ invalid_type_error: "Frete" }).nonnegative(),
-  dosesPerUnit: z.number({ invalid_type_error: "Doses/ampola" }).positive(),
-  weeksPerDose: z.number({ invalid_type_error: "Semanas/dose" }).positive(),
+  dosesPerUnit: z.number({ invalid_type_error: "Doses/ampola" }).nonnegative(),
+  weeksPerDose: z.number({ invalid_type_error: "Semanas/dose" }).nonnegative(),
   image: z.string().trim().min(1, "Envie uma imagem do produto"),
 });
 
@@ -51,13 +51,17 @@ type Form = {
 const empty: Form = {
   name: "", description: "", category: "",
   price: "", costPrice: "", shippingCost: "",
-  dosesPerUnit: "1", weeksPerDose: "1",
+  dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
   stock: "ready", hasBox: false,
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
 
-const num = (v: string) => Number(v.replace(",", "."));
+const num = (v: string) => {
+  const t = v.trim();
+  if (!t) return 0;
+  return Number(t.replace(",", "."));
+};
 
 export function ProductsTab() {
   const { data: products = [] } = useProducts();
@@ -87,7 +91,7 @@ export function ProductsTab() {
     setForm({
       name: p.name, description: p.description, category: p.category,
       price: String(p.price), costPrice: String(p.costPrice ?? 0), shippingCost: String(p.shippingCost ?? 0),
-      dosesPerUnit: String(p.dosesPerUnit ?? 1), weeksPerDose: String(p.weeksPerDose ?? 1),
+      dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
       hasBox: !!p.boxPrice,
@@ -240,7 +244,10 @@ export function ProductsTab() {
 
                   <div className="flex items-center justify-between border-t border-border/50 pt-3">
                     <span className="num text-[11px] text-muted-foreground">
-                      {p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola · {p.weeksPerDose} sem/dose
+                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola</>}
+                      {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
+                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/dose</>}
+                      {p.dosesPerUnit <= 0 && p.weeksPerDose <= 0 && "—"}
                     </span>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => openEdit(p)} aria-label="Editar"
@@ -321,14 +328,14 @@ export function ProductsTab() {
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Doses por ampola</Label>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Doses por ampola <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
                     <Input value={form.dosesPerUnit} onChange={(e) => setForm({ ...form, dosesPerUnit: e.target.value })}
-                      inputMode="numeric" className="mt-1 bg-white/70" />
+                      inputMode="numeric" placeholder="Deixe vazio para ocultar" className="mt-1 bg-white/70" />
                   </div>
                   <div>
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Semanas entre doses</Label>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Semanas entre doses <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
                     <Input value={form.weeksPerDose} onChange={(e) => setForm({ ...form, weeksPerDose: e.target.value })}
-                      inputMode="numeric" className="mt-1 bg-white/70" />
+                      inputMode="numeric" placeholder="Deixe vazio para ocultar" className="mt-1 bg-white/70" />
                   </div>
                 </div>
                 <div className="mt-3 rounded-xl bg-secondary/60 p-3 text-xs">
