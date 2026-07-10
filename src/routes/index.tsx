@@ -6,9 +6,9 @@ import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { Input } from "@/components/ui/input";
-import { cartStorage } from "@/services/storage";
 import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
   component: CatalogPage,
@@ -19,26 +19,11 @@ function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
-  const [cartCount, setCartCount] = useState(0);
+  const cartCount = useCartCount();
   const { session, isAdmin } = useAuth();
   const { data: client } = useMyClient();
 
   const { data: products = [] } = useProducts(true);
-
-
-  useEffect(() => {
-    const refresh = () => {
-      const c = cartStorage.get();
-      setCartCount(Object.values(c).reduce((s, n) => s + n, 0));
-    };
-    refresh();
-    window.addEventListener("auravit:auravit:cart", refresh as EventListener);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener("auravit:auravit:cart", refresh as EventListener);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
 
   const visible = useMemo(() => products.filter((p) => p.publicVisible), [products]);
   const categories = useMemo(
