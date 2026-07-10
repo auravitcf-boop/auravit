@@ -5,6 +5,7 @@ import { Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } fr
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
+import { AccountDrawer } from "@/components/account/AccountDrawer";
 import { Input } from "@/components/ui/input";
 import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
