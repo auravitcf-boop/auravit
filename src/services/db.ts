@@ -243,7 +243,8 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     itemDiscountValue: it.itemDiscountValue ?? 0,
     lineTotal: computeLineTotal(it),
   }));
-  const { subtotal, discountAmount, total } = computeOrderTotals(items, input.discountType, input.discountValue);
+  const { subtotal, discountAmount, deliveryFee, total } =
+    computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
 
   const { data: order, error } = await supabase
     .from("orders")
@@ -256,6 +257,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       discount_type: input.discountType,
       discount_value: input.discountValue,
       discount_amount: discountAmount,
+      delivery_fee: deliveryFee,
       notes: input.notes ?? "",
     })
     .select()
