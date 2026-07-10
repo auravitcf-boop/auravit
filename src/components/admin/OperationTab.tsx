@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { brl } from "@/utils/format";
+import { brl, waLink, waNumber } from "@/utils/format";
 import {
   useOrders, useDeliverers, useDelivererMutations,
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
