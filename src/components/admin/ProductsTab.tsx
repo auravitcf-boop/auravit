@@ -244,7 +244,10 @@ export function ProductsTab() {
 
                   <div className="flex items-center justify-between border-t border-border/50 pt-3">
                     <span className="num text-[11px] text-muted-foreground">
-                      {p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola · {p.weeksPerDose} sem/dose
+                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola</>}
+                      {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
+                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/dose</>}
+                      {p.dosesPerUnit <= 0 && p.weeksPerDose <= 0 && "—"}
                     </span>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => openEdit(p)} aria-label="Editar"
