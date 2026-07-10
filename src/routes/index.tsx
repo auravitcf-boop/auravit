@@ -12,6 +12,47 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Auravit — Catálogo premium e pedidos por WhatsApp" },
+      {
+        name: "description",
+        content:
+          "Auravit: catálogo premium de saúde e performance com pedidos diretos pelo WhatsApp. Explore produtos por ampola ou caixa com preços atualizados.",
+      },
+      { property: "og:title", content: "Auravit — Catálogo premium e pedidos por WhatsApp" },
+      {
+        property: "og:description",
+        content:
+          "Catálogo Auravit: ampolas e caixas de saúde e performance com pedido rápido pelo WhatsApp.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://sunny-loops-hub.lovable.app/" },
+      { property: "og:site_name", content: "Auravit" },
+      { property: "og:locale", content: "pt_BR" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Auravit — Catálogo premium e pedidos por WhatsApp" },
+      { name: "twitter:description", content: "Catálogo Auravit: ampolas e caixas de saúde e performance com pedido rápido pelo WhatsApp." },
+    ],
+    links: [{ rel: "canonical", href: "https://sunny-loops-hub.lovable.app/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Auravit",
+          url: "https://sunny-loops-hub.lovable.app/",
+          inLanguage: "pt-BR",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://sunny-loops-hub.lovable.app/?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        }),
+      },
+    ],
+  }),
   component: CatalogPage,
 });
 

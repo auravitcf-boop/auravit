@@ -29,8 +29,9 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Painel administrativo — Auravit" },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [{ rel: "canonical", href: "https://sunny-loops-hub.lovable.app/admin" }],
   }),
   component: AdminPage,
 });

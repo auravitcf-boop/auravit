@@ -30,8 +30,9 @@ export const Route = createFileRoute("/minha-conta")({
   head: () => ({
     meta: [
       { title: "Minha conta — Auravit" },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [{ rel: "canonical", href: "https://sunny-loops-hub.lovable.app/minha-conta" }],
   }),
   component: MyAccountPage,
 });
