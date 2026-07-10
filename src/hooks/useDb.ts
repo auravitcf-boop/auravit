@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   listProducts, createProduct, updateProduct, deleteProduct,
   listCategories, createCategory, renameCategory, deleteCategory,
@@ -6,8 +7,11 @@ import {
   listOrders, createOrder, updateOrderStatus, updateOrderFollowUp,
   deleteOrder, updateOrderDiscount, type OrderInput,
   listExpenses, upsertExpense, deleteExpense,
+  listDeliverers, upsertDeliverer, deleteDeliverer,
+  assignOrderDeliverer, markOrderPayment,
 } from "@/services/db";
-import type { DiscountType, Expense, OrderItem, Product } from "@/types";
+import type { Deliverer, DiscountType, Expense, OrderItem, PaymentMethod, Product } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
 export function useProducts(publicOnly = false) {
