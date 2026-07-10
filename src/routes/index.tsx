@@ -1,24 +1,233 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { LockKeyhole, Search, ShoppingBag, Sparkles } from "lucide-react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { Logo } from "@/components/brand/Logo";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { CartDrawer } from "@/components/catalog/CartDrawer";
+import { Input } from "@/components/ui/input";
+import { storage, seedIfEmpty } from "@/services/storage";
+import { useHydrated, useLocalValue } from "@/hooks/useLocalState";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: CatalogPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function CatalogPage() {
+  const hydrated = useHydrated();
+  const [cartOpen, setCartOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string>("Todos");
+
+  useEffect(() => {
+    seedIfEmpty();
+  }, []);
+
+  const products = useLocalValue("auravit:products", storage.getProducts);
+  const cart = useLocalValue("auravit:cart", storage.getCart);
+  const cartCount = Object.values(cart).reduce((s, n) => s + n, 0);
+
+  const visible = useMemo(
+    () => products.filter((p) => p.publicVisible),
+    [products],
+  );
+  const categories = useMemo(
+    () => ["Todos", ...Array.from(new Set(visible.map((p) => p.category)))],
+    [visible],
+  );
+  const filtered = useMemo(() => {
+    return visible.filter((p) => {
+      const matchCat = category === "Todos" || p.category === category;
+      const matchQ = query.trim().length === 0
+        ? true
+        : `${p.name} ${p.description} ${p.category}`
+            .toLowerCase()
+            .includes(query.toLowerCase());
+      return matchCat && matchQ;
+    });
+  }, [visible, category, query]);
+
+  const featured = visible.filter((p) => p.featured).slice(0, 3);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-white/40 glass">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <Logo />
+          <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a href="#catalogo" className="hover:text-foreground">Catálogo</a>
+            <a href="#destaques" className="hover:text-foreground">Destaques</a>
+            <a href="#sobre" className="hover:text-foreground">Nossa marca</a>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCartOpen(true)}
+              className="relative rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white"
+            >
+              <ShoppingBag className="mr-1.5 inline h-4 w-4" />
+              <span className="hidden sm:inline">Carrinho</span>
+              {hydrated && cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+            <Link
+              to="/admin"
+              aria-label="Admin"
+              className="rounded-full glass p-2 text-muted-foreground transition hover:text-foreground"
+            >
+              <LockKeyhole className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
+          <div className="flex flex-col justify-center animate-fade-in">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3 py-1 text-xs font-medium text-primary">
+              <Sparkles className="h-3.5 w-3.5" /> Catálogo curado
+            </span>
+            <h1 className="mt-5 font-display text-5xl leading-[1.05] tracking-tight text-foreground md:text-6xl">
+              Rituais premium para o seu bem-estar diário.
+            </h1>
+            <p className="mt-5 max-w-lg text-base text-muted-foreground">
+              Descubra a seleção Auravit — produtos escolhidos para elevar sua rotina,
+              com pedido direto pelo WhatsApp e atendimento próximo.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#catalogo"
+                className="rounded-full gradient-brand px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:opacity-95"
+              >
+                Explorar catálogo
+              </a>
+              <a
+                href="#destaques"
+                className="rounded-full glass px-6 py-3 text-sm font-medium text-foreground transition hover:bg-white"
+              >
+                Ver destaques
+              </a>
+            </div>
+          </div>
+          <div className="relative animate-fade-in">
+            <div className="absolute -left-6 -top-6 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
+            <div className="absolute -bottom-8 -right-6 h-52 w-52 rounded-full bg-leaf/30 blur-3xl" />
+            <div className="glass-strong relative overflow-hidden rounded-[2rem] p-2 shadow-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=1200&auto=format&fit=crop"
+                alt="Coleção Auravit"
+                className="h-[420px] w-full rounded-[1.6rem] object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured */}
+      {featured.length > 0 && (
+        <section id="destaques" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
+          <div className="mb-6 flex items-end justify-between">
+            <div>
+              <h2 className="font-display text-3xl">Destaques da temporada</h2>
+              <p className="text-sm text-muted-foreground">Nossas escolhas do momento.</p>
+            </div>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Catalog */}
+      <section id="catalogo" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="font-display text-3xl">Catálogo completo</h2>
+            <p className="text-sm text-muted-foreground">
+              {visible.length} {visible.length === 1 ? "produto disponível" : "produtos disponíveis"}
+            </p>
+          </div>
+          <div className="relative w-full max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar produtos, categorias..."
+              className="glass border-white/60 pl-9"
+            />
+          </div>
+        </div>
+
+        <div className="mb-6 flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCategory(c)}
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                category === c
+                  ? "gradient-brand text-primary-foreground shadow-md"
+                  : "glass text-foreground hover:bg-white"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="glass mt-8 rounded-3xl p-12 text-center">
+            <p className="font-display text-xl">Nada encontrado</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tente outros termos ou categorias.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filtered.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section id="sobre" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+        <div className="glass-strong grid gap-8 rounded-[2rem] p-10 md:grid-cols-3">
+          <div>
+            <h3 className="font-display text-2xl">Sobre a Auravit</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Curadoria premium com atendimento próximo pelo WhatsApp.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-sm font-medium">Curadoria</h4>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Cada produto é selecionado por qualidade, procedência e experiência.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-sm font-medium">Atendimento</h4>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Fale direto conosco — pedidos e dúvidas sem burocracia.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-white/40 py-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+          <Logo size={32} />
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Auravit. Todos os direitos reservados.
+          </p>
+        </div>
+      </footer>
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </div>
   );
 }
