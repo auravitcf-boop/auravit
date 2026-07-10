@@ -104,15 +104,19 @@ export function OperationTab() {
                   <div className="truncate font-medium">{o.clientName}</div>
                   <div className="text-xs text-muted-foreground">Pedido há {timeAgo(o.createdAt)} · {brl(o.total)}</div>
                 </div>
-                {o.clientPhone && (
-                  <a
-                    href={`https://wa.me/${o.clientPhone.replace(/\D/g, "")}`}
-                    target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
-                  >
-                    <Phone className="h-3 w-3" /> WhatsApp
-                  </a>
-                )}
+                {(() => {
+                  const url = waLink(o.clientPhone);
+                  return url ? (
+                    <a
+                      href={url}
+                      target="_blank" rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
+                    >
+                      <Phone className="h-3 w-3" /> WhatsApp
+                    </a>
+                  ) : null;
+                })()}
+
               </li>
             ))}
           </ul>
