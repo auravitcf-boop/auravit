@@ -178,7 +178,16 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       onClose();
       navigate({ to: "/minha-conta" });
     } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao registrar pedido");
+      const raw = String(e?.message ?? "");
+      const m = raw.toLowerCase();
+      const friendly =
+        m.includes("product not found") ? "Um dos produtos não está mais disponível. Atualize a página." :
+        m.includes("invalid quantity") ? "Quantidade inválida em um dos itens." :
+        m.includes("client does not belong") ? "Sessão expirada. Entre novamente para finalizar." :
+        m.includes("authentication required") || m.includes("jwt") || m.includes("permission")
+          ? "Faça login para finalizar o pedido."
+          : (raw || "Falha ao registrar pedido");
+      toast.error(friendly);
     } finally { setBusy(false); }
   };
 

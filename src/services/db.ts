@@ -332,7 +332,11 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       line_total: it.lineTotal ?? 0,
     }));
     const { error: e2 } = await supabase.from("order_items").insert(rows);
-    if (e2) throw e2;
+    if (e2) {
+      // Evita pedido órfão quando os itens forem recusados (ex.: preço inválido / produto inexistente)
+      await supabase.from("orders").delete().eq("id", order.id);
+      throw e2;
+    }
   }
   return mapOrder(order, items);
 }
@@ -359,20 +363,22 @@ export async function updateOrderDiscount(
   const withLines = items.map((it) => ({ ...it, lineTotal: computeLineTotal(it) }));
   const { subtotal, discountAmount, total } = computeOrderTotals(withLines, discountType, discountValue);
 
-  await supabase.from("orders").update({
+  const { error: eOrder } = await supabase.from("orders").update({
     subtotal, total,
     discount_type: discountType, discount_value: discountValue, discount_amount: discountAmount,
   }).eq("id", id);
+  if (eOrder) throw eOrder;
 
   for (const it of withLines) {
     if (!it.id) continue;
-    await supabase.from("order_items").update({
+    const { error: eItem } = await supabase.from("order_items").update({
       item_discount_type: it.itemDiscountType ?? "none",
       item_discount_value: it.itemDiscountValue ?? 0,
       line_total: it.lineTotal ?? 0,
       price: it.price,
       quantity: it.quantity,
     }).eq("id", it.id);
+    if (eItem) throw eItem;
   }
 }
 
