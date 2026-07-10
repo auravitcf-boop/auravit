@@ -171,6 +171,16 @@ function AuthPage() {
               <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</>}
           </Button>
 
+          {mode === "signup" && (
+            <p className="text-center text-[11px] leading-snug text-muted-foreground">
+              Ao criar sua conta você concorda com a nossa{" "}
+              <Link to="/privacidade" className="font-medium text-primary hover:underline">
+                Política de Privacidade
+              </Link>{" "}
+              (LGPD).
+            </p>
+          )}
+
           <button
             type="button"
             onClick={() => setMode(mode === "login" ? "signup" : "login")}
@@ -178,6 +188,7 @@ function AuthPage() {
           >
             {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
           </button>
+
         </div>
       </form>
     </div>
