@@ -65,13 +65,15 @@ const num = (v: string) => Number(v.replace(",", "."));
 
 export function ProductsTab() {
   const products = useLocalValue("auravit:products", storage.getProducts);
+  const storedCats = useLocalValue("auravit:categories", storage.getCategories);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [form, setForm] = useState<Form>(empty);
 
-  const categoryOptions = useMemo(() => allCategories(), [products]);
+  const categoryOptions = useMemo(() => allCategories(), [products, storedCats]);
+
 
   const filtered = useMemo(() => {
     if (!q.trim()) return products;
