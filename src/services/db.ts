@@ -402,3 +402,38 @@ export async function removeFavorite(productId: string) {
   if (!user) return;
   await supabase.from("favorites").delete().eq("user_id", user.id).eq("product_id", productId);
 }
+
+// ---------- Deliverers ----------
+export async function listDeliverers(): Promise<Deliverer[]> {
+  const { data, error } = await (supabase as any)
+    .from("deliverers").select("*").order("name", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map(mapDeliverer);
+}
+export async function upsertDeliverer(d: Partial<Deliverer> & { name: string }): Promise<Deliverer> {
+  const row = { name: d.name, phone: d.phone ?? "", active: d.active ?? true };
+  if (d.id) {
+    const { data, error } = await (supabase as any).from("deliverers").update(row).eq("id", d.id).select().single();
+    if (error) throw error;
+    return mapDeliverer(data);
+  }
+  const { data, error } = await (supabase as any).from("deliverers").insert(row).select().single();
+  if (error) throw error;
+  return mapDeliverer(data);
+}
+export async function deleteDeliverer(id: string) {
+  const { error } = await (supabase as any).from("deliverers").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---------- Order: delivery + payment ----------
+export async function assignOrderDeliverer(orderId: string, delivererId: string | null) {
+  const { error } = await (supabase as any).from("orders").update({ deliverer_id: delivererId }).eq("id", orderId);
+  if (error) throw error;
+}
+export async function markOrderPayment(orderId: string, received: boolean, method?: PaymentMethod | null) {
+  const patch: any = { payment_received: received };
+  if (method !== undefined) patch.payment_method = method;
+  const { error } = await (supabase as any).from("orders").update(patch).eq("id", orderId);
+  if (error) throw error;
+}
