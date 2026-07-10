@@ -1,6 +1,14 @@
 import logoAsset from "@/assets/auravit-logo.jpg.asset.json";
 
-export function Logo({ size = 40, tagline = true }: { size?: number; tagline?: boolean }) {
+export function Logo({
+  size = 40,
+  tagline = true,
+  priority = true,
+}: {
+  size?: number;
+  tagline?: boolean;
+  priority?: boolean;
+}) {
   return (
     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
       <img
@@ -8,6 +16,9 @@ export function Logo({ size = 40, tagline = true }: { size?: number; tagline?: b
         alt="Auravit"
         width={size}
         height={size}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : "auto"}
         style={{ width: size, height: size }}
         className="shrink-0 rounded-full object-cover shadow-[0_6px_18px_-6px_rgba(0,96,192,0.55)] ring-1 ring-white/60"
       />
