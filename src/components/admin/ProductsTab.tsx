@@ -39,6 +39,7 @@ type Form = {
   dosesPerUnit: string; weeksPerDose: string;
   image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
+  stock: "ready" | "preorder";
   hasBox: boolean;
   boxPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
 };
@@ -48,9 +49,11 @@ const empty: Form = {
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "1", weeksPerDose: "1",
   image: "", available: true, featured: false, publicVisible: true,
+  stock: "ready",
   hasBox: false,
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
+
 
 const num = (v: string) => Number(v.replace(",", "."));
 
