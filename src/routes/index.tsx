@@ -29,6 +29,7 @@ const catalogSearchSchema = z.object({
   cat: fallback(z.string(), "Todos").default("Todos"),
   sub: fallback(z.string(), "").default(""),
   brand: fallback(z.string(), "").default(""),
+  stock: fallback(z.string(), "all").default("all"),
   sort: fallback(z.string(), "name-asc").default("name-asc"),
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
