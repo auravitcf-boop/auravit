@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
+import { MessageCircle, Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
 } from "@/hooks/useComparator";
 import type { CompFreightType, CompFreighter } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+import { waLink } from "@/utils/format";
 
 const TYPE_LABEL: Record<CompFreightType, string> = {
   fixed: "Fixo",
@@ -30,11 +31,11 @@ const TYPE_LABEL: Record<CompFreightType, string> = {
 
 type Form = {
   id?: string; name: string; city_id: string; freight_value: string;
-  freight_type: CompFreightType; notes: string; active: boolean;
+  freight_type: CompFreightType; notes: string; whatsapp: string; active: boolean;
 };
 const emptyForm: Form = {
   name: "", city_id: "", freight_value: "0",
-  freight_type: "fixed", notes: "", active: true,
+  freight_type: "fixed", notes: "", whatsapp: "", active: true,
 };
 
 export function FreightersSection() {
