@@ -7,13 +7,16 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
 import { AuthGate } from "@/components/auth/AuthGate";
+
+const LgpdBanner = lazy(() =>
+  import("@/components/lgpd/LgpdBanner").then((m) => ({ default: m.LgpdBanner })),
+);
 
 
 function NotFoundComponent() {
