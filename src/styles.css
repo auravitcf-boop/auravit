@@ -13,9 +13,9 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -42,6 +42,8 @@
   --color-brand-soft: var(--brand-soft);
   --color-leaf: var(--leaf);
   --color-leaf-soft: var(--leaf-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-warn: var(--warn);
   --color-alert: var(--alert);
 
@@ -61,18 +63,20 @@
 }
 
 :root {
-  --radius: 0.9rem;
+  --radius: 1rem;
 
-  /* Auravit brand palette (converted to oklch approx of hex spec) */
-  --brand: oklch(0.556 0.166 250);          /* #0B6ACF */
-  --brand-soft: oklch(0.951 0.028 245);     /* #E3EFFC */
-  --leaf: oklch(0.706 0.157 130);           /* #7CB93D */
-  --leaf-soft: oklch(0.958 0.039 128);      /* #EEF6E3 */
-  --warn: oklch(0.635 0.135 82);            /* #B98900 */
-  --alert: oklch(0.617 0.168 42);           /* #C8562B */
+  /* Auravit — paleta premium saúde (Emerald Prestige + Gold) */
+  --brand: oklch(0.42 0.09 165);            /* emerald deep #0d5f47 */
+  --brand-soft: oklch(0.955 0.028 165);     /* #e8f2ed */
+  --leaf: oklch(0.58 0.13 155);             /* #2f8f6a */
+  --leaf-soft: oklch(0.958 0.035 155);      /* #e7f4ec */
+  --gold: oklch(0.72 0.13 82);              /* #c9a84c */
+  --gold-soft: oklch(0.96 0.05 88);         /* #f5ecd2 */
+  --warn: oklch(0.65 0.14 75);
+  --alert: oklch(0.6 0.17 30);
 
-  --background: oklch(0.972 0.014 244);     /* #EEF5FB */
-  --foreground: oklch(0.244 0.045 249);     /* #122A3D */
+  --background: oklch(0.985 0.008 100);     /* cream #faf8f3 */
+  --foreground: oklch(0.22 0.03 165);       /* deep ink teal */
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -80,22 +84,22 @@
   --popover-foreground: var(--foreground);
 
   --primary: var(--brand);
-  --primary-foreground: oklch(0.99 0 0);
+  --primary-foreground: oklch(0.99 0.005 100);
   --secondary: var(--brand-soft);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.955 0.012 244);
-  --muted-foreground: oklch(0.505 0.036 249);  /* #5E7488 */
-  --accent: var(--leaf-soft);
+  --muted: oklch(0.96 0.01 120);
+  --muted-foreground: oklch(0.5 0.02 180);
+  --accent: var(--gold-soft);
   --accent-foreground: var(--foreground);
   --destructive: var(--alert);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.02 245 / 0.7);
-  --input: oklch(0.9 0.02 245 / 0.6);
+  --border: oklch(0.88 0.02 150 / 0.6);
+  --input: oklch(0.88 0.02 150 / 0.55);
   --ring: var(--brand);
 
   --chart-1: var(--brand);
   --chart-2: var(--leaf);
-  --chart-3: oklch(0.7 0.12 240);
+  --chart-3: var(--gold);
   --chart-4: var(--warn);
   --chart-5: var(--alert);
 
@@ -105,7 +109,7 @@
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: var(--brand-soft);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(0.9 0.02 245 / 0.7);
+  --sidebar-border: oklch(0.88 0.02 150 / 0.6);
   --sidebar-ring: var(--brand);
 }
 
@@ -117,46 +121,60 @@
   html, body {
     font-family: var(--font-sans);
     background:
-      radial-gradient(1200px 600px at 10% -10%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, color-mix(in oklab, var(--leaf) 14%, transparent), transparent 55%),
+      radial-gradient(1100px 600px at 8% -10%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 60%),
+      radial-gradient(900px 500px at 108% 8%, color-mix(in oklab, var(--gold) 12%, transparent), transparent 55%),
+      radial-gradient(700px 400px at 50% 110%, color-mix(in oklab, var(--leaf) 10%, transparent), transparent 60%),
       var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    font-weight: 500;
   }
+
+  h1 { font-weight: 500; }
 
   .font-mono, code, kbd {
     font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1;
   }
 }
 
 @utility glass {
-  background: color-mix(in oklab, white 65%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid color-mix(in oklab, white 70%, transparent);
+  background: color-mix(in oklab, white 68%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid color-mix(in oklab, white 75%, transparent);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.6) inset,
-    0 20px 40px -20px color-mix(in oklab, var(--brand) 25%, transparent);
+    0 1px 0 0 rgba(255, 255, 255, 0.7) inset,
+    0 24px 48px -24px color-mix(in oklab, var(--brand) 28%, transparent);
 }
 
 @utility glass-strong {
-  background: color-mix(in oklab, white 82%, transparent);
-  backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid color-mix(in oklab, white 80%, transparent);
-  box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--brand) 35%, transparent);
+  background: color-mix(in oklab, white 85%, transparent);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid color-mix(in oklab, white 82%, transparent);
+  box-shadow: 0 34px 68px -32px color-mix(in oklab, var(--brand) 38%, transparent);
 }
 
 @utility glass-dark {
-  background: color-mix(in oklab, var(--foreground) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
+  background: color-mix(in oklab, var(--foreground) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid color-mix(in oklab, white 12%, transparent);
   color: white;
 }
 
 @utility gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand), color-mix(in oklab, var(--brand) 60%, var(--leaf)));
+  background-image: linear-gradient(135deg, var(--brand), color-mix(in oklab, var(--brand) 55%, var(--leaf)));
+}
+
+@utility gradient-gold {
+  background-image: linear-gradient(135deg, var(--gold), color-mix(in oklab, var(--gold) 60%, white));
+}
+
+@utility text-balance {
+  text-wrap: balance;
 }
