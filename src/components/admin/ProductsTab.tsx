@@ -23,12 +23,14 @@ import {
 } from "@/components/ui/popover";
 import { brl } from "@/utils/format";
 import { productBoxProfit, productProfit, type Product } from "@/types";
-import { useCategories, useProducts, useProductMutations } from "@/hooks/useDb";
+import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
   description: z.string().trim().max(400, "Descrição muito longa").optional().transform((v) => v ?? ""),
   category: z.string().trim().min(1, "Selecione uma categoria").max(40),
+  subcategory: z.string().trim().max(40).optional().transform((v) => v ?? ""),
+  brand: z.string().trim().max(40).optional().transform((v) => v ?? ""),
   price: z.number({ invalid_type_error: "Preço" }).nonnegative(),
   costPrice: z.number({ invalid_type_error: "Custo" }).nonnegative(),
   shippingCost: z.number({ invalid_type_error: "Frete" }).nonnegative(),
@@ -38,7 +40,7 @@ const schema = z.object({
 });
 
 type Form = {
-  name: string; description: string; category: string;
+  name: string; description: string; category: string; subcategory: string; brand: string;
   price: string; costPrice: string; shippingCost: string;
   dosesPerUnit: string; weeksPerDose: string;
   image: string; available: boolean;
@@ -49,7 +51,7 @@ type Form = {
 };
 
 const empty: Form = {
-  name: "", description: "", category: "",
+  name: "", description: "", category: "", subcategory: "", brand: "",
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
