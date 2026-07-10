@@ -86,6 +86,8 @@ export function ProductsTab() {
       weeksPerDose: String(p.weeksPerDose ?? 1),
       image: p.image,
       available: p.available, featured: p.featured, publicVisible: p.publicVisible,
+      stock: p.stock === "preorder" ? "preorder" : "ready",
+
       hasBox: !!p.boxPrice,
       boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
       boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
@@ -137,7 +139,9 @@ export function ProductsTab() {
       available: form.available,
       featured: form.featured,
       publicVisible: form.publicVisible,
+      stock: form.stock,
     };
+
     if (editing) {
       storage.setProducts(
         list.map((x) => (x.id === editing.id ? { ...editing, ...base } : x)),
