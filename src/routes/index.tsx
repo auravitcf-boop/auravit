@@ -74,12 +74,7 @@ function CatalogPage() {
                 <NavItem as="link" to="/minha-conta" search={{ tab: "orders" }} icon={<Package className="h-4 w-4" />} label="Meus pedidos" />
                 <NavItem as="link" to="/minha-conta" search={{ tab: "profile" }} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
                 {isAdmin && (
-                  <Link
-                    to="/admin"
-                    className="ml-1 hidden rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary transition hover:bg-primary/10 md:inline-flex"
-                  >
-                    Admin
-                  </Link>
+                  <NavItem as="link" to="/admin" icon={<ShieldCheck className="h-4 w-4" />} label="Admin" accent />
                 )}
               </>
             ) : (
