@@ -163,12 +163,12 @@ function CatalogPage() {
         </div>
 
         {categories.length > 1 && (
-          <div className="mb-8 -mx-1 flex flex-wrap gap-1.5">
+          <div className="mb-3 -mx-1 flex flex-wrap gap-1.5">
             {categories.map((c) => {
               const active = category === c;
               const count = c === "Todos" ? visible.length : visible.filter((p) => p.category === c).length;
               return (
-                <button key={c} onClick={() => setCategory(c)}
+                <button key={c} onClick={() => { setCategory(c); setSubcategory(""); }}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                     active ? "bg-primary text-primary-foreground"
                       : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
@@ -182,6 +182,51 @@ function CatalogPage() {
           </div>
         )}
 
+        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters) && (
+          <div className="mb-8 flex flex-wrap items-center gap-2">
+            {subcategories.length > 0 && (
+              <>
+                <span className="text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Subcategoria</span>
+                <button onClick={() => setSubcategory("")}
+                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                    !subcategory ? "bg-foreground text-background" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
+                  Todas
+                </button>
+                {subcategories.map((s) => (
+                  <button key={s} onClick={() => setSubcategory(s === subcategory ? "" : s)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                      subcategory === s ? "bg-foreground text-background" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
+                    {s}
+                  </button>
+                ))}
+              </>
+            )}
+            {brands.length > 0 && (
+              <>
+                <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Marca</span>
+                <button onClick={() => setBrand("")}
+                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                    !brand ? "bg-primary/10 text-primary" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
+                  Todas
+                </button>
+                {brands.map((b) => (
+                  <button key={b} onClick={() => setBrand(b === brand ? "" : b)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                      brand === b ? "bg-primary/10 text-primary" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
+                    {b}
+                  </button>
+                ))}
+              </>
+            )}
+            {hasActiveFilters && (
+              <button onClick={() => { setCategory("Todos"); setSubcategory(""); setBrand(""); setQuery(""); }}
+                className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
+                Limpar filtros
+              </button>
+            )}
+          </div>
+        )}
+
         {isPending && products.length === 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -191,9 +236,9 @@ function CatalogPage() {
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
             <p className="font-display text-lg">Nada encontrado</p>
-            <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou categorias.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Tente outros termos ou filtros.</p>
           </div>
-        ) : category === "Todos" && query.trim().length === 0 && categories.length > 2 ? (
+        ) : !hasActiveFilters && categories.length > 2 ? (
           <div className="space-y-12">
             {categories.filter((c) => c !== "Todos").map((cat) => {
               const items = visible.filter((p) => p.category === cat);
