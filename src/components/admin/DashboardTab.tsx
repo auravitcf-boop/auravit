@@ -1,4 +1,4 @@
-import { AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp } from "lucide-react";
+import { AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp, ArrowUpRight } from "lucide-react";
 import { storage } from "@/services/storage";
 import { useLocalValue } from "@/hooks/useLocalState";
 import { brl, formatDate } from "@/utils/format";
@@ -18,26 +18,29 @@ function StatCard({
   accent?: "brand" | "leaf" | "warn" | "gold";
   hint?: string;
 }) {
-  const bg =
-    accent === "leaf"
-      ? "bg-leaf-soft text-leaf"
-      : accent === "warn"
-      ? "bg-amber-50 text-amber-700"
-      : accent === "gold"
-      ? "bg-gold-soft text-gold"
-      : "bg-primary/10 text-primary";
+  const tint =
+    accent === "leaf" ? "bg-leaf-soft text-leaf ring-leaf/25"
+    : accent === "warn" ? "bg-amber-50 text-amber-700 ring-amber-200"
+    : accent === "gold" ? "bg-gold-soft text-gold ring-gold/25"
+    : "bg-primary/10 text-primary ring-primary/20";
+  const bar =
+    accent === "leaf" ? "bg-leaf"
+    : accent === "warn" ? "bg-amber-500"
+    : accent === "gold" ? "bg-gold"
+    : "bg-primary";
   return (
-    <div className="surface p-5">
-      <div className="flex items-start justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          {label}
-        </span>
-        <span className={`grid h-8 w-8 place-items-center rounded-lg ${bg}`}>
+    <div className="surface surface-hover relative overflow-hidden p-5">
+      <span className={`absolute inset-y-0 left-0 w-[3px] ${bar} opacity-80`} aria-hidden />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="eyebrow">{label}</div>
+          <div className="num mt-3 text-[30px] font-semibold leading-none tracking-tight text-foreground">{value}</div>
+          {hint && <div className="mt-2.5 text-[12px] leading-snug text-muted-foreground">{hint}</div>}
+        </div>
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset ${tint}`}>
           <Icon className="h-4 w-4" />
         </span>
       </div>
-      <div className="mt-4 num text-3xl font-semibold leading-none text-foreground">{value}</div>
-      {hint && <div className="mt-2 text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
 }
@@ -67,48 +70,49 @@ export function DashboardTab() {
   }).length;
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Users} label="Clientes" value={clients.length} />
-        <StatCard icon={Package} label="Produtos ativos" value={active} accent="leaf" />
-        <StatCard icon={ShoppingCart} label="Pedidos" value={orders.length} hint={`${brl(revenue)} em receita`} />
-        <StatCard icon={AlarmClock} label="Follow-ups" value={followUpsDue} accent="warn" hint="Contatos pendentes" />
-      </div>
+    <div className="space-y-8">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon={Users} label="Clientes" value={clients.length} hint={clients.length === 0 ? "Cadastre o primeiro cliente" : "Base ativa registrada"} />
+        <StatCard icon={Package} label="Produtos ativos" value={active} accent="leaf" hint={`${products.length} no catálogo`} />
+        <StatCard icon={ShoppingCart} label="Pedidos" value={orders.length} hint={`${brl(revenue)} em receita bruta`} />
+        <StatCard icon={AlarmClock} label="Follow-ups" value={followUpsDue} accent="warn" hint="Contatos pendentes hoje" />
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <section className="grid gap-5 lg:grid-cols-3">
         <div className="surface p-6 lg:col-span-2">
-          <div className="mb-5 flex items-center justify-between border-b border-border/50 pb-4">
+          <header className="panel-title">
             <div>
-              <h3 className="font-display text-lg leading-tight">Últimos pedidos</h3>
-              <p className="mt-0.5 text-xs text-muted-foreground">Atividade recente da loja</p>
+              <div className="eyebrow">Atividade</div>
+              <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Últimos pedidos</h3>
             </div>
-            <div className="flex items-center gap-6 text-right text-xs">
+            <div className="flex items-stretch gap-5 text-right">
               <div>
-                <div className="text-muted-foreground">Receita</div>
-                <div className="num text-sm font-semibold text-foreground">{brl(revenue)}</div>
+                <div className="eyebrow">Receita</div>
+                <div className="num mt-1 text-sm font-semibold text-foreground">{brl(revenue)}</div>
               </div>
+              <div className="meta-divider" />
               <div>
-                <div className="text-muted-foreground">Lucro concluído</div>
-                <div className="num flex items-center justify-end gap-1 text-sm font-semibold text-leaf">
+                <div className="eyebrow">Lucro concluído</div>
+                <div className="num mt-1 flex items-center justify-end gap-1 text-sm font-semibold text-leaf">
                   <TrendingUp className="h-3 w-3" /> {brl(profit)}
                 </div>
               </div>
             </div>
-          </div>
+          </header>
           {orders.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
+            <p className="py-12 text-center text-sm text-muted-foreground">
               Nenhum pedido registrado ainda.
             </p>
           ) : (
             <ul className="divide-y divide-border/50">
               {orders.slice(0, 6).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-foreground">{o.clientName}</div>
+                      <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
                       <div className="num mt-0.5 text-[11px] text-muted-foreground">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
@@ -125,19 +129,22 @@ export function DashboardTab() {
         </div>
 
         <div className="surface p-6">
-          <div className="mb-5 border-b border-border/50 pb-4">
-            <h3 className="font-display text-lg leading-tight">Categorias</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">Distribuição do catálogo</p>
-          </div>
+          <header className="panel-title">
+            <div>
+              <div className="eyebrow">Catálogo</div>
+              <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Categorias</h3>
+            </div>
+            <span className="chip"><ArrowUpRight className="h-3 w-3" /> {products.length}</span>
+          </header>
           <CategoryBars products={products} />
-          <div className="mt-6 surface-muted flex items-center justify-between px-3 py-2.5 text-xs">
+          <div className="surface-muted mt-6 flex items-center justify-between px-3 py-2.5 text-xs">
             <span className="text-muted-foreground">Pedidos pendentes</span>
             <span className="num flex items-center gap-1 font-semibold text-foreground">
               <Clock className="h-3 w-3" /> {pending}
             </span>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

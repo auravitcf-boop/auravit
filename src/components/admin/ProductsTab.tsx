@@ -222,18 +222,22 @@ export function ProductsTab() {
     : 0;
 
   return (
-    <div className="space-y-5">
-      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar produtos, categorias..."
-            className="h-10 border-border/60 bg-white pl-9" />
+            className="h-9 border-border/60 bg-white pl-9 text-sm" />
         </div>
-        <Button onClick={openNew} className="gradient-brand text-primary-foreground shadow-elegant">
-          <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>
+          <Button onClick={openNew} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+            <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
+          </Button>
+        </div>
       </div>
+
 
       {filtered.length === 0 ? (
         <div className="surface p-12 text-center text-sm text-muted-foreground">

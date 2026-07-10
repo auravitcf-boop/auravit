@@ -50,22 +50,22 @@ export function OrdersTab() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar pedidos por cliente ou telefone..."
-            className="h-10 border-border/60 bg-white pl-9" />
+            placeholder="Buscar por cliente ou telefone..."
+            className="h-9 border-border/60 bg-white pl-9 text-sm" />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button
               key={s}
               onClick={() => setFilter(s)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "bg-foreground text-white shadow-sm"
                   : "border border-border/60 bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground"
               }`}
             >
@@ -74,6 +74,7 @@ export function OrdersTab() {
           ))}
         </div>
       </div>
+
 
       {filtered.length === 0 ? (
         <div className="surface p-12 text-center text-sm text-muted-foreground">
