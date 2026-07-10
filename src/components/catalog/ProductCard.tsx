@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, Plus } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
@@ -9,7 +9,7 @@ import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+function ProductCardComponent({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
   const { session } = useAuth();
   const withBox = hasBoxVariant(product);
@@ -64,6 +64,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         <img src={product.image} alt={product.name} width={640} height={480}
           loading={priority ? "eager" : "lazy"} decoding="async"
           fetchPriority={priority ? "high" : "auto"}
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1">
           {product.stock === "preorder" ? (
@@ -111,3 +112,16 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     </Link>
   );
 }
+
+export const ProductCard = memo(ProductCardComponent, (prev, next) =>
+  prev.priority === next.priority &&
+  prev.product.id === next.product.id &&
+  prev.product.price === next.product.price &&
+  prev.product.boxPrice === next.product.boxPrice &&
+  prev.product.available === next.product.available &&
+  prev.product.stock === next.product.stock &&
+  prev.product.stockQuantity === next.product.stockQuantity &&
+  prev.product.image === next.product.image &&
+  prev.product.name === next.product.name &&
+  prev.product.description === next.product.description,
+);

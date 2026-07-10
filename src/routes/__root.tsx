@@ -7,13 +7,16 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
 import { AuthGate } from "@/components/auth/AuthGate";
+
+const LgpdBanner = lazy(() =>
+  import("@/components/lgpd/LgpdBanner").then((m) => ({ default: m.LgpdBanner })),
+);
 
 
 function NotFoundComponent() {
@@ -104,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500&family=JetBrains+Mono:wght@500&display=swap",
       },
     ],
     scripts: [
@@ -181,7 +184,7 @@ function RootComponent() {
         richColors={false}
         closeButton
       />
-      <LgpdBanner />
+      <Suspense fallback={null}><LgpdBanner /></Suspense>
     </QueryClientProvider>
 
   );
