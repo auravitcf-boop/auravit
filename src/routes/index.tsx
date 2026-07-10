@@ -114,20 +114,21 @@ function CatalogPage() {
   }, [queryInput, query, navigate]);
 
   const setCategory = (c: string) =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, cat: c, sub: "", page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, cat: c, sub: "", page: 1 }) });
   const setSubcategory = (s: string) =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sub: s, page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sub: s, page: 1 }) });
   const setBrand = (b: string) =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, brand: b, page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, brand: b, page: 1 }) });
   const setPage = (p: number) =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }), replace: false });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }) });
   const setPageSize = (s: number) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, size: s, page: 1 }), replace: true });
   const setSort = (s: string) =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sort: s, page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sort: s, page: 1 }) });
 
   const clearFilters = () =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }) });
+
 
   const cartCount = useCartCount();
   const { session, isAdmin } = useAuth();
