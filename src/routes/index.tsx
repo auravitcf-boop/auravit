@@ -142,6 +142,7 @@ function CatalogPage() {
       </footer>
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} />
     </div>
   );
 }
