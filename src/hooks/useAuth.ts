@@ -16,9 +16,21 @@ export function useAuth(): AuthState {
 
   useEffect(() => {
     let mounted = true;
-    const check = async (s: Session | null) => {
+    let lastUserId: string | null | undefined = undefined;
+
+    const check = async (s: Session | null, { initial = false } = {}) => {
       if (!mounted) return;
+      const nextUserId = s?.user?.id ?? null;
+      const userChanged = nextUserId !== lastUserId;
+      lastUserId = nextUserId;
+
       setSession(s);
+
+      // Only re-fetch role / toggle loading when the user actually changed
+      // (initial load, sign-in, sign-out). Token refreshes on tab focus
+      // must not flip `loading`, or consumers unmount and lose local state.
+      if (!initial && !userChanged) return;
+
       if (s?.user) {
         const { data } = await supabase
           .from("user_roles")
@@ -34,10 +46,9 @@ export function useAuth(): AuthState {
       setLoading(false);
     };
 
-    supabase.auth.getSession().then(({ data }) => check(data.session));
+    supabase.auth.getSession().then(({ data }) => check(data.session, { initial: true }));
 
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      setLoading(true);
       check(s);
     });
 
@@ -46,6 +57,7 @@ export function useAuth(): AuthState {
       sub.subscription.unsubscribe();
     };
   }, []);
+
 
   return { session, user: session?.user ?? null, isAdmin, loading };
 }
