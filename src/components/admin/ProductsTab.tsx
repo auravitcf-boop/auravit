@@ -114,6 +114,30 @@ export function ProductsTab() {
     }));
   };
 
+  // Divide o valor da caixa pelo nº de ampolas → custo unitário formatado em pt-BR.
+  const perUnit = (total: string, units: string) => {
+    const t = num(total);
+    const u = num(units);
+    if (!isFinite(t) || !isFinite(u) || u <= 0 || t <= 0) return "";
+    return (t / u).toFixed(2).replace(".", ",");
+  };
+
+  // Atualiza um campo de caixa e recalcula custo/frete unitário da ampola.
+  const updateBoxField = (
+    patch: Partial<Pick<Form, "boxCostPrice" | "boxShippingCost" | "unitsPerBox">>,
+  ) => {
+    setForm((f) => {
+      const next = { ...f, ...patch };
+      const cost = perUnit(next.boxCostPrice, next.unitsPerBox);
+      const ship = perUnit(next.boxShippingCost, next.unitsPerBox);
+      return {
+        ...next,
+        ...(cost ? { costPrice: cost } : {}),
+        ...(ship ? { shippingCost: ship } : {}),
+      };
+    });
+  };
+
   const save = () => {
     const parsed = schema.safeParse({
       ...form,
