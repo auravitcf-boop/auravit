@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LockKeyhole, Search, ShoppingBag, Sparkles } from "lucide-react";
+import { LockKeyhole, Search, ShoppingBag } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
