@@ -505,6 +505,7 @@ export type Database = {
           public_visible: boolean
           shipping_cost: number
           stock: string
+          stock_quantity: number | null
           subcategory: string
           units_per_box: number | null
           updated_at: string
@@ -529,6 +530,7 @@ export type Database = {
           public_visible?: boolean
           shipping_cost?: number
           stock?: string
+          stock_quantity?: number | null
           subcategory?: string
           units_per_box?: number | null
           updated_at?: string
@@ -553,6 +555,7 @@ export type Database = {
           public_visible?: boolean
           shipping_cost?: number
           stock?: string
+          stock_quantity?: number | null
           subcategory?: string
           units_per_box?: number | null
           updated_at?: string
@@ -643,6 +646,7 @@ export type Database = {
           public_visible: boolean | null
           shipping_cost: number | null
           stock: string | null
+          stock_quantity: number | null
           subcategory: string | null
           units_per_box: number | null
           updated_at: string | null
@@ -665,6 +669,7 @@ export type Database = {
           public_visible?: boolean | null
           shipping_cost?: number | null
           stock?: string | null
+          stock_quantity?: number | null
           subcategory?: string | null
           units_per_box?: number | null
           updated_at?: string | null
@@ -687,6 +692,7 @@ export type Database = {
           public_visible?: boolean | null
           shipping_cost?: number | null
           stock?: string | null
+          stock_quantity?: number | null
           subcategory?: string | null
           units_per_box?: number | null
           updated_at?: string | null
