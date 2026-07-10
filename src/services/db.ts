@@ -82,6 +82,20 @@ function mapOrder(r: any, items: OrderItem[]): Order {
     status: r.status,
     createdAt: new Date(r.created_at).getTime(),
     followUpDone: !!r.follow_up_done,
+    delivererId: r.deliverer_id ?? null,
+    delivererName: r.deliverers?.name ?? null,
+    paymentReceived: !!r.payment_received,
+    paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
+  };
+}
+
+function mapDeliverer(r: any): Deliverer {
+  return {
+    id: r.id,
+    name: r.name,
+    phone: r.phone ?? "",
+    active: !!r.active,
+    createdAt: new Date(r.created_at).getTime(),
   };
 }
 
