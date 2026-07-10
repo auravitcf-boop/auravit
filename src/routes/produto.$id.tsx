@@ -1,0 +1,220 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Check, Plus, ShoppingBag } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Logo } from "@/components/brand/Logo";
+import { CartDrawer } from "@/components/catalog/CartDrawer";
+import { useHydrated, useLocalValue } from "@/hooks/useLocalState";
+import { seedIfEmpty, storage } from "@/services/storage";
+import { cartKey, hasBoxVariant } from "@/types";
+import { brl } from "@/utils/format";
+
+export const Route = createFileRoute("/produto/$id")({
+  component: ProductPage,
+});
+
+function ProductPage() {
+  const { id } = Route.useParams();
+  const navigate = useNavigate();
+  const hydrated = useHydrated();
+  const [cartOpen, setCartOpen] = useState(false);
+  const [variant, setVariant] = useState<"unit" | "box">("unit");
+
+  if (hydrated) seedIfEmpty();
+
+  const products = useLocalValue("auravit:products", storage.getProducts);
+  const cart = useLocalValue("auravit:cart", storage.getCart);
+  const cartCount = Object.values(cart).reduce((s, n) => s + n, 0);
+
+  const product = products.find((p) => p.id === id && p.publicVisible);
+
+  if (hydrated && !product) {
+    return (
+      <div className="min-h-screen">
+        <Header cartCount={0} onOpenCart={() => setCartOpen(true)} />
+        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+          <p className="font-display text-2xl">Produto não encontrado</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            O produto pode ter sido removido ou está indisponível.
+          </p>
+          <button
+            onClick={() => navigate({ to: "/" })}
+            className="mt-8 inline-flex items-center gap-2 rounded-full glass px-5 py-2.5 text-sm font-medium transition hover:bg-white"
+          >
+            <ArrowLeft className="h-4 w-4" /> Voltar ao catálogo
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) return null;
+
+  const withBox = hasBoxVariant(product);
+  const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
+
+  const add = () => {
+    if (!product.available) return;
+    const c = { ...storage.getCart() };
+    const key = cartKey(product.id, variant);
+    c[key] = (c[key] ?? 0) + 1;
+    storage.setCart(c);
+    toast.success(`${product.name} adicionado`);
+  };
+
+  return (
+    <div className="min-h-screen">
+      <Header cartCount={hydrated ? cartCount : 0} onOpenCart={() => setCartOpen(true)} />
+
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" /> Catálogo
+        </Link>
+
+        <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
+          <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/40">
+            <div className="aspect-square">
+              <img
+                src={product.image}
+                alt={product.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {!product.available && (
+              <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 backdrop-blur-[2px]">
+                <span className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-medium">
+                  Indisponível
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+              {product.category}
+            </span>
+            <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight sm:text-5xl">
+              {product.name}
+            </h1>
+            <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+              {product.description || "Sem descrição."}
+            </p>
+
+            {withBox && (
+              <div className="mt-8">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Escolha uma opção
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <VariantOption
+                    active={variant === "unit"}
+                    onClick={() => setVariant("unit")}
+                    label="Unidade"
+                    price={brl(product.price)}
+                  />
+                  <VariantOption
+                    active={variant === "box"}
+                    onClick={() => setVariant("box")}
+                    label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
+                    price={brl(product.boxPrice!)}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex items-end justify-between border-t border-border/60 pt-6">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Preço
+                </p>
+                <p className="mt-1 font-mono text-3xl font-semibold">
+                  {brl(activePrice)}
+                </p>
+              </div>
+              <button
+                onClick={add}
+                disabled={!product.available}
+                className="inline-flex items-center gap-2 rounded-full gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Plus className="h-4 w-4" /> Adicionar
+              </button>
+            </div>
+
+            {(product.dosesPerUnit > 0 || product.weeksPerDose > 0) && (
+              <ul className="mt-8 grid gap-2 text-sm text-muted-foreground">
+                {product.dosesPerUnit > 0 && (
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-primary" />
+                    {product.dosesPerUnit} dose{product.dosesPerUnit > 1 ? "s" : ""} por unidade
+                  </li>
+                )}
+                {product.weeksPerDose > 0 && (
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-primary" />
+                    {product.weeksPerDose} semana{product.weeksPerDose > 1 ? "s" : ""} entre doses
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+    </div>
+  );
+}
+
+function VariantOption({
+  active,
+  onClick,
+  label,
+  price,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  price: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex flex-col items-start rounded-xl border px-4 py-3 text-left transition ${
+        active
+          ? "border-primary/60 bg-primary/5"
+          : "border-border/60 bg-white/60 hover:border-primary/30"
+      }`}
+    >
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="mt-1 font-mono text-base font-semibold">{price}</span>
+    </button>
+  );
+}
+
+function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () => void }) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-white/40 glass">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <Link to="/">
+          <Logo />
+        </Link>
+        <button
+          onClick={onOpenCart}
+          className="relative rounded-full glass px-3.5 py-2 text-sm font-medium transition hover:bg-white"
+        >
+          <ShoppingBag className="mr-1.5 inline h-4 w-4" />
+          <span className="hidden sm:inline">Carrinho</span>
+          {cartCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      </div>
+    </header>
+  );
+}
