@@ -11,6 +11,71 @@ import { brl } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
 
 export const Route = createFileRoute("/produto/$id")({
+  loader: async ({ params, context }) => {
+    const { listProducts } = await import("@/services/db");
+    const { queryKeys } = await import("@/hooks/useDb");
+    const products = await context.queryClient.ensureQueryData({
+      queryKey: queryKeys.products(true),
+      queryFn: () => listProducts(true),
+    });
+    return products.find((p) => p.id === params.id && p.publicVisible) ?? null;
+  },
+  head: ({ params, loaderData }) => {
+    const url = `https://sunny-loops-hub.lovable.app/produto/${params.id}`;
+    const p = loaderData;
+    if (!p) {
+      return {
+        meta: [
+          { title: "Produto — Auravit" },
+          { name: "robots", content: "noindex" },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+    const title = `${p.name} — Auravit`;
+    const description = (p.description || `${p.name} disponível no catálogo Auravit. Peça pelo WhatsApp.`).slice(0, 155);
+    const image = p.image?.startsWith("http") ? p.image : undefined;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
+        { property: "og:site_name", content: "Auravit" },
+        { property: "og:locale", content: "pt_BR" },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.name,
+            description,
+            ...(image ? { image } : {}),
+            category: p.category,
+            brand: { "@type": "Brand", name: "Auravit" },
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "BRL",
+              price: p.price,
+              availability: p.available
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              url,
+            },
+          }),
+        },
+      ],
+    };
+  },
   component: ProductPage,
 });
 
