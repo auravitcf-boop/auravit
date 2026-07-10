@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { LogIn, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { cartStorage } from "@/services/storage";
 import { cartKey, parseCartKey, type Product } from "@/types";
@@ -9,7 +10,8 @@ import { brl, digitsOnly, maskPhone } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useProducts } from "@/hooks/useDb";
+import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
+import { useAuth } from "@/hooks/useAuth";
 import { createOrder } from "@/services/db";
 
 const schema = z.object({
@@ -43,11 +45,24 @@ function useCart(): Record<string, number> {
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const cart = useCart();
+  const navigate = useNavigate();
+  const { session, loading: authLoading } = useAuth();
   const { data: products = [] } = useProducts(true);
+  const { data: myClient } = useMyClient();
+  const { update: updateMyClient } = useMyClientMutations();
+
   const [checkout, setCheckout] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Pré-preenche a partir da ficha do cliente logado
+  useEffect(() => {
+    if (myClient) {
+      setName((n) => n || myClient.name || "");
+      setPhone((p) => p || (myClient.whatsapp ? maskPhone(myClient.whatsapp) : ""));
+    }
+  }, [myClient]);
 
   const lines: Line[] = useMemo(() => {
     return Object.entries(cart)
@@ -73,18 +88,34 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
   const clear = () => cartStorage.set({});
 
+  const goLogin = () => {
+    onClose();
+    navigate({ to: "/auth" });
+  };
+
   const submit = async () => {
+    if (!session || !myClient) {
+      toast.error("Faça login para finalizar o pedido");
+      goLogin();
+      return;
+    }
     const parsed = schema.safeParse({ name, phone });
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique");
     if (lines.length === 0) return toast.error("Carrinho vazio");
     setBusy(true);
     try {
+      // Atualiza dados de contato se o cliente ajustou
+      if (parsed.data.name !== myClient.name || digitsOnly(parsed.data.phone) !== digitsOnly(myClient.whatsapp)) {
+        await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
+      }
+
       await createOrder({
+        clientId: myClient.id,
         clientName: parsed.data.name,
         clientPhone: parsed.data.phone,
         discountType: "none",
         discountValue: 0,
-        status: "pending",
+        status: "confirmed",
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
           return {
@@ -101,23 +132,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         }),
       });
 
-      const wa = digitsOnly(parsed.data.phone);
-      const msg = [
-        `*Novo pedido — Auravit*`, ``,
-        `Cliente: ${parsed.data.name}`,
-        `WhatsApp: ${parsed.data.phone}`, ``,
-        `*Itens:*`,
-        ...lines.map((l) => `• ${l.qty}× ${l.displayName} — ${brl(l.unitPrice)} = ${brl(l.unitPrice * l.qty)}`),
-        ``, `*Total: ${brl(total)}*`,
-      ].join("\n");
-      const url = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
-      const a = document.createElement("a");
-      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      document.body.appendChild(a); a.click(); a.remove();
-
-      toast.success("Pedido enviado ao WhatsApp");
+      toast.success("Pedido enviado! Acompanhe em Minha conta.");
       clear();
-      setCheckout(false); setName(""); setPhone(""); onClose();
+      setCheckout(false);
+      onClose();
+      navigate({ to: "/minha-conta" });
     } catch (e: any) {
       toast.error(e?.message ?? "Falha ao registrar pedido");
     } finally { setBusy(false); }
@@ -193,7 +212,17 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <span className="font-mono text-lg font-semibold">{brl(total)}</span>
             </div>
 
-            {!checkout ? (
+            {!session && !authLoading ? (
+              <div className="mt-4 space-y-2">
+                <p className="text-xs text-muted-foreground">
+                  Para enviar o pedido é preciso ter uma conta — assim você acompanha o status, favorita produtos e repete pedidos.
+                </p>
+                <Button onClick={goLogin} className="w-full gradient-brand text-primary-foreground shadow-md">
+                  <LogIn className="mr-1.5 h-4 w-4" /> Entrar / criar conta
+                </Button>
+                <Button variant="outline" onClick={clear} className="w-full">Esvaziar</Button>
+              </div>
+            ) : !checkout ? (
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={clear}>Esvaziar</Button>
                 <Button onClick={() => setCheckout(true)} className="gradient-brand text-primary-foreground shadow-md">Finalizar</Button>
@@ -210,9 +239,12 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     placeholder="(11) 99999-9999" inputMode="tel" />
                 </div>
                 <Button onClick={submit} disabled={busy} className="w-full gradient-brand text-primary-foreground shadow-md">
-                  {busy ? "Enviando..." : "Enviar pedido pelo WhatsApp"}
+                  {busy ? "Enviando..." : "Confirmar pedido"}
                 </Button>
-                <button onClick={() => setCheckout(false)} className="w-full text-xs text-muted-foreground hover:text-foreground">Voltar</button>
+                <div className="flex justify-between text-xs">
+                  <button onClick={() => setCheckout(false)} className="text-muted-foreground hover:text-foreground">Voltar</button>
+                  <Link to="/minha-conta" onClick={onClose} className="text-primary hover:underline">Ver meus pedidos</Link>
+                </div>
               </div>
             )}
           </div>

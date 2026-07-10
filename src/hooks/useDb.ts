@@ -101,3 +101,47 @@ export function useExpenseMutations() {
     remove: useMutation({ mutationFn: (id: string) => deleteExpense(id), onSuccess: invalidate }),
   };
 }
+
+// -------- Cliente logado --------
+import {
+  getMyClient, updateMyClient, listMyOrders,
+  listFavorites, addFavorite, removeFavorite,
+} from "@/services/db";
+import { supabase } from "@/integrations/supabase/client";
+
+export function useMyClient() {
+  return useQuery({ queryKey: ["me", "client"], queryFn: getMyClient, staleTime: 30_000 });
+}
+export function useMyClientMutations() {
+  const qc = useQueryClient();
+  return {
+    update: useMutation({
+      mutationFn: (patch: { name?: string; whatsapp?: string }) => updateMyClient(patch),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+    }),
+  };
+}
+export function useMyOrders() {
+  return useQuery({ queryKey: ["me", "orders"], queryFn: listMyOrders, staleTime: 10_000 });
+}
+export function useFavorites() {
+  return useQuery({ queryKey: ["me", "favorites"], queryFn: listFavorites, staleTime: 30_000 });
+}
+export function useFavoriteMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["me", "favorites"] });
+  return {
+    add: useMutation({ mutationFn: (productId: string) => addFavorite(productId), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (productId: string) => removeFavorite(productId), onSuccess: invalidate }),
+  };
+}
+
+/** Signout helper com limpeza de cache das áreas privadas. */
+export function useSignOut() {
+  const qc = useQueryClient();
+  return async () => {
+    await supabase.auth.signOut();
+    qc.removeQueries({ queryKey: ["me"] });
+    qc.invalidateQueries();
+  };
+}

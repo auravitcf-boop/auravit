@@ -3,7 +3,7 @@ import { ChevronDown, Percent, Plus, Search, Trash2, Wallet, X } from "lucide-re
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
-import { computeLineTotal, computeOrderTotals, hasBoxVariant } from "@/types";
+import { computeLineTotal, computeOrderTotals, hasBoxVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
@@ -23,11 +23,12 @@ import {
   useOrders, useOrderMutations, useProducts, useClients, useClientMutations,
 } from "@/hooks/useDb";
 
-const STATUSES: OrderStatus[] = ["pending", "confirmed", "completed", "cancelled"];
-const LABEL: Record<OrderStatus, string> = {
-  pending: "Pendente", confirmed: "Confirmado",
-  completed: "Concluído", cancelled: "Cancelado",
-};
+const STATUSES: OrderStatus[] = [
+  "pending", "received", "confirmed", "separating",
+  "delivering", "delivered", "completed", "cancelled",
+];
+const LABEL = ORDER_STATUS_LABEL;
+
 
 export function OrdersTab() {
   const { data: orders = [] } = useOrders();

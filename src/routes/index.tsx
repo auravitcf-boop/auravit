@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { LockKeyhole, Search, ShoppingBag } from "lucide-react";
+import { LogIn, Search, ShoppingBag, UserRound } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -8,18 +8,22 @@ import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { Input } from "@/components/ui/input";
 import { cartStorage } from "@/services/storage";
 import { useProducts } from "@/hooks/useDb";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/")({
   component: CatalogPage,
 });
+
 
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
   const [cartCount, setCartCount] = useState(0);
+  const { session, isAdmin } = useAuth();
 
   const { data: products = [] } = useProducts(true);
+
 
   useEffect(() => {
     const refresh = () => {
@@ -66,13 +70,31 @@ function CatalogPage() {
                 </span>
               )}
             </button>
-            <Link to="/admin" aria-label="Admin"
-              className="rounded-full glass p-2 text-muted-foreground transition hover:text-foreground">
-              <LockKeyhole className="h-4 w-4" />
-            </Link>
+            {session ? (
+              <>
+                <Link to="/minha-conta"
+                  className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
+                  <UserRound className="mr-1.5 inline h-4 w-4" />
+                  <span className="hidden sm:inline">Minha conta</span>
+                </Link>
+                {isAdmin && (
+                  <Link to="/admin"
+                    className="hidden rounded-full glass px-3 py-2 text-xs font-medium text-muted-foreground transition hover:text-foreground sm:inline-flex">
+                    Admin
+                  </Link>
+                )}
+              </>
+            ) : (
+              <Link to="/auth"
+                className="rounded-full glass px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-white">
+                <LogIn className="mr-1.5 inline h-4 w-4" />
+                <span className="hidden sm:inline">Entrar</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
+
 
       <section className="relative overflow-hidden border-b border-border/40">
         <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />

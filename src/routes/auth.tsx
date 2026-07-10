@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Acesso admin — Auravit" },
+      { title: "Entrar — Auravit" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { session, loading } = useAuth();
+  const { session, isAdmin, loading } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,8 +30,9 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && session) navigate({ to: "/admin", replace: true });
-  }, [session, loading, navigate]);
+    if (loading || !session) return;
+    navigate({ to: isAdmin ? "/admin" : "/minha-conta", replace: true });
+  }, [session, isAdmin, loading, navigate]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,11 +47,11 @@ function AuthPage() {
           email, password,
           options: {
             data: { name },
-            emailRedirectTo: `${window.location.origin}/admin`,
+            emailRedirectTo: `${window.location.origin}/minha-conta`,
           },
         });
         if (error) throw error;
-        toast.success("Conta criada. Confirme por email se solicitado.");
+        toast.success("Conta criada!");
       }
     } catch (err: any) {
       toast.error(err?.message ?? "Falha ao autenticar");
@@ -65,7 +66,7 @@ function AuthPage() {
         <div className="mb-6 flex flex-col items-center gap-3">
           <Logo size={44} />
           <div className="mt-1 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">
-            <ShieldCheck className="h-3 w-3" /> Área administrativa
+            <ShieldCheck className="h-3 w-3" /> Sua conta Auravit
           </div>
         </div>
 
@@ -74,8 +75,8 @@ function AuthPage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "login"
-            ? "Acesse o painel Auravit com seu email e senha."
-            : "Cadastre-se para acessar. O primeiro cadastro vira admin automaticamente."}
+            ? "Acesse sua conta para acompanhar pedidos e favoritos."
+            : "Crie sua conta para pedir, favoritar e acompanhar o status."}
         </p>
 
         <div className="mt-6 space-y-4">
