@@ -57,13 +57,26 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         const meta = (data.user?.user_metadata ?? {}) as { name?: string };
-        const first = (meta.name ?? email).trim().split(" ")[0];
-        const h = new Date().getHours();
-        const saud = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-        toast.success(`${saud}, ${first}`, {
-          description: "Sessão iniciada — tudo pronto para continuar.",
-          duration: 3200,
+        const rawName = (meta.name ?? email.split("@")[0] ?? "").trim();
+        const first = rawName.split(" ")[0] || "por aqui";
+        const now = new Date();
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const tzShort = tz.split("/").pop()?.replace(/_/g, " ") ?? tz;
+        const hourLabel = new Intl.DateTimeFormat("pt-BR", {
+          hour: "2-digit", minute: "2-digit", timeZone: tz,
+        }).format(now);
+        const h = now.getHours();
+        const period =
+          h < 5 ? { saud: "Boa madrugada", note: "A calmaria da madrugada é sua — bons momentos para focar." }
+          : h < 12 ? { saud: "Bom dia", note: "Comece o dia com energia — seu catálogo está pronto." }
+          : h < 18 ? { saud: "Boa tarde", note: "Uma tarde produtiva combina com escolhas certas." }
+          : h < 22 ? { saud: "Boa noite", note: "Fim de dia merecido — aproveite com tranquilidade." }
+          : { saud: "Boa noite", note: "Silêncio da noite: o momento ideal para decisões refinadas." };
+        toast.success(`${period.saud}, ${first}`, {
+          description: `${period.note} · ${hourLabel} • ${tzShort}`,
+          duration: 3800,
         });
+
       } else {
         const { error } = await supabase.auth.signUp({
           email, password,
