@@ -15,10 +15,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { storage } from "@/services/storage";
+import { allCategories, storage } from "@/services/storage";
 import { useLocalValue } from "@/hooks/useLocalState";
 import { brl } from "@/utils/format";
-import { productProfit, type Product } from "@/types";
+import { productBoxProfit, productProfit, type Product } from "@/types";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -38,6 +38,8 @@ type Form = {
   dosesPerUnit: string; weeksPerDose: string;
   image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
+  hasBox: boolean;
+  boxPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
 };
 
 const empty: Form = {
@@ -45,6 +47,8 @@ const empty: Form = {
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "1", weeksPerDose: "1",
   image: "", available: true, featured: false, publicVisible: true,
+  hasBox: false,
+  boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
 
 const num = (v: string) => Number(v.replace(",", "."));
@@ -56,6 +60,8 @@ export function ProductsTab() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [form, setForm] = useState<Form>(empty);
+
+  const categoryOptions = useMemo(() => allCategories(), [products]);
 
   const filtered = useMemo(() => {
     if (!q.trim()) return products;
@@ -76,8 +82,22 @@ export function ProductsTab() {
       weeksPerDose: String(p.weeksPerDose ?? 1),
       image: p.image,
       available: p.available, featured: p.featured, publicVisible: p.publicVisible,
+      hasBox: !!p.boxPrice,
+      boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
+      boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
+      boxShippingCost: p.boxShippingCost != null ? String(p.boxShippingCost) : "",
+      unitsPerBox: p.unitsPerBox != null ? String(p.unitsPerBox) : "6",
     });
     setOpen(true);
+  };
+
+  // Auto-ativa variação Caixa quando categoria for Tirzepatida
+  const setCategory = (v: string) => {
+    setForm((f) => ({
+      ...f,
+      category: v,
+      hasBox: f.hasBox || v.trim().toLowerCase() === "tirzepatida",
+    }));
   };
 
   const save = () => {
@@ -93,9 +113,23 @@ export function ProductsTab() {
       toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
       return;
     }
+    const boxFields = form.hasBox
+      ? {
+          boxPrice: num(form.boxPrice) || 0,
+          boxCostPrice: num(form.boxCostPrice) || 0,
+          boxShippingCost: num(form.boxShippingCost) || 0,
+          unitsPerBox: num(form.unitsPerBox) || 1,
+        }
+      : {
+          boxPrice: undefined,
+          boxCostPrice: undefined,
+          boxShippingCost: undefined,
+          unitsPerBox: undefined,
+        };
     const list = storage.getProducts();
     const base = {
       ...parsed.data,
+      ...boxFields,
       available: form.available,
       featured: form.featured,
       publicVisible: form.publicVisible,
@@ -131,6 +165,13 @@ export function ProductsTab() {
   });
   const margin = num(form.price) > 0 ? (previewProfit / num(form.price)) * 100 : 0;
 
+  const previewBoxProfit = form.hasBox
+    ? (num(form.boxPrice) || 0) - (num(form.boxCostPrice) || 0) - (num(form.boxShippingCost) || 0)
+    : 0;
+  const boxMargin = form.hasBox && num(form.boxPrice) > 0
+    ? (previewBoxProfit / num(form.boxPrice)) * 100
+    : 0;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -152,6 +193,7 @@ export function ProductsTab() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => {
             const profit = productProfit(p);
+            const boxProfit = productBoxProfit(p);
             return (
               <div key={p.id} className="glass overflow-hidden rounded-2xl animate-fade-in">
                 <div className="aspect-[4/3] overflow-hidden bg-secondary">
@@ -167,6 +209,7 @@ export function ProductsTab() {
                   </div>
 
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-secondary/50 p-2.5 text-[11px]">
+                    <div className="col-span-2 border-b border-border/50 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Ampola</div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="font-mono">{brl(p.costPrice)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="font-mono">{brl(p.shippingCost)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="font-mono">{brl(p.price)}</dd></div>
@@ -174,6 +217,18 @@ export function ProductsTab() {
                       <dt className="text-muted-foreground">Lucro</dt>
                       <dd className={`font-mono font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
                     </div>
+                    {p.boxPrice != null && (
+                      <>
+                        <div className="col-span-2 mt-1 border-b border-border/50 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Caixa ({p.unitsPerBox ?? 1} un)</div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="font-mono">{brl(p.boxCostPrice ?? 0)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="font-mono">{brl(p.boxShippingCost ?? 0)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="font-mono">{brl(p.boxPrice)}</dd></div>
+                        <div className="flex justify-between">
+                          <dt className="text-muted-foreground">Lucro</dt>
+                          <dd className={`font-mono font-semibold ${boxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(boxProfit)}</dd>
+                        </div>
+                      </>
+                    )}
                   </dl>
 
                   <div className="text-[11px] text-muted-foreground">
@@ -226,8 +281,15 @@ export function ProductsTab() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label>Categoria</Label>
-                <Input value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })} />
+                <Input
+                  value={form.category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  list="prod-categories"
+                  placeholder="Ex.: Tirzepatida"
+                />
+                <datalist id="prod-categories">
+                  {categoryOptions.map((c) => <option key={c} value={c} />)}
+                </datalist>
               </div>
               <div>
                 <Label>URL da imagem</Label>
@@ -239,7 +301,7 @@ export function ProductsTab() {
 
             <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
               <legend className="px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Financeiro (uso interno)
+                Ampola (uso interno)
               </legend>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
@@ -264,6 +326,47 @@ export function ProductsTab() {
                   {brl(previewProfit)} {isFinite(margin) && `(${margin.toFixed(0)}%)`}
                 </span>
               </div>
+            </fieldset>
+
+            <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Vender também em caixa
+                </span>
+                <Switch checked={form.hasBox} onCheckedChange={(v) => setForm({ ...form, hasBox: v })} />
+              </div>
+              {form.hasBox && (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-4">
+                    <div>
+                      <Label>Ampolas/caixa</Label>
+                      <Input inputMode="decimal" value={form.unitsPerBox}
+                        onChange={(e) => setForm({ ...form, unitsPerBox: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Custo caixa</Label>
+                      <Input inputMode="decimal" value={form.boxCostPrice}
+                        onChange={(e) => setForm({ ...form, boxCostPrice: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Frete caixa</Label>
+                      <Input inputMode="decimal" value={form.boxShippingCost}
+                        onChange={(e) => setForm({ ...form, boxShippingCost: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Preço caixa</Label>
+                      <Input inputMode="decimal" value={form.boxPrice}
+                        onChange={(e) => setForm({ ...form, boxPrice: e.target.value })} />
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">Lucro caixa</span>
+                    <span className={`font-mono font-semibold ${previewBoxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>
+                      {brl(previewBoxProfit)} {isFinite(boxMargin) && `(${boxMargin.toFixed(0)}%)`}
+                    </span>
+                  </div>
+                </>
+              )}
             </fieldset>
 
             <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
