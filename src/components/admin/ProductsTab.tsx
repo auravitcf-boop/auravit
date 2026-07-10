@@ -23,12 +23,14 @@ import {
 } from "@/components/ui/popover";
 import { brl } from "@/utils/format";
 import { productBoxProfit, productProfit, type Product } from "@/types";
-import { useCategories, useProducts, useProductMutations } from "@/hooks/useDb";
+import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
   description: z.string().trim().max(400, "Descrição muito longa").optional().transform((v) => v ?? ""),
   category: z.string().trim().min(1, "Selecione uma categoria").max(40),
+  subcategory: z.string().trim().max(40).optional().transform((v) => v ?? ""),
+  brand: z.string().trim().max(40).optional().transform((v) => v ?? ""),
   price: z.number({ invalid_type_error: "Preço" }).nonnegative(),
   costPrice: z.number({ invalid_type_error: "Custo" }).nonnegative(),
   shippingCost: z.number({ invalid_type_error: "Frete" }).nonnegative(),
@@ -38,7 +40,7 @@ const schema = z.object({
 });
 
 type Form = {
-  name: string; description: string; category: string;
+  name: string; description: string; category: string; subcategory: string; brand: string;
   price: string; costPrice: string; shippingCost: string;
   dosesPerUnit: string; weeksPerDose: string;
   image: string; available: boolean;
@@ -49,7 +51,7 @@ type Form = {
 };
 
 const empty: Form = {
-  name: "", description: "", category: "",
+  name: "", description: "", category: "", subcategory: "", brand: "",
   price: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
@@ -66,6 +68,8 @@ const num = (v: string) => {
 export function ProductsTab() {
   const { data: products = [] } = useProducts();
   const { data: storedCats = [] } = useCategories();
+  const { data: storedSubs = [] } = useSubcategories();
+  const { data: storedBrands = [] } = useBrands();
   const { create, update, remove } = useProductMutations();
 
   const [q, setQ] = useState("");
@@ -73,23 +77,43 @@ export function ProductsTab() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [form, setForm] = useState<Form>(empty);
+  const [filterCategory, setFilterCategory] = useState<string>("");
+  const [filterSubcategory, setFilterSubcategory] = useState<string>("");
+  const [filterBrand, setFilterBrand] = useState<string>("");
 
   const categoryOptions = useMemo(
-    () => Array.from(new Set([...storedCats, ...products.map((p) => p.category)])).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    () => Array.from(new Set([...storedCats, ...products.map((p) => p.category)].filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt-BR")),
     [products, storedCats],
   );
 
+  const subcategoryOptionsFor = (cat: string) => {
+    const fromStored = storedSubs.filter((s) => s.categoryName === cat).map((s) => s.name);
+    const fromProducts = products.filter((p) => p.category === cat && p.subcategory).map((p) => p.subcategory);
+    return Array.from(new Set([...fromStored, ...fromProducts])).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  };
+
+  const brandOptions = useMemo(
+    () => Array.from(new Set([...storedBrands, ...products.map((p) => p.brand).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [products, storedBrands],
+  );
+
   const filtered = useMemo(() => {
-    if (!q.trim()) return products;
-    return products.filter((p) =>
-      `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q.toLowerCase()));
-  }, [products, q]);
+    return products.filter((p) => {
+      const matchQ = !q.trim() ? true
+        : `${p.name} ${p.category} ${p.subcategory} ${p.brand} ${p.description}`.toLowerCase().includes(q.toLowerCase());
+      const matchCat = !filterCategory || p.category === filterCategory;
+      const matchSub = !filterSubcategory || p.subcategory === filterSubcategory;
+      const matchBrand = !filterBrand || p.brand === filterBrand;
+      return matchQ && matchCat && matchSub && matchBrand;
+    });
+  }, [products, q, filterCategory, filterSubcategory, filterBrand]);
 
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
   const openEdit = (p: Product) => {
     setEditing(p);
     setForm({
       name: p.name, description: p.description, category: p.category,
+      subcategory: p.subcategory ?? "", brand: p.brand ?? "",
       price: String(p.price), costPrice: String(p.costPrice ?? 0), shippingCost: String(p.shippingCost ?? 0),
       dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
@@ -107,6 +131,8 @@ export function ProductsTab() {
     const isTirz = v.trim().toLowerCase() === "tirzepatida";
     setForm((f) => ({
       ...f, category: v,
+      // reset subcategory when category changes
+      subcategory: f.category === v ? f.subcategory : "",
       hasBox: f.hasBox || isTirz,
       ...(isTirz ? { dosesPerUnit: "6", weeksPerDose: "1",
         unitsPerBox: f.unitsPerBox && num(f.unitsPerBox) > 0 ? f.unitsPerBox : "4" } : {}),
@@ -177,7 +203,7 @@ export function ProductsTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produtos, categorias..."
+            placeholder="Buscar produtos, categorias, marcas..."
             className="h-9 border-border/60 bg-white pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -186,6 +212,16 @@ export function ProductsTab() {
             <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         </div>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        <FilterSelect label="Categoria" value={filterCategory} options={categoryOptions}
+          onChange={(v) => { setFilterCategory(v); setFilterSubcategory(""); }} />
+        <FilterSelect label="Subcategoria" value={filterSubcategory}
+          options={filterCategory ? subcategoryOptionsFor(filterCategory) : Array.from(new Set(storedSubs.map(s => s.name).concat(products.map(p => p.subcategory).filter(Boolean)))).sort((a, b) => a.localeCompare(b, "pt-BR"))}
+          onChange={setFilterSubcategory}
+          disabled={false} />
+        <FilterSelect label="Marca" value={filterBrand} options={brandOptions} onChange={setFilterBrand} />
       </div>
 
       {filtered.length === 0 ? (
@@ -214,7 +250,9 @@ export function ProductsTab() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-foreground">{p.name}</div>
-                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{p.category}</div>
+                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground truncate">
+                        {p.category}{p.subcategory ? ` › ${p.subcategory}` : ""}{p.brand ? ` · ${p.brand}` : ""}
+                      </div>
                     </div>
                     <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
                   </div>
@@ -296,6 +334,25 @@ export function ProductsTab() {
                     <div>
                       <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Categoria</Label>
                       <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} />
+                    </div>
+                    <div>
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subcategoria <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
+                      <CategoryPicker
+                        value={form.subcategory}
+                        options={form.category ? subcategoryOptionsFor(form.category) : []}
+                        onChange={(v) => setForm((f) => ({ ...f, subcategory: v }))}
+                        placeholder={form.category ? "Escolha..." : "Selecione a categoria primeiro"}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Marca <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
+                      <CategoryPicker
+                        value={form.brand}
+                        options={brandOptions}
+                        onChange={(v) => setForm((f) => ({ ...f, brand: v }))}
+                      />
                     </div>
                     <div>
                       <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estoque</Label>
@@ -468,7 +525,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-function CategoryPicker({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+function CategoryPicker({ value, options, onChange, placeholder = "Escolha..." }: { value: string; options: string[]; onChange: (v: string) => void; placeholder?: string }) {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
   const filtered = options.filter((o) => o.toLowerCase().includes(term.toLowerCase()));
@@ -477,7 +534,7 @@ function CategoryPicker({ value, options, onChange }: { value: string; options: 
       <PopoverTrigger asChild>
         <button type="button"
           className="mt-1 flex w-full items-center justify-between rounded-md border border-border/60 bg-white/70 px-3 py-2 text-sm">
-          <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || "Escolha..."}</span>
+          <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-muted-foreground" />
         </button>
       </PopoverTrigger>
@@ -503,5 +560,23 @@ function CategoryPicker({ value, options, onChange }: { value: string; options: 
         </ul>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void; disabled?: boolean }) {
+  return (
+    <div className="relative">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 w-full appearance-none rounded-md border border-border/60 bg-white pl-3 pr-8 text-sm text-foreground"
+      >
+        <option value="">Todas as {label.toLowerCase()}</option>
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    </div>
   );
 }

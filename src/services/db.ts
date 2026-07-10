@@ -15,6 +15,8 @@ function mapProduct(r: any): Product {
     name: r.name,
     description: r.description ?? "",
     category: r.category ?? "Geral",
+    subcategory: r.subcategory ?? "",
+    brand: r.brand ?? "",
     price: Number(r.price ?? 0),
     costPrice: Number(r.cost_price ?? 0),
     shippingCost: Number(r.shipping_cost ?? 0),
@@ -38,6 +40,8 @@ function productToRow(p: Partial<Product>): any {
     name: p.name ?? "",
     description: p.description ?? "",
     category: p.category ?? "Geral",
+    subcategory: p.subcategory ?? "",
+    brand: p.brand ?? "",
     price: p.price ?? 0,
     cost_price: p.costPrice ?? 0,
     shipping_cost: p.shippingCost ?? 0,
@@ -175,10 +179,57 @@ export async function createCategory(name: string) {
 export async function renameCategory(oldName: string, newName: string) {
   await supabase.from("categories").update({ name: newName }).eq("name", oldName);
   await supabase.from("products").update({ category: newName }).eq("category", oldName);
+  await (supabase as any).from("subcategories").update({ category_name: newName }).eq("category_name", oldName);
 }
 export async function deleteCategory(name: string, fallback = "Sem categoria") {
   await supabase.from("products").update({ category: fallback }).eq("category", name);
+  await (supabase as any).from("subcategories").delete().eq("category_name", name);
   await supabase.from("categories").delete().eq("name", name);
+}
+
+// ---------- Subcategories ----------
+export type Subcategory = { id: string; name: string; categoryName: string };
+
+export async function listSubcategories(): Promise<Subcategory[]> {
+  const { data, error } = await (supabase as any)
+    .from("subcategories").select("id, name, category_name").order("category_name").order("name");
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ id: r.id, name: r.name, categoryName: r.category_name }));
+}
+export async function createSubcategory(name: string, categoryName: string) {
+  const { error } = await (supabase as any).from("subcategories").insert({ name, category_name: categoryName });
+  if (error) throw error;
+}
+export async function renameSubcategory(id: string, newName: string, oldName: string, categoryName: string) {
+  const { error } = await (supabase as any).from("subcategories").update({ name: newName }).eq("id", id);
+  if (error) throw error;
+  await supabase.from("products").update({ subcategory: newName })
+    .eq("category", categoryName).eq("subcategory", oldName);
+}
+export async function deleteSubcategory(id: string, name: string, categoryName: string) {
+  await supabase.from("products").update({ subcategory: "" })
+    .eq("category", categoryName).eq("subcategory", name);
+  const { error } = await (supabase as any).from("subcategories").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---------- Brands ----------
+export async function listBrands(): Promise<string[]> {
+  const { data, error } = await (supabase as any).from("brands").select("name").order("name");
+  if (error) throw error;
+  return (data ?? []).map((r: any) => r.name);
+}
+export async function createBrand(name: string) {
+  const { error } = await (supabase as any).from("brands").insert({ name });
+  if (error) throw error;
+}
+export async function renameBrand(oldName: string, newName: string) {
+  await (supabase as any).from("brands").update({ name: newName }).eq("name", oldName);
+  await supabase.from("products").update({ brand: newName }).eq("brand", oldName);
+}
+export async function deleteBrand(name: string) {
+  await supabase.from("products").update({ brand: "" }).eq("brand", name);
+  await (supabase as any).from("brands").delete().eq("name", name);
 }
 
 // ---------- Clients ----------

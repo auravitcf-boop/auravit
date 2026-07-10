@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import {
   listProducts, createProduct, updateProduct, deleteProduct,
   listCategories, createCategory, renameCategory, deleteCategory,
+  listSubcategories, createSubcategory, renameSubcategory, deleteSubcategory,
+  listBrands, createBrand, renameBrand, deleteBrand,
   listClients, upsertClient, deleteClient,
   listOrders, createOrder, updateOrderStatus, updateOrderFollowUp,
   deleteOrder, updateOrderDiscount, type OrderInput,
@@ -46,6 +48,7 @@ export function useCategoryMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["categories"] });
+    qc.invalidateQueries({ queryKey: ["subcategories"] });
     qc.invalidateQueries({ queryKey: ["products"] });
   };
   return {
@@ -55,6 +58,53 @@ export function useCategoryMutations() {
       onSuccess: invalidate,
     }),
     remove: useMutation({ mutationFn: (name: string) => deleteCategory(name), onSuccess: invalidate }),
+  };
+}
+
+// -------- Subcategories --------
+export function useSubcategories() {
+  return useQuery({ queryKey: ["subcategories"], queryFn: listSubcategories, staleTime: 30_000 });
+}
+export function useSubcategoryMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["subcategories"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+  };
+  return {
+    create: useMutation({
+      mutationFn: ({ name, categoryName }: { name: string; categoryName: string }) => createSubcategory(name, categoryName),
+      onSuccess: invalidate,
+    }),
+    rename: useMutation({
+      mutationFn: (i: { id: string; newName: string; oldName: string; categoryName: string }) =>
+        renameSubcategory(i.id, i.newName, i.oldName, i.categoryName),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: (i: { id: string; name: string; categoryName: string }) => deleteSubcategory(i.id, i.name, i.categoryName),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+// -------- Brands --------
+export function useBrands() {
+  return useQuery({ queryKey: ["brands"], queryFn: listBrands, staleTime: 30_000 });
+}
+export function useBrandMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["brands"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+  };
+  return {
+    create: useMutation({ mutationFn: (name: string) => createBrand(name), onSuccess: invalidate }),
+    rename: useMutation({
+      mutationFn: ({ oldName, newName }: { oldName: string; newName: string }) => renameBrand(oldName, newName),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: (name: string) => deleteBrand(name), onSuccess: invalidate }),
   };
 }
 
