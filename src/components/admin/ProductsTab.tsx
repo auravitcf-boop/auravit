@@ -288,175 +288,214 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="font-display text-2xl">
-              {editing ? "Editar produto" : "Novo produto"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label>Nome</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            </div>
-            <div>
-              <Label>Descrição</Label>
-              <Textarea rows={3} value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })} />
-            </div>
-            <div>
-              <Label>Categoria</Label>
-              <Input
-                value={form.category}
-                onChange={(e) => setCategory(e.target.value)}
-                list="prod-categories"
-                placeholder="Ex.: Tirzepatida"
-              />
-              <datalist id="prod-categories">
-                {categoryOptions.map((c) => <option key={c} value={c} />)}
-              </datalist>
-            </div>
-
-            <div>
-              <Label>Imagem do produto</Label>
-              <ImageUploader
-                value={form.image}
-                onChange={(v) => setForm({ ...form, image: v })}
-              />
-            </div>
-
-
-            <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
-              <legend className="px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Ampola (uso interno)
-              </legend>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <Label>Preço de custo</Label>
-                  <Input inputMode="decimal" value={form.costPrice}
-                    onChange={(e) => setForm({ ...form, costPrice: e.target.value })} />
+        <DialogContent className="glass-strong max-h-[92vh] overflow-hidden p-0 sm:max-w-3xl">
+          <div className="flex max-h-[92vh] flex-col">
+            <DialogHeader className="border-b border-border/60 bg-gradient-to-b from-white/70 to-white/30 px-6 pb-5 pt-6">
+              <div className="flex items-center gap-3">
+                <div className="grid h-11 w-11 place-items-center rounded-2xl gradient-brand text-primary-foreground shadow-elegant">
+                  <Package className="h-5 w-5" />
                 </div>
                 <div>
-                  <Label>Frete</Label>
-                  <Input inputMode="decimal" value={form.shippingCost}
-                    onChange={(e) => setForm({ ...form, shippingCost: e.target.value })} />
-                </div>
-                <div>
-                  <Label>Preço de venda</Label>
-                  <Input inputMode="decimal" value={form.price}
-                    onChange={(e) => setForm({ ...form, price: e.target.value })} />
+                  <DialogTitle className="font-display text-2xl leading-tight">
+                    {editing ? "Editar produto" : "Novo produto"}
+                  </DialogTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Preencha as informações abaixo. Campos com margem e protocolo aparecem só no admin.
+                  </p>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2 text-xs">
-                <span className="text-muted-foreground">Lucro estimado</span>
-                <span className={`font-mono font-semibold ${previewProfit >= 0 ? "text-leaf" : "text-destructive"}`}>
-                  {brl(previewProfit)} {isFinite(margin) && `(${margin.toFixed(0)}%)`}
-                </span>
-              </div>
-            </fieldset>
+            </DialogHeader>
 
-            <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Vender também em caixa
-                </span>
-                <Switch checked={form.hasBox} onCheckedChange={(v) => setForm({ ...form, hasBox: v })} />
-              </div>
-              {form.hasBox && (
-                <>
-                  <div className="grid gap-3 sm:grid-cols-4">
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+              <FormSection
+                index="01"
+                title="Informações do produto"
+                hint="O que o cliente vê no catálogo público."
+              >
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Nome
+                    </Label>
+                    <Input
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Ex.: Tirzepatida 15 mg"
+                      className="mt-1 h-11 bg-white/70"
+                    />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-[1fr_1fr]">
                     <div>
-                      <Label>Ampolas/caixa</Label>
-                      <Input inputMode="decimal" value={form.unitsPerBox}
-                        onChange={(e) => setForm({ ...form, unitsPerBox: e.target.value })} />
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Categoria
+                      </Label>
+                      <CategoryPicker
+                        value={form.category}
+                        options={categoryOptions}
+                        onChange={(v) => setCategory(v)}
+                      />
                     </div>
                     <div>
-                      <Label>Custo caixa</Label>
-                      <Input inputMode="decimal" value={form.boxCostPrice}
-                        onChange={(e) => setForm({ ...form, boxCostPrice: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Frete caixa</Label>
-                      <Input inputMode="decimal" value={form.boxShippingCost}
-                        onChange={(e) => setForm({ ...form, boxShippingCost: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Preço caixa</Label>
-                      <Input inputMode="decimal" value={form.boxPrice}
-                        onChange={(e) => setForm({ ...form, boxPrice: e.target.value })} />
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Estoque
+                      </Label>
+                      <div className="mt-1 grid grid-cols-2 gap-1 rounded-full border border-border/60 bg-white/70 p-1 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setForm({ ...form, stock: "ready" })}
+                          className={`rounded-full px-3 py-2 font-semibold transition ${
+                            form.stock === "ready"
+                              ? "gradient-leaf text-white shadow-sm"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          Pronta entrega
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setForm({ ...form, stock: "preorder" })}
+                          className={`rounded-full px-3 py-2 font-semibold transition ${
+                            form.stock === "preorder"
+                              ? "bg-foreground text-white shadow-sm"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          Sob encomenda
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2 text-xs">
-                    <span className="text-muted-foreground">Lucro caixa</span>
-                    <span className={`font-mono font-semibold ${previewBoxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>
-                      {brl(previewBoxProfit)} {isFinite(boxMargin) && `(${boxMargin.toFixed(0)}%)`}
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Descrição
+                    </Label>
+                    <Textarea
+                      rows={3}
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      placeholder="Breve descrição comercial exibida no catálogo."
+                      className="mt-1 bg-white/70"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Imagem do produto
+                    </Label>
+                    <ImageUploader
+                      value={form.image}
+                      onChange={(v) => setForm({ ...form, image: v })}
+                    />
+                  </div>
+                </div>
+              </FormSection>
+
+              <FormSection
+                index="02"
+                title="Preço & margem — ampola"
+                hint="Só o preço de venda aparece publicamente."
+              >
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <MoneyField label="Custo" value={form.costPrice}
+                    onChange={(v) => setForm({ ...form, costPrice: v })} />
+                  <MoneyField label="Frete" value={form.shippingCost}
+                    onChange={(v) => setForm({ ...form, shippingCost: v })} />
+                  <MoneyField label="Venda" value={form.price} accent
+                    onChange={(v) => setForm({ ...form, price: v })} />
+                </div>
+                <ProfitBar label="Lucro por ampola" value={previewProfit} pct={margin} />
+              </FormSection>
+
+              <FormSection
+                index="03"
+                title="Venda em caixa"
+                hint="Opcional — ativa uma segunda variante do produto."
+                right={
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      {form.hasBox ? "Ativa" : "Desativada"}
                     </span>
+                    <Switch checked={form.hasBox}
+                      onCheckedChange={(v) => setForm({ ...form, hasBox: v })} />
                   </div>
-                </>
-              )}
-            </fieldset>
+                }
+              >
+                {form.hasBox ? (
+                  <>
+                    <div className="grid gap-3 sm:grid-cols-4">
+                      <div>
+                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Ampolas/caixa
+                        </Label>
+                        <Input inputMode="decimal" value={form.unitsPerBox}
+                          onChange={(e) => setForm({ ...form, unitsPerBox: e.target.value })}
+                          className="mt-1 h-11 bg-white/70 font-mono" />
+                      </div>
+                      <MoneyField label="Custo" value={form.boxCostPrice}
+                        onChange={(v) => setForm({ ...form, boxCostPrice: v })} />
+                      <MoneyField label="Frete" value={form.boxShippingCost}
+                        onChange={(v) => setForm({ ...form, boxShippingCost: v })} />
+                      <MoneyField label="Venda" value={form.boxPrice} accent
+                        onChange={(v) => setForm({ ...form, boxPrice: v })} />
+                    </div>
+                    <ProfitBar label="Lucro por caixa" value={previewBoxProfit} pct={boxMargin} />
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Ative para vender também em caixa (múltiplas ampolas por unidade).
+                  </p>
+                )}
+              </FormSection>
 
-            <fieldset className="rounded-2xl border border-border/60 bg-white/40 p-4">
-              <legend className="px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Protocolo de tratamento (follow-up)
-              </legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label>Doses por unidade</Label>
-                  <Input inputMode="decimal" value={form.dosesPerUnit}
-                    onChange={(e) => setForm({ ...form, dosesPerUnit: e.target.value })} />
+              <FormSection
+                index="04"
+                title="Protocolo de tratamento"
+                hint="Usado para gerar alertas de follow-up automáticos."
+              >
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Doses por unidade
+                    </Label>
+                    <Input inputMode="decimal" value={form.dosesPerUnit}
+                      onChange={(e) => setForm({ ...form, dosesPerUnit: e.target.value })}
+                      className="mt-1 h-11 bg-white/70 font-mono" />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Semanas por dose
+                    </Label>
+                    <Input inputMode="decimal" value={form.weeksPerDose}
+                      onChange={(e) => setForm({ ...form, weeksPerDose: e.target.value })}
+                      className="mt-1 h-11 bg-white/70 font-mono" />
+                  </div>
                 </div>
-                <div>
-                  <Label>Semanas por dose</Label>
-                  <Input inputMode="decimal" value={form.weeksPerDose}
-                    onChange={(e) => setForm({ ...form, weeksPerDose: e.target.value })} />
-                </div>
-              </div>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                Ex.: tirzepatida = 6 doses/un e 1 sem/dose → alerta na 5ª semana.
-              </p>
-            </fieldset>
+                <p className="mt-2 rounded-xl bg-secondary/60 px-3 py-2 text-[11px] text-muted-foreground">
+                  Ex.: tirzepatida = 6 doses/un e 1 sem/dose → alerta na 5ª semana.
+                </p>
+              </FormSection>
 
-            <div>
-              <Label>Disponibilidade de estoque</Label>
-              <div className="mt-1 grid grid-cols-2 gap-1 rounded-full bg-secondary/60 p-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, stock: "ready" })}
-                  className={`rounded-full px-3 py-2 font-semibold transition ${
-                    form.stock === "ready" ? "bg-white text-leaf shadow-sm" : "text-muted-foreground"
-                  }`}
-                >
-                  Pronta entrega
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, stock: "preorder" })}
-                  className={`rounded-full px-3 py-2 font-semibold transition ${
-                    form.stock === "preorder" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"
-                  }`}
-                >
-                  Sob encomenda
-                </button>
-              </div>
+              <FormSection index="05" title="Visibilidade" hint="Controle onde e como o produto aparece.">
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <Toggle label="Disponível" checked={form.available}
+                    onChange={(v) => setForm({ ...form, available: v })} />
+                  <Toggle label="Em destaque" checked={form.featured}
+                    onChange={(v) => setForm({ ...form, featured: v })} />
+                  <Toggle label="Exibir no catálogo" checked={form.publicVisible}
+                    onChange={(v) => setForm({ ...form, publicVisible: v })} />
+                </div>
+              </FormSection>
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-3">
-              <Toggle label="Disponível" checked={form.available}
-                onChange={(v) => setForm({ ...form, available: v })} />
-              <Toggle label="Em destaque" checked={form.featured}
-                onChange={(v) => setForm({ ...form, featured: v })} />
-              <Toggle label="Exibir no catálogo" checked={form.publicVisible}
-                onChange={(v) => setForm({ ...form, publicVisible: v })} />
-            </div>
-
+            <DialogFooter className="border-t border-border/60 bg-white/40 px-6 py-4">
+              <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button onClick={save} className="gradient-brand text-primary-foreground shadow-elegant">
+                {editing ? "Salvar alterações" : "Cadastrar produto"}
+              </Button>
+            </DialogFooter>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="gradient-brand text-primary-foreground">Salvar</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
