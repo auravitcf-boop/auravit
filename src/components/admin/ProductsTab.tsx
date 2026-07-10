@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from "react";
-import { ImagePlus, Pencil, PackagePlus, Search, Trash2, X } from "lucide-react";
+import {
+  Check, ChevronDown, ImagePlus, Package, Pencil, PackagePlus, Plus,
+  Search, Sparkles, Trash2, X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,10 +18,14 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Popover, PopoverContent, PopoverTrigger,
+} from "@/components/ui/popover";
 import { allCategories, storage } from "@/services/storage";
 import { useLocalValue } from "@/hooks/useLocalState";
 import { brl } from "@/utils/format";
 import { productBoxProfit, productProfit, type Product } from "@/types";
+
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
