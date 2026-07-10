@@ -123,6 +123,9 @@ function CatalogPage() {
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }), replace: false });
   const setPageSize = (s: number) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, size: s, page: 1 }), replace: true });
+  const setSort = (s: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, sort: s, page: 1 }), replace: true });
+
   const clearFilters = () =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }), replace: true });
 
