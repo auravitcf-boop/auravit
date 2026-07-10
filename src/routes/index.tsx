@@ -16,7 +16,19 @@ import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
 import { useCartCount } from "@/hooks/useCart";
 
+const PAGE_SIZE_OPTIONS = [12, 24, 48, 96] as const;
+
+const catalogSearchSchema = z.object({
+  q: fallback(z.string(), "").default(""),
+  cat: fallback(z.string(), "Todos").default("Todos"),
+  sub: fallback(z.string(), "").default(""),
+  brand: fallback(z.string(), "").default(""),
+  page: fallback(z.number().int(), 1).default(1),
+  size: fallback(z.number().int(), 24).default(24),
+});
+
 export const Route = createFileRoute("/")({
+  validateSearch: zodValidator(catalogSearchSchema),
   head: () => ({
     meta: [
       { title: "Auravit — Catálogo premium e pedidos por WhatsApp" },
