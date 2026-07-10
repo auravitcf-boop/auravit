@@ -235,7 +235,12 @@ function CatalogPage() {
   );
 }
 
+function slugify(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 function Greeting({ name }: { name: string | null }) {
+
   const [saudacao, setSaudacao] = useState<string | null>(null);
   useEffect(() => {
     const h = new Date().getHours();
