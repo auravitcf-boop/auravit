@@ -88,7 +88,7 @@ function CatalogPage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
           <div className="flex flex-col justify-center animate-fade-in">
             <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3 py-1 text-xs font-medium text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> Catálogo curado
+              Auravit
             </span>
             <h1 className="mt-5 font-display text-5xl leading-[1.05] tracking-tight text-foreground md:text-6xl">
               Rituais premium para o seu bem-estar diário.
