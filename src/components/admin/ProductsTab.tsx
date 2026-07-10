@@ -57,7 +57,11 @@ const empty: Form = {
   boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
 
-const num = (v: string) => Number(v.replace(",", "."));
+const num = (v: string) => {
+  const t = v.trim();
+  if (!t) return 0;
+  return Number(t.replace(",", "."));
+};
 
 export function ProductsTab() {
   const { data: products = [] } = useProducts();
