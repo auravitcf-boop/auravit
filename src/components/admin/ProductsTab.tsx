@@ -515,16 +515,184 @@ export function ProductsTab() {
   );
 }
 
-function Toggle({
-  label, checked, onChange,
-}: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function FormSection({
+  index, title, hint, right, children,
+}: {
+  index: string;
+  title: string;
+  hint?: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <label className="glass flex cursor-pointer items-center justify-between rounded-xl px-3 py-2">
-      <span className="text-xs font-medium">{label}</span>
-      <Switch checked={checked} onCheckedChange={onChange} />
-    </label>
+    <section className="rounded-2xl border border-border/60 bg-white/50 p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset]">
+      <header className="mb-4 flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-secondary font-mono text-[11px] font-semibold text-primary">
+            {index}
+          </span>
+          <div>
+            <h4 className="font-display text-base leading-tight text-foreground">{title}</h4>
+            {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
+          </div>
+        </div>
+        {right}
+      </header>
+      <div className="space-y-3">{children}</div>
+    </section>
   );
 }
+
+function MoneyField({
+  label, value, onChange, accent,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  accent?: boolean;
+}) {
+  return (
+    <div>
+      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </Label>
+      <div className="relative mt-1">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+          R$
+        </span>
+        <Input
+          inputMode="decimal"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="0,00"
+          className={`h-11 bg-white/70 pl-9 font-mono ${accent ? "border-primary/40 ring-1 ring-primary/10" : ""}`}
+        />
+      </div>
+    </div>
+  );
+}
+
+function ProfitBar({ label, value, pct }: { label: string; value: number; pct: number }) {
+  const positive = value >= 0;
+  const width = Math.max(0, Math.min(100, Math.abs(pct)));
+  return (
+    <div className="mt-3 rounded-xl border border-border/60 bg-secondary/40 p-3">
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">{label}</span>
+        <span className={`font-mono font-semibold ${positive ? "text-leaf" : "text-destructive"}`}>
+          {brl(value)} {isFinite(pct) && <span className="ml-1 opacity-70">({pct.toFixed(0)}%)</span>}
+        </span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/60">
+        <div
+          className={`h-full rounded-full transition-all ${positive ? "gradient-leaf" : "bg-destructive"}`}
+          style={{ width: `${width}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function CategoryPicker({
+  value, options, onChange,
+}: {
+  value: string;
+  options: string[];
+  onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? options.filter((o) => o.toLowerCase().includes(q)) : options;
+  }, [options, query]);
+
+  const exists = options.some((o) => o.toLowerCase() === query.trim().toLowerCase());
+  const canCreate = query.trim().length >= 2 && !exists;
+
+  const commit = (v: string) => {
+    onChange(v);
+    setOpen(false);
+    setQuery("");
+  };
+
+  const create = () => {
+    const v = query.trim();
+    if (v.length < 2) return;
+    if (!options.some((o) => o.toLowerCase() === v.toLowerCase())) {
+      storage.setCategories(Array.from(new Set([...storage.getCategories(), v])));
+      toast.success(`Categoria "${v}" criada`);
+    }
+    commit(v);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="mt-1 flex h-11 w-full items-center justify-between rounded-md border border-input bg-white/70 px-3 text-sm hover:bg-white focus:outline-none focus:ring-2 focus:ring-ring/40"
+        >
+          <span className={value ? "text-foreground" : "text-muted-foreground"}>
+            {value || "Selecionar categoria"}
+          </span>
+          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[--radix-popover-trigger-width] p-0">
+        <div className="border-b border-border/60 p-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (canCreate) create();
+                  else if (filtered[0]) commit(filtered[0]);
+                }
+              }}
+              placeholder="Buscar ou criar..."
+              className="h-9 pl-8"
+              autoFocus
+            />
+          </div>
+        </div>
+        <div className="max-h-56 overflow-y-auto p-1">
+          {filtered.length === 0 && !canCreate && (
+            <div className="px-2 py-3 text-center text-xs text-muted-foreground">
+              Digite ao menos 2 letras para criar
+            </div>
+          )}
+          {filtered.map((o) => (
+            <button
+              key={o}
+              type="button"
+              onClick={() => commit(o)}
+              className="flex w-full items-center justify-between rounded-md px-2 py-2 text-sm hover:bg-secondary"
+            >
+              <span>{o}</span>
+              {value === o && <Check className="h-4 w-4 text-primary" />}
+            </button>
+          ))}
+        </div>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={create}
+            className="flex w-full items-center gap-2 border-t border-border/60 bg-secondary/50 px-3 py-2.5 text-sm font-medium text-primary hover:bg-secondary"
+          >
+            <Plus className="h-4 w-4" />
+            Criar "{query.trim()}"
+          </button>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 
 const MAX_IMAGE_BYTES = 2_500_000; // ~2.5 MB após compressão
 
