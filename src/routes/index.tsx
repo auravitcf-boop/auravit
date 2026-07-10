@@ -121,6 +121,8 @@ function CatalogPage() {
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, sub: s, page: 1 }) });
   const setBrand = (b: string) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, brand: b, page: 1 }) });
+  const setStock = (s: string) =>
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, stock: s, page: 1 }) });
   const setPage = (p: number) =>
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, page: p }) });
   const setPageSize = (s: number) =>
@@ -129,7 +131,7 @@ function CatalogPage() {
     navigate({ search: (prev: CatalogSearch) => ({ ...prev, sort: s, page: 1 }) });
 
   const clearFilters = () =>
-    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", page: 1 }) });
+    navigate({ search: (prev: CatalogSearch) => ({ ...prev, q: "", cat: "Todos", sub: "", brand: "", stock: "all", page: 1 }) });
 
 
   const cartCount = useCartCount();
