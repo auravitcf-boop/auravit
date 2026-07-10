@@ -85,46 +85,72 @@ function CatalogPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-[1.05fr_1fr] md:py-28">
           <div className="flex flex-col justify-center animate-fade-in">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3 py-1 text-xs font-medium text-primary">
-              Auravit
+            <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              Auravit · Saúde &amp; Performance
             </span>
-            <h1 className="mt-5 font-display text-5xl leading-[1.05] tracking-tight text-foreground md:text-6xl">
-              Rituais premium para o seu bem-estar diário.
+            <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
+              Protocolos premium, <br className="hidden sm:block" />
+              <span className="italic text-primary">acompanhamento próximo.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-base text-muted-foreground">
-              Descubra a seleção Auravit — produtos escolhidos para elevar sua rotina,
-              com pedido direto pelo WhatsApp e atendimento próximo.
+            <div className="mt-5 h-px w-24 gold-underline" />
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+              Tirzepatida, peptídeos e suplementação de alta performance com curadoria clínica
+              e atendimento direto pelo WhatsApp — do primeiro contato ao follow-up de tratamento.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <a
                 href="#catalogo"
-                className="rounded-full gradient-brand px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:opacity-95"
+                className="rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
               >
-                Explorar catálogo
+                Ver catálogo completo
               </a>
               <a
-                href="#destaques"
-                className="rounded-full glass px-6 py-3 text-sm font-medium text-foreground transition hover:bg-white"
+                href="#sobre"
+                className="rounded-full border border-border/70 bg-white/50 px-7 py-3.5 text-sm font-semibold text-foreground transition hover:bg-white"
               >
-                Ver destaques
+                Como funciona
               </a>
+            </div>
+            <div className="mt-10 grid max-w-md grid-cols-3 gap-4 text-center">
+              {[
+                { k: "100%", v: "Procedência verificada" },
+                { k: "1:1", v: "Atendimento consultivo" },
+                { k: "24h", v: "Resposta pelo WhatsApp" },
+              ].map((s) => (
+                <div key={s.v} className="rounded-2xl border border-border/60 bg-white/50 p-3">
+                  <div className="font-display text-lg text-primary">{s.k}</div>
+                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                    {s.v}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
           <div className="relative animate-fade-in">
-            <div className="absolute -left-6 -top-6 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
-            <div className="absolute -bottom-8 -right-6 h-52 w-52 rounded-full bg-leaf/30 blur-3xl" />
-            <div className="glass-strong relative overflow-hidden rounded-[2rem] p-2 shadow-2xl">
+            <div className="absolute -left-10 -top-10 h-48 w-48 rounded-full bg-primary/25 blur-3xl" />
+            <div className="absolute -bottom-10 -right-8 h-56 w-56 rounded-full bg-gold/25 blur-3xl" />
+            <div className="glass-strong relative overflow-hidden rounded-[2rem] p-2">
               <img
                 src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=1200&auto=format&fit=crop"
                 alt="Coleção Auravit"
-                className="h-[420px] w-full rounded-[1.6rem] object-cover"
+                className="h-[440px] w-full rounded-[1.6rem] object-cover"
               />
+              <div className="pointer-events-none absolute inset-2 rounded-[1.6rem] ring-1 ring-white/40" />
+            </div>
+            <div className="glass absolute -bottom-6 left-6 hidden items-center gap-3 rounded-2xl px-4 py-3 sm:flex">
+              <div className="grid h-9 w-9 place-items-center rounded-full gradient-gold text-[13px] font-bold text-foreground">A+</div>
+              <div>
+                <div className="text-xs font-semibold text-foreground">Follow-up clínico</div>
+                <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Alerta na 5ª semana</div>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
 
       {/* Featured */}
       {featured.length > 0 && (
