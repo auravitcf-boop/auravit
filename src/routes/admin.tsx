@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
-  AlarmClock, BarChart3, FolderTree, LogOut, Package,
+  AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Circle, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { CategoriesTab } from "@/components/admin/CategoriesTab";
 import { OrdersTab } from "@/components/admin/OrdersTab";
 import { FollowUpsTab } from "@/components/admin/FollowUpsTab";
 import { ExpensesTab } from "@/components/admin/ExpensesTab";
+import { OperationTab } from "@/components/admin/OperationTab";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -34,10 +35,13 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses";
+type Tab = "dashboard" | "operation" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses";
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
-  { group: "Visão geral", items: [{ id: "dashboard", label: "Dashboard", icon: BarChart3 }] },
+  { group: "Visão geral", items: [
+    { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+    { id: "operation", label: "Operação do Dia", icon: Activity },
+  ]},
   { group: "Catálogo", items: [
     { id: "products", label: "Produtos", icon: Package },
     { id: "categories", label: "Categorias", icon: FolderTree },
@@ -54,6 +58,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Métricas consolidadas de vendas, catálogo e retenção." },
+  operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Painel em tempo real dos pedidos, entregadores e pagamentos do dia." },
   products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastro, estoque, custo e margens por item." },
   categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Organização e agrupamento do catálogo." },
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base ativa, contato e histórico de pedidos." },
@@ -140,6 +145,7 @@ function AdminPage() {
           <main className="flex-1 px-4 py-8 sm:px-8 sm:py-10">
             <div className="mx-auto max-w-7xl animate-fade-in">
               {tab === "dashboard" && <DashboardTab />}
+              {tab === "operation" && <OperationTab />}
               {tab === "products" && <ProductsTab />}
               {tab === "categories" && <CategoriesTab />}
               {tab === "clients" && <ClientsTab />}
@@ -161,7 +167,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: cats = [] } = useCategories();
   const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, followups: null,
+    dashboard: null, operation: null, followups: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
