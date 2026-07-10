@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
-  AlarmClock, BarChart3, FolderTree, LogOut, Package,
+  AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Circle, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { CategoriesTab } from "@/components/admin/CategoriesTab";
 import { OrdersTab } from "@/components/admin/OrdersTab";
 import { FollowUpsTab } from "@/components/admin/FollowUpsTab";
 import { ExpensesTab } from "@/components/admin/ExpensesTab";
+import { OperationTab } from "@/components/admin/OperationTab";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
