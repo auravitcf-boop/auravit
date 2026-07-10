@@ -341,7 +341,7 @@ function CatalogPage() {
               </button>
             )}
           </div>
-        ) : !hasActiveFilters && categories.length > 2 ? (
+        ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
           <div className="space-y-12">
             {categories.filter((c) => c !== "Todos").map((cat) => {
               const items = visible.filter((p) => p.category === cat);
