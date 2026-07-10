@@ -12,6 +12,10 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -192,7 +196,10 @@ function OrderCard({
             {timeAgo(order.createdAt)} · <span className="num">{brl(order.total)}</span> · {order.items.length} it.
           </div>
         </div>
-        <Badge variant="outline" className="text-[10px]">{ORDER_STATUS_LABEL[order.status]}</Badge>
+        <div className="flex flex-col items-end gap-1.5">
+          <Badge variant="outline" className="text-[10px]">{ORDER_STATUS_LABEL[order.status]}</Badge>
+          <QuickMessageMenu order={order} />
+        </div>
       </div>
 
       {nextStatus === "delivering" && (
@@ -246,6 +253,90 @@ function OrderCard({
         </Button>
       </div>
     </li>
+  );
+}
+
+// ----------------- Quick WhatsApp messages -----------------
+type MsgTemplate = { key: string; label: string; build: (o: Order) => string };
+
+const MSG_TEMPLATES: MsgTemplate[] = [
+  {
+    key: "confirm",
+    label: "Confirmação do pedido",
+    build: (o) =>
+      `Olá, ${o.clientName}! Confirmamos o seu pedido no valor de ${brl(o.total)}. ` +
+      `Já estamos preparando com carinho e avisamos assim que sair para entrega. 💚`,
+  },
+  {
+    key: "separating",
+    label: "Em separação",
+    build: (o) =>
+      `Oi, ${o.clientName}! Seu pedido (${brl(o.total)}) já está em separação por aqui. ` +
+      `Em instantes ele sai para entrega!`,
+  },
+  {
+    key: "delivering",
+    label: "Saiu para entrega",
+    build: (o) =>
+      `Boa notícia, ${o.clientName}! Seu pedido acabou de sair para entrega${
+        o.delivererName ? ` com ${o.delivererName}` : ""
+      }. Já já chega aí. 🛵`,
+  },
+  {
+    key: "delay",
+    label: "Atraso na entrega",
+    build: (o) =>
+      `Oi, ${o.clientName}, tudo bem? Passando para avisar que o seu pedido está com um pequeno atraso. ` +
+      `Já estamos resolvendo e chegamos o mais rápido possível. Obrigado pela paciência! 🙏`,
+  },
+  {
+    key: "payment",
+    label: "Cobrança / pagamento",
+    build: (o) =>
+      `Olá, ${o.clientName}! Consta em aberto o pagamento do seu pedido no valor de ${brl(o.total)}. ` +
+      `Pode nos confirmar por aqui quando efetuar? Qualquer dúvida estamos à disposição. 🙌`,
+  },
+  {
+    key: "delivered",
+    label: "Agradecimento pós-entrega",
+    build: (o) =>
+      `${o.clientName}, obrigado pela preferência! 💚 Esperamos que goste do seu pedido. ` +
+      `Se puder, nos conte o que achou — sua opinião é muito importante pra gente.`,
+  },
+];
+
+function QuickMessageMenu({ order }: { order: Order }) {
+  const phone = (order.clientPhone ?? "").replace(/\D/g, "");
+  const disabled = !phone;
+
+  const send = (tpl: MsgTemplate) => {
+    const text = encodeURIComponent(tpl.build(order));
+    window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled}
+          title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
+          className="h-6 gap-1 rounded-full border-leaf/30 px-2 text-[10.5px] text-leaf hover:bg-leaf/10"
+        >
+          <MessageCircle className="h-3 w-3" /> WhatsApp
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel className="text-[11px]">Modelos rápidos</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {MSG_TEMPLATES.map((tpl) => (
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs">
+            {tpl.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
