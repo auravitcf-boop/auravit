@@ -328,14 +328,14 @@ export function ProductsTab() {
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Doses por ampola</Label>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Doses por ampola <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
                     <Input value={form.dosesPerUnit} onChange={(e) => setForm({ ...form, dosesPerUnit: e.target.value })}
-                      inputMode="numeric" className="mt-1 bg-white/70" />
+                      inputMode="numeric" placeholder="Deixe vazio para ocultar" className="mt-1 bg-white/70" />
                   </div>
                   <div>
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Semanas entre doses</Label>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Semanas entre doses <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional)</span></Label>
                     <Input value={form.weeksPerDose} onChange={(e) => setForm({ ...form, weeksPerDose: e.target.value })}
-                      inputMode="numeric" className="mt-1 bg-white/70" />
+                      inputMode="numeric" placeholder="Deixe vazio para ocultar" className="mt-1 bg-white/70" />
                   </div>
                 </div>
                 <div className="mt-3 rounded-xl bg-secondary/60 p-3 text-xs">
