@@ -71,15 +71,22 @@ function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="mb-6">
-          <h1 className="font-display text-4xl">Painel Auravit</h1>
-          <p className="text-sm text-muted-foreground">
-            Gerencie produtos, clientes, pedidos e follow-ups de tratamento.
-          </p>
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
+              Painel administrativo
+            </span>
+            <h1 className="mt-2 font-display text-4xl md:text-5xl">Central Auravit</h1>
+            <div className="mt-3 h-px w-20 gold-underline" />
+            <p className="mt-3 max-w-xl text-sm text-muted-foreground">
+              Gestão completa de produtos, clientes, pedidos e follow-ups clínicos —
+              tudo em um só lugar.
+            </p>
+          </div>
         </div>
 
-        <nav className="glass mb-6 flex flex-wrap gap-1 rounded-full p-1">
+        <nav className="glass mb-8 flex flex-wrap gap-1 rounded-2xl p-1.5">
           {TABS.map((t) => {
             const active = tab === t.id;
             const Icon = t.icon;
@@ -87,10 +94,10 @@ function AdminPage() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
                   active
-                    ? "gradient-brand text-primary-foreground shadow"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "gradient-brand text-primary-foreground shadow-elegant"
+                    : "text-muted-foreground hover:bg-white/60 hover:text-foreground"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -112,3 +119,4 @@ function AdminPage() {
     </div>
   );
 }
+

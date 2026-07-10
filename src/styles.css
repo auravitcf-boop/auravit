@@ -121,60 +121,85 @@
   html, body {
     font-family: var(--font-sans);
     background:
-      radial-gradient(1100px 600px at 8% -10%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 60%),
-      radial-gradient(900px 500px at 108% 8%, color-mix(in oklab, var(--gold) 12%, transparent), transparent 55%),
-      radial-gradient(700px 400px at 50% 110%, color-mix(in oklab, var(--leaf) 10%, transparent), transparent 60%),
+      radial-gradient(1200px 640px at 6% -12%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 62%),
+      radial-gradient(900px 500px at 108% 6%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 58%),
+      radial-gradient(720px 420px at 50% 118%, color-mix(in oklab, var(--leaf) 8%, transparent), transparent 60%),
       var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01" 1, "cv11" 1;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     font-weight: 600;
   }
 
-  h1 { font-weight: 700; }
+  h1 { font-weight: 700; letter-spacing: -0.03em; }
 
   .font-mono, code, kbd {
     font-family: var(--font-mono);
-    font-feature-settings: "tnum" 1;
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+    color: var(--foreground);
   }
 }
 
 @utility glass {
-  background: color-mix(in oklab, white 68%, transparent);
-  backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid color-mix(in oklab, white 75%, transparent);
+  background: color-mix(in oklab, white 74%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid color-mix(in oklab, white 78%, transparent);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.7) inset,
-    0 24px 48px -24px color-mix(in oklab, var(--brand) 28%, transparent);
+    0 1px 0 0 rgba(255, 255, 255, 0.75) inset,
+    0 12px 32px -16px color-mix(in oklab, var(--brand) 22%, transparent),
+    0 28px 60px -28px color-mix(in oklab, var(--brand) 28%, transparent);
 }
 
 @utility glass-strong {
-  background: color-mix(in oklab, white 85%, transparent);
-  backdrop-filter: blur(24px) saturate(170%);
-  border: 1px solid color-mix(in oklab, white 82%, transparent);
-  box-shadow: 0 34px 68px -32px color-mix(in oklab, var(--brand) 38%, transparent);
+  background: color-mix(in oklab, white 88%, transparent);
+  backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid color-mix(in oklab, white 84%, transparent);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
+    0 40px 80px -36px color-mix(in oklab, var(--brand) 34%, transparent);
 }
 
 @utility glass-dark {
-  background: color-mix(in oklab, var(--foreground) 82%, transparent);
-  backdrop-filter: blur(20px) saturate(150%);
+  background: color-mix(in oklab, var(--foreground) 84%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid color-mix(in oklab, white 12%, transparent);
   color: white;
 }
 
 @utility gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand), color-mix(in oklab, var(--brand) 55%, var(--leaf)));
+  background-image: linear-gradient(135deg, var(--brand) 0%, color-mix(in oklab, var(--brand) 50%, var(--leaf)) 100%);
 }
 
 @utility gradient-gold {
   background-image: linear-gradient(135deg, var(--gold), color-mix(in oklab, var(--gold) 60%, white));
 }
 
+@utility gold-underline {
+  background-image: linear-gradient(90deg, transparent, var(--gold), transparent);
+  height: 1px;
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
+
+@utility shadow-elegant {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.6) inset,
+    0 24px 48px -24px color-mix(in oklab, var(--brand) 30%, transparent);
+}
+
+@utility ring-gold {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 55%, transparent);
+}
+

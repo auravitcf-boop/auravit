@@ -1,4 +1,4 @@
-export function Logo({ size = 40 }: { size?: number }) {
+export function Logo({ size = 40, tagline = true }: { size?: number; tagline?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <svg
@@ -9,28 +9,32 @@ export function Logo({ size = 40 }: { size?: number }) {
         aria-hidden
       >
         <defs>
-          <linearGradient id="auravit-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1E88F0" />
-            <stop offset="100%" stopColor="#0B6ACF" />
+          <linearGradient id="auravit-emerald" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0f6b52" />
+            <stop offset="100%" stopColor="#0a4a39" />
+          </linearGradient>
+          <linearGradient id="auravit-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#e6c46a" />
+            <stop offset="100%" stopColor="#b78d2e" />
           </linearGradient>
         </defs>
-        <circle cx="24" cy="24" r="22" fill="url(#auravit-grad)" />
+        <circle cx="24" cy="24" r="22" fill="url(#auravit-emerald)" />
+        <circle cx="24" cy="24" r="22" fill="none" stroke="url(#auravit-gold)" strokeWidth="0.8" opacity="0.7" />
         <path
-          d="M15 33 L23 15 L25 15 L33 33 L29.5 33 L27.7 28.6 L20.3 28.6 L18.5 33 Z M21.5 25.6 L26.5 25.6 L24 19.4 Z"
-          fill="white"
+          d="M15 33 L23 15 L25 15 L33 33 L29.3 33 L27.5 28.6 L20.5 28.6 L18.7 33 Z M21.5 25.6 L26.5 25.6 L24 19.4 Z"
+          fill="#f7f3e8"
         />
-        <path
-          d="M34 12c-3 .8-5.4 2.6-6.3 5.1.7.1 1.4.1 2 .1 3 0 5.4-1.8 6.3-5.2z"
-          fill="#7CB93D"
-        />
+        <circle cx="34.5" cy="14" r="2.2" fill="url(#auravit-gold)" />
       </svg>
       <div className="leading-tight">
         <div className="font-display text-xl font-semibold tracking-tight text-foreground">
           Auravit
         </div>
-        <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-          Premium catalog
-        </div>
+        {tagline && (
+          <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+            Saúde &amp; Performance
+          </div>
+        )}
       </div>
     </div>
   );
