@@ -319,6 +319,20 @@ function CatalogPage() {
                 ))}
               </>
             )}
+            <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Disponibilidade</span>
+            {([
+              { v: "all", label: "Todos" },
+              { v: "ready", label: "Pronta entrega" },
+              { v: "preorder", label: "Encomenda" },
+            ] as const).map((opt) => (
+              <button key={opt.v} onClick={() => setStock(opt.v)}
+                className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                  stockFilter === opt.v
+                    ? (opt.v === "preorder" ? "bg-amber-100 text-amber-800" : opt.v === "ready" ? "bg-leaf/15 text-leaf" : "bg-foreground text-background")
+                    : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
+                {opt.label}
+              </button>
+            ))}
             {hasActiveFilters && (
               <button onClick={() => { clearFilters(); setQueryInput(""); }}
                 className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
