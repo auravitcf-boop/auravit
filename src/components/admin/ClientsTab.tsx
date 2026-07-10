@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -17,10 +17,10 @@ import { storage } from "@/services/storage";
 import { useLocalValue } from "@/hooks/useLocalState";
 import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
+import { ClientHistoryDialog } from "./ClientHistoryDialog";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
-  phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
   whatsapp: z.string().refine((v) => digitsOnly(v).length >= 10, "WhatsApp inválido"),
 });
 
@@ -30,23 +30,24 @@ export function ClientsTab() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const [toDelete, setToDelete] = useState<Client | null>(null);
-  const [form, setForm] = useState({ name: "", phone: "", whatsapp: "" });
+  const [historyOf, setHistoryOf] = useState<Client | null>(null);
+  const [form, setForm] = useState({ name: "", whatsapp: "" });
 
   const filtered = useMemo(() => {
     if (!q.trim()) return clients;
     return clients.filter((c) =>
-      `${c.name} ${c.phone} ${c.whatsapp}`.toLowerCase().includes(q.toLowerCase()),
+      `${c.name} ${c.whatsapp}`.toLowerCase().includes(q.toLowerCase()),
     );
   }, [clients, q]);
 
   const openNew = () => {
     setEditing(null);
-    setForm({ name: "", phone: "", whatsapp: "" });
+    setForm({ name: "", whatsapp: "" });
     setOpen(true);
   };
   const openEdit = (c: Client) => {
     setEditing(c);
-    setForm({ name: c.name, phone: c.phone, whatsapp: c.whatsapp });
+    setForm({ name: c.name, whatsapp: c.whatsapp });
     setOpen(true);
   };
 
@@ -105,16 +106,24 @@ export function ClientsTab() {
           <ul className="divide-y divide-border/60">
             {filtered.map((c) => (
               <li key={c.id} className="flex items-center gap-4 p-4">
-                <div className="grid h-10 w-10 place-items-center rounded-full gradient-brand font-mono text-sm text-white">
+                <div className="grid h-10 w-10 place-items-center rounded-full gradient-brand font-mono text-sm text-white shrink-0">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{c.name}</div>
                   <div className="font-mono text-xs text-muted-foreground">
-                    {c.phone} · WA {c.whatsapp}
+                    WhatsApp {c.whatsapp}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setHistoryOf(c)}
+                    className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary"
+                    aria-label="Histórico"
+                    title="Ver histórico"
+                  >
+                    <History className="h-4 w-4" />
+                  </button>
                   <button
                     onClick={() => openEdit(c)}
                     className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary"
@@ -151,25 +160,14 @@ export function ClientsTab() {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label>Telefone</Label>
-                <Input
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: maskPhone(e.target.value) })}
-                  inputMode="tel"
-                  placeholder="(11) 99999-9999"
-                />
-              </div>
-              <div>
-                <Label>WhatsApp</Label>
-                <Input
-                  value={form.whatsapp}
-                  onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })}
-                  inputMode="tel"
-                  placeholder="(11) 99999-9999"
-                />
-              </div>
+            <div>
+              <Label>WhatsApp</Label>
+              <Input
+                value={form.whatsapp}
+                onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })}
+                inputMode="tel"
+                placeholder="(11) 99999-9999"
+              />
             </div>
           </div>
           <DialogFooter>
@@ -180,6 +178,8 @@ export function ClientsTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ClientHistoryDialog client={historyOf} onClose={() => setHistoryOf(null)} />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
