@@ -257,8 +257,11 @@ function RowItem({
   const primaryTpl =
     templates.find((t) => t.id === preferredTplId) ?? templates[0];
   const primaryHref = primaryTpl
-    ? `https://wa.me/${wa}?text=${encodeURIComponent(renderTemplate(primaryTpl.message, vars))}`
-    : `https://wa.me/${wa}`;
+    ? waLink(phoneRaw, renderTemplate(primaryTpl.message, vars))
+    : waLink(phoneRaw);
+  const emptyHref = waLink(phoneRaw);
+  const waDisabled = !emptyHref;
+
 
   return (
     <li className={`surface surface-hover p-4 ${muted ? "opacity-70" : ""}`}>
