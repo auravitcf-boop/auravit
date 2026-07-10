@@ -82,50 +82,28 @@ function CatalogPage() {
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero — boas-vindas enxutas */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-[1.05fr_1fr] md:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.05fr_1fr] md:py-24">
           <div className="flex flex-col justify-center animate-fade-in">
             <span className="inline-flex w-fit items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              Auravit · Saúde &amp; Performance
+              Auravit
             </span>
             <h1 className="mt-6 font-display text-[2.75rem] leading-[1.02] tracking-tight text-foreground sm:text-5xl md:text-[3.75rem]">
-              Protocolos premium, <br className="hidden sm:block" />
-              <span className="italic text-primary">acompanhamento próximo.</span>
+              Bem-vindo à <span className="italic text-primary">Auravit.</span>
             </h1>
             <div className="mt-5 h-px w-24 gold-underline" />
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Tirzepatida, peptídeos e suplementação de alta performance com curadoria clínica
-              e atendimento direto pelo WhatsApp — do primeiro contato ao follow-up de tratamento.
+              Tirzepatida, peptídeos e suplementação de alta performance.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="mt-9">
               <a
                 href="#catalogo"
-                className="rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
+                className="inline-flex rounded-full gradient-brand px-7 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-elegant transition hover:brightness-110"
               >
-                Ver catálogo completo
+                Ver catálogo
               </a>
-              <a
-                href="#sobre"
-                className="rounded-full border border-border/70 bg-white/50 px-7 py-3.5 text-sm font-semibold text-foreground transition hover:bg-white"
-              >
-                Como funciona
-              </a>
-            </div>
-            <div className="mt-10 grid max-w-md grid-cols-3 gap-4 text-center">
-              {[
-                { k: "100%", v: "Procedência verificada" },
-                { k: "1:1", v: "Atendimento consultivo" },
-                { k: "24h", v: "Resposta pelo WhatsApp" },
-              ].map((s) => (
-                <div key={s.v} className="rounded-2xl border border-border/60 bg-white/50 p-3">
-                  <div className="font-display text-lg text-primary">{s.k}</div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    {s.v}
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
           <div className="relative animate-fade-in">
@@ -142,6 +120,7 @@ function CatalogPage() {
           </div>
         </div>
       </section>
+
 
 
       {/* Featured */}
