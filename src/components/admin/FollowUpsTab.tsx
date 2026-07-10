@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { brl, formatDate, maskPhone, waLink } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone, waLink } from "@/utils/format";
 import type { Order, OrderItem } from "@/types";
 import {
   daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt,
