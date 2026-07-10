@@ -1,0 +1,2 @@
+comment on view public.products_public is
+  'Public projection of products (safe columns only). Runs with definer rights on purpose: it exists precisely to expose a narrow, non-sensitive column set to anon/authenticated while the base table remains admin-only. The WHERE public_visible=true clause and hand-picked column list are the security boundary.';
