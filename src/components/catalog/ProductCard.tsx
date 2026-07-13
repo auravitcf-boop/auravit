@@ -155,9 +155,9 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* Price */}
         <div className="mt-2.5">
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[19px] font-bold leading-none text-foreground">{brl(activePrice)}</span>
+            <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
             {listPrice && listPrice > activePrice && (
-              <span className="font-mono text-[12px] text-muted-foreground line-through">{brl(listPrice)}</span>
+              <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
             )}
           </div>
           <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
