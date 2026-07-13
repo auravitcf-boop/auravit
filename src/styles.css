@@ -504,6 +504,77 @@
   background-color: color-mix(in oklab, hsl(0 90% 60%) 18%, transparent) !important;
 }
 
+/* ---------- Portaled overlays (Radix Dialog / Popover / DropdownMenu / Select)
+   inherit the admin dark theme when the admin shell is present on the page.
+   Radix portals overlays to <body>, so descendant selectors from .admin-shell
+   don't reach them — scope with :has() on <body>. --- */
+body:has(.admin-shell) [role="dialog"],
+body:has(.admin-shell) [data-radix-popper-content-wrapper] > * {
+  color-scheme: dark;
+}
+body:has(.admin-shell) [role="dialog"],
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="menu"],
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="listbox"] {
+  background-color: var(--admin-panel) !important;
+  border-color: var(--admin-border) !important;
+  color: hsl(210 40% 96%) !important;
+}
+body:has(.admin-shell) [role="dialog"] [class*="bg-white"],
+body:has(.admin-shell) [role="dialog"] [class*="from-white"],
+body:has(.admin-shell) [role="dialog"] [class*="to-white"],
+body:has(.admin-shell) [role="dialog"] .bg-card,
+body:has(.admin-shell) [role="dialog"] .bg-background,
+body:has(.admin-shell) [role="dialog"] [class*="bg-secondary"],
+body:has(.admin-shell) [role="dialog"] [class*="bg-muted"] {
+  background-color: rgba(255,255,255,0.03) !important;
+  background-image: none !important;
+  color: hsl(210 30% 92%);
+}
+body:has(.admin-shell) [role="dialog"] [class*="border-border"],
+body:has(.admin-shell) [role="dialog"] .border-input,
+body:has(.admin-shell) [role="dialog"] .border-dashed,
+body:has(.admin-shell) [role="dialog"] [class*="divide-border"] > * + * {
+  border-color: var(--admin-border) !important;
+}
+body:has(.admin-shell) [role="dialog"] input,
+body:has(.admin-shell) [role="dialog"] textarea,
+body:has(.admin-shell) [role="dialog"] select {
+  background: rgba(255,255,255,0.04) !important;
+  border-color: var(--admin-border) !important;
+  color: hsl(210 40% 96%) !important;
+}
+body:has(.admin-shell) [role="dialog"] input::placeholder,
+body:has(.admin-shell) [role="dialog"] textarea::placeholder {
+  color: rgba(226,232,240,0.4) !important;
+}
+body:has(.admin-shell) [role="dialog"] .text-muted-foreground,
+body:has(.admin-shell) [data-radix-popper-content-wrapper] .text-muted-foreground {
+  color: rgba(226,232,240,0.6) !important;
+}
+body:has(.admin-shell) [role="dialog"] .text-foreground,
+body:has(.admin-shell) [role="dialog"] .text-primary {
+  color: hsl(210 40% 98%) !important;
+}
+body:has(.admin-shell) [role="dialog"] svg,
+body:has(.admin-shell) [data-radix-popper-content-wrapper] svg {
+  color: inherit;
+}
+/* Keep intentional accents readable */
+body:has(.admin-shell) [role="dialog"] .text-leaf { color: hsl(150 55% 65%) !important; }
+body:has(.admin-shell) [role="dialog"] .text-destructive { color: hsl(0 80% 70%) !important; }
+body:has(.admin-shell) [role="dialog"] .text-white,
+body:has(.admin-shell) [role="dialog"] .text-primary-foreground { color: #fff !important; }
+
+/* Operation-day cards: order rows and neutral panels */
+.admin-shell li[class*="bg-white"],
+.admin-shell li.glass,
+.admin-shell section.glass,
+.admin-shell div.glass {
+  background-color: rgba(255,255,255,0.03) !important;
+  border-color: var(--admin-border) !important;
+  color: hsl(210 30% 92%);
+}
+
 
 
 
