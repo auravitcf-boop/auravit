@@ -235,13 +235,6 @@ function CatalogPage() {
             />
           </div>
           <nav className="ml-auto flex items-center gap-1.5 text-[13px] font-medium text-foreground/80">
-            <a href="#ofertas" className="hidden rounded-md px-3 py-1.5 hover:text-foreground lg:inline-flex">Comunidade</a>
-            <a href="#ofertas" className="hidden rounded-md px-3 py-1.5 hover:text-foreground lg:inline-flex">Início</a>
-            {session && (
-              <button onClick={() => setAccountOpen(true)} className="hidden rounded-md px-3 py-1.5 hover:text-foreground lg:inline-flex">
-                Meu pedido
-              </button>
-            )}
             {session ? (
               <>
                 <button
