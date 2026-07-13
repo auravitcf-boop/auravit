@@ -411,6 +411,19 @@ export function ProductsTab() {
                 </div>
               </FormSection>
 
+              <CostAssistant
+                productId={editing?.id}
+                hasBox={form.hasBox}
+                unitsPerBox={form.unitsPerBox}
+                onApply={(b: CostBreakdown) => setForm((f) => ({
+                  ...f,
+                  costPrice: b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.costPrice,
+                  shippingCost: b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.shippingCost,
+                  boxCostPrice: f.hasBox && b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.boxCostPrice,
+                  boxShippingCost: f.hasBox && b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.boxShippingCost,
+                }))}
+              />
+
               <FormSection index="02" title="Preço e margem — Ampola">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <MoneyField label="Custo" value={form.costPrice} onChange={(v) => setForm({ ...form, costPrice: v })} />
