@@ -401,16 +401,19 @@ function OrderFormDialog({
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
     });
-    reset();
+    if (mode === "create") reset();
   };
 
+  const isEdit = mode === "edit";
+
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); reset(); } }}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
       <DialogContent className="glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
           <DialogHeader className="border-b border-border/60 px-6 py-5">
-            <DialogTitle className="font-display text-xl">Novo pedido</DialogTitle>
+            <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
           </DialogHeader>
+
 
           <div className="flex-1 overflow-y-auto space-y-5 p-6">
             {/* Client */}
