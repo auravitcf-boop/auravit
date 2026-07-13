@@ -467,11 +467,13 @@
 .admin-shell .text-white,
 .admin-shell .text-primary-foreground { color: #fff !important; }
 
-/* Glass surfaces adopt the dark panel when nested inside admin */
+/* Glass surfaces adopt the dark panel when nested inside admin OR inside admin dialogs */
 .admin-shell .glass,
-.admin-shell .glass-strong {
-  background: var(--admin-panel) !important;
-  border-color: var(--admin-border) !important;
+.admin-shell .glass-strong,
+body:has(.admin-shell) [role="dialog"] .glass,
+body:has(.admin-shell) [role="dialog"] .glass-strong {
+  background: var(--admin-panel, rgba(255,255,255,0.035)) !important;
+  border-color: var(--admin-border, rgba(255,255,255,0.08)) !important;
   box-shadow:
     0 1px 0 0 rgba(255,255,255,0.04) inset,
     0 20px 50px -30px rgba(0,0,0,0.7) !important;
