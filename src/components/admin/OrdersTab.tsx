@@ -316,7 +316,9 @@ type OrderFormInput = {
   deliveryFee: number;
   status: OrderStatus;
   notes?: string;
+  createdAt: number;
 };
+
 
 function OrderFormDialog({
   open, mode, initial, onClose, products, clients, onSubmit,
