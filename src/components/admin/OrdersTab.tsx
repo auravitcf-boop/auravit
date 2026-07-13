@@ -125,11 +125,15 @@ export function OrdersTab() {
                     </SelectContent>
                   </Select>
 
+                  <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Editar">
+                    <Pencil className="h-4 w-4" />
+                  </button>
                   <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
                     <Trash2 className="h-4 w-4" />
                   </button>
 
                 </div>
+
 
                 {open && <OrderExpanded order={o} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
               </li>
