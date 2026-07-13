@@ -9,6 +9,8 @@ import { FreightersSection } from "./comparator/FreightersSection";
 import { ProductsSection } from "./comparator/ProductsSection";
 import { CompareSection } from "./comparator/CompareSection";
 import { BasketSection } from "./comparator/BasketSection";
+import { QueryStatusBanner } from "./comparator/QueryStatusBanner";
+
 
 type SubTab = "dashboard" | "cities" | "stores" | "freighters" | "products" | "compare" | "basket";
 
