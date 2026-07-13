@@ -16,6 +16,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  SlidersHorizontal,
   Truck,
   UserRound,
 } from "lucide-react";
