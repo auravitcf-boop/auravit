@@ -19,6 +19,8 @@ import {
 import {
   useCompCities, useCompFreighters, useCompFreighterMutations,
 } from "@/hooks/useComparator";
+import { QueryStatusBanner } from "./QueryStatusBanner";
+
 import type { CompFreightType, CompFreighter } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
 import { waLink } from "@/utils/format";
