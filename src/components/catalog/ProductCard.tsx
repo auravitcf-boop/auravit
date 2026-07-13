@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, ShieldCheck, ShoppingCart, Star, Truck } from "lucide-react";
+import { Heart, ShieldCheck, ShoppingCart } from "lucide-react";
 import { memo, useState } from "react";
 import { toast } from "sonner";
 
