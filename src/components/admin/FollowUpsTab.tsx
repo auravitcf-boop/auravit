@@ -356,15 +356,18 @@ function RowItem({
 
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
-              className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/25 hover:bg-white/[0.08] hover:text-foreground">
               Reabrir
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-soft px-3 py-1.5 text-xs font-medium text-leaf ring-1 ring-inset ring-leaf/20 transition hover:brightness-95">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
+              className="status-pill hover:brightness-110"
+              data-tone="success"
+              style={{ padding: "0.375rem 0.75rem", fontSize: "12px" }}>
+              <CheckCircle2 /> Concluir
             </button>
           )}
+
           {!isOrder && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
