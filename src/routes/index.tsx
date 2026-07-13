@@ -483,14 +483,18 @@ function CatalogPage() {
               return (
                 <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
                   <div className="mb-4 flex items-end justify-between gap-3">
-                    <h3 className="font-display text-xl text-foreground">{cat}</h3>
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-foreground">{cat}</h3>
+                      <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
+                    </div>
                     <button
                       onClick={() => setCategory(cat)}
-                      className="text-[11px] font-medium text-primary hover:underline"
+                      className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
                     >
-                      Ver só {cat.toLowerCase()} →
+                      Ver mais <ChevronRight className="h-3 w-3" />
                     </button>
                   </div>
+
                   <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {items.slice(0, 8).map((p, i) => (
                       <ProductCard key={p.id} product={p} priority={i < 2} />
