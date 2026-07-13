@@ -21,26 +21,24 @@ export function WhatsAppButton({
   const dim = size === "md" ? "h-9 w-9" : "h-8 w-8";
   const icon = size === "md" ? "h-4 w-4" : "h-3.5 w-3.5";
 
-  // api.whatsapp.com/send costuma ser mais tolerante a bloqueios do que wa.me.
-  const fallback = `https://api.whatsapp.com/send?phone=${number}${
+  // api.whatsapp.com/send é mais tolerante que wa.me em iframes/sandbox.
+  const primary = `https://api.whatsapp.com/send?phone=${number}${
     message ? `&text=${encodeURIComponent(message)}` : ""
   }`;
 
   function openWa(e: React.MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
     e.stopPropagation();
-    // Deixa o comportamento nativo do <a target="_blank"> tentar primeiro.
-    // Se estiver bloqueado por sandbox/iframe, o click nativo pode falhar silenciosamente.
-    // Como fallback assíncrono, disparamos window.open logo em seguida.
-    setTimeout(() => {
-      try {
-        const w = window.open(fallback, "_blank", "noopener,noreferrer");
-        if (!w || w.closed) {
-          toast.message("Abrindo WhatsApp…", { description: "Se o pop-up foi bloqueado, permita e tente novamente." });
-        }
-      } catch {
-        /* noop */
-      }
-    }, 0);
+    try {
+      const w = window.open(primary, "_blank", "noopener,noreferrer");
+      if (w && !w.closed) return;
+    } catch { /* noop */ }
+    // Popup bloqueado: navega a aba atual como último recurso.
+    try {
+      window.location.href = primary;
+    } catch {
+      toast.error("Não foi possível abrir o WhatsApp. Permita pop-ups e tente novamente.");
+    }
   }
 
   return (
