@@ -115,7 +115,7 @@ export function CompareSection() {
           <div>
             <label className="eyebrow">Produto para comparar</label>
             <Select value={effectiveProductId} onValueChange={setProductId}>
-              <SelectTrigger className="mt-2 h-11 border-border/60 bg-white">
+              <SelectTrigger className="mt-2 h-11">
                 <SelectValue placeholder="Selecione um produto…" />
               </SelectTrigger>
               <SelectContent>
@@ -127,7 +127,7 @@ export function CompareSection() {
           </div>
           <div>
             <label className="eyebrow">Quantidade</label>
-            <div className="mt-2 flex h-11 items-center gap-1 rounded-md border border-border/60 bg-white px-1">
+            <div className="mt-2 flex h-11 items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1">
               <Button type="button" variant="ghost" size="icon" className="h-9 w-9"
                 onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Diminuir">
                 <Minus className="h-4 w-4" />
