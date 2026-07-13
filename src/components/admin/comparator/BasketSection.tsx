@@ -9,6 +9,8 @@ import {
   useCompCities, useCompStores, useCompProducts, useCompPrices,
 } from "@/hooks/useComparator";
 import { formatBRL } from "@/lib/format";
+import { QueryStatusBanner } from "./QueryStatusBanner";
+
 
 type BasketItem = { productId: string; qty: number };
 
@@ -31,11 +33,15 @@ type StoreRow = {
 };
 
 export function BasketSection() {
-  const { data: products = [] } = useCompProducts();
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  // Busca todos os preços (sem filtro por produto)
-  const { data: allPrices = [] } = useCompPrices(undefined);
+  const productsQ = useCompProducts();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const pricesQ = useCompPrices(undefined);
+  const products = productsQ.data ?? [];
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const allPrices = pricesQ.data ?? [];
+
 
   const [items, setItems] = useState<BasketItem[]>([]);
   const [pick, setPick] = useState<string>("");
@@ -112,6 +118,15 @@ export function BasketSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Produtos", query: productsQ },
+          { label: "Cidades", query: citiesQ },
+          { label: "Lojas", query: storesQ },
+          { label: "Preços", query: pricesQ },
+        ]}
+      />
+
       <div className="glass rounded-3xl p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div>

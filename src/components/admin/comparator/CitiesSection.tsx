@@ -14,12 +14,17 @@ import {
 import {
   useCompCities, useCompCityMutations, useCompStores, useCompFreighters,
 } from "@/hooks/useComparator";
+import { QueryStatusBanner } from "./QueryStatusBanner";
 
 export function CitiesSection() {
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  const { data: freighters = [] } = useCompFreighters();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const freightersQ = useCompFreighters();
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
   const { create, update, remove } = useCompCityMutations();
+
 
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
@@ -65,6 +70,14 @@ export function CitiesSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Cidades", query: citiesQ },
+          { label: "Lojas", query: storesQ },
+          { label: "Freteiros", query: freightersQ },
+        ]}
+      />
+
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -80,8 +93,15 @@ export function CitiesSection() {
       </div>
 
       <div className="surface overflow-hidden">
-        {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma cidade cadastrada.</div>
+        {citiesQ.isLoading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Carregando cidades…</div>
+        ) : citiesQ.isError ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">
+            {q.trim() ? "Nenhuma cidade encontrada para a busca." : "Nenhuma cidade cadastrada."}
+          </div>
+
         ) : (
           <ul className="divide-y divide-border/50">
             {rows.map((r) => (

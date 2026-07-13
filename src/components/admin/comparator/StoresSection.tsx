@@ -19,6 +19,8 @@ import {
 import {
   useCompCities, useCompStores, useCompStoreMutations,
 } from "@/hooks/useComparator";
+import { QueryStatusBanner } from "./QueryStatusBanner";
+
 import type { CompStore } from "@/services/comparator";
 import { waLink } from "@/utils/format";
 
@@ -33,9 +35,12 @@ type Form = { id?: string; name: string; city_id: string; notes: string; whatsap
 const emptyForm: Form = { name: "", city_id: "", notes: "", whatsapp: "", website: "", active: true };
 
 export function StoresSection() {
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
   const { upsert, remove } = useCompStoreMutations();
+
 
   const [q, setQ] = useState("");
   const [cityFilter, setCityFilter] = useState<string>("all");
@@ -83,6 +88,13 @@ export function StoresSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Cidades", query: citiesQ },
+          { label: "Lojas", query: storesQ },
+        ]}
+      />
+
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -107,8 +119,15 @@ export function StoresSection() {
       </div>
 
       <div className="surface overflow-hidden">
-        {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma loja cadastrada.</div>
+        {storesQ.isLoading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Carregando lojas…</div>
+        ) : storesQ.isError ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">
+            {q.trim() || cityFilter !== "all" ? "Nenhuma loja para os filtros atuais." : "Nenhuma loja cadastrada."}
+          </div>
+
         ) : (
           <ul className="divide-y divide-border/50">
             {rows.map((st) => (

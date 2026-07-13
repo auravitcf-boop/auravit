@@ -11,6 +11,7 @@ import {
 } from "@/hooks/useComparator";
 import type { CompFreightType } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+import { QueryStatusBanner } from "./QueryStatusBanner";
 
 const FREIGHT_LABEL: Record<CompFreightType, string> = {
   fixed: "fixo",
@@ -34,15 +35,21 @@ type Row = {
 };
 
 export function CompareSection() {
-  const { data: products = [] } = useCompProducts();
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  const { data: freighters = [] } = useCompFreighters();
+  const productsQ = useCompProducts();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const freightersQ = useCompFreighters();
+  const products = productsQ.data ?? [];
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
   const [productId, setProductId] = useState<string>("");
   const [qty, setQty] = useState<number>(1);
 
   const effectiveProductId = productId || products[0]?.id || "";
-  const { data: prices = [] } = useCompPrices(effectiveProductId || undefined);
+  const pricesQ = useCompPrices(effectiveProductId || undefined);
+  const prices = pricesQ.data ?? [];
+
 
   const cityMap = useMemo(() => new Map(cities.map((c) => [c.id, c.name])), [cities]);
   const storeMap = useMemo(() => new Map(stores.map((s) => [s.id, s])), [stores]);
@@ -93,6 +100,16 @@ export function CompareSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Produtos", query: productsQ },
+          { label: "Cidades", query: citiesQ },
+          { label: "Lojas", query: storesQ },
+          { label: "Freteiros", query: freightersQ },
+          { label: "Preços", query: pricesQ },
+        ]}
+      />
+
       <div className="glass rounded-3xl p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
           <div>
@@ -138,7 +155,11 @@ export function CompareSection() {
         </div>
       </div>
 
-      {!effectiveProductId ? (
+      {productsQ.isLoading || pricesQ.isLoading ? (
+        <div className="surface p-12 text-center text-sm text-muted-foreground">
+          Carregando dados do comparador…
+        </div>
+      ) : !effectiveProductId ? (
         <div className="surface p-12 text-center text-sm text-muted-foreground">
           <Package className="mx-auto mb-3 h-8 w-8 opacity-40" />
           Cadastre um produto para começar.
@@ -148,6 +169,7 @@ export function CompareSection() {
           Nenhum preço cadastrado para <span className="font-medium text-foreground">{currentProduct?.name}</span>.
           Vá em Produtos → Preços.
         </div>
+
       ) : (
         <div className="space-y-3">
           {rows.map((r, i) => {

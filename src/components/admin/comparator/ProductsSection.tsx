@@ -12,11 +12,16 @@ import {
 } from "@/hooks/useComparator";
 import type { CompProduct } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+import { QueryStatusBanner } from "./QueryStatusBanner";
 
 export function ProductsSection() {
-  const { data: products = [] } = useCompProducts();
-  const { data: stores = [] } = useCompStores();
-  const { data: cities = [] } = useCompCities();
+  const productsQ = useCompProducts();
+  const storesQ = useCompStores();
+  const citiesQ = useCompCities();
+  const products = productsQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const cities = citiesQ.data ?? [];
+
 
   const [q, setQ] = useState("");
   const [pricingProductId, setPricingProductId] = useState<string | null>(null);
@@ -35,6 +40,14 @@ export function ProductsSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Produtos", query: productsQ },
+          { label: "Lojas", query: storesQ },
+          { label: "Cidades", query: citiesQ },
+        ]}
+      />
+
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -51,8 +64,15 @@ export function ProductsSection() {
       </div>
 
       <div className="surface overflow-hidden">
-        {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhum produto no catálogo.</div>
+        {productsQ.isLoading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Carregando produtos…</div>
+        ) : productsQ.isError ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">
+            {q.trim() ? "Nenhum produto encontrado para a busca." : "Nenhum produto no catálogo."}
+          </div>
+
         ) : (
           <ul className="divide-y divide-border/50">
             {rows.map((p) => (

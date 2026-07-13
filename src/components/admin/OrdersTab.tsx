@@ -32,8 +32,18 @@ const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+function parseDateInput(s: string, fallback: Date): number {
+  if (!s) return fallback.getTime();
+  const [y, m, d] = s.split("-").map(Number);
+  if (!y || !m || !d) return fallback.getTime();
+  const now = new Date();
+  // Preserva o horário atual para novos pedidos criados hoje
+  return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+}
+
 
 
 
@@ -413,7 +423,7 @@ function OrderFormDialog({
       items: items.map(({ _key, ...rest }) => rest),
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
-      createdAt: orderDate ? new Date(orderDate).getTime() : Date.now(),
+      createdAt: parseDateInput(orderDate, new Date()),
     });
 
     if (mode === "create") reset();
@@ -459,7 +469,7 @@ function OrderFormDialog({
                     <div className="flex-1">
                       <Label>Data do pedido</Label>
                       <Input
-                        type="datetime-local"
+                        type="date"
                         value={orderDate}
                         onChange={(e) => setOrderDate(e.target.value)}
                         className="mt-1"
@@ -471,8 +481,9 @@ function OrderFormDialog({
                       size="sm"
                       onClick={() => setOrderDate(toLocalDateTimeInput(new Date()))}
                     >
-                      Agora
+                      Hoje
                     </Button>
+
                   </div>
                 </div>
               </div>

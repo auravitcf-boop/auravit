@@ -19,6 +19,8 @@ import {
 import {
   useCompCities, useCompFreighters, useCompFreighterMutations,
 } from "@/hooks/useComparator";
+import { QueryStatusBanner } from "./QueryStatusBanner";
+
 import type { CompFreightType, CompFreighter } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
 import { waLink } from "@/utils/format";
@@ -39,9 +41,12 @@ const emptyForm: Form = {
 };
 
 export function FreightersSection() {
-  const { data: cities = [] } = useCompCities();
-  const { data: freighters = [] } = useCompFreighters();
+  const citiesQ = useCompCities();
+  const freightersQ = useCompFreighters();
+  const cities = citiesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
   const { upsert, remove } = useCompFreighterMutations();
+
 
   const [q, setQ] = useState("");
   const [cityFilter, setCityFilter] = useState<string>("all");
@@ -93,6 +98,13 @@ export function FreightersSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Cidades", query: citiesQ },
+          { label: "Freteiros", query: freightersQ },
+        ]}
+      />
+
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -117,8 +129,15 @@ export function FreightersSection() {
       </div>
 
       <div className="surface overflow-hidden">
-        {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhum freteiro cadastrado.</div>
+        {freightersQ.isLoading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Carregando freteiros…</div>
+        ) : freightersQ.isError ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">
+            {q.trim() || cityFilter !== "all" ? "Nenhum freteiro para os filtros atuais." : "Nenhum freteiro cadastrado."}
+          </div>
+
         ) : (
           <ul className="divide-y divide-border/50">
             {rows.map((f) => (
