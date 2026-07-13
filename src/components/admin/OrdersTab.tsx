@@ -306,24 +306,28 @@ function OrderExpanded({
 // ---------- New order dialog ----------
 type DraftItem = OrderItem & { _key: string };
 
-function NewOrderDialog({
-  open, onClose, products, clients, onSubmit,
+type OrderFormInput = {
+  clientId: string | null;
+  clientName: string;
+  clientPhone: string;
+  items: OrderItem[];
+  discountType: DiscountType;
+  discountValue: number;
+  deliveryFee: number;
+  status: OrderStatus;
+  notes?: string;
+};
+
+function OrderFormDialog({
+  open, mode, initial, onClose, products, clients, onSubmit,
 }: {
   open: boolean;
+  mode: "create" | "edit";
+  initial: Order | null;
   onClose: () => void;
   products: Product[];
   clients: { id: string; name: string; whatsapp: string }[];
-  onSubmit: (input: {
-    clientId: string | null;
-    clientName: string;
-    clientPhone: string;
-    items: OrderItem[];
-    discountType: DiscountType;
-    discountValue: number;
-    deliveryFee: number;
-    status: OrderStatus;
-    notes?: string;
-  }) => void;
+  onSubmit: (input: OrderFormInput) => void;
 }) {
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
@@ -341,6 +345,26 @@ function NewOrderDialog({
     setClientId(null); setClientName(""); setClientPhone("");
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
   };
+
+  // Preenche o formulário quando abrir para editar
+  useEffect(() => {
+    if (!open) return;
+    if (mode === "edit" && initial) {
+      setClientId(initial.clientId ?? null);
+      setClientName(initial.clientName ?? "");
+      setClientPhone(initial.clientPhone ?? "");
+      setItems(initial.items.map((it, i) => ({ ...it, _key: it.id ?? `existing-${i}-${Date.now()}` })));
+      setDt(initial.discountType);
+      setDv(initial.discountValue);
+      setDeliveryFee(initial.deliveryFee ?? 0);
+      setStatus(initial.status);
+      setNotes(initial.notes ?? "");
+    } else {
+      reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initial?.id, mode]);
+
 
   const pickClient = (id: string) => {
     setClientId(id);
