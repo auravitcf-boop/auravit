@@ -170,7 +170,7 @@ function MyAccountPage() {
                         <div className="mt-1 font-mono text-xs text-muted-foreground">Pedido #{o.id.slice(0, 8)}</div>
                       </div>
                       <div className="text-right">
-                        <div className="font-mono text-lg font-semibold text-primary">{brl(o.total)}</div>
+                        <div className="font-display text-lg font-semibold tabular-nums text-primary">{brl(o.total)}</div>
                         <div className="text-[11px] text-muted-foreground">{o.items.length} item(s)</div>
                       </div>
                     </div>
