@@ -26,7 +26,7 @@ export function ComparatorTab() {
   const [sub, setSub] = useState<SubTab>("dashboard");
   return (
     <div className="space-y-6">
-      <div className="glass flex flex-wrap items-center gap-1.5 rounded-2xl p-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 backdrop-blur-xl">
         {TABS.map((t) => {
           const active = sub === t.id;
           const Icon = t.icon;
@@ -34,8 +34,8 @@ export function ComparatorTab() {
             <button key={t.id} onClick={() => setSub(t.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-medium transition ${
                 active
-                  ? "bg-white text-foreground shadow-[0_1px_0_0_rgba(255,255,255,0.9)_inset,0_8px_20px_-14px_color-mix(in_oklab,var(--brand)_30%,transparent)]"
-                  : "text-muted-foreground hover:bg-white/60 hover:text-foreground"
+                  ? "bg-primary text-primary-foreground shadow-[0_8px_20px_-12px_color-mix(in_oklab,var(--brand)_60%,transparent)]"
+                  : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
               }`}>
               <Icon className="h-4 w-4" /> {t.label}
             </button>

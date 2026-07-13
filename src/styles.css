@@ -401,15 +401,18 @@
 .admin-shell .eyebrow {
   color: rgba(226, 232, 240, 0.6) !important;
 }
-/* Neutralise bright white utility backgrounds inside admin */
-.admin-shell .bg-white,
+/* Neutralise bright white / secondary utility backgrounds inside admin */
+.admin-shell [class*="bg-white"]:not([class*="text-white"]),
 .admin-shell .bg-card,
-.admin-shell [class*="bg-secondary"] {
+.admin-shell .bg-background,
+.admin-shell [class*="bg-secondary"],
+.admin-shell [class*="bg-muted"] {
   background-color: var(--admin-panel) !important;
   color: hsl(210 30% 92%);
 }
-.admin-shell .border-border\/60,
-.admin-shell .border-border {
+.admin-shell [class*="border-border"],
+.admin-shell .border-input,
+.admin-shell .border-dashed {
   border-color: var(--admin-border) !important;
 }
 /* Inputs, tables and generic panels adopt the dark glass */
