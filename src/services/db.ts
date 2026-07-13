@@ -314,9 +314,11 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       discount_amount: discountAmount,
       delivery_fee: deliveryFee,
       notes: input.notes ?? "",
+      ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
     })
     .select()
     .single();
+
   if (error) throw error;
 
   if (items.length) {
