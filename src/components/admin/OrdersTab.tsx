@@ -364,6 +364,8 @@ function OrderFormDialog({
       setDeliveryFee(initial.deliveryFee ?? 0);
       setStatus(initial.status);
       setNotes(initial.notes ?? "");
+      setOrderDate(toLocalDateTimeInput(new Date(initial.createdAt)));
+
     } else {
       reset();
     }
