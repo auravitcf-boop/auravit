@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { useMemo, useState } from "react";
-import { ChevronDown, Percent, Plus, Search, Trash2, Wallet, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, Pencil, Percent, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
@@ -35,7 +35,7 @@ export function OrdersTab() {
   const { data: orders = [] } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
-  const { setStatus, remove, create, setDiscount } = useOrderMutations();
+  const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
 
   const [q, setQ] = useState("");
@@ -43,6 +43,8 @@ export function OrdersTab() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Order | null>(null);
+
 
   const filtered = useMemo(() => {
     return orders
@@ -123,11 +125,15 @@ export function OrdersTab() {
                     </SelectContent>
                   </Select>
 
+                  <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Editar">
+                    <Pencil className="h-4 w-4" />
+                  </button>
                   <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
                     <Trash2 className="h-4 w-4" />
                   </button>
 
                 </div>
+
 
                 {open && <OrderExpanded order={o} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
               </li>
@@ -136,8 +142,10 @@ export function OrdersTab() {
         </ul>
       )}
 
-      <NewOrderDialog
+      <OrderFormDialog
         open={creating}
+        mode="create"
+        initial={null}
         onClose={() => setCreating(false)}
         products={products}
         clients={clients}
@@ -154,6 +162,29 @@ export function OrdersTab() {
           } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
         }}
       />
+
+      <OrderFormDialog
+        open={!!editing}
+        mode="edit"
+        initial={editing}
+        onClose={() => setEditing(null)}
+        products={products}
+        clients={clients}
+        onSubmit={async (input) => {
+          if (!editing) return;
+          try {
+            let clientId = input.clientId ?? null;
+            if (!clientId && input.clientPhone && input.clientName) {
+              const c = await upsertClient.mutateAsync({ name: input.clientName, whatsapp: input.clientPhone });
+              clientId = c.id;
+            }
+            await update.mutateAsync({ id: editing.id, input: { ...input, clientId } });
+            toast.success("Pedido atualizado");
+            setEditing(null);
+          } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
+        }}
+      />
+
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
@@ -275,24 +306,28 @@ function OrderExpanded({
 // ---------- New order dialog ----------
 type DraftItem = OrderItem & { _key: string };
 
-function NewOrderDialog({
-  open, onClose, products, clients, onSubmit,
+type OrderFormInput = {
+  clientId: string | null;
+  clientName: string;
+  clientPhone: string;
+  items: OrderItem[];
+  discountType: DiscountType;
+  discountValue: number;
+  deliveryFee: number;
+  status: OrderStatus;
+  notes?: string;
+};
+
+function OrderFormDialog({
+  open, mode, initial, onClose, products, clients, onSubmit,
 }: {
   open: boolean;
+  mode: "create" | "edit";
+  initial: Order | null;
   onClose: () => void;
   products: Product[];
   clients: { id: string; name: string; whatsapp: string }[];
-  onSubmit: (input: {
-    clientId: string | null;
-    clientName: string;
-    clientPhone: string;
-    items: OrderItem[];
-    discountType: DiscountType;
-    discountValue: number;
-    deliveryFee: number;
-    status: OrderStatus;
-    notes?: string;
-  }) => void;
+  onSubmit: (input: OrderFormInput) => void;
 }) {
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
@@ -310,6 +345,26 @@ function NewOrderDialog({
     setClientId(null); setClientName(""); setClientPhone("");
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
   };
+
+  // Preenche o formulário quando abrir para editar
+  useEffect(() => {
+    if (!open) return;
+    if (mode === "edit" && initial) {
+      setClientId(initial.clientId ?? null);
+      setClientName(initial.clientName ?? "");
+      setClientPhone(initial.clientPhone ?? "");
+      setItems(initial.items.map((it, i) => ({ ...it, _key: it.id ?? `existing-${i}-${Date.now()}` })));
+      setDt(initial.discountType);
+      setDv(initial.discountValue);
+      setDeliveryFee(initial.deliveryFee ?? 0);
+      setStatus(initial.status);
+      setNotes(initial.notes ?? "");
+    } else {
+      reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initial?.id, mode]);
+
 
   const pickClient = (id: string) => {
     setClientId(id);
@@ -346,16 +401,19 @@ function NewOrderDialog({
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
     });
-    reset();
+    if (mode === "create") reset();
   };
 
+  const isEdit = mode === "edit";
+
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); reset(); } }}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
       <DialogContent className="glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
           <DialogHeader className="border-b border-border/60 px-6 py-5">
-            <DialogTitle className="font-display text-xl">Novo pedido</DialogTitle>
+            <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
           </DialogHeader>
+
 
           <div className="flex-1 overflow-y-auto space-y-5 p-6">
             {/* Client */}
@@ -488,8 +546,9 @@ function NewOrderDialog({
           <DialogFooter className="border-t border-border/60 px-6 py-4">
             <Button variant="outline" onClick={onClose}>Cancelar</Button>
             <Button onClick={submit} className="gradient-brand text-primary-foreground">
-              <Plus className="mr-1 h-4 w-4" /> Criar pedido
+              {isEdit ? <><Pencil className="mr-1 h-4 w-4" /> Salvar alterações</> : <><Plus className="mr-1 h-4 w-4" /> Criar pedido</>}
             </Button>
+
           </DialogFooter>
         </div>
       </DialogContent>

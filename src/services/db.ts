@@ -356,6 +356,55 @@ export async function deleteOrder(id: string) {
   if (error) throw error;
 }
 
+/** Atualiza campos do pedido e substitui a lista de itens. */
+export async function updateOrder(id: string, input: OrderInput): Promise<void> {
+  const items = input.items.map((it) => ({
+    ...it,
+    itemDiscountType: it.itemDiscountType ?? "none",
+    itemDiscountValue: it.itemDiscountValue ?? 0,
+    lineTotal: computeLineTotal(it),
+  }));
+  const { subtotal, discountAmount, deliveryFee, total } =
+    computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
+
+  const { error } = await supabase.from("orders").update({
+    client_id: input.clientId ?? null,
+    client_name: input.clientName,
+    client_phone: input.clientPhone,
+    status: input.status ?? "pending",
+    subtotal, total,
+    discount_type: input.discountType,
+    discount_value: input.discountValue,
+    discount_amount: discountAmount,
+    delivery_fee: deliveryFee,
+    notes: input.notes ?? "",
+  }).eq("id", id);
+  if (error) throw error;
+
+  // Substitui os itens: apaga os antigos e re-insere.
+  const { error: eDel } = await supabase.from("order_items").delete().eq("order_id", id);
+  if (eDel) throw eDel;
+
+  if (items.length) {
+    const rows = items.map((it) => ({
+      order_id: id,
+      product_id: it.productId ?? null,
+      name: it.name,
+      price: it.price,
+      quantity: it.quantity,
+      variant: it.variant ?? "unit",
+      doses_per_unit: it.dosesPerUnit,
+      weeks_per_dose: it.weeksPerDose,
+      item_discount_type: it.itemDiscountType ?? "none",
+      item_discount_value: it.itemDiscountValue ?? 0,
+      line_total: it.lineTotal ?? 0,
+    }));
+    const { error: eIns } = await supabase.from("order_items").insert(rows);
+    if (eIns) throw eIns;
+  }
+}
+
+
 /** Recalcula totais e persiste; útil ao editar descontos */
 export async function updateOrderDiscount(
   id: string, items: OrderItem[], discountType: DiscountType, discountValue: number,

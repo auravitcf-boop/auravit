@@ -6,8 +6,9 @@ import {
   listSubcategories, createSubcategory, renameSubcategory, deleteSubcategory,
   listBrands, createBrand, renameBrand, deleteBrand,
   listClients, upsertClient, deleteClient,
-  listOrders, createOrder, updateOrderStatus, updateOrderFollowUp,
+  listOrders, createOrder, updateOrder, updateOrderStatus, updateOrderFollowUp,
   deleteOrder, updateOrderDiscount, type OrderInput,
+
   listExpenses, upsertExpense, deleteExpense,
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
@@ -130,6 +131,11 @@ export function useOrderMutations() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["orders"] });
   return {
     create: useMutation({ mutationFn: (input: OrderInput) => createOrder(input), onSuccess: invalidate }),
+    update: useMutation({
+      mutationFn: ({ id, input }: { id: string; input: OrderInput }) => updateOrder(id, input),
+      onSuccess: invalidate,
+    }),
+
     setStatus: useMutation({
       mutationFn: ({ id, status }: { id: string; status: any }) => updateOrderStatus(id, status),
       onSuccess: invalidate,
