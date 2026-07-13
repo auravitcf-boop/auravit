@@ -133,7 +133,7 @@ export function BasketSection() {
             <label className="eyebrow">Adicionar produto à cesta</label>
             <div className="mt-2 flex gap-2">
               <Select value={pick} onValueChange={setPick}>
-                <SelectTrigger className="h-11 border-border/60 bg-white">
+                <SelectTrigger className="h-11">
                   <SelectValue placeholder={availableProducts.length ? "Selecione um produto…" : "Todos os produtos já foram adicionados"} />
                 </SelectTrigger>
                 <SelectContent>
@@ -175,19 +175,19 @@ export function BasketSection() {
               {items.map((it) => {
                 const p = productMap.get(it.productId);
                 return (
-                  <div key={it.productId} className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-white/80 p-3">
+                  <div key={it.productId} className="glass-panel flex flex-wrap items-center gap-3 rounded-2xl p-3">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-foreground">{p?.name ?? "—"}</div>
                       {p?.category && <div className="text-[11px] text-muted-foreground">{p.category}</div>}
                     </div>
-                    <div className="flex h-10 items-center gap-1 rounded-md border border-border/60 bg-white px-1">
+                    <div className="flex h-10 items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1">
                       <Button type="button" variant="ghost" size="icon" className="h-8 w-8"
                         onClick={() => updateQty(it.productId, it.qty - 1)} aria-label="Diminuir">
                         <Minus className="h-4 w-4" />
                       </Button>
                       <Input type="number" min={1} value={it.qty}
                         onChange={(e) => updateQty(it.productId, Number(e.target.value) || 1)}
-                        className="num h-8 w-14 border-0 text-center text-sm font-semibold shadow-none focus-visible:ring-0" />
+                        className="num h-8 w-14 border-0 bg-transparent text-center text-sm font-semibold shadow-none focus-visible:ring-0" />
                       <Button type="button" variant="ghost" size="icon" className="h-8 w-8"
                         onClick={() => updateQty(it.productId, it.qty + 1)} aria-label="Aumentar">
                         <Plus className="h-4 w-4" />
@@ -215,16 +215,16 @@ export function BasketSection() {
                 const medal = r.missing > 0 ? "—" : i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}º`;
                 return (
                   <div key={r.storeId}
-                    className={`rounded-2xl border p-5 transition ${
+                    className={`glass-panel rounded-2xl p-5 transition ${
                       isBest
-                        ? "border-emerald-400/60 bg-gradient-to-br from-emerald-50 to-white shadow-[0_10px_30px_-16px_rgba(16,185,129,0.5)]"
+                        ? "border-emerald-400/50 ring-1 ring-emerald-400/30 shadow-[0_10px_30px_-16px_rgba(16,185,129,0.5)]"
                         : r.missing > 0
-                          ? "border-dashed border-border/60 bg-white/60"
-                          : "border-border/60 bg-white/80"
+                          ? "border-dashed"
+                          : ""
                     }`}>
                     <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
                       <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-black ${
-                        isBest ? "bg-emerald-500 text-white" : "bg-secondary text-foreground"
+                        isBest ? "bg-emerald-500 text-white" : "bg-white/[0.06] text-foreground"
                       }`}>{medal}</div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -236,7 +236,7 @@ export function BasketSection() {
                             </span>
                           )}
                           {r.missing > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-700">
+                            <span className="status-pill" data-tone="warn">
                               {r.missing} sem preço
                             </span>
                           )}
@@ -247,18 +247,18 @@ export function BasketSection() {
                       </div>
                       <div className="text-right">
                         <div className="eyebrow">Total</div>
-                        <div className={`num text-2xl font-black ${isBest ? "text-emerald-600" : "text-foreground"}`}>
+                        <div className={`num text-2xl font-black ${isBest ? "text-emerald-400" : "text-foreground"}`}>
                           {formatBRL(r.total)}
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 divide-y divide-border/50 rounded-xl border border-border/50 bg-white/70">
+                    <div className="glass-panel mt-4 divide-y divide-white/5 rounded-xl">
                       {r.lines.map((l) => (
                         <div key={l.productId} className="flex flex-wrap items-center gap-2 px-3 py-2 text-[12.5px]">
                           <div className="min-w-0 flex-1 truncate text-foreground">{l.productName}</div>
                           {l.price == null ? (
-                            <span className="text-[11px] font-medium text-amber-600">sem preço nesta loja</span>
+                            <span className="text-[11px] font-medium text-amber-400">sem preço nesta loja</span>
                           ) : (
                             <span className="num text-muted-foreground">
                               {formatBRL(l.price)} × {l.qty} = <span className="font-semibold text-foreground">{formatBRL(l.subtotal)}</span>
