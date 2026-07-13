@@ -190,7 +190,7 @@ export function CompareSection() {
                 </div>
                 <div className="text-right">
                   <div className="eyebrow">Total</div>
-                  <div className={`num text-2xl font-black ${isBest ? "text-emerald-600" : "text-foreground"}`}>
+                  <div className={`num text-2xl font-black ${isBest ? "text-emerald-400" : "text-foreground"}`}>
                     {formatBRL(r.total)}
                   </div>
                 </div>
