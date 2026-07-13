@@ -377,18 +377,19 @@
 }
 .admin-shell .surface,
 .admin-shell .surface-muted {
-  background: var(--admin-panel) !important;
-  border-color: var(--admin-border) !important;
-  backdrop-filter: blur(22px) saturate(140%);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.028), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.05)) !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  backdrop-filter: blur(22px) saturate(150%);
   box-shadow:
-    0 1px 0 0 rgba(255,255,255,0.04) inset,
+    inset 0 1px 0 0 rgba(255,255,255,0.05),
     0 20px 50px -30px rgba(0,0,0,0.7) !important;
   color: hsl(210 30% 92%);
 }
 .admin-shell .surface-hover:hover {
-  border-color: var(--admin-border-strong) !important;
+  border-color: rgba(255,255,255,0.14) !important;
   box-shadow:
-    0 1px 0 0 rgba(255,255,255,0.06) inset,
+    inset 0 1px 0 0 rgba(255,255,255,0.08),
     0 28px 60px -28px color-mix(in oklab, var(--brand) 40%, transparent) !important;
 }
 .admin-shell .surface .text-foreground,
@@ -401,15 +402,25 @@
 .admin-shell .eyebrow {
   color: rgba(226, 232, 240, 0.6) !important;
 }
-/* Neutralise bright white / secondary utility backgrounds inside admin */
-.admin-shell [class*="bg-white"]:not([class*="text-white"]),
+/* Neutralise bright white / secondary utility backgrounds inside admin — all get glass */
+.admin-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
 .admin-shell .bg-card,
 .admin-shell .bg-background,
-.admin-shell [class*="bg-secondary"],
+.admin-shell [class*="bg-secondary"]:not(.status-pill),
 .admin-shell [class*="bg-muted"] {
-  background-color: var(--admin-panel) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.04)) !important;
+  background-color: transparent !important;
   color: hsl(210 30% 92%);
 }
+/* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
+.admin-shell [class*="hover:bg-secondary"]:hover,
+.admin-shell [class*="hover\\:bg-secondary"]:hover {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
 .admin-shell [class*="border-border"],
 .admin-shell .border-input,
 .admin-shell .border-dashed {
@@ -558,17 +569,31 @@ body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="listbox"] {
   border-color: var(--admin-border) !important;
   color: hsl(210 40% 96%) !important;
 }
-body:has(.admin-shell) [role="dialog"] [class*="bg-white"],
+body:has(.admin-shell) [role="dialog"] [class*="bg-white"]:not(.icon-tile):not(.status-pill),
 body:has(.admin-shell) [role="dialog"] [class*="from-white"],
 body:has(.admin-shell) [role="dialog"] [class*="to-white"],
 body:has(.admin-shell) [role="dialog"] .bg-card,
 body:has(.admin-shell) [role="dialog"] .bg-background,
-body:has(.admin-shell) [role="dialog"] [class*="bg-secondary"],
-body:has(.admin-shell) [role="dialog"] [class*="bg-muted"] {
-  background-color: rgba(255,255,255,0.03) !important;
-  background-image: none !important;
+body:has(.admin-shell) [role="dialog"] [class*="bg-secondary"]:not(.status-pill),
+body:has(.admin-shell) [role="dialog"] [class*="bg-muted"],
+body:has(.admin-shell) [role="dialog"] .surface,
+body:has(.admin-shell) [role="dialog"] .surface-muted {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.032), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.05)) !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.032), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.05)) !important;
+  border-color: rgba(255,255,255,0.08) !important;
   color: hsl(210 30% 92%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
 }
+body:has(.admin-shell) [role="dialog"] [class*="hover:bg-secondary"]:hover,
+body:has(.admin-shell) [role="dialog"] [class*="hover\\:bg-secondary"]:hover {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
 body:has(.admin-shell) [role="dialog"] [class*="border-border"],
 body:has(.admin-shell) [role="dialog"] .border-input,
 body:has(.admin-shell) [role="dialog"] .border-dashed,
