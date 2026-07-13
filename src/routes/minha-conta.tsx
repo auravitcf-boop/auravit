@@ -296,7 +296,7 @@ function ProfileForm({
 
 
   return (
-    <form onSubmit={submit} className="glass max-w-lg rounded-2xl border border-border/60 p-6 space-y-4">
+    <form onSubmit={submit} className="max-w-lg space-y-4 rounded-2xl border border-border/60 bg-white/80 p-6 shadow-sm backdrop-blur">
       <div>
         <Label>Email</Label>
         <Input value={email} disabled className="opacity-60" />
@@ -310,7 +310,7 @@ function ProfileForm({
         <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
           placeholder="(11) 99999-9999" inputMode="tel" />
       </div>
-      <Button type="submit" disabled={busy} className="gradient-brand text-primary-foreground">
+      <Button type="submit" disabled={busy} className="rounded-full gradient-brand text-primary-foreground">
         {busy ? "Salvando..." : "Salvar alterações"}
       </Button>
     </form>
