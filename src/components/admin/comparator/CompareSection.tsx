@@ -155,7 +155,11 @@ export function CompareSection() {
         </div>
       </div>
 
-      {!effectiveProductId ? (
+      {productsQ.isLoading || pricesQ.isLoading ? (
+        <div className="surface p-12 text-center text-sm text-muted-foreground">
+          Carregando dados do comparador…
+        </div>
+      ) : !effectiveProductId ? (
         <div className="surface p-12 text-center text-sm text-muted-foreground">
           <Package className="mx-auto mb-3 h-8 w-8 opacity-40" />
           Cadastre um produto para começar.
@@ -165,6 +169,7 @@ export function CompareSection() {
           Nenhum preço cadastrado para <span className="font-medium text-foreground">{currentProduct?.name}</span>.
           Vá em Produtos → Preços.
         </div>
+
       ) : (
         <div className="space-y-3">
           {rows.map((r, i) => {
