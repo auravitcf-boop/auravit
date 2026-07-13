@@ -131,11 +131,11 @@ function MyAccountPage() {
             </div>
           </div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <StatCard icon={<Package className="h-4 w-4" />} label="Pedidos" value={String(orders.length)} />
             <StatCard icon={<Heart className="h-4 w-4" />} label="Favoritos" value={String(favProducts.length)} />
-            <StatCard icon={<ShoppingBag className="h-4 w-4" />} label="Total investido" value={brl(totalSpent)} />
           </div>
+
         </div>
       </section>
 
