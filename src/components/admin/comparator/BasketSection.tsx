@@ -33,11 +33,15 @@ type StoreRow = {
 };
 
 export function BasketSection() {
-  const { data: products = [] } = useCompProducts();
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  // Busca todos os preços (sem filtro por produto)
-  const { data: allPrices = [] } = useCompPrices(undefined);
+  const productsQ = useCompProducts();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const pricesQ = useCompPrices(undefined);
+  const products = productsQ.data ?? [];
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const allPrices = pricesQ.data ?? [];
+
 
   const [items, setItems] = useState<BasketItem[]>([]);
   const [pick, setPick] = useState<string>("");
