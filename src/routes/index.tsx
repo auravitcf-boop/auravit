@@ -293,52 +293,31 @@ function CatalogPage() {
         </div>
       </header>
 
-      {/* Hero + info cards */}
+      {/* Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="relative overflow-hidden rounded-3xl gradient-brand p-8 text-white shadow-elegant sm:p-10">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-leaf/25 blur-3xl" />
-            <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
-              Catálogo Oficial
-            </span>
-            <h1 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-              <Greeting name={client?.name ?? null} />
-              <br />
-              Saúde &amp; performance com entrega rastreada.
-            </h1>
-            <p className="mt-2 max-w-md text-sm text-white/85">
-              Cartão de crédito · Frete grátis · Lote verificado
-            </p>
-            <a
-              href="#ofertas"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand shadow-sm transition hover:bg-white/95"
-            >
-              Ver ofertas <ChevronRight className="h-4 w-4" />
-            </a>
-          </div>
-          <div className="flex flex-col gap-4">
-            <InfoCard
-              icon={<MapPin className="h-5 w-5 text-white" />}
-              title="Rastreie seu pedido"
-              subtitle="Acompanhe a entrega em tempo real."
-            />
-            <InfoCard
-              icon={<Headphones className="h-5 w-5 text-white" />}
-              title="Suporte humano"
-              subtitle="Atendimento dedicado via WhatsApp."
-            />
-          </div>
-        </div>
-
-        {/* Trust strip */}
-        <div className="mt-6 grid gap-3 rounded-2xl border border-border/60 bg-white/80 p-4 shadow-sm backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
-          <TrustItem icon={<Truck className="h-5 w-5 text-brand" />} title="Frete grátis" subtitle="Em todos os pedidos" />
-          <TrustItem icon={<CreditCard className="h-5 w-5 text-brand" />} title="Cartão de crédito" subtitle="Checkout seguro" />
-          <TrustItem icon={<BadgeCheck className="h-5 w-5 text-brand" />} title="Lote verificado" subtitle="Código único" />
-          <TrustItem icon={<Award className="h-5 w-5 text-brand" />} title="Produto original" subtitle="Lacrado de fábrica" />
+        <div className="relative overflow-hidden rounded-3xl gradient-brand p-8 text-white shadow-elegant sm:p-12">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
+          <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
+            Catálogo Oficial
+          </span>
+          <h1 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+            <Greeting name={client?.name ?? null} />
+            <br />
+            Explore o catálogo e faça seu pedido em poucos cliques.
+          </h1>
+          <p className="mt-3 max-w-md text-sm text-white/85">
+            Produtos originais, lacrados de fábrica. Pedido rápido pelo WhatsApp.
+          </p>
+          <a
+            href="#ofertas"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-sm transition hover:bg-foreground/90"
+          >
+            Ver ofertas <ChevronRight className="h-4 w-4" />
+          </a>
         </div>
       </section>
+
 
 
 
