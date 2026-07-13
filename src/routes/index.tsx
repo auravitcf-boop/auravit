@@ -455,7 +455,7 @@ function CatalogPage() {
         )}
 
         {isPending && products.length === 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {Array.from({ length: 8 }).map((_, i) => (
               <ProductCardSkeleton key={i} />
             ))}
@@ -491,7 +491,7 @@ function CatalogPage() {
                       Ver só {cat.toLowerCase()} →
                     </button>
                   </div>
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {items.slice(0, 8).map((p, i) => (
                       <ProductCard key={p.id} product={p} priority={i < 2} />
                     ))}
@@ -536,7 +536,7 @@ function CatalogPage() {
               </div>
 
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
             </div>
             {totalPages > 1 && (
