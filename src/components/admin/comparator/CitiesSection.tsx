@@ -14,12 +14,17 @@ import {
 import {
   useCompCities, useCompCityMutations, useCompStores, useCompFreighters,
 } from "@/hooks/useComparator";
+import { QueryStatusBanner } from "./QueryStatusBanner";
 
 export function CitiesSection() {
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  const { data: freighters = [] } = useCompFreighters();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const freightersQ = useCompFreighters();
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
   const { create, update, remove } = useCompCityMutations();
+
 
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
