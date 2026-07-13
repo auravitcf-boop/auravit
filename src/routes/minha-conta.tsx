@@ -266,7 +266,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
 
 function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
   return (
-    <div className="glass rounded-2xl border border-dashed border-border/60 p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-border/60 bg-white/70 p-10 text-center shadow-sm backdrop-blur">
       <p className="font-display text-lg">{title}</p>
       <p className="mt-1 text-sm text-muted-foreground">{text}</p>
       {action && <div className="mt-4">{action}</div>}
