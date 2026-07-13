@@ -469,7 +469,7 @@ function OrderFormDialog({
                     <div className="flex-1">
                       <Label>Data do pedido</Label>
                       <Input
-                        type="datetime-local"
+                        type="date"
                         value={orderDate}
                         onChange={(e) => setOrderDate(e.target.value)}
                         className="mt-1"
@@ -481,8 +481,9 @@ function OrderFormDialog({
                       size="sm"
                       onClick={() => setOrderDate(toLocalDateTimeInput(new Date()))}
                     >
-                      Agora
+                      Hoje
                     </Button>
+
                   </div>
                 </div>
               </div>
