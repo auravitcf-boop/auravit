@@ -254,11 +254,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="border-t border-border/60 p-5">
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Subtotal</span>
-              <span className="font-mono">{brl(total)}</span>
+              <span className="text-sm tabular-nums">{brl(total)}</span>
             </div>
             <div className="mt-1 flex items-center justify-between">
               <span className="text-sm font-medium">Total</span>
-              <span className="font-mono text-lg font-semibold">{brl(total)}</span>
+              <span className="font-display text-lg font-bold tabular-nums text-foreground">{brl(total)}</span>
             </div>
 
             {!session && !authLoading ? (
