@@ -170,7 +170,7 @@ function MyAccountPage() {
                         <div className="mt-1 font-mono text-xs text-muted-foreground">Pedido #{o.id.slice(0, 8)}</div>
                       </div>
                       <div className="text-right">
-                        <div className="font-mono text-lg font-semibold text-primary">{brl(o.total)}</div>
+                        <div className="font-display text-lg font-semibold tabular-nums text-primary">{brl(o.total)}</div>
                         <div className="text-[11px] text-muted-foreground">{o.items.length} item(s)</div>
                       </div>
                     </div>
@@ -179,7 +179,7 @@ function MyAccountPage() {
                       {o.items.map((it, i) => (
                         <li key={i} className="flex justify-between text-muted-foreground">
                           <span className="truncate pr-2">{it.quantity}× {it.name}</span>
-                          <span className="font-mono">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
+                          <span className="font-display tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
                         </li>
                       ))}
                     </ul>
@@ -218,7 +218,7 @@ function MyAccountPage() {
                       <h3 className="font-display text-base leading-tight">{p.name}</h3>
                       <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>
                       <div className="mt-3 flex items-center justify-between">
-                        <span className="font-mono text-base font-semibold text-primary">{brl(p.price)}</span>
+                        <span className="font-display text-base font-semibold tabular-nums text-primary">{brl(p.price)}</span>
                         <button onClick={() => rmFav.mutate(p.id)}
                           className="text-xs text-muted-foreground hover:text-destructive">
                           Remover
