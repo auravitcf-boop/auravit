@@ -247,10 +247,11 @@ function RowItem({
     status === "done" ? "Concluído" :
     d === 1 ? "Amanhã" : `Em ${d} dias`;
   const tone =
-    status === "overdue" ? "bg-red-50 text-red-700 ring-red-200" :
-    status === "due" ? "bg-amber-50 text-amber-700 ring-amber-200" :
-    status === "done" ? "bg-leaf-soft text-leaf ring-leaf/20" :
-    "bg-primary/10 text-primary ring-primary/20";
+    status === "overdue" ? "danger" :
+    status === "due" ? "warn" :
+    status === "done" ? "success" :
+    "brand";
+
 
   const vars = buildVars(row);
   const preferredTplId = isOrder ? undefined : row.c.templateId;
