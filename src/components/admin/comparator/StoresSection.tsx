@@ -19,6 +19,8 @@ import {
 import {
   useCompCities, useCompStores, useCompStoreMutations,
 } from "@/hooks/useComparator";
+import { QueryStatusBanner } from "./QueryStatusBanner";
+
 import type { CompStore } from "@/services/comparator";
 import { waLink } from "@/utils/format";
 
