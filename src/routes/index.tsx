@@ -16,6 +16,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  SlidersHorizontal,
   Truck,
   UserRound,
 } from "lucide-react";
@@ -343,160 +344,184 @@ function CatalogPage() {
 
 
       <section id="ofertas" className="mx-auto max-w-7xl px-4 pt-10 pb-20 sm:px-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
+        {/* Breadcrumb */}
+        <nav className="mb-3 flex items-center gap-1.5 text-[11.5px] text-muted-foreground" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-foreground">Início</Link>
+          <ChevronRight className="h-3 w-3" />
+          <span className="text-foreground">Catálogo</span>
+          {category !== "Todos" && (
+            <>
+              <ChevronRight className="h-3 w-3" />
+              <span className="text-foreground">{category}</span>
+            </>
+          )}
+          {subcategory && (
+            <>
+              <ChevronRight className="h-3 w-3" />
+              <span className="text-foreground">{subcategory}</span>
+            </>
+          )}
+        </nav>
+
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">Ofertas para você</h2>
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">
+              {category === "Todos" ? "Catálogo" : category}
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {visible.length} {visible.length === 1 ? "produto" : "produtos"} · frete grátis para todo o Brasil
+              <span className="num">{filtered.length}</span> {filtered.length === 1 ? "produto encontrado" : "produtos encontrados"}
             </p>
           </div>
         </div>
 
-
-        {categories.length > 1 && (
-          <div className="mb-3 -mx-1 flex flex-wrap gap-1.5">
-            {categories.map((c) => {
-              const active = category === c;
-              const count = c === "Todos" ? visible.length : visible.filter((p) => p.category === c).length;
-              return (
-                <button key={c} onClick={() => { setCategory(c); setSubcategory(""); }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                    active ? "bg-primary text-primary-foreground"
-                      : "border border-border/60 bg-white/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
-                  {c}
-                  <span className={`num rounded-full px-1.5 text-[10px] ${active ? "bg-white/20" : "bg-secondary/70 text-muted-foreground"}`}>
-                    {count}
+        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          {/* SIDEBAR DE FILTROS */}
+          <aside className="lg:sticky lg:top-24 lg:h-fit">
+            <div className="overflow-hidden rounded-2xl border border-border/60 bg-white/85 shadow-sm backdrop-blur">
+              <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-brand">
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
                   </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {(subcategories.length > 0 || brands.length > 0 || hasActiveFilters || visible.length > 0) && (
-          <div className="mb-8 flex flex-wrap items-center gap-2">
-            {subcategories.length > 0 && (
-              <>
-                <span className="text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Subcategoria</span>
-                <button onClick={() => setSubcategory("")}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                    !subcategory ? "bg-foreground text-background" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                  Todas
-                </button>
-                {subcategories.map((s) => (
-                  <button key={s} onClick={() => setSubcategory(s === subcategory ? "" : s)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                      subcategory === s ? "bg-foreground text-background" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                    {s}
+                  <h3 className="font-display text-sm font-semibold">Filtros</h3>
+                </div>
+                {hasActiveFilters && (
+                  <button
+                    onClick={() => { clearFilters(); setQueryInput(""); }}
+                    className="text-[11px] font-medium text-brand hover:underline"
+                  >
+                    Limpar
                   </button>
-                ))}
-              </>
-            )}
-            {brands.length > 0 && (
-              <>
-                <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Marca</span>
-                <button onClick={() => setBrand("")}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                    !brand ? "bg-primary/10 text-primary" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                  Todas
-                </button>
-                {brands.map((b) => (
-                  <button key={b} onClick={() => setBrand(b === brand ? "" : b)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                      brand === b ? "bg-primary/10 text-primary" : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                    {b}
-                  </button>
-                ))}
-              </>
-            )}
-            <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground">Disponibilidade</span>
-            {([
-              { v: "all", label: "Todos" },
-              { v: "ready", label: "Pronta entrega" },
-              { v: "preorder", label: "Encomenda" },
-            ] as const).map((opt) => (
-              <button key={opt.v} onClick={() => setStock(opt.v)}
-                className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                  stockFilter === opt.v
-                    ? (opt.v === "preorder" ? "bg-amber-100 text-amber-800" : opt.v === "ready" ? "bg-leaf/15 text-leaf" : "bg-foreground text-background")
-                    : "border border-border/60 bg-white/60 text-muted-foreground hover:text-foreground"}`}>
-                {opt.label}
-              </button>
-            ))}
-            {hasActiveFilters && (
-              <button onClick={() => { clearFilters(); setQueryInput(""); }}
-                className="ml-auto rounded-full border border-border/60 bg-white/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
-                Limpar filtros
-              </button>
-            )}
-          </div>
-        )}
+                )}
+              </div>
 
-        {isPending && products.length === 0 ? (
-          <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <ProductCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-            <p className="font-display text-lg">Nenhum resultado</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Não encontramos produtos com essa combinação de filtros.
-            </p>
-            {hasActiveFilters && (
-              <button
-                onClick={() => { clearFilters(); setQueryInput(""); }}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
-              >
-                Limpar filtros
-              </button>
-            )}
-          </div>
-        ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
-          <div className="space-y-12">
-            {categories.filter((c) => c !== "Todos").map((cat) => {
-              const items = visible.filter((p) => p.category === cat);
-              if (items.length === 0) return null;
-              return (
-                <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
-                  <div className="mb-4 flex items-end justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-xl font-bold text-foreground">{cat}</h3>
-                      <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
-                    </div>
-                    <button
-                      onClick={() => setCategory(cat)}
-                      className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
-                    >
-                      Ver mais <ChevronRight className="h-3 w-3" />
-                    </button>
-                  </div>
+              {/* Categorias */}
+              {categories.length > 1 && (
+                <FilterGroup title="Categorias">
+                  <ul className="space-y-0.5">
+                    {categories.map((c) => {
+                      const active = category === c;
+                      const count = c === "Todos" ? visible.length : visible.filter((p) => p.category === c).length;
+                      return (
+                        <li key={c}>
+                          <button
+                            onClick={() => { setCategory(c); setSubcategory(""); }}
+                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
+                              active
+                                ? "bg-brand-soft font-semibold text-brand"
+                                : "text-foreground/75 hover:bg-secondary/60 hover:text-foreground"
+                            }`}
+                          >
+                            <span className="truncate">{c}</span>
+                            <span className="num shrink-0 rounded-full bg-white/60 px-1.5 text-[10.5px] text-muted-foreground">
+                              {count}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </FilterGroup>
+              )}
 
-                  <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {items.slice(0, 8).map((p, i) => (
-                      <ProductCard key={p.id} product={p} priority={i < 2} />
+              {/* Subcategorias */}
+              {subcategories.length > 0 && (
+                <FilterGroup title="Subcategoria">
+                  <div className="flex flex-wrap gap-1.5">
+                    <FilterChip active={!subcategory} onClick={() => setSubcategory("")}>Todas</FilterChip>
+                    {subcategories.map((s) => (
+                      <FilterChip key={s} active={subcategory === s} onClick={() => setSubcategory(s === subcategory ? "" : s)}>
+                        {s}
+                      </FilterChip>
                     ))}
                   </div>
+                </FilterGroup>
+              )}
+
+              {/* Marcas */}
+              {brands.length > 0 && (
+                <FilterGroup title="Marcas">
+                  <ul className="max-h-56 space-y-1 overflow-y-auto pr-1">
+                    <li>
+                      <button
+                        onClick={() => setBrand("")}
+                        className={`flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-[12.5px] transition ${
+                          !brand ? "font-semibold text-brand" : "text-foreground/70 hover:text-foreground"
+                        }`}
+                      >
+                        <span className={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border ${!brand ? "border-brand bg-brand text-white" : "border-border"}`}>
+                          {!brand && <span className="text-[9px] leading-none">✓</span>}
+                        </span>
+                        Todas
+                      </button>
+                    </li>
+                    {brands.map((b) => {
+                      const on = brand === b;
+                      return (
+                        <li key={b}>
+                          <button
+                            onClick={() => setBrand(on ? "" : b)}
+                            className={`flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-[12.5px] transition ${
+                              on ? "font-semibold text-brand" : "text-foreground/70 hover:text-foreground"
+                            }`}
+                          >
+                            <span className={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border ${on ? "border-brand bg-brand text-white" : "border-border"}`}>
+                              {on && <span className="text-[9px] leading-none">✓</span>}
+                            </span>
+                            <span className="truncate">{b}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </FilterGroup>
+              )}
+
+              {/* Disponibilidade */}
+              <FilterGroup title="Disponibilidade" last>
+                <div className="flex flex-col gap-1">
+                  {([
+                    { v: "all", label: "Todos os produtos" },
+                    { v: "ready", label: "Pronta entrega" },
+                    { v: "preorder", label: "Encomenda" },
+                  ] as const).map((opt) => {
+                    const on = stockFilter === opt.v;
+                    return (
+                      <button
+                        key={opt.v}
+                        onClick={() => setStock(opt.v)}
+                        className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-[12.5px] transition ${
+                          on ? "font-semibold text-brand" : "text-foreground/70 hover:text-foreground"
+                        }`}
+                      >
+                        <span className={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border ${on ? "border-brand bg-brand" : "border-border"}`}>
+                          {on && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                        </span>
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+              </FilterGroup>
+            </div>
+          </aside>
+
+          {/* CONTEÚDO PRINCIPAL */}
+          <div className="min-w-0">
+            {/* Toolbar */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-white/70 px-4 py-2.5 text-xs text-muted-foreground shadow-sm backdrop-blur">
               <span className="num">
                 {filtered.length === 0
                   ? "0 resultados"
-                  : `Mostrando ${pageStart + 1}–${Math.min(pageStart + pageSize, filtered.length)} de ${filtered.length}`}
+                  : `Exibindo ${pageStart + 1}–${Math.min(pageStart + pageSize, filtered.length)} de ${filtered.length}`}
               </span>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2">
-                  Ordenar
+                  <span className="hidden sm:inline">Ordenar por</span>
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value)}
-                    className="rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                    className="rounded-full border border-border/60 bg-white px-3 py-1 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-brand/30"
                   >
                     {SORT_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -504,11 +529,11 @@ function CatalogPage() {
                   </select>
                 </label>
                 <label className="flex items-center gap-2">
-                  Por página
+                  <span className="hidden sm:inline">Por página</span>
                   <select
                     value={pageSize}
                     onChange={(e) => setPageSize(Number(e.target.value))}
-                    className="num rounded-full border border-border/60 bg-white/70 px-2 py-1 text-xs"
+                    className="num rounded-full border border-border/60 bg-white px-3 py-1 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-brand/30"
                   >
                     {PAGE_SIZE_OPTIONS.map((n) => (
                       <option key={n} value={n}>{n}</option>
@@ -516,38 +541,89 @@ function CatalogPage() {
                   </select>
                 </label>
               </div>
+            </div>
 
-            </div>
-            <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
-            </div>
-            {totalPages > 1 && (
-              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginação">
-                <button
-                  onClick={() => setPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage <= 1}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
-                >
-                  <ChevronLeft className="h-4 w-4" /> Anterior
-                </button>
-                <span className="num rounded-full bg-secondary/60 px-3 py-1 text-xs">
-                  {currentPage} / {totalPages}
-                </span>
-                <button
-                  onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage >= totalPages}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
-                >
-                  Próxima <ChevronRight className="h-4 w-4" />
-                </button>
-              </nav>
+            {isPending && products.length === 0 ? (
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <ProductCardSkeleton key={i} />
+                ))}
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border/60 bg-white/70 p-12 text-center shadow-sm backdrop-blur">
+                <p className="font-display text-lg">Nenhum resultado</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Não encontramos produtos com essa combinação de filtros.
+                </p>
+                {hasActiveFilters && (
+                  <button
+                    onClick={() => { clearFilters(); setQueryInput(""); }}
+                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                  >
+                    Limpar filtros
+                  </button>
+                )}
+              </div>
+            ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
+              <div className="space-y-12">
+                {categories.filter((c) => c !== "Todos").map((cat) => {
+                  const items = visible.filter((p) => p.category === cat);
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
+                      <div className="mb-4 flex items-end justify-between gap-3 border-b border-border/50 pb-2">
+                        <div>
+                          <h3 className="font-display text-lg font-bold text-foreground">{cat}</h3>
+                          <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
+                        </div>
+                        <button
+                          onClick={() => setCategory(cat)}
+                          className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
+                        >
+                          Ver mais <ChevronRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                        {items.slice(0, 8).map((p, i) => (
+                          <ProductCard key={p.id} product={p} priority={i < 2} />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
+                </div>
+                {totalPages > 1 && (
+                  <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginação">
+                    <button
+                      onClick={() => setPage(Math.max(1, currentPage - 1))}
+                      disabled={currentPage <= 1}
+                      className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-4 w-4" /> Anterior
+                    </button>
+                    <span className="num rounded-full bg-secondary/60 px-3 py-1 text-xs">
+                      {currentPage} / {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                      disabled={currentPage >= totalPages}
+                      className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                    >
+                      Próxima <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </nav>
+                )}
+              </>
             )}
-          </>
-        )}
-
-
-
+          </div>
+        </div>
       </section>
+
 
       <footer className="border-t border-white/40 py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
@@ -667,5 +743,29 @@ function TrustItem({ icon, title, subtitle }: { icon: React.ReactNode; title: st
         <p className="text-[11.5px] text-muted-foreground">{subtitle}</p>
       </div>
     </div>
+  );
+}
+
+function FilterGroup({ title, children, last }: { title: string; children: React.ReactNode; last?: boolean }) {
+  return (
+    <div className={`px-4 py-3 ${last ? "" : "border-b border-border/50"}`}>
+      <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+        active
+          ? "bg-brand text-primary-foreground shadow-sm"
+          : "border border-border/60 bg-white/70 text-muted-foreground hover:border-brand/40 hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
