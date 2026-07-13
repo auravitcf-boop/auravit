@@ -2,7 +2,23 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { ChevronLeft, ChevronRight, Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import {
+  Award,
+  BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
+  CreditCard,
+  Headphones,
+  Languages,
+  LogIn,
+  MapPin,
+  Package,
+  Search,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  UserRound,
+} from "lucide-react";
 
 
 import { Logo } from "@/components/brand/Logo";
@@ -201,65 +217,163 @@ function CatalogPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-white/40 glass">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Logo />
-          <nav className="flex items-center gap-1 sm:gap-1.5">
-            <NavItem as="a" href="#catalogo" icon={<Search className="h-4 w-4" />} label="Catálogo" />
-            <NavItem
-              as="button"
-              onClick={() => setCartOpen(true)}
-              icon={<ShoppingBag className="h-4 w-4" />}
-              label="Carrinho"
-              badge={cartCount > 0 ? cartCount : undefined}
+      {/* Utility bar */}
+      <div className="hidden border-b border-brand-strong/20 bg-brand-strong text-white/90 md:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-1.5 text-[11px]">
+          <div className="flex items-center gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <BadgeCheck className="h-3.5 w-3.5 text-leaf-soft" /> Entrega rastreada para todo o Brasil
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-leaf-soft" /> Pagamento seguro
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Award className="h-3.5 w-3.5 text-leaf-soft" /> Autenticidade certificada
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <a href="#pedidos" className="hover:text-white">Rastrear pedido</a>
+            <a href="#autenticidade" className="hover:text-white">Verificar autenticidade</a>
+            <a href="#suporte" className="hover:text-white">Suporte</a>
+            <span className="inline-flex items-center gap-1 text-white/70">
+              <Languages className="h-3.5 w-3.5" /> PT
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-white/40 bg-white/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
+          <Logo tagline={false} />
+          <div className="relative hidden flex-1 md:block">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              placeholder="Buscar produtos, marcas, categorias..."
+              className="h-11 rounded-full border-border/60 bg-secondary/40 pl-11 pr-4 text-sm shadow-inner focus-visible:bg-white"
             />
+          </div>
+          <nav className="ml-auto flex items-center gap-1.5 text-[13px] font-medium text-foreground/80">
+            <a href="#ofertas" className="hidden rounded-md px-3 py-1.5 hover:text-foreground lg:inline-flex">Comunidade</a>
+            <a href="#ofertas" className="hidden rounded-md px-3 py-1.5 hover:text-foreground lg:inline-flex">Início</a>
+            {session && (
+              <button onClick={() => setAccountOpen(true)} className="hidden rounded-md px-3 py-1.5 hover:text-foreground lg:inline-flex">
+                Meu pedido
+              </button>
+            )}
             {session ? (
               <>
-                <NavItem as="button" onClick={() => setAccountOpen(true)} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
+                <button
+                  onClick={() => setAccountOpen(true)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-secondary/60 hover:text-foreground"
+                  aria-label="Minha conta"
+                >
+                  <UserRound className="h-4 w-4" />
+                </button>
                 {isAdmin && (
-                  <NavItem as="link" to="/admin" icon={<ShieldCheck className="h-4 w-4" />} label="Admin" accent />
+                  <Link
+                    to="/admin"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm hover:opacity-90"
+                    aria-label="Admin"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                  </Link>
                 )}
               </>
             ) : (
-              <NavItem as="link" to="/auth" icon={<LogIn className="h-4 w-4" />} label="Entrar" />
+              <Link
+                to="/auth"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+              >
+                <LogIn className="h-4 w-4" /> Entrar
+              </Link>
             )}
+            <button
+              onClick={() => setCartOpen(true)}
+              className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-white px-3 text-[13px] font-semibold text-foreground shadow-sm transition hover:border-primary/40"
+              aria-label="Carrinho"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              <span className="num">{cartCount}</span>
+            </button>
           </nav>
+        </div>
+        {/* Mobile search */}
+        <div className="border-t border-border/40 bg-white/60 px-4 py-2 md:hidden">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              placeholder="Buscar produtos..."
+              className="h-10 rounded-full border-border/60 bg-secondary/40 pl-11 text-sm"
+            />
+          </div>
         </div>
       </header>
 
+      {/* Hero + info cards */}
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="relative overflow-hidden rounded-3xl gradient-brand p-8 text-white shadow-elegant sm:p-10">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-leaf/25 blur-3xl" />
+            <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
+              Catálogo Oficial
+            </span>
+            <h1 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <Greeting name={client?.name ?? null} />
+              <br />
+              Saúde &amp; performance com entrega rastreada.
+            </h1>
+            <p className="mt-2 max-w-md text-sm text-white/85">
+              Cartão de crédito · Frete grátis · Lote verificado
+            </p>
+            <a
+              href="#ofertas"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand shadow-sm transition hover:bg-white/95"
+            >
+              Ver ofertas <ChevronRight className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="flex flex-col gap-4">
+            <InfoCard
+              icon={<MapPin className="h-5 w-5 text-white" />}
+              title="Rastreie seu pedido"
+              subtitle="Acompanhe a entrega em tempo real."
+            />
+            <InfoCard
+              icon={<Headphones className="h-5 w-5 text-white" />}
+              title="Suporte humano"
+              subtitle="Atendimento dedicado via WhatsApp."
+            />
+          </div>
+        </div>
 
-
-      <section className="relative overflow-hidden border-b border-border/40">
-        <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 animate-fade-in">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-            Auravit
-          </p>
-          <h1 className="mt-2 font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
-            <Greeting name={client?.name ?? null} />
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Confira os produtos disponíveis logo abaixo.
-          </p>
+        {/* Trust strip */}
+        <div className="mt-6 grid gap-3 rounded-2xl border border-border/60 bg-white/80 p-4 shadow-sm backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+          <TrustItem icon={<Truck className="h-5 w-5 text-brand" />} title="Frete grátis" subtitle="Em todos os pedidos" />
+          <TrustItem icon={<CreditCard className="h-5 w-5 text-brand" />} title="Cartão de crédito" subtitle="Checkout seguro" />
+          <TrustItem icon={<BadgeCheck className="h-5 w-5 text-brand" />} title="Lote verificado" subtitle="Código único" />
+          <TrustItem icon={<Award className="h-5 w-5 text-brand" />} title="Produto original" subtitle="Lacrado de fábrica" />
         </div>
       </section>
 
 
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+
+
+      <section id="ofertas" className="mx-auto max-w-7xl px-4 pt-10 pb-20 sm:px-6">
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl">Catálogo</h2>
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Ofertas para você</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {visible.length} {visible.length === 1 ? "produto" : "produtos"} disponíveis
+              {visible.length} {visible.length === 1 ? "produto" : "produtos"} · frete grátis para todo o Brasil
             </p>
           </div>
-          <div className="relative w-full md:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={queryInput} onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Buscar..." className="h-10 border-border/60 bg-white/70 pl-9" />
-
-          </div>
         </div>
+
 
         {categories.length > 1 && (
           <div className="mb-3 -mx-1 flex flex-wrap gap-1.5">
@@ -341,7 +455,7 @@ function CatalogPage() {
         )}
 
         {isPending && products.length === 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {Array.from({ length: 8 }).map((_, i) => (
               <ProductCardSkeleton key={i} />
             ))}
@@ -369,15 +483,19 @@ function CatalogPage() {
               return (
                 <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
                   <div className="mb-4 flex items-end justify-between gap-3">
-                    <h3 className="font-display text-xl text-foreground">{cat}</h3>
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-foreground">{cat}</h3>
+                      <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
+                    </div>
                     <button
                       onClick={() => setCategory(cat)}
-                      className="text-[11px] font-medium text-primary hover:underline"
+                      className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
                     >
-                      Ver só {cat.toLowerCase()} →
+                      Ver mais <ChevronRight className="h-3 w-3" />
                     </button>
                   </div>
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+                  <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {items.slice(0, 8).map((p, i) => (
                       <ProductCard key={p.id} product={p} priority={i < 2} />
                     ))}
@@ -422,7 +540,7 @@ function CatalogPage() {
               </div>
 
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
             </div>
             {totalPages > 1 && (
@@ -545,3 +663,31 @@ function NavItem(props: NavItemProps) {
 
 
 
+
+function InfoCard({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-white/85 p-4 shadow-sm backdrop-blur transition hover:border-brand/40">
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full gradient-brand shadow-sm">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-[14px] font-semibold leading-tight text-foreground">{title}</p>
+        <p className="text-[12px] text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
+function TrustItem({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-[13px] font-semibold leading-tight text-foreground">{title}</p>
+        <p className="text-[11.5px] text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
