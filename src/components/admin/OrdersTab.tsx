@@ -32,8 +32,18 @@ const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+function parseDateInput(s: string, fallback: Date): number {
+  if (!s) return fallback.getTime();
+  const [y, m, d] = s.split("-").map(Number);
+  if (!y || !m || !d) return fallback.getTime();
+  const now = new Date();
+  // Preserva o horário atual para novos pedidos criados hoje
+  return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+}
+
 
 
 
