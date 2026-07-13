@@ -93,8 +93,15 @@ export function CitiesSection() {
       </div>
 
       <div className="surface overflow-hidden">
-        {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma cidade cadastrada.</div>
+        {citiesQ.isLoading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Carregando cidades…</div>
+        ) : citiesQ.isError ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">
+            {q.trim() ? "Nenhuma cidade encontrada para a busca." : "Nenhuma cidade cadastrada."}
+          </div>
+
         ) : (
           <ul className="divide-y divide-border/50">
             {rows.map((r) => (
