@@ -456,6 +456,54 @@
 .admin-shell .text-white,
 .admin-shell .text-primary-foreground { color: #fff !important; }
 
+/* Glass surfaces adopt the dark panel when nested inside admin */
+.admin-shell .glass,
+.admin-shell .glass-strong {
+  background: var(--admin-panel) !important;
+  border-color: var(--admin-border) !important;
+  box-shadow:
+    0 1px 0 0 rgba(255,255,255,0.04) inset,
+    0 20px 50px -30px rgba(0,0,0,0.7) !important;
+  color: hsl(210 30% 92%);
+}
+
+/* Lift Tailwind mid-tone text colors so they read on dark surfaces */
+.admin-shell [class*="text-amber-6"],
+.admin-shell [class*="text-amber-7"] { color: hsl(38 92% 68%) !important; }
+.admin-shell [class*="text-blue-6"],
+.admin-shell [class*="text-blue-7"] { color: hsl(210 95% 72%) !important; }
+.admin-shell [class*="text-violet-6"],
+.admin-shell [class*="text-violet-7"] { color: hsl(262 85% 76%) !important; }
+.admin-shell [class*="text-rose-6"],
+.admin-shell [class*="text-rose-7"] { color: hsl(350 90% 74%) !important; }
+.admin-shell [class*="text-orange-6"],
+.admin-shell [class*="text-orange-7"] { color: hsl(24 95% 68%) !important; }
+.admin-shell [class*="text-red-6"],
+.admin-shell [class*="text-red-7"] { color: hsl(0 90% 72%) !important; }
+.admin-shell [class*="text-emerald-6"],
+.admin-shell [class*="text-emerald-7"] { color: hsl(150 60% 62%) !important; }
+.admin-shell [class*="text-green-6"],
+.admin-shell [class*="text-green-7"] { color: hsl(142 60% 62%) !important; }
+
+/* Soft chip backgrounds (bg-*-50) tinted for dark */
+.admin-shell [class*="bg-amber-50"] { background-color: color-mix(in oklab, hsl(38 92% 55%) 14%, transparent) !important; }
+.admin-shell [class*="bg-red-50"]   { background-color: color-mix(in oklab, hsl(0 90% 60%) 14%, transparent) !important; }
+.admin-shell [class*="bg-blue-50"]  { background-color: color-mix(in oklab, hsl(210 95% 60%) 14%, transparent) !important; }
+.admin-shell [class*="bg-emerald-50"],
+.admin-shell [class*="bg-green-50"] { background-color: color-mix(in oklab, hsl(150 60% 55%) 14%, transparent) !important; }
+.admin-shell [class*="bg-rose-50"]  { background-color: color-mix(in oklab, hsl(350 90% 60%) 14%, transparent) !important; }
+.admin-shell [class*="bg-orange-50"]{ background-color: color-mix(in oklab, hsl(24 95% 55%) 14%, transparent) !important; }
+.admin-shell [class*="bg-yellow-50"]{ background-color: color-mix(in oklab, hsl(48 95% 55%) 14%, transparent) !important; }
+.admin-shell [class*="bg-violet-50"]{ background-color: color-mix(in oklab, hsl(262 85% 60%) 14%, transparent) !important; }
+
+/* Divider lines & dashed borders in admin */
+.admin-shell [class*="divide-border"] > * + * { border-color: var(--admin-border) !important; }
+
+/* Hover accents on destructive icons */
+.admin-shell [class*="hover\\:bg-red-50"]:hover {
+  background-color: color-mix(in oklab, hsl(0 90% 60%) 18%, transparent) !important;
+}
+
 
 
 
