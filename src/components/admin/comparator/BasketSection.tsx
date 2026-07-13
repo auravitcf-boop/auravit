@@ -9,6 +9,8 @@ import {
   useCompCities, useCompStores, useCompProducts, useCompPrices,
 } from "@/hooks/useComparator";
 import { formatBRL } from "@/lib/format";
+import { QueryStatusBanner } from "./QueryStatusBanner";
+
 
 type BasketItem = { productId: string; qty: number };
 
