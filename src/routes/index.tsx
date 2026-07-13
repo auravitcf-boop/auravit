@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { BadgeCheck, ChevronLeft, ChevronRight, CreditCard, Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, Truck, UserRound } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
 
 
 import { Logo } from "@/components/brand/Logo";
@@ -232,82 +232,19 @@ function CatalogPage() {
 
 
       <section className="relative overflow-hidden border-b border-border/40">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 animate-fade-in">
-          <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
-            {/* Card principal verde estilo Synedica */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[color-mix(in_oklab,var(--brand-strong)_92%,black)] via-[color:var(--brand-strong)] to-[color:var(--brand)] p-6 text-white shadow-[0_20px_60px_-30px_color-mix(in_oklab,var(--brand)_80%,transparent)] sm:p-9">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-white/5 blur-3xl" />
-              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="max-w-md">
-                  <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white ring-1 ring-white/25 backdrop-blur">
-                    Catálogo oficial
-                  </span>
-                  <h1 className="mt-3 font-display text-2xl leading-tight tracking-tight text-white sm:text-[2rem]">
-                    <Greeting name={client?.name ?? null} />
-                  </h1>
-                  <p className="mt-2 text-sm text-white/80">
-                    Produtos premium com envio rastreado, lote verificado e pagamento seguro.
-                  </p>
-                  <a
-                    href="#catalogo"
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[color:var(--brand-strong)] shadow-sm transition hover:bg-white/95"
-                  >
-                    Ver ofertas
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-                <div className="hidden shrink-0 sm:block">
-                  <div className="grid h-32 w-32 place-items-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur">
-                    <Package className="h-14 w-14 text-white/85" strokeWidth={1.4} />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Coluna de suporte */}
-            <div className="grid gap-3">
-              <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-white/80 p-4 backdrop-blur">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-[color:var(--brand-soft)] text-[color:var(--brand-strong)]">
-                  <Package className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">Rastreie seu pedido</p>
-                  <p className="text-xs text-muted-foreground">Acompanhe a entrega em tempo real.</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-white/80 p-4 backdrop-blur">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-[color:var(--brand-soft)] text-[color:var(--brand-strong)]">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">Suporte humano</p>
-                  <p className="text-xs text-muted-foreground">Atendimento dedicado via WhatsApp.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Barra de confiança */}
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            {[
-              { icon: Truck, title: "Frete grátis", sub: "Em todos os pedidos" },
-              { icon: CreditCard, title: "Cartão de crédito", sub: "Checkout seguro" },
-              { icon: BadgeCheck, title: "Lote verificado", sub: "Código único" },
-              { icon: ShieldCheck, title: "Produto original", sub: "Lacrado de fábrica" },
-            ].map(({ icon: Icon, title, sub }) => (
-              <div key={title} className="flex items-center gap-3 rounded-xl border border-border/50 bg-white/70 px-3 py-2.5 backdrop-blur">
-                <Icon className="h-4 w-4 shrink-0 text-primary" />
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-foreground">{title}</p>
-                  <p className="truncate text-[10.5px] text-muted-foreground">{sub}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-[420px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 animate-fade-in">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            Auravit
+          </p>
+          <h1 className="mt-2 font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
+            <Greeting name={client?.name ?? null} />
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Confira os produtos disponíveis logo abaixo.
+          </p>
         </div>
       </section>
-
 
 
       <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">

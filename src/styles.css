@@ -65,20 +65,20 @@
 :root {
   --radius: 1rem;
 
-  /* Auravit — paleta verde farmacêutica (inspirada em Synedica) + accent dourado */
-  --brand: oklch(0.62 0.15 155);            /* verde vibrante */
-  --brand-strong: oklch(0.5 0.14 155);      /* verde profundo */
-  --brand-soft: oklch(0.96 0.045 155);      /* verde lavado */
-  --leaf: oklch(0.7 0.17 145);
-  --leaf-strong: oklch(0.58 0.17 148);
-  --leaf-soft: oklch(0.96 0.05 150);
-  --gold: oklch(0.85 0.17 92);              /* amarelo CTA */
-  --gold-soft: oklch(0.96 0.06 92);
-  --warn: oklch(0.78 0.16 78);
+  /* Auravit — paleta oficial da marca (azul vibrante + verde folha) */
+  --brand: oklch(0.55 0.19 255);            /* #0060c0 — azul Auravit */
+  --brand-strong: oklch(0.48 0.20 255);     /* #004a9a — azul profundo */
+  --brand-soft: oklch(0.96 0.03 250);       /* #e6efff — lavado */
+  --leaf: oklch(0.74 0.19 130);             /* #86c232 — verde folha */
+  --leaf-strong: oklch(0.66 0.20 130);      /* verde mais intenso */
+  --leaf-soft: oklch(0.96 0.05 130);        /* #edf7db */
+  --gold: oklch(0.78 0.15 85);
+  --gold-soft: oklch(0.96 0.05 88);
+  --warn: oklch(0.72 0.16 75);
   --alert: oklch(0.62 0.20 27);
 
-  --background: oklch(0.99 0.005 150);      /* branco levemente esverdeado */
-  --foreground: oklch(0.22 0.03 200);       /* tinta grafite */
+  --background: oklch(0.985 0.006 250);     /* branco levemente azulado */
+  --foreground: oklch(0.20 0.05 255);       /* tinta azul-marinho */
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -86,17 +86,17 @@
   --popover-foreground: var(--foreground);
 
   --primary: var(--brand);
-  --primary-foreground: oklch(0.99 0.005 150);
+  --primary-foreground: oklch(0.99 0.005 250);
   --secondary: var(--brand-soft);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.96 0.008 200);
-  --muted-foreground: oklch(0.48 0.02 210);
+  --muted: oklch(0.96 0.01 240);
+  --muted-foreground: oklch(0.48 0.03 250);
   --accent: var(--leaf-soft);
   --accent-foreground: var(--foreground);
   --destructive: var(--alert);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0.015 200 / 0.7);
-  --input: oklch(0.88 0.015 200 / 0.65);
+  --border: oklch(0.88 0.03 245 / 0.65);
+  --input: oklch(0.88 0.03 245 / 0.6);
   --ring: var(--brand);
 
   --chart-1: var(--brand);
@@ -111,7 +111,7 @@
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: var(--brand-soft);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(0.88 0.015 200 / 0.7);
+  --sidebar-border: oklch(0.88 0.03 245 / 0.65);
   --sidebar-ring: var(--brand);
 }
 
