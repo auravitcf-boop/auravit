@@ -142,8 +142,10 @@ export function OrdersTab() {
         </ul>
       )}
 
-      <NewOrderDialog
+      <OrderFormDialog
         open={creating}
+        mode="create"
+        initial={null}
         onClose={() => setCreating(false)}
         products={products}
         clients={clients}
@@ -160,6 +162,29 @@ export function OrdersTab() {
           } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
         }}
       />
+
+      <OrderFormDialog
+        open={!!editing}
+        mode="edit"
+        initial={editing}
+        onClose={() => setEditing(null)}
+        products={products}
+        clients={clients}
+        onSubmit={async (input) => {
+          if (!editing) return;
+          try {
+            let clientId = input.clientId ?? null;
+            if (!clientId && input.clientPhone && input.clientName) {
+              const c = await upsertClient.mutateAsync({ name: input.clientName, whatsapp: input.clientPhone });
+              clientId = c.id;
+            }
+            await update.mutateAsync({ id: editing.id, input: { ...input, clientId } });
+            toast.success("Pedido atualizado");
+            setEditing(null);
+          } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
+        }}
+      />
+
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
