@@ -340,13 +340,16 @@ function OrderFormDialog({
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
+  const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
 
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
   const reset = () => {
     setClientId(null); setClientName(""); setClientPhone("");
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
+    setOrderDate(toLocalDateTimeInput(new Date()));
   };
+
 
   // Preenche o formulário quando abrir para editar
   useEffect(() => {
