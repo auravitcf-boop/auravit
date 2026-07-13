@@ -219,15 +219,15 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
     >
-      <SidebarHeader className="border-b border-white/40 px-4 py-5">
+      <SidebarHeader className="border-b border-white/10 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl gradient-brand shadow-elegant">
-            <span className="font-display text-[13px] font-bold text-primary-foreground">A</span>
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl gradient-brand shadow-[0_10px_24px_-8px_rgba(59,130,246,0.55)]">
+            <span className="font-display text-[13px] font-bold text-white">A</span>
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display text-[13px] font-semibold tracking-tight text-foreground">Auravit</div>
-              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Admin console</div>
+              <div className="font-display text-[13px] font-semibold tracking-tight text-white">Auravit</div>
+              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-white/45">Admin console</div>
             </div>
           )}
         </div>
@@ -237,7 +237,7 @@ function AdminSidebar({
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className="mb-2">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/80">
+              <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-white/40">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -254,11 +254,11 @@ function AdminSidebar({
                         onClick={() => setTab(item.id)}
                         className={`relative h-9 rounded-xl px-2.5 text-[13px] font-medium transition ${
                           active
-                            ? "!bg-white/80 !text-foreground shadow-[0_1px_0_0_rgba(255,255,255,0.9)_inset,0_8px_20px_-12px_color-mix(in_oklab,var(--brand)_30%,transparent)] data-[active=true]:!bg-white/80 data-[active=true]:!text-foreground"
-                            : "!text-muted-foreground hover:!bg-white/50 hover:!text-foreground"
+                            ? "!bg-white/10 !text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] ring-1 ring-white/10 data-[active=true]:!bg-white/10 data-[active=true]:!text-white"
+                            : "!text-white/60 hover:!bg-white/[0.06] hover:!text-white"
                         }`}
                       >
-                        {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary" />}
+                        {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-brand shadow-[0_0_8px_rgba(59,130,246,0.6)]" />}
                         <Icon className="h-4 w-4" /><span>{item.label}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -270,16 +270,16 @@ function AdminSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/40 p-2">
+      <SidebarFooter className="border-t border-white/10 p-2">
         {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10.5px] text-muted-foreground">{email}</div>
+          <div className="mb-2 truncate px-2.5 text-[10.5px] text-white/40">{email}</div>
         )}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Sair"
               onClick={onLogout}
-              className="h-9 rounded-xl px-2.5 text-[13px] font-medium !text-muted-foreground hover:!bg-white/50 hover:!text-foreground"
+              className="h-9 rounded-xl px-2.5 text-[13px] font-medium !text-white/60 hover:!bg-white/[0.06] hover:!text-white"
             >
               <LogOut className="h-4 w-4" /><span>Sair</span>
             </SidebarMenuButton>
