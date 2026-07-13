@@ -454,7 +454,29 @@ function OrderFormDialog({
                     <SelectContent>{STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}</SelectContent>
                   </Select>
                 </div>
+                <div className="sm:col-span-3">
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <Label>Data do pedido</Label>
+                      <Input
+                        type="datetime-local"
+                        value={orderDate}
+                        onChange={(e) => setOrderDate(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setOrderDate(toLocalDateTimeInput(new Date()))}
+                    >
+                      Agora
+                    </Button>
+                  </div>
+                </div>
               </div>
+
             </section>
 
             {/* Items */}
