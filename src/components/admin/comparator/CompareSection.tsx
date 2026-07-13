@@ -157,12 +157,13 @@ export function CompareSection() {
               <div key={r.key}
                 className={`grid gap-4 rounded-2xl border p-5 transition sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center ${
                   isBest
-                    ? "border-emerald-400/60 bg-gradient-to-br from-emerald-50 to-white shadow-[0_10px_30px_-16px_rgba(16,185,129,0.5)]"
-                    : "border-border/60 bg-white/80"
+                    ? "glass-panel border-emerald-400/50 ring-1 ring-emerald-400/30 shadow-[0_10px_30px_-16px_rgba(16,185,129,0.5)]"
+                    : "glass-panel"
                 }`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-black ${
-                  isBest ? "bg-emerald-500 text-white" : "bg-secondary text-foreground"
+                  isBest ? "bg-emerald-500 text-white" : "bg-white/5 text-foreground"
                 }`}>
+
                   {medal}
                 </div>
                 <div className="min-w-0">
@@ -189,7 +190,7 @@ export function CompareSection() {
                 </div>
                 <div className="text-right">
                   <div className="eyebrow">Total</div>
-                  <div className={`num text-2xl font-black ${isBest ? "text-emerald-600" : "text-foreground"}`}>
+                  <div className={`num text-2xl font-black ${isBest ? "text-emerald-400" : "text-foreground"}`}>
                     {formatBRL(r.total)}
                   </div>
                 </div>
