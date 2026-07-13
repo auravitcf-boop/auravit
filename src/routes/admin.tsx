@@ -169,7 +169,7 @@ function AdminPage() {
 
 
           <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
-            <div className="mx-auto max-w-7xl animate-fade-in">
+            <div className="admin-surface mx-auto max-w-7xl animate-fade-in rounded-3xl border border-border/60 bg-white p-4 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.35)] sm:p-6">
               <Suspense fallback={<div className="grid min-h-[40vh] place-items-center text-sm text-muted-foreground">Carregando…</div>}>
                 {tab === "dashboard" && <DashboardTab />}
                 {tab === "operation" && <OperationTab />}
