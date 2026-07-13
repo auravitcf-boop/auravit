@@ -129,8 +129,15 @@ export function FreightersSection() {
       </div>
 
       <div className="surface overflow-hidden">
-        {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhum freteiro cadastrado.</div>
+        {freightersQ.isLoading ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Carregando freteiros…</div>
+        ) : freightersQ.isError ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+        ) : rows.length === 0 ? (
+          <div className="p-12 text-center text-sm text-muted-foreground">
+            {q.trim() || cityFilter !== "all" ? "Nenhum freteiro para os filtros atuais." : "Nenhum freteiro cadastrado."}
+          </div>
+
         ) : (
           <ul className="divide-y divide-border/50">
             {rows.map((f) => (
