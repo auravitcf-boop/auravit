@@ -38,7 +38,6 @@ export function computeCostBreakdown(input: {
   const { freightMode, freightValue, ampoulesQty, boxesQty, unitsPerBox, totalAmpouleCost, totalBoxCost, hasBox } = input;
   const upb = Math.max(1, unitsPerBox || 1);
 
-  // Custo unitário
   const costPerAmpoule = ampoulesQty > 0 ? totalAmpouleCost / ampoulesQty : 0;
   let costPerBox = 0;
   if (hasBox) {
@@ -46,11 +45,9 @@ export function computeCostBreakdown(input: {
     else if (costPerAmpoule > 0) costPerBox = costPerAmpoule * upb;
   }
 
-  // Frete
   let shipPerAmpoule = 0;
   let shipPerBox = 0;
   if (freightMode === "fixed_order") {
-    // Rateia o frete total pela quantidade equivalente em ampolas
     const totalAmp = ampoulesQty + (hasBox ? boxesQty * upb : 0);
     shipPerAmpoule = totalAmp > 0 ? freightValue / totalAmp : 0;
     shipPerBox = shipPerAmpoule * upb;
@@ -106,7 +103,6 @@ export function CostAssistant(props: {
   const [freightMode, setFreightMode] = useState<FreightMode>("fixed_order");
   const [freightValue, setFreightValue] = useState("");
 
-  // Puxar do Comparador
   const chosenStore = stores.find((s) => s.id === storeId);
   const filteredFreighters = chosenStore
     ? freighters.filter((f) => f.city_id === chosenStore.city_id)
@@ -116,7 +112,6 @@ export function CostAssistant(props: {
     if (source !== "comparator" || !storeId || !productId) return;
     const p = prices.find((pr) => pr.store_id === storeId);
     if (p && !totalAmpouleCost) {
-      // pré-preenche o custo unitário como total para 1 ampola
       setAmpoulesQty((q) => q || "1");
       setTotalAmpouleCost(fmt(p.price));
     }
@@ -159,17 +154,17 @@ export function CostAssistant(props: {
   const cityLabel = (id: string) => cities.find((c) => c.id === id)?.name ?? "";
 
   return (
-    <section className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-4">
+    <section className="cost-assistant rounded-2xl border border-primary/30 bg-primary/[0.06] p-4">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-2 text-left"
+        className="flex w-full items-center gap-3 text-left"
       >
-        <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary/15 text-primary">
-          <Sparkles className="h-3.5 w-3.5" />
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/20 text-primary">
+          <Sparkles className="h-4 w-4" />
         </span>
-        <div className="flex-1">
-          <div className="font-display text-sm tracking-tight">Assistente de custo</div>
+        <div className="flex-1 min-w-0">
+          <div className="font-display text-sm tracking-tight text-foreground">Assistente de custo</div>
           <div className="text-[11px] text-muted-foreground">
             Calcula custo e frete por ampola e por caixa a partir da sua compra.
           </div>
@@ -178,30 +173,30 @@ export function CostAssistant(props: {
       </button>
 
       {expanded && (
-        <div className="mt-4 space-y-4">
-          {/* Origem */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full border border-border/60 bg-white/70 p-1 text-xs">
+        <div className="mt-5 space-y-5">
+          {/* Origem + auto-apply */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setSource("manual")}
-                className={`rounded-full px-3 py-1.5 font-semibold transition ${
-                  source === "manual" ? "bg-foreground text-background" : "text-muted-foreground"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition ${
+                  source === "manual" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Calculator className="mr-1 inline h-3 w-3" /> Manual
+                <Calculator className="h-3 w-3" /> Manual
               </button>
               <button
                 type="button"
                 onClick={() => setSource("comparator")}
-                className={`rounded-full px-3 py-1.5 font-semibold transition ${
-                  source === "comparator" ? "bg-foreground text-background" : "text-muted-foreground"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition ${
+                  source === "comparator" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Link2 className="mr-1 inline h-3 w-3" /> Puxar do Comparador
+                <Link2 className="h-3 w-3" /> Puxar do Comparador
               </button>
             </div>
-            <label className="ml-auto flex items-center gap-2 text-[11px] text-muted-foreground">
+            <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
               Aplicar automaticamente
               <Switch checked={autoApply} onCheckedChange={setAutoApply} />
             </label>
@@ -209,44 +204,42 @@ export function CostAssistant(props: {
 
           {source === "comparator" && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Fornecedor</Label>
+              <SelectField label={`Fornecedor · ${stores.length} loja${stores.length === 1 ? "" : "s"}`}>
                 <select
                   value={storeId}
                   onChange={(e) => { setStoreId(e.target.value); setFreighterId(""); }}
-                  className="mt-1 h-10 w-full rounded-md border border-border/60 bg-white/70 px-2 text-sm"
                 >
-                  <option value="">—</option>
+                  <option value="">Selecione uma loja…</option>
                   {stores.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} · {cityLabel(s.city_id)}
+                      {s.name}{s.city_id ? ` · ${cityLabel(s.city_id)}` : ""}
                     </option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Freteiro</Label>
+              </SelectField>
+              <SelectField label={`Freteiro · ${filteredFreighters.length} disponíve${filteredFreighters.length === 1 ? "l" : "is"}`}>
                 <select
                   value={freighterId}
                   onChange={(e) => setFreighterId(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-md border border-border/60 bg-white/70 px-2 text-sm"
                   disabled={!storeId}
                 >
-                  <option value="">—</option>
+                  <option value="">{storeId ? "Selecione um freteiro…" : "Escolha a loja primeiro"}</option>
                   {filteredFreighters.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {f.name} · {brl(Number(f.freight_value))}
+                      {f.name} · {brl(Number(f.freight_value))} · {labelFreight(f.freight_type)}
                     </option>
                   ))}
                 </select>
-              </div>
+              </SelectField>
             </div>
           )}
 
           {/* Compra */}
-          <div>
-            <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Compra desta encomenda</div>
-            <div className={`grid gap-3 ${hasBox ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Compra desta encomenda
+            </div>
+            <div className={`grid gap-3 ${hasBox ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2"}`}>
               <NumField label="Ampolas compradas" value={ampoulesQty} onChange={setAmpoulesQty} />
               <MoneySlim label="Custo total das ampolas" value={totalAmpouleCost} onChange={setTotalAmpouleCost} />
               {hasBox && (
@@ -259,12 +252,14 @@ export function CostAssistant(props: {
           </div>
 
           {/* Frete */}
-          <div>
-            <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Frete desta encomenda</div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tipo</Label>
-                <div className="mt-1 grid grid-cols-3 gap-1 rounded-full border border-border/60 bg-white/70 p-1 text-[11px]">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Frete desta encomenda
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+              <div>
+                <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tipo de rateio</Label>
+                <div className="mt-1 grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-white/5 p-1 text-[11px]">
                   {([
                     ["fixed_order", "Fixo por encomenda"],
                     ["per_box", "Por caixa"],
@@ -274,8 +269,8 @@ export function CostAssistant(props: {
                       key={k}
                       type="button"
                       onClick={() => setFreightMode(k)}
-                      className={`rounded-full px-2 py-1.5 font-semibold transition ${
-                        freightMode === k ? "bg-foreground text-background" : "text-muted-foreground"
+                      className={`rounded-md px-2 py-1.5 font-semibold transition ${
+                        freightMode === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {lbl}
@@ -283,12 +278,19 @@ export function CostAssistant(props: {
                   ))}
                 </div>
               </div>
-              <MoneySlim label="Valor do frete" value={freightValue} onChange={setFreightValue} />
+              <div className="min-w-[180px]">
+                <MoneySlim label="Valor do frete" value={freightValue} onChange={setFreightValue} />
+              </div>
             </div>
+            <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+              {freightMode === "fixed_order" && "Rateia o valor total pela quantidade de ampolas (e caixas × ampolas/caixa) informadas acima."}
+              {freightMode === "per_box" && "Divide o valor pelas ampolas de cada caixa. Frete por caixa = valor cheio."}
+              {freightMode === "per_unit" && "Valor cobrado por ampola. Frete por caixa = valor × ampolas por caixa."}
+            </p>
           </div>
 
           {/* Prévia */}
-          <div className="rounded-xl border border-border/60 bg-white/60 p-3 text-xs">
+          <div className="rounded-xl border border-primary/25 bg-primary/[0.05] p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Prévia calculada</span>
               {!autoApply && (
@@ -297,7 +299,7 @@ export function CostAssistant(props: {
                 </Button>
               )}
             </div>
-            <div className={`grid gap-2 ${hasBox ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
+            <div className={`grid gap-2 ${hasBox ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2"}`}>
               <PreviewCell label="Custo / ampola" value={breakdown.costPerAmpoule} />
               <PreviewCell label="Frete / ampola" value={breakdown.shipPerAmpoule} />
               {hasBox && (
@@ -314,6 +316,24 @@ export function CostAssistant(props: {
   );
 }
 
+function labelFreight(t: CompFreightType) {
+  if (t === "fixed") return "fixo/encomenda";
+  if (t === "per_product") return "por caixa";
+  return "por unidade";
+}
+
+function SelectField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</Label>
+      <div className="relative mt-1">
+        {children}
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      </div>
+    </div>
+  );
+}
+
 function NumField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
@@ -323,7 +343,7 @@ function NumField({ label, value, onChange }: { label: string; value: string; on
         onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ""))}
         inputMode="numeric"
         placeholder="0"
-        className="mt-1 bg-white/70"
+        className="mt-1"
       />
     </div>
   );
@@ -340,7 +360,7 @@ function MoneySlim({ label, value, onChange }: { label: string; value: string; o
           onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
           inputMode="decimal"
           placeholder="0,00"
-          className="pl-8 bg-white/70"
+          className="pl-8"
         />
       </div>
     </div>
@@ -349,7 +369,7 @@ function MoneySlim({ label, value, onChange }: { label: string; value: string; o
 
 function PreviewCell({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg bg-secondary/60 px-3 py-2">
+    <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="num text-sm font-semibold text-foreground">{brl(value)}</div>
     </div>
