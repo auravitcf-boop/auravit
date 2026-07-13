@@ -663,3 +663,31 @@ function NavItem(props: NavItemProps) {
 
 
 
+
+function InfoCard({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-white/85 p-4 shadow-sm backdrop-blur transition hover:border-brand/40">
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full gradient-brand shadow-sm">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-[14px] font-semibold leading-tight text-foreground">{title}</p>
+        <p className="text-[12px] text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
+function TrustItem({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-[13px] font-semibold leading-tight text-foreground">{title}</p>
+        <p className="text-[11.5px] text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
