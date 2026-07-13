@@ -11,6 +11,7 @@ import {
 } from "@/hooks/useComparator";
 import type { CompFreightType } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+import { QueryStatusBanner } from "./QueryStatusBanner";
 
 const FREIGHT_LABEL: Record<CompFreightType, string> = {
   fixed: "fixo",
@@ -34,15 +35,21 @@ type Row = {
 };
 
 export function CompareSection() {
-  const { data: products = [] } = useCompProducts();
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  const { data: freighters = [] } = useCompFreighters();
+  const productsQ = useCompProducts();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const freightersQ = useCompFreighters();
+  const products = productsQ.data ?? [];
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
   const [productId, setProductId] = useState<string>("");
   const [qty, setQty] = useState<number>(1);
 
   const effectiveProductId = productId || products[0]?.id || "";
-  const { data: prices = [] } = useCompPrices(effectiveProductId || undefined);
+  const pricesQ = useCompPrices(effectiveProductId || undefined);
+  const prices = pricesQ.data ?? [];
+
 
   const cityMap = useMemo(() => new Map(cities.map((c) => [c.id, c.name])), [cities]);
   const storeMap = useMemo(() => new Map(stores.map((s) => [s.id, s])), [stores]);
