@@ -12,11 +12,16 @@ import {
 } from "@/hooks/useComparator";
 import type { CompProduct } from "@/services/comparator";
 import { formatBRL } from "@/lib/format";
+import { QueryStatusBanner } from "./QueryStatusBanner";
 
 export function ProductsSection() {
-  const { data: products = [] } = useCompProducts();
-  const { data: stores = [] } = useCompStores();
-  const { data: cities = [] } = useCompCities();
+  const productsQ = useCompProducts();
+  const storesQ = useCompStores();
+  const citiesQ = useCompCities();
+  const products = productsQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const cities = citiesQ.data ?? [];
+
 
   const [q, setQ] = useState("");
   const [pricingProductId, setPricingProductId] = useState<string | null>(null);
