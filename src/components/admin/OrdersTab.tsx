@@ -1,5 +1,5 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Pencil, Percent, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
