@@ -24,6 +24,7 @@ import {
 import { brl } from "@/utils/format";
 import { productBoxProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
+import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
@@ -409,6 +410,19 @@ export function ProductsTab() {
                   <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
                 </div>
               </FormSection>
+
+              <CostAssistant
+                productId={editing?.id}
+                hasBox={form.hasBox}
+                unitsPerBox={form.unitsPerBox}
+                onApply={(b: CostBreakdown) => setForm((f) => ({
+                  ...f,
+                  costPrice: b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.costPrice,
+                  shippingCost: b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.shippingCost,
+                  boxCostPrice: f.hasBox && b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.boxCostPrice,
+                  boxShippingCost: f.hasBox && b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.boxShippingCost,
+                }))}
+              />
 
               <FormSection index="02" title="Preço e margem — Ampola">
                 <div className="grid gap-3 sm:grid-cols-3">
