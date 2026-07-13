@@ -55,10 +55,15 @@ export function ComparatorTab() {
 }
 
 function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  const { data: freighters = [] } = useCompFreighters();
-  const { data: products = [] } = useCompProducts();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const freightersQ = useCompFreighters();
+  const productsQ = useCompProducts();
+
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
+  const products = productsQ.data ?? [];
 
   const cards = [
     { label: "Cidades",   value: cities.length,     icon: MapPin,    go: "cities" as SubTab },
@@ -67,10 +72,21 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
     { label: "Produtos",  value: products.length,   icon: Package,   go: "products" as SubTab },
   ];
 
-  const emptyState = cities.length + stores.length + freighters.length + products.length === 0;
+  const anyLoading = citiesQ.isLoading || storesQ.isLoading || freightersQ.isLoading || productsQ.isLoading;
+  const anyError = citiesQ.isError || storesQ.isError || freightersQ.isError || productsQ.isError;
+  const emptyState = !anyLoading && !anyError && cities.length + stores.length + freighters.length + products.length === 0;
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Cidades", query: citiesQ },
+          { label: "Lojas", query: storesQ },
+          { label: "Freteiros", query: freightersQ },
+          { label: "Produtos", query: productsQ },
+        ]}
+      />
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => {
           const Icon = c.icon;
