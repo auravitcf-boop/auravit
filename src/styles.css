@@ -368,6 +368,65 @@
 }
 
 
+/* ————— Dark glass overrides scoped to the admin shell ————— */
+.admin-shell {
+  --admin-panel: rgba(255, 255, 255, 0.045);
+  --admin-panel-strong: rgba(255, 255, 255, 0.08);
+  --admin-border: rgba(255, 255, 255, 0.09);
+  --admin-border-strong: rgba(255, 255, 255, 0.16);
+}
+.admin-shell .surface,
+.admin-shell .surface-muted {
+  background: var(--admin-panel) !important;
+  border-color: var(--admin-border) !important;
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    0 1px 0 0 rgba(255,255,255,0.04) inset,
+    0 20px 50px -30px rgba(0,0,0,0.7) !important;
+  color: hsl(210 30% 92%);
+}
+.admin-shell .surface-hover:hover {
+  border-color: var(--admin-border-strong) !important;
+  box-shadow:
+    0 1px 0 0 rgba(255,255,255,0.06) inset,
+    0 28px 60px -28px color-mix(in oklab, var(--brand) 40%, transparent) !important;
+}
+.admin-shell .surface .text-foreground,
+.admin-shell .surface .num,
+.admin-shell .surface-muted .text-foreground {
+  color: hsl(210 40% 98%) !important;
+}
+.admin-shell .surface .text-muted-foreground,
+.admin-shell .surface-muted .text-muted-foreground,
+.admin-shell .eyebrow {
+  color: rgba(226, 232, 240, 0.6) !important;
+}
+/* Neutralise bright white utility backgrounds inside admin */
+.admin-shell .bg-white,
+.admin-shell .bg-card,
+.admin-shell [class*="bg-secondary"] {
+  background-color: var(--admin-panel) !important;
+  color: hsl(210 30% 92%);
+}
+.admin-shell .border-border\/60,
+.admin-shell .border-border {
+  border-color: var(--admin-border) !important;
+}
+/* Inputs, tables and generic panels adopt the dark glass */
+.admin-shell input,
+.admin-shell select,
+.admin-shell textarea {
+  background: rgba(255,255,255,0.04) !important;
+  border-color: var(--admin-border) !important;
+  color: hsl(210 40% 96%) !important;
+}
+.admin-shell input::placeholder,
+.admin-shell textarea::placeholder { color: rgba(226,232,240,0.4) !important; }
+.admin-shell table { color: hsl(210 30% 92%); }
+.admin-shell thead { color: rgba(226,232,240,0.6); }
+.admin-shell tr { border-color: var(--admin-border) !important; }
+
+
 
 
 a[href*="lovable.dev"],
