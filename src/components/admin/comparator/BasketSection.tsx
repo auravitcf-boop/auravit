@@ -118,6 +118,15 @@ export function BasketSection() {
 
   return (
     <div className="space-y-6">
+      <QueryStatusBanner
+        queries={[
+          { label: "Produtos", query: productsQ },
+          { label: "Cidades", query: citiesQ },
+          { label: "Lojas", query: storesQ },
+          { label: "Preços", query: pricesQ },
+        ]}
+      />
+
       <div className="glass rounded-3xl p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div>
