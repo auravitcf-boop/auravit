@@ -35,9 +35,12 @@ type Form = { id?: string; name: string; city_id: string; notes: string; whatsap
 const emptyForm: Form = { name: "", city_id: "", notes: "", whatsapp: "", website: "", active: true };
 
 export function StoresSection() {
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
+  const citiesQ = useCompCities();
+  const storesQ = useCompStores();
+  const cities = citiesQ.data ?? [];
+  const stores = storesQ.data ?? [];
   const { upsert, remove } = useCompStoreMutations();
+
 
   const [q, setQ] = useState("");
   const [cityFilter, setCityFilter] = useState<string>("all");
