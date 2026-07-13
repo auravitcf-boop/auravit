@@ -299,22 +299,23 @@
     linear-gradient(180deg, hsl(220 25% 98%), hsl(220 20% 96%));
 }
 
-/* Refined light glass shell for the admin area */
+/* Premium admin shell — deep navy with subtle brand glow */
 @utility admin-shell {
   background:
-    radial-gradient(900px 520px at -8% -12%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 60%),
-    radial-gradient(720px 420px at 108% 0%, color-mix(in oklab, var(--leaf) 10%, transparent), transparent 62%),
-    radial-gradient(680px 400px at 60% 118%, color-mix(in oklab, var(--gold) 8%, transparent), transparent 60%),
-    linear-gradient(180deg, hsl(220 40% 99%), hsl(220 30% 97%));
+    radial-gradient(1000px 600px at -8% -12%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 60%),
+    radial-gradient(820px 500px at 110% 0%, color-mix(in oklab, var(--brand-strong) 18%, transparent), transparent 62%),
+    radial-gradient(720px 460px at 60% 118%, color-mix(in oklab, var(--brand) 12%, transparent), transparent 60%),
+    linear-gradient(180deg, #060b18 0%, #0a1226 60%, #050912 100%);
+  color: hsl(210 30% 96%);
 }
 
 @utility admin-sidebar-inner {
-  background: color-mix(in oklab, white 62%, transparent);
+  background: linear-gradient(180deg, rgba(10,18,38,0.85) 0%, rgba(6,11,24,0.9) 100%);
   backdrop-filter: blur(24px) saturate(170%);
-  border-right: 1px solid color-mix(in oklab, white 70%, transparent);
+  border-right: 1px solid rgba(255,255,255,0.06);
   box-shadow:
-    1px 0 0 0 rgba(255, 255, 255, 0.6) inset,
-    18px 0 40px -24px color-mix(in oklab, var(--brand) 18%, transparent);
+    1px 0 0 0 rgba(255, 255, 255, 0.04) inset,
+    24px 0 60px -24px rgba(0, 0, 0, 0.6);
 }
 
 
