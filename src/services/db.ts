@@ -382,7 +382,9 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     discount_amount: discountAmount,
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
+    ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   }).eq("id", id);
+
   if (error) throw error;
 
   // Substitui os itens: apaga os antigos e re-insere.
