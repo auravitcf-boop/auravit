@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Heart, LogOut, Package, RefreshCw, ShoppingBag, User } from "lucide-react";
+import { Heart, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag, User } from "lucide-react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/Logo";
