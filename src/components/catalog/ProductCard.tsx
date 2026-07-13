@@ -136,19 +136,6 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
-        {/* Rating */}
-        <div className="mt-1.5 flex items-center gap-1.5">
-          <div className="flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`h-3 w-3 ${i < Math.round(rating) ? "fill-gold text-gold" : "fill-secondary text-secondary"}`}
-              />
-            ))}
-          </div>
-          <span className="num text-[11px] text-muted-foreground">{reviews}</span>
-        </div>
-
         {/* Variant toggle */}
         {withBox && (
           <div className="mt-2 inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
@@ -175,14 +162,8 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               <span className="font-mono text-[12px] text-muted-foreground line-through">{brl(listPrice)}</span>
             )}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1 font-semibold text-leaf">
-              <Truck className="h-3 w-3" /> Frete GRÁTIS
-            </span>
-            <span>· via cartão de crédito</span>
-          </div>
-          <div className="mt-0.5 flex items-center gap-1 text-[10.5px] text-muted-foreground">
-            <ShieldCheck className="h-3 w-3 text-leaf" /> Lote verificado · Lacrado
+          <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
+            <ShieldCheck className="h-3 w-3 text-brand" /> Lote verificado · Lacrado
           </div>
         </div>
 
@@ -190,11 +171,12 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-leaf text-[13px] font-semibold text-white shadow-sm transition hover:bg-leaf-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
           {product.available ? "Adicionar" : "Indisponível"}
         </button>
+
       </div>
     </Link>
   );
