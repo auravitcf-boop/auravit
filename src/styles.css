@@ -575,6 +575,63 @@ body:has(.admin-shell) [role="dialog"] .text-primary-foreground { color: #fff !i
   color: hsl(210 30% 92%);
 }
 
+/* Glassmorphism for form sections & panels — inside admin AND admin dialogs.
+   Same visual language as the top hero card on Auravit / Admin / Produtos. */
+.admin-shell section[class*="rounded-2xl"][class*="border"],
+.admin-shell div[class*="rounded-2xl"][class*="border"][class*="bg-white"],
+.admin-shell div[class*="rounded-xl"][class*="border"][class*="bg-white"],
+body:has(.admin-shell) [role="dialog"] section[class*="rounded-2xl"][class*="border"],
+body:has(.admin-shell) [role="dialog"] section[class*="rounded-xl"][class*="border"],
+body:has(.admin-shell) [role="dialog"] div[class*="rounded-2xl"][class*="border"],
+body:has(.admin-shell) [role="dialog"] div[class*="rounded-xl"][class*="border"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015)) !important;
+  border-color: rgba(255,255,255,0.06) !important;
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 20px 50px -30px rgba(0,0,0,0.7);
+}
+/* Dialog shell itself: a stronger glass */
+body:has(.admin-shell) [role="dialog"][data-state] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)) !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  backdrop-filter: blur(32px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 40px 80px -30px rgba(0,0,0,0.85);
+}
+/* Dialog header/footer flatten their light gradients */
+body:has(.admin-shell) [role="dialog"] header[class*="bg-gradient"],
+body:has(.admin-shell) [role="dialog"] > div > header,
+body:has(.admin-shell) [role="dialog"] [class*="DialogHeader"],
+body:has(.admin-shell) [role="dialog"] [class*="DialogFooter"] {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+/* Inputs inside admin dialogs — soft glass */
+body:has(.admin-shell) [role="dialog"] input,
+body:has(.admin-shell) [role="dialog"] textarea,
+body:has(.admin-shell) [role="dialog"] select,
+body:has(.admin-shell) [role="dialog"] [class*="rounded-md"][class*="border"][class*="bg-white"],
+body:has(.admin-shell) [role="dialog"] [class*="rounded-full"][class*="border"][class*="bg-white"] {
+  background: rgba(255,255,255,0.04) !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+body:has(.admin-shell) [role="dialog"] input:focus-visible,
+body:has(.admin-shell) [role="dialog"] textarea:focus-visible,
+body:has(.admin-shell) [role="dialog"] select:focus-visible {
+  border-color: color-mix(in oklab, var(--brand) 55%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 0 0 3px color-mix(in oklab, var(--brand) 20%, transparent) !important;
+  outline: none !important;
+}
+
 
 
 
