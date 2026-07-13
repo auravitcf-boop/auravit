@@ -269,9 +269,10 @@ function RowItem({
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${tone}`}>
-              <AlarmClock className="h-3 w-3" /> {label}
+            <span className="status-pill" data-tone={tone}>
+              <AlarmClock /> {label}
             </span>
+
             <span className="truncate text-sm font-semibold text-foreground">{name}</span>
             {!isOrder && (
               <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
