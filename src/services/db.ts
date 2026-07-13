@@ -287,7 +287,9 @@ export type OrderInput = {
   deliveryFee?: number;
   status?: Order["status"];
   notes?: string;
+  createdAt?: number | null;
 };
+
 
 export async function createOrder(input: OrderInput): Promise<Order> {
   const items = input.items.map((it) => ({
@@ -312,9 +314,11 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       discount_amount: discountAmount,
       delivery_fee: deliveryFee,
       notes: input.notes ?? "",
+      ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
     })
     .select()
     .single();
+
   if (error) throw error;
 
   if (items.length) {
@@ -378,7 +382,9 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     discount_amount: discountAmount,
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
+    ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   }).eq("id", id);
+
   if (error) throw error;
 
   // Substitui os itens: apaga os antigos e re-insere.

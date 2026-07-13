@@ -30,6 +30,12 @@ const STATUSES: OrderStatus[] = [
 ];
 const LABEL = ORDER_STATUS_LABEL;
 
+function toLocalDateTimeInput(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+
 
 export function OrdersTab() {
   const { data: orders = [] } = useOrders();
@@ -316,7 +322,9 @@ type OrderFormInput = {
   deliveryFee: number;
   status: OrderStatus;
   notes?: string;
+  createdAt: number;
 };
+
 
 function OrderFormDialog({
   open, mode, initial, onClose, products, clients, onSubmit,
@@ -338,13 +346,16 @@ function OrderFormDialog({
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
+  const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
 
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
   const reset = () => {
     setClientId(null); setClientName(""); setClientPhone("");
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
+    setOrderDate(toLocalDateTimeInput(new Date()));
   };
+
 
   // Preenche o formulário quando abrir para editar
   useEffect(() => {
@@ -359,6 +370,8 @@ function OrderFormDialog({
       setDeliveryFee(initial.deliveryFee ?? 0);
       setStatus(initial.status);
       setNotes(initial.notes ?? "");
+      setOrderDate(toLocalDateTimeInput(new Date(initial.createdAt)));
+
     } else {
       reset();
     }
@@ -400,7 +413,9 @@ function OrderFormDialog({
       items: items.map(({ _key, ...rest }) => rest),
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
+      createdAt: orderDate ? new Date(orderDate).getTime() : Date.now(),
     });
+
     if (mode === "create") reset();
   };
 
@@ -439,7 +454,29 @@ function OrderFormDialog({
                     <SelectContent>{STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}</SelectContent>
                   </Select>
                 </div>
+                <div className="sm:col-span-3">
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <Label>Data do pedido</Label>
+                      <Input
+                        type="datetime-local"
+                        value={orderDate}
+                        onChange={(e) => setOrderDate(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setOrderDate(toLocalDateTimeInput(new Date()))}
+                    >
+                      Agora
+                    </Button>
+                  </div>
+                </div>
               </div>
+
             </section>
 
             {/* Items */}
