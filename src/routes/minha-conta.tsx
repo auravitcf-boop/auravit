@@ -91,7 +91,7 @@ function MyAccountPage() {
   const firstName = client?.name ? client.name.split(" ")[0] : "";
   const initials = (client?.name ?? session.user?.email ?? "A")
     .split(" ").map((s) => s[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
-  const totalSpent = orders.reduce((s, o) => s + Number(o.total ?? 0), 0);
+
 
   return (
     <div className="min-h-screen bg-secondary/20">
