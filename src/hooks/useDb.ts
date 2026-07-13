@@ -6,8 +6,9 @@ import {
   listSubcategories, createSubcategory, renameSubcategory, deleteSubcategory,
   listBrands, createBrand, renameBrand, deleteBrand,
   listClients, upsertClient, deleteClient,
-  listOrders, createOrder, updateOrderStatus, updateOrderFollowUp,
+  listOrders, createOrder, updateOrder, updateOrderStatus, updateOrderFollowUp,
   deleteOrder, updateOrderDiscount, type OrderInput,
+
   listExpenses, upsertExpense, deleteExpense,
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
