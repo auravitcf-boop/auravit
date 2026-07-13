@@ -217,30 +217,8 @@ function CatalogPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Utility bar */}
-      <div className="hidden border-b border-brand-strong/20 bg-brand-strong text-white/90 md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-1.5 text-[11px]">
-          <div className="flex items-center gap-5">
-            <span className="inline-flex items-center gap-1.5">
-              <BadgeCheck className="h-3.5 w-3.5 text-leaf-soft" /> Entrega rastreada para todo o Brasil
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-leaf-soft" /> Pagamento seguro
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Award className="h-3.5 w-3.5 text-leaf-soft" /> Autenticidade certificada
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <a href="#pedidos" className="hover:text-white">Rastrear pedido</a>
-            <a href="#autenticidade" className="hover:text-white">Verificar autenticidade</a>
-            <a href="#suporte" className="hover:text-white">Suporte</a>
-            <span className="inline-flex items-center gap-1 text-white/70">
-              <Languages className="h-3.5 w-3.5" /> PT
-            </span>
-          </div>
-        </div>
-      </div>
+
+
 
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/40 bg-white/85 backdrop-blur-xl">
