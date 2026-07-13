@@ -179,7 +179,7 @@ function MyAccountPage() {
                       {o.items.map((it, i) => (
                         <li key={i} className="flex justify-between text-muted-foreground">
                           <span className="truncate pr-2">{it.quantity}× {it.name}</span>
-                          <span className="font-mono">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
+                          <span className="font-display tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
                         </li>
                       ))}
                     </ul>
