@@ -370,10 +370,10 @@
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
 .admin-shell {
-  --admin-panel: rgba(255, 255, 255, 0.045);
-  --admin-panel-strong: rgba(255, 255, 255, 0.08);
-  --admin-border: rgba(255, 255, 255, 0.09);
-  --admin-border-strong: rgba(255, 255, 255, 0.16);
+  --admin-panel: rgba(255, 255, 255, 0.035);
+  --admin-panel-strong: rgba(255, 255, 255, 0.06);
+  --admin-border: rgba(255, 255, 255, 0.05);
+  --admin-border-strong: rgba(255, 255, 255, 0.1);
 }
 .admin-shell .surface,
 .admin-shell .surface-muted {
@@ -573,6 +573,64 @@ body:has(.admin-shell) [role="dialog"] .text-primary-foreground { color: #fff !i
   background-color: rgba(255,255,255,0.03) !important;
   border-color: var(--admin-border) !important;
   color: hsl(210 30% 92%);
+}
+
+/* Glassmorphism for form sections & panels — inside admin AND admin dialogs.
+   Same visual language as the top hero card on Auravit / Admin / Produtos. */
+.admin-shell section[class*="rounded-2xl"][class*="border"],
+.admin-shell div[class*="rounded-2xl"][class*="border"][class*="bg-white"],
+.admin-shell div[class*="rounded-xl"][class*="border"][class*="bg-white"],
+body:has(.admin-shell) [role="dialog"] section[class*="rounded-2xl"][class*="border"],
+body:has(.admin-shell) [role="dialog"] section[class*="rounded-xl"][class*="border"],
+body:has(.admin-shell) [role="dialog"] div[class*="rounded-2xl"][class*="border"],
+body:has(.admin-shell) [role="dialog"] div[class*="rounded-xl"][class*="border"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.05)) !important;
+  border-color: rgba(255,255,255,0.035) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.02),
+    0 30px 60px -40px rgba(0,0,0,0.6);
+}
+/* Dialog shell itself: a stronger glass */
+body:has(.admin-shell) [role="dialog"][data-state] {
+  background:
+    radial-gradient(140% 100% at 0% 0%, rgba(80, 140, 220, 0.10), transparent 55%),
+    linear-gradient(180deg, rgba(20, 28, 46, 0.85), rgba(10, 14, 24, 0.92)) !important;
+  border-color: rgba(255,255,255,0.06) !important;
+  backdrop-filter: blur(40px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 40px 100px -30px rgba(0,0,0,0.85);
+}
+/* Dialog header/footer flatten their light gradients */
+body:has(.admin-shell) [role="dialog"] header[class*="bg-gradient"],
+body:has(.admin-shell) [role="dialog"] > div > header,
+body:has(.admin-shell) [role="dialog"] [class*="DialogHeader"],
+body:has(.admin-shell) [role="dialog"] [class*="DialogFooter"] {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+/* Inputs inside admin dialogs — soft glass */
+body:has(.admin-shell) [role="dialog"] input,
+body:has(.admin-shell) [role="dialog"] textarea,
+body:has(.admin-shell) [role="dialog"] select,
+body:has(.admin-shell) [role="dialog"] [class*="rounded-md"][class*="border"][class*="bg-white"],
+body:has(.admin-shell) [role="dialog"] [class*="rounded-full"][class*="border"][class*="bg-white"] {
+  background: rgba(255,255,255,0.04) !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+body:has(.admin-shell) [role="dialog"] input:focus-visible,
+body:has(.admin-shell) [role="dialog"] textarea:focus-visible,
+body:has(.admin-shell) [role="dialog"] select:focus-visible {
+  border-color: color-mix(in oklab, var(--brand) 55%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 0 0 3px color-mix(in oklab, var(--brand) 20%, transparent) !important;
+  outline: none !important;
 }
 
 
