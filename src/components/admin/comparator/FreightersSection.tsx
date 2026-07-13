@@ -41,9 +41,12 @@ const emptyForm: Form = {
 };
 
 export function FreightersSection() {
-  const { data: cities = [] } = useCompCities();
-  const { data: freighters = [] } = useCompFreighters();
+  const citiesQ = useCompCities();
+  const freightersQ = useCompFreighters();
+  const cities = citiesQ.data ?? [];
+  const freighters = freightersQ.data ?? [];
   const { upsert, remove } = useCompFreighterMutations();
+
 
   const [q, setQ] = useState("");
   const [cityFilter, setCityFilter] = useState<string>("all");
