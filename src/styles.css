@@ -426,6 +426,33 @@
 .admin-shell thead { color: rgba(226,232,240,0.6); }
 .admin-shell tr { border-color: var(--admin-border) !important; }
 
+/* Icons inside admin content adopt the dark theme palette */
+.admin-shell main .text-foreground,
+.admin-shell main .text-primary,
+.admin-shell [role="dialog"] .text-foreground,
+.admin-shell [role="dialog"] .text-primary {
+  color: hsl(210 40% 98%) !important;
+}
+.admin-shell main .text-muted-foreground,
+.admin-shell [role="dialog"] .text-muted-foreground {
+  color: rgba(226, 232, 240, 0.6) !important;
+}
+.admin-shell main svg,
+.admin-shell [role="dialog"] svg {
+  color: inherit;
+}
+/* Keep intentionally colored icons (status chips, gradient badges, destructive) readable */
+.admin-shell .text-leaf,
+.admin-shell .text-leaf svg { color: hsl(150 55% 65%) !important; }
+.admin-shell .text-destructive,
+.admin-shell .text-destructive svg { color: hsl(0 80% 70%) !important; }
+.admin-shell .text-amber-700,
+.admin-shell .text-amber-700 svg { color: hsl(38 92% 65%) !important; }
+.admin-shell [class*="gradient-"] svg,
+.admin-shell [class*="gradient-"] .text-primary-foreground,
+.admin-shell .text-white,
+.admin-shell .text-primary-foreground { color: #fff !important; }
+
 
 
 
