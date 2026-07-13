@@ -10,12 +10,12 @@ function StatCard({
   icon: any; label: string; value: string | number;
   accent?: "brand" | "leaf" | "warn" | "gold" | "alert"; hint?: string;
 }) {
-  const tint =
-    accent === "leaf" ? "bg-leaf-soft text-leaf ring-leaf/25"
-    : accent === "warn" ? "bg-amber-50 text-amber-700 ring-amber-200"
-    : accent === "gold" ? "bg-gold-soft text-gold ring-gold/25"
-    : accent === "alert" ? "bg-red-50 text-red-700 ring-red-200"
-    : "bg-primary/10 text-primary ring-primary/20";
+  const tone =
+    accent === "leaf"  ? "success"
+    : accent === "warn"  ? "warn"
+    : accent === "gold"  ? "gold"
+    : accent === "alert" ? "danger"
+    : "brand";
   const bar =
     accent === "leaf" ? "bg-leaf"
     : accent === "warn" ? "bg-amber-500"
@@ -31,13 +31,14 @@ function StatCard({
           <div className="num mt-3 text-[30px] font-semibold leading-none tracking-tight text-foreground">{value}</div>
           {hint && <div className="mt-2.5 text-[12px] leading-snug text-muted-foreground">{hint}</div>}
         </div>
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset ${tint}`}>
-          <Icon className="h-4 w-4" />
+        <span className="icon-tile" data-tone={tone}>
+          <Icon />
         </span>
       </div>
     </div>
   );
 }
+
 
 export function DashboardTab() {
   const { data: products = [] } = useProducts();
