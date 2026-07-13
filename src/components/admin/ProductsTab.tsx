@@ -24,6 +24,7 @@ import {
 import { brl } from "@/utils/format";
 import { productBoxProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
+import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
