@@ -364,21 +364,16 @@ function CatalogPage() {
 
 
 
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <section id="ofertas" className="mx-auto max-w-7xl px-4 pt-10 pb-20 sm:px-6">
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl">Catálogo</h2>
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Ofertas para você</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {visible.length} {visible.length === 1 ? "produto" : "produtos"} disponíveis
+              {visible.length} {visible.length === 1 ? "produto" : "produtos"} · frete grátis para todo o Brasil
             </p>
           </div>
-          <div className="relative w-full md:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={queryInput} onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Buscar..." className="h-10 border-border/60 bg-white/70 pl-9" />
-
-          </div>
         </div>
+
 
         {categories.length > 1 && (
           <div className="mb-3 -mx-1 flex flex-wrap gap-1.5">
