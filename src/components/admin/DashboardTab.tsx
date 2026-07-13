@@ -10,12 +10,12 @@ function StatCard({
   icon: any; label: string; value: string | number;
   accent?: "brand" | "leaf" | "warn" | "gold" | "alert"; hint?: string;
 }) {
-  const tint =
-    accent === "leaf" ? "bg-leaf-soft text-leaf ring-leaf/25"
-    : accent === "warn" ? "bg-amber-50 text-amber-700 ring-amber-200"
-    : accent === "gold" ? "bg-gold-soft text-gold ring-gold/25"
-    : accent === "alert" ? "bg-red-50 text-red-700 ring-red-200"
-    : "bg-primary/10 text-primary ring-primary/20";
+  const tone =
+    accent === "leaf"  ? "success"
+    : accent === "warn"  ? "warn"
+    : accent === "gold"  ? "gold"
+    : accent === "alert" ? "danger"
+    : "brand";
   const bar =
     accent === "leaf" ? "bg-leaf"
     : accent === "warn" ? "bg-amber-500"
@@ -31,13 +31,14 @@ function StatCard({
           <div className="num mt-3 text-[30px] font-semibold leading-none tracking-tight text-foreground">{value}</div>
           {hint && <div className="mt-2.5 text-[12px] leading-snug text-muted-foreground">{hint}</div>}
         </div>
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset ${tint}`}>
-          <Icon className="h-4 w-4" />
+        <span className="icon-tile" data-tone={tone}>
+          <Icon />
         </span>
       </div>
     </div>
   );
 }
+
 
 export function DashboardTab() {
   const { data: products = [] } = useProducts();
@@ -176,22 +177,23 @@ function CategoryBars({ products }: { products: Product[] }) {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; cls: string; icon?: any }> = {
-    pending:    { label: "Pendente",        cls: "bg-amber-50 text-amber-700 ring-amber-200", icon: Clock },
-    received:   { label: "Recebido",        cls: "bg-amber-50 text-amber-700 ring-amber-200", icon: Clock },
-    confirmed:  { label: "Confirmado",      cls: "bg-primary/10 text-primary ring-primary/20" },
-    separating: { label: "Em separação",    cls: "bg-sky-50 text-sky-700 ring-sky-200" },
-    delivering: { label: "Saiu para entrega", cls: "bg-indigo-50 text-indigo-700 ring-indigo-200" },
-    delivered:  { label: "Entregue",        cls: "bg-leaf-soft text-leaf ring-leaf/20", icon: CheckCircle2 },
-    completed:  { label: "Concluído",       cls: "bg-leaf-soft text-leaf ring-leaf/20", icon: CheckCircle2 },
-    cancelled:  { label: "Cancelado",       cls: "bg-red-50 text-red-700 ring-red-200" },
+  const map: Record<string, { label: string; tone: string; icon?: any }> = {
+    pending:    { label: "Pendente",          tone: "warn",    icon: Clock },
+    received:   { label: "Recebido",          tone: "warn",    icon: Clock },
+    confirmed:  { label: "Confirmado",        tone: "brand" },
+    separating: { label: "Em separação",      tone: "info" },
+    delivering: { label: "Saiu para entrega", tone: "violet" },
+    delivered:  { label: "Entregue",          tone: "success", icon: CheckCircle2 },
+    completed:  { label: "Concluído",         tone: "success", icon: CheckCircle2 },
+    cancelled:  { label: "Cancelado",         tone: "danger" },
   };
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${it.cls}`}>
-      {Icon && <Icon className="h-3 w-3" />} {it.label}
+    <span className="status-pill" data-tone={it.tone}>
+      {Icon && <Icon />} {it.label}
     </span>
   );
 }
+
 

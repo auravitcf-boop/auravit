@@ -127,26 +127,27 @@ export function OperationTab() {
 }
 
 // ----------------- KPI card -----------------
-const TONE: Record<string, string> = {
-  amber: "text-amber-600 bg-amber-500/10",
-  blue: "text-blue-600 bg-blue-500/10",
-  violet: "text-violet-600 bg-violet-500/10",
-  leaf: "text-leaf bg-leaf/10",
-  rose: "text-rose-600 bg-rose-500/10",
-  orange: "text-orange-600 bg-orange-500/10",
+const KPI_TONE: Record<string, string> = {
+  amber: "warn",
+  blue: "brand",
+  violet: "violet",
+  leaf: "success",
+  rose: "danger",
+  orange: "gold",
 };
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="glass-panel p-4">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
-        <span className={`grid h-7 w-7 place-items-center rounded-full ${TONE[tone] ?? ""}`}>{icon}</span>
+        <span className="icon-tile" data-tone={KPI_TONE[tone] ?? "brand"} style={{ height: "1.75rem", width: "1.75rem", borderRadius: "9999px" }}>{icon}</span>
       </div>
       <div className="num mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
     </div>
   );
 }
+
 
 // ----------------- Column -----------------
 function Column({

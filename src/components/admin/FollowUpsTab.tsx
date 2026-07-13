@@ -247,10 +247,11 @@ function RowItem({
     status === "done" ? "Concluído" :
     d === 1 ? "Amanhã" : `Em ${d} dias`;
   const tone =
-    status === "overdue" ? "bg-red-50 text-red-700 ring-red-200" :
-    status === "due" ? "bg-amber-50 text-amber-700 ring-amber-200" :
-    status === "done" ? "bg-leaf-soft text-leaf ring-leaf/20" :
-    "bg-primary/10 text-primary ring-primary/20";
+    status === "overdue" ? "danger" :
+    status === "due" ? "warn" :
+    status === "done" ? "success" :
+    "brand";
+
 
   const vars = buildVars(row);
   const preferredTplId = isOrder ? undefined : row.c.templateId;
@@ -268,9 +269,10 @@ function RowItem({
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${tone}`}>
-              <AlarmClock className="h-3 w-3" /> {label}
+            <span className="status-pill" data-tone={tone}>
+              <AlarmClock /> {label}
             </span>
+
             <span className="truncate text-sm font-semibold text-foreground">{name}</span>
             {!isOrder && (
               <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -354,15 +356,18 @@ function RowItem({
 
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
-              className="rounded-lg border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground">
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/25 hover:bg-white/[0.08] hover:text-foreground">
               Reabrir
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-soft px-3 py-1.5 text-xs font-medium text-leaf ring-1 ring-inset ring-leaf/20 transition hover:brightness-95">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
+              className="status-pill hover:brightness-110"
+              data-tone="success"
+              style={{ padding: "0.375rem 0.75rem", fontSize: "12px" }}>
+              <CheckCircle2 /> Concluir
             </button>
           )}
+
           {!isOrder && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
