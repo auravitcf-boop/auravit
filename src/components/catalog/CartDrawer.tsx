@@ -226,13 +226,13 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     className="h-16 w-16 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{l.displayName}</div>
-                    <div className="font-mono text-xs text-muted-foreground">{brl(l.unitPrice)}</div>
+                    <div className="text-xs font-medium tabular-nums text-muted-foreground">{brl(l.unitPrice)}</div>
                     <div className="mt-2 flex items-center gap-2">
                       <button className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
                         onClick={() => setQty(l.key, l.qty - 1)} aria-label="Diminuir">
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="font-mono text-sm">{l.qty}</span>
+                      <span className="text-sm font-semibold tabular-nums">{l.qty}</span>
                       <button className="rounded-full border border-border bg-white/70 p-1 hover:bg-white"
                         onClick={() => setQty(l.key, l.qty + 1)} aria-label="Aumentar">
                         <Plus className="h-3.5 w-3.5" />
@@ -243,7 +243,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       </button>
                     </div>
                   </div>
-                  <div className="text-right font-mono text-sm">{brl(l.unitPrice * l.qty)}</div>
+                  <div className="text-right font-display text-sm font-semibold tabular-nums">{brl(l.unitPrice * l.qty)}</div>
                 </li>
               ))}
             </ul>
