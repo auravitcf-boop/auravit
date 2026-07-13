@@ -35,7 +35,7 @@ export function OrdersTab() {
   const { data: orders = [] } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
-  const { setStatus, remove, create, setDiscount } = useOrderMutations();
+  const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
 
   const [q, setQ] = useState("");
@@ -43,6 +43,8 @@ export function OrdersTab() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Order | null>(null);
+
 
   const filtered = useMemo(() => {
     return orders
