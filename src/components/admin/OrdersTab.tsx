@@ -423,7 +423,7 @@ function OrderFormDialog({
       items: items.map(({ _key, ...rest }) => rest),
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
-      createdAt: orderDate ? new Date(orderDate).getTime() : Date.now(),
+      createdAt: parseDateInput(orderDate, new Date()),
     });
 
     if (mode === "create") reset();
