@@ -201,7 +201,7 @@ function TabCount({ tab }: { tab: Tab }) {
   };
   const n = map[tab];
   if (n == null) return null;
-  return <span className="num ml-3 align-middle text-base font-medium text-muted-foreground">{n.toLocaleString("pt-BR")}</span>;
+  return <span className="num ml-3 align-middle text-base font-medium text-white/70">{n.toLocaleString("pt-BR")}</span>;
 }
 
 function AdminSidebar({
