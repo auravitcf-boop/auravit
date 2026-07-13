@@ -2,7 +2,23 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { ChevronLeft, ChevronRight, Heart, LogIn, Package, Search, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import {
+  Award,
+  BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
+  CreditCard,
+  Headphones,
+  Languages,
+  LogIn,
+  MapPin,
+  Package,
+  Search,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  UserRound,
+} from "lucide-react";
 
 
 import { Logo } from "@/components/brand/Logo";
