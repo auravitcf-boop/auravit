@@ -218,7 +218,7 @@ function MyAccountPage() {
                       <h3 className="font-display text-base leading-tight">{p.name}</h3>
                       <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>
                       <div className="mt-3 flex items-center justify-between">
-                        <span className="font-mono text-base font-semibold text-primary">{brl(p.price)}</span>
+                        <span className="font-display text-base font-semibold tabular-nums text-primary">{brl(p.price)}</span>
                         <button onClick={() => rmFav.mutate(p.id)}
                           className="text-xs text-muted-foreground hover:text-destructive">
                           Remover
