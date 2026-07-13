@@ -495,6 +495,45 @@
 .admin-shell [class*="bg-orange-50"]{ background-color: color-mix(in oklab, hsl(24 95% 55%) 14%, transparent) !important; }
 .admin-shell [class*="bg-yellow-50"]{ background-color: color-mix(in oklab, hsl(48 95% 55%) 14%, transparent) !important; }
 .admin-shell [class*="bg-violet-50"]{ background-color: color-mix(in oklab, hsl(262 85% 60%) 14%, transparent) !important; }
+.admin-shell [class*="bg-sky-50"]   { background-color: color-mix(in oklab, hsl(200 95% 60%) 14%, transparent) !important; }
+.admin-shell [class*="bg-indigo-50"]{ background-color: color-mix(in oklab, hsl(232 85% 62%) 14%, transparent) !important; }
+.admin-shell [class*="bg-leaf-soft"]{ background-color: color-mix(in oklab, hsl(150 60% 55%) 14%, transparent) !important; }
+.admin-shell [class*="bg-gold-soft"]{ background-color: color-mix(in oklab, hsl(43 90% 60%) 16%, transparent) !important; }
+.admin-shell [class*="bg-primary/10"]{ background-color: color-mix(in oklab, var(--brand) 18%, transparent) !important; }
+/* Lift ring colors that were designed for light backgrounds */
+.admin-shell [class*="ring-leaf/"],
+.admin-shell [class*="ring-leaf/20"],
+.admin-shell [class*="ring-leaf/25"] { --tw-ring-color: color-mix(in oklab, hsl(150 60% 60%) 35%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(150 60% 60%) 35%, transparent) !important; }
+.admin-shell [class*="ring-gold/"] { --tw-ring-color: color-mix(in oklab, hsl(43 90% 62%) 35%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(43 90% 62%) 35%, transparent) !important; }
+.admin-shell [class*="ring-amber-200"] { --tw-ring-color: color-mix(in oklab, hsl(38 92% 60%) 35%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(38 92% 60%) 35%, transparent) !important; }
+.admin-shell [class*="ring-sky-200"] { --tw-ring-color: color-mix(in oklab, hsl(200 95% 62%) 35%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(200 95% 62%) 35%, transparent) !important; }
+.admin-shell [class*="ring-indigo-200"] { --tw-ring-color: color-mix(in oklab, hsl(232 85% 68%) 35%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(232 85% 68%) 35%, transparent) !important; }
+.admin-shell [class*="ring-red-200"] { --tw-ring-color: color-mix(in oklab, hsl(0 90% 65%) 35%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in oklab, hsl(0 90% 65%) 35%, transparent) !important; }
+/* Ensure gold/leaf text tones render bright in admin */
+.admin-shell .text-gold,
+.admin-shell .text-gold svg { color: hsl(43 95% 68%) !important; }
+
+/* Glassmorphism for portaled dropdown menus (e.g. Follow-up "Enviar com modelo") */
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="menu"],
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="listbox"] {
+  background:
+    radial-gradient(140% 100% at 0% 0%, rgba(80, 140, 220, 0.10), transparent 55%),
+    linear-gradient(180deg, rgba(20, 28, 46, 0.85), rgba(10, 14, 24, 0.92)) !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  backdrop-filter: blur(28px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 24px 60px -20px rgba(0,0,0,0.75) !important;
+  color: hsl(210 40% 96%) !important;
+}
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="menuitem"]:hover,
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="menuitem"][data-highlighted] {
+  background-color: rgba(255,255,255,0.06) !important;
+  color: hsl(210 40% 98%) !important;
+}
+body:has(.admin-shell) [data-radix-popper-content-wrapper] [role="separator"] {
+  background-color: rgba(255,255,255,0.08) !important;
+}
 
 /* Divider lines & dashed borders in admin */
 .admin-shell [class*="divide-border"] > * + * { border-color: var(--admin-border) !important; }
