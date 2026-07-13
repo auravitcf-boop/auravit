@@ -39,8 +39,6 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const isFav = favs.some((f) => f.productId === product.id);
 
   const badges = pickBadges(product);
-  const rating = ((product as any).rating as number | undefined) ?? 0;
-  const reviews = ((product as any).reviewCount as number | undefined) ?? 0;
 
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
