@@ -546,8 +546,9 @@ function OrderFormDialog({
           <DialogFooter className="border-t border-border/60 px-6 py-4">
             <Button variant="outline" onClick={onClose}>Cancelar</Button>
             <Button onClick={submit} className="gradient-brand text-primary-foreground">
-              <Plus className="mr-1 h-4 w-4" /> Criar pedido
+              {isEdit ? <><Pencil className="mr-1 h-4 w-4" /> Salvar alterações</> : <><Plus className="mr-1 h-4 w-4" /> Criar pedido</>}
             </Button>
+
           </DialogFooter>
         </div>
       </DialogContent>
