@@ -204,7 +204,7 @@ export function CostAssistant(props: {
   ]);
 
   return (
-    <section className="cost-assistant overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-transparent to-primary/[0.04] shadow-[0_1px_0_rgba(255,255,255,0.04)_inset]">
+    <section className="cost-assistant overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] shadow-[0_1px_0_rgba(255,255,255,0.04)_inset]">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
