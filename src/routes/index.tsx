@@ -215,8 +215,6 @@ function CatalogPage() {
             />
             {session ? (
               <>
-                <NavItem as="link" to="/minha-conta" search={{ tab: "favorites" }} icon={<Heart className="h-4 w-4" />} label="Favoritos" />
-                <NavItem as="link" to="/minha-conta" search={{ tab: "orders" }} icon={<Package className="h-4 w-4" />} label="Meus pedidos" />
                 <NavItem as="button" onClick={() => setAccountOpen(true)} icon={<UserRound className="h-4 w-4" />} label="Minha conta" />
                 {isAdmin && (
                   <NavItem as="link" to="/admin" icon={<ShieldCheck className="h-4 w-4" />} label="Admin" accent />
