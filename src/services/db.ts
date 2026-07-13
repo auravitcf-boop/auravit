@@ -287,7 +287,9 @@ export type OrderInput = {
   deliveryFee?: number;
   status?: Order["status"];
   notes?: string;
+  createdAt?: number | null;
 };
+
 
 export async function createOrder(input: OrderInput): Promise<Order> {
   const items = input.items.map((it) => ({
