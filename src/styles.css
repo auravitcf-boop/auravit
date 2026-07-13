@@ -370,10 +370,10 @@
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
 .admin-shell {
-  --admin-panel: rgba(255, 255, 255, 0.045);
-  --admin-panel-strong: rgba(255, 255, 255, 0.08);
-  --admin-border: rgba(255, 255, 255, 0.09);
-  --admin-border-strong: rgba(255, 255, 255, 0.16);
+  --admin-panel: rgba(255, 255, 255, 0.035);
+  --admin-panel-strong: rgba(255, 255, 255, 0.06);
+  --admin-border: rgba(255, 255, 255, 0.05);
+  --admin-border-strong: rgba(255, 255, 255, 0.1);
 }
 .admin-shell .surface,
 .admin-shell .surface-muted {
