@@ -131,6 +131,11 @@ export function useOrderMutations() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["orders"] });
   return {
     create: useMutation({ mutationFn: (input: OrderInput) => createOrder(input), onSuccess: invalidate }),
+    update: useMutation({
+      mutationFn: ({ id, input }: { id: string; input: OrderInput }) => updateOrder(id, input),
+      onSuccess: invalidate,
+    }),
+
     setStatus: useMutation({
       mutationFn: ({ id, status }: { id: string; status: any }) => updateOrderStatus(id, status),
       onSuccess: invalidate,
