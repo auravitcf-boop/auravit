@@ -108,12 +108,21 @@ export function OrderMessageDialog({
       toast.error("Cliente sem WhatsApp válido");
       return;
     }
-    const url = `https://api.whatsapp.com/send?phone=${number}&text=${encodeURIComponent(message)}`;
+    const text = encodeURIComponent(message);
+    const waMe = `https://wa.me/${number}?text=${text}`;
+    const apiSend = `https://api.whatsapp.com/send?phone=${number}&text=${text}`;
     try {
-      const w = window.open(url, "_blank", "noopener,noreferrer");
-      if (!w) window.location.href = url;
+      const w = window.open(waMe, "_blank", "noopener,noreferrer");
+      if (w && !w.closed) return;
+    } catch { /* noop */ }
+    try {
+      const w = window.open(apiSend, "_blank", "noopener,noreferrer");
+      if (w && !w.closed) return;
+    } catch { /* noop */ }
+    try {
+      window.location.href = waMe;
     } catch {
-      window.location.href = url;
+      toast.error("Não foi possível abrir o WhatsApp. Permita pop-ups.");
     }
   };
 
