@@ -184,9 +184,10 @@ export function OrdersTab() {
               const c = await upsertClient.mutateAsync({ name: input.clientName, whatsapp: input.clientPhone });
               clientId = c.id;
             }
-            await create.mutateAsync({ ...input, clientId });
+            const created = await create.mutateAsync({ ...input, clientId });
             toast.success("Pedido criado");
             setCreating(false);
+            if (created) setMessageFor(created);
           } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
         }}
       />
