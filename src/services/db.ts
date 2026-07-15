@@ -88,6 +88,7 @@ function mapOrder(r: any, items: OrderItem[]): Order {
     notes: r.notes ?? "",
     status: r.status,
     createdAt: new Date(r.created_at).getTime(),
+    deliveryDate: r.delivery_date ?? null,
     followUpDone: !!r.follow_up_done,
     delivererId: r.deliverer_id ?? null,
     delivererName: r.deliverers?.name ?? null,
