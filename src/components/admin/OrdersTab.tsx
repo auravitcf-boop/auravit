@@ -227,6 +227,12 @@ export function OrdersTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <OrderMessageDialog
+        open={!!messageFor}
+        order={messageFor}
+        onClose={() => setMessageFor(null)}
+      />
     </div>
   );
 }
