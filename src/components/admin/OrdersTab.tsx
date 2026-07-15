@@ -403,6 +403,8 @@ function OrderFormDialog({
       setStatus(initial.status);
       setNotes(initial.notes ?? "");
       setOrderDate(toLocalDateTimeInput(new Date(initial.createdAt)));
+      setDeliveryDate(initial.deliveryDate ?? "");
+
 
     } else {
       reset();
