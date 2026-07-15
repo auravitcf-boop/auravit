@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
-import { waLink, waNumber } from "@/utils/format";
+import { waNumber } from "@/utils/format";
 
 /** Botão redondo verde que abre a conversa no WhatsApp em nova aba. */
 export function WhatsAppButton({
@@ -15,27 +15,36 @@ export function WhatsAppButton({
   className?: string;
 }) {
   const number = waNumber(phone);
-  const url = waLink(phone, message);
-  if (!url || !number) return null;
+  if (!number) return null;
 
   const dim = size === "md" ? "h-9 w-9" : "h-8 w-8";
   const icon = size === "md" ? "h-4 w-4" : "h-3.5 w-3.5";
 
-  // api.whatsapp.com/send é mais tolerante que wa.me em iframes/sandbox.
-  const primary = `https://api.whatsapp.com/send?phone=${number}${
-    message ? `&text=${encodeURIComponent(message)}` : ""
-  }`;
+  // Estratégia principal: wa.me (padrão universal, funciona em web/mobile/desktop).
+  // Fallback 1: api.whatsapp.com/send (mais tolerante em iframes/sandbox).
+  // Fallback 2: whatsapp:// (deep link do app nativo).
+  const text = message ? encodeURIComponent(message) : "";
+  const waMe = `https://wa.me/${number}${text ? `?text=${text}` : ""}`;
+  const apiSend = `https://api.whatsapp.com/send?phone=${number}${text ? `&text=${text}` : ""}`;
+  const deepLink = `whatsapp://send?phone=${number}${text ? `&text=${text}` : ""}`;
 
   function openWa(e: React.MouseEvent<HTMLAnchorElement>) {
     e.preventDefault();
     e.stopPropagation();
+    // 1) wa.me em nova aba
     try {
-      const w = window.open(primary, "_blank", "noopener,noreferrer");
+      const w = window.open(waMe, "_blank", "noopener,noreferrer");
       if (w && !w.closed) return;
     } catch { /* noop */ }
-    // Popup bloqueado: navega a aba atual como último recurso.
+    // 2) api.whatsapp.com/send em nova aba
     try {
-      window.location.href = primary;
+      const w = window.open(apiSend, "_blank", "noopener,noreferrer");
+      if (w && !w.closed) return;
+    } catch { /* noop */ }
+    // 3) navega a aba atual como último recurso (deep link → wa.me)
+    try {
+      window.location.href = deepLink;
+      setTimeout(() => { window.location.href = waMe; }, 400);
     } catch {
       toast.error("Não foi possível abrir o WhatsApp. Permita pop-ups e tente novamente.");
     }
@@ -43,7 +52,7 @@ export function WhatsAppButton({
 
   return (
     <a
-      href={url}
+      href={waMe}
       target="_blank"
       rel="noopener noreferrer"
       onClick={openWa}
