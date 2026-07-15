@@ -352,6 +352,7 @@ type OrderFormInput = {
   status: OrderStatus;
   notes?: string;
   createdAt: number;
+  deliveryDate: string | null;
 };
 
 
