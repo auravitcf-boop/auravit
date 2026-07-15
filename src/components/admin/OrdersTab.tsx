@@ -377,6 +377,7 @@ function OrderFormDialog({
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
+  const [deliveryDate, setDeliveryDate] = useState<string>("");
 
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
@@ -384,6 +385,7 @@ function OrderFormDialog({
     setClientId(null); setClientName(""); setClientPhone("");
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
     setOrderDate(toLocalDateTimeInput(new Date()));
+    setDeliveryDate("");
   };
 
 
