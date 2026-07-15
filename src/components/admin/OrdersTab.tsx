@@ -45,6 +45,12 @@ function parseDateInput(s: string, fallback: Date): number {
   return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
 }
 
+function formatDeliveryLabel(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
+
 
 
 
