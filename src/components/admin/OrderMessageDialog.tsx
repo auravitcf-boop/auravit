@@ -11,7 +11,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
-const TEMPLATE_KEY = "auravit:order-msg-template:v1";
+const TEMPLATE_KEY = "auravit:order-msg-template:v2";
 
 export const DEFAULT_TEMPLATE =
   `Olá {cliente}! 👋
