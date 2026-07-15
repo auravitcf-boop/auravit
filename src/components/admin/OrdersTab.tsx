@@ -61,6 +61,7 @@ export function OrdersTab() {
   const [toDelete, setToDelete] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
+  const [messageFor, setMessageFor] = useState<Order | null>(null);
 
 
   const filtered = useMemo(() => {
