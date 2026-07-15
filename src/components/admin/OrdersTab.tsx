@@ -23,6 +23,7 @@ import {
 import {
   useOrders, useOrderMutations, useProducts, useClients, useClientMutations,
 } from "@/hooks/useDb";
+import { OrderMessageDialog } from "./OrderMessageDialog";
 
 const STATUSES: OrderStatus[] = [
   "pending", "received", "confirmed", "separating",
