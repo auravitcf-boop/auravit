@@ -448,6 +448,7 @@ function OrderFormDialog({
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
       createdAt: parseDateInput(orderDate, new Date()),
+      deliveryDate: deliveryDate || null,
     });
 
     if (mode === "create") reset();
