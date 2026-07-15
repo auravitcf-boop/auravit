@@ -289,6 +289,7 @@ export type OrderInput = {
   status?: Order["status"];
   notes?: string;
   createdAt?: number | null;
+  deliveryDate?: string | null;
 };
 
 
