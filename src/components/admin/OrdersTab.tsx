@@ -508,7 +508,30 @@ function OrderFormDialog({
                     >
                       Hoje
                     </Button>
-
+                  </div>
+                </div>
+                <div className="sm:col-span-3">
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <Label>Data de entrega</Label>
+                      <Input
+                        type="date"
+                        value={deliveryDate}
+                        onChange={(e) => setDeliveryDate(e.target.value)}
+                        className="mt-1"
+                        placeholder="A combinar"
+                      />
+                    </div>
+                    {deliveryDate && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setDeliveryDate("")}
+                      >
+                        Limpar
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
