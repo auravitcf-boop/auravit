@@ -385,6 +385,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     discount_amount: discountAmount,
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
+    delivery_date: input.deliveryDate ?? null,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   }).eq("id", id);
 
