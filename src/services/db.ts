@@ -316,6 +316,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       discount_amount: discountAmount,
       delivery_fee: deliveryFee,
       notes: input.notes ?? "",
+      delivery_date: input.deliveryDate ?? null,
       ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
     })
     .select()
