@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Pencil, Percent, Plus, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
@@ -23,6 +23,7 @@ import {
 import {
   useOrders, useOrderMutations, useProducts, useClients, useClientMutations,
 } from "@/hooks/useDb";
+import { OrderMessageDialog } from "./OrderMessageDialog";
 
 const STATUSES: OrderStatus[] = [
   "pending", "received", "confirmed", "separating",
@@ -44,6 +45,12 @@ function parseDateInput(s: string, fallback: Date): number {
   return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
 }
 
+function formatDeliveryLabel(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
+
 
 
 
@@ -60,6 +67,7 @@ export function OrdersTab() {
   const [toDelete, setToDelete] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
+  const [messageFor, setMessageFor] = useState<Order | null>(null);
 
 
   const filtered = useMemo(() => {
@@ -119,6 +127,7 @@ export function OrdersTab() {
                       <div className="num mt-0.5 text-[11px] text-muted-foreground">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
                         {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
+                        {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
                       </div>
                     </div>
                     <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
@@ -141,6 +150,9 @@ export function OrdersTab() {
                     </SelectContent>
                   </Select>
 
+                  <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Mensagem do pedido" title="Gerar mensagem">
+                    <MessageSquareText className="h-4 w-4" />
+                  </button>
                   <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Editar">
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -172,9 +184,10 @@ export function OrdersTab() {
               const c = await upsertClient.mutateAsync({ name: input.clientName, whatsapp: input.clientPhone });
               clientId = c.id;
             }
-            await create.mutateAsync({ ...input, clientId });
+            const created = await create.mutateAsync({ ...input, clientId });
             toast.success("Pedido criado");
             setCreating(false);
+            if (created) setMessageFor(created);
           } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
         }}
       />
@@ -214,6 +227,12 @@ export function OrdersTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <OrderMessageDialog
+        open={!!messageFor}
+        order={messageFor}
+        onClose={() => setMessageFor(null)}
+      />
     </div>
   );
 }
@@ -333,6 +352,7 @@ type OrderFormInput = {
   status: OrderStatus;
   notes?: string;
   createdAt: number;
+  deliveryDate: string | null;
 };
 
 
@@ -357,6 +377,7 @@ function OrderFormDialog({
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
+  const [deliveryDate, setDeliveryDate] = useState<string>("");
 
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
@@ -364,6 +385,7 @@ function OrderFormDialog({
     setClientId(null); setClientName(""); setClientPhone("");
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
     setOrderDate(toLocalDateTimeInput(new Date()));
+    setDeliveryDate("");
   };
 
 
@@ -381,6 +403,8 @@ function OrderFormDialog({
       setStatus(initial.status);
       setNotes(initial.notes ?? "");
       setOrderDate(toLocalDateTimeInput(new Date(initial.createdAt)));
+      setDeliveryDate(initial.deliveryDate ?? "");
+
 
     } else {
       reset();
@@ -424,6 +448,7 @@ function OrderFormDialog({
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
       createdAt: parseDateInput(orderDate, new Date()),
+      deliveryDate: deliveryDate || null,
     });
 
     if (mode === "create") reset();
@@ -483,7 +508,30 @@ function OrderFormDialog({
                     >
                       Hoje
                     </Button>
-
+                  </div>
+                </div>
+                <div className="sm:col-span-3">
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <Label>Data de entrega</Label>
+                      <Input
+                        type="date"
+                        value={deliveryDate}
+                        onChange={(e) => setDeliveryDate(e.target.value)}
+                        className="mt-1"
+                        placeholder="A combinar"
+                      />
+                    </div>
+                    {deliveryDate && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setDeliveryDate("")}
+                      >
+                        Limpar
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

@@ -95,6 +95,7 @@ export type Order = {
   notes?: string;
   status: OrderStatus;
   createdAt: number;
+  deliveryDate?: string | null; // YYYY-MM-DD
   followUpDone?: boolean;
   delivererId?: string | null;
   delivererName?: string | null;
