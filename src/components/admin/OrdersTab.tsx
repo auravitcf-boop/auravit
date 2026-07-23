@@ -4,7 +4,7 @@ import { ChevronDown, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, 
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
-import { computeLineTotal, computeOrderTotals, hasBoxVariant, ORDER_STATUS_LABEL } from "@/types";
+import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasBoxVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
