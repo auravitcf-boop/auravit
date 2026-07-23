@@ -141,18 +141,12 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               Ampola
             </button>
             <button
-              onClick={(e) => withBox && pick(e, "box")}
-              disabled={!withBox}
-              title={!withBox ? "Este produto é vendido apenas por ampola" : undefined}
-              aria-disabled={!withBox}
-              className={`rounded-full px-2.5 py-0.5 transition ${
-                variant === "box" && withBox
-                  ? "bg-white text-foreground shadow-sm"
-                  : "text-muted-foreground"
-              } ${!withBox ? "cursor-not-allowed opacity-50" : ""}`}
+              onClick={(e) => pick(e, "box")}
+              className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
               Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
             </button>
+
           </div>
         </div>
 
