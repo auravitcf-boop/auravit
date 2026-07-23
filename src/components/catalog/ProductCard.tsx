@@ -37,15 +37,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const badges = pickBadges(product);
 
+  const boxUnavailable = variant === "box" && !withBox;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (!product.available) return;
+    if (!product.available || boxUnavailable) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     cartStorage.set(c);
     toast.success(`${product.name} • ${variant === "box" ? "Caixa" : "Ampola"} adicionado`);
   };
+
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
     e.preventDefault(); e.stopPropagation();
