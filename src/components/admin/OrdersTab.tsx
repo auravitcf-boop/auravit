@@ -651,6 +651,17 @@ function OrderFormDialog({
                 <div className="flex justify-between border-t border-border/60 pt-2 font-semibold">
                   <span>Total</span><span className="num">{brl(totals.total)}</span>
                 </div>
+                {(() => {
+                  const { cost, profit, margin } = computeOrderProfit({ items, total: totals.total, deliveryFee }, products);
+                  const tone = profit >= 0 ? "text-leaf" : "text-destructive";
+                  return (
+                    <div className="mt-2 grid grid-cols-3 gap-2 rounded-lg border border-border/60 bg-secondary/40 p-2 text-[11px]">
+                      <div><div className="text-muted-foreground">Custo</div><div className="num font-semibold">{brl(cost)}</div></div>
+                      <div><div className="text-muted-foreground">Lucro</div><div className={`num font-semibold ${tone}`}>{brl(profit)}</div></div>
+                      <div><div className="text-muted-foreground">Margem</div><div className={`num font-semibold ${tone}`}>{(margin * 100).toFixed(1)}%</div></div>
+                    </div>
+                  );
+                })()}
               </div>
               <div className="mt-3">
                 <Label>Observações</Label>
