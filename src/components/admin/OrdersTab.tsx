@@ -4,7 +4,7 @@ import { ChevronDown, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, 
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
-import { computeLineTotal, computeOrderTotals, hasBoxVariant, ORDER_STATUS_LABEL } from "@/types";
+import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasBoxVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
@@ -115,6 +115,8 @@ export function OrdersTab() {
         <ul className="space-y-2.5">
           {filtered.map((o) => {
             const open = expanded === o.id;
+            const { profit, margin } = computeOrderProfit(o, products);
+            const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
             return (
               <li key={o.id} className="surface surface-hover overflow-hidden">
                 <div className="flex flex-wrap items-center gap-4 p-4">
@@ -128,10 +130,12 @@ export function OrdersTab() {
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
                         {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
                         {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
+                        {" · "}<span className={`font-semibold ${profitTone}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
                       </div>
                     </div>
                     <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
                   </button>
+
 
                   <StatusBadge status={o.status} />
 
@@ -163,7 +167,7 @@ export function OrdersTab() {
                 </div>
 
 
-                {open && <OrderExpanded order={o} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
+                {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
               </li>
             );
           })}
@@ -239,15 +243,17 @@ export function OrdersTab() {
 
 // ---------- Expanded order (edit discounts) ----------
 function OrderExpanded({
-  order, onSaveDiscount,
+  order, products, onSaveDiscount,
 }: {
   order: Order;
+  products: Product[];
   onSaveDiscount: (items: OrderItem[], dt: DiscountType, dv: number) => void;
 }) {
   const [items, setItems] = useState<OrderItem[]>(order.items);
   const [dt, setDt] = useState<DiscountType>(order.discountType);
   const [dv, setDv] = useState<number>(order.discountValue);
   const totals = computeOrderTotals(items, dt, dv, order.deliveryFee ?? 0);
+  const { cost, profit, margin } = computeOrderProfit({ items, total: totals.total, deliveryFee: totals.deliveryFee }, products);
   const changed =
     JSON.stringify(items) !== JSON.stringify(order.items) ||
     dt !== order.discountType || dv !== order.discountValue;
@@ -325,6 +331,20 @@ function OrderExpanded({
         <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2 font-semibold">
           <span>Total</span>
           <span className="num">{brl(totals.total)}</span>
+        </div>
+        <div className="mt-3 grid gap-2 rounded-lg border border-border/60 bg-secondary/40 p-3 text-[12px] sm:grid-cols-3">
+          <div className="flex items-center justify-between sm:block">
+            <span className="text-muted-foreground">Custo estimado</span>
+            <div className="num font-semibold text-foreground">{brl(cost)}</div>
+          </div>
+          <div className="flex items-center justify-between sm:block">
+            <span className="text-muted-foreground">Lucro</span>
+            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</div>
+          </div>
+          <div className="flex items-center justify-between sm:block">
+            <span className="text-muted-foreground">Margem</span>
+            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{(margin * 100).toFixed(1)}%</div>
+          </div>
         </div>
         {changed && (
           <div className="mt-3 flex justify-end">
@@ -631,6 +651,17 @@ function OrderFormDialog({
                 <div className="flex justify-between border-t border-border/60 pt-2 font-semibold">
                   <span>Total</span><span className="num">{brl(totals.total)}</span>
                 </div>
+                {(() => {
+                  const { cost, profit, margin } = computeOrderProfit({ items, total: totals.total, deliveryFee }, products);
+                  const tone = profit >= 0 ? "text-leaf" : "text-destructive";
+                  return (
+                    <div className="mt-2 grid grid-cols-3 gap-2 rounded-lg border border-border/60 bg-secondary/40 p-2 text-[11px]">
+                      <div><div className="text-muted-foreground">Custo</div><div className="num font-semibold">{brl(cost)}</div></div>
+                      <div><div className="text-muted-foreground">Lucro</div><div className={`num font-semibold ${tone}`}>{brl(profit)}</div></div>
+                      <div><div className="text-muted-foreground">Margem</div><div className={`num font-semibold ${tone}`}>{(margin * 100).toFixed(1)}%</div></div>
+                    </div>
+                  );
+                })()}
               </div>
               <div className="mt-3">
                 <Label>Observações</Label>

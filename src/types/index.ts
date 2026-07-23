@@ -152,6 +152,27 @@ export function hasBoxVariant(p: Product) {
   return !!(p.boxPrice && p.boxPrice > 0);
 }
 
+/** Custo unitário (custo + frete) do item, considerando variante caixa/ampola. */
+export function itemUnitCost(item: Pick<OrderItem, "productId" | "variant">, products: Product[]): number {
+  if (!item.productId) return 0;
+  const p = products.find((x) => x.id === item.productId);
+  if (!p) return 0;
+  if (item.variant === "box") return (p.boxCostPrice ?? 0) + (p.boxShippingCost ?? 0);
+  return (p.costPrice ?? 0) + (p.shippingCost ?? 0);
+}
+
+/** Custo, receita e lucro de um pedido. A taxa de entrega é neutra (repassada). */
+export function computeOrderProfit(
+  order: { items: OrderItem[]; total: number; deliveryFee?: number },
+  products: Product[],
+) {
+  const cost = order.items.reduce((s, it) => s + itemUnitCost(it, products) * (it.quantity ?? 0), 0);
+  const revenue = (order.total ?? 0) - (order.deliveryFee ?? 0);
+  const profit = revenue - cost;
+  const margin = revenue > 0 ? profit / revenue : 0;
+  return { cost, revenue, profit, margin };
+}
+
 export function cartKey(productId: string, variant: "unit" | "box" = "unit") {
   return variant === "box" ? `${productId}::box` : productId;
 }
