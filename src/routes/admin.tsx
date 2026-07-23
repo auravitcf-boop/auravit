@@ -89,14 +89,13 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
 function AdminPage() {
   const navigate = useNavigate();
   const { session, isAdmin, loading, user } = useAuth();
-  const [tab, setTab] = useState<Tab>(() => {
-    if (typeof window === "undefined") return "dashboard";
-    const saved = window.localStorage.getItem("admin.tab") as Tab | null;
-    return saved && saved in TAB_META ? saved : "dashboard";
-  });
-  useEffect(() => {
-    if (typeof window !== "undefined") window.localStorage.setItem("admin.tab", tab);
-  }, [tab]);
+  const search = Route.useSearch();
+  const rawTab = search.tab as string;
+  const tab: Tab = (TABS as readonly string[]).includes(rawTab) ? (rawTab as Tab) : "dashboard";
+  const setTab = (next: Tab) => {
+    navigate({ to: "/admin", search: { tab: next }, replace: false });
+  };
+  const [paletteOpen, setPaletteOpen] = useCommandPaletteHotkey();
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
@@ -126,6 +125,7 @@ function AdminPage() {
     toast.success("Sessão encerrada");
     navigate({ to: "/auth" });
   };
+  const goStore = () => navigate({ to: "/" });
 
   return (
     <SidebarProvider>
@@ -140,11 +140,17 @@ function AdminPage() {
               <nav aria-label="breadcrumb" className="flex items-center gap-2 text-[11px] font-medium">
                 <span className="tracking-[0.14em] uppercase text-white/50">Auravit</span>
                 <span className="text-white/30">/</span>
-                <span className="tracking-[0.14em] uppercase text-white/50">Admin</span>
+                <button
+                  onClick={() => setTab("dashboard")}
+                  className="tracking-[0.14em] uppercase text-white/50 transition hover:text-white"
+                >
+                  Admin
+                </button>
                 <span className="text-white/30">/</span>
                 <span className="tracking-[0.14em] uppercase text-white">{meta.title}</span>
               </nav>
               <div className="ml-auto flex items-center gap-2">
+                <CommandKHint onClick={() => setPaletteOpen(true)} />
                 <div className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 sm:flex">
                   <span className="relative inline-flex h-1.5 w-1.5">
                     <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping" />
@@ -158,6 +164,15 @@ function AdminPage() {
               </div>
             </div>
           </header>
+
+          <AdminCommandPalette
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            onNavigate={setTab}
+            onLogout={logout}
+            onViewStore={goStore}
+          />
+
 
           <div className="px-4 pt-4 sm:px-8">
             <div className="mx-auto max-w-7xl">
