@@ -332,6 +332,20 @@ function OrderExpanded({
           <span>Total</span>
           <span className="num">{brl(totals.total)}</span>
         </div>
+        <div className="mt-3 grid gap-2 rounded-lg border border-border/60 bg-secondary/40 p-3 text-[12px] sm:grid-cols-3">
+          <div className="flex items-center justify-between sm:block">
+            <span className="text-muted-foreground">Custo estimado</span>
+            <div className="num font-semibold text-foreground">{brl(cost)}</div>
+          </div>
+          <div className="flex items-center justify-between sm:block">
+            <span className="text-muted-foreground">Lucro</span>
+            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</div>
+          </div>
+          <div className="flex items-center justify-between sm:block">
+            <span className="text-muted-foreground">Margem</span>
+            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{(margin * 100).toFixed(1)}%</div>
+          </div>
+        </div>
         {changed && (
           <div className="mt-3 flex justify-end">
             <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="gradient-brand text-primary-foreground">
