@@ -15,9 +15,6 @@ function pickBadges(product: Product): Badge[] {
   const b: Badge[] = [];
   // Naive heuristics; safe defaults based on existing product fields.
   if ((product as any).featured) b.push({ label: "PREMIUM", tone: "premium" });
-  const created = (product as any).createdAt ? new Date((product as any).createdAt).getTime() : 0;
-  if (created && Date.now() - created < 1000 * 60 * 60 * 24 * 30)
-    b.push({ label: "NOVO", tone: "novo" });
   const list = (product as any).listPrice as number | undefined;
   if (list && list > product.price) {
     const off = Math.round((1 - product.price / list) * 100);
