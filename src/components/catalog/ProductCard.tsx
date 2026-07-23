@@ -154,11 +154,20 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
-            {listPrice && listPrice > activePrice && (
-              <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+            {variant === "box" && !withBox ? (
+              <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
+                Indisponível
+              </span>
+            ) : (
+              <>
+                <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
+                {listPrice && listPrice > activePrice && (
+                  <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+                )}
+              </>
             )}
           </div>
+
           <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
             <ShieldCheck className="h-3 w-3 text-brand" /> Lote verificado · Lacrado
           </div>
