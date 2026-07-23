@@ -178,12 +178,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* CTA */}
         <button
           onClick={add}
-          disabled={!product.available}
+          disabled={!product.available || boxUnavailable}
           className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
-          {product.available ? "Adicionar" : "Indisponível"}
+          {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
         </button>
+
 
 
       </div>
