@@ -243,15 +243,17 @@ export function OrdersTab() {
 
 // ---------- Expanded order (edit discounts) ----------
 function OrderExpanded({
-  order, onSaveDiscount,
+  order, products, onSaveDiscount,
 }: {
   order: Order;
+  products: Product[];
   onSaveDiscount: (items: OrderItem[], dt: DiscountType, dv: number) => void;
 }) {
   const [items, setItems] = useState<OrderItem[]>(order.items);
   const [dt, setDt] = useState<DiscountType>(order.discountType);
   const [dv, setDv] = useState<number>(order.discountValue);
   const totals = computeOrderTotals(items, dt, dv, order.deliveryFee ?? 0);
+  const { cost, profit, margin } = computeOrderProfit({ items, total: totals.total, deliveryFee: totals.deliveryFee }, products);
   const changed =
     JSON.stringify(items) !== JSON.stringify(order.items) ||
     dt !== order.discountType || dv !== order.discountValue;
