@@ -1,8 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { z } from "zod";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowUpRight, Circle, Wallet, Scale,
+  ShoppingCart, Users, ArrowUpRight, Wallet, Scale,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,8 +27,18 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   useProducts, useClients, useOrders, useCategories, useExpenses,
 } from "@/hooks/useDb";
+import {
+  AdminCommandPalette, CommandKHint, useCommandPaletteHotkey, type AdminTab,
+} from "@/components/admin/AdminCommandPalette";
+
+const TABS = ["dashboard","operation","clients","products","categories","orders","followups","expenses","comparator"] as const;
+
+const adminSearchSchema = z.object({
+  tab: fallback(z.string(), "dashboard").default("dashboard"),
+});
 
 export const Route = createFileRoute("/admin")({
+  validateSearch: zodValidator(adminSearchSchema),
   head: () => ({
     meta: [
       { title: "Painel administrativo — Auravit" },
@@ -37,7 +49,8 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "operation" | "clients" | "products" | "categories" | "orders" | "followups" | "expenses" | "comparator";
+type Tab = AdminTab;
+
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
   { group: "Visão geral", items: [
