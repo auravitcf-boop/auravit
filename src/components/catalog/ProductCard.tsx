@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, ShieldCheck, ShoppingCart } from "lucide-react";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
@@ -28,14 +28,6 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const { session } = useAuth();
   const withBox = hasBoxVariant(product);
   const [variant, setVariant] = useState<"unit" | "box">("unit");
-  const [switching, setSwitching] = useState(false);
-  const revertTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const switchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (revertTimer.current) clearTimeout(revertTimer.current);
-    if (switchTimer.current) clearTimeout(switchTimer.current);
-  }, []);
-
   const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
   const listPrice = (product as any).listPrice as number | undefined;
 
@@ -48,7 +40,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const boxUnavailable = variant === "box" && !withBox;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (switching || !product.available || boxUnavailable) return;
+    if (!product.available || boxUnavailable) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
@@ -59,28 +51,8 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
     e.preventDefault(); e.stopPropagation();
-    if (v === variant || switching) return;
-
-    // Case 1: user picks "Caixa" but product has no box → show unavailable state briefly, then revert.
-    if (v === "box" && !withBox) {
-      setVariant("box");
-      setSwitching(true);
-      if (revertTimer.current) clearTimeout(revertTimer.current);
-      revertTimer.current = setTimeout(() => {
-        setVariant("unit");
-        setSwitching(false);
-        toast.info("Este produto é vendido apenas por ampola");
-      }, 900);
-      return;
-    }
-
-    // Case 2: normal switch → brief skeleton to avoid flicker/inconsistent clicks.
-    setSwitching(true);
     setVariant(v);
-    if (switchTimer.current) clearTimeout(switchTimer.current);
-    switchTimer.current = setTimeout(() => setSwitching(false), 250);
   };
-
 
   const toggleFav = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
@@ -183,14 +155,8 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
-          <div className="flex min-h-[20px] items-baseline gap-2" aria-live="polite" aria-busy={switching}>
-            {switching ? (
-              <>
-                <span className="h-5 w-24 animate-pulse rounded-md bg-secondary/70" aria-hidden />
-                <span className="h-3 w-12 animate-pulse rounded bg-secondary/50" aria-hidden />
-                <span className="sr-only">Atualizando preço…</span>
-              </>
-            ) : variant === "box" && !withBox ? (
+          <div className="flex items-baseline gap-2">
+            {variant === "box" && !withBox ? (
               <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
                 Indisponível
               </span>
@@ -212,23 +178,12 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* CTA */}
         <button
           onClick={add}
-          disabled={switching || !product.available || boxUnavailable}
-          aria-busy={switching}
+          disabled={!product.available || boxUnavailable}
           className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
-          {switching ? (
-            <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
-              <span>Atualizando…</span>
-            </>
-          ) : (
-            <>
-              <ShoppingCart className="h-4 w-4" />
-              {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
-            </>
-          )}
+          <ShoppingCart className="h-4 w-4" />
+          {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
         </button>
-
 
 
 
