@@ -37,15 +37,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const badges = pickBadges(product);
 
+  const boxUnavailable = variant === "box" && !withBox;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (!product.available) return;
+    if (!product.available || boxUnavailable) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     cartStorage.set(c);
     toast.success(`${product.name} • ${variant === "box" ? "Caixa" : "Ampola"} adicionado`);
   };
+
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
     e.preventDefault(); e.stopPropagation();
@@ -141,18 +143,12 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               Ampola
             </button>
             <button
-              onClick={(e) => withBox && pick(e, "box")}
-              disabled={!withBox}
-              title={!withBox ? "Este produto é vendido apenas por ampola" : undefined}
-              aria-disabled={!withBox}
-              className={`rounded-full px-2.5 py-0.5 transition ${
-                variant === "box" && withBox
-                  ? "bg-white text-foreground shadow-sm"
-                  : "text-muted-foreground"
-              } ${!withBox ? "cursor-not-allowed opacity-50" : ""}`}
+              onClick={(e) => pick(e, "box")}
+              className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
               Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
             </button>
+
           </div>
         </div>
 
@@ -160,11 +156,20 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
-            {listPrice && listPrice > activePrice && (
-              <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+            {variant === "box" && !withBox ? (
+              <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
+                Indisponível
+              </span>
+            ) : (
+              <>
+                <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
+                {listPrice && listPrice > activePrice && (
+                  <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+                )}
+              </>
             )}
           </div>
+
           <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
             <ShieldCheck className="h-3 w-3 text-brand" /> Lote verificado · Lacrado
           </div>
@@ -173,12 +178,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* CTA */}
         <button
           onClick={add}
-          disabled={!product.available}
+          disabled={!product.available || boxUnavailable}
           className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
-          {product.available ? "Adicionar" : "Indisponível"}
+          {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
         </button>
+
 
 
       </div>
