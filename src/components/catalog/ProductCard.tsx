@@ -131,25 +131,31 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
-        {/* Variant toggle - reserve space to keep grid aligned */}
+        {/* Variant toggle - always visible; "Caixa" disabled when unavailable */}
         <div className="mt-2 min-h-[24px]">
-          {withBox && (
-            <div className="inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
-              <button
-                onClick={(e) => pick(e, "unit")}
-                className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-              >
-                Ampola
-              </button>
-              <button
-                onClick={(e) => pick(e, "box")}
-                className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-              >
-                Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
-              </button>
-            </div>
-          )}
+          <div className="inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
+            <button
+              onClick={(e) => pick(e, "unit")}
+              className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+            >
+              Ampola
+            </button>
+            <button
+              onClick={(e) => withBox && pick(e, "box")}
+              disabled={!withBox}
+              title={!withBox ? "Este produto é vendido apenas por ampola" : undefined}
+              aria-disabled={!withBox}
+              className={`rounded-full px-2.5 py-0.5 transition ${
+                variant === "box" && withBox
+                  ? "bg-white text-foreground shadow-sm"
+                  : "text-muted-foreground"
+              } ${!withBox ? "cursor-not-allowed opacity-50" : ""}`}
+            >
+              Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+            </button>
+          </div>
         </div>
+
 
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
