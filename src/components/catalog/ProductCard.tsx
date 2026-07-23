@@ -28,6 +28,14 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const { session } = useAuth();
   const withBox = hasBoxVariant(product);
   const [variant, setVariant] = useState<"unit" | "box">("unit");
+  const [switching, setSwitching] = useState(false);
+  const revertTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const switchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (revertTimer.current) clearTimeout(revertTimer.current);
+    if (switchTimer.current) clearTimeout(switchTimer.current);
+  }, []);
+
   const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
   const listPrice = (product as any).listPrice as number | undefined;
 
@@ -40,7 +48,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const boxUnavailable = variant === "box" && !withBox;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (!product.available || boxUnavailable) return;
+    if (switching || !product.available || boxUnavailable) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
@@ -51,8 +59,28 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
     e.preventDefault(); e.stopPropagation();
+    if (v === variant || switching) return;
+
+    // Case 1: user picks "Caixa" but product has no box → show unavailable state briefly, then revert.
+    if (v === "box" && !withBox) {
+      setVariant("box");
+      setSwitching(true);
+      if (revertTimer.current) clearTimeout(revertTimer.current);
+      revertTimer.current = setTimeout(() => {
+        setVariant("unit");
+        setSwitching(false);
+        toast.info("Este produto é vendido apenas por ampola");
+      }, 900);
+      return;
+    }
+
+    // Case 2: normal switch → brief skeleton to avoid flicker/inconsistent clicks.
+    setSwitching(true);
     setVariant(v);
+    if (switchTimer.current) clearTimeout(switchTimer.current);
+    switchTimer.current = setTimeout(() => setSwitching(false), 250);
   };
+
 
   const toggleFav = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
