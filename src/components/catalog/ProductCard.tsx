@@ -124,33 +124,35 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
       {/* Body */}
       <div className="flex flex-1 flex-col p-3.5">
-        <h3 className="line-clamp-1 font-display text-[15px] font-semibold leading-tight text-foreground">
+        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[15px] font-semibold leading-tight text-foreground">
           {product.name}
         </h3>
         <p className="mt-0.5 line-clamp-1 text-[12px] text-muted-foreground">
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
-        {/* Variant toggle */}
-        {withBox && (
-          <div className="mt-2 inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
-            <button
-              onClick={(e) => pick(e, "unit")}
-              className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-            >
-              Ampola
-            </button>
-            <button
-              onClick={(e) => pick(e, "box")}
-              className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-            >
-              Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
-            </button>
-          </div>
-        )}
+        {/* Variant toggle - reserve space to keep grid aligned */}
+        <div className="mt-2 min-h-[24px]">
+          {withBox && (
+            <div className="inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
+              <button
+                onClick={(e) => pick(e, "unit")}
+                className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                Ampola
+              </button>
+              <button
+                onClick={(e) => pick(e, "box")}
+                className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+              </button>
+            </div>
+          )}
+        </div>
 
-        {/* Price */}
-        <div className="mt-2.5">
+        {/* Price - pinned to bottom for consistent alignment */}
+        <div className="mt-auto pt-2.5">
           <div className="flex items-baseline gap-2">
             <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
             {listPrice && listPrice > activePrice && (
@@ -171,6 +173,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           <ShoppingCart className="h-4 w-4" />
           {product.available ? "Adicionar" : "Indisponível"}
         </button>
+
 
       </div>
     </Link>
