@@ -115,6 +115,8 @@ export function OrdersTab() {
         <ul className="space-y-2.5">
           {filtered.map((o) => {
             const open = expanded === o.id;
+            const { profit, margin } = computeOrderProfit(o, products);
+            const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
             return (
               <li key={o.id} className="surface surface-hover overflow-hidden">
                 <div className="flex flex-wrap items-center gap-4 p-4">
@@ -128,10 +130,12 @@ export function OrdersTab() {
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
                         {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
                         {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
+                        {" · "}<span className={`font-semibold ${profitTone}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
                       </div>
                     </div>
                     <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
                   </button>
+
 
                   <StatusBadge status={o.status} />
 
