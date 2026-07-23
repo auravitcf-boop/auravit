@@ -183,8 +183,14 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
-          <div className="flex items-baseline gap-2">
-            {variant === "box" && !withBox ? (
+          <div className="flex min-h-[20px] items-baseline gap-2" aria-live="polite" aria-busy={switching}>
+            {switching ? (
+              <>
+                <span className="h-5 w-24 animate-pulse rounded-md bg-secondary/70" aria-hidden />
+                <span className="h-3 w-12 animate-pulse rounded bg-secondary/50" aria-hidden />
+                <span className="sr-only">Atualizando preço…</span>
+              </>
+            ) : variant === "box" && !withBox ? (
               <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
                 Indisponível
               </span>
@@ -206,12 +212,23 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* CTA */}
         <button
           onClick={add}
-          disabled={!product.available || boxUnavailable}
+          disabled={switching || !product.available || boxUnavailable}
+          aria-busy={switching}
           className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
-          <ShoppingCart className="h-4 w-4" />
-          {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
+          {switching ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+              <span>Atualizando…</span>
+            </>
+          ) : (
+            <>
+              <ShoppingCart className="h-4 w-4" />
+              {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
+            </>
+          )}
         </button>
+
 
 
 
