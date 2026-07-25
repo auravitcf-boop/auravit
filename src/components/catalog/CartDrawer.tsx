@@ -149,7 +149,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
       }
 
-      await createOrder({
+      const created = await createOrder({
         clientId: client.id,
         clientName: parsed.data.name,
         clientPhone: parsed.data.phone,
@@ -172,11 +172,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         }),
       });
 
-      toast.success("Pedido enviado! Acompanhe em Minha conta.");
+      toast.success("Pedido enviado! Obrigado pela compra.");
       clear();
       setCheckout(false);
       onClose();
-      navigate({ to: "/minha-conta" });
+      navigate({
+        to: "/obrigado",
+        search: { order: created?.id, total },
+      });
+
     } catch (e: any) {
       const raw = String(e?.message ?? "");
       const m = raw.toLowerCase();
