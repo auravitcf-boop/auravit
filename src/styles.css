@@ -318,6 +318,44 @@
     24px 0 60px -24px rgba(0, 0, 0, 0.6);
 }
 
+/* Premium scrollbars — admin shell + sidebar */
+.admin-shell ::-webkit-scrollbar,
+.admin-sidebar-inner ::-webkit-scrollbar,
+[data-sidebar="sidebar"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.admin-shell ::-webkit-scrollbar-track,
+.admin-sidebar-inner ::-webkit-scrollbar-track,
+[data-sidebar="sidebar"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-shell ::-webkit-scrollbar-thumb,
+.admin-sidebar-inner ::-webkit-scrollbar-thumb,
+[data-sidebar="sidebar"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background 0.2s ease;
+}
+.admin-shell ::-webkit-scrollbar-thumb:hover,
+.admin-sidebar-inner ::-webkit-scrollbar-thumb:hover,
+[data-sidebar="sidebar"] ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--brand) 60%, rgba(255,255,255,0.25)), rgba(255,255,255,0.14));
+  background-clip: padding-box;
+}
+.admin-shell ::-webkit-scrollbar-corner,
+.admin-sidebar-inner ::-webkit-scrollbar-corner { background: transparent; }
+
+.admin-shell, .admin-shell *,
+[data-sidebar="sidebar"], [data-sidebar="sidebar"] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.14) transparent;
+}
+
+
+
 
 @utility eyebrow {
   font-size: 10.5px;
