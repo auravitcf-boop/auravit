@@ -360,11 +360,21 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
 
         {lines.length > 0 && (
-          <div className="border-t border-border/60 p-5">
+          <div className="max-h-[70vh] overflow-y-auto border-t border-border/60 p-5">
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Subtotal</span>
-              <span className="text-sm tabular-nums">{brl(total)}</span>
+              <span className="text-sm tabular-nums">{brl(subtotal)}</span>
             </div>
+            <div className="mt-1 flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Frete padrão</span>
+              <span className="text-sm tabular-nums">{brl(shipping)}</span>
+            </div>
+            {insurance && (
+              <div className="mt-1 flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Seguro de envio (10%)</span>
+                <span className="text-sm tabular-nums">{brl(insuranceFee)}</span>
+              </div>
+            )}
             <div className="mt-1 flex items-center justify-between">
               <span className="text-sm font-medium">Total</span>
               <span className="font-display text-lg font-bold tabular-nums text-foreground">{brl(total)}</span>
@@ -386,24 +396,135 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 <Button onClick={() => setCheckout(true)} className="gradient-brand text-primary-foreground shadow-md">Finalizar</Button>
               </div>
             ) : (
-              <div className="mt-4 space-y-3 animate-fade-in">
-                <div>
-                  <Label htmlFor="ck-name">Nome</Label>
-                  <Input id="ck-name" value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    onBlur={(e) => persistContact(e.target.value, undefined)}
-                    placeholder="Como você se chama?" />
-                </div>
-                <div>
-                  <Label htmlFor="ck-phone">WhatsApp</Label>
-                  <Input id="ck-phone" value={phone}
-                    onChange={(e) => setPhone(maskPhone(e.target.value))}
-                    onBlur={(e) => persistContact(undefined, e.target.value)}
-                    placeholder="(11) 99999-9999" inputMode="tel" />
-                </div>
+              <div className="mt-4 space-y-5 animate-fade-in">
+                {/* Dados do comprador */}
+                <section className="space-y-3">
+                  <h3 className="font-display text-sm font-semibold">Dados do comprador</h3>
+                  <div>
+                    <Label htmlFor="ck-name">Nome completo</Label>
+                    <Input id="ck-name" value={name} autoComplete="name"
+                      onChange={(e) => setName(e.target.value)}
+                      onBlur={(e) => persistContact(e.target.value, undefined)}
+                      placeholder="Seu nome completo" />
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-email">E-mail</Label>
+                    <Input id="ck-email" type="email" value={email} autoComplete="email"
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="voce@email.com" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <Label htmlFor="ck-phone">Telefone (WhatsApp)</Label>
+                      <Input id="ck-phone" value={phone} inputMode="tel" autoComplete="tel"
+                        onChange={(e) => setPhone(maskPhone(e.target.value))}
+                        onBlur={(e) => persistContact(undefined, e.target.value)}
+                        placeholder="(11) 99999-9999" />
+                    </div>
+                    <div>
+                      <Label htmlFor="ck-cpf">CPF</Label>
+                      <Input id="ck-cpf" value={cpf} inputMode="numeric"
+                        onChange={(e) => setCpf(maskCPF(e.target.value))}
+                        placeholder="000.000.000-00" />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Endereço de entrega */}
+                <section className="space-y-3">
+                  <h3 className="font-display text-sm font-semibold">Endereço de entrega</h3>
+                  <div>
+                    <Label htmlFor="ck-cep">CEP</Label>
+                    <Input id="ck-cep" value={cep} inputMode="numeric" autoComplete="postal-code"
+                      onChange={(e) => {
+                        const v = maskCEP(e.target.value);
+                        setCep(v);
+                        if (digitsOnly(v).length === 8) void lookupCep(v);
+                      }}
+                      onBlur={(e) => void lookupCep(e.target.value)}
+                      placeholder="00000-000" />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {cepLoading ? "Buscando endereço..." : "Digite o CEP e preenchemos o endereço automaticamente."}
+                    </p>
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-street">Rua / Logradouro</Label>
+                    <Input id="ck-street" value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Av. Exemplo" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <Label htmlFor="ck-number">Número</Label>
+                      <Input id="ck-number" value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" />
+                    </div>
+                    <div>
+                      <Label htmlFor="ck-comp">Complemento</Label>
+                      <Input id="ck-comp" value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apto 45" />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-district">Bairro</Label>
+                    <Input id="ck-district" value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="Centro" />
+                  </div>
+                  <div className="grid grid-cols-[1fr_5rem] gap-2">
+                    <div>
+                      <Label htmlFor="ck-city">Cidade</Label>
+                      <Input id="ck-city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" />
+                    </div>
+                    <div>
+                      <Label htmlFor="ck-uf">Estado</Label>
+                      <Input id="ck-uf" value={uf} maxLength={2}
+                        onChange={(e) => setUf(e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase())}
+                        placeholder="SP" />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Entrega e opções */}
+                <section className="space-y-3">
+                  <h3 className="font-display text-sm font-semibold">Entrega e opções</h3>
+
+                  <div className="glass rounded-2xl p-3">
+                    <div className="flex items-center gap-2">
+                      <Truck className="h-4 w-4 text-primary" />
+                      <span className="text-sm font-medium">Prazo para Rastreio</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Enviamos o código de rastreio em até 48 horas após a confirmação do pagamento.
+                      Acompanhe seu pedido em tempo real!
+                    </p>
+                  </div>
+
+                  <div className="glass flex items-center justify-between rounded-2xl p-3">
+                    <div>
+                      <div className="text-sm font-medium">Tipo de frete</div>
+                      <div className="text-xs text-muted-foreground">Padrão</div>
+                    </div>
+                    <span className="font-display text-sm font-semibold tabular-nums">{brl(shipping)}</span>
+                  </div>
+
+                  <div className="glass rounded-2xl p-3">
+                    <label htmlFor="ck-insurance" className="flex cursor-pointer items-start gap-3">
+                      <Checkbox id="ck-insurance" checked={insurance}
+                        onCheckedChange={(v) => setInsurance(v === true)} className="mt-0.5" />
+                      <span>
+                        <span className="flex items-center gap-1.5 text-sm font-medium">
+                          <ShieldCheck className="h-4 w-4 text-primary" />
+                          Adicionar seguro de envio (+10%)
+                        </span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          Seguro de envio que garante cobertura em caso de extravio, dano ou problemas na entrega.
+                        </span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          Pedidos sem seguro são de responsabilidade do comprador. Não nos responsabilizamos por
+                          problemas no transporte.
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </section>
 
                 <Button onClick={submit} disabled={busy} className="w-full gradient-brand text-primary-foreground shadow-md">
-                  {busy ? "Enviando..." : "Confirmar pedido"}
+                  {busy ? "Enviando..." : "Finalizar via WhatsApp"}
                 </Button>
                 <div className="flex justify-between text-xs">
                   <button onClick={() => setCheckout(false)} className="text-muted-foreground hover:text-foreground">Voltar</button>
@@ -413,6 +534,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             )}
           </div>
         )}
+
       </aside>
     </>
   );
