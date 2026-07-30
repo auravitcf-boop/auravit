@@ -66,10 +66,22 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const [checkout, setCheckout] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [cep, setCep] = useState("");
+  const [street, setStreet] = useState("");
+  const [number, setNumber] = useState("");
+  const [complement, setComplement] = useState("");
+  const [district, setDistrict] = useState("");
+  const [city, setCity] = useState("");
+  const [uf, setUf] = useState("");
+  const [insurance, setInsurance] = useState(false);
+  const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Pré-preenche a partir da ficha do cliente logado (ou do cadastro auth)
   useEffect(() => {
+    if (session?.user?.email) setEmail((e) => e || session.user.email || "");
     if (myClient) {
       setName((n) => n || myClient.name || "");
       setPhone((p) => p || (myClient.whatsapp ? maskPhone(myClient.whatsapp) : ""));
@@ -84,6 +96,33 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       if (fallbackPhone) setPhone((p) => p || maskPhone(fallbackPhone));
     }
   }, [myClient, session]);
+
+  // Preenchimento automático do endereço a partir do CEP (ViaCEP)
+  const lookupCep = async (value: string) => {
+    const d = digitsOnly(value);
+    if (d.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${d}/json/`);
+      if (!res.ok) throw new Error("cep");
+      const j = (await res.json()) as {
+        erro?: boolean; logradouro?: string; bairro?: string; localidade?: string; uf?: string;
+      };
+      if (j.erro) {
+        toast.error("CEP não encontrado. Preencha o endereço manualmente.");
+        return;
+      }
+      setStreet(j.logradouro || "");
+      setDistrict(j.bairro || "");
+      setCity(j.localidade || "");
+      setUf((j.uf || "").toUpperCase());
+    } catch {
+      toast.error("Não foi possível buscar o CEP. Preencha manualmente.");
+    } finally {
+      setCepLoading(false);
+    }
+  };
+
 
   // Persistência automática: quando o usuário sai do campo, salva contato para próximos pedidos.
   const persistContact = async (nextName?: string, nextPhone?: string) => {
