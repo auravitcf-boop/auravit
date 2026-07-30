@@ -1,23 +1,35 @@
 import { useEffect, useMemo, useState } from "react";
-import { LogIn, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { LogIn, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { cartStorage } from "@/services/storage";
 import { cartKey, parseCartKey, type Product } from "@/types";
-import { brl, digitsOnly, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
+import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
 
 const schema = z.object({
-  name: z.string().trim().min(2, "Informe seu nome").max(80),
+  name: z.string().trim().min(2, "Informe seu nome completo").max(120),
+  email: z.string().trim().email("E-mail inválido").max(160),
   phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
+  cpf: z.string().refine(isValidCPF, "CPF inválido"),
+  cep: z.string().refine((v) => digitsOnly(v).length === 8, "CEP inválido"),
+  street: z.string().trim().min(3, "Informe a rua/logradouro").max(160),
+  number: z.string().trim().min(1, "Informe o número").max(20),
+  complement: z.string().trim().max(80).optional().or(z.literal("")),
+  district: z.string().trim().min(2, "Informe o bairro").max(80),
+  city: z.string().trim().min(2, "Informe a cidade").max(80),
+  state: z.string().trim().length(2, "UF inválida"),
 });
+
 
 type Line = {
   key: string;
