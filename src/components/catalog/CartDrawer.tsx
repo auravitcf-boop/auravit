@@ -163,7 +163,10 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       .filter(Boolean) as Line[];
   }, [cart, products]);
 
-  const total = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+  const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+  const shipping = SHIPPING_STANDARD;
+  const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
+  const total = subtotal + shipping + insuranceFee;
 
   const setQty = (key: string, qty: number) => {
     const c = { ...cartStorage.get() };
@@ -178,6 +181,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     navigate({ to: "/auth" });
   };
 
+  const openWhatsApp = (message: string) => {
+    const text = encodeURIComponent(message);
+    const url = STORE_WHATSAPP
+      ? `https://wa.me/${STORE_WHATSAPP}?text=${text}`
+      : `https://wa.me/?text=${text}`;
+    const w = window.open(url, "_blank", "noopener,noreferrer");
+    if (!w) window.location.href = url;
+  };
+
   const submit = async () => {
     if (authLoading) return;
     if (!session) {
@@ -185,8 +197,10 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       goLogin();
       return;
     }
-    const parsed = schema.safeParse({ name, phone });
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique");
+    const parsed = schema.safeParse({
+      name, email, phone, cpf, cep, street, number, complement, district, city, state: uf,
+    });
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
     if (lines.length === 0) return toast.error("Carrinho vazio");
     setBusy(true);
     try {
@@ -200,12 +214,27 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
       }
 
+      const address =
+        `${parsed.data.street}, ${parsed.data.number}` +
+        `${parsed.data.complement ? ` - ${parsed.data.complement}` : ""}` +
+        ` - ${parsed.data.district}, ${parsed.data.city}/${parsed.data.state} - CEP ${parsed.data.cep}`;
+
+      const notes = [
+        `E-mail: ${parsed.data.email}`,
+        `CPF: ${parsed.data.cpf}`,
+        `Endereço: ${address}`,
+        `Frete: Padrão (${brl(shipping)})`,
+        `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
+      ].join("\n");
+
       const created = await createOrder({
         clientId: client.id,
         clientName: parsed.data.name,
         clientPhone: parsed.data.phone,
         discountType: "none",
         discountValue: 0,
+        deliveryFee: shipping + insuranceFee,
+        notes,
         status: "confirmed",
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
@@ -223,7 +252,31 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         }),
       });
 
-      toast.success("Pedido enviado! Obrigado pela compra.");
+      const message = [
+        "*Novo pedido — Auravit*",
+        created?.id ? `Pedido: ${created.id.slice(0, 8).toUpperCase()}` : "",
+        "",
+        "*Itens*",
+        ...lines.map((l) => `• ${l.qty}x ${l.displayName} — ${brl(l.unitPrice * l.qty)}`),
+        "",
+        `Subtotal: ${brl(subtotal)}`,
+        `Frete padrão: ${brl(shipping)}`,
+        insurance ? `Seguro de envio (10%): ${brl(insuranceFee)}` : "Sem seguro de envio",
+        `*Total: ${brl(total)}*`,
+        "",
+        "*Comprador*",
+        `Nome: ${parsed.data.name}`,
+        `E-mail: ${parsed.data.email}`,
+        `WhatsApp: ${parsed.data.phone}`,
+        `CPF: ${parsed.data.cpf}`,
+        "",
+        "*Endereço de entrega*",
+        address,
+      ].filter(Boolean).join("\n");
+
+      openWhatsApp(message);
+
+      toast.success("Pedido enviado! Confirme os detalhes no WhatsApp.");
       clear();
       setCheckout(false);
       onClose();
@@ -245,6 +298,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       toast.error(friendly);
     } finally { setBusy(false); }
   };
+
 
   void cartKey;
 
