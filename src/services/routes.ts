@@ -157,3 +157,11 @@ export async function getMyDeliverer(): Promise<{ id: string; name: string } | n
   if (error) return null;
   return data ?? null;
 }
+
+/** Contas cadastradas (admin) — usado para vincular um entregador a um login. */
+export async function listProfiles(): Promise<{ id: string; name: string; email: string }[]> {
+  const { data, error } = await (supabase as any)
+    .from("profiles").select("id, name, email").order("email", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ id: r.id, name: r.name ?? "", email: r.email ?? "" }));
+}
