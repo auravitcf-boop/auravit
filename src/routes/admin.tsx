@@ -4,7 +4,7 @@ import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route,
+  ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -66,7 +66,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
     { id: "clients", label: "Clientes", icon: Users },
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
-    { id: "routes", label: "Rotas de entrega", icon: Route },
+    { id: "routes", label: "Rotas de entrega", icon: RouteIcon },
   ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
