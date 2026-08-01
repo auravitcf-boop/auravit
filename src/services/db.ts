@@ -103,9 +103,11 @@ function mapDeliverer(r: any): Deliverer {
     name: r.name,
     phone: r.phone ?? "",
     active: !!r.active,
+    userId: r.user_id ?? null,
     createdAt: new Date(r.created_at).getTime(),
   };
 }
+
 
 function mapOrderItem(r: any): OrderItem {
   return {
