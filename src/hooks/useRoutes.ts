@@ -1,0 +1,33 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  listRoutes, saveRoute, deleteRoute, setRouteReleased, setStopDone, getMyDeliverer,
+  type RouteInput, type StopInput,
+} from "@/services/routes";
+
+export function useRoutes() {
+  return useQuery({ queryKey: ["delivery-routes"], queryFn: listRoutes, staleTime: 15_000 });
+}
+
+export function useMyDeliverer() {
+  return useQuery({ queryKey: ["my-deliverer"], queryFn: getMyDeliverer, staleTime: 60_000 });
+}
+
+export function useRouteMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-routes"] });
+  return {
+    save: useMutation({
+      mutationFn: ({ route, stops }: { route: RouteInput; stops: StopInput[] }) => saveRoute(route, stops),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: (id: string) => deleteRoute(id), onSuccess: invalidate }),
+    release: useMutation({
+      mutationFn: ({ id, released }: { id: string; released: boolean }) => setRouteReleased(id, released),
+      onSuccess: invalidate,
+    }),
+    stopDone: useMutation({
+      mutationFn: ({ id, done }: { id: string; done: boolean }) => setStopDone(id, done),
+      onSuccess: invalidate,
+    }),
+  };
+}

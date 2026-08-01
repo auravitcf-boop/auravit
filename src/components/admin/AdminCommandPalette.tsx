@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, Activity, Package, FolderTree, ShoppingCart, Users,
-  AlarmClock, Wallet, Scale, ArrowUpRight, LogOut, Search,
+  AlarmClock, Wallet, Scale, ArrowUpRight, LogOut, Search, Truck,
 } from "lucide-react";
 
 import {
@@ -13,7 +13,7 @@ import { brl } from "@/utils/format";
 
 export type AdminTab =
   | "dashboard" | "operation" | "clients" | "products"
-  | "categories" | "orders" | "followups" | "expenses" | "comparator";
+  | "categories" | "orders" | "followups" | "routes" | "expenses" | "comparator";
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   { id: "dashboard",  label: "Dashboard",       icon: BarChart3,   group: "Visão geral" },
@@ -23,6 +23,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   { id: "orders",     label: "Pedidos",         icon: ShoppingCart,group: "Vendas" },
   { id: "clients",    label: "Clientes",        icon: Users,       group: "Vendas" },
   { id: "followups",  label: "Follow-ups",      icon: AlarmClock,  group: "Vendas" },
+  { id: "routes",     label: "Rotas de entrega", icon: Truck,   group: "Vendas" },
   { id: "expenses",   label: "Despesas",        icon: Wallet,      group: "Financeiro" },
   { id: "comparator", label: "Comparador",      icon: Scale,       group: "Ferramentas" },
 ];

@@ -103,9 +103,11 @@ function mapDeliverer(r: any): Deliverer {
     name: r.name,
     phone: r.phone ?? "",
     active: !!r.active,
+    userId: r.user_id ?? null,
     createdAt: new Date(r.created_at).getTime(),
   };
 }
+
 
 function mapOrderItem(r: any): OrderItem {
   return {
@@ -572,7 +574,9 @@ export async function listDeliverers(): Promise<Deliverer[]> {
   return (data ?? []).map(mapDeliverer);
 }
 export async function upsertDeliverer(d: Partial<Deliverer> & { name: string }): Promise<Deliverer> {
-  const row = { name: d.name, phone: d.phone ?? "", active: d.active ?? true };
+  const row: any = { name: d.name, phone: d.phone ?? "", active: d.active ?? true };
+  if (d.userId !== undefined) row.user_id = d.userId || null;
+
   if (d.id) {
     const { data, error } = await (supabase as any).from("deliverers").update(row).eq("id", d.id).select().single();
     if (error) throw error;

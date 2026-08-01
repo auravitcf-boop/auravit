@@ -243,6 +243,7 @@ export type Database = {
           name: string
           phone: string
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           active?: boolean
@@ -251,6 +252,7 @@ export type Database = {
           name: string
           phone?: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           active?: boolean
@@ -259,8 +261,113 @@ export type Database = {
           name?: string
           phone?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
+      }
+      delivery_route_stops: {
+        Row: {
+          address: string
+          amount: number
+          client_name: string
+          created_at: string
+          done: boolean
+          id: string
+          notes: string | null
+          order_id: string | null
+          payment_method: string | null
+          position: number
+          route_id: string
+          whatsapp: string
+        }
+        Insert: {
+          address?: string
+          amount?: number
+          client_name?: string
+          created_at?: string
+          done?: boolean
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          payment_method?: string | null
+          position?: number
+          route_id: string
+          whatsapp?: string
+        }
+        Update: {
+          address?: string
+          amount?: number
+          client_name?: string
+          created_at?: string
+          done?: boolean
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          payment_method?: string | null
+          position?: number
+          route_id?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_route_stops_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_route_stops_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_routes: {
+        Row: {
+          created_at: string
+          deliverer_id: string
+          id: string
+          name: string
+          notes: string | null
+          released: boolean
+          route_date: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deliverer_id: string
+          id?: string
+          name?: string
+          notes?: string | null
+          released?: boolean
+          route_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deliverer_id?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          released?: boolean
+          route_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_routes_deliverer_id_fkey"
+            columns: ["deliverer_id"]
+            isOneToOne: false
+            referencedRelation: "deliverers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       expenses: {
         Row: {
@@ -705,6 +812,7 @@ export type Database = {
       }
     }
     Functions: {
+      can_view_route: { Args: { _route_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -712,6 +820,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_my_deliverer: { Args: { _deliverer_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

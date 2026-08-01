@@ -1,0 +1,408 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Loader2, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { Logo } from "@/components/brand/Logo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cartStorage } from "@/services/storage";
+import { parseCartKey, type Product } from "@/types";
+import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
+import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
+import { useAuth } from "@/hooks/useAuth";
+import { createOrder, ensureMyClient } from "@/services/db";
+import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "Checkout — finalize seu pedido | Auravit" },
+      { name: "description", content: "Confirme seus dados, endereço de entrega e finalize o pedido pelo WhatsApp com segurança." },
+      { name: "robots", content: "noindex" },
+      { property: "og:title", content: "Checkout — Auravit" },
+      { property: "og:description", content: "Confirme seus dados e finalize o pedido Auravit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: CheckoutPage,
+});
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Informe seu nome completo").max(120),
+  email: z.string().trim().email("E-mail inválido").max(160),
+  phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
+  cpf: z.string().refine(isValidCPF, "CPF inválido"),
+  cep: z.string().refine((v) => digitsOnly(v).length === 8, "CEP inválido"),
+  street: z.string().trim().min(3, "Informe a rua/logradouro").max(160),
+  number: z.string().trim().min(1, "Informe o número").max(20),
+  complement: z.string().trim().max(80).optional().or(z.literal("")),
+  district: z.string().trim().min(2, "Informe o bairro").max(80),
+  city: z.string().trim().min(2, "Informe a cidade").max(80),
+  state: z.string().trim().length(2, "UF inválida"),
+});
+
+type Line = {
+  key: string; product: Product; variant: "unit" | "box";
+  qty: number; unitPrice: number; displayName: string;
+};
+
+function CheckoutPage() {
+  const navigate = useNavigate();
+  const { session, loading: authLoading } = useAuth();
+  const { data: products = [] } = useProducts(true);
+  const { data: myClient } = useMyClient();
+  const { update: updateMyClient } = useMyClientMutations();
+
+  const [cart, setCart] = useState<Record<string, number>>({});
+  useEffect(() => {
+    setCart(cartStorage.get());
+    const handler = () => setCart(cartStorage.get());
+    window.addEventListener("auravit:auravit:cart", handler as EventListener);
+    window.addEventListener("storage", handler);
+    return () => {
+      window.removeEventListener("auravit:auravit:cart", handler as EventListener);
+      window.removeEventListener("storage", handler);
+    };
+  }, []);
+
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [cep, setCep] = useState("");
+  const [street, setStreet] = useState("");
+  const [number, setNumber] = useState("");
+  const [complement, setComplement] = useState("");
+  const [district, setDistrict] = useState("");
+  const [city, setCity] = useState("");
+  const [uf, setUf] = useState("");
+  const [insurance, setInsurance] = useState(false);
+  const [cepLoading, setCepLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (session?.user?.email) setEmail((e) => e || session.user.email || "");
+    if (myClient) {
+      setName((n) => n || myClient.name || "");
+      setPhone((p) => p || (myClient.whatsapp ? maskPhone(myClient.whatsapp) : ""));
+      return;
+    }
+    if (session?.user) {
+      const meta = (session.user.user_metadata ?? {}) as { name?: string; full_name?: string; whatsapp?: string; phone?: string };
+      const fallbackName = meta.name || meta.full_name || (session.user.email ? session.user.email.split("@")[0] : "");
+      const fallbackPhone = meta.whatsapp || meta.phone || "";
+      if (fallbackName) setName((n) => n || fallbackName);
+      if (fallbackPhone) setPhone((p) => p || maskPhone(fallbackPhone));
+    }
+  }, [myClient, session]);
+
+  /** Preenchimento automático do endereço (ViaCEP) assim que o CEP tiver 8 dígitos. */
+  const lookupCep = async (value: string) => {
+    const d = digitsOnly(value);
+    if (d.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${d}/json/`);
+      if (!res.ok) throw new Error("cep");
+      const j = (await res.json()) as { erro?: boolean; logradouro?: string; bairro?: string; localidade?: string; uf?: string };
+      if (j.erro) { toast.error("CEP não encontrado. Preencha o endereço manualmente."); return; }
+      setStreet(j.logradouro || "");
+      setDistrict(j.bairro || "");
+      setCity(j.localidade || "");
+      setUf((j.uf || "").toUpperCase());
+      toast.success("Endereço preenchido automaticamente");
+    } catch {
+      toast.error("Não foi possível buscar o CEP. Preencha manualmente.");
+    } finally { setCepLoading(false); }
+  };
+
+  const onCepChange = (raw: string) => {
+    const masked = maskCEP(raw);
+    setCep(masked);
+    if (digitsOnly(masked).length === 8) void lookupCep(masked);
+  };
+
+  const lines: Line[] = useMemo(() => {
+    return Object.entries(cart).map(([key, qty]) => {
+      const { productId, variant } = parseCartKey(key);
+      const product = products.find((x) => x.id === productId);
+      if (!product) return null;
+      const isBox = variant === "box" && product.boxPrice;
+      const unitPrice = isBox ? (product.boxPrice ?? 0) : product.price;
+      return {
+        key, product, variant: isBox ? "box" : "unit", qty, unitPrice,
+        displayName: isBox ? `${product.name} · Caixa` : product.name,
+      } as Line;
+    }).filter(Boolean) as Line[];
+  }, [cart, products]);
+
+  const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+  const shipping = SHIPPING_STANDARD;
+  const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
+  const total = subtotal + shipping + insuranceFee;
+
+  const openWhatsApp = (message: string) => {
+    const text = encodeURIComponent(message);
+    const url = STORE_WHATSAPP ? `https://wa.me/${STORE_WHATSAPP}?text=${text}` : `https://wa.me/?text=${text}`;
+    const w = window.open(url, "_blank", "noopener,noreferrer");
+    if (!w) window.location.href = url;
+  };
+
+  const submit = async () => {
+    if (authLoading) return;
+    if (!session) { toast.error("Faça login para finalizar o pedido"); navigate({ to: "/auth" }); return; }
+    const parsed = schema.safeParse({ name, email, phone, cpf, cep, street, number, complement, district, city, state: uf });
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
+    if (lines.length === 0) return toast.error("Carrinho vazio");
+    setBusy(true);
+    try {
+      const client = myClient ?? await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
+      if (parsed.data.name !== client.name || digitsOnly(parsed.data.phone) !== digitsOnly(client.whatsapp)) {
+        await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
+      }
+
+      const address =
+        `${parsed.data.street}, ${parsed.data.number}` +
+        `${parsed.data.complement ? ` - ${parsed.data.complement}` : ""}` +
+        ` - ${parsed.data.district}, ${parsed.data.city}/${parsed.data.state} - CEP ${parsed.data.cep}`;
+
+      const notes = [
+        `E-mail: ${parsed.data.email}`,
+        `CPF: ${parsed.data.cpf}`,
+        `Endereço: ${address}`,
+        `Frete: Padrão (${brl(shipping)})`,
+        `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
+      ].join("\n");
+
+      const created = await createOrder({
+        clientId: client.id,
+        clientName: parsed.data.name,
+        clientPhone: parsed.data.phone,
+        discountType: "none",
+        discountValue: 0,
+        deliveryFee: shipping + insuranceFee,
+        notes,
+        status: "confirmed",
+        items: lines.map((l) => {
+          const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
+          return {
+            productId: l.product.id,
+            name: l.displayName,
+            price: l.unitPrice,
+            quantity: l.qty,
+            dosesPerUnit: (l.product.dosesPerUnit ?? 1) * units,
+            weeksPerDose: l.product.weeksPerDose ?? 1,
+            variant: l.variant,
+            itemDiscountType: "none" as const,
+            itemDiscountValue: 0,
+          };
+        }),
+      });
+
+      const message = [
+        "*Novo pedido — Auravit*",
+        created?.id ? `Pedido: ${created.id.slice(0, 8).toUpperCase()}` : "",
+        "",
+        "*Itens*",
+        ...lines.map((l) => `• ${l.qty}x ${l.displayName} — ${brl(l.unitPrice * l.qty)}`),
+        "",
+        `Subtotal: ${brl(subtotal)}`,
+        `Frete padrão: ${brl(shipping)}`,
+        insurance ? `Seguro de envio (10%): ${brl(insuranceFee)}` : "Sem seguro de envio",
+        `*Total: ${brl(total)}*`,
+        "",
+        "*Comprador*",
+        `Nome: ${parsed.data.name}`,
+        `E-mail: ${parsed.data.email}`,
+        `WhatsApp: ${parsed.data.phone}`,
+        `CPF: ${parsed.data.cpf}`,
+        "",
+        "*Endereço de entrega*",
+        address,
+      ].filter(Boolean).join("\n");
+
+      openWhatsApp(message);
+      toast.success("Pedido enviado! Confirme os detalhes no WhatsApp.");
+      cartStorage.set({});
+      navigate({ to: "/obrigado", search: { order: created?.id, total } });
+    } catch (e: any) {
+      const raw = String(e?.message ?? "");
+      const m = raw.toLowerCase();
+      const friendly =
+        m.includes("product not found") ? "Um dos produtos não está mais disponível. Atualize a página." :
+        m.includes("invalid quantity") ? "Quantidade inválida em um dos itens." :
+        m.includes("client does not belong") ? "Sessão expirada. Entre novamente para finalizar." :
+        m.includes("authentication required") || m.includes("jwt") || m.includes("permission")
+          ? "Faça login para finalizar o pedido." : (raw || "Falha ao registrar pedido");
+      toast.error(friendly);
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-secondary/40 via-background to-background">
+      <header className="border-b border-border/60 bg-background/70 backdrop-blur-md">
+        <div className="container mx-auto flex items-center justify-between px-4 py-4">
+          <Link to="/" aria-label="Voltar ao catálogo"><Logo /></Link>
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> Continuar comprando
+          </Link>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        <h1 className="font-display text-2xl sm:text-3xl">Checkout</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
+
+        {lines.length === 0 ? (
+          <div className="glass mt-8 rounded-3xl p-10 text-center">
+            <p className="font-display text-lg">Seu carrinho está vazio</p>
+            <Button asChild className="mt-4 gradient-brand text-primary-foreground"><Link to="/">Ver catálogo</Link></Button>
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+            <div className="space-y-6">
+              <section className="glass space-y-3 rounded-3xl p-5">
+                <h2 className="font-display text-base font-semibold">Dados do comprador</h2>
+                <div>
+                  <Label htmlFor="ck-name">Nome completo</Label>
+                  <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" />
+                </div>
+                <div>
+                  <Label htmlFor="ck-email">E-mail</Label>
+                  <Input id="ck-email" type="email" value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="ck-phone">Telefone (WhatsApp)</Label>
+                    <Input id="ck-phone" value={phone} inputMode="tel" autoComplete="tel"
+                      onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 99999-9999" />
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-cpf">CPF</Label>
+                    <Input id="ck-cpf" value={cpf} inputMode="numeric" onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" />
+                  </div>
+                </div>
+              </section>
+
+              <section className="glass space-y-3 rounded-3xl p-5">
+                <h2 className="font-display text-base font-semibold">Endereço de entrega</h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="ck-cep">CEP</Label>
+                    <div className="relative">
+                      <Input id="ck-cep" value={cep} inputMode="numeric" autoComplete="postal-code"
+                        onChange={(e) => onCepChange(e.target.value)}
+                        onBlur={(e) => void lookupCep(e.target.value)} placeholder="00000-000" />
+                      {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Digite o CEP e preenchemos o endereço automaticamente.</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-number">Número</Label>
+                    <Input id="ck-number" value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="ck-street">Rua / Logradouro</Label>
+                  <Input id="ck-street" value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Av. Paulista" />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="ck-comp">Complemento</Label>
+                    <Input id="ck-comp" value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apto 42 (opcional)" />
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-district">Bairro</Label>
+                    <Input id="ck-district" value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="Centro" />
+                  </div>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
+                  <div>
+                    <Label htmlFor="ck-city">Cidade</Label>
+                    <Input id="ck-city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" />
+                  </div>
+                  <div>
+                    <Label htmlFor="ck-uf">Estado</Label>
+                    <Input id="ck-uf" value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} placeholder="SP" />
+                  </div>
+                </div>
+              </section>
+
+              <section className="glass space-y-4 rounded-3xl p-5">
+                <h2 className="font-display text-base font-semibold">Entrega e opções</h2>
+
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                  <div className="flex items-center gap-2 text-sm font-semibold"><Truck className="h-4 w-4 text-primary" /> Prazo para rastreio</div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Enviamos o código de rastreio em até 48 horas após a confirmação do pagamento. Acompanhe seu pedido em tempo real!
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between rounded-2xl border border-border/60 p-4">
+                  <div>
+                    <div className="text-sm font-medium">Tipo de frete</div>
+                    <div className="text-xs text-muted-foreground">Padrão</div>
+                  </div>
+                  <div className="font-display text-sm font-semibold tabular-nums">{brl(shipping)}</div>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border/60 p-4">
+                  <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5" />
+                  <span className="text-xs">
+                    <span className="flex items-center gap-1.5 text-sm font-medium"><ShieldCheck className="h-4 w-4 text-primary" /> Adicionar seguro de envio (+10%)</span>
+                    <span className="mt-1 block text-muted-foreground">
+                      Seguro de envio que garante cobertura em caso de extravio, dano ou problemas na entrega.
+                      Pedidos sem seguro são de responsabilidade do comprador — não nos responsabilizamos por problemas no transporte.
+                    </span>
+                  </span>
+                </label>
+              </section>
+            </div>
+
+            <aside className="lg:sticky lg:top-6 lg:h-fit">
+              <div className="glass rounded-3xl p-5">
+                <h2 className="font-display text-base font-semibold">Resumo do pedido</h2>
+                <ul className="mt-3 space-y-2">
+                  {lines.map((l) => (
+                    <li key={l.key} className="flex items-start justify-between gap-3 text-sm">
+                      <span className="min-w-0"><span className="tabular-nums text-muted-foreground">{l.qty}x</span> {l.displayName}</span>
+                      <span className="shrink-0 font-display font-semibold tabular-nums">{brl(l.unitPrice * l.qty)}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 space-y-1.5 border-t border-border/60 pt-4 text-sm">
+                  <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{brl(subtotal)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Frete padrão</span><span className="tabular-nums">{brl(shipping)}</span></div>
+                  {insurance && (
+                    <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums">{brl(insuranceFee)}</span></div>
+                  )}
+                  <div className="flex items-center justify-between border-t border-border/60 pt-2">
+                    <span className="font-medium">Total</span>
+                    <span className="font-display text-xl font-bold tabular-nums">{brl(total)}</span>
+                  </div>
+                </div>
+
+                {!session && !authLoading ? (
+                  <Button onClick={() => navigate({ to: "/auth" })} className="mt-4 w-full gradient-brand text-primary-foreground">
+                    Entrar / criar conta
+                  </Button>
+                ) : (
+                  <Button onClick={submit} disabled={busy} className="mt-4 w-full gradient-brand text-primary-foreground shadow-md">
+                    {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
+                    Finalizar via WhatsApp
+                  </Button>
+                )}
+              </div>
+            </aside>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
