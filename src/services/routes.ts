@@ -1,0 +1,159 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { PaymentMethod } from "@/types";
+
+export type RouteStop = {
+  id: string;
+  routeId: string;
+  orderId?: string | null;
+  clientName: string;
+  whatsapp: string;
+  address: string;
+  amount: number;
+  paymentMethod?: PaymentMethod | null;
+  position: number;
+  done: boolean;
+  notes?: string;
+};
+
+export type DeliveryRoute = {
+  id: string;
+  delivererId: string;
+  delivererName?: string | null;
+  name: string;
+  routeDate: string; // YYYY-MM-DD
+  released: boolean;
+  status: string;
+  notes?: string;
+  createdAt: number;
+  stops: RouteStop[];
+};
+
+function mapStop(r: any): RouteStop {
+  return {
+    id: r.id,
+    routeId: r.route_id,
+    orderId: r.order_id ?? null,
+    clientName: r.client_name ?? "",
+    whatsapp: r.whatsapp ?? "",
+    address: r.address ?? "",
+    amount: Number(r.amount ?? 0),
+    paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
+    position: Number(r.position ?? 0),
+    done: !!r.done,
+    notes: r.notes ?? "",
+  };
+}
+
+function mapRoute(r: any): DeliveryRoute {
+  return {
+    id: r.id,
+    delivererId: r.deliverer_id,
+    delivererName: r.deliverers?.name ?? null,
+    name: r.name ?? "Rota",
+    routeDate: r.route_date,
+    released: !!r.released,
+    status: r.status ?? "pending",
+    notes: r.notes ?? "",
+    createdAt: new Date(r.created_at).getTime(),
+    stops: (r.delivery_route_stops ?? []).map(mapStop).sort((a: RouteStop, b: RouteStop) => a.position - b.position),
+  };
+}
+
+const SELECT = "*, deliverers(name), delivery_route_stops(*)";
+
+/** Admin: todas as rotas. Entregador: apenas as próprias já liberadas (RLS). */
+export async function listRoutes(): Promise<DeliveryRoute[]> {
+  const { data, error } = await (supabase as any)
+    .from("delivery_routes")
+    .select(SELECT)
+    .order("route_date", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(mapRoute);
+}
+
+export type RouteInput = {
+  id?: string;
+  delivererId: string;
+  name: string;
+  routeDate: string;
+  released?: boolean;
+  status?: string;
+  notes?: string;
+};
+
+export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { id?: string; done?: boolean };
+
+export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<DeliveryRoute> {
+  const row = {
+    deliverer_id: input.delivererId,
+    name: input.name?.trim() || "Rota",
+    route_date: input.routeDate,
+    released: input.released ?? false,
+    status: input.status ?? "pending",
+    notes: input.notes ?? "",
+  };
+
+  let routeId = input.id;
+  if (routeId) {
+    const { error } = await (supabase as any).from("delivery_routes").update(row).eq("id", routeId);
+    if (error) throw error;
+    const { error: delErr } = await (supabase as any)
+      .from("delivery_route_stops").delete().eq("route_id", routeId);
+    if (delErr) throw delErr;
+  } else {
+    const { data, error } = await (supabase as any)
+      .from("delivery_routes").insert(row).select("id").single();
+    if (error) throw error;
+    routeId = data.id as string;
+  }
+
+  if (stops.length > 0) {
+    const payload = stops.map((s, i) => ({
+      route_id: routeId,
+      order_id: s.orderId ?? null,
+      client_name: s.clientName ?? "",
+      whatsapp: s.whatsapp ?? "",
+      address: s.address ?? "",
+      amount: Number(s.amount) || 0,
+      payment_method: s.paymentMethod ?? null,
+      position: i,
+      done: s.done ?? false,
+      notes: s.notes ?? "",
+    }));
+    const { error } = await (supabase as any).from("delivery_route_stops").insert(payload);
+    if (error) throw error;
+  }
+
+  const { data, error } = await (supabase as any)
+    .from("delivery_routes").select(SELECT).eq("id", routeId).single();
+  if (error) throw error;
+  return mapRoute(data);
+}
+
+export async function setRouteReleased(id: string, released: boolean) {
+  const { error } = await (supabase as any)
+    .from("delivery_routes").update({ released }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteRoute(id: string) {
+  const { error } = await (supabase as any).from("delivery_routes").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function setStopDone(id: string, done: boolean) {
+  const { error } = await (supabase as any)
+    .from("delivery_route_stops").update({ done }).eq("id", id);
+  if (error) throw error;
+}
+
+/** Ficha de entregador vinculada ao usuário logado (ou null). */
+export async function getMyDeliverer(): Promise<{ id: string; name: string } | null> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data, error } = await (supabase as any)
+    .from("deliverers").select("id, name").eq("user_id", user.id).maybeSingle();
+  if (error) return null;
+  return data ?? null;
+}
