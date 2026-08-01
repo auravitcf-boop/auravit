@@ -108,8 +108,10 @@ export type Deliverer = {
   name: string;
   phone: string;
   active: boolean;
+  userId?: string | null;
   createdAt: number;
 };
+
 
 export type PaymentMethod = "pix" | "cartao" | "boleto" | "dinheiro" | "transferencia";
 
