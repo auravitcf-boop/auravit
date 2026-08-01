@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, Activity, Package, FolderTree, ShoppingCart, Users,
-  AlarmClock, Wallet, Scale, ArrowUpRight, LogOut, Search,
+  AlarmClock, Wallet, Scale, ArrowUpRight, LogOut, Search, Truck,
 } from "lucide-react";
 
 import {
