@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RotasRouteImport } from './routes/rotas'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as MinhaContaRouteImport } from './routes/minha-conta'
@@ -22,6 +23,11 @@ import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RotasRoute = RotasRouteImport.update({
+  id: '/rotas',
+  path: '/rotas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/minha-conta': typeof MinhaContaRoute
   '/obrigado': typeof ObrigadoRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/minha-conta': typeof MinhaContaRoute
   '/obrigado': typeof ObrigadoRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/minha-conta': typeof MinhaContaRoute
   '/obrigado': typeof ObrigadoRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/minha-conta'
     | '/obrigado'
     | '/privacidade'
+    | '/rotas'
     | '/sitemap.xml'
     | '/produto/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/minha-conta'
     | '/obrigado'
     | '/privacidade'
+    | '/rotas'
     | '/sitemap.xml'
     | '/produto/$id'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/minha-conta'
     | '/obrigado'
     | '/privacidade'
+    | '/rotas'
     | '/sitemap.xml'
     | '/produto/$id'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   MinhaContaRoute: typeof MinhaContaRoute
   ObrigadoRoute: typeof ObrigadoRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  RotasRoute: typeof RotasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
 }
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rotas': {
+      id: '/rotas'
+      path: '/rotas'
+      fullPath: '/rotas'
+      preLoaderRoute: typeof RotasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   MinhaContaRoute: MinhaContaRoute,
   ObrigadoRoute: ObrigadoRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  RotasRoute: RotasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProdutoIdRoute: ProdutoIdRoute,
 }
