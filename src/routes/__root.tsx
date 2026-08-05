@@ -13,6 +13,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { AlertProvider } from "@/components/ui/AlertProvider";
 
 const LgpdBanner = lazy(() =>
   import("@/components/lgpd/LgpdBanner").then((m) => ({ default: m.LgpdBanner })),
@@ -149,45 +150,46 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthGate>
-        <Outlet />
-      </AuthGate>
-      <Toaster
-        position="top-center"
-        offset={16}
-        mobileOffset={{ top: 84, left: 12, right: 12 }}
-        gap={10}
-        expand
-        visibleToasts={3}
-        toastOptions={{
-          duration: 3600,
-          unstyled: true,
-          classNames: {
-            toast:
-              "pointer-events-auto relative w-full sm:w-[380px] overflow-hidden rounded-xl border border-white/10 bg-[#0b1220]/95 pl-3 pr-10 py-3 shadow-[0_24px_60px_-20px_rgba(2,6,23,0.7),0_2px_10px_-2px_rgba(2,6,23,0.35)] backdrop-blur-xl flex items-start gap-3 text-white",
-            title: "font-display text-[13.5px] font-semibold leading-tight tracking-tight text-white",
-            description: "mt-0.5 text-[12px] leading-snug text-white/65",
-            icon: "grid h-8 w-8 shrink-0 place-items-center rounded-lg [&>svg]:h-[16px] [&>svg]:w-[16px]",
-            closeButton:
-              "!absolute !top-2.5 !right-2.5 !left-auto !translate-x-0 !translate-y-0 grid h-6 w-6 place-items-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white",
-            success:
-              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-emerald-300 before:to-emerald-500 [&_[data-icon]]:bg-emerald-500/15 [&_[data-icon]>svg]:text-emerald-300",
-            error:
-              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-rose-300 before:to-rose-500 [&_[data-icon]]:bg-rose-500/15 [&_[data-icon]>svg]:text-rose-300",
-            info:
-              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-sky-300 before:to-sky-500 [&_[data-icon]]:bg-sky-500/15 [&_[data-icon]>svg]:text-sky-300",
-            warning:
-              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-amber-300 before:to-amber-500 [&_[data-icon]]:bg-amber-500/15 [&_[data-icon]>svg]:text-amber-300",
-            default:
-              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-brand before:to-primary [&_[data-icon]]:bg-brand/20 [&_[data-icon]>svg]:text-brand",
-          },
-        }}
-        icons={undefined}
-        richColors={false}
-        closeButton
-      />
-      <Suspense fallback={null}><LgpdBanner /></Suspense>
+      <AlertProvider>
+        <AuthGate>
+          <Outlet />
+        </AuthGate>
+        <Toaster
+          position="top-center"
+          offset={16}
+          mobileOffset={{ top: 84, left: 12, right: 12 }}
+          gap={10}
+          expand
+          visibleToasts={3}
+          toastOptions={{
+            duration: 3600,
+            unstyled: true,
+            classNames: {
+              toast:
+                "pointer-events-auto relative w-full sm:w-[380px] overflow-hidden rounded-xl border border-white/10 bg-[#0b1220]/95 pl-3 pr-10 py-3 shadow-[0_24px_60px_-20px_rgba(2,6,23,0.7),0_2px_10px_-2px_rgba(2,6,23,0.35)] backdrop-blur-xl flex items-start gap-3 text-white",
+              title: "font-display text-[13.5px] font-semibold leading-tight tracking-tight text-white",
+              description: "mt-0.5 text-[12px] leading-snug text-white/65",
+              icon: "grid h-8 w-8 shrink-0 place-items-center rounded-lg [&>svg]:h-[16px] [&>svg]:w-[16px]",
+              closeButton:
+                "!absolute !top-2.5 !right-2.5 !left-auto !translate-x-0 !translate-y-0 grid h-6 w-6 place-items-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white",
+              success:
+                "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-emerald-300 before:to-emerald-500 [&_[data-icon]]:bg-emerald-500/15 [&_[data-icon]>svg]:text-emerald-300",
+              error:
+                "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-rose-300 before:to-rose-500 [&_[data-icon]]:bg-rose-500/15 [&_[data-icon]>svg]:text-rose-300",
+              info:
+                "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-sky-300 before:to-sky-500 [&_[data-icon]]:bg-sky-500/15 [&_[data-icon]>svg]:text-sky-300",
+              warning:
+                "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-amber-300 before:to-amber-500 [&_[data-icon]]:bg-amber-500/15 [&_[data-icon]>svg]:text-amber-300",
+              default:
+                "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-gradient-to-b before:from-brand before:to-primary [&_[data-icon]]:bg-brand/20 [&_[data-icon]>svg]:text-brand",
+            },
+          }}
+          icons={undefined}
+          richColors={false}
+          closeButton
+        />
+        <Suspense fallback={null}><LgpdBanner /></Suspense>
+      </AlertProvider>
     </QueryClientProvider>
-
   );
 }
