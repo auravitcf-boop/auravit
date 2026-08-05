@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useAlert } from "@/components/ui/AlertProvider";
 import { z } from "zod";
+
 import { LogIn, Mail, Phone, ShieldCheck, UserPlus } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
@@ -39,7 +40,9 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { showAlert } = useAlert();
   const { session, loading } = useAuth();
+
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,7 +74,12 @@ function AuthPage() {
       ? loginSchema.safeParse({ email, password })
       : signupSchema.safeParse({ name, phone, email, password });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados informados.");
+      showAlert({ 
+        title: "Verifique os dados", 
+        description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
+        type: "warning"
+      });
+
       return;
     }
     const clean = parsed.data as { email: string; password: string; name?: string; phone?: string };
@@ -99,10 +107,12 @@ function AuthPage() {
           : h < 18 ? { saud: "Boa tarde", note: "Uma tarde produtiva combina com escolhas certas." }
           : h < 22 ? { saud: "Boa noite", note: "Fim de dia merecido — aproveite com tranquilidade." }
           : { saud: "Boa noite", note: "Silêncio da noite: o momento ideal para decisões refinadas." };
-        toast.success(`${period.saud}, ${first}`, {
+        showAlert({
+          title: `${period.saud}, ${first}`,
           description: `${period.note} · ${hourLabel} • ${tzShort}`,
-          duration: 3800,
+          type: "success"
         });
+
 
       } else {
         const { error } = await supabase.auth.signUp({
@@ -115,14 +125,21 @@ function AuthPage() {
         });
         if (error) throw error;
         const first = (clean.name ?? "").split(" ")[0] || "por aqui";
-        toast.success(`Bem-vindo(a), ${first}`, {
+        showAlert({
+          title: `Bem-vindo(a), ${first}`,
           description: "Sua conta Auravit foi criada com sucesso.",
-          duration: 3500,
+          type: "success"
         });
+
       }
 
     } catch (err: any) {
-      toast.error(translateError(err?.message ?? "Falha ao autenticar"));
+      showAlert({
+        title: "Falha na autenticação",
+        description: translateError(err?.message ?? "Falha ao autenticar"),
+        type: "error"
+      });
+
     } finally {
       setBusy(false);
     }
