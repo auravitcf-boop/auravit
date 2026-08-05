@@ -13,6 +13,8 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { AlertProvider } from "@/components/ui/AlertProvider";
+
 
 const LgpdBanner = lazy(() =>
   import("@/components/lgpd/LgpdBanner").then((m) => ({ default: m.LgpdBanner })),
