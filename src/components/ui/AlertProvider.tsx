@@ -48,7 +48,8 @@ const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
       showAlert({
         title: typeof message === 'string' ? message : "Notificação",
         description: data?.description,
-        type: "info"
+        type: "info",
+        duration: data?.duration || 4000
       });
       return "alert-id";
     };
@@ -57,7 +58,8 @@ const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
       showAlert({
         title: typeof message === 'string' ? message : "Sucesso",
         description: data?.description,
-        type: "success"
+        type: "success",
+        duration: data?.duration || 3000
       });
       return "alert-id";
     };
@@ -66,7 +68,8 @@ const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
       showAlert({
         title: typeof message === 'string' ? message : "Erro",
         description: data?.description,
-        type: "error"
+        type: "error",
+        duration: data?.duration || 6000
       });
       return "alert-id";
     };
@@ -75,7 +78,8 @@ const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
       showAlert({
         title: typeof message === 'string' ? message : "Informação",
         description: data?.description,
-        type: "info"
+        type: "info",
+        duration: data?.duration || 4000
       });
       return "alert-id";
     };
@@ -84,7 +88,8 @@ const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
       showAlert({
         title: typeof message === 'string' ? message : "Aviso",
         description: data?.description,
-        type: "warning"
+        type: "warning",
+        duration: data?.duration || 5000
       });
       return "alert-id";
     };
