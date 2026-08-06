@@ -22,7 +22,7 @@ import { listProfiles, type StopInput } from "@/services/routes";
 import { StopCard } from "@/components/routes/StopCard";
 
 const selectCls =
-  "h-10 w-full rounded-xl border border-white/10 bg-[#0b1220] px-3 text-sm text-foreground outline-none focus:border-white/25 [&>option]:bg-[#0b1220] [&>option]:text-white";
+  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#0b1220] [&>option]:text-white";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -276,7 +276,7 @@ export function RoutesTab() {
                           <div className="px-2 py-2">
                             <Label className="mb-1.5 block text-[10px] uppercase text-white/40">Expiração</Label>
                             <select 
-                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] outline-none"
+                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5 backdrop-blur-md px-2 text-[11px] outline-none transition-all hover:bg-white/10"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
                               onChange={(e) => {
                                 const val = e.target.value;
