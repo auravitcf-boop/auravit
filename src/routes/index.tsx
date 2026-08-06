@@ -295,9 +295,7 @@ function CatalogPage() {
             Catálogo Oficial
           </span>
           <h1 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-            <Greeting name={client?.name ?? null} />
-            <br />
-            Explore o catálogo e faça seu pedido em poucos cliques.
+            Explore o catálogo e faça <br /> seu pedido em poucos cliques.
           </h1>
           <p className="mt-3 max-w-md text-sm text-white/85">
             Produtos originais, lacrados de fábrica. Pedido rápido pelo WhatsApp.
