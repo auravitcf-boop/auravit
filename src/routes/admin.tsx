@@ -83,7 +83,7 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base ativa, contato e histórico de pedidos." },
   orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Criação, descontos e status por operação." },
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos clínicos e reengajamento agendado." },
-  routes:    { eyebrow: "Vendas",      title: "Rotas de entrega", subtitle: "Monte rotas por entregador, com valores a cobrar, contato e endereço." },
+  
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento." },
   comparator:{ eyebrow: "Ferramentas", title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros — encontre a melhor combinação." },
 };
