@@ -257,10 +257,10 @@ export function RoutesTab() {
                   <div className="flex flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
                       <Button size="sm" variant="ghost" className="h-8 rounded-xl px-2.5 text-[11px]" onClick={() => {
-                        const url = `${window.location.origin}/rotas?token=${r.secureToken}`;
+                        const url = `${window.location.origin}/rotas?id=${r.id}`;
                         navigator.clipboard.writeText(url);
-                        toast.success("Link seguro copiado!");
-                      }} title="Copiar link seguro">
+                        toast.success("Link da rota copiado!");
+                      }} title="Copiar link da rota">
                         <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
                       </Button>
                       
