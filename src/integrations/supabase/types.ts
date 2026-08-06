@@ -599,6 +599,7 @@ export type Database = {
         Row: {
           available: boolean
           box_cost_price: number | null
+          box_list_price: number | null
           box_price: number | null
           box_shipping_cost: number | null
           brand: string
@@ -610,6 +611,7 @@ export type Database = {
           featured: boolean
           id: string
           image: string | null
+          list_price: number | null
           name: string
           price: number
           public_visible: boolean
@@ -624,6 +626,7 @@ export type Database = {
         Insert: {
           available?: boolean
           box_cost_price?: number | null
+          box_list_price?: number | null
           box_price?: number | null
           box_shipping_cost?: number | null
           brand?: string
@@ -635,6 +638,7 @@ export type Database = {
           featured?: boolean
           id?: string
           image?: string | null
+          list_price?: number | null
           name: string
           price?: number
           public_visible?: boolean
@@ -649,6 +653,7 @@ export type Database = {
         Update: {
           available?: boolean
           box_cost_price?: number | null
+          box_list_price?: number | null
           box_price?: number | null
           box_shipping_cost?: number | null
           brand?: string
@@ -660,6 +665,7 @@ export type Database = {
           featured?: boolean
           id?: string
           image?: string | null
+          list_price?: number | null
           name?: string
           price?: number
           public_visible?: boolean
@@ -741,8 +747,8 @@ export type Database = {
       products_public: {
         Row: {
           available: boolean | null
+          box_list_price: number | null
           box_price: number | null
-          box_shipping_cost: number | null
           brand: string | null
           category: string | null
           created_at: string | null
@@ -751,21 +757,20 @@ export type Database = {
           featured: boolean | null
           id: string | null
           image: string | null
+          list_price: number | null
           name: string | null
           price: number | null
           public_visible: boolean | null
-          shipping_cost: number | null
           stock: string | null
           stock_quantity: number | null
           subcategory: string | null
           units_per_box: number | null
-          updated_at: string | null
           weeks_per_dose: number | null
         }
         Insert: {
           available?: boolean | null
+          box_list_price?: number | null
           box_price?: number | null
-          box_shipping_cost?: number | null
           brand?: string | null
           category?: string | null
           created_at?: string | null
@@ -774,21 +779,20 @@ export type Database = {
           featured?: boolean | null
           id?: string | null
           image?: string | null
+          list_price?: number | null
           name?: string | null
           price?: number | null
           public_visible?: boolean | null
-          shipping_cost?: number | null
           stock?: string | null
           stock_quantity?: number | null
           subcategory?: string | null
           units_per_box?: number | null
-          updated_at?: string | null
           weeks_per_dose?: number | null
         }
         Update: {
           available?: boolean | null
+          box_list_price?: number | null
           box_price?: number | null
-          box_shipping_cost?: number | null
           brand?: string | null
           category?: string | null
           created_at?: string | null
@@ -797,15 +801,14 @@ export type Database = {
           featured?: boolean | null
           id?: string | null
           image?: string | null
+          list_price?: number | null
           name?: string | null
           price?: number | null
           public_visible?: boolean | null
-          shipping_cost?: number | null
           stock?: string | null
           stock_quantity?: number | null
           subcategory?: string | null
           units_per_box?: number | null
-          updated_at?: string | null
           weeks_per_dose?: number | null
         }
         Relationships: []

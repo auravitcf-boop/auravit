@@ -6,9 +6,11 @@ export type Product = {
   subcategory: string;
   brand: string;
   price: number;
+  listPrice?: number;
   costPrice: number;
   shippingCost: number;
   boxPrice?: number;
+  boxListPrice?: number;
   boxCostPrice?: number;
   boxShippingCost?: number;
   unitsPerBox?: number;

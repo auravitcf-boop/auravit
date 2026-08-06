@@ -42,23 +42,23 @@ const schema = z.object({
 
 type Form = {
   name: string; description: string; category: string; subcategory: string; brand: string;
-  price: string; costPrice: string; shippingCost: string;
+  price: string; listPrice: string; costPrice: string; shippingCost: string;
   dosesPerUnit: string; weeksPerDose: string;
   image: string; available: boolean;
   featured: boolean; publicVisible: boolean;
   stock: "ready" | "preorder";
   stockQuantity: string;
   hasBox: boolean;
-  boxPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
+  boxPrice: string; boxListPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
 };
 
 const empty: Form = {
   name: "", description: "", category: "", subcategory: "", brand: "",
-  price: "", costPrice: "", shippingCost: "",
+  price: "", listPrice: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
   stock: "ready", stockQuantity: "", hasBox: false,
-  boxPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
+  boxPrice: "", boxListPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
 };
 
 const num = (v: string) => {
@@ -116,13 +116,15 @@ export function ProductsTab() {
     setForm({
       name: p.name, description: p.description, category: p.category,
       subcategory: p.subcategory ?? "", brand: p.brand ?? "",
-      price: String(p.price), costPrice: String(p.costPrice ?? 0), shippingCost: String(p.shippingCost ?? 0),
+      price: String(p.price), listPrice: p.listPrice != null ? String(p.listPrice) : "",
+      costPrice: String(p.costPrice ?? 0), shippingCost: String(p.shippingCost ?? 0),
       dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "", weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
       stockQuantity: p.stockQuantity != null ? String(p.stockQuantity) : "",
       hasBox: !!p.boxPrice,
       boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
+      boxListPrice: p.boxListPrice != null ? String(p.boxListPrice) : "",
       boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
       boxShippingCost: p.boxShippingCost != null ? String(p.boxShippingCost) : "",
       unitsPerBox: p.unitsPerBox != null ? String(p.unitsPerBox) : "6",
@@ -167,10 +169,11 @@ export function ProductsTab() {
 
     const boxFields: Partial<Product> = form.hasBox ? {
       boxPrice: num(form.boxPrice) || 0,
+      boxListPrice: num(form.boxListPrice) || undefined,
       boxCostPrice: num(form.boxCostPrice) || 0,
       boxShippingCost: num(form.boxShippingCost) || 0,
       unitsPerBox: num(form.unitsPerBox) || 1,
-    } : { boxPrice: undefined, boxCostPrice: undefined, boxShippingCost: undefined, unitsPerBox: undefined };
+    } : { boxPrice: undefined, boxListPrice: undefined, boxCostPrice: undefined, boxShippingCost: undefined, unitsPerBox: undefined };
 
     const rawQty = form.stockQuantity.trim();
     const stockQuantity = rawQty === "" ? null : Math.max(0, Math.floor(num(rawQty)));
@@ -179,6 +182,7 @@ export function ProductsTab() {
 
     const base: Partial<Product> = {
       ...parsed.data, ...boxFields,
+      listPrice: num(form.listPrice) || undefined,
       available: form.available, featured: form.featured,
       publicVisible: form.publicVisible, stock: effectiveStock,
       stockQuantity,
@@ -429,6 +433,7 @@ export function ProductsTab() {
                   <MoneyField label="Custo" value={form.costPrice} onChange={(v) => setForm({ ...form, costPrice: v })} />
                   <MoneyField label="Frete" value={form.shippingCost} onChange={(v) => setForm({ ...form, shippingCost: v })} />
                   <MoneyField label="Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
+                  <MoneyField label="Promocional" value={form.listPrice} onChange={(v) => setForm({ ...form, listPrice: v })} />
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
@@ -465,6 +470,7 @@ export function ProductsTab() {
                       <MoneyField label="Custo caixa" value={form.boxCostPrice} onChange={(v) => updateBoxField({ boxCostPrice: v })} />
                       <MoneyField label="Frete caixa" value={form.boxShippingCost} onChange={(v) => updateBoxField({ boxShippingCost: v })} />
                       <MoneyField label="Venda caixa" value={form.boxPrice} onChange={(v) => setForm({ ...form, boxPrice: v })} />
+                      <MoneyField label="Promocional caixa" value={form.boxListPrice} onChange={(v) => setForm({ ...form, boxListPrice: v })} />
                     </div>
                     <div className="rounded-xl bg-secondary/60 p-3 text-xs">
                       <div className="flex justify-between"><span>Lucro caixa</span>
