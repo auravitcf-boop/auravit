@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { CalendarDays, Lock, Truck } from "lucide-react";
+import { CalendarDays, Lock, Truck, ShieldAlert } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -52,9 +52,30 @@ function RotasPage() {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
 
+  const isPublicView = !!routeId || !!token;
+  const hasExpired = useMemo(() => {
+    if (!token) return false;
+    const r = allRoutes.find(x => x.secureToken === token);
+    if (!r?.expiresAt) return false;
+    return new Date(r.expiresAt) < new Date();
+  }, [allRoutes, token]);
+
   if (!isPublicView && !session) {
     navigate({ to: "/auth", replace: true });
     return null;
+  }
+
+  if (token && hasExpired) {
+    return (
+      <div className="grid min-h-screen place-items-center p-6 text-center">
+        <div className="glass max-w-sm rounded-3xl p-10">
+          <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
+          <h1 className="mt-4 font-display text-xl">Link expirado</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>
+          <Button asChild variant="outline" className="mt-6 w-full"><Link to="/">Voltar ao início</Link></Button>
+        </div>
+      </div>
+    );
   }
 
   return (
