@@ -106,7 +106,7 @@ export function SettingsTab() {
               </span>
               <div>
                 <h2 className="font-display text-lg leading-tight text-white">Google Contatos</h2>
-                <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Me ajude a configurar a sincronização com o google contatos</p>
+                <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Estou com duvida em configurar o Google Contatos</p>
               </div>
             </div>
             <StatusPill connected={connected} />
