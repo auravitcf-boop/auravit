@@ -13,7 +13,7 @@ import { brl } from "@/utils/format";
 
 export type AdminTab =
   | "dashboard" | "operation" | "clients" | "products"
-  | "categories" | "orders" | "followups" | "routes" | "expenses" | "comparator";
+  | "categories" | "orders" | "followups" | "expenses" | "comparator";
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   { id: "dashboard",  label: "Dashboard",       icon: BarChart3,   group: "Visão geral" },
