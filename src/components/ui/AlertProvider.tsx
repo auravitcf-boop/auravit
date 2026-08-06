@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { X, CheckCircle2, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast as sonnerToast } from "sonner";
 
 type AlertType = "success" | "error" | "info" | "warning";
 
@@ -33,6 +34,71 @@ export const useAlert = () => {
   return context;
 };
 
+/**
+ * Hook logic to intercept and override Sonner globally.
+ * This ensures that even third-party or legacy toast calls use the central alert.
+ */
+const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
+  useEffect(() => {
+    // Intercept Sonner's toast methods
+    const originalToast = sonnerToast;
+    
+    // We only intercept the main ones used in the app
+    const wrapper = (message: string | React.ReactNode, data?: any) => {
+      showAlert({
+        title: typeof message === 'string' ? message : "Notificação",
+        description: data?.description,
+        type: "info"
+      });
+      return "alert-id";
+    };
+
+    wrapper.success = (message: string | React.ReactNode, data?: any) => {
+      showAlert({
+        title: typeof message === 'string' ? message : "Sucesso",
+        description: data?.description,
+        type: "success"
+      });
+      return "alert-id";
+    };
+
+    wrapper.error = (message: string | React.ReactNode, data?: any) => {
+      showAlert({
+        title: typeof message === 'string' ? message : "Erro",
+        description: data?.description,
+        type: "error"
+      });
+      return "alert-id";
+    };
+
+    wrapper.info = (message: string | React.ReactNode, data?: any) => {
+      showAlert({
+        title: typeof message === 'string' ? message : "Informação",
+        description: data?.description,
+        type: "info"
+      });
+      return "alert-id";
+    };
+
+    wrapper.warning = (message: string | React.ReactNode, data?: any) => {
+      showAlert({
+        title: typeof message === 'string' ? message : "Aviso",
+        description: data?.description,
+        type: "warning"
+      });
+      return "alert-id";
+    };
+
+    // Note: This is a shallow mock for the singleton. 
+    // In a real app we might use a more robust proxy or a custom bus.
+    Object.assign(sonnerToast, wrapper);
+
+    return () => {
+      Object.assign(sonnerToast, originalToast);
+    };
+  }, [showAlert]);
+};
+
 export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<AlertOptions | null>(null);
@@ -41,6 +107,9 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
     setOptions(opts);
     setOpen(true);
   }, []);
+
+  // Sync Sonner calls to our Alert UI
+  useSonnerInterceptor(showAlert);
 
   useEffect(() => {
     if (open && options?.duration && options.duration > 0) {
@@ -69,7 +138,7 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
     <AlertContext.Provider value={{ showAlert }}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[400px] overflow-hidden rounded-[2rem] border-white/10 bg-[#0b1220]/95 p-0 shadow-[0_32px_80px_-20px_rgba(2,6,23,0.8)] backdrop-blur-2xl transition-all duration-300 sm:rounded-[2.5rem]">
+        <DialogContent className="max-w-[400px] overflow-hidden rounded-[2.5rem] border-white/10 bg-[#0b1220]/90 p-0 shadow-[0_0_100px_-20px_rgba(0,96,192,0.3)] backdrop-blur-[32px] transition-all duration-300">
           <div className={cn(
             "relative flex flex-col items-center px-8 py-10 text-center",
             "before:absolute before:inset-x-0 before:top-0 before:h-1 before:w-full",
@@ -77,12 +146,12 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
           )}>
             <button
               onClick={() => setOpen(false)}
-              className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-white/40 transition hover:bg-white/10 hover:text-white"
+              className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/40 transition hover:bg-white/10 hover:text-white"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
             
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/5 shadow-inner">
+            <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-[2rem] bg-white/5 shadow-inner">
               {options?.type ? icons[options.type] : icons.info}
             </div>
             
@@ -91,7 +160,7 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
                 {options?.title}
               </DialogTitle>
               {options?.description && (
-                <DialogDescription className="mt-3 text-[15px] leading-relaxed text-white/60">
+                <DialogDescription className="mt-3 text-[15px] leading-relaxed text-white/60 text-balance">
                   {options.description}
                 </DialogDescription>
               )}
@@ -100,9 +169,9 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
             <div className="mt-8 w-full">
               <Button 
                 onClick={() => setOpen(false)}
-                className="h-12 w-full rounded-2xl bg-white text-[15px] font-semibold text-[#0b1220] transition hover:bg-white/90 active:scale-[0.98]"
+                className="h-13 w-full rounded-2xl bg-white text-[15px] font-semibold text-[#0b1220] transition hover:bg-white/90 active:scale-[0.98] shadow-lg shadow-white/10"
               >
-                Entendi
+                Continuar
               </Button>
             </div>
           </div>
