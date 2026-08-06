@@ -15,9 +15,9 @@ function pickBadges(product: Product): Badge[] {
   const b: Badge[] = [];
   // Naive heuristics; safe defaults based on existing product fields.
   if ((product as any).featured) b.push({ label: "PREMIUM", tone: "premium" });
-  const list = (product as any).listPrice as number | undefined;
-  if (list && list > product.price) {
-    const off = Math.round((1 - product.price / list) * 100);
+  const list = (variant === "box" ? product.boxListPrice : product.listPrice) as number | undefined;
+  if (list && list > activePrice) {
+    const off = Math.round((1 - activePrice / list) * 100);
     if (off > 0) b.push({ label: `-${off}%`, tone: "off" });
   }
   return b.slice(0, 2);
@@ -29,7 +29,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const withBox = hasBoxVariant(product);
   const [variant, setVariant] = useState<"unit" | "box">("unit");
   const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
-  const listPrice = (product as any).listPrice as number | undefined;
+  const listPrice = variant === "box" ? product.boxListPrice : product.listPrice;
 
   const { data: favs = [] } = useFavorites();
   const { add: addFav, remove: rmFav } = useFavoriteMutations();
