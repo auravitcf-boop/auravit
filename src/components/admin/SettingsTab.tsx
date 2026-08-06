@@ -155,22 +155,21 @@ export function SettingsTab() {
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         {/* Google Contatos Section (only visible if selected) */}
         {status?.integrationType === "google_contacts" && (
-          <>
-            <section className={CARD}>
-              <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
-              <div className="relative">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-                      <PlugZap className="h-5 w-5 text-white/80" />
-                    </span>
-                    <div>
-                      <h2 className="font-display text-lg leading-tight text-white">Google Contatos</h2>
-                      <p className="text-[13px] text-white/55">Sincronização direta com sua conta Google.</p>
-                    </div>
+          <section className={CARD}>
+            <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
+            <div className="relative">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+                    <PlugZap className="h-5 w-5 text-white/80" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-lg leading-tight text-white">Google Contatos</h2>
+                    <p className="text-[13px] text-white/55">Sincronização direta com sua conta Google.</p>
                   </div>
-                  <StatusPill connected={connected} />
                 </div>
+                <StatusPill connected={connected} />
+              </div>
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             {connected ? (
@@ -366,6 +365,7 @@ export function SettingsTab() {
           </div>
         </div>
       </section>
+        )}
       </div>
     </div>
   );
