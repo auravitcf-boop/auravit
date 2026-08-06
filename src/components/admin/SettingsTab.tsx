@@ -127,10 +127,9 @@ export function SettingsTab() {
                 )}
               </>
             ) : (
-              <p className="text-sm text-white/60">
-                Nenhuma conta conectada. Cadastre as credenciais do app Google e autorize o acesso para
-                que cada novo cliente vire um contato automaticamente.
-              </p>
+                <p className="text-sm text-white/60">
+                  Execute esta instrucao no projeto: Implementar a autenticação com a conta do Google para habilitar a sincronização com o Google Contatos.
+                </p>
             )}
 
             {status?.lastError && (
