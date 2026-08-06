@@ -32,6 +32,8 @@ export const getGoogleContactsStatus = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     const s = await readSettings();
     return {
+      integrationType: s?.integration_type ?? "google_contacts",
+      webhookUrl: s?.webhook_url ?? null,
       hasCredentials: !!(s?.client_id && s?.client_secret),
       connected: !!s?.refresh_token,
       accountEmail: s?.account_email ?? null,
@@ -41,6 +43,22 @@ export const getGoogleContactsStatus = createServerFn({ method: "GET" })
       clientIdMasked: s?.client_id ? `${s.client_id.slice(0, 12)}…` : null,
       redirectUri: `${originFromRequest()}/api/public/google-contacts-callback`,
     };
+  });
+
+/** Atualiza o tipo de integração e configurações de Webhook. */
+export const updateIntegrationSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    type: z.enum(["google_contacts", "webhook"]),
+    webhookUrl: z.string().url().optional().nullable(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    await writeSettings({
+      integration_type: data.type,
+      webhook_url: data.webhookUrl || null,
+    });
+    return { ok: true };
   });
 
 /** Salva o Client ID/Secret do app Google do cliente. */
@@ -120,9 +138,37 @@ export const syncToGoogleContacts = createServerFn({ method: "POST" })
   .inputValidator((d) => contactSchema.parse(d))
   .handler(async ({ data }) => {
     const s = await readSettings();
-    if (!s?.refresh_token || !s.sync_enabled) {
-      return { success: false, message: "Integração inativa" };
+    if (!s || !s.sync_enabled) {
+      return { success: false, message: "Sincronização desativada" };
     }
+
+    if (s.integration_type === "webhook" && s.webhook_url) {
+      try {
+        const res = await fetch(s.webhook_url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "contact_sync",
+            timestamp: new Date().toISOString(),
+            data,
+          }),
+        });
+        if (!res.ok) throw new Error(`Webhook [${res.status}]: ${await res.text()}`);
+        await writeSettings({ last_sync_at: new Date().toISOString(), last_error: null });
+        await logSync(data, "success", "Sincronizado via Webhook");
+        return { success: true, message: "Webhook disparado" };
+      } catch (e: any) {
+        const msg = String(e?.message ?? e);
+        await writeSettings({ last_error: msg });
+        await logSync(data, "error", `Falha no Webhook: ${msg}`);
+        return { success: false, message: msg };
+      }
+    }
+
+    if (!s?.refresh_token) {
+      return { success: false, message: "Google Contatos não conectado" };
+    }
+
     try {
       const token = await getAccessToken(s);
       await upsertContact(token, data);

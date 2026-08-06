@@ -457,12 +457,14 @@ export type Database = {
           client_secret: string | null
           created_at: string
           id: number
+          integration_type: string | null
           last_error: string | null
           last_sync_at: string | null
           oauth_state: string | null
           refresh_token: string | null
           sync_enabled: boolean
           updated_at: string
+          webhook_url: string | null
         }
         Insert: {
           account_email?: string | null
@@ -470,12 +472,14 @@ export type Database = {
           client_secret?: string | null
           created_at?: string
           id?: number
+          integration_type?: string | null
           last_error?: string | null
           last_sync_at?: string | null
           oauth_state?: string | null
           refresh_token?: string | null
           sync_enabled?: boolean
           updated_at?: string
+          webhook_url?: string | null
         }
         Update: {
           account_email?: string | null
@@ -483,12 +487,14 @@ export type Database = {
           client_secret?: string | null
           created_at?: string
           id?: number
+          integration_type?: string | null
           last_error?: string | null
           last_sync_at?: string | null
           oauth_state?: string | null
           refresh_token?: string | null
           sync_enabled?: boolean
           updated_at?: string
+          webhook_url?: string | null
         }
         Relationships: []
       }
