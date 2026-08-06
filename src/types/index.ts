@@ -113,6 +113,7 @@ export type Order = {
   delivererName?: string | null;
   paymentReceived?: boolean;
   paymentMethod?: PaymentMethod | null;
+  statusHistory?: OrderStatusHistory[];
 };
 
 export type Deliverer = {
