@@ -295,8 +295,21 @@ export function RoutesTab() {
                       </DropdownMenu>
                     </div>
 
-                    <Button size="sm" variant="outline" onClick={() => release.mutate({ id: r.id, released: !r.released })}>
-                      {r.released ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</> : <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>}
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      disabled={release.isPending}
+                      onClick={() => {
+                        release.mutate({ id: r.id, released: !r.released });
+                      }}
+                    >
+                      {release.isPending ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : r.released ? (
+                        <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</>
+                      ) : (
+                        <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
+                      )}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => openEdit(r.id)}>Editar</Button>
                     <Button size="sm" variant="outline" onClick={() => setExpanded(open ? null : r.id)}>

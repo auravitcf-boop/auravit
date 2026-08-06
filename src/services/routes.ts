@@ -136,9 +136,16 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
 }
 
 export async function setRouteReleased(id: string, released: boolean) {
+  // Use explicit table name and cast to avoid any potential auto-gen type issues in this turn
   const { error } = await (supabase as any)
-    .from("delivery_routes").update({ released }).eq("id", id);
-  if (error) throw error;
+    .from("delivery_routes")
+    .update({ released })
+    .eq("id", id);
+    
+  if (error) {
+    console.error("Supabase error updating route:", error);
+    throw error;
+  }
 }
 
 export async function updateRouteSecurity(id: string, secureToken: string | null, expiresAt: string | null) {
