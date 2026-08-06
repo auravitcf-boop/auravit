@@ -1,6 +1,13 @@
-import { MapPin, MessageCircle } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2 } from "lucide-react";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
+import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function waLink(phone: string, text?: string) {
   const d = (phone ?? "").replace(/\D/g, "");
@@ -14,7 +21,7 @@ export function mapsLink(address: string) {
 }
 
 export function StopCard({
-  index, clientName, whatsapp, address, amount, paymentMethod, done, onToggleDone,
+  index, clientName, whatsapp, address, amount, paymentMethod, done, onToggleDone, onUpdatePayment,
 }: {
   index: number;
   clientName: string;
@@ -24,6 +31,7 @@ export function StopCard({
   paymentMethod?: PaymentMethod | string | null;
   done?: boolean;
   onToggleDone?: () => void;
+  onUpdatePayment?: (method: PaymentMethod) => void;
 }) {
   const payLabel = paymentMethod
     ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod))
@@ -43,9 +51,47 @@ export function StopCard({
         </div>
         <div className="text-right">
           <div className="font-display text-lg font-bold tabular-nums">{brl(amount)}</div>
-          <div className="text-[11px] text-muted-foreground">{payLabel}</div>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-white outline-none">
+              {payLabel}
+              <ChevronDown className="h-3 w-3 opacity-50" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="glass border-white/10 bg-black/80 backdrop-blur-xl">
+              {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
+                <DropdownMenuItem
+                  key={m}
+                  onClick={() => onUpdatePayment?.(m)}
+                  className="text-xs text-white/70 focus:bg-white/10 focus:text-white"
+                >
+                  {PAYMENT_LABELS[m]}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
+
+      {paymentMethod === "cartao" && (
+        <div className="mt-3 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] p-3">
+          <p className="mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            Simulação de Parcelamento
+          </p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {[1, 2, 3, 4, 5, 6, 10, 12].map((parcela) => {
+              // Simulação simples de parcelas com juros
+              const isSingle = parcela === 1;
+              const valorParcela = isSingle ? amount : (amount * (1 + (parcela * 0.018))) / parcela;
+              return (
+                <div key={parcela} className="flex justify-between border-b border-white/5 py-1.5 last:border-0">
+                  <span className="text-white/50">{parcela}x {isSingle ? "à vista" : ""}</span>
+                  <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer"
@@ -58,10 +104,17 @@ export function StopCard({
         </a>
         {onToggleDone && (
           <button onClick={onToggleDone}
-            className={`ml-auto rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-              done ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
-                   : "border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/10"}`}>
-            {done ? "Entregue ✓" : "Marcar entregue"}
+            className={`ml-auto flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition shadow-lg ${
+              done ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shadow-emerald-500/10"
+                   : "border-primary/40 bg-primary/20 text-white hover:bg-primary/30"}`}>
+            {done ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Entregue</span>
+              </>
+            ) : (
+              "Marcar como entregue"
+            )}
           </button>
         )}
       </div>

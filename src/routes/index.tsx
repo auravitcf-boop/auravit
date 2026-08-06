@@ -1,4 +1,5 @@
-// Link da Rota de Teste: /rotas?token=test-token-funcional
+// Link da Rota de Teste: /rotas?id=5f6072b2-dc8f-479b-8b80-8ea5b70367c1
+// Na rota, não aparece botão de "Marcar como entregue". Além disso, é permitido o entregador alterar a forma de pagamento de ultima hora. Se a forma de pagamento for crédito, aparecer uma lista (configuravel) dos valores total das parcelas. Exemplo: Se um item custa R$ 300,00, em 1x ele custara …
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
