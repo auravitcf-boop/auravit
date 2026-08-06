@@ -444,6 +444,75 @@ export type Database = {
           },
         ]
       }
+      google_contacts_settings: {
+        Row: {
+          account_email: string | null
+          client_id: string | null
+          client_secret: string | null
+          created_at: string
+          id: number
+          last_error: string | null
+          last_sync_at: string | null
+          oauth_state: string | null
+          refresh_token: string | null
+          sync_enabled: boolean
+          updated_at: string
+        }
+        Insert: {
+          account_email?: string | null
+          client_id?: string | null
+          client_secret?: string | null
+          created_at?: string
+          id?: number
+          last_error?: string | null
+          last_sync_at?: string | null
+          oauth_state?: string | null
+          refresh_token?: string | null
+          sync_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          account_email?: string | null
+          client_id?: string | null
+          client_secret?: string | null
+          created_at?: string
+          id?: number
+          last_error?: string | null
+          last_sync_at?: string | null
+          oauth_state?: string | null
+          refresh_token?: string | null
+          sync_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      google_contacts_sync_log: {
+        Row: {
+          contact_name: string
+          contact_phone: string | null
+          created_at: string
+          id: string
+          message: string | null
+          status: string
+        }
+        Insert: {
+          contact_name: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          message?: string | null
+          status?: string
+        }
+        Update: {
+          contact_name?: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          message?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string

@@ -19,6 +19,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
+import { Route as ApiPublicGoogleContactsCallbackRouteImport } from './routes/api/public/google-contacts-callback'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -70,6 +71,12 @@ const ProdutoIdRoute = ProdutoIdRouteImport.update({
   path: '/produto/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicGoogleContactsCallbackRoute =
+  ApiPublicGoogleContactsCallbackRouteImport.update({
+    id: '/api/public/google-contacts-callback',
+    path: '/api/public/google-contacts-callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +102,7 @@ export interface FileRoutesByTo {
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +116,7 @@ export interface FileRoutesById {
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/rotas'
     | '/sitemap.xml'
     | '/produto/$id'
+    | '/api/public/google-contacts-callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/rotas'
     | '/sitemap.xml'
     | '/produto/$id'
+    | '/api/public/google-contacts-callback'
   id:
     | '__root__'
     | '/'
@@ -145,6 +157,7 @@ export interface FileRouteTypes {
     | '/rotas'
     | '/sitemap.xml'
     | '/produto/$id'
+    | '/api/public/google-contacts-callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +171,7 @@ export interface RootRouteChildren {
   RotasRoute: typeof RotasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
+  ApiPublicGoogleContactsCallbackRoute: typeof ApiPublicGoogleContactsCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/google-contacts-callback': {
+      id: '/api/public/google-contacts-callback'
+      path: '/api/public/google-contacts-callback'
+      fullPath: '/api/public/google-contacts-callback'
+      preLoaderRoute: typeof ApiPublicGoogleContactsCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +267,7 @@ const rootRouteChildren: RootRouteChildren = {
   RotasRoute: RotasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProdutoIdRoute: ProdutoIdRoute,
+  ApiPublicGoogleContactsCallbackRoute: ApiPublicGoogleContactsCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

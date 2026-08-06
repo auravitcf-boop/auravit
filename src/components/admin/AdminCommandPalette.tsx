@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, Activity, Package, FolderTree, ShoppingCart, Users,
-  AlarmClock, Wallet, Scale, ArrowUpRight, LogOut, Search, Truck,
+  AlarmClock, Wallet, Scale, ArrowUpRight, LogOut, Search, Truck, Settings2,
 } from "lucide-react";
 
 import {
@@ -13,7 +13,7 @@ import { brl } from "@/utils/format";
 
 export type AdminTab =
   | "dashboard" | "operation" | "clients" | "products"
-  | "categories" | "orders" | "followups" | "expenses" | "comparator";
+  | "categories" | "orders" | "followups" | "expenses" | "comparator" | "settings";
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   { id: "dashboard",  label: "Dashboard",       icon: BarChart3,   group: "Visão geral" },
@@ -26,6 +26,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   
   { id: "expenses",   label: "Despesas",        icon: Wallet,      group: "Financeiro" },
   { id: "comparator", label: "Comparador",      icon: Scale,       group: "Ferramentas" },
+  { id: "settings",   label: "Configurações",   icon: Settings2,   group: "Sistema" },
 ];
 
 type Props = {
