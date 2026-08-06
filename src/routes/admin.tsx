@@ -18,6 +18,7 @@ const ExpensesTab   = lazy(() => import("@/components/admin/ExpensesTab").then(m
 const OperationTab  = lazy(() => import("@/components/admin/OperationTab").then(m => ({ default: m.OperationTab })));
 const RoutesTab     = lazy(() => import("@/components/admin/RoutesTab").then(m => ({ default: m.RoutesTab })));
 const ComparatorTab = lazy(() => import("@/components/admin/ComparatorTab").then(m => ({ default: m.ComparatorTab })));
+const SettingsTab = lazy(() => import("@/components/admin/SettingsTab").then(m => ({ default: m.SettingsTab })));
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -32,7 +33,7 @@ import {
   AdminCommandPalette, CommandKHint, useCommandPaletteHotkey, type AdminTab,
 } from "@/components/admin/AdminCommandPalette";
 
-const TABS = ["dashboard","operation","clients","products","categories","orders","followups","expenses","comparator"] as const;
+const TABS = ["dashboard","operation","clients","products","categories","orders","followups","expenses","comparator","settings"] as const;
 
 const adminSearchSchema = z.object({
   tab: fallback(z.string(), "dashboard").default("dashboard"),
@@ -73,6 +74,9 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Ferramentas", items: [
     { id: "comparator", label: "Comparador", icon: Scale },
   ]},
+  { group: "Sistema", items: [
+    { id: "settings", label: "Configurações", icon: Settings2 },
+  ]},
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
@@ -86,6 +90,7 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento." },
   comparator:{ eyebrow: "Ferramentas", title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros — encontre a melhor combinação." },
+  settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Integrações e conexões externas do sistema." },
 };
 
 function AdminPage() {
@@ -210,6 +215,7 @@ function AdminPage() {
                 {tab === "followups" && <FollowUpsTab />}
                 {tab === "expenses" && <ExpensesTab />}
                 {tab === "comparator" && <ComparatorTab />}
+                {tab === "settings" && <SettingsTab />}
               </Suspense>
             </div>
           </main>
@@ -227,7 +233,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: cats = [] } = useCategories();
   const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, operation: null, followups: null, comparator: null,
+    dashboard: null, operation: null, followups: null, comparator: null, settings: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
