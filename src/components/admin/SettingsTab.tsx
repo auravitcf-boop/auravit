@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   disconnectGoogleContacts, getGoogleContactsStatus, saveGoogleCredentials,
   setGoogleSyncEnabled, startGoogleAuthorization, testGoogleContacts,
+  updateIntegrationSettings,
 } from "@/lib/google-contacts.functions";
 
 const CARD =
@@ -27,10 +28,17 @@ export function SettingsTab() {
   const toggleSync = useServerFn(setGoogleSyncEnabled);
   const disconnect = useServerFn(disconnectGoogleContacts);
   const testConn = useServerFn(testGoogleContacts);
+  const updateSettings = useServerFn(updateIntegrationSettings);
+
+  const [webhookUrl, setWebhookUrl] = useState("");
 
   const { data: status, isLoading, error } = useQuery({
     queryKey: ["google-contacts-status"],
-    queryFn: () => fetchStatus(),
+    queryFn: async () => {
+      const res = await fetchStatus();
+      if (res.webhookUrl) setWebhookUrl(res.webhookUrl);
+      return res;
+    },
     retry: false,
   });
 
@@ -69,6 +77,18 @@ export function SettingsTab() {
     onError: (e: any) => toast.error(e?.message ?? "Falha ao atualizar"),
   });
 
+  const mUpdateType = useMutation({
+    mutationFn: (type: "google_contacts" | "webhook") => updateSettings({ data: { type, webhookUrl: type === "webhook" ? webhookUrl : status?.webhookUrl } }),
+    onSuccess: () => { invalidate(); toast.success("Tipo de integração atualizado"); },
+    onError: (e: any) => toast.error(e?.message ?? "Falha ao atualizar"),
+  });
+
+  const mSaveWebhook = useMutation({
+    mutationFn: () => updateSettings({ data: { type: "webhook", webhookUrl } }),
+    onSuccess: () => { invalidate(); toast.success("Webhook salvo"); },
+    onError: (e: any) => toast.error(e?.message ?? "URL inválida ou falha ao salvar"),
+  });
+
   if (isLoading) {
     return (
       <div className="grid min-h-[40vh] place-items-center text-sm text-white/50">
@@ -94,23 +114,63 @@ export function SettingsTab() {
   const connected = !!status?.connected;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-      {/* Conta conectada */}
+    <div className="flex flex-col gap-6">
+      {/* Seletor de Tipo */}
       <section className={CARD}>
-        <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-                <PlugZap className="h-5 w-5 text-white/80" />
-              </span>
-              <div>
-                <h2 className="font-display text-lg leading-tight text-white">Google Contatos</h2>
-                <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Estou com duvida em configurar o Google Contatos</p>
-              </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+              <RefreshCw className="h-5 w-5 text-white/80" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg leading-tight text-white">Método de Sincronização</h2>
+              <p className="text-[13px] text-white/55">Escolha como deseja receber os dados de novos clientes.</p>
             </div>
-            <StatusPill connected={connected} />
           </div>
+          <div className="flex gap-1 rounded-2xl bg-black/20 p-1">
+            <button
+              onClick={() => mUpdateType.mutate("google_contacts")}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                status?.integrationType === "google_contacts"
+                  ? "bg-brand text-white shadow-lg"
+                  : "text-white/40 hover:text-white/70"
+              }`}
+            >
+              Google Contatos
+            </button>
+            <button
+              onClick={() => mUpdateType.mutate("webhook")}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                status?.integrationType === "webhook"
+                  ? "bg-brand text-white shadow-lg"
+                  : "text-white/40 hover:text-white/70"
+              }`}
+            >
+              Webhook
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        {/* Google Contatos Section (only visible if selected) */}
+        {status?.integrationType === "google_contacts" && (
+          <>
+            <section className={CARD}>
+              <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
+              <div className="relative">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+                      <PlugZap className="h-5 w-5 text-white/80" />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-lg leading-tight text-white">Google Contatos</h2>
+                      <p className="text-[13px] text-white/55">Sincronização direta com sua conta Google.</p>
+                    </div>
+                  </div>
+                  <StatusPill connected={connected} />
+                </div>
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             {connected ? (
@@ -175,9 +235,63 @@ export function SettingsTab() {
         </div>
       </section>
 
-      {/* Credenciais */}
-      <section className={CARD}>
-        <div className="relative">
+        {/* Webhook Section (only visible if selected) */}
+        {status?.integrationType === "webhook" && (
+          <section className={CARD}>
+            <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+                  <Link2 className="h-5 w-5 text-white/80" />
+                </span>
+                <div>
+                  <h2 className="font-display text-lg leading-tight text-white">Configuração de Webhook</h2>
+                  <p className="text-[13px] text-white/55">Envie os dados dos clientes para qualquer URL externa.</p>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[12.5px] text-white/70">URL do Webhook</Label>
+                  <Input
+                    value={webhookUrl}
+                    onChange={(e) => setWebhookUrl(e.target.value)}
+                    placeholder="https://sua-api.com/webhook"
+                  />
+                  <p className="text-[11px] text-white/40">
+                    O Auravit enviará um POST JSON com os dados do contato.
+                  </p>
+                </div>
+                <Button
+                  className="w-full rounded-full"
+                  onClick={() => mSaveWebhook.mutate()}
+                  disabled={!webhookUrl || mSaveWebhook.isPending}
+                >
+                  {mSaveWebhook.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                  Salvar Webhook
+                </Button>
+              </div>
+
+              <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Sincronização Ativa</div>
+                <div className="mt-1.5 flex items-center gap-2 text-[15px] text-white">
+                  <CheckCircle2 className={`h-4 w-4 ${status?.syncEnabled ? "text-emerald-400" : "text-white/20"}`} />
+                  {status?.syncEnabled ? "Sincronização habilitada" : "Sincronização pausada"}
+                </div>
+                {status?.lastSyncAt && (
+                  <p className="mt-2 text-[12.5px] text-white/45">
+                    Último envio: {new Date(status.lastSyncAt).toLocaleString("pt-BR")}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Credenciais Google (only visible if Google Contacts selected) */}
+        {status?.integrationType === "google_contacts" && (
+          <section className={CARD}>
+            <div className="relative">
           <div className="flex items-center gap-3">
             <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
               <KeyRound className="h-5 w-5 text-white/80" />
@@ -252,6 +366,7 @@ export function SettingsTab() {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 }

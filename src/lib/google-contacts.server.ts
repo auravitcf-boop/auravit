@@ -14,6 +14,8 @@ export const GOOGLE_SCOPES = [
 
 export type GoogleSettingsRow = {
   id: number;
+  integration_type: 'google_contacts' | 'webhook';
+  webhook_url: string | null;
   client_id: string | null;
   client_secret: string | null;
   refresh_token: string | null;
