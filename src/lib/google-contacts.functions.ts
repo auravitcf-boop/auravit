@@ -50,7 +50,7 @@ export const updateIntegrationSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({
     type: z.enum(["google_contacts", "webhook"]),
-    webhookUrl: z.string().url().optional().nullable(),
+    webhookUrl: z.union([z.string().trim().url(), z.literal("")]).optional().nullable(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
