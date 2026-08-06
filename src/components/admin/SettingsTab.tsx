@@ -89,6 +89,12 @@ export function SettingsTab() {
     onError: (e: any) => toast.error(e?.message ?? "URL inválida ou falha ao salvar"),
   });
 
+  const mTriggerTest = useMutation({
+    mutationFn: () => testConn(),
+    onSuccess: () => { invalidate(); toast.success("Webhook de teste disparado!"); },
+    onError: (e: any) => toast.error(e?.message ?? "Falha ao disparar webhook"),
+  });
+
   if (isLoading) {
     return (
       <div className="grid min-h-[40vh] place-items-center text-sm text-white/50">
@@ -269,6 +275,16 @@ export function SettingsTab() {
                 >
                   {mSaveWebhook.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
                   Salvar Webhook
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  className="w-full rounded-full border-brand/30 text-brand hover:bg-brand/5"
+                  onClick={() => mTriggerTest.mutate()}
+                  disabled={!status?.syncEnabled || mTriggerTest.isPending}
+                >
+                  {mTriggerTest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                  Disparar Webhook de Teste
                 </Button>
               </div>
 
