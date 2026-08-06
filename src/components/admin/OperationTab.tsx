@@ -2,12 +2,15 @@ import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
+  Map, Calendar, LayoutDashboard, Route as RouteIcon
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
+import { RoutesTab } from "./RoutesTab";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
@@ -51,6 +54,7 @@ export function OperationTab() {
   const { data: orders = [] } = useOrders();
   const { data: deliverers = [] } = useDeliverers();
   const { data: routes = [] } = useRoutes();
+  const [showRoutesFull, setShowRoutesFull] = useState(false);
 
   const todayOrders = useMemo(() => orders.filter((o) => isToday(o.createdAt)), [orders]);
   const active = useMemo(
@@ -68,102 +72,120 @@ export function OperationTab() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
-          <Radio className="h-3.5 w-3.5 animate-pulse text-leaf" />
-          Painel em tempo real · atualiza automaticamente
-        </div>
         <DelivererManager deliverers={deliverers} />
       </div>
-
-      {/* KPIs */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes"     value={pending.length}     tone="amber" />
-        <Kpi icon={<Boxes className="h-4 w-4" />} label="Em separação"  value={separating.length}  tone="blue" />
-        <Kpi icon={<Truck className="h-4 w-4" />} label="Saíram"        value={delivering.length}  tone="violet" />
-        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Entregues hoje" value={deliveredToday.length} tone="leaf" />
-        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A receber" value={brl(aReceber)}     tone="rose" />
-        <Kpi icon={<MessageCircle className="h-4 w-4" />} label="Aguardando contato" value={aguardandoContato.length} tone="orange" />
-      </div>
-
-      {/* Colunas por status */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Column title="Pendentes / Aceitos" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
-        <Column title="Em separação" icon={<Boxes className="h-4 w-4" />} orders={separating} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
-        <Column title="Saíram para entrega" icon={<Truck className="h-4 w-4" />} orders={delivering} deliverers={deliverers} nextStatus="delivered" nextLabel="Marcar entregue" />
-      </div>
-
-      {aguardandoContato.length > 0 && (
-        <section className="glass rounded-2xl p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 text-orange-500" />
-            <h3 className="font-display text-base">Clientes aguardando contato</h3>
-            <span className="text-xs text-muted-foreground">(pedido parado há mais de 30 min)</span>
+      <Tabs defaultValue="overview" className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-2">
+          <TabsList className="bg-white/5 p-1 h-9 rounded-xl">
+            <TabsTrigger value="overview" className="rounded-lg text-[11px] uppercase tracking-wider px-4 data-[state=active]:bg-brand data-[state=active]:text-white">
+              <LayoutDashboard className="mr-2 h-3.5 w-3.5" /> Visão Geral
+            </TabsTrigger>
+            <TabsTrigger value="routes" className="rounded-lg text-[11px] uppercase tracking-wider px-4 data-[state=active]:bg-brand data-[state=active]:text-white">
+              <RouteIcon className="mr-2 h-3.5 w-3.5" /> Gestão de Rotas
+            </TabsTrigger>
+          </TabsList>
+          
+          <div className="flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
+            <Radio className="h-3.5 w-3.5 animate-pulse text-leaf" />
+            Painel em tempo real
           </div>
-          <ul className="divide-y divide-border/60">
-            {aguardandoContato.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <div className="min-w-0">
-                  <div className="truncate font-medium">{o.clientName}</div>
-                  <div className="text-xs text-muted-foreground">Pedido há {timeAgo(o.createdAt)} · {brl(o.total)}</div>
-                </div>
-                {(() => {
-                  const url = waLink(o.clientPhone);
-                  return url ? (
-                    <a
-                      href={url}
-                      target="_blank" rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
-                    >
-                      <Phone className="h-3 w-3" /> WhatsApp
-                    </a>
-                  ) : null;
-                })()}
-
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Sincronização com Rotas */}
-      <section className="glass rounded-2xl p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Truck className="h-4 w-4 text-brand" />
-            <h3 className="font-display text-base">Rotas de Entrega do Dia</h3>
-          </div>
-          <span className="num text-xs text-muted-foreground">{routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length} rotas hoje</span>
         </div>
-        
-        {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length === 0 ? (
-          <div className="py-6 text-center text-xs text-muted-foreground">Nenhuma rota montada para hoje.</div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {routes
-              .filter(r => r.routeDate === new Date().toISOString().slice(0, 10))
-              .map(r => (
-                <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold">{r.name}</span>
-                    <Badge variant="outline" className={`text-[9px] uppercase ${r.released ? "border-emerald-500/30 text-emerald-400" : "border-amber-500/30 text-amber-400"}`}>
-                      {r.released ? "Liberada" : "Bloqueada"}
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>{r.delivererName ?? "Sem entregador"}</span>
-                    <span>{r.stops.filter(s => s.done).length}/{r.stops.length} entregas</span>
-                  </div>
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
-                    <div 
-                      className="h-full bg-brand transition-all" 
-                      style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} 
-                    />
-                  </div>
-                </div>
-              ))}
+
+        <TabsContent value="overview" className="mt-0 space-y-8 animate-in fade-in duration-300">
+          {/* KPIs */}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes"     value={pending.length}     tone="amber" />
+            <Kpi icon={<Boxes className="h-4 w-4" />} label="Em separação"  value={separating.length}  tone="blue" />
+            <Kpi icon={<Truck className="h-4 w-4" />} label="Saíram"        value={delivering.length}  tone="violet" />
+            <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Entregues hoje" value={deliveredToday.length} tone="leaf" />
+            <Kpi icon={<DollarSign className="h-4 w-4" />} label="A receber" value={brl(aReceber)}     tone="rose" />
+            <Kpi icon={<MessageCircle className="h-4 w-4" />} label="Aguardando contato" value={aguardandoContato.length} tone="orange" />
           </div>
-        )}
-      </section>
+
+          {/* Colunas por status */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Column title="Pendentes / Aceitos" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
+            <Column title="Em separação" icon={<Boxes className="h-4 w-4" />} orders={separating} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
+            <Column title="Saíram para entrega" icon={<Truck className="h-4 w-4" />} orders={delivering} deliverers={deliverers} nextStatus="delivered" nextLabel="Marcar entregue" />
+          </div>
+
+          {aguardandoContato.length > 0 && (
+            <section className="glass rounded-2xl p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 text-orange-500" />
+                <h3 className="font-display text-base">Clientes aguardando contato</h3>
+                <span className="text-xs text-muted-foreground">(pedido parado há mais de 30 min)</span>
+              </div>
+              <ul className="divide-y divide-border/60">
+                {aguardandoContato.map((o) => (
+                  <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{o.clientName}</div>
+                      <div className="text-xs text-muted-foreground">Pedido há {timeAgo(o.createdAt)} · {brl(o.total)}</div>
+                    </div>
+                    {(() => {
+                      const url = waLink(o.clientPhone);
+                      return url ? (
+                        <a
+                          href={url}
+                          target="_blank" rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
+                        >
+                          <Phone className="h-3 w-3" /> WhatsApp
+                        </a>
+                      ) : null;
+                    })()}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Resumo de Rotas */}
+          <section className="glass rounded-2xl p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Truck className="h-4 w-4 text-brand" />
+                <h3 className="font-display text-base">Rotas de Entrega do Dia</h3>
+              </div>
+              <span className="num text-xs text-muted-foreground">{routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length} rotas hoje</span>
+            </div>
+            
+            {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length === 0 ? (
+              <div className="py-6 text-center text-xs text-muted-foreground">Nenhuma rota montada para hoje.</div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {routes
+                  .filter(r => r.routeDate === new Date().toISOString().slice(0, 10))
+                  .map(r => (
+                    <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold">{r.name}</span>
+                        <Badge variant="outline" className={`text-[9px] uppercase ${r.released ? "border-emerald-500/30 text-emerald-400" : "border-amber-500/30 text-amber-400"}`}>
+                          {r.released ? "Liberada" : "Bloqueada"}
+                        </Badge>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>{r.delivererName ?? "Sem entregador"}</span>
+                        <span>{r.stops.filter(s => s.done).length}/{r.stops.length} entregas</span>
+                      </div>
+                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
+                        <div 
+                          className="h-full bg-brand transition-all" 
+                          style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} 
+                        />
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </section>
+        </TabsContent>
+
+        <TabsContent value="routes" className="mt-0 animate-in fade-in duration-300">
+          <RoutesTab />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

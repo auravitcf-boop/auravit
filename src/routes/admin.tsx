@@ -32,7 +32,7 @@ import {
   AdminCommandPalette, CommandKHint, useCommandPaletteHotkey, type AdminTab,
 } from "@/components/admin/AdminCommandPalette";
 
-const TABS = ["dashboard","operation","clients","products","categories","orders","followups","routes","expenses","comparator"] as const;
+const TABS = ["dashboard","operation","clients","products","categories","orders","followups","expenses","comparator"] as const;
 
 const adminSearchSchema = z.object({
   tab: fallback(z.string(), "dashboard").default("dashboard"),
@@ -66,7 +66,6 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
     { id: "clients", label: "Clientes", icon: Users },
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
-    { id: "routes", label: "Rotas de entrega", icon: RouteIcon },
   ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
@@ -84,7 +83,7 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base ativa, contato e histórico de pedidos." },
   orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Criação, descontos e status por operação." },
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos clínicos e reengajamento agendado." },
-  routes:    { eyebrow: "Vendas",      title: "Rotas de entrega", subtitle: "Monte rotas por entregador, com valores a cobrar, contato e endereço." },
+  
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento." },
   comparator:{ eyebrow: "Ferramentas", title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros — encontre a melhor combinação." },
 };
@@ -209,7 +208,6 @@ function AdminPage() {
                 {tab === "clients" && <ClientsTab />}
                 {tab === "orders" && <OrdersTab />}
                 {tab === "followups" && <FollowUpsTab />}
-                {tab === "routes" && <RoutesTab />}
                 {tab === "expenses" && <ExpensesTab />}
                 {tab === "comparator" && <ComparatorTab />}
               </Suspense>
@@ -229,7 +227,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: cats = [] } = useCategories();
   const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, operation: null, followups: null, comparator: null, routes: null,
+    dashboard: null, operation: null, followups: null, comparator: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
