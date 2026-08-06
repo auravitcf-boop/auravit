@@ -114,16 +114,42 @@ export const testGoogleContacts = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const s = await readSettings();
     if (!s) throw new Error("Configuração não encontrada.");
+    
+    const testData = { name: "Auravit • Teste de conexão", phone: "+55 11 90000-0000" };
+
+    if (s.integration_type === "webhook" && s.webhook_url) {
+      try {
+        const res = await fetch(s.webhook_url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "test_sync",
+            timestamp: new Date().toISOString(),
+            data: testData,
+          }),
+        });
+        if (!res.ok) throw new Error(`Webhook [${res.status}]: ${await res.text()}`);
+        await writeSettings({ last_sync_at: new Date().toISOString(), last_error: null });
+        await logSync(testData, "success", "Teste de Webhook manual");
+        return { ok: true };
+      } catch (e: any) {
+        const msg = String(e?.message ?? e);
+        await writeSettings({ last_error: msg });
+        await logSync(testData, "error", msg);
+        throw new Error(msg);
+      }
+    }
+
     try {
       const token = await getAccessToken(s);
       const email = await fetchAccountEmail(token);
-      await upsertContact(token, { name: "Auravit • Teste de conexão", phone: "+55 11 90000-0000" });
+      await upsertContact(token, testData);
       await writeSettings({
         account_email: email ?? s.account_email,
         last_sync_at: new Date().toISOString(),
         last_error: null,
       });
-      await logSync({ name: "Auravit • Teste de conexão" }, "success", "Teste manual");
+      await logSync(testData, "success", "Teste manual");
       return { ok: true, accountEmail: email ?? s.account_email };
     } catch (e: any) {
       const msg = String(e?.message ?? e);
