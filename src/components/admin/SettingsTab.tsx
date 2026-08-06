@@ -245,8 +245,8 @@ export function SettingsTab() {
                   <Link2 className="h-5 w-5 text-white/80" />
                 </span>
                 <div>
-                  <h2 className="font-display text-lg leading-tight text-white">Configuração de Webhook</h2>
-                  <p className="text-[13px] text-white/55">Envie os dados dos clientes para qualquer URL externa.</p>
+                  <h2 className="font-display text-lg leading-tight text-white">Configuração de Webhook (Zapier/Make)</h2>
+                  <p className="text-[13px] text-white/55">Envie os dados dos clientes para o Zapier ou qualquer outro serviço.</p>
                 </div>
               </div>
 
@@ -256,10 +256,10 @@ export function SettingsTab() {
                   <Input
                     value={webhookUrl}
                     onChange={(e) => setWebhookUrl(e.target.value)}
-                    placeholder="https://sua-api.com/webhook"
+                    placeholder="https://hooks.zapier.com/hooks/catch/..."
                   />
                   <p className="text-[11px] text-white/40">
-                    O Auravit enviará um POST JSON com os dados do contato.
+                    O Auravit enviará um POST JSON (compatível com Zapier Webhook) com os dados do contato.
                   </p>
                 </div>
                 <Button
