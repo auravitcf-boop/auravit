@@ -1,6 +1,14 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, Trash2, Truck, UserCog } from "lucide-react";
+import { CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +38,7 @@ export function RoutesTab() {
   const { data: routes = [], isLoading } = useRoutes();
   const { data: deliverers = [] } = useDeliverers();
   const { data: orders = [] } = useOrders();
-  const { save, remove, release, stopDone } = useRouteMutations();
+  const { save, remove, release, stopDone, updateSecurity } = useRouteMutations();
 
   const [editing, setEditing] = useState<null | { id?: string }>(null);
   const [delivererId, setDelivererId] = useState("");
@@ -240,13 +248,53 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => {
-                      const url = `${window.location.origin}/rotas?id=${r.id}`;
-                      navigator.clipboard.writeText(url);
-                      toast.success("Link da rota copiado!");
-                    }} title="Copiar link público">
-                      <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
-                    </Button>
+                    <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+                      <Button size="sm" variant="ghost" className="h-8 rounded-xl px-2.5 text-[11px]" onClick={() => {
+                        const url = `${window.location.origin}/rotas?token=${r.secureToken}`;
+                        navigator.clipboard.writeText(url);
+                        toast.success("Link seguro copiado!");
+                      }} title="Copiar link seguro">
+                        <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
+                      </Button>
+                      
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-xl p-0">
+                            <Shield className="h-3.5 w-3.5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56 rounded-2xl border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
+                          <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Segurança do Link</DropdownMenuLabel>
+                          <DropdownMenuSeparator className="bg-white/10" />
+                          <DropdownMenuItem 
+                            className="text-xs text-rose-400 focus:bg-rose-500/10 focus:text-rose-300"
+                            onClick={() => updateSecurity.mutate({ id: r.id, token: crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
+                          >
+                            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Revogar e Gerar Novo
+                          </DropdownMenuItem>
+                          
+                          <div className="px-2 py-2">
+                            <Label className="mb-1.5 block text-[10px] uppercase text-white/40">Expiração</Label>
+                            <select 
+                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] outline-none"
+                              value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: val ? new Date(val).toISOString() : null });
+                              }}
+                            >
+                              <option value="">Sem expiração</option>
+                              {[1, 6, 12, 24, 48].map(h => {
+                                const d = new Date();
+                                d.setHours(d.getHours() + h);
+                                return <option key={h} value={d.toISOString().slice(0, 16)}>Em {h}h</option>;
+                              })}
+                            </select>
+                          </div>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
                     <Button size="sm" variant="outline" onClick={() => release.mutate({ id: r.id, released: !r.released })}>
                       {r.released ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</> : <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>}
                     </Button>
