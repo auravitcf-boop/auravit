@@ -233,8 +233,8 @@ export function SettingsTab() {
           </div>
         </div>
       </section>
+        )}
 
-        {/* Webhook Section (only visible if selected) */}
         {status?.integrationType === "webhook" && (
           <section className={CARD}>
             <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
