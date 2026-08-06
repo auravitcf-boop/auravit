@@ -263,7 +263,57 @@ export function OrdersTab() {
         order={messageFor}
         onClose={() => setMessageFor(null)}
       />
+
+      <OrderStatusHistoryDialog
+        open={!!historyFor}
+        order={historyFor}
+        onClose={() => setHistoryFor(null)}
+      />
     </div>
+  );
+}
+
+function OrderStatusHistoryDialog({
+  open, order, onClose
+}: {
+  open: boolean;
+  order: Order | null;
+  onClose: () => void;
+}) {
+  if (!order) return null;
+  const history = [...(order.statusHistory || [])].sort((a, b) => b.createdAt - a.createdAt);
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="glass-strong max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
+        </DialogHeader>
+        <div className="mt-4 space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+          {history.length === 0 ? (
+            <div className="text-center py-8 text-sm text-muted-foreground">Nenhum histórico registrado.</div>
+          ) : (
+            history.map((h, i) => (
+              <div key={h.id} className="relative flex gap-4">
+                <div className="flex flex-col items-center">
+                  <div className={`h-3 w-3 rounded-full border-2 border-primary mt-1.5 ${i === 0 ? 'bg-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]' : 'bg-transparent'}`} />
+                  {i < history.length - 1 && <div className="w-px flex-1 bg-border/40 mt-1" />}
+                </div>
+                <div className="pb-6">
+                  <div className="text-xs font-bold text-foreground uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">
+                    {formatDate(h.createdAt)} às {new Date(h.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                  {h.changedByName && (
+                    <div className="text-[10px] text-primary/80 mt-1">Atualizado por: {h.changedByName}</div>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
