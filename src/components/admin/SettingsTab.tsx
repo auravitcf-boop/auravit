@@ -184,7 +184,7 @@ export function SettingsTab() {
             </span>
             <div>
               <h2 className="font-display text-lg leading-tight text-white">Credenciais do app Google</h2>
-              <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Client Secret que eu não sei aonde acho</p>
+              <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Oque seria o client secret?</p>
             </div>
           </div>
 
