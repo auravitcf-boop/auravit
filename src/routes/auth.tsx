@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { digitsOnly, maskPhone } from "@/utils/format";
+import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
@@ -109,6 +110,16 @@ function AuthPage() {
         });
         if (error) throw error;
         const first = (clean.name ?? "").split(" ")[0] || "por aqui";
+        
+        // Sincroniza com Google Contatos (background)
+        syncToGoogleContacts({ 
+          data: { 
+            name: clean.name ?? "Novo Usuário", 
+            email: clean.email,
+            phone: clean.phone ? digitsOnly(clean.phone) : undefined
+          } 
+        }).catch(console.error);
+
         showAlert({
           title: `Bem-vindo(a), ${first}`,
           description: "Sua conta Auravit foi criada com sucesso.",
