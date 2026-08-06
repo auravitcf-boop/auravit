@@ -104,7 +104,7 @@ function RotasPage() {
         ) : routes.length === 0 ? (
           <div className="glass mt-8 rounded-3xl p-10 text-center">
             <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 font-display">Nenhuma rota liberada</p>
+            <p className="mt-3 font-display">Execute esta instrucao no projeto: Corrigir o link de rotas que não funciona e garantir que a navegação para cada rota esteja ativa.</p>
             <p className="mt-1 text-sm text-muted-foreground">Assim que o administrador liberar, ela aparece aqui.</p>
           </div>
         ) : (
