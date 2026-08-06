@@ -14,7 +14,7 @@ import { listProfiles, type StopInput } from "@/services/routes";
 import { StopCard } from "@/components/routes/StopCard";
 
 const selectCls =
-  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-foreground outline-none focus:border-white/25";
+  "h-10 w-full rounded-xl border border-white/10 bg-[#0b1220] px-3 text-sm text-foreground outline-none focus:border-white/25 [&>option]:bg-[#0b1220] [&>option]:text-white";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
