@@ -24,6 +24,8 @@ export type DeliveryRoute = {
   released: boolean;
   status: string;
   notes?: string;
+  secureToken?: string | null;
+  expiresAt?: string | null;
   createdAt: number;
   stops: RouteStop[];
 };
@@ -54,6 +56,8 @@ function mapRoute(r: any): DeliveryRoute {
     released: !!r.released,
     status: r.status ?? "pending",
     notes: r.notes ?? "",
+    secureToken: r.secure_token ?? null,
+    expiresAt: r.expires_at ?? null,
     createdAt: new Date(r.created_at).getTime(),
     stops: (r.delivery_route_stops ?? []).map(mapStop).sort((a: RouteStop, b: RouteStop) => a.position - b.position),
   };
@@ -134,6 +138,17 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
 export async function setRouteReleased(id: string, released: boolean) {
   const { error } = await (supabase as any)
     .from("delivery_routes").update({ released }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function updateRouteSecurity(id: string, secureToken: string | null, expiresAt: string | null) {
+  const { error } = await (supabase as any)
+    .from("delivery_routes")
+    .update({ 
+      secure_token: secureToken,
+      expires_at: expiresAt
+    })
+    .eq("id", id);
   if (error) throw error;
 }
 
