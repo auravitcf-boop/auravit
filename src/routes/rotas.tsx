@@ -12,7 +12,6 @@ import { StopCard } from "@/components/routes/StopCard";
 export const Route = createFileRoute("/rotas")({
   validateSearch: (search: Record<string, unknown>) => ({
     id: (search.id as string) || undefined,
-    token: (search.token as string) || undefined,
   }),
   head: () => ({
     meta: [
