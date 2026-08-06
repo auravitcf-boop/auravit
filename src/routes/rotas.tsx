@@ -47,12 +47,6 @@ function RotasPage() {
   }, [allRoutes, routeId, token]);
 
   const isPublicView = !!routeId || !!token;
-
-  if (loading || meLoading) {
-    return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
-  }
-
-  const isPublicView = !!routeId || !!token;
   const hasExpired = useMemo(() => {
     if (!token) return false;
     const r = allRoutes.find(x => x.secureToken === token);
