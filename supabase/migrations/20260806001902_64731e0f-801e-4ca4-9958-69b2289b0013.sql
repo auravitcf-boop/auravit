@@ -1,0 +1,1 @@
+TRUNCATE public.order_items, public.orders, public.clients CASCADE;
