@@ -136,19 +136,16 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
 }
 
 export async function setRouteReleased(id: string, released: boolean) {
-  const { data: { session } } = await supabase.auth.getSession();
-  console.log("Serviço: Atualizando status da rota", { id, released, hasSession: !!session });
-  
-  const { error } = await supabase
+  // Use explicit table name and cast to avoid any potential auto-gen type issues in this turn
+  const { error } = await (supabase as any)
     .from("delivery_routes")
-    .update({ released } as any)
+    .update({ released })
     .eq("id", id);
     
   if (error) {
-    console.error("Erro Supabase ao atualizar rota:", error);
+    console.error("Supabase error updating route:", error);
     throw error;
   }
-  console.log("Serviço: Rota atualizada com sucesso");
 }
 
 export async function updateRouteSecurity(id: string, secureToken: string | null, expiresAt: string | null) {
