@@ -128,21 +128,42 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const typeStyles = {
-    success: "before:bg-emerald-500",
-    error: "before:bg-rose-500",
-    info: "before:bg-sky-500",
-    warning: "before:bg-amber-500",
+    success: {
+      bar: "before:bg-emerald-500",
+      glow: "shadow-[0_0_100px_-20px_rgba(16,185,129,0.3)]",
+      button: "hover:bg-emerald-50 text-emerald-950",
+    },
+    error: {
+      bar: "before:bg-rose-500",
+      glow: "shadow-[0_0_100px_-20px_rgba(244,63,94,0.3)]",
+      button: "hover:bg-rose-50 text-rose-950",
+    },
+    info: {
+      bar: "before:bg-sky-500",
+      glow: "shadow-[0_0_100px_-20px_rgba(14,165,233,0.3)]",
+      button: "hover:bg-sky-50 text-sky-950",
+    },
+    warning: {
+      bar: "before:bg-amber-500",
+      glow: "shadow-[0_0_100px_-20px_rgba(245,158,11,0.3)]",
+      button: "hover:bg-amber-50 text-amber-950",
+    },
   };
+
+  const currentStyle = options?.type ? typeStyles[options.type] : typeStyles.info;
 
   return (
     <AlertContext.Provider value={{ showAlert }}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[400px] overflow-hidden rounded-[2.5rem] border-white/10 bg-[#0b1220]/90 p-0 shadow-[0_0_100px_-20px_rgba(0,96,192,0.3)] backdrop-blur-[32px] transition-all duration-300">
+        <DialogContent className={cn(
+          "max-w-[400px] overflow-hidden rounded-[2.5rem] border-white/10 bg-[#0b1220]/90 p-0 backdrop-blur-[32px] transition-all duration-300",
+          currentStyle.glow
+        )}>
           <div className={cn(
             "relative flex flex-col items-center px-8 py-10 text-center",
             "before:absolute before:inset-x-0 before:top-0 before:h-1 before:w-full",
-            options?.type ? typeStyles[options.type] : "before:bg-brand"
+            currentStyle.bar
           )}>
             <button
               onClick={() => setOpen(false)}
@@ -169,7 +190,10 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
             <div className="mt-8 w-full">
               <Button 
                 onClick={() => setOpen(false)}
-                className="h-13 w-full rounded-2xl bg-white text-[15px] font-semibold text-[#0b1220] transition hover:bg-white/90 active:scale-[0.98] shadow-lg shadow-white/10"
+                className={cn(
+                  "h-13 w-full rounded-2xl bg-white text-[15px] font-semibold transition active:scale-[0.98] shadow-lg shadow-white/10",
+                  currentStyle.button
+                )}
               >
                 Continuar
               </Button>
