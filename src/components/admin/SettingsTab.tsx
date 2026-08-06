@@ -184,7 +184,7 @@ export function SettingsTab() {
             </span>
             <div>
               <h2 className="font-display text-lg leading-tight text-white">Credenciais do app Google</h2>
-              <p className="text-[13px] text-white/55">OAuth 2.0 — tipo “Aplicativo da Web”.</p>
+              <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Adicione uma orientação passo a passo na aba de configurações para eu conseguir configurar o Google Contatos corretamente, incluindo escopos e onde inserir credenciais.</p>
             </div>
           </div>
 
