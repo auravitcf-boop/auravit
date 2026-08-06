@@ -38,12 +38,11 @@ function RotasPage() {
   const routes = useMemo(() => {
     const filtered = allRoutes.filter(r => {
       if (!r.released) return false;
-      if (token) return r.secureToken === token;
       if (routeId) return r.id === routeId;
       return true; // Se logado, RLS cuida de filtrar apenas as dele
     });
     return filtered;
-  }, [allRoutes, routeId, token]);
+  }, [allRoutes, routeId]);
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
