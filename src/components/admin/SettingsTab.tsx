@@ -171,70 +171,71 @@ export function SettingsTab() {
                 <StatusPill connected={connected} />
               </div>
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            {connected ? (
-              <>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Conta ativa</div>
-                <div className="mt-1.5 flex items-center gap-2 text-[15px] text-white">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  {status?.accountEmail ?? "Conta Google conectada"}
-                </div>
-                {status?.lastSyncAt && (
-                  <p className="mt-2 text-[12.5px] text-white/45">
-                    Última sincronização: {new Date(status.lastSyncAt).toLocaleString("pt-BR")}
+              <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                {connected ? (
+                  <>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Conta ativa</div>
+                    <div className="mt-1.5 flex items-center gap-2 text-[15px] text-white">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      {status?.accountEmail ?? "Conta Google conectada"}
+                    </div>
+                    {status?.lastSyncAt && (
+                      <p className="mt-2 text-[12.5px] text-white/45">
+                        Última sincronização: {new Date(status.lastSyncAt).toLocaleString("pt-BR")}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-white/60">
+                    Cadastre as credenciais e conecte sua conta para habilitar a sincronização.
                   </p>
                 )}
-              </>
-            ) : (
-                <p className="text-sm text-white/60">
-                  Execute esta instrucao no projeto: Implemente um fluxo de conexão com a API do Google Contatos para que eu possa autorizar minha conta e salvar as credenciais com segurança.
-                </p>
-            )}
 
-            {status?.lastError && (
-              <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-200">
-                {status.lastError}
-              </p>
-            )}
+                {status?.lastError && (
+                  <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-[12.5px] text-rose-200">
+                    {status.lastError}
+                  </p>
+                )}
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button
-                onClick={() => mConnect.mutate()}
-                disabled={!status?.hasCredentials || mConnect.isPending}
-                className="rounded-full"
-              >
-                {mConnect.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Link2 className="mr-2 h-4 w-4" />}
-                {connected ? "Reconectar conta" : "Conectar conta Google"}
-              </Button>
-              {connected && (
-                <>
-                  <Button variant="outline" className="rounded-full" onClick={() => mTest.mutate()} disabled={mTest.isPending}>
-                    {mTest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                    Testar conexão
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Button
+                    onClick={() => mConnect.mutate()}
+                    disabled={!status?.hasCredentials || mConnect.isPending}
+                    className="rounded-full"
+                  >
+                    {mConnect.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Link2 className="mr-2 h-4 w-4" />}
+                    {connected ? "Reconectar conta" : "Conectar conta Google"}
                   </Button>
-                  <Button variant="ghost" className="rounded-full text-rose-300 hover:text-rose-200" onClick={() => mDisconnect.mutate()} disabled={mDisconnect.isPending}>
-                    <Unplug className="mr-2 h-4 w-4" /> Desconectar
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
+                  {connected && (
+                    <>
+                      <Button variant="outline" className="rounded-full" onClick={() => mTest.mutate()} disabled={mTest.isPending}>
+                        {mTest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                        Testar conexão
+                      </Button>
+                      <Button variant="ghost" className="rounded-full text-rose-300 hover:text-rose-200" onClick={() => mDisconnect.mutate()} disabled={mDisconnect.isPending}>
+                        <Unplug className="mr-2 h-4 w-4" /> Desconectar
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
 
-          <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4">
-            <div>
-              <div className="text-sm font-medium text-white">Sincronização automática</div>
-              <p className="text-[12.5px] text-white/50">Criar contato no Google ao cadastrar cliente ou nova conta.</p>
+              <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4">
+                <div>
+                  <div className="text-sm font-medium text-white">Sincronização automática</div>
+                  <p className="text-[12.5px] text-white/50">Criar contato no Google ao cadastrar cliente ou nova conta.</p>
+                </div>
+                <Switch
+                  checked={!!status?.syncEnabled}
+                  onCheckedChange={(v) => mToggle.mutate(v)}
+                  disabled={mToggle.isPending}
+                />
+              </div>
             </div>
-            <Switch
-              checked={!!status?.syncEnabled}
-              onCheckedChange={(v) => mToggle.mutate(v)}
-              disabled={mToggle.isPending}
-            />
-          </div>
-        </div>
-      </section>
+          </section>
         )}
 
+        {/* Webhook Section (only visible if selected) */}
         {status?.integrationType === "webhook" && (
           <section className={CARD}>
             <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
@@ -291,81 +292,82 @@ export function SettingsTab() {
         {status?.integrationType === "google_contacts" && (
           <section className={CARD}>
             <div className="relative">
-          <div className="flex items-center gap-3">
-            <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-              <KeyRound className="h-5 w-5 text-white/80" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg leading-tight text-white">Credenciais do app Google</h2>
-              <p className="text-[13px] text-white/55">Execute esta instrucao no projeto: Oque seria o client secret?</p>
-            </div>
-          </div>
+              <div className="flex items-center gap-3">
+                <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+                  <KeyRound className="h-5 w-5 text-white/80" />
+                </span>
+                <div>
+                  <h2 className="font-display text-lg leading-tight text-white">Credenciais do app Google</h2>
+                  <p className="text-[13px] text-white/55">Cadastre as credenciais do seu projeto no Google Cloud.</p>
+                </div>
+              </div>
 
-          <div className="mt-5 space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-[12.5px] text-white/70">Client ID</Label>
-              <Input
-                value={clientId}
-                onChange={(e) => setClientId(e.target.value)}
-                placeholder={status?.clientIdMasked ?? "748630413604-q91kd213plruu6u82arlalismh9i78jf.apps.googleusercontent.com"}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[12.5px] text-white/70">Client Secret</Label>
-              <Input
-                type="password"
-                value={clientSecret}
-                onChange={(e) => setClientSecret(e.target.value)}
-                placeholder={status?.hasCredentials ? "•••••••••• (salvo)" : "GOCSPX-…"}
-              />
-            </div>
-            <Button
-              className="w-full rounded-full"
-              variant="outline"
-              onClick={() => mSave.mutate()}
-              disabled={!clientId || !clientSecret || mSave.isPending}
-            >
-              {mSave.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-              Salvar credenciais
-            </Button>
-          </div>
+              <div className="mt-5 space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[12.5px] text-white/70">Client ID</Label>
+                  <Input
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
+                    placeholder={status?.clientIdMasked ?? "748630413604-q91kd213plruu6u82arlalismh9i78jf.apps.googleusercontent.com"}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12.5px] text-white/70">Client Secret</Label>
+                  <Input
+                    type="password"
+                    value={clientSecret}
+                    onChange={(e) => setClientSecret(e.target.value)}
+                    placeholder={status?.hasCredentials ? "•••••••••• (salvo)" : "GOCSPX-…"}
+                  />
+                </div>
+                <Button
+                  className="w-full rounded-full"
+                  variant="outline"
+                  onClick={() => mSave.mutate()}
+                  disabled={!clientId || !clientSecret || mSave.isPending}
+                >
+                  {mSave.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                  Salvar credenciais
+                </Button>
+              </div>
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
-              URI de redirecionamento autorizado
+              <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
+                  URI de redirecionamento autorizado
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-[12px] text-white/75">
+                    {status?.redirectUri}
+                  </code>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-8 w-8 shrink-0"
+                    onClick={() => {
+                      navigator.clipboard.writeText(status?.redirectUri ?? "");
+                      toast.success("URI copiada");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+                <p className="mt-3 text-[12.5px] leading-relaxed text-white/50">
+                  Cole essa URI em <strong className="text-white/70">Credenciais → OAuth 2.0</strong> no Google Cloud e
+                  habilite a <strong className="text-white/70">People API</strong> no projeto.
+                </p>
+                <a
+                  href="https://console.cloud.google.com/apis/credentials"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-sky-300 hover:text-sky-200"
+                >
+                  Abrir Google Cloud Console <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
             </div>
-            <div className="mt-2 flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-[12px] text-white/75">
-                {status?.redirectUri}
-              </code>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8 shrink-0"
-                onClick={() => {
-                  navigator.clipboard.writeText(status?.redirectUri ?? "");
-                  toast.success("URI copiada");
-                }}
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-white/50">
-              Cole essa URI em <strong className="text-white/70">Credenciais → OAuth 2.0</strong> no Google Cloud e
-              habilite a <strong className="text-white/70">People API</strong> no projeto.
-            </p>
-            <a
-              href="https://console.cloud.google.com/apis/credentials"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-sky-300 hover:text-sky-200"
-            >
-              Abrir Google Cloud Console <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-        </div>
-        </section>
-      )}
+          </section>
+        )}
+      </div>
     </div>
   );
 }
