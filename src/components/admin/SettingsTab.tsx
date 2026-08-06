@@ -89,6 +89,12 @@ export function SettingsTab() {
     onError: (e: any) => toast.error(e?.message ?? "URL inválida ou falha ao salvar"),
   });
 
+  const mTriggerTest = useMutation({
+    mutationFn: () => testConn(),
+    onSuccess: () => { invalidate(); toast.success("Webhook de teste disparado!"); },
+    onError: (e: any) => toast.error(e?.message ?? "Falha ao disparar webhook"),
+  });
+
   if (isLoading) {
     return (
       <div className="grid min-h-[40vh] place-items-center text-sm text-white/50">
