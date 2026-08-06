@@ -73,8 +73,22 @@ export function OrdersTab() {
   const filtered = useMemo(() => {
     return orders
       .filter((o) => (filter === "all" ? true : o.status === filter))
-      .filter((o) => !q.trim() ? true : `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(q.toLowerCase()));
+      .filter((o) => !q.trim() ? true : `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(q.toLowerCase()))
+      .sort((a, b) => b.createdAt - a.createdAt);
   }, [orders, filter, q]);
+
+  const groupedOrders = useMemo(() => {
+    const groups: Record<string, Order[]> = {};
+    filtered.forEach((o) => {
+      const date = new Date(o.createdAt);
+      const startOfWeek = new Date(date);
+      startOfWeek.setDate(date.getDate() - date.getDay());
+      const weekLabel = `Semana de ${startOfWeek.toLocaleDateString("pt-BR")}`;
+      if (!groups[weekLabel]) groups[weekLabel] = [];
+      groups[weekLabel].push(o);
+    });
+    return groups;
+  }, [filtered]);
 
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -112,66 +126,74 @@ export function OrdersTab() {
       {filtered.length === 0 ? (
         <div className="surface p-12 text-center text-sm text-muted-foreground">Nenhum pedido encontrado.</div>
       ) : (
-        <ul className="space-y-2.5">
-          {filtered.map((o) => {
-            const open = expanded === o.id;
-            const { profit, margin } = computeOrderProfit(o, products);
-            const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
-            return (
-              <li key={o.id} className="surface surface-hover overflow-hidden">
-                <div className="flex flex-wrap items-center gap-4 p-4">
-                  <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left">
-                    <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 font-semibold text-sm text-primary">
-                      {o.clientName.slice(0, 1).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
-                        {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
-                        {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
-                        {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
-                        {" · "}<span className={`font-semibold ${profitTone}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
+        <div className="space-y-8">
+          {Object.entries(groupedOrders).map(([week, weekOrders]) => (
+            <div key={week} className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/10" />
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{week}</h3>
+                <div className="h-px flex-1 bg-white/10" />
+              </div>
+              <ul className="space-y-2.5">
+                {weekOrders.map((o) => {
+                  const open = expanded === o.id;
+                  const { profit, margin } = computeOrderProfit(o, products);
+                  const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
+                  return (
+                    <li key={o.id} className="surface surface-hover overflow-hidden">
+                      <div className="flex flex-wrap items-center gap-4 p-4">
+                        <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left">
+                          <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 font-semibold text-sm text-primary">
+                            {o.clientName.slice(0, 1).toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
+                            <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                              {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
+                              {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
+                              {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
+                              {" · "}<span className={`font-semibold ${profitTone}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
+                            </div>
+                          </div>
+                          <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+                        </button>
+
+                        <StatusBadge status={o.status} />
+
+                        <WhatsAppButton
+                          phone={o.clientPhone}
+                          message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
+                          size="md"
+                        />
+
+                        <Select value={o.status} onValueChange={(v) => setStatus.mutate({ id: o.id, status: v as OrderStatus })}>
+                          <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}
+                          </SelectContent>
+                        </Select>
+
+                        <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Mensagem do pedido" title="Gerar mensagem">
+                          <MessageSquareText className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Editar">
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
-                    </div>
-                    <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
-                  </button>
 
-
-                  <StatusBadge status={o.status} />
-
-                  <WhatsAppButton
-                    phone={o.clientPhone}
-                    message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
-                    size="md"
-                  />
-
-                  <Select value={o.status} onValueChange={(v) => setStatus.mutate({ id: o.id, status: v as OrderStatus })}>
-                    <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}
-                    </SelectContent>
-                  </Select>
-
-                  <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Mensagem do pedido" title="Gerar mensagem">
-                    <MessageSquareText className="h-4 w-4" />
-                  </button>
-                  <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Editar">
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-
-                </div>
-
-
-                {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
-              </li>
-            );
-          })}
-        </ul>
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
 
       <OrderFormDialog
