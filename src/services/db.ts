@@ -76,7 +76,7 @@ function mapClient(r: any): Client {
 }
 
 
-function mapOrder(r: any, items: OrderItem[]): Order {
+function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []): Order {
   return {
     id: r.id,
     clientId: r.client_id,
@@ -98,6 +98,18 @@ function mapOrder(r: any, items: OrderItem[]): Order {
     delivererName: r.deliverers?.name ?? null,
     paymentReceived: !!r.payment_received,
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
+    statusHistory: history,
+  };
+}
+
+function mapStatusHistory(r: any): OrderStatusHistory {
+  return {
+    id: r.id,
+    orderId: r.order_id,
+    status: r.status,
+    changedBy: r.changed_by ?? undefined,
+    changedByName: r.changed_by_name ?? undefined,
+    createdAt: new Date(r.created_at).getTime(),
   };
 }
 
