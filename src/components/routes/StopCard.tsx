@@ -79,14 +79,13 @@ export function StopCard({
           </p>
           <div className="grid grid-cols-2 gap-2 text-xs">
             {[1, 2, 3, 4, 5, 6, 10, 12].map((parcela) => {
-              // Simulação simples: 1x sem juros, demais com juros progressivos (exemplo ilustrativo)
-              const rate = parcela === 1 ? 1 : 1 + (parcela * 0.02);
-              const totalComJuros = amount * rate;
-              const valorParcela = totalComJuros / parcela;
+              // Simulação simples de parcelas com juros
+              const isSingle = parcela === 1;
+              const valorParcela = isSingle ? amount : (amount * (1 + (parcela * 0.018))) / parcela;
               return (
-                <div key={parcela} className="flex justify-between border-b border-white/5 py-1 last:border-0">
-                  <span className="text-white/50">{parcela}x</span>
-                  <span className="font-medium text-white/90">{brl(valorParcela)}</span>
+                <div key={parcela} className="flex justify-between border-b border-white/5 py-1.5 last:border-0">
+                  <span className="text-white/50">{parcela}x {isSingle ? "à vista" : ""}</span>
+                  <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}</span>
                 </div>
               );
             })}
