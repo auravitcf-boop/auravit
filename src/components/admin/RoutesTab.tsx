@@ -300,7 +300,6 @@ export function RoutesTab() {
                       variant="outline" 
                       disabled={release.isPending}
                       onClick={() => {
-                        console.log("Liberando/Bloqueando rota:", r.id, !r.released);
                         release.mutate({ id: r.id, released: !r.released });
                       }}
                     >
