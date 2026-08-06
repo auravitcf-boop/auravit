@@ -89,7 +89,7 @@ function RotasPage() {
       <main className="container mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display text-2xl">Minhas rotas</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Você vê apenas as rotas liberadas para você. Rotas ainda não liberadas ficam ocultas.
+          Execute esta instrucao no projeto: Link de rotas não funciona
         </p>
 
         {!me && !isPublicView ? (
