@@ -3,6 +3,7 @@ import type {
   Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
+import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 export type Favorite = { id: string; productId: string; createdAt: number };
 
@@ -267,6 +268,10 @@ export async function upsertClient(c: Partial<Client> & { name: string; whatsapp
   }
   const { data, error } = await supabase.from("clients").insert({ name: c.name, whatsapp: c.whatsapp }).select().single();
   if (error) throw error;
+  
+  // Sincroniza com Google Contatos (background)
+  syncToGoogleContacts({ data: { name: c.name, phone: c.whatsapp } }).catch(console.error);
+  
   return mapClient(data);
 }
 export async function deleteClient(id: string) {
