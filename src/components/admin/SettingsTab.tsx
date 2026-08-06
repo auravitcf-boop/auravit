@@ -364,9 +364,8 @@ export function SettingsTab() {
             </a>
           </div>
         </div>
-      </section>
-        )}
-      </div>
+        </section>
+      )}
     </div>
   );
 }
