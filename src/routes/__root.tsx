@@ -51,7 +51,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-3xl p-10 text-center">
-        <h1 className="font-display text-2xl">Execute esta instrucao no projeto: /rotas{"\n\n"}Algo deu errado</h1>
+        <h1 className="font-display text-2xl">Execute esta instrucao no projeto: Execute esta instrucao no projeto: /rotas Algo deu errado</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Tente novamente ou retorne à tela inicial.
         </p>
