@@ -1,40 +1,137 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  assertAdmin, buildAuthUrl, createContact, fetchAccountEmail,
+  getAccessToken, logSync, readSettings, writeSettings,
+} from "@/lib/google-contacts.server";
 
-const googleContactSchema = z.object({
-  name: z.string(),
+const contactSchema = z.object({
+  name: z.string().min(1),
   phone: z.string().optional(),
   email: z.string().email().optional(),
 });
 
-/**
- * Sincroniza um contato com o Google Contatos via Gateway Lovable.
- * Esta função deve ser chamada sempre que um novo cliente ou usuário for criado.
- */
-export const syncToGoogleContacts = createServerFn({ method: "POST" })
-  .inputValidator((data) => googleContactSchema.parse(data))
-  .handler(async ({ data }) => {
-    // Nota: Em uma implementação real com o conector standard_connectors, 
-    // usaríamos LOVABLE_API_KEY para chamar o gateway do conector google_contacts.
-    // Como estamos em um ambiente de desenvolvimento e o conector precisa ser configurado pelo usuário,
-    // deixamos a estrutura pronta para a integração.
-    
-    console.log("Sincronizando com Google Contatos:", data);
-    
-    // Simulação de chamada ao Gateway (placeholder para quando o conector estiver ativo)
-    // const response = await fetch(`${process.env.LOVABLE_GATEWAY_URL}/google-contacts/v1/people:createContact`, {
-    //   method: 'POST',
-    //   headers: {
-    //     'Authorization': `Bearer ${process.env.LOVABLE_API_KEY}`,
-    //     'Content-Type': 'application/json'
-    //   },
-    //   body: JSON.stringify({
-    //     names: [{ givenName: data.name }],
-    //     phoneNumbers: data.phone ? [{ value: data.phone }] : [],
-    //     emailAddresses: data.email ? [{ value: data.email }] : [],
-    //   })
-    // });
+const credentialsSchema = z.object({
+  clientId: z.string().min(10),
+  clientSecret: z.string().min(10),
+});
 
-    return { success: true, message: "Sincronização agendada" };
+function originFromRequest() {
+  const url = new URL(getRequest().url);
+  return `${url.protocol}//${url.host}`;
+}
+
+/** Status da integração (nunca devolve segredos). */
+export const getGoogleContactsStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const s = await readSettings();
+    return {
+      hasCredentials: !!(s?.client_id && s?.client_secret),
+      connected: !!s?.refresh_token,
+      accountEmail: s?.account_email ?? null,
+      syncEnabled: s?.sync_enabled ?? true,
+      lastSyncAt: s?.last_sync_at ?? null,
+      lastError: s?.last_error ?? null,
+      clientIdMasked: s?.client_id ? `${s.client_id.slice(0, 12)}…` : null,
+      redirectUri: `${originFromRequest()}/api/public/google-contacts-callback`,
+    };
+  });
+
+/** Salva o Client ID/Secret do app Google do cliente. */
+export const saveGoogleCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => credentialsSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    await writeSettings({
+      client_id: data.clientId.trim(),
+      client_secret: data.clientSecret.trim(),
+      last_error: null,
+    });
+    return { ok: true };
+  });
+
+/** Gera a URL de consentimento do Google. */
+export const startGoogleAuthorization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const s = await readSettings();
+    if (!s?.client_id) throw new Error("Cadastre o Client ID e o Client Secret antes de conectar.");
+    const state = crypto.randomUUID();
+    await writeSettings({ oauth_state: state });
+    const redirectUri = `${originFromRequest()}/api/public/google-contacts-callback`;
+    return { url: buildAuthUrl(s.client_id, redirectUri, state), redirectUri };
+  });
+
+/** Liga/desliga a sincronização automática. */
+export const setGoogleSyncEnabled = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ enabled: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    await writeSettings({ sync_enabled: data.enabled });
+    return { ok: true };
+  });
+
+/** Desconecta a conta Google (mantém as credenciais do app). */
+export const disconnectGoogleContacts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    await writeSettings({ refresh_token: null, account_email: null, oauth_state: null, last_error: null });
+    return { ok: true };
+  });
+
+/** Cria um contato de teste para validar a conexão. */
+export const testGoogleContacts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const s = await readSettings();
+    if (!s) throw new Error("Configuração não encontrada.");
+    try {
+      const token = await getAccessToken(s);
+      const email = await fetchAccountEmail(token);
+      await createContact(token, { name: "Auravit • Teste de conexão", phone: "+55 11 90000-0000" });
+      await writeSettings({
+        account_email: email ?? s.account_email,
+        last_sync_at: new Date().toISOString(),
+        last_error: null,
+      });
+      await logSync({ name: "Auravit • Teste de conexão" }, "success", "Teste manual");
+      return { ok: true, accountEmail: email ?? s.account_email };
+    } catch (e: any) {
+      const msg = String(e?.message ?? e);
+      await writeSettings({ last_error: msg });
+      await logSync({ name: "Teste de conexão" }, "error", msg);
+      throw new Error(msg);
+    }
+  });
+
+/** Sincroniza um contato. Chamada em background ao criar cliente/conta. */
+export const syncToGoogleContacts = createServerFn({ method: "POST" })
+  .inputValidator((d) => contactSchema.parse(d))
+  .handler(async ({ data }) => {
+    const s = await readSettings();
+    if (!s?.refresh_token || !s.sync_enabled) {
+      return { success: false, message: "Integração inativa" };
+    }
+    try {
+      const token = await getAccessToken(s);
+      await createContact(token, data);
+      await writeSettings({ last_sync_at: new Date().toISOString(), last_error: null });
+      await logSync(data, "success");
+      return { success: true, message: "Contato sincronizado" };
+    } catch (e: any) {
+      const msg = String(e?.message ?? e);
+      console.error("Falha ao sincronizar com Google Contatos:", msg);
+      await writeSettings({ last_error: msg });
+      await logSync(data, "error", msg);
+      return { success: false, message: msg };
+    }
   });
