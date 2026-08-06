@@ -194,7 +194,7 @@ export function SettingsTab() {
               <Input
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                placeholder={status?.clientIdMasked ?? "000000-xxxx.apps.googleusercontent.com"}
+                placeholder={status?.clientIdMasked ?? "748630413604-q91kd213plruu6u82arlalismh9i78jf.apps.googleusercontent.com"}
               />
             </div>
             <div className="space-y-1.5">
