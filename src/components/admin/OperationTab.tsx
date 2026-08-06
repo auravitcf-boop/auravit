@@ -299,10 +299,16 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] text-[11px]"><SelectValue placeholder="Pagamento" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">—</SelectItem>
-              {METHODS.map((m) => <SelectItem key={m} value={m}>{PAYMENT_LABELS[m]}</SelectItem>)}
+            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+              <SelectValue placeholder="Pagamento" />
+            </SelectTrigger>
+            <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
+              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white">—</SelectItem>
+              {METHODS.map((m) => (
+                <SelectItem key={m} value={m} className="text-[11px] focus:bg-white/10 focus:text-white">
+                  {PAYMENT_LABELS[m]}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
