@@ -157,7 +157,6 @@ function AdminPage() {
                 <span className="tracking-[0.14em] uppercase text-white">{meta.title}</span>
               </nav>
               <div className="ml-auto flex items-center gap-2">
-                <CommandKHint onClick={() => setPaletteOpen(true)} />
                 <div className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 sm:flex">
                   <span className="relative inline-flex h-1.5 w-1.5">
                     <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping" />
