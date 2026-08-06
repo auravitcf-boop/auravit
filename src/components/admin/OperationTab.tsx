@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
-  Map, Calendar
+  Map, Calendar, LayoutDashboard, Route as RouteIcon
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
@@ -10,6 +10,7 @@ import { RoutesTab } from "./RoutesTab";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
