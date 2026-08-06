@@ -283,7 +283,7 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 export async function listOrders(): Promise<Order[]> {
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*), deliverers(name)")
+    .select("*, order_items(*), deliverers(name), order_status_history(*)")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r: any) =>
@@ -292,6 +292,9 @@ export async function listOrders(): Promise<Order[]> {
       (r.order_items ?? [])
         .map(mapOrderItem)
         .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
+      (r.order_status_history ?? [])
+        .map(mapStatusHistory)
+        .sort((a: OrderStatusHistory, b: OrderStatusHistory) => a.createdAt - b.createdAt),
     ),
   );
 }
