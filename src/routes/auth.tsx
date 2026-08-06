@@ -88,15 +88,7 @@ function AuthPage() {
           email: clean.email, password: clean.password,
         });
         if (error) throw error;
-        const meta = (data.user?.user_metadata ?? {}) as { name?: string };
-        const rawName = (meta.name ?? clean.email.split("@")[0] ?? "").trim();
-        const first = rawName.split(" ")[0] || "por aqui";
-        
-        showAlert({
-          title: "Login realizado",
-          description: `Bem-vindo de volta, ${first}.`,
-          type: "success"
-        });
+        // Sucesso silencioso, o useEffect redireciona.
 
 
       } else {
@@ -109,8 +101,6 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        const first = (clean.name ?? "").split(" ")[0] || "por aqui";
-        
         // Sincroniza com Google Contatos (background)
         syncToGoogleContacts({ 
           data: { 
@@ -119,12 +109,7 @@ function AuthPage() {
             phone: clean.phone ? digitsOnly(clean.phone) : undefined
           } 
         }).catch(console.error);
-
-        showAlert({
-          title: `Bem-vindo(a), ${first}`,
-          description: "Sua conta Auravit foi criada com sucesso.",
-          type: "success"
-        });
+        // Sucesso silencioso, o useEffect redireciona.
 
       }
 
