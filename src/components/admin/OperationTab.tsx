@@ -71,7 +71,6 @@ export function OperationTab() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between gap-3">
       <Tabs defaultValue="overview" className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-2">
           <TabsList className="bg-white/5 p-1 h-9 rounded-xl">
