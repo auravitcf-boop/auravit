@@ -22,7 +22,7 @@ const signupSchema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80, "Nome muito longo"),
   phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
   email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
-  password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres").max(200, "Senha muito longa"),
+  password: z.string().min(1, "Informe a senha").max(200, "Senha muito longa"),
 });
 
 
@@ -57,12 +57,8 @@ function AuthPage() {
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
-    if (m.includes("pwned") || m.includes("leaked") || m.includes("compromised") ||
-        m.includes("weak") || m.includes("easy to guess"))
-      return "Essa senha é fraca ou já apareceu em vazamentos. Escolha outra, com no mínimo 8 caracteres e misturando letras, números e símbolos.";
     if (m.includes("invalid login credentials")) return "Email ou senha incorretos.";
     if (m.includes("user already registered")) return "Este email já tem cadastro. Faça login.";
-    if (m.includes("password should be")) return "A senha precisa ter pelo menos 8 caracteres.";
     return msg;
   };
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { CalendarDays, Lock, Truck } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
@@ -10,6 +10,9 @@ import { useMyDeliverer, useRoutes, useRouteMutations } from "@/hooks/useRoutes"
 import { StopCard } from "@/components/routes/StopCard";
 
 export const Route = createFileRoute("/rotas")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    id: (search.id as string) || undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Minhas rotas de entrega | Auravit" },
@@ -26,26 +29,38 @@ export const Route = createFileRoute("/rotas")({
 
 function RotasPage() {
   const navigate = useNavigate();
+  const { id: routeId } = Route.useSearch();
   const { session, loading } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
-  const { data: routes = [], isLoading } = useRoutes();
+  const { data: allRoutes = [], isLoading } = useRoutes();
   const { stopDone } = useRouteMutations();
 
-  useEffect(() => {
-    if (!loading && !session) navigate({ to: "/auth", replace: true });
-  }, [loading, session, navigate]);
+  const routes = useMemo(() => {
+    if (routeId) {
+      return allRoutes.filter(r => r.id === routeId && r.released);
+    }
+    return allRoutes;
+  }, [allRoutes, routeId]);
+
+  const isPublicView = !!routeId;
 
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
-  if (!session) return null;
+
+  if (!isPublicView && !session) {
+    navigate({ to: "/auth", replace: true });
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/40 via-background to-background">
       <header className="border-b border-border/60 bg-background/70 backdrop-blur-md">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo /></Link>
-          <span className="text-xs text-muted-foreground">{me?.name ?? session.user.email}</span>
+          <span className="text-xs text-muted-foreground">
+            {isPublicView ? "Link de Acesso Direto" : (me?.name ?? session?.user?.email)}
+          </span>
         </div>
       </header>
 
@@ -55,7 +70,7 @@ function RotasPage() {
           Você vê apenas as rotas liberadas para você. Rotas ainda não liberadas ficam ocultas.
         </p>
 
-        {!me ? (
+        {!me && !isPublicView ? (
           <div className="glass mt-8 rounded-3xl p-10 text-center">
             <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
             <p className="mt-3 font-display">Conta sem entregador vinculado</p>
