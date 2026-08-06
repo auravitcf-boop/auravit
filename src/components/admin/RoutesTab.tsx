@@ -276,7 +276,7 @@ export function RoutesTab() {
                           <div className="px-2 py-2">
                             <Label className="mb-1.5 block text-[10px] uppercase text-white/40">Expiração</Label>
                             <select 
-                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] outline-none"
+                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5 backdrop-blur-md px-2 text-[11px] outline-none transition-all hover:bg-white/10"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
                               onChange={(e) => {
                                 const val = e.target.value;
