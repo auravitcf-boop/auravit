@@ -58,6 +58,7 @@ function mapRoute(r: any): DeliveryRoute {
     notes: r.notes ?? "",
     secureToken: r.secure_token ?? null,
     expiresAt: r.expires_at ?? null,
+    released: !!r.released,
     createdAt: new Date(r.created_at).getTime(),
     stops: (r.delivery_route_stops ?? []).map(mapStop).sort((a: RouteStop, b: RouteStop) => a.position - b.position),
   };
