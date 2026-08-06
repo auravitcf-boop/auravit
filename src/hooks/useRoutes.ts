@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  listRoutes, saveRoute, deleteRoute, setRouteReleased, setStopDone, getMyDeliverer,
+  listRoutes, saveRoute, deleteRoute, setRouteReleased, setStopDone, getMyDeliverer, updateRouteSecurity,
   type RouteInput, type StopInput,
 } from "@/services/routes";
 
@@ -27,6 +27,10 @@ export function useRouteMutations() {
     }),
     stopDone: useMutation({
       mutationFn: ({ id, done }: { id: string; done: boolean }) => setStopDone(id, done),
+      onSuccess: invalidate,
+    }),
+    updateSecurity: useMutation({
+      mutationFn: ({ id, token, expiresAt }: { id: string; token: string | null; expiresAt: string | null }) => updateRouteSecurity(id, token, expiresAt),
       onSuccess: invalidate,
     }),
   };
