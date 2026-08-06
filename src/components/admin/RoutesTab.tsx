@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X } from "lucide-react";
+import { 
+  CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
+  CreditCard, QrCode, Receipt, Banknote, Landmark
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -178,7 +181,11 @@ export function RoutesTab() {
                     <select className={selectCls} value={s.paymentMethod ?? ""}
                       onChange={(e) => patchStop(i, { paymentMethod: (e.target.value || null) as PaymentMethod | null })}>
                       <option value="">Forma de pagamento…</option>
-                      {Object.entries(PAYMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      <option value="pix">📱 Pix</option>
+                      <option value="cartao">💳 Cartão</option>
+                      <option value="boleto">📄 Boleto</option>
+                      <option value="dinheiro">💵 Dinheiro</option>
+                      <option value="transferencia">🏦 Transferência</option>
                     </select>
                     <Button variant="ghost" size="icon" onClick={() => removeStop(i)} aria-label="Remover entrega">
                       <Trash2 className="h-4 w-4 text-destructive" />

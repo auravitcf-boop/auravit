@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
-  Map, Calendar, LayoutDashboard, Route as RouteIcon
+  Map, Calendar, LayoutDashboard, Route as RouteIcon,
+  CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
@@ -310,11 +311,21 @@ function OrderCard({
             </SelectTrigger>
             <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
               <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white">—</SelectItem>
-              {METHODS.map((m) => (
-                <SelectItem key={m} value={m} className="text-[11px] focus:bg-white/10 focus:text-white">
-                  {PAYMENT_LABELS[m]}
-                </SelectItem>
-              ))}
+              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white">
+                <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.pix}</div>
+              </SelectItem>
+              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white">
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.cartao}</div>
+              </SelectItem>
+              <SelectItem value="boleto" className="text-[11px] focus:bg-white/10 focus:text-white">
+                <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.boleto}</div>
+              </SelectItem>
+              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white">
+                <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.dinheiro}</div>
+              </SelectItem>
+              <SelectItem value="transferencia" className="text-[11px] focus:bg-white/10 focus:text-white">
+                <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.transferencia}</div>
+              </SelectItem>
             </SelectContent>
           </Select>
           <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
