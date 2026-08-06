@@ -53,6 +53,7 @@ export function OperationTab() {
   const { data: orders = [] } = useOrders();
   const { data: deliverers = [] } = useDeliverers();
   const { data: routes = [] } = useRoutes();
+  const [showRoutesFull, setShowRoutesFull] = useState(false);
 
   const todayOrders = useMemo(() => orders.filter((o) => isToday(o.createdAt)), [orders]);
   const active = useMemo(
