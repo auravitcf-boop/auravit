@@ -4,7 +4,7 @@ import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon,
+  ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
 } from "lucide-react";
 import { toast } from "sonner";
 
