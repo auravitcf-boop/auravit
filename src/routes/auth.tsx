@@ -90,22 +90,10 @@ function AuthPage() {
         const meta = (data.user?.user_metadata ?? {}) as { name?: string };
         const rawName = (meta.name ?? clean.email.split("@")[0] ?? "").trim();
         const first = rawName.split(" ")[0] || "por aqui";
-        const now = new Date();
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const tzShort = tz.split("/").pop()?.replace(/_/g, " ") ?? tz;
-        const hourLabel = new Intl.DateTimeFormat("pt-BR", {
-          hour: "2-digit", minute: "2-digit", timeZone: tz,
-        }).format(now);
-        const h = now.getHours();
-        const period =
-          h < 5 ? { saud: "Boa madrugada", note: "A calmaria da madrugada é sua — bons momentos para focar." }
-          : h < 12 ? { saud: "Bom dia", note: "Comece o dia com energia — seu catálogo está pronto." }
-          : h < 18 ? { saud: "Boa tarde", note: "Uma tarde produtiva combina com escolhas certas." }
-          : h < 22 ? { saud: "Boa noite", note: "Fim de dia merecido — aproveite com tranquilidade." }
-          : { saud: "Boa noite", note: "Silêncio da noite: o momento ideal para decisões refinadas." };
+        
         showAlert({
-          title: `${period.saud}, ${first}`,
-          description: `${period.note} · ${hourLabel} • ${tzShort}`,
+          title: "Login realizado",
+          description: `Bem-vindo de volta, ${first}.`,
           type: "success"
         });
 
