@@ -208,7 +208,6 @@ function AdminPage() {
                 {tab === "clients" && <ClientsTab />}
                 {tab === "orders" && <OrdersTab />}
                 {tab === "followups" && <FollowUpsTab />}
-                {tab === "routes" && <RoutesTab />}
                 {tab === "expenses" && <ExpensesTab />}
                 {tab === "comparator" && <ComparatorTab />}
               </Suspense>
