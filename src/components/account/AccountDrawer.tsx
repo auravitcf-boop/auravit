@@ -82,7 +82,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
             </span>
             <div className="pr-1">
               <h2 className="font-display text-lg leading-tight group-hover:text-primary">
-                Olá{client?.name ? `, ${client.name.split(" ")[0]}` : ""}
+                Olá
               </h2>
               {session?.user?.email && (
                 <p className="text-[11px] text-muted-foreground">{session.user.email}</p>
