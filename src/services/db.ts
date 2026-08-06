@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product,
+  Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 
@@ -76,7 +76,7 @@ function mapClient(r: any): Client {
 }
 
 
-function mapOrder(r: any, items: OrderItem[]): Order {
+function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []): Order {
   return {
     id: r.id,
     clientId: r.client_id,
@@ -98,6 +98,18 @@ function mapOrder(r: any, items: OrderItem[]): Order {
     delivererName: r.deliverers?.name ?? null,
     paymentReceived: !!r.payment_received,
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
+    statusHistory: history,
+  };
+}
+
+function mapStatusHistory(r: any): OrderStatusHistory {
+  return {
+    id: r.id,
+    orderId: r.order_id,
+    status: r.status,
+    changedBy: r.changed_by ?? undefined,
+    changedByName: r.changed_by_name ?? undefined,
+    createdAt: new Date(r.created_at).getTime(),
   };
 }
 
@@ -271,7 +283,7 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 export async function listOrders(): Promise<Order[]> {
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*), deliverers(name)")
+    .select("*, order_items(*), deliverers(name), order_status_history(*)")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r: any) =>
@@ -280,6 +292,9 @@ export async function listOrders(): Promise<Order[]> {
       (r.order_items ?? [])
         .map(mapOrderItem)
         .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
+      (r.order_status_history ?? [])
+        .map(mapStatusHistory)
+        .sort((a: OrderStatusHistory, b: OrderStatusHistory) => a.createdAt - b.createdAt),
     ),
   );
 }

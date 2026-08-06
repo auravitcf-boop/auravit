@@ -52,6 +52,15 @@ export type OrderItem = {
   lineTotal?: number;
 };
 
+export type OrderStatusHistory = {
+  id: string;
+  orderId: string;
+  status: OrderStatus;
+  changedBy?: string;
+  changedByName?: string;
+  createdAt: number;
+};
+
 export type OrderStatus =
   | "pending"
   | "received"
@@ -62,9 +71,10 @@ export type OrderStatus =
   | "completed"
   | "cancelled";
 
+
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
-  received: "Recebido",
+  received: "Aceito",
   confirmed: "Confirmado",
   separating: "Em separação",
   delivering: "Saiu para entrega",
@@ -103,6 +113,7 @@ export type Order = {
   delivererName?: string | null;
   paymentReceived?: boolean;
   paymentMethod?: PaymentMethod | null;
+  statusHistory?: OrderStatusHistory[];
 };
 
 export type Deliverer = {

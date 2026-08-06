@@ -250,6 +250,8 @@ export function useRealtimeOperations(enabled: boolean = true) {
         () => qc.invalidateQueries({ queryKey: ["orders"] }))
       .on("postgres_changes", { event: "*", schema: "public", table: "deliverers" },
         () => qc.invalidateQueries({ queryKey: ["deliverers"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_status_history" },
+        () => qc.invalidateQueries({ queryKey: ["orders"] }))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [enabled, qc]);

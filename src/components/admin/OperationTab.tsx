@@ -87,7 +87,7 @@ export function OperationTab() {
 
       {/* Colunas por status */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Column title="Pendentes / Confirmados" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
+        <Column title="Pendentes / Aceitos" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
         <Column title="Em separação" icon={<Boxes className="h-4 w-4" />} orders={separating} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
         <Column title="Saíram para entrega" icon={<Truck className="h-4 w-4" />} orders={delivering} deliverers={deliverers} nextStatus="delivered" nextLabel="Marcar entregue" />
       </div>
