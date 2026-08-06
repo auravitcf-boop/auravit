@@ -11,7 +11,9 @@ const contactSchema = z.object({
   name: z.string().min(1),
   phone: z.string().optional(),
   email: z.string().email().optional(),
+  notes: z.string().optional(),
 });
+
 
 const credentialsSchema = z.object({
   clientId: z.string().min(10),

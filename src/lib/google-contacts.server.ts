@@ -137,7 +137,7 @@ export async function findContact(
 /** Cria (ou atualiza se já existir) um contato na conta conectada. */
 export async function upsertContact(
   accessToken: string,
-  contact: { name: string; phone?: string; email?: string }
+  contact: { name: string; phone?: string; email?: string; notes?: string }
 ) {
   const existingResourceName = await findContact(accessToken, { phone: contact.phone, email: contact.email });
 
@@ -145,7 +145,9 @@ export async function upsertContact(
     names: [{ givenName: contact.name }],
     phoneNumbers: contact.phone ? [{ value: contact.phone }] : [],
     emailAddresses: contact.email ? [{ value: contact.email }] : [],
+    biographies: contact.notes ? [{ value: contact.notes, contentType: "TEXT_PLAIN" }] : [],
   };
+
 
   if (existingResourceName) {
     // Atualiza contato existente
@@ -156,7 +158,7 @@ export async function upsertContact(
     if (!getRes.ok) throw new Error(`Falha ao obter contato para atualização: ${await getRes.text()}`);
     const existingPerson = await getRes.json() as { etag: string };
 
-    const updateRes = await fetch(`${PEOPLE_API}/${existingResourceName}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses`, {
+    const updateRes = await fetch(`${PEOPLE_API}/${existingResourceName}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses,biographies`, {
       method: "PATCH",
       headers: {
         Authorization: `Bearer ${accessToken}`,

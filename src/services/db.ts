@@ -4,6 +4,8 @@ import type {
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
+import { digitsOnly } from "@/utils/format";
+
 
 export type Favorite = { id: string; productId: string; createdAt: number };
 
@@ -270,7 +272,7 @@ export async function upsertClient(c: Partial<Client> & { name: string; whatsapp
   if (error) throw error;
   
   // Sincroniza com Google Contatos (background)
-  syncToGoogleContacts({ data: { name: c.name, phone: c.whatsapp } }).catch(console.error);
+  syncToGoogleContacts({ data: { name: c.name, phone: digitsOnly(c.whatsapp) } }).catch(console.error);
   
   return mapClient(data);
 }
