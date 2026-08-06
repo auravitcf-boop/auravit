@@ -32,7 +32,7 @@ import {
   AdminCommandPalette, CommandKHint, useCommandPaletteHotkey, type AdminTab,
 } from "@/components/admin/AdminCommandPalette";
 
-const TABS = ["dashboard","operation","clients","products","categories","orders","followups","routes","expenses","comparator"] as const;
+const TABS = ["dashboard","operation","clients","products","categories","orders","followups","expenses","comparator"] as const;
 
 const adminSearchSchema = z.object({
   tab: fallback(z.string(), "dashboard").default("dashboard"),
