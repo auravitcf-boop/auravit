@@ -257,10 +257,10 @@ export function RoutesTab() {
                   <div className="flex flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
                       <Button size="sm" variant="ghost" className="h-8 rounded-xl px-2.5 text-[11px]" onClick={() => {
-                        const url = `${window.location.origin}/rotas?token=${r.secureToken}`;
+                        const url = `${window.location.origin}/rotas?id=${r.id}`;
                         navigator.clipboard.writeText(url);
-                        toast.success("Link seguro copiado!");
-                      }} title="Copiar link seguro">
+                        toast.success("Link da rota copiado!");
+                      }} title="Copiar link da rota">
                         <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
                       </Button>
                       
@@ -275,9 +275,9 @@ export function RoutesTab() {
                           <DropdownMenuSeparator className="bg-white/10" />
                           <DropdownMenuItem 
                             className="text-xs text-rose-400 focus:bg-rose-500/10 focus:text-rose-300"
-                            onClick={() => updateSecurity.mutate({ id: r.id, token: crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
+                            onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
                           >
-                            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Revogar e Gerar Novo
+                            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
                           </DropdownMenuItem>
                           
                           <div className="px-2 py-2">

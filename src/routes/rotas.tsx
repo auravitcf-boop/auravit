@@ -12,7 +12,6 @@ import { StopCard } from "@/components/routes/StopCard";
 export const Route = createFileRoute("/rotas")({
   validateSearch: (search: Record<string, unknown>) => ({
     id: (search.id as string) || undefined,
-    token: (search.token as string) || undefined,
   }),
   head: () => ({
     meta: [
@@ -30,7 +29,7 @@ export const Route = createFileRoute("/rotas")({
 
 function RotasPage() {
   const navigate = useNavigate();
-  const { id: routeId, token } = Route.useSearch();
+  const { id: routeId } = Route.useSearch();
   const { session, loading } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes();
@@ -39,30 +38,29 @@ function RotasPage() {
   const routes = useMemo(() => {
     const filtered = allRoutes.filter(r => {
       if (!r.released) return false;
-      if (token) return r.secureToken === token;
       if (routeId) return r.id === routeId;
       return true; // Se logado, RLS cuida de filtrar apenas as dele
     });
     return filtered;
-  }, [allRoutes, routeId, token]);
+  }, [allRoutes, routeId]);
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
 
-  const isPublicView = !!routeId || !!token;
+  const isPublicView = !!routeId;
   const hasExpired = useMemo(() => {
-    if (!token) return false;
-    const r = allRoutes.find(x => x.secureToken === token);
+    if (!routeId) return false;
+    const r = allRoutes.find(x => x.id === routeId);
     if (!r?.expiresAt) return false;
     return new Date(r.expiresAt) < new Date();
-  }, [allRoutes, token]);
+  }, [allRoutes, routeId]);
 
   if (!isPublicView && !session) {
     navigate({ to: "/auth", replace: true });
     return null;
   }
 
-  if (token && hasExpired) {
+  if (routeId && hasExpired) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div className="glass max-w-sm rounded-3xl p-10">
@@ -81,7 +79,7 @@ function RotasPage() {
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo /></Link>
           <span className="text-xs text-muted-foreground">
-            {isPublicView ? "Link de Acesso Direto" : (me?.name ?? session?.user?.email)}
+            {isPublicView ? "Acesso à Rota" : (me?.name ?? session?.user?.email)}
           </span>
         </div>
       </header>
