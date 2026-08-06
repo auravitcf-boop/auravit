@@ -128,43 +128,63 @@ export function OperationTab() {
         </section>
       )}
 
-      {/* Sincronização com Rotas */}
+      {/* Sincronização e Gestão de Rotas */}
       <section className="glass rounded-2xl p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Truck className="h-4 w-4 text-brand" />
-            <h3 className="font-display text-base">Rotas de Entrega do Dia</h3>
+            <Map className="h-4 w-4 text-brand" />
+            <h3 className="font-display text-base">Gestão de Rotas</h3>
           </div>
-          <span className="num text-xs text-muted-foreground">{routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length} rotas hoje</span>
+          <div className="flex items-center gap-2">
+            <span className="num text-[11px] text-muted-foreground">
+              {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length} rotas hoje
+            </span>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-7 text-[10px] uppercase tracking-wider"
+              onClick={() => setShowRoutesFull(!showRoutesFull)}
+            >
+              {showRoutesFull ? "Ver Resumo" : "Gerenciar Todas"}
+            </Button>
+          </div>
         </div>
         
-        {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length === 0 ? (
-          <div className="py-6 text-center text-xs text-muted-foreground">Nenhuma rota montada para hoje.</div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {routes
-              .filter(r => r.routeDate === new Date().toISOString().slice(0, 10))
-              .map(r => (
-                <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold">{r.name}</span>
-                    <Badge variant="outline" className={`text-[9px] uppercase ${r.released ? "border-emerald-500/30 text-emerald-400" : "border-amber-500/30 text-amber-400"}`}>
-                      {r.released ? "Liberada" : "Bloqueada"}
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>{r.delivererName ?? "Sem entregador"}</span>
-                    <span>{r.stops.filter(s => s.done).length}/{r.stops.length} entregas</span>
-                  </div>
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
-                    <div 
-                      className="h-full bg-brand transition-all" 
-                      style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} 
-                    />
-                  </div>
-                </div>
-              ))}
+        {showRoutesFull ? (
+          <div className="mt-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <RoutesTab />
           </div>
+        ) : (
+          <>
+            {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).length === 0 ? (
+              <div className="py-6 text-center text-xs text-muted-foreground">Nenhuma rota montada para hoje.</div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {routes
+                  .filter(r => r.routeDate === new Date().toISOString().slice(0, 10))
+                  .map(r => (
+                    <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold">{r.name}</span>
+                        <Badge variant="outline" className={`text-[9px] uppercase ${r.released ? "border-emerald-500/30 text-emerald-400" : "border-amber-500/30 text-amber-400"}`}>
+                          {r.released ? "Liberada" : "Bloqueada"}
+                        </Badge>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>{r.delivererName ?? "Sem entregador"}</span>
+                        <span>{r.stops.filter(s => s.done).length}/{r.stops.length} entregas</span>
+                      </div>
+                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
+                        <div 
+                          className="h-full bg-brand transition-all" 
+                          style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} 
+                        />
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
