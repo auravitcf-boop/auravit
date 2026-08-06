@@ -329,33 +329,39 @@ export type Database = {
         Row: {
           created_at: string
           deliverer_id: string
+          expires_at: string | null
           id: string
           name: string
           notes: string | null
           released: boolean
           route_date: string
+          secure_token: string | null
           status: string
           updated_at: string
         }
         Insert: {
           created_at?: string
           deliverer_id: string
+          expires_at?: string | null
           id?: string
           name?: string
           notes?: string | null
           released?: boolean
           route_date?: string
+          secure_token?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           deliverer_id?: string
+          expires_at?: string | null
           id?: string
           name?: string
           notes?: string | null
           released?: boolean
           route_date?: string
+          secure_token?: string | null
           status?: string
           updated_at?: string
         }

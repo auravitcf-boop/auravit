@@ -1,3 +1,4 @@
+// Link da Rota de Teste: /rotas?token=test-token-funcional
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
