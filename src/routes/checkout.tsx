@@ -13,6 +13,8 @@ import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
 import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
+import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
+
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
 import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
