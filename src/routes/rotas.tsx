@@ -12,6 +12,7 @@ import { StopCard } from "@/components/routes/StopCard";
 export const Route = createFileRoute("/rotas")({
   validateSearch: (search: Record<string, unknown>) => ({
     id: (search.id as string) || undefined,
+    token: (search.token as string) || undefined,
   }),
   head: () => ({
     meta: [
@@ -29,20 +30,23 @@ export const Route = createFileRoute("/rotas")({
 
 function RotasPage() {
   const navigate = useNavigate();
-  const { id: routeId } = Route.useSearch();
+  const { id: routeId, token } = Route.useSearch();
   const { session, loading } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes();
   const { stopDone } = useRouteMutations();
 
   const routes = useMemo(() => {
+    if (token) {
+      return allRoutes.filter(r => r.secureToken === token && r.released);
+    }
     if (routeId) {
       return allRoutes.filter(r => r.id === routeId && r.released);
     }
     return allRoutes;
-  }, [allRoutes, routeId]);
+  }, [allRoutes, routeId, token]);
 
-  const isPublicView = !!routeId;
+  const isPublicView = !!routeId || !!token;
 
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
