@@ -127,7 +127,7 @@ export function RoutesTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Monte rotas por entregador. O entregador só enxerga a rota depois de liberada — e nunca vê a rota de outro.
+          Execute esta instrucao no projeto: Deixe a gestão de rotas funcional
         </p>
         <Button onClick={openNew} className="gradient-brand text-primary-foreground">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
