@@ -278,10 +278,16 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Entregador" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sem entregador</SelectItem>
-              {activeDeliverers.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+            <SelectTrigger className="h-8 border-white/10 bg-white/[0.03] text-xs backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+              <SelectValue placeholder="Entregador" />
+            </SelectTrigger>
+            <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
+              <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white">Sem entregador</SelectItem>
+              {activeDeliverers.map((d) => (
+                <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-white/10 focus:text-white">
+                  {d.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
