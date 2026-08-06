@@ -79,7 +79,7 @@ function RotasPage() {
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo /></Link>
           <span className="text-xs text-muted-foreground">
-            {isPublicView ? "Link de Acesso Direto" : (me?.name ?? session?.user?.email)}
+            {isPublicView ? "Acesso à Rota" : (me?.name ?? session?.user?.email)}
           </span>
         </div>
       </header>

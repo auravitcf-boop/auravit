@@ -275,9 +275,9 @@ export function RoutesTab() {
                           <DropdownMenuSeparator className="bg-white/10" />
                           <DropdownMenuItem 
                             className="text-xs text-rose-400 focus:bg-rose-500/10 focus:text-rose-300"
-                            onClick={() => updateSecurity.mutate({ id: r.id, token: crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
+                            onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
                           >
-                            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Revogar e Gerar Novo
+                            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
                           </DropdownMenuItem>
                           
                           <div className="px-2 py-2">
