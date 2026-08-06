@@ -169,7 +169,7 @@ export function ProductsTab() {
 
     const boxFields: Partial<Product> = form.hasBox ? {
       boxPrice: num(form.boxPrice) || 0,
-      boxListPrice: num(form.boxListPrice) || null,
+      boxListPrice: num(form.boxListPrice) || undefined,
       boxCostPrice: num(form.boxCostPrice) || 0,
       boxShippingCost: num(form.boxShippingCost) || 0,
       unitsPerBox: num(form.unitsPerBox) || 1,
@@ -182,7 +182,7 @@ export function ProductsTab() {
 
     const base: Partial<Product> = {
       ...parsed.data, ...boxFields,
-      listPrice: num(form.listPrice) || null,
+      listPrice: num(form.listPrice) || undefined,
       available: form.available, featured: form.featured,
       publicVisible: form.publicVisible, stock: effectiveStock,
       stockQuantity,
@@ -433,6 +433,7 @@ export function ProductsTab() {
                   <MoneyField label="Custo" value={form.costPrice} onChange={(v) => setForm({ ...form, costPrice: v })} />
                   <MoneyField label="Frete" value={form.shippingCost} onChange={(v) => setForm({ ...form, shippingCost: v })} />
                   <MoneyField label="Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
+                  <MoneyField label="Promocional" value={form.listPrice} onChange={(v) => setForm({ ...form, listPrice: v })} />
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
@@ -469,6 +470,7 @@ export function ProductsTab() {
                       <MoneyField label="Custo caixa" value={form.boxCostPrice} onChange={(v) => updateBoxField({ boxCostPrice: v })} />
                       <MoneyField label="Frete caixa" value={form.boxShippingCost} onChange={(v) => updateBoxField({ boxShippingCost: v })} />
                       <MoneyField label="Venda caixa" value={form.boxPrice} onChange={(v) => setForm({ ...form, boxPrice: v })} />
+                      <MoneyField label="Promocional caixa" value={form.boxListPrice} onChange={(v) => setForm({ ...form, boxListPrice: v })} />
                     </div>
                     <div className="rounded-xl bg-secondary/60 p-3 text-xs">
                       <div className="flex justify-between"><span>Lucro caixa</span>

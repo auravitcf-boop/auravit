@@ -11,13 +11,13 @@ import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
 
 type Badge = { label: string; tone: "premium" | "novo" | "exclusivo" | "off" };
 
-function pickBadges(product: Product): Badge[] {
+function pickBadges(product: Product, variant: "unit" | "box", activePrice: number): Badge[] {
   const b: Badge[] = [];
-  // Naive heuristics; safe defaults based on existing product fields.
   if ((product as any).featured) b.push({ label: "PREMIUM", tone: "premium" });
-  const list = (variant === "box" ? product.boxListPrice : product.listPrice) as number | undefined;
-  if (list && list > activePrice) {
-    const off = Math.round((1 - activePrice / list) * 100);
+  
+  const listPrice = variant === "box" ? product.boxListPrice : product.listPrice;
+  if (listPrice && listPrice > activePrice) {
+    const off = Math.round((1 - activePrice / listPrice) * 100);
     if (off > 0) b.push({ label: `-${off}%`, tone: "off" });
   }
   return b.slice(0, 2);
@@ -35,7 +35,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const { add: addFav, remove: rmFav } = useFavoriteMutations();
   const isFav = favs.some((f) => f.productId === product.id);
 
-  const badges = pickBadges(product);
+  const badges = pickBadges(product, variant, activePrice);
 
   const boxUnavailable = variant === "box" && !withBox;
   const add = (e: React.MouseEvent) => {
@@ -196,7 +196,9 @@ export const ProductCard = memo(ProductCardComponent, (prev, next) =>
   prev.priority === next.priority &&
   prev.product.id === next.product.id &&
   prev.product.price === next.product.price &&
+  prev.product.listPrice === next.product.listPrice &&
   prev.product.boxPrice === next.product.boxPrice &&
+  prev.product.boxListPrice === next.product.boxListPrice &&
   prev.product.available === next.product.available &&
   prev.product.stock === next.product.stock &&
   prev.product.stockQuantity === next.product.stockQuantity &&
