@@ -13,6 +13,8 @@ import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
 import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
+import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
+
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
 import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
@@ -186,7 +188,7 @@ function CheckoutPage() {
         discountType: "none",
         discountValue: 0,
         deliveryFee: shipping + insuranceFee,
-        notes,
+        notes: notes,
         status: "confirmed",
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
@@ -203,6 +205,17 @@ function CheckoutPage() {
           };
         }),
       });
+
+      // Sincroniza dados completos no fechamento do pedido
+      syncToGoogleContacts({ 
+        data: { 
+          name: parsed.data.name, 
+          phone: digitsOnly(parsed.data.phone),
+          email: parsed.data.email,
+          notes: `Endereço: ${address}\nCPF: ${parsed.data.cpf}`
+        } 
+      }).catch(console.error);
+
 
       const message = [
         "*Novo pedido — Auravit*",
