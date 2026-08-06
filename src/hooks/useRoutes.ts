@@ -30,6 +30,10 @@ export function useRouteMutations() {
       mutationFn: ({ id, done }: { id: string; done: boolean }) => setStopDone(id, done),
       onSuccess: invalidate,
     }),
+    updatePayment: useMutation({
+      mutationFn: ({ id, method }: { id: string; method: PaymentMethod }) => updateStopPayment(id, method),
+      onSuccess: invalidate,
+    }),
     updateSecurity: useMutation({
       mutationFn: ({ id, token, expiresAt }: { id: string; token: string | null; expiresAt: string | null }) => updateRouteSecurity(id, token, expiresAt),
       onSuccess: invalidate,

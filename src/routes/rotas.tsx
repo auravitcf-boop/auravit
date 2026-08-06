@@ -33,7 +33,7 @@ function RotasPage() {
   const { session, loading } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes();
-  const { stopDone } = useRouteMutations();
+  const { stopDone, updatePayment } = useRouteMutations();
 
   const routes = useMemo(() => {
     const filtered = allRoutes.filter(r => {
@@ -135,7 +135,8 @@ Testar a navegação entre as rotas para verificar que todos os caminhos carrega
                     {r.stops.map((s, i) => (
                       <StopCard key={s.id} index={i} clientName={s.clientName} whatsapp={s.whatsapp}
                         address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} done={s.done}
-                        onToggleDone={() => stopDone.mutate({ id: s.id, done: !s.done })} />
+                        onToggleDone={() => stopDone.mutate({ id: s.id, done: !s.done })}
+                        onUpdatePayment={(method) => updatePayment.mutate({ id: s.id, method })} />
                     ))}
                   </div>
                 </section>
