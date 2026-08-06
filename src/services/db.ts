@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product,
+  Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 
