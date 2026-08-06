@@ -128,7 +128,7 @@ export function SettingsTab() {
               </>
             ) : (
                 <p className="text-sm text-white/60">
-                  Execute esta instrucao no projeto: Implementar a autenticação com a conta do Google para habilitar a sincronização com o Google Contatos.
+                  Execute esta instrucao no projeto: Implemente um fluxo de conexão com a API do Google Contatos para que eu possa autorizar minha conta e salvar as credenciais com segurança.
                 </p>
             )}
 
