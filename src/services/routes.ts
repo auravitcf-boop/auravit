@@ -170,6 +170,14 @@ export async function setStopDone(id: string, done: boolean) {
   if (error) throw error;
 }
 
+export async function updateStopPayment(id: string, paymentMethod: PaymentMethod) {
+  const { error } = await (supabase as any)
+    .from("delivery_route_stops")
+    .update({ payment_method: paymentMethod })
+    .eq("id", id);
+  if (error) throw error;
+}
+
 /** Ficha de entregador vinculada ao usuário logado (ou null). */
 export async function getMyDeliverer(): Promise<{ id: string; name: string } | null> {
   const { data: { user } } = await supabase.auth.getUser();
