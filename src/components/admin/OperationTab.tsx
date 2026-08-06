@@ -2,9 +2,11 @@ import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
+  Map, Calendar
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
+import { RoutesTab } from "./RoutesTab";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
