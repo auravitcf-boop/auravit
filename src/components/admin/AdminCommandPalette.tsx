@@ -23,7 +23,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   { id: "orders",     label: "Pedidos",         icon: ShoppingCart,group: "Vendas" },
   { id: "clients",    label: "Clientes",        icon: Users,       group: "Vendas" },
   { id: "followups",  label: "Follow-ups",      icon: AlarmClock,  group: "Vendas" },
-  { id: "routes",     label: "Rotas de entrega", icon: Truck,   group: "Vendas" },
+  
   { id: "expenses",   label: "Despesas",        icon: Wallet,      group: "Financeiro" },
   { id: "comparator", label: "Comparador",      icon: Scale,       group: "Ferramentas" },
 ];
