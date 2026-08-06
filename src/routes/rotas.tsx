@@ -47,20 +47,20 @@ function RotasPage() {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
 
-  const isPublicView = !!routeId || !!token;
+  const isPublicView = !!routeId;
   const hasExpired = useMemo(() => {
-    if (!token) return false;
-    const r = allRoutes.find(x => x.secureToken === token);
+    if (!routeId) return false;
+    const r = allRoutes.find(x => x.id === routeId);
     if (!r?.expiresAt) return false;
     return new Date(r.expiresAt) < new Date();
-  }, [allRoutes, token]);
+  }, [allRoutes, routeId]);
 
   if (!isPublicView && !session) {
     navigate({ to: "/auth", replace: true });
     return null;
   }
 
-  if (token && hasExpired) {
+  if (routeId && hasExpired) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div className="glass max-w-sm rounded-3xl p-10">
