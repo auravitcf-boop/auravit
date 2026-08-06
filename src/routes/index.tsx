@@ -621,17 +621,6 @@ function slugify(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function Greeting({ name }: { name: string | null }) {
-
-  const [saudacao, setSaudacao] = useState<string | null>(null);
-  useEffect(() => {
-    const h = new Date().getHours();
-    setSaudacao(h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite");
-  }, []);
-  const first = name?.trim().split(" ")[0];
-  if (!saudacao) return <>Olá, seja bem-vindo!</>;
-  return <>Olá{first ? `, ${first}` : ""}, {saudacao}!</>;
-}
 
 type NavItemProps = {
   icon: React.ReactNode;
