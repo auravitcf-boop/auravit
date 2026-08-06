@@ -66,7 +66,6 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
     { id: "clients", label: "Clientes", icon: Users },
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
-    { id: "routes", label: "Rotas de entrega", icon: RouteIcon },
   ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
