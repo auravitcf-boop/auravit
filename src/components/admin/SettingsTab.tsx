@@ -256,10 +256,10 @@ export function SettingsTab() {
                   <Input
                     value={webhookUrl}
                     onChange={(e) => setWebhookUrl(e.target.value)}
-                    placeholder="https://sua-api.com/webhook"
+                    placeholder="https://hooks.zapier.com/hooks/catch/..."
                   />
                   <p className="text-[11px] text-white/40">
-                    O Auravit enviará um POST JSON com os dados do contato.
+                    O Auravit enviará um POST JSON (compatível com Zapier Webhook) com os dados do contato.
                   </p>
                 </div>
                 <Button
