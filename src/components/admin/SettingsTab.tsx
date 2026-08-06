@@ -276,6 +276,16 @@ export function SettingsTab() {
                   {mSaveWebhook.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
                   Salvar Webhook
                 </Button>
+                
+                <Button
+                  variant="outline"
+                  className="w-full rounded-full border-brand/30 text-brand hover:bg-brand/5"
+                  onClick={() => mTriggerTest.mutate()}
+                  disabled={!status?.syncEnabled || mTriggerTest.isPending}
+                >
+                  {mTriggerTest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                  Disparar Webhook de Teste
+                </Button>
               </div>
 
               <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
