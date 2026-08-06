@@ -110,26 +110,80 @@ export async function fetchAccountEmail(accessToken: string): Promise<string | n
   return json.email ?? null;
 }
 
-/** Cria (ou atualiza) um contato na conta conectada. */
-export async function createContact(
+/** Busca um contato existente pelo telefone ou e-mail para evitar duplicidade. */
+export async function findContact(
   accessToken: string,
-  contact: { name: string; phone?: string; email?: string },
-) {
-  const res = await fetch(`${PEOPLE_API}/people:createContact`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      names: [{ givenName: contact.name }],
-      phoneNumbers: contact.phone ? [{ value: contact.phone }] : [],
-      emailAddresses: contact.email ? [{ value: contact.email }] : [],
-    }),
+  query: { phone?: string; email?: string }
+): Promise<string | null> {
+  if (!query.phone && !query.email) return null;
+
+  const searchTerms = [query.phone, query.email].filter(Boolean).join(" ");
+  const params = new URLSearchParams({
+    readMask: "names,phoneNumbers,emailAddresses",
+    query: searchTerms,
   });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`People API [${res.status}]: ${text}`);
-  return JSON.parse(text) as { resourceName: string };
+
+  const res = await fetch(`${PEOPLE_API}/people:searchContacts?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (!res.ok) return null;
+  const json = await res.json() as { results?: Array<{ person: { resourceName: string } }> };
+  
+  // Retorna o resourceName do primeiro resultado encontrado, se houver
+  return json.results?.[0]?.person?.resourceName ?? null;
+}
+
+/** Cria (ou atualiza se já existir) um contato na conta conectada. */
+export async function upsertContact(
+  accessToken: string,
+  contact: { name: string; phone?: string; email?: string }
+) {
+  const existingResourceName = await findContact(accessToken, { phone: contact.phone, email: contact.email });
+
+  const body = {
+    names: [{ givenName: contact.name }],
+    phoneNumbers: contact.phone ? [{ value: contact.phone }] : [],
+    emailAddresses: contact.email ? [{ value: contact.email }] : [],
+  };
+
+  if (existingResourceName) {
+    // Atualiza contato existente
+    // Para atualizar, precisamos primeiro pegar o etag
+    const getRes = await fetch(`${PEOPLE_API}/${existingResourceName}?personFields=metadata`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!getRes.ok) throw new Error(`Falha ao obter contato para atualização: ${await getRes.text()}`);
+    const existingPerson = await getRes.json() as { etag: string };
+
+    const updateRes = await fetch(`${PEOPLE_API}/${existingResourceName}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        etag: existingPerson.etag,
+        ...body
+      }),
+    });
+    const text = await updateRes.text();
+    if (!updateRes.ok) throw new Error(`People API Update [${updateRes.status}]: ${text}`);
+    return JSON.parse(text) as { resourceName: string };
+  } else {
+    // Cria novo contato
+    const createRes = await fetch(`${PEOPLE_API}/people:createContact`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    const text = await createRes.text();
+    if (!createRes.ok) throw new Error(`People API Create [${createRes.status}]: ${text}`);
+    return JSON.parse(text) as { resourceName: string };
+  }
 }
 
 export async function logSync(

@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  assertAdmin, buildAuthUrl, createContact, fetchAccountEmail,
+  assertAdmin, buildAuthUrl, upsertContact, fetchAccountEmail,
   getAccessToken, logSync, readSettings, writeSettings,
 } from "@/lib/google-contacts.server";
 
@@ -97,7 +97,7 @@ export const testGoogleContacts = createServerFn({ method: "POST" })
     try {
       const token = await getAccessToken(s);
       const email = await fetchAccountEmail(token);
-      await createContact(token, { name: "Auravit • Teste de conexão", phone: "+55 11 90000-0000" });
+      await upsertContact(token, { name: "Auravit • Teste de conexão", phone: "+55 11 90000-0000" });
       await writeSettings({
         account_email: email ?? s.account_email,
         last_sync_at: new Date().toISOString(),
@@ -123,7 +123,7 @@ export const syncToGoogleContacts = createServerFn({ method: "POST" })
     }
     try {
       const token = await getAccessToken(s);
-      await createContact(token, data);
+      await upsertContact(token, data);
       await writeSettings({ last_sync_at: new Date().toISOString(), last_error: null });
       await logSync(data, "success");
       return { success: true, message: "Contato sincronizado" };
