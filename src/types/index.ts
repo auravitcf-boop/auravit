@@ -64,7 +64,7 @@ export type OrderStatus =
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
-  received: "Recebido",
+  received: "Aceito",
   confirmed: "Confirmado",
   separating: "Em separação",
   delivering: "Saiu para entrega",
