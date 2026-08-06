@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Check, Eye, EyeOff, Loader2, Plus, Trash2, Truck, UserCog } from "lucide-react";
+import { CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, Trash2, Truck, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -240,6 +240,13 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={() => {
+                      const url = `${window.location.origin}/rotas?id=${r.id}`;
+                      navigator.clipboard.writeText(url);
+                      toast.success("Link da rota copiado!");
+                    }} title="Copiar link público">
+                      <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
+                    </Button>
                     <Button size="sm" variant="outline" onClick={() => release.mutate({ id: r.id, released: !r.released })}>
                       {r.released ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</> : <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>}
                     </Button>
