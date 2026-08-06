@@ -136,13 +136,16 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
 }
 
 export async function setRouteReleased(id: string, released: boolean) {
-  console.log("Serviço: Atualizando status da rota", id, released);
+  const { data: { session } } = await supabase.auth.getSession();
+  console.log("Serviço: Atualizando status da rota", { id, released, hasSession: !!session });
+  
   const { error } = await supabase
     .from("delivery_routes")
     .update({ released } as any)
     .eq("id", id);
+    
   if (error) {
-    console.error("Erro ao atualizar rota:", error);
+    console.error("Erro Supabase ao atualizar rota:", error);
     throw error;
   }
   console.log("Serviço: Rota atualizada com sucesso");
