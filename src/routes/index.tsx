@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Garanta que a opção de Motoboy apareça somente quando eu estiver dentro da área atendida e com taxa configurada para o meu CEP/bairro.
+// Execute esta instrucao no projeto: Implementar uma validação para garantir que o valor do frete seja recalculado corretamente quando o CEP e a opção de entrega forem alterados.
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
