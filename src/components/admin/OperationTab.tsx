@@ -1,3 +1,4 @@
+import type { Order } from "@/types";
 import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,

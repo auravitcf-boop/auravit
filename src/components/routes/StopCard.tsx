@@ -1,4 +1,5 @@
-import { MapPin, MessageCircle, ChevronDown, CheckCircle2 } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight } from "lucide-react";
+import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
 import { useState } from "react";
