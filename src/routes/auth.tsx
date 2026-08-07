@@ -143,51 +143,68 @@ function AuthPage() {
         </div>
 
         <h1 className="font-display text-2xl">
-          {mode === "login" ? "Entrar" : "Criar conta"}
+          {mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Acesso Entregador"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "login"
             ? "Acesse sua conta para acompanhar pedidos e favoritos."
-            : "Crie sua conta para pedir, favoritar e acompanhar o status."}
+            : mode === "signup"
+              ? "Crie sua conta para pedir, favoritar e acompanhar o status."
+              : "Entre com seu telefone para acessar suas rotas."}
         </p>
 
         <div className="mt-6 space-y-4">
-          {mode === "signup" && (
+          {mode === "deliverer" ? (
+            <div>
+              <Label htmlFor="phone">Telefone cadastrado</Label>
+              <div className="relative">
+                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input id="phone" value={phone} inputMode="tel"
+                  onChange={(e) => setPhone(maskPhone(e.target.value))}
+                  placeholder="(11) 99999-9999" className="pl-9" required />
+              </div>
+            </div>
+          ) : (
             <>
+              {mode === "signup" && (
+                <>
+                  <div>
+                    <Label htmlFor="name">Nome</Label>
+                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Telefone / WhatsApp</Label>
+                    <div className="relative">
+                      <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input id="phone" value={phone} inputMode="tel"
+                        onChange={(e) => setPhone(maskPhone(e.target.value))}
+                        placeholder="(11) 99999-9999" className="pl-9" required />
+                    </div>
+                  </div>
+                </>
+              )}
               <div>
-                <Label htmlFor="name">Nome</Label>
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Label htmlFor="email">Email</Label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input id="email" type="email" autoFocus value={email}
+                    onChange={(e) => setEmail(e.target.value)} className="pl-9" required />
+                </div>
               </div>
               <div>
-                <Label htmlFor="phone">Telefone / WhatsApp</Label>
-                <div className="relative">
-                  <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input id="phone" value={phone} inputMode="tel"
-                    onChange={(e) => setPhone(maskPhone(e.target.value))}
-                    placeholder="(11) 99999-9999" className="pl-9" required />
-                </div>
+                <Label htmlFor="password">Senha</Label>
+                <Input id="password" type="password" value={password}
+                  onChange={(e) => setPassword(e.target.value)} required
+                  minLength={1}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
             </>
           )}
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="email" type="email" autoFocus value={email}
-                onChange={(e) => setEmail(e.target.value)} className="pl-9" required />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="password">Senha</Label>
-            <Input id="password" type="password" value={password}
-              onChange={(e) => setPassword(e.target.value)} required
-              minLength={1}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"} />
-          </div>
 
           <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
             {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
-              <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</>}
+              mode === "signup" ? <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</> :
+                <><Truck className="mr-1.5 h-4 w-4" /> Acessar Rotas</>}
           </Button>
 
           {mode === "signup" && (
