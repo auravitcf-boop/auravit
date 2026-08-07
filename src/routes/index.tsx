@@ -1,7 +1,7 @@
-// Login de entregadores automatizado via telefone (senha interna)
+// Login de entregadores via telefone configurado (senha interna auto-gerenciada)
+// Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
-// Link da rota de teste pública disponível em /api/public/test-route
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
