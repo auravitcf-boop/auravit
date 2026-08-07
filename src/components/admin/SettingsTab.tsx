@@ -33,6 +33,15 @@ export function SettingsTab() {
   const [fees, setFees] = useState({
     feeCredit1x: 0,
     feeCredit2x: 0,
+    feeCredit3x: 0,
+    feeCredit4x: 0,
+    feeCredit5x: 0,
+    feeCredit6x: 0,
+    feeCredit7x: 0,
+    feeCredit8x: 0,
+    feeCredit9x: 0,
+    feeCredit10x: 0,
+    feeCredit11x: 0,
     feeCredit12x: 0,
     feeDebit: 0,
   });
@@ -42,6 +51,15 @@ export function SettingsTab() {
       setFees({
         feeCredit1x: appSettings.feeCredit1x,
         feeCredit2x: appSettings.feeCredit2x,
+        feeCredit3x: appSettings.feeCredit3x,
+        feeCredit4x: appSettings.feeCredit4x,
+        feeCredit5x: appSettings.feeCredit5x,
+        feeCredit6x: appSettings.feeCredit6x,
+        feeCredit7x: appSettings.feeCredit7x,
+        feeCredit8x: appSettings.feeCredit8x,
+        feeCredit9x: appSettings.feeCredit9x,
+        feeCredit10x: appSettings.feeCredit10x,
+        feeCredit11x: appSettings.feeCredit11x,
         feeCredit12x: appSettings.feeCredit12x,
         feeDebit: appSettings.feeDebit,
       });
@@ -123,42 +141,20 @@ export function SettingsTab() {
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito 1x (%)</Label>
-              <div className="relative">
-                <Input
-                  type="number" step="0.01"
-                  value={fees.feeCredit1x}
-                  onChange={(e) => setFees(f => ({ ...f, feeCredit1x: Number(e.target.value) }))}
-                  className="bg-black/20 border-white/10 pr-8"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
+              <div key={n} className="space-y-2">
+                <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito {n}x (%)</Label>
+                <div className="relative">
+                  <Input
+                    type="number" step="0.01"
+                    value={(fees as any)[`feeCredit${n}x`]}
+                    onChange={(e) => setFees(f => ({ ...f, [`feeCredit${n}x`]: Number(e.target.value) }))}
+                    className="bg-black/20 border-white/10 pr-8"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
+                </div>
               </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito 2x (%)</Label>
-              <div className="relative">
-                <Input
-                  type="number" step="0.01"
-                  value={fees.feeCredit2x}
-                  onChange={(e) => setFees(f => ({ ...f, feeCredit2x: Number(e.target.value) }))}
-                  className="bg-black/20 border-white/10 pr-8"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito até 12x (%)</Label>
-              <div className="relative">
-                <Input
-                  type="number" step="0.01"
-                  value={fees.feeCredit12x}
-                  onChange={(e) => setFees(f => ({ ...f, feeCredit12x: Number(e.target.value) }))}
-                  className="bg-black/20 border-white/10 pr-8"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
-              </div>
-            </div>
+            ))}
           </div>
 
           <div className="mt-8 flex justify-end">

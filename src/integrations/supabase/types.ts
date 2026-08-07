@@ -16,25 +16,52 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          fee_credit_10x: number | null
+          fee_credit_11x: number | null
           fee_credit_12x: number | null
           fee_credit_1x: number | null
           fee_credit_2x: number | null
+          fee_credit_3x: number | null
+          fee_credit_4x: number | null
+          fee_credit_5x: number | null
+          fee_credit_6x: number | null
+          fee_credit_7x: number | null
+          fee_credit_8x: number | null
+          fee_credit_9x: number | null
           fee_debit: number | null
           id: number
           updated_at: string | null
         }
         Insert: {
+          fee_credit_10x?: number | null
+          fee_credit_11x?: number | null
           fee_credit_12x?: number | null
           fee_credit_1x?: number | null
           fee_credit_2x?: number | null
+          fee_credit_3x?: number | null
+          fee_credit_4x?: number | null
+          fee_credit_5x?: number | null
+          fee_credit_6x?: number | null
+          fee_credit_7x?: number | null
+          fee_credit_8x?: number | null
+          fee_credit_9x?: number | null
           fee_debit?: number | null
           id?: number
           updated_at?: string | null
         }
         Update: {
+          fee_credit_10x?: number | null
+          fee_credit_11x?: number | null
           fee_credit_12x?: number | null
           fee_credit_1x?: number | null
           fee_credit_2x?: number | null
+          fee_credit_3x?: number | null
+          fee_credit_4x?: number | null
+          fee_credit_5x?: number | null
+          fee_credit_6x?: number | null
+          fee_credit_7x?: number | null
+          fee_credit_8x?: number | null
+          fee_credit_9x?: number | null
           fee_debit?: number | null
           id?: number
           updated_at?: string | null
