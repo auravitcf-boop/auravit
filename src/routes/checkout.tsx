@@ -112,14 +112,13 @@ function CheckoutPage() {
       const res = await fetch(`https://viacep.com.br/ws/${d}/json/`);
       if (!res.ok) throw new Error("cep");
       const j = (await res.json()) as { erro?: boolean; logradouro?: string; bairro?: string; localidade?: string; uf?: string };
-      if (j.erro) { toast.error("CEP não encontrado. Preencha o endereço manualmente."); return; }
+      if (j.erro) { return; }
       setStreet(j.logradouro || "");
       setDistrict(j.bairro || "");
       setCity(j.localidade || "");
       setUf((j.uf || "").toUpperCase());
-      toast.success("Endereço preenchido automaticamente");
     } catch {
-      toast.error("Não foi possível buscar o CEP. Preencha manualmente.");
+      // Silence CEP error
     } finally { setCepLoading(false); }
   };
 
@@ -240,7 +239,7 @@ function CheckoutPage() {
       ].filter(Boolean).join("\n");
 
       openWhatsApp(message);
-      toast.success("Pedido enviado! Confirme os detalhes no WhatsApp.");
+      // toast.success removed
       cartStorage.set({});
       navigate({ to: "/obrigado", search: { order: created?.id, total } });
     } catch (e: any) {
