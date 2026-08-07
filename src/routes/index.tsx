@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Garantir que a mensagem do WhatsApp inclua o ID de identificação e um resumo do pedido com o tipo de frete escolhido para o cliente conferir.
+// Execute esta instrucao no projeto: Como vai funcionar para o cliente colocar o cep e puxar a taxa de entrega dele?
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
