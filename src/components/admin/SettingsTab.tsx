@@ -196,87 +196,8 @@ export function SettingsTab() {
         </div>
       </section>
 
-      <section className={CARD}>
-        <div className="flex items-center gap-3">
-          <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-            <Truck className="h-5 w-5 text-white/80" />
-          </span>
-          <div>
-            <h2 className="font-display text-lg leading-tight text-white">Taxas de Entrega por Bairro (Motoboy)</h2>
-            <p className="text-[13px] text-white/55">Configurações de frete localizado.</p>
-          </div>
-        </div>
+      <DeliveryAreasSection />
 
-        <div className="mt-8 grid gap-4 p-5 rounded-2xl bg-white/[0.02] border border-white/5 sm:grid-cols-4">
-          <div className="space-y-2">
-            <Label className="text-white/70">Bairro</Label>
-            <Input
-              placeholder="Ex: Centro"
-              value={newDistrict}
-              onChange={(e) => setNewDistrict(e.target.value)}
-              className="bg-black/20 border-white/10"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-white/70">Cidade</Label>
-            <Input
-              placeholder="Ex: São Paulo"
-              value={newCity}
-              onChange={(e) => setNewCity(e.target.value)}
-              className="bg-black/20 border-white/10"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-white/70">Taxa (R$)</Label>
-            <Input
-              type="number"
-              placeholder="0.00"
-              value={newFee}
-              onChange={(e) => setNewFee(e.target.value)}
-              className="bg-black/20 border-white/10"
-            />
-          </div>
-          <div className="flex items-end">
-            <Button 
-              onClick={handleAddDelivery}
-              className="w-full gap-2 gradient-brand"
-            >
-              <Plus className="h-4 w-4" /> Adicionar
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-6 space-y-3">
-          {deliveryConfigs.map((config) => (
-            <div 
-              key={config.id}
-              className="flex items-center justify-between rounded-2xl border border-white/5 bg-white/[0.02] p-4"
-            >
-              <div>
-                <div className="font-display font-medium text-white">{config.districtName}</div>
-                <div className="text-xs text-white/50">{config.cityName}</div>
-              </div>
-              <div className="flex items-center gap-6">
-                <div className="font-display font-bold text-brand">{brl(config.fee)}</div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => removeDelivery.mutate(config.id)}
-                  className="h-8 w-8 text-rose-400 hover:bg-rose-400/10 hover:text-rose-400"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
-
-          {deliveryConfigs.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
-              <p className="text-sm text-white/40">Nenhuma região configurada.</p>
-            </div>
-          )}
-        </div>
-      </section>
     </div>
 
   );
