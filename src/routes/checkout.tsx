@@ -147,15 +147,17 @@ function CheckoutPage() {
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   
   const motoboyConfig = useMemo(() => {
-    if (!district || !city) return null;
-    return (deliveryConfigs as any[]).find(
-      (c: any) => 
-
-        c.isActive && 
-        c.districtName.toLowerCase().trim() === district.toLowerCase().trim() && 
-        c.cityName.toLowerCase().trim() === city.toLowerCase().trim()
+    const d = normalizeText(district);
+    const c = normalizeText(city);
+    if (!d || !c) return null;
+    return (
+      (deliveryConfigs as DeliveryConfig[]).find(
+        (cfg) => cfg.isActive && normalizeText(cfg.districtName) === d && normalizeText(cfg.cityName) === c,
+      ) ?? null
     );
   }, [deliveryConfigs, district, city]);
+
+  const motoboyFee = motoboyConfig ? (motoboyConfig.isFree ? 0 : motoboyConfig.fee) : 0;
 
   useEffect(() => {
     if (!motoboyConfig && shippingMethod === "motoboy") {
@@ -163,7 +165,7 @@ function CheckoutPage() {
     }
   }, [motoboyConfig, shippingMethod]);
 
-  const shipping = shippingMethod === "motoboy" && motoboyConfig ? motoboyConfig.fee : SHIPPING_STANDARD;
+  const shipping = shippingMethod === "motoboy" && motoboyConfig ? motoboyFee : SHIPPING_STANDARD;
   const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
   const total = subtotal + shipping + insuranceFee;
 
