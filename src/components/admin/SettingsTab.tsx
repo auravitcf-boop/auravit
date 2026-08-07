@@ -128,8 +128,8 @@ export function SettingsTab() {
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-2">
+          <div className="mt-8 grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="space-y-2 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
               <Label className="text-[12px] text-white/50 uppercase tracking-wider">Débito (%)</Label>
               <div className="relative">
                 <Input
@@ -142,7 +142,7 @@ export function SettingsTab() {
               </div>
             </div>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="space-y-2">
+              <div key={n} className="space-y-2 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
                 <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito {n}x (%)</Label>
                 <div className="relative">
                   <Input
