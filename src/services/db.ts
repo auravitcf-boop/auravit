@@ -654,22 +654,23 @@ export async function markOrderPayment(orderId: string, received: boolean, metho
 export async function getAppSettings(): Promise<AppSettings> {
   const { data, error } = await supabase.from("app_settings").select("*").eq("id", 1).single();
   if (error) throw error;
+  const d = data as any;
   return {
-    id: data.id,
-    feeCredit1x: Number(data.fee_credit_1x ?? 0),
-    feeCredit2x: Number(data.fee_credit_2x ?? 0),
-    feeCredit3x: Number(data.fee_credit_3x ?? 0),
-    feeCredit4x: Number(data.fee_credit_4x ?? 0),
-    feeCredit5x: Number(data.fee_credit_5x ?? 0),
-    feeCredit6: Number(data.fee_credit_6x ?? 0),
-    feeCredit7: Number(data.fee_credit_7x ?? 0),
-    feeCredit8: Number(data.fee_credit_8x ?? 0),
-    feeCredit9: Number(data.fee_credit_9x ?? 0),
-    feeCredit10: Number(data.fee_credit_10x ?? 0),
-    feeCredit11: Number(data.fee_credit_11x ?? 0),
-    feeCredit12x: Number(data.fee_credit_12x ?? 0),
-    feeDebit: Number(data.fee_debit ?? 0),
-    updatedAt: data.updated_at,
+    id: d.id,
+    feeCredit1x: Number(d.fee_credit_1x ?? 0),
+    feeCredit2x: Number(d.fee_credit_2x ?? 0),
+    feeCredit3x: Number(d.fee_credit_3x ?? 0),
+    feeCredit4x: Number(d.fee_credit_4x ?? 0),
+    feeCredit5x: Number(d.fee_credit_5x ?? 0),
+    feeCredit6x: Number(d.fee_credit_6x ?? 0),
+    feeCredit7x: Number(d.fee_credit_7x ?? 0),
+    feeCredit8x: Number(d.fee_credit_8x ?? 0),
+    feeCredit9x: Number(d.fee_credit_9x ?? 0),
+    feeCredit10x: Number(d.fee_credit_10x ?? 0),
+    feeCredit11x: Number(d.fee_credit_11x ?? 0),
+    feeCredit12x: Number(d.fee_credit_12x ?? 0),
+    feeDebit: Number(d.fee_debit ?? 0),
+    updatedAt: d.updated_at,
   };
 }
 
