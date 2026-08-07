@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          fee_credit_12x: number | null
+          fee_credit_1x: number | null
+          fee_credit_2x: number | null
+          fee_debit: number | null
+          id: number
+          updated_at: string | null
+        }
+        Insert: {
+          fee_credit_12x?: number | null
+          fee_credit_1x?: number | null
+          fee_credit_2x?: number | null
+          fee_debit?: number | null
+          id?: number
+          updated_at?: string | null
+        }
+        Update: {
+          fee_credit_12x?: number | null
+          fee_credit_1x?: number | null
+          fee_credit_2x?: number | null
+          fee_debit?: number | null
+          id?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       brands: {
         Row: {
           created_at: string
