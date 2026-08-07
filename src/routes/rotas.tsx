@@ -50,11 +50,13 @@ function RotasPage() {
     return new Date(r.expiresAt) < new Date();
   }, [allRoutes, routeId]);
 
-  // Acesso somente para entregadores autenticados (nenhum acesso anônimo por link)
+  // Acesso seguro para entregadores: se não houver ID na URL ou se não houver sessão, pede identificação.
   useEffect(() => {
-    if (loading || session) return;
-    navigate({ to: "/auth", replace: true });
-  }, [loading, session, navigate]);
+    if (loading) return;
+    if (!session && !routeId) {
+      navigate({ to: "/auth", search: { mode: "deliverer" }, replace: true });
+    }
+  }, [loading, session, routeId, navigate]);
 
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;

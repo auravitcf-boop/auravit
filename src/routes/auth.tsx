@@ -30,6 +30,9 @@ const signupSchema = z.object({
 
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    mode: (search.mode as "login" | "signup" | "deliverer") || "login",
+  }),
   head: () => ({
     meta: [
       { title: "Entrar — Auravit" },
