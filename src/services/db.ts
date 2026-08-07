@@ -31,6 +31,14 @@ export type AppSettings = {
 
 
 
+export type DeliveryConfig = {
+  id: string;
+  districtName: string;
+  cityName: string;
+  fee: number;
+  isActive: boolean;
+};
+
 // ---------- mappers ----------
 function mapProduct(r: any): Product {
   return {
