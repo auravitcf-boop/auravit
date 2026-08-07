@@ -46,12 +46,13 @@ function AuthPage() {
   const { showAlert } = useAlert();
   const { session, loading } = useAuth();
 
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "deliverer">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const authDeliverer = useServerFn(loginDeliverer);
 
   useEffect(() => {
     if (loading || !session) return;
@@ -71,17 +72,19 @@ function AuthPage() {
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     const parsed = mode === "login"
       ? loginSchema.safeParse({ email, password })
-      : signupSchema.safeParse({ name, phone, email, password });
+      : mode === "signup"
+        ? signupSchema.safeParse({ name, phone, email, password })
+        : z.object({ phone: z.string().min(10, "Telefone inválido") }).safeParse({ phone });
+
     if (!parsed.success) {
       showAlert({ 
         title: "Verifique os dados", 
         description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
         type: "warning"
       });
-
       return;
     }
-    const clean = parsed.data as { email: string; password: string; name?: string; phone?: string };
+    const clean = parsed.data as any;
 
     setBusy(true);
     try {
@@ -90,9 +93,10 @@ function AuthPage() {
           email: clean.email, password: clean.password,
         });
         if (error) throw error;
-        // Sucesso silencioso, o useEffect redireciona.
-
-
+      } else if (mode === "deliverer") {
+        await authDeliverer({ data: { phone: clean.phone } });
+        navigate({ to: "/rotas", replace: true });
+        return;
       } else {
         const { error } = await supabase.auth.signUp({
           email: clean.email,
@@ -202,6 +206,14 @@ function AuthPage() {
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
             {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMode(mode === "deliverer" ? "login" : "deliverer")}
+            className="w-full text-center text-xs font-medium text-primary hover:underline"
+          >
+            {mode === "deliverer" ? "Voltar ao login comum" : "Sou entregador — Acessar rotas"}
           </button>
 
         </div>
