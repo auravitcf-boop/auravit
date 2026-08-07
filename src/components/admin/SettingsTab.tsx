@@ -4,10 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   CheckCircle2, Link2, Loader2,
   ShieldCheck, RefreshCw, AlertTriangle,
-  Percent, CreditCard, Save
+  Percent, CreditCard, Save, Plus, Trash2, Truck
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
+import { brl } from "@/utils/format";
+import { useAppSettings, useSettingsMutations, useDeliveryConfigs, useDeliveryConfigMutations } from "@/hooks/useDb";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,30 @@ export function SettingsTab() {
   
   const { data: appSettings } = useAppSettings();
   const { update: updateFees } = useSettingsMutations();
+  const { data: deliveryConfigs = [] } = useDeliveryConfigs();
+  const { upsert: upsertDelivery, remove: removeDelivery } = useDeliveryConfigMutations();
+
+  const [newDistrict, setNewDistrict] = useState("");
+  const [newCity, setNewCity] = useState("");
+  const [newFee, setNewFee] = useState("");
+
+  const handleAddDelivery = async () => {
+    if (!newDistrict || !newCity) return;
+    try {
+      await upsertDelivery.mutateAsync({
+        districtName: newDistrict,
+        cityName: newCity,
+        fee: Number(newFee) || 0,
+        isActive: true
+      });
+      setNewDistrict("");
+      setNewCity("");
+      setNewFee("");
+      toast.success("Região adicionada");
+    } catch (err) {
+      toast.error("Erro ao adicionar região");
+    }
+  };
 
   const [webhookUrl, setWebhookUrl] = useState("");
   const [fees, setFees] = useState({

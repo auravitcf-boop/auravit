@@ -148,8 +148,9 @@ function CheckoutPage() {
   
   const motoboyConfig = useMemo(() => {
     if (!district || !city) return null;
-    return deliveryConfigs.find(
-      (c) => 
+    return (deliveryConfigs as any[]).find(
+      (c: any) => 
+
         c.isActive && 
         c.districtName.toLowerCase().trim() === district.toLowerCase().trim() && 
         c.cityName.toLowerCase().trim() === city.toLowerCase().trim()

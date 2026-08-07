@@ -282,7 +282,8 @@ export function useSettingsMutations() {
 }
 
 // -------- Delivery Configs --------
-import { listDeliveryConfigs, upsertDeliveryConfig, deleteDeliveryConfig, type DeliveryConfig } from "@/services/db";
+import { listDeliveryConfigs, upsertDeliveryConfig, deleteDeliveryConfig } from "@/services/db";
+import type { DeliveryConfig } from "@/services/db";
 
 export function useDeliveryConfigs() {
   return useQuery({
