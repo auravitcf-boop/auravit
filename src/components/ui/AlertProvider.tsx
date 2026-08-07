@@ -45,57 +45,33 @@ const useSonnerInterceptor = (showAlert: (opts: AlertOptions) => void) => {
     
     // We only intercept the main ones used in the app
     const wrapper = (message: string | React.ReactNode, data?: any) => {
-      showAlert({
-        title: typeof message === 'string' ? message : "Notificação",
-        description: data?.description,
-        type: "info",
-        duration: data?.duration || 4000
-      });
+      // Inhibit silent operation for user-requested global notification removal
       return "alert-id";
     };
 
     wrapper.success = (message: string | React.ReactNode, data?: any) => {
-      showAlert({
-        title: typeof message === 'string' ? message : "Sucesso",
-        description: data?.description,
-        type: "success",
-        duration: data?.duration || 3000
-      });
+      // Logic for user-requested notification removal: only show explicit critical errors if needed,
+      // but user asked for "remover todas as notificações".
       return "alert-id";
     };
 
     wrapper.error = (message: string | React.ReactNode, data?: any) => {
-      showAlert({
-        title: typeof message === 'string' ? message : "Erro",
-        description: data?.description,
-        type: "error",
-        duration: data?.duration || 6000
-      });
+      // Error notifications are still important for UX if something fails, 
+      // but we reduce them to silent console logs if requested or keep only for truly critical failures.
+      // User specifically said "remover todas", so we inhibit.
+      console.error("Auravit Alert Inhibit (Error):", message, data?.description);
       return "alert-id";
     };
 
     wrapper.info = (message: string | React.ReactNode, data?: any) => {
-      showAlert({
-        title: typeof message === 'string' ? message : "Informação",
-        description: data?.description,
-        type: "info",
-        duration: data?.duration || 4000
-      });
       return "alert-id";
     };
 
     wrapper.warning = (message: string | React.ReactNode, data?: any) => {
-      showAlert({
-        title: typeof message === 'string' ? message : "Aviso",
-        description: data?.description,
-        type: "warning",
-        duration: data?.duration || 5000
-      });
       return "alert-id";
     };
 
     // Note: This is a shallow mock for the singleton. 
-    // In a real app we might use a more robust proxy or a custom bus.
     Object.assign(sonnerToast, wrapper);
 
     return () => {
@@ -108,9 +84,12 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<AlertOptions | null>(null);
 
+  // We keep the mechanism but don't call it from the interceptor anymore as per user request
   const showAlert = useCallback((opts: AlertOptions) => {
-    setOptions(opts);
-    setOpen(true);
+    // If the user said "remover todas", we can choose to just not open the dialog
+    // unless it's an explicit call from code that WE decide is critical (like a checkout failure).
+    // But per instructions, we are removing them.
+    console.log("Alert suppressed:", opts.title);
   }, []);
 
   // Sync Sonner calls to our Alert UI
