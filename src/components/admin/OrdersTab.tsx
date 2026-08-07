@@ -171,8 +171,8 @@ export function OrdersTab() {
                           <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
-                            {STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}
+                          <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                            {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
                           </SelectContent>
                         </Select>
 
@@ -359,11 +359,11 @@ function OrderExpanded({
               <span className="text-muted-foreground">Desconto item:</span>
               <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patchItem(it.id!, { itemDiscountType: v as DiscountType })}>
                 <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Nenhum</SelectItem>
-                  <SelectItem value="amount">R$</SelectItem>
-                  <SelectItem value="percent">%</SelectItem>
-                </SelectContent>
+              <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">%</SelectItem>
+              </SelectContent>
               </Select>
               <Input type="number" min={0} step="0.01"
                 value={it.itemDiscountValue ?? 0}
@@ -582,7 +582,9 @@ function OrderFormDialog({
                   <Label>Status inicial</Label>
                   <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
                     <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                    <SelectContent>{STATUSES.map((s) => (<SelectItem key={s} value={s}>{LABEL[s]}</SelectItem>))}</SelectContent>
+                    <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                      {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
+                    </SelectContent>
                   </Select>
                 </div>
                 <div className="sm:col-span-3">

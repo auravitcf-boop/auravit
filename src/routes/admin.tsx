@@ -74,7 +74,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Ferramentas", items: [
     { id: "comparator", label: "Comparador", icon: Scale },
   ]},
-  { group: "Sistema", items: [
+  { group: "Acesso", items: [
     { id: "settings", label: "Configurações", icon: Settings2 },
   ]},
 ];
@@ -164,9 +164,24 @@ function AdminPage() {
                   </span>
                   <span>Operando</span>
                 </div>
+                <button
+                  onClick={() => setTab("settings")}
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/20" : ""}`}
+                  title="Configurações do sistema"
+                >
+                  <Settings2 className="h-4 w-4" />
+                </button>
+                <div className="h-5 w-px bg-white/10" />
                 <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white">
-                  Ver loja <ArrowUpRight className="h-3 w-3" />
+                  Loja <ArrowUpRight className="h-3 w-3" />
                 </Link>
+                <button
+                  onClick={logout}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/5 text-red-400/70 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
+                  title="Sair do sistema"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
               </div>
             </div>
           </header>
@@ -309,17 +324,8 @@ function AdminSidebar({
         {!collapsed && email && (
           <div className="mb-2 truncate px-2.5 text-[10.5px] text-white/40">{email}</div>
         )}
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Sair"
-              onClick={onLogout}
-              className="h-9 rounded-xl px-2.5 text-[13px] font-medium !text-white/60 hover:!bg-white/[0.06] hover:!text-white"
-            >
-              <LogOut className="h-4 w-4" /><span>Sair</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <div className="h-px w-full bg-white/10" />
+
       </SidebarFooter>
     </Sidebar>
   );
