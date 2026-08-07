@@ -11,12 +11,12 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
-import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
 import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs } from "@/hooks/useDb";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
-import { createOrder, ensureMyClient } from "@/services/db";
+import { createOrder, ensureMyClient, type DeliveryConfig } from "@/services/db";
 import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
 
 export const Route = createFileRoute("/checkout")({
@@ -390,11 +390,13 @@ function CheckoutPage() {
                       >
                         <div className="text-left">
                           <div className="flex items-center gap-1.5 text-sm font-medium text-brand">
-                            <Truck className="h-4 w-4" /> Entrega por Motoboy
+                            <Truck className="h-4 w-4" /> 🏍️ Motoboy
                           </div>
                           <div className="text-xs text-muted-foreground">Disponível para {district}</div>
                         </div>
-                        <div className="font-display text-sm font-semibold tabular-nums">{brl(motoboyConfig.fee)}</div>
+                        <div className="font-display text-sm font-semibold tabular-nums">
+                          {motoboyConfig.isFree ? "Grátis" : brl(motoboyFee)}
+                        </div>
                       </button>
                     )}
                   </div>
