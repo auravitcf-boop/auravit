@@ -127,7 +127,7 @@ export function RoutesTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Execute esta instrucao no projeto: Deixe a gestão de rotas funcional
+          Gerencie e despache rotas de entrega para seus motoristas.
         </p>
         <Button onClick={openNew} className="gradient-brand text-primary-foreground">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota

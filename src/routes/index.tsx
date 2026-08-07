@@ -1,8 +1,7 @@
-// Link da Rota de Teste: /rotas?id=5f6072b2-dc8f-479b-8b80-8ea5b70367c1
-// Execute esta instrucao no projeto: No check-out ao Finalizar via WhatsApp aparece api.whatsapp.com está bloqueado. A conexão com api.whatsapp.com foi recusada. Substituir para wa.me/
-// Execute esta instrucao no projeto: Remover todas as notificações, ao fazer login, ao sair, ao preencher o CEP, ao adicionar produtos no carrinho... remover todas as notificações
-// Execute esta instrucao no projeto: Preciso configurar a criação de novos contatos para Zapier webhook. Configurado! Acesse Configurações no Admin.
-// Na rota, não aparece botão de "Marcar como entregue". Além disso, é permitido o entregador alterar a forma de pagamento de ultima hora. Se a forma de pagamento for crédito, aparecer uma lista (configuravel) dos valores total das parcelas. Exemplo: Se um item custa R$ 300,00, em 1x ele custara …
+// Execute esta instrucao no projeto: Mudar o layout das taxas para uma embaixo da outra
+// Excluir a configuração de webhook da criação de contatos automaticos
+// Na parte de taxas: Deve ser uma lista de 1 a 12x
+// Os processos do pedido deve ser somente >> Pendente >> Confirmado >> Saiu para entrega >> Entregue // Cancelado
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
