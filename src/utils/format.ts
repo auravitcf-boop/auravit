@@ -73,3 +73,13 @@ export function isValidCPF(v: string) {
   };
   return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
 }
+
+/** Normaliza texto para comparação: sem acentos, minúsculo e sem espaços extras. */
+export function normalizeText(v: string | null | undefined): string {
+  return (v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}

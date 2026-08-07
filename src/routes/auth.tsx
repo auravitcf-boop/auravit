@@ -30,8 +30,8 @@ const signupSchema = z.object({
 
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    mode: (search.mode as "login" | "signup" | "deliverer") || "login",
+  validateSearch: (search: Record<string, unknown>): { mode?: "login" | "signup" | "deliverer" } => ({
+    mode: (search.mode as "login" | "signup" | "deliverer") || undefined,
   }),
   head: () => ({
     meta: [
@@ -49,7 +49,7 @@ function AuthPage() {
   const { mode: initialMode } = Route.useSearch();
   const { showAlert } = useAlert();
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup" | "deliverer">(initialMode);
+  const [mode, setMode] = useState<"login" | "signup" | "deliverer">(initialMode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");

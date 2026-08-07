@@ -11,12 +11,12 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
-import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
 import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs } from "@/hooks/useDb";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
-import { createOrder, ensureMyClient } from "@/services/db";
+import { createOrder, ensureMyClient, type DeliveryConfig } from "@/services/db";
 import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
 
 export const Route = createFileRoute("/checkout")({
@@ -147,15 +147,17 @@ function CheckoutPage() {
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   
   const motoboyConfig = useMemo(() => {
-    if (!district || !city) return null;
-    return (deliveryConfigs as any[]).find(
-      (c: any) => 
-
-        c.isActive && 
-        c.districtName.toLowerCase().trim() === district.toLowerCase().trim() && 
-        c.cityName.toLowerCase().trim() === city.toLowerCase().trim()
+    const d = normalizeText(district);
+    const c = normalizeText(city);
+    if (!d || !c) return null;
+    return (
+      (deliveryConfigs as DeliveryConfig[]).find(
+        (cfg) => cfg.isActive && normalizeText(cfg.districtName) === d && normalizeText(cfg.cityName) === c,
+      ) ?? null
     );
   }, [deliveryConfigs, district, city]);
+
+  const motoboyFee = motoboyConfig ? (motoboyConfig.isFree ? 0 : motoboyConfig.fee) : 0;
 
   useEffect(() => {
     if (!motoboyConfig && shippingMethod === "motoboy") {
@@ -163,7 +165,7 @@ function CheckoutPage() {
     }
   }, [motoboyConfig, shippingMethod]);
 
-  const shipping = shippingMethod === "motoboy" && motoboyConfig ? motoboyConfig.fee : SHIPPING_STANDARD;
+  const shipping = shippingMethod === "motoboy" && motoboyConfig ? motoboyFee : SHIPPING_STANDARD;
   const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
   const total = subtotal + shipping + insuranceFee;
 
@@ -196,7 +198,7 @@ function CheckoutPage() {
         `E-mail: ${parsed.data.email}`,
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
-        `Frete: ${shippingMethod === "motoboy" ? "Motoboy" : "Padrão"} (${brl(shipping)})`,
+        `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shipping === 0 ? "Grátis" : brl(shipping)})`,
         `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
       ].join("\n");
 
@@ -388,11 +390,13 @@ function CheckoutPage() {
                       >
                         <div className="text-left">
                           <div className="flex items-center gap-1.5 text-sm font-medium text-brand">
-                            <Truck className="h-4 w-4" /> Entrega por Motoboy
+                            <Truck className="h-4 w-4" /> 🏍️ Motoboy
                           </div>
                           <div className="text-xs text-muted-foreground">Disponível para {district}</div>
                         </div>
-                        <div className="font-display text-sm font-semibold tabular-nums">{brl(motoboyConfig.fee)}</div>
+                        <div className="font-display text-sm font-semibold tabular-nums">
+                          {motoboyConfig.isFree ? "Grátis" : brl(motoboyFee)}
+                        </div>
                       </button>
                     )}
                   </div>
@@ -425,7 +429,7 @@ function CheckoutPage() {
 
                 <div className="mt-4 space-y-1.5 border-t border-border/60 pt-4 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{brl(subtotal)}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Frete padrão</span><span className="tabular-nums">{brl(shipping)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums">{shipping === 0 ? "Grátis" : brl(shipping)}</span></div>
                   {insurance && (
                     <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums">{brl(insuranceFee)}</span></div>
                   )}
