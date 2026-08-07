@@ -710,3 +710,33 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (error) throw error;
 }
 
+// ---------- Delivery Configs ----------
+export async function listDeliveryConfigs(): Promise<DeliveryConfig[]> {
+  const { data, error } = await supabase.from("delivery_configs").select("*").order("city_name").order("district_name");
+  if (error) throw error;
+  return (data ?? []).map(mapDeliveryConfig);
+}
+
+export async function upsertDeliveryConfig(c: Partial<DeliveryConfig>): Promise<DeliveryConfig> {
+  const row = {
+    district_name: c.districtName,
+    city_name: c.cityName,
+    fee: c.fee ?? 0,
+    is_active: c.isActive ?? true,
+  };
+  if (c.id) {
+    const { data, error } = await supabase.from("delivery_configs").update(row).eq("id", c.id).select().single();
+    if (error) throw error;
+    return mapDeliveryConfig(data);
+  }
+  const { data, error } = await supabase.from("delivery_configs").insert(row).select().single();
+  if (error) throw error;
+  return mapDeliveryConfig(data);
+}
+
+export async function deleteDeliveryConfig(id: string) {
+  const { error } = await supabase.from("delivery_configs").delete().eq("id", id);
+  if (error) throw error;
+}
+
+
