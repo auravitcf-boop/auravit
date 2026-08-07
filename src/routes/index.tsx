@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Analise o projeto para conformidade com a LGPD, sanitize todos os inputs e adicione uma barra de consentimento de cookies moderna se necessário.
+// Execute esta instrucao no projeto: Otimize a performance do carregamento, aplique lazy loading em imagens e reduza o tempo de execução do JS para atingir nota máxima no PageSpeed.
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
