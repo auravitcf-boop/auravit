@@ -1,5 +1,6 @@
-import type { Order } from "@/types";
+import { type Order } from "@/types";
 import { useMemo, useState } from "react";
+
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
@@ -31,7 +32,7 @@ import {
   useOrders, useDeliverers, useDelivererMutations,
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
 } from "@/hooks/useDb";
-import type { Order, OrderStatus, PaymentMethod } from "@/types";
+import type { OrderStatus, PaymentMethod } from "@/types";
 import { ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
 
 const METHODS: PaymentMethod[] = ["pix", "cartao", "boleto", "dinheiro", "transferencia"];
@@ -53,7 +54,7 @@ function timeAgo(ts: number) {
 
 export function OperationTab() {
   useRealtimeOperations(true);
-  const { data: orders = [] } = useOrders();
+  const { data: orders = [] } = useOrders() as any;
   const { data: deliverers = [] } = useDeliverers();
   const { data: routes = [] } = useRoutes();
   const [showRoutesFull, setShowRoutesFull] = useState(false);
@@ -61,9 +62,9 @@ export function OperationTab() {
   // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
 
   const uniqueOrders = useMemo(() => {
-    const m = new Map<string, Order>();
-    orders.forEach((o: any) => m.set(o.id, o as Order));
-    return Array.from(m.values());
+    const m: Record<string, Order> = {};
+    (orders as any[]).forEach((o) => { if (o?.id) m[o.id] = o; });
+    return Object.values(m);
   }, [orders]);
 
 
@@ -321,21 +322,24 @@ function OrderCard({
             <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
-              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white">—</SelectItem>
-              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white">
+            <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">---</SelectItem>
+              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
-              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white">
+              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
-              <SelectItem value="boleto" className="text-[11px] focus:bg-white/10 focus:text-white">
+              <SelectItem value="débito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> Cartão de Débito</div>
+              </SelectItem>
+              <SelectItem value="boleto" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.boleto}</div>
               </SelectItem>
-              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white">
+              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.dinheiro}</div>
               </SelectItem>
-              <SelectItem value="transferencia" className="text-[11px] focus:bg-white/10 focus:text-white">
+              <SelectItem value="transferencia" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.transferencia}</div>
               </SelectItem>
             </SelectContent>
