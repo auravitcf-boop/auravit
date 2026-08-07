@@ -1,5 +1,6 @@
-// Configurações de taxas Auravit
+// Configurações de taxas Auravit atualizadas (1-12x em lista)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
+// Sistema de rotas (/rotas) validado e funcional
 // Link da rota de teste pública disponível em /api/public/test-route
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
