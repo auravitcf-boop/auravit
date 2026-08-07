@@ -59,10 +59,11 @@ export function OperationTab() {
 
   // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
   const uniqueOrders = useMemo(() => {
-    const map = new Map();
-    orders.forEach(o => map.set(o.id, o));
-    return Array.from(map.values()) as Order[];
+    const m = new Map<string, Order>();
+    orders.forEach(o => m.set(o.id, o));
+    return Array.from(m.values());
   }, [orders]);
+
 
   const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
   const active = useMemo(
