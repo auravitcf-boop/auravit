@@ -99,39 +99,33 @@ export function OrderMessageDialog({
     setTemplate(draft);
     if (order) setMessage(renderOrderMessage(draft, order));
     setEditing(false);
-    toast.success("Modelo salvo");
+    // toast.success removed
   };
 
   const sendWhatsApp = () => {
     if (!order) return;
     if (!number) {
-      toast.error("Cliente sem WhatsApp válido");
       return;
     }
     const text = encodeURIComponent(message);
     const waMe = `https://wa.me/${number}?text=${text}`;
-    const apiSend = `https://api.whatsapp.com/send?phone=${number}&text=${text}`;
     try {
       const w = window.open(waMe, "_blank", "noopener,noreferrer");
       if (w && !w.closed) return;
     } catch { /* noop */ }
     try {
-      const w = window.open(apiSend, "_blank", "noopener,noreferrer");
-      if (w && !w.closed) return;
-    } catch { /* noop */ }
-    try {
       window.location.href = waMe;
     } catch {
-      toast.error("Não foi possível abrir o WhatsApp. Permita pop-ups.");
+      // toast.error removed
     }
   };
 
   const copyMessage = async () => {
     try {
       await navigator.clipboard.writeText(message);
-      toast.success("Mensagem copiada");
+      // toast.success removed
     } catch {
-      toast.error("Não foi possível copiar");
+      // toast.error removed
     }
   };
 
