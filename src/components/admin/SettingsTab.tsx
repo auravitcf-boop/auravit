@@ -23,8 +23,28 @@ export function SettingsTab() {
   const fetchStatus = useServerFn(getGoogleContactsStatus);
   const testConn = useServerFn(testGoogleContacts);
   const updateSettings = useServerFn(updateIntegrationSettings);
+  
+  const { data: appSettings } = useAppSettings();
+  const { update: updateFees } = useSettingsMutations();
 
   const [webhookUrl, setWebhookUrl] = useState("");
+  const [fees, setFees] = useState({
+    feeCredit1x: 0,
+    feeCredit2x: 0,
+    feeCredit12x: 0,
+    feeDebit: 0,
+  });
+
+  useEffect(() => {
+    if (appSettings) {
+      setFees({
+        feeCredit1x: appSettings.feeCredit1x,
+        feeCredit2x: appSettings.feeCredit2x,
+        feeCredit12x: appSettings.feeCredit12x,
+        feeDebit: appSettings.feeDebit,
+      });
+    }
+  }, [appSettings]);
 
   const { data: status, isLoading, error } = useQuery({
     queryKey: ["google-contacts-status"],
@@ -35,6 +55,7 @@ export function SettingsTab() {
     },
     retry: false,
   });
+
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["google-contacts-status"] });
 

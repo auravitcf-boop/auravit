@@ -57,11 +57,19 @@ export function OperationTab() {
   const { data: routes = [] } = useRoutes();
   const [showRoutesFull, setShowRoutesFull] = useState(false);
 
-  const todayOrders = useMemo(() => orders.filter((o) => isToday(o.createdAt)), [orders]);
+  // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
+  const uniqueOrders = useMemo(() => {
+    const map = new Map();
+    orders.forEach(o => map.set(o.id, o));
+    return Array.from(map.values()) as Order[];
+  }, [orders]);
+
+  const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
   const active = useMemo(
-    () => orders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
-    [orders],
+    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
+    [uniqueOrders],
   );
+
 
   const pending = active.filter((o) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
   const separating = active.filter((o) => o.status === "separating");
