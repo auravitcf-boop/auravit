@@ -322,22 +322,22 @@ function OrderCard({
             <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
               <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">---</SelectItem>
               <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.pix}</div>
+                <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
               <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.cartao}</div>
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
               <SelectItem value="débito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> Cartão de Débito</div>
               </SelectItem>
               <SelectItem value="boleto" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.boleto}</div>
+                <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-orange-400" /> {PAYMENT_LABELS.boleto}</div>
               </SelectItem>
               <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.dinheiro}</div>
+                <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-amber-400" /> {PAYMENT_LABELS.dinheiro}</div>
               </SelectItem>
               <SelectItem value="transferencia" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.transferencia}</div>
+                <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-indigo-400" /> {PAYMENT_LABELS.transferencia}</div>
               </SelectItem>
             </SelectContent>
           </Select>
