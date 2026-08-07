@@ -370,8 +370,8 @@ function CheckoutPage() {
                       }`}
                     >
                       <div className="text-left">
-                        <div className="text-sm font-medium">Envio por Transportadora</div>
-                        <div className="text-xs text-muted-foreground">Padrão para todo Brasil</div>
+                        <div className="text-sm font-medium">📦 Padrão</div>
+                        <div className="text-xs text-muted-foreground">{"\n"}</div>
                       </div>
                       <div className="font-display text-sm font-semibold tabular-nums">{brl(SHIPPING_STANDARD)}</div>
                     </button>
