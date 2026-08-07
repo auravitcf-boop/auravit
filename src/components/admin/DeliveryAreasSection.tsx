@@ -179,14 +179,29 @@ export function DeliveryAreasSection() {
                 {area.isFree ? "Grátis" : brl(area.fee)}
               </div>
 
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => removeArea(area)}
-                className="h-8 w-8 text-rose-400 hover:bg-rose-400/10 hover:text-rose-400"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              {confirmId === area.id ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => { remove.mutate(area.id); setConfirmId(null); }}
+                    className="h-8 bg-rose-500 text-white hover:bg-rose-600"
+                  >
+                    Remover
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-white/60">
+                    Cancelar
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setConfirmId(area.id)}
+                  className="h-8 w-8 text-rose-400 hover:bg-rose-400/10 hover:text-rose-400"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
         ))}
