@@ -36,29 +36,33 @@ function RotasPage() {
   const { stopDone, updatePayment } = useRouteMutations();
 
   const routes = useMemo(() => {
-    const filtered = allRoutes.filter(r => {
+    return allRoutes.filter((r) => {
       if (!r.released) return false;
       if (routeId) return r.id === routeId;
-      return true; // Se logado, RLS cuida de filtrar apenas as dele
+      return true; // RLS garante que só vêm as rotas do próprio entregador
     });
-    return filtered;
   }, [allRoutes, routeId]);
-  if (loading || meLoading) {
-    return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
-  }
 
-  const isPublicView = !!routeId;
   const hasExpired = useMemo(() => {
     if (!routeId) return false;
-    const r = allRoutes.find(x => x.id === routeId);
+    const r = allRoutes.find((x) => x.id === routeId);
     if (!r?.expiresAt) return false;
     return new Date(r.expiresAt) < new Date();
   }, [allRoutes, routeId]);
 
-  if (!isPublicView && !session) {
+  // Acesso somente para entregadores autenticados (nenhum acesso anônimo por link)
+  useEffect(() => {
+    if (loading || session) return;
     navigate({ to: "/auth", replace: true });
-    return null;
+  }, [loading, session, navigate]);
+
+  if (loading || meLoading) {
+    return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
+
+  if (!session) return null;
+
+  const isPublicView = false;
 
   if (routeId && hasExpired) {
     return (
@@ -72,6 +76,7 @@ function RotasPage() {
       </div>
     );
   }
+
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-secondary/40 via-background to-background">
