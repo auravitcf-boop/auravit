@@ -30,7 +30,7 @@ export const Route = createFileRoute("/rotas")({
 function RotasPage() {
   const navigate = useNavigate();
   const { id: routeId } = Route.useSearch();
-  const { session, loading } = useAuth();
+  const { session, loading, isAdmin } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes();
   const { stopDone, updatePayment } = useRouteMutations();
@@ -53,7 +53,7 @@ function RotasPage() {
   // Acesso seguro para entregadores: se não houver ID na URL ou se não houver sessão, pede identificação.
   useEffect(() => {
     if (loading) return;
-    if (!session && !routeId) {
+    if (!session && !routeId && !isAdmin) {
       navigate({ to: "/auth", search: { mode: "deliverer" }, replace: true });
     }
   }, [loading, session, routeId, navigate]);
@@ -97,7 +97,7 @@ function RotasPage() {
           Gerencie suas entregas do dia com facilidade e segurança.
         </p>
 
-        {!me && !isPublicView ? (
+        {!me && !isPublicView && !isAdmin ? (
           <div className="glass mt-8 rounded-3xl p-10 text-center">
             <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
             <p className="mt-3 font-display">Conta sem entregador vinculado</p>
