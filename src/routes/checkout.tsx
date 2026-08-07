@@ -358,7 +358,7 @@ function CheckoutPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Tipo de frete</Label>
+                  <Label>Tipo de Frete{"\n"}</Label>
                   <div className="grid gap-2">
                     <button
                       type="button"
@@ -370,7 +370,7 @@ function CheckoutPage() {
                       }`}
                     >
                       <div className="text-left">
-                        <div className="text-sm font-medium">Envio (Correios/Transportadora)</div>
+                        <div className="text-sm font-medium">Envio por Transportadora</div>
                         <div className="text-xs text-muted-foreground">Padrão para todo Brasil</div>
                       </div>
                       <div className="font-display text-sm font-semibold tabular-nums">{brl(SHIPPING_STANDARD)}</div>
