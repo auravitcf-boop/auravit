@@ -19,6 +19,16 @@ export type AppSettings = {
 };
 
 
+export type AppSettings = {
+  id: number;
+  feeCredit1x: number;
+  feeCredit2x: number;
+  feeCredit12x: number;
+  feeDebit: number;
+  updatedAt: string | null;
+};
+
+
 
 
 // ---------- mappers ----------
