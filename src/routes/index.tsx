@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Quando eu vou acessar /rotas pede para eu fazer login na minha conta, sendo que não é necessario para os motoboys, somente o numero de telefone, entendeu?
+// Execute esta instrucao no projeto: Liberar meu acesso (admin) em /rotas
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
