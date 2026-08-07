@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { brl } from "@/utils/format";
-import { useAppSettings, useSettingsMutations, useDeliveryConfigs, useDeliveryConfigMutations } from "@/hooks/useDb";
+import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
+import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,30 +30,8 @@ export function SettingsTab() {
   
   const { data: appSettings } = useAppSettings();
   const { update: updateFees } = useSettingsMutations();
-  const { data: deliveryConfigs = [] } = useDeliveryConfigs();
-  const { upsert: upsertDelivery, remove: removeDelivery } = useDeliveryConfigMutations();
 
-  const [newDistrict, setNewDistrict] = useState("");
-  const [newCity, setNewCity] = useState("");
-  const [newFee, setNewFee] = useState("");
 
-  const handleAddDelivery = async () => {
-    if (!newDistrict || !newCity) return;
-    try {
-      await upsertDelivery.mutateAsync({
-        districtName: newDistrict,
-        cityName: newCity,
-        fee: Number(newFee) || 0,
-        isActive: true
-      });
-      setNewDistrict("");
-      setNewCity("");
-      setNewFee("");
-      toast.success("Região adicionada");
-    } catch (err) {
-      toast.error("Erro ao adicionar região");
-    }
-  };
 
   const [webhookUrl, setWebhookUrl] = useState("");
   const [fees, setFees] = useState({
