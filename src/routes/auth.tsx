@@ -94,8 +94,14 @@ function AuthPage() {
         });
         if (error) throw error;
       } else if (mode === "deliverer") {
-        await authDeliverer({ data: { phone: clean.phone } });
-        navigate({ to: "/rotas", replace: true });
+        const phone = digitsOnly(clean.phone ?? "");
+        const { email: internalEmail } = await authDeliverer({ data: { phone } });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: internalEmail,
+          password: phone,
+        });
+        if (error) throw new Error("Não foi possível validar o acesso.");
+        navigate({ to: "/rotas", search: {}, replace: true });
         return;
       } else {
         const { error } = await supabase.auth.signUp({
