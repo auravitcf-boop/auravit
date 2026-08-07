@@ -1,5 +1,6 @@
 import { type Order } from "@/types";
 import { useMemo, useState } from "react";
+const OrderMap = Map;
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
