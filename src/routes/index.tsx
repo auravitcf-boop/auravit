@@ -1,5 +1,5 @@
 // Link da Rota de Teste: /rotas?id=5f6072b2-dc8f-479b-8b80-8ea5b70367c1
-// Execute esta instrucao no projeto: No check-out ao Finalizar via WhatsApp aparece api.whatsapp.com está bloqueado. Substituir para wa.me/
+// Execute esta instrucao no projeto: No check-out ao Finalizar via WhatsApp aparece api.whatsapp.com está bloqueado. A conexão com api.whatsapp.com foi recusada. Substituir para wa.me/
 // Execute esta instrucao no projeto: Remover todas as notificações, ao fazer login, ao sair, ao preencher o CEP, ao adicionar produtos no carrinho... remover todas as notificações
 // Execute esta instrucao no projeto: Preciso configurar a criação de novos contatos para Zapier webhook. Configurado! Acesse Configurações no Admin.
 // Na rota, não aparece botão de "Marcar como entregue". Além disso, é permitido o entregador alterar a forma de pagamento de ultima hora. Se a forma de pagamento for crédito, aparecer uma lista (configuravel) dos valores total das parcelas. Exemplo: Se um item custa R$ 300,00, em 1x ele custara …
