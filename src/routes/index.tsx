@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Corrigir o Tipo de Frete
+// Execute esta instrucao no projeto: Adicione uma configuração no painel para definir o valor do frete Padrão e a opção de frete grátis.
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
