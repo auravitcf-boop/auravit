@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Analise o código, identifique bugs e vulnerabilidades de segurança. Corrija-os aplicando tratamento de erros robusto e explique as melhorias.
+// Execute esta instrucao no projeto: Analise o projeto para conformidade com a LGPD, sanitize todos os inputs e adicione uma barra de consentimento de cookies moderna se necessário.
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
