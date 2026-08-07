@@ -13,6 +13,15 @@ export type AppSettings = {
   id: number;
   feeCredit1x: number;
   feeCredit2x: number;
+  feeCredit3x: number;
+  feeCredit4x: number;
+  feeCredit5x: number;
+  feeCredit6x: number;
+  feeCredit7x: number;
+  feeCredit8x: number;
+  feeCredit9x: number;
+  feeCredit10x: number;
+  feeCredit11x: number;
   feeCredit12x: number;
   feeDebit: number;
   updatedAt: string | null;
@@ -649,6 +658,15 @@ export async function getAppSettings(): Promise<AppSettings> {
     id: data.id,
     feeCredit1x: Number(data.fee_credit_1x ?? 0),
     feeCredit2x: Number(data.fee_credit_2x ?? 0),
+    feeCredit3x: Number(data.fee_credit_3x ?? 0),
+    feeCredit4x: Number(data.fee_credit_4x ?? 0),
+    feeCredit5x: Number(data.fee_credit_5x ?? 0),
+    feeCredit6: Number(data.fee_credit_6x ?? 0),
+    feeCredit7: Number(data.fee_credit_7x ?? 0),
+    feeCredit8: Number(data.fee_credit_8x ?? 0),
+    feeCredit9: Number(data.fee_credit_9x ?? 0),
+    feeCredit10: Number(data.fee_credit_10x ?? 0),
+    feeCredit11: Number(data.fee_credit_11x ?? 0),
     feeCredit12x: Number(data.fee_credit_12x ?? 0),
     feeDebit: Number(data.fee_debit ?? 0),
     updatedAt: data.updated_at,
@@ -659,6 +677,15 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   const row: any = {};
   if (patch.feeCredit1x !== undefined) row.fee_credit_1x = patch.feeCredit1x;
   if (patch.feeCredit2x !== undefined) row.fee_credit_2x = patch.feeCredit2x;
+  if (patch.feeCredit3x !== undefined) row.fee_credit_3x = patch.feeCredit3x;
+  if (patch.feeCredit4x !== undefined) row.fee_credit_4x = patch.feeCredit4x;
+  if (patch.feeCredit5x !== undefined) row.fee_credit_5x = patch.feeCredit5x;
+  if (patch.feeCredit6x !== undefined) row.fee_credit_6x = patch.feeCredit6x;
+  if (patch.feeCredit7x !== undefined) row.fee_credit_7x = patch.feeCredit7x;
+  if (patch.feeCredit8x !== undefined) row.fee_credit_8x = patch.feeCredit8x;
+  if (patch.feeCredit9x !== undefined) row.fee_credit_9x = patch.feeCredit9x;
+  if (patch.feeCredit10x !== undefined) row.fee_credit_10x = patch.feeCredit10x;
+  if (patch.feeCredit11x !== undefined) row.fee_credit_11x = patch.feeCredit11x;
   if (patch.feeCredit12x !== undefined) row.fee_credit_12x = patch.feeCredit12x;
   if (patch.feeDebit !== undefined) row.fee_debit = patch.feeDebit;
 

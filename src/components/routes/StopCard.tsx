@@ -103,12 +103,9 @@ export function StopCard({
           <div className="grid grid-cols-1 gap-2 text-xs">
             {paymentMethod === "cartao" ? (
               <>
-                {[1, 2, 12].map((parcela) => {
-                  const feeRate = parcela === 1 
-                    ? (fees?.feeCredit1x ?? 3.5) 
-                    : parcela === 2 
-                      ? (fees?.feeCredit2x ?? 4.8)
-                      : (fees?.feeCredit12x ?? 12.5);
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
+                  const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
+                  const feeRate = (fees as any)?.[feeKey] ?? 0;
                   
                   const totalComTaxa = amount / (1 - (feeRate / 100));
                   const valorParcela = totalComTaxa / parcela;
@@ -118,7 +115,6 @@ export function StopCard({
                       <div className="flex items-center gap-2">
                         <span className="text-white/50">{parcela}x</span>
                         {parcela === 1 && <span className="text-[9px] uppercase text-brand/60 font-bold">À vista</span>}
-                        {parcela === 12 && <span className="text-[9px] uppercase text-amber-500/60 font-bold">Máximo</span>}
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-[10px] text-white/20 tabular-nums">({feeRate}%)</span>
