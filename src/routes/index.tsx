@@ -1,8 +1,7 @@
-// Execute esta instrucao no projeto: Ao clicar em finalizar WhatsApp esse pedido deve gerar um ID de identificação 
+// Execute esta instrucao no projeto: Tipo de Frete:
 // 
-// Na mensagem deve aparecer um resumo para enviar no WhatsApp apenas para avisar que fez o pedido 
-// 
-// O numero para enviar a mensagem é +55 22 98836 7127
+// 📦 Padrão: (definir valor ou gratis) 
+// 🏍️ Motoboy: (deve aparecer somente se estiver na area de entrega e configurar o valor da area de entrega)
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
