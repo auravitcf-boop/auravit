@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Adicione uma configuração no painel para definir o valor do frete Padrão e a opção de frete grátis.
+// Execute esta instrucao no projeto: Garanta que a opção de Motoboy apareça somente quando eu estiver dentro da área atendida e com taxa configurada para o meu CEP/bairro.
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
