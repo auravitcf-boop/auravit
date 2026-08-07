@@ -40,7 +40,6 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
 
   const handleSignOut = async () => {
     await signOut();
-    toast.success("Você saiu");
     onClose();
     navigate({ to: "/" });
   };
@@ -57,7 +56,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
       added++;
     }
     cartStorage.set(c);
-    toast.success(added ? `${added} item(s) adicionados ao carrinho` : "Nenhum item disponível para repetir");
+    // toast.success removed
     if (added) onClose();
   };
 
@@ -184,7 +183,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 email={session?.user?.email ?? ""}
                 onSave={async (name, phone) => {
                   await updateClient.mutateAsync({ name, whatsapp: phone });
-                  toast.success("Dados atualizados");
+                  // toast.success removed
                 }}
               />
             </TabsContent>
@@ -231,8 +230,8 @@ function ProfileForm({
     e.preventDefault();
     const cleanName = name.trim().slice(0, 80);
     const digits = digitsOnly(phone);
-    if (cleanName.length < 2) return toast.error("Nome muito curto");
-    if (digits.length < 10 || digits.length > 13) return toast.error("WhatsApp inválido");
+    if (cleanName.length < 2) return;
+    if (digits.length < 10 || digits.length > 13) return;
     setBusy(true);
     try { await onSave(cleanName, digits); } finally { setBusy(false); }
   };

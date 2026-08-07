@@ -156,10 +156,10 @@ function CheckoutPage() {
 
   const submit = async () => {
     if (authLoading) return;
-    if (!session) { toast.error("Faça login para finalizar o pedido"); navigate({ to: "/auth" }); return; }
+    if (!session) { navigate({ to: "/auth" }); return; }
     const parsed = schema.safeParse({ name, email, phone, cpf, cep, street, number, complement, district, city, state: uf });
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
-    if (lines.length === 0) return toast.error("Carrinho vazio");
+    if (!parsed.success) return;
+    if (lines.length === 0) return;
     setBusy(true);
     try {
       const client = myClient ?? await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
@@ -243,15 +243,7 @@ function CheckoutPage() {
       cartStorage.set({});
       navigate({ to: "/obrigado", search: { order: created?.id, total } });
     } catch (e: any) {
-      const raw = String(e?.message ?? "");
-      const m = raw.toLowerCase();
-      const friendly =
-        m.includes("product not found") ? "Um dos produtos não está mais disponível. Atualize a página." :
-        m.includes("invalid quantity") ? "Quantidade inválida em um dos itens." :
-        m.includes("client does not belong") ? "Sessão expirada. Entre novamente para finalizar." :
-        m.includes("authentication required") || m.includes("jwt") || m.includes("permission")
-          ? "Faça login para finalizar o pedido." : (raw || "Falha ao registrar pedido");
-      toast.error(friendly);
+      console.error("Checkout error:", e);
     } finally { setBusy(false); }
   };
 
