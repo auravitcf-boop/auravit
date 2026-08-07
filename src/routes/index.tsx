@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Implementar uma validação para garantir que o valor do frete seja recalculado corretamente quando o CEP e a opção de entrega forem alterados.
+// Execute esta instrucao no projeto: Garantir que a mensagem do WhatsApp inclua o ID de identificação e um resumo do pedido com o tipo de frete escolhido para o cliente conferir.
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
