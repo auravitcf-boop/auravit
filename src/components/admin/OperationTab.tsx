@@ -1,6 +1,6 @@
 import { type Order } from "@/types";
 import { useMemo, useState } from "react";
-const OrderMap = Map;
+
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
   MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
@@ -62,9 +62,9 @@ export function OperationTab() {
   // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
 
   const uniqueOrders = useMemo(() => {
-    const m = new Map();
-    (orders as any[]).forEach((o) => m.set(o.id, o));
-    return Array.from(m.values()) as Order[];
+    const m: Record<string, Order> = {};
+    (orders as any[]).forEach((o) => { if (o?.id) m[o.id] = o; });
+    return Object.values(m);
   }, [orders]);
 
 
