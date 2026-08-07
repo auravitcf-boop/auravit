@@ -1,8 +1,8 @@
-// Execute esta instrucao no projeto: Preciso selecionar a região que tem entrega por motoboy
-//
-// No momento que o cliente inserir o CEP se a região for atendida por motoboy aparecer a opção de Entrega por motoboy (Criar configurações de taxas por bairro) e por Envio 
-//
-// Se não for area de entrega do motoboy, aparecer somente envio
+// Execute esta instrucao no projeto: Ao clicar em finalizar WhatsApp esse pedido deve gerar um ID de identificação 
+// 
+// Na mensagem deve aparecer um resumo para enviar no WhatsApp apenas para avisar que fez o pedido 
+// 
+// O numero para enviar a mensagem é +55 22 98836 7127
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional

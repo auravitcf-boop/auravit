@@ -238,24 +238,14 @@ function CheckoutPage() {
 
       const message = [
         "*Novo pedido — Auravit*",
-        created?.id ? `Pedido: ${created.id.slice(0, 8).toUpperCase()}` : "",
+        created?.id ? `Identificação: ${created.id.slice(0, 8).toUpperCase()}` : "",
         "",
-        "*Itens*",
-        ...lines.map((l) => `• ${l.qty}x ${l.displayName} — ${brl(l.unitPrice * l.qty)}`),
+        "Olá! Acabei de realizar um pedido no site e gostaria de confirmar os detalhes.",
         "",
-        `Subtotal: ${brl(subtotal)}`,
-        `${shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}: ${brl(shipping)}`,
-        insurance ? `Seguro de envio (10%): ${brl(insuranceFee)}` : "Sem seguro de envio",
-        `*Total: ${brl(total)}*`,
+        "*Resumo do Pedido*",
+        ...lines.map((l) => `• ${l.qty}x ${l.displayName}`),
         "",
-        "*Comprador*",
-        `Nome: ${parsed.data.name}`,
-        `E-mail: ${parsed.data.email}`,
-        `WhatsApp: ${parsed.data.phone}`,
-        `CPF: ${parsed.data.cpf}`,
-        "",
-        "*Endereço de entrega*",
-        address,
+        `Total: ${brl(total)}`,
       ].filter(Boolean).join("\n");
 
       openWhatsApp(message);
