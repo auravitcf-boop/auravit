@@ -130,7 +130,7 @@ export function SettingsTab() {
 
           <div className="mt-8 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-              <Label className="text-[14px] text-white/80 font-medium">Taxa Débito</Label>
+              <Label className="text-[14px] text-white/80 font-medium">Débito</Label>
               <div className="relative w-32">
                 <Input
                   type="number" step="0.01"
