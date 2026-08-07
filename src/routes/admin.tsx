@@ -74,9 +74,6 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Ferramentas", items: [
     { id: "comparator", label: "Comparador", icon: Scale },
   ]},
-  { group: "Acesso", items: [
-    { id: "settings", label: "Configurações", icon: Settings2 },
-  ]},
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {

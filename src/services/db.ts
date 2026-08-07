@@ -291,8 +291,6 @@ export async function upsertClient(c: Partial<Client> & { name: string; whatsapp
   const { data, error } = await supabase.from("clients").insert({ name: c.name, whatsapp: c.whatsapp }).select().single();
   if (error) throw error;
   
-  // Sincroniza com Google Contatos (background)
-  syncToGoogleContacts({ data: { name: c.name, phone: digitsOnly(c.whatsapp) } }).catch(console.error);
   
   return mapClient(data);
 }

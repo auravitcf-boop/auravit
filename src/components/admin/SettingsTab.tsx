@@ -170,56 +170,6 @@ export function SettingsTab() {
         </div>
       </section>
 
-      <section className={CARD}>
-        <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-              <Link2 className="h-5 w-5 text-white/80" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg leading-tight text-white">Configuração de Webhook (Zapier/Make)</h2>
-              <p className="text-[13px] text-white/55">Envie os dados dos clientes para o Zapier ou qualquer outro serviço.</p>
-            </div>
-          </div>
-
-          <div className="mt-6 space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-[12.5px] text-white/70">URL do Webhook</Label>
-              <Input
-                value={webhookUrl}
-                onChange={(e) => setWebhookUrl(e.target.value)}
-                placeholder="https://hooks.zapier.com/hooks/catch/..."
-                className="bg-black/20 border-white/10"
-              />
-              <p className="text-[11px] text-white/40 leading-relaxed">
-                O Auravit enviará um POST JSON (compatível com Zapier Webhook) com os dados do contato sempre que um novo cliente for cadastrado.
-              </p>
-            </div>
-            
-            <div className="grid gap-3 pt-2">
-              <Button
-                className="w-full rounded-full h-11"
-                onClick={() => mSaveWebhook.mutate()}
-                disabled={!webhookUrl || mSaveWebhook.isPending}
-              >
-                {mSaveWebhook.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-                Salvar Configuração
-              </Button>
-              
-              <Button
-                variant="outline"
-                className="w-full rounded-full h-11 border-white/10 text-white/70 hover:bg-white/5"
-                onClick={() => mTriggerTest.mutate()}
-                disabled={!status?.syncEnabled || mTriggerTest.isPending}
-              >
-                {mTriggerTest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                Disparar Webhook de Teste
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -71,17 +71,16 @@ export function OperationTab() {
 
   const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
   const active = useMemo(
-    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
+    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "cancelled"),
     [uniqueOrders],
   );
 
 
-  const pending = active.filter((o) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
-  const separating = active.filter((o) => o.status === "separating");
+  const pending = active.filter((o) => o.status === "pending");
   const delivering = active.filter((o) => o.status === "delivering");
-  const deliveredToday = todayOrders.filter((o) => o.status === "delivered" || o.status === "completed");
+  const deliveredToday = todayOrders.filter((o) => o.status === "delivered");
   const aReceber = active.filter((o) => !o.paymentReceived).reduce((s, o) => s + o.total, 0);
-  const aguardandoContato = active.filter((o) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending" || o.status === "received"));
+  const aguardandoContato = active.filter((o) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending"));
 
   return (
     <div className="space-y-8">
@@ -109,7 +108,6 @@ export function OperationTab() {
           {/* KPIs */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes"     value={pending.length}     tone="amber" />
-            <Kpi icon={<Boxes className="h-4 w-4" />} label="Em separação"  value={separating.length}  tone="blue" />
             <Kpi icon={<Truck className="h-4 w-4" />} label="Saíram"        value={delivering.length}  tone="violet" />
             <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Entregues hoje" value={deliveredToday.length} tone="leaf" />
             <Kpi icon={<DollarSign className="h-4 w-4" />} label="A receber" value={brl(aReceber)}     tone="rose" />
@@ -118,8 +116,7 @@ export function OperationTab() {
 
           {/* Colunas por status */}
           <div className="grid gap-4 lg:grid-cols-3">
-            <Column title="Pendentes / Aceitos" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
-            <Column title="Em separação" icon={<Boxes className="h-4 w-4" />} orders={separating} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
+            <Column title="Pendentes" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
             <Column title="Saíram para entrega" icon={<Truck className="h-4 w-4" />} orders={delivering} deliverers={deliverers} nextStatus="delivered" nextLabel="Marcar entregue" />
           </div>
 
@@ -325,22 +322,22 @@ function OrderCard({
             <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
               <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">---</SelectItem>
               <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.pix}</div>
+                <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
               <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.cartao}</div>
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
               <SelectItem value="débito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> Cartão de Débito</div>
               </SelectItem>
               <SelectItem value="boleto" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.boleto}</div>
+                <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-orange-400" /> {PAYMENT_LABELS.boleto}</div>
               </SelectItem>
               <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.dinheiro}</div>
+                <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-amber-400" /> {PAYMENT_LABELS.dinheiro}</div>
               </SelectItem>
               <SelectItem value="transferencia" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-brand" /> {PAYMENT_LABELS.transferencia}</div>
+                <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-indigo-400" /> {PAYMENT_LABELS.transferencia}</div>
               </SelectItem>
             </SelectContent>
           </Select>

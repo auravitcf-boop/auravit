@@ -49,7 +49,7 @@ export function DashboardTab() {
   const pending = orders.filter((o) => o.status === "pending").length;
   const active = products.filter((p) => p.available && p.publicVisible).length;
   const revenue = orders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
-  const profit = orders.filter((o) => o.status === "completed").reduce((s, o) => {
+  const profit = orders.filter((o) => o.status === "delivered").reduce((s, o) => {
     return s + o.items.reduce((acc, it) => {
       const p = products.find((x) => x.id === it.productId);
       const unit = p ? productProfit(p) : 0;
@@ -179,12 +179,9 @@ function CategoryBars({ products }: { products: Product[] }) {
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; tone: string; icon?: any }> = {
     pending:    { label: "Pendente",          tone: "warn",    icon: Clock },
-    received:   { label: "Recebido",          tone: "warn",    icon: Clock },
     confirmed:  { label: "Confirmado",        tone: "brand" },
-    separating: { label: "Em separação",      tone: "info" },
     delivering: { label: "Saiu para entrega", tone: "violet" },
     delivered:  { label: "Entregue",          tone: "success", icon: CheckCircle2 },
-    completed:  { label: "Concluído",         tone: "success", icon: CheckCircle2 },
     cancelled:  { label: "Cancelado",         tone: "danger" },
   };
   const it = map[status] ?? map.pending;
