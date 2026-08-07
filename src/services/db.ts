@@ -35,7 +35,9 @@ export type DeliveryConfig = {
   id: string;
   districtName: string;
   cityName: string;
+  state: string;
   fee: number;
+  isFree: boolean;
   isActive: boolean;
 };
 
@@ -192,7 +194,9 @@ function mapDeliveryConfig(r: any): DeliveryConfig {
     id: r.id,
     districtName: r.district_name,
     cityName: r.city_name,
+    state: r.state ?? "",
     fee: Number(r.fee ?? 0),
+    isFree: !!r.is_free,
     isActive: !!r.is_active,
   };
 }
