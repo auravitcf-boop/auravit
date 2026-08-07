@@ -87,7 +87,7 @@ function RotasPage() {
       <main className="container mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display text-2xl">Minhas rotas</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Execute esta instrucao no projeto: /rotas não funciona
+          Gerencie suas entregas do dia com facilidade e segurança.
         </p>
 
         {!me && !isPublicView ? (
@@ -102,9 +102,7 @@ function RotasPage() {
         ) : routes.length === 0 ? (
           <div className="glass mt-8 rounded-3xl p-10 text-center">
             <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 font-display whitespace-pre-line">Execute esta instrucao no projeto: Corrigir os links de rotas no meu projeto e garantir que a navegação para cada rota esteja ativa.
-
-Testar a navegação entre as rotas para verificar que todos os caminhos carregam as telas esperadas.</p>
+            <p className="mt-3 font-display">Nenhuma rota ativa no momento</p>
             <p className="mt-1 text-sm text-muted-foreground">Assim que o administrador liberar, ela aparece aqui.</p>
           </div>
         ) : (

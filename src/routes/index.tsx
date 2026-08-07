@@ -1,7 +1,6 @@
-// Execute esta instrucao no projeto: Mudar o layout das taxas para uma embaixo da outra
-// Excluir a configuração de webhook da criação de contatos automaticos
-// Na parte de taxas: Deve ser uma lista de 1 a 12x
-// Os processos do pedido deve ser somente >> Pendente >> Confirmado >> Saiu para entrega >> Entregue // Cancelado
+// Configurações de taxas Auravit
+// Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
+// Link da rota de teste pública disponível em /api/public/test-route
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";

@@ -187,7 +187,10 @@ export function StatusBadge({ status }: { status: string }) {
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className="status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full border border-white/10 bg-white/5" data-tone={it.tone}>
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full border border-white/10" style={{ 
+      backgroundColor: it.tone === "success" ? "rgba(16, 185, 129, 0.15)" : it.tone === "warn" ? "rgba(245, 158, 11, 0.15)" : it.tone === "danger" ? "rgba(239, 68, 68, 0.15)" : it.tone === "violet" ? "rgba(139, 92, 246, 0.15)" : "rgba(59, 130, 246, 0.15)",
+      color: it.tone === "success" ? "#6ee7b7" : it.tone === "warn" ? "#fcd34d" : it.tone === "danger" ? "#fca5a5" : it.tone === "violet" ? "#c4b5fd" : "#93c5fd"
+    }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
   );
