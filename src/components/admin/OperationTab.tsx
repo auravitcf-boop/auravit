@@ -71,17 +71,16 @@ export function OperationTab() {
 
   const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
   const active = useMemo(
-    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
+    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "cancelled"),
     [uniqueOrders],
   );
 
 
-  const pending = active.filter((o) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
-  const separating = active.filter((o) => o.status === "separating");
+  const pending = active.filter((o) => o.status === "pending");
   const delivering = active.filter((o) => o.status === "delivering");
-  const deliveredToday = todayOrders.filter((o) => o.status === "delivered" || o.status === "completed");
+  const deliveredToday = todayOrders.filter((o) => o.status === "delivered");
   const aReceber = active.filter((o) => !o.paymentReceived).reduce((s, o) => s + o.total, 0);
-  const aguardandoContato = active.filter((o) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending" || o.status === "received"));
+  const aguardandoContato = active.filter((o) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending"));
 
   return (
     <div className="space-y-8">
@@ -109,7 +108,6 @@ export function OperationTab() {
           {/* KPIs */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes"     value={pending.length}     tone="amber" />
-            <Kpi icon={<Boxes className="h-4 w-4" />} label="Em separação"  value={separating.length}  tone="blue" />
             <Kpi icon={<Truck className="h-4 w-4" />} label="Saíram"        value={delivering.length}  tone="violet" />
             <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Entregues hoje" value={deliveredToday.length} tone="leaf" />
             <Kpi icon={<DollarSign className="h-4 w-4" />} label="A receber" value={brl(aReceber)}     tone="rose" />
@@ -118,8 +116,7 @@ export function OperationTab() {
 
           {/* Colunas por status */}
           <div className="grid gap-4 lg:grid-cols-3">
-            <Column title="Pendentes / Aceitos" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="separating" nextLabel="Iniciar separação" />
-            <Column title="Em separação" icon={<Boxes className="h-4 w-4" />} orders={separating} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
+            <Column title="Pendentes" icon={<Clock className="h-4 w-4" />} orders={pending} deliverers={deliverers} nextStatus="delivering" nextLabel="Enviar p/ entrega" />
             <Column title="Saíram para entrega" icon={<Truck className="h-4 w-4" />} orders={delivering} deliverers={deliverers} nextStatus="delivered" nextLabel="Marcar entregue" />
           </div>
 

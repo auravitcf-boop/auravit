@@ -26,8 +26,7 @@ import {
 import { OrderMessageDialog } from "./OrderMessageDialog";
 
 const STATUSES: OrderStatus[] = [
-  "pending", "received", "confirmed", "separating",
-  "delivering", "delivered", "completed", "cancelled",
+  "pending", "confirmed", "delivering", "delivered", "cancelled",
 ];
 const LABEL = ORDER_STATUS_LABEL;
 

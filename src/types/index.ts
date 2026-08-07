@@ -63,30 +63,23 @@ export type OrderStatusHistory = {
 
 export type OrderStatus =
   | "pending"
-  | "received"
   | "confirmed"
-  | "separating"
   | "delivering"
   | "delivered"
-  | "completed"
   | "cancelled";
 
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
-  received: "Aceito",
   confirmed: "Confirmado",
-  separating: "Em separação",
   delivering: "Saiu para entrega",
   delivered: "Entregue",
-  completed: "Concluído",
   cancelled: "Cancelado",
 };
 
 /** Fluxo padrão que o admin percorre em pedidos vindos do catálogo. */
 export const ORDER_STATUS_FLOW: OrderStatus[] = [
   "confirmed",
-  "separating",
   "delivering",
   "delivered",
 ];
