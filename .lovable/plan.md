@@ -1,50 +1,37 @@
-## Objetivo
+# Áreas de entrega por motoboy
 
-Facilitar a entrada de custos no cadastro de produtos (`/admin` → Produtos), permitindo lançar rapidamente o custo unitário e o frete rateado — mesmo quando o frete é fixo por encomenda ou cobrado por caixa, como acontece com fornecedores diferentes. Também dá a opção de puxar valores de fornecedores/freteiros já cadastrados no Comparador.
+## Situação atual (verificada)
 
-## O que muda na tela
+- A tela de administração já tem uma seção "Taxas de Entrega por Bairro (Motoboy)" e o checkout já consulta essas áreas para decidir se mostra a opção de motoboy.
+- **A tabela que guarda essas áreas nunca foi criada no banco.** Existe um arquivo de migração antigo que nunca foi aplicado e que, do jeito que está, falharia (usa uma função de permissão que foi movida para um esquema interno) e ainda cadastraria bairros fictícios de São Paulo.
 
-No diálogo "Novo produto / Editar produto", acima dos campos "Custo" e "Frete" da Ampola e da Caixa, adiciono um bloco recolhível chamado **"Assistente de custo"**. Ele calcula e preenche automaticamente os campos existentes (Custo por ampola, Frete por ampola, Custo por caixa, Frete por caixa) — nada muda na estrutura do produto salvo.
+Ou seja: hoje o cadastro de áreas não salva nada e o checkout nunca oferece motoboy. O trabalho é criar a base de dados correta e completar a tela.
 
-### Bloco "Assistente de custo"
+## O que será feito
 
-1. **Origem (opcional)** — dois botões no topo:
-   - "Preencher manualmente" (padrão)
-   - "Puxar do Comparador" → abre dois selects: **Fornecedor** (lista `comp_stores`) e **Freteiro** (lista `comp_freighters` da mesma cidade do fornecedor). Ao escolher, preenche automaticamente:
-     - Custo unitário do produto ← último preço em `comp_prices` do produto atual naquele fornecedor (se existir).
-     - Valor do frete e tipo de frete ← do freteiro escolhido (`freight_value`, `freight_type`).
-   - O usuário pode ajustar qualquer campo depois de puxar.
+### 1. Criar a tabela de áreas de entrega
+Campos: bairro, cidade, UF, valor da taxa, "frete grátis" (sim/não), ativo.
+Regras de acesso:
+- Qualquer visitante pode ler apenas as áreas ativas (necessário no checkout, inclusive sem login).
+- Apenas administradores podem criar, editar e excluir.
+- Nenhum bairro de exemplo será inserido — a lista começa vazia.
 
-2. **Compra desta encomenda** (sempre visível):
-   - **Quantidade de ampolas compradas** (número).
-   - **Quantidade de caixas compradas** (número; opcional — só aparece se o produto tem variante caixa marcada).
-   - **Custo total das ampolas** (R$) — total pago pelas ampolas nessa compra.
-   - **Custo total das caixas** (R$) — só aparece se tiver caixa.
+### 2. Tela de configuração (aba Configurações do admin)
+Seção "Áreas de entrega — Motoboy", no mesmo tema escuro/glass do restante do painel:
+- Formulário para adicionar área: Bairro, Cidade, UF, Taxa (R$) e a opção **Frete grátis** (ao marcar, o campo de valor é desabilitado e a taxa vira R$ 0).
+- Lista das áreas cadastradas com: bairro/cidade, valor exibido como `R$ 15,00` ou `Grátis`, botão para ativar/desativar e botão para excluir (com confirmação).
+- Edição inline do valor e do status de cada área.
+- Estado vazio explicando que, sem áreas cadastradas, o checkout mostrará apenas o envio padrão.
+- Validação: bairro e cidade obrigatórios, UF com 2 letras, taxa não negativa, sem duplicar bairro+cidade.
 
-3. **Frete desta encomenda**:
-   - **Tipo de frete**: `Fixo por encomenda` · `Por caixa` · `Por ampola/unidade`.
-   - **Valor do frete** (R$).
-   - Regra de rateio (sem regra fixa — perguntamos toda vez, conforme escolhido):
-     - **Fixo por encomenda**: divide o valor pelo total de ampolas informadas → frete por ampola. Se houver caixas, também rateia proporcionalmente para o frete por caixa (frete total × unidades da caixa ÷ ampolas totais equivalentes).
-     - **Por caixa**: valor ÷ unidades por caixa → frete por ampola. Frete por caixa = valor cheio.
-     - **Por ampola**: valor é o próprio frete por ampola. Frete por caixa = valor × unidades por caixa.
-
-4. **Prévia calculada** (somente leitura, ao lado dos inputs):
-   - `Custo por ampola`, `Frete por ampola`, `Custo por caixa`, `Frete por caixa`.
-   - Botão **"Aplicar aos campos do produto"** — grava os valores nos campos existentes do formulário (`costPrice`, `shippingCost`, `boxCostPrice`, `boxShippingCost`). Também permite auto-aplicar em tempo real (toggle "Aplicar automaticamente", ligado por padrão).
-
-Nada no schema do banco muda — o assistente só ajuda a preencher os campos que já existem no produto.
+### 3. Ajustes no checkout
+- A comparação bairro/cidade passa a ignorar acentos, maiúsculas e espaços extras (hoje só faz `lowercase`), evitando que "Sao Bento" não case com "São Bento".
+- Quando a área é de frete grátis, a opção aparece como "🏍️ Motoboy — Grátis" e soma R$ 0 ao total.
+- Se o CEP mudar para fora da área atendida, a seleção volta automaticamente para o envio padrão e o total é recalculado.
 
 ## Detalhes técnicos
 
-- Novo componente `src/components/admin/products/CostAssistant.tsx` que recebe `form`, `setForm` e o `unitsPerBox` atual e opera sobre eles.
-- Reutiliza hooks já existentes: `useCompStores`, `useCompFreighters`, `useCompCities`, `useCompPrices` (de `src/hooks/useComparator.ts`) e `listCompPrices` para o fallback do preço.
-- Rateios em util pura `computeCostBreakdown({ freightType, freightValue, ampoulesQty, boxesQty, unitsPerBox, totalAmpouleCost, totalBoxCost })` retornando `{ costPerAmpoule, shipPerAmpoule, costPerBox, shipPerBox }`. Testável isoladamente.
-- Integração no `ProductsTab.tsx`: importar `CostAssistant` e inseri-lo no `FormSection` de preços, antes dos campos de custo/frete. Sem tocar em `save()` — o assistente escreve no `form` via `setForm`.
-- Preservar comportamento atual: quando o usuário edita direto `boxCostPrice`/`unitsPerBox`, `updateBoxField` continua recalculando `costPrice`/`shippingCost` por unidade. O assistente respeita isso porque escreve nos mesmos campos.
-
-## Fora do escopo
-
-- Não altera tabelas do banco, RLS ou tipos de `Product`.
-- Não cria histórico de compras (poderia ser um próximo passo).
-- Não muda a UI do Comparador nem regras dos freteiros lá cadastrados.
+- Migração: `public.delivery_configs` (`district_name`, `city_name`, `state`, `fee numeric`, `is_free boolean`, `is_active boolean`, timestamps), GRANTs para `anon` (leitura), `authenticated` e `service_role`, RLS com política pública de leitura de ativos e política de escrita via `private.has_role(auth.uid(), 'admin')`, índice único sobre `lower(district_name)` + `lower(city_name)`, e trigger `set_updated_at`. O arquivo de migração antigo não aplicado será removido.
+- `src/services/db.ts` e `src/hooks/useDb.ts`: já possuem `listDeliveryConfigs` / `upsertDeliveryConfig` / `deleteDeliveryConfig` e os hooks; serão estendidos com `state` e `isFree` e terão os `as any` removidos após a regeneração dos tipos.
+- `src/components/admin/SettingsTab.tsx`: substituição da seção atual pelo novo componente `src/components/admin/DeliveryAreasSection.tsx` para manter o arquivo enxuto.
+- `src/routes/checkout.tsx`: normalização de texto compartilhada em `src/utils/format.ts` e ajuste do rótulo/valor da opção de motoboy.
