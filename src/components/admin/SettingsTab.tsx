@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   CheckCircle2, Link2, Loader2,
   ShieldCheck, RefreshCw, AlertTriangle,
+  Percent, CreditCard, Save
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,8 +25,28 @@ export function SettingsTab() {
   const fetchStatus = useServerFn(getGoogleContactsStatus);
   const testConn = useServerFn(testGoogleContacts);
   const updateSettings = useServerFn(updateIntegrationSettings);
+  
+  const { data: appSettings } = useAppSettings();
+  const { update: updateFees } = useSettingsMutations();
 
   const [webhookUrl, setWebhookUrl] = useState("");
+  const [fees, setFees] = useState({
+    feeCredit1x: 0,
+    feeCredit2x: 0,
+    feeCredit12x: 0,
+    feeDebit: 0,
+  });
+
+  useEffect(() => {
+    if (appSettings) {
+      setFees({
+        feeCredit1x: appSettings.feeCredit1x,
+        feeCredit2x: appSettings.feeCredit2x,
+        feeCredit12x: appSettings.feeCredit12x,
+        feeDebit: appSettings.feeDebit,
+      });
+    }
+  }, [appSettings]);
 
   const { data: status, isLoading, error } = useQuery({
     queryKey: ["google-contacts-status"],
@@ -35,6 +57,7 @@ export function SettingsTab() {
     },
     retry: false,
   });
+
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["google-contacts-status"] });
 
@@ -73,7 +96,84 @@ export function SettingsTab() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+    <div className="flex flex-col gap-8 max-w-4xl mx-auto">
+      <section className={CARD}>
+        <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="relative">
+          <div className="flex items-center gap-3">
+            <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+              <Percent className="h-5 w-5 text-white/80" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg leading-tight text-white">Configuração de Taxas</h2>
+              <p className="text-[13px] text-white/55">Defina as taxas para pagamentos via Cartão.</p>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-2">
+              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Débito (%)</Label>
+              <div className="relative">
+                <Input
+                  type="number" step="0.01"
+                  value={fees.feeDebit}
+                  onChange={(e) => setFees(f => ({ ...f, feeDebit: Number(e.target.value) }))}
+                  className="bg-black/20 border-white/10 pr-8"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito 1x (%)</Label>
+              <div className="relative">
+                <Input
+                  type="number" step="0.01"
+                  value={fees.feeCredit1x}
+                  onChange={(e) => setFees(f => ({ ...f, feeCredit1x: Number(e.target.value) }))}
+                  className="bg-black/20 border-white/10 pr-8"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito 2x (%)</Label>
+              <div className="relative">
+                <Input
+                  type="number" step="0.01"
+                  value={fees.feeCredit2x}
+                  onChange={(e) => setFees(f => ({ ...f, feeCredit2x: Number(e.target.value) }))}
+                  className="bg-black/20 border-white/10 pr-8"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[12px] text-white/50 uppercase tracking-wider">Crédito até 12x (%)</Label>
+              <div className="relative">
+                <Input
+                  type="number" step="0.01"
+                  value={fees.feeCredit12x}
+                  onChange={(e) => setFees(f => ({ ...f, feeCredit12x: Number(e.target.value) }))}
+                  className="bg-black/20 border-white/10 pr-8"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex justify-end">
+            <Button
+              className="rounded-full px-8 h-10 gradient-brand"
+              onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
+              disabled={updateFees.isPending}
+            >
+              {updateFees.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              Salvar Taxas
+            </Button>
+          </div>
+        </div>
+      </section>
+
       <section className={CARD}>
         <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/20 blur-3xl" />
         <div className="relative">
@@ -121,26 +221,6 @@ export function SettingsTab() {
                 Disparar Webhook de Teste
               </Button>
             </div>
-          </div>
-
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Status do Sistema</div>
-            <div className="mt-2 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[15px] text-white">
-                <CheckCircle2 className={`h-4 w-4 ${status?.syncEnabled ? "text-emerald-400" : "text-white/20"}`} />
-                {status?.syncEnabled ? "Sincronização Ativa" : "Sincronização Pausada"}
-              </div>
-              {status?.lastSyncAt && (
-                <span className="text-[11px] text-white/30">
-                  Último envio: {new Date(status.lastSyncAt).toLocaleString("pt-BR")}
-                </span>
-              )}
-            </div>
-            {status?.lastError && (
-              <p className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2 text-[12px] text-rose-300/80">
-                {status.lastError}
-              </p>
-            )}
           </div>
         </div>
       </section>

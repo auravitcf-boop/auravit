@@ -250,9 +250,34 @@ export function useRealtimeOperations(enabled: boolean = true) {
         () => qc.invalidateQueries({ queryKey: ["orders"] }))
       .on("postgres_changes", { event: "*", schema: "public", table: "deliverers" },
         () => qc.invalidateQueries({ queryKey: ["deliverers"] }))
+
       .on("postgres_changes", { event: "*", schema: "public", table: "order_status_history" },
         () => qc.invalidateQueries({ queryKey: ["orders"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" },
+        () => qc.invalidateQueries({ queryKey: ["settings"] }))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [enabled, qc]);
 }
+
+// -------- Settings --------
+import { getAppSettings, updateAppSettings, type AppSettings } from "@/services/db";
+
+export function useAppSettings() {
+  return useQuery({
+    queryKey: ["settings"],
+    queryFn: getAppSettings,
+    staleTime: 60_000,
+  });
+}
+
+export function useSettingsMutations() {
+  const qc = useQueryClient();
+  return {
+    update: useMutation({
+      mutationFn: (patch: Partial<Omit<AppSettings, "id" | "updatedAt">>) => updateAppSettings(patch),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ["settings"] }),
+    }),
+  };
+}
+

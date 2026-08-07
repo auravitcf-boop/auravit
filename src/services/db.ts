@@ -9,6 +9,17 @@ import { digitsOnly } from "@/utils/format";
 
 export type Favorite = { id: string; productId: string; createdAt: number };
 
+export type AppSettings = {
+  id: number;
+  feeCredit1x: number;
+  feeCredit2x: number;
+  feeCredit12x: number;
+  feeDebit: number;
+  updatedAt: string | null;
+};
+
+
+
 
 
 // ---------- mappers ----------
@@ -625,6 +636,33 @@ export async function assignOrderDeliverer(orderId: string, delivererId: string 
 export async function markOrderPayment(orderId: string, received: boolean, method?: PaymentMethod | null) {
   const patch: any = { payment_received: received };
   if (method !== undefined) patch.payment_method = method;
+
   const { error } = await (supabase as any).from("orders").update(patch).eq("id", orderId);
   if (error) throw error;
 }
+
+// ---------- Settings ----------
+export async function getAppSettings(): Promise<AppSettings> {
+  const { data, error } = await supabase.from("app_settings").select("*").eq("id", 1).single();
+  if (error) throw error;
+  return {
+    id: data.id,
+    feeCredit1x: Number(data.fee_credit_1x ?? 0),
+    feeCredit2x: Number(data.fee_credit_2x ?? 0),
+    feeCredit12x: Number(data.fee_credit_12x ?? 0),
+    feeDebit: Number(data.fee_debit ?? 0),
+    updatedAt: data.updated_at,
+  };
+}
+
+export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | "updatedAt">>): Promise<void> {
+  const row: any = {};
+  if (patch.feeCredit1x !== undefined) row.fee_credit_1x = patch.feeCredit1x;
+  if (patch.feeCredit2x !== undefined) row.fee_credit_2x = patch.feeCredit2x;
+  if (patch.feeCredit12x !== undefined) row.fee_credit_12x = patch.feeCredit12x;
+  if (patch.feeDebit !== undefined) row.fee_debit = patch.feeDebit;
+
+  const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
+  if (error) throw error;
+}
+

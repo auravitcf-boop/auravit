@@ -1,3 +1,4 @@
+import type { Order } from "@/types";
 import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
@@ -57,11 +58,22 @@ export function OperationTab() {
   const { data: routes = [] } = useRoutes();
   const [showRoutesFull, setShowRoutesFull] = useState(false);
 
-  const todayOrders = useMemo(() => orders.filter((o) => isToday(o.createdAt)), [orders]);
+  // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
+
+  const uniqueOrders = useMemo(() => {
+    const m = new Map<string, Order>();
+    orders.forEach((o: any) => m.set(o.id, o as Order));
+    return Array.from(m.values());
+  }, [orders]);
+
+
+
+  const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
   const active = useMemo(
-    () => orders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
-    [orders],
+    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
+    [uniqueOrders],
   );
+
 
   const pending = active.filter((o) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
   const separating = active.filter((o) => o.status === "separating");
