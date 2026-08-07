@@ -57,7 +57,6 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const toggleFav = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!session) {
-      toast.info("Entre para favoritar produtos");
       navigate({ to: "/auth" });
       return;
     }
