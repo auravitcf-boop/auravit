@@ -1,7 +1,4 @@
-// Execute esta instrucao no projeto: Tipo de Frete:
-// 
-// 📦 Padrão: (definir valor ou gratis) 
-// 🏍️ Motoboy: (deve aparecer somente se estiver na area de entrega e configurar o valor da area de entrega)
+// Execute esta instrucao no projeto: Corrigir o Tipo de Frete
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
