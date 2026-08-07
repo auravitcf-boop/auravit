@@ -58,11 +58,13 @@ export function OperationTab() {
   const [showRoutesFull, setShowRoutesFull] = useState(false);
 
   // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
+
   const uniqueOrders = useMemo(() => {
     const m = new Map<string, Order>();
-    orders.forEach(o => m.set(o.id, o));
+    orders.forEach((o: any) => m.set(o.id, o as Order));
     return Array.from(m.values());
   }, [orders]);
+
 
 
   const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
