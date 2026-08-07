@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
-import { useProducts, useMyClient, useMyClientMutations } from "@/hooks/useDb";
+import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs } from "@/hooks/useDb";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -59,6 +59,7 @@ function CheckoutPage() {
   const { data: products = [] } = useProducts(true);
   const { data: myClient } = useMyClient();
   const { update: updateMyClient } = useMyClientMutations();
+  const { data: deliveryConfigs = [] } = useDeliveryConfigs();
 
   const [cart, setCart] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -86,6 +87,7 @@ function CheckoutPage() {
   const [insurance, setInsurance] = useState(false);
   const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
 
   useEffect(() => {
     if (session?.user?.email) setEmail((e) => e || session.user.email || "");
@@ -143,7 +145,24 @@ function CheckoutPage() {
   }, [cart, products]);
 
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
-  const shipping = SHIPPING_STANDARD;
+  
+  const motoboyConfig = useMemo(() => {
+    if (!district || !city) return null;
+    return deliveryConfigs.find(
+      (c) => 
+        c.isActive && 
+        c.districtName.toLowerCase().trim() === district.toLowerCase().trim() && 
+        c.cityName.toLowerCase().trim() === city.toLowerCase().trim()
+    );
+  }, [deliveryConfigs, district, city]);
+
+  useEffect(() => {
+    if (!motoboyConfig && shippingMethod === "motoboy") {
+      setShippingMethod("standard");
+    }
+  }, [motoboyConfig, shippingMethod]);
+
+  const shipping = shippingMethod === "motoboy" && motoboyConfig ? motoboyConfig.fee : SHIPPING_STANDARD;
   const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
   const total = subtotal + shipping + insuranceFee;
 
@@ -176,7 +195,7 @@ function CheckoutPage() {
         `E-mail: ${parsed.data.email}`,
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
-        `Frete: Padrão (${brl(shipping)})`,
+        `Frete: ${shippingMethod === "motoboy" ? "Motoboy" : "Padrão"} (${brl(shipping)})`,
         `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
       ].join("\n");
 
@@ -224,7 +243,7 @@ function CheckoutPage() {
         ...lines.map((l) => `• ${l.qty}x ${l.displayName} — ${brl(l.unitPrice * l.qty)}`),
         "",
         `Subtotal: ${brl(subtotal)}`,
-        `Frete padrão: ${brl(shipping)}`,
+        `${shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}: ${brl(shipping)}`,
         insurance ? `Seguro de envio (10%): ${brl(insuranceFee)}` : "Sem seguro de envio",
         `*Total: ${brl(total)}*`,
         "",
@@ -347,12 +366,45 @@ function CheckoutPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between rounded-2xl border border-border/60 p-4">
-                  <div>
-                    <div className="text-sm font-medium">Tipo de frete</div>
-                    <div className="text-xs text-muted-foreground">Padrão</div>
+                <div className="space-y-2">
+                  <Label>Tipo de frete</Label>
+                  <div className="grid gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShippingMethod("standard")}
+                      className={`flex items-center justify-between rounded-2xl border p-4 transition ${
+                        shippingMethod === "standard"
+                          ? "border-primary bg-primary/5 ring-1 ring-primary"
+                          : "border-border/60 hover:bg-secondary/40"
+                      }`}
+                    >
+                      <div className="text-left">
+                        <div className="text-sm font-medium">Envio (Correios/Transportadora)</div>
+                        <div className="text-xs text-muted-foreground">Padrão para todo Brasil</div>
+                      </div>
+                      <div className="font-display text-sm font-semibold tabular-nums">{brl(SHIPPING_STANDARD)}</div>
+                    </button>
+
+                    {motoboyConfig && (
+                      <button
+                        type="button"
+                        onClick={() => setShippingMethod("motoboy")}
+                        className={`flex items-center justify-between rounded-2xl border p-4 transition ${
+                          shippingMethod === "motoboy"
+                            ? "border-primary bg-primary/5 ring-1 ring-primary"
+                            : "border-border/60 hover:bg-secondary/40"
+                        }`}
+                      >
+                        <div className="text-left">
+                          <div className="flex items-center gap-1.5 text-sm font-medium text-brand">
+                            <Truck className="h-4 w-4" /> Entrega por Motoboy
+                          </div>
+                          <div className="text-xs text-muted-foreground">Disponível para {district}</div>
+                        </div>
+                        <div className="font-display text-sm font-semibold tabular-nums">{brl(motoboyConfig.fee)}</div>
+                      </button>
+                    )}
                   </div>
-                  <div className="font-display text-sm font-semibold tabular-nums">{brl(shipping)}</div>
                 </div>
 
                 <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border/60 p-4">

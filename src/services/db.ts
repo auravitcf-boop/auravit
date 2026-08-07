@@ -187,6 +187,16 @@ function mapExpense(r: any): Expense {
   };
 }
 
+function mapDeliveryConfig(r: any): DeliveryConfig {
+  return {
+    id: r.id,
+    districtName: r.district_name,
+    cityName: r.city_name,
+    fee: Number(r.fee ?? 0),
+    isActive: !!r.is_active,
+  };
+}
+
 // ---------- Products ----------
 // Public catalog reads go through the safe view `products_public` which excludes
 // all cost/margin columns. Admin reads (publicOnly=false) hit the base table,

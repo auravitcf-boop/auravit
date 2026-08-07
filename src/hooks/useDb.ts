@@ -281,3 +281,24 @@ export function useSettingsMutations() {
   };
 }
 
+// -------- Delivery Configs --------
+import { listDeliveryConfigs, upsertDeliveryConfig, deleteDeliveryConfig, type DeliveryConfig } from "@/services/db";
+
+export function useDeliveryConfigs() {
+  return useQuery({
+    queryKey: ["delivery-configs"],
+    queryFn: listDeliveryConfigs,
+    staleTime: 60_000,
+  });
+}
+
+export function useDeliveryConfigMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-configs"] });
+  return {
+    upsert: useMutation({ mutationFn: (c: Partial<DeliveryConfig>) => upsertDeliveryConfig(c), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => deleteDeliveryConfig(id), onSuccess: invalidate }),
+  };
+}
+
+
