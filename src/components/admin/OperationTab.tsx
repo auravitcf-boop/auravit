@@ -31,7 +31,7 @@ import {
   useOrders, useDeliverers, useDelivererMutations,
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
 } from "@/hooks/useDb";
-import type { Order, OrderStatus, PaymentMethod } from "@/types";
+import type { OrderStatus, PaymentMethod } from "@/types";
 import { ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
 
 const METHODS: PaymentMethod[] = ["pix", "cartao", "boleto", "dinheiro", "transferencia"];
@@ -62,25 +62,25 @@ export function OperationTab() {
 
   const uniqueOrders = useMemo(() => {
     const m = new Map<string, Order>();
-    orders.forEach((o: any) => m.set(o.id, o as Order));
+    orders.forEach((o) => m.set(o.id, o));
     return Array.from(m.values());
   }, [orders]);
 
 
 
-  const todayOrders = useMemo(() => uniqueOrders.filter((o) => isToday(o.createdAt)), [uniqueOrders]);
+  const todayOrders = useMemo(() => uniqueOrders.filter((o: Order) => isToday(o.createdAt)), [uniqueOrders]);
   const active = useMemo(
-    () => uniqueOrders.filter((o) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
+    () => uniqueOrders.filter((o: Order) => o.status !== "delivered" && o.status !== "completed" && o.status !== "cancelled"),
     [uniqueOrders],
   );
 
 
-  const pending = active.filter((o) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
-  const separating = active.filter((o) => o.status === "separating");
-  const delivering = active.filter((o) => o.status === "delivering");
-  const deliveredToday = todayOrders.filter((o) => o.status === "delivered" || o.status === "completed");
-  const aReceber = active.filter((o) => !o.paymentReceived).reduce((s, o) => s + o.total, 0);
-  const aguardandoContato = active.filter((o) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending" || o.status === "received"));
+  const pending = active.filter((o: Order) => o.status === "pending" || o.status === "received" || o.status === "confirmed");
+  const separating = active.filter((o: Order) => o.status === "separating");
+  const delivering = active.filter((o: Order) => o.status === "delivering");
+  const deliveredToday = todayOrders.filter((o: Order) => o.status === "delivered" || o.status === "completed");
+  const aReceber = active.filter((o: Order) => !o.paymentReceived).reduce((s, o) => s + o.total, 0);
+  const aguardandoContato = active.filter((o: Order) => Date.now() - o.createdAt > 30 * 60000 && (o.status === "pending" || o.status === "received"));
 
   return (
     <div className="space-y-8">
@@ -130,7 +130,7 @@ export function OperationTab() {
                 <span className="text-xs text-muted-foreground">(pedido parado há mais de 30 min)</span>
               </div>
               <ul className="divide-y divide-border/60">
-                {aguardandoContato.map((o) => (
+                {aguardandoContato.map((o: Order) => (
                   <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <div className="min-w-0">
                       <div className="truncate font-medium">{o.clientName}</div>
