@@ -119,7 +119,7 @@ export function RoutesTab() {
   };
 
   const candidateOrders = useMemo(
-    () => orders.filter((o) => o.status !== "cancelled" && o.status !== "completed").slice(0, 60),
+    () => orders.filter((o) => o.status !== "cancelled" && o.status !== "delivered").slice(0, 60),
     [orders],
   );
 
