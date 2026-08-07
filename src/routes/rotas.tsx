@@ -10,7 +10,7 @@ import { useMyDeliverer, useRoutes, useRouteMutations } from "@/hooks/useRoutes"
 import { StopCard } from "@/components/routes/StopCard";
 
 export const Route = createFileRoute("/rotas")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { id?: string } => ({
     id: (search.id as string) || undefined,
   }),
   head: () => ({
