@@ -2,8 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAlert } from "@/components/ui/AlertProvider";
 import { z } from "zod";
+import { useServerFn } from "@tanstack/react-start";
+import { loginDeliverer } from "@/lib/deliverer-auth.functions";
 
-import { LogIn, Mail, Phone, ShieldCheck, UserPlus } from "lucide-react";
+import { LogIn, Mail, Phone, ShieldCheck, UserPlus, Truck } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
