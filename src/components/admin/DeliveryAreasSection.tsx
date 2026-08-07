@@ -64,16 +64,8 @@ export function DeliveryAreasSection() {
     }
   };
 
-  const removeArea = (area: DeliveryConfig) => {
-    showAlert({
-      title: "Remover área de entrega?",
-      description: `${area.districtName} — ${area.cityName} deixará de aparecer no checkout.`,
-      type: "warning",
-      confirmText: "Remover",
-      cancelText: "Cancelar",
-      onConfirm: () => remove.mutate(area.id),
-    });
-  };
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
 
   return (
     <section className={CARD}>
