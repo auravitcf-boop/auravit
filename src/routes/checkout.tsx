@@ -150,8 +150,8 @@ function CheckoutPage() {
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
     const url = STORE_WHATSAPP ? `https://wa.me/${STORE_WHATSAPP}?text=${text}` : `https://wa.me/?text=${text}`;
-    const w = window.open(url, "_blank", "noopener,noreferrer");
-    if (!w) window.location.href = url;
+    // Usamos redirecionamento direto para evitar bloqueio de popup em alguns navegadores
+    window.location.href = url;
   };
 
   const submit = async () => {
