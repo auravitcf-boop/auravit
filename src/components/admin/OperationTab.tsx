@@ -1,4 +1,4 @@
-import type { Order } from "@/types";
+import { type Order } from "@/types";
 import { useMemo, useState } from "react";
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
@@ -53,7 +53,7 @@ function timeAgo(ts: number) {
 
 export function OperationTab() {
   useRealtimeOperations(true);
-  const { data: orders = [] } = useOrders() as { data: Order[] };
+  const { data: orders = [] } = useOrders() as any;
   const { data: deliverers = [] } = useDeliverers();
   const { data: routes = [] } = useRoutes();
   const [showRoutesFull, setShowRoutesFull] = useState(false);
@@ -61,9 +61,9 @@ export function OperationTab() {
   // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
 
   const uniqueOrders = useMemo(() => {
-    const m = new Map<string, Order>();
-    (orders as Order[]).forEach((o) => m.set(o.id, o));
-    return Array.from(m.values());
+    const m = new Map<string, any>();
+    (orders as any[]).forEach((o) => m.set(o.id, o));
+    return Array.from(m.values()) as Order[];
   }, [orders]);
 
 
