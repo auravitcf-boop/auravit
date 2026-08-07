@@ -31,6 +31,14 @@ export type AppSettings = {
 
 
 
+export type DeliveryConfig = {
+  id: string;
+  districtName: string;
+  cityName: string;
+  fee: number;
+  isActive: boolean;
+};
+
 // ---------- mappers ----------
 function mapProduct(r: any): Product {
   return {
@@ -176,6 +184,16 @@ function mapExpense(r: any): Expense {
     notes: r.notes ?? "",
     purchasedAt: r.purchased_at,
     createdAt: new Date(r.created_at).getTime(),
+  };
+}
+
+function mapDeliveryConfig(r: any): DeliveryConfig {
+  return {
+    id: r.id,
+    districtName: r.district_name,
+    cityName: r.city_name,
+    fee: Number(r.fee ?? 0),
+    isActive: !!r.is_active,
   };
 }
 
@@ -691,4 +709,34 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;
 }
+
+// ---------- Delivery Configs ----------
+export async function listDeliveryConfigs(): Promise<DeliveryConfig[]> {
+  const { data, error } = await (supabase as any).from("delivery_configs").select("*").order("city_name").order("district_name");
+  if (error) throw error;
+  return (data ?? []).map(mapDeliveryConfig);
+}
+
+export async function upsertDeliveryConfig(c: Partial<DeliveryConfig>): Promise<DeliveryConfig> {
+  const row = {
+    district_name: c.districtName,
+    city_name: c.cityName,
+    fee: c.fee ?? 0,
+    is_active: c.isActive ?? true,
+  };
+  if (c.id) {
+    const { data, error } = await (supabase as any).from("delivery_configs").update(row).eq("id", c.id).select().single();
+    if (error) throw error;
+    return mapDeliveryConfig(data);
+  }
+  const { data, error } = await (supabase as any).from("delivery_configs").insert(row).select().single();
+  if (error) throw error;
+  return mapDeliveryConfig(data);
+}
+
+export async function deleteDeliveryConfig(id: string) {
+  const { error } = await (supabase as any).from("delivery_configs").delete().eq("id", id);
+  if (error) throw error;
+}
+
 

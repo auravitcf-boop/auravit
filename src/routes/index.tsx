@@ -1,4 +1,8 @@
-// Execute esta instrucao no projeto: Liberar meu acesso (admin) em /rotas
+// Execute esta instrucao no projeto: Preciso selecionar a região que tem entrega por motoboy
+//
+// No momento que o cliente inserir o CEP se a região for atendida por motoboy aparecer a opção de Entrega por motoboy (Criar configurações de taxas por bairro) e por Envio 
+//
+// Se não for area de entrega do motoboy, aparecer somente envio
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
