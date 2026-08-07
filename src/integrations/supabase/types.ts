@@ -319,6 +319,42 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_configs: {
+        Row: {
+          city_name: string
+          created_at: string
+          district_name: string
+          fee: number
+          id: string
+          is_active: boolean
+          is_free: boolean
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          city_name: string
+          created_at?: string
+          district_name: string
+          fee?: number
+          id?: string
+          is_active?: boolean
+          is_free?: boolean
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          city_name?: string
+          created_at?: string
+          district_name?: string
+          fee?: number
+          id?: string
+          is_active?: boolean
+          is_free?: boolean
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       delivery_route_stops: {
         Row: {
           address: string
