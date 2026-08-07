@@ -722,18 +722,20 @@ export async function listDeliveryConfigs(): Promise<DeliveryConfig[]> {
 }
 
 export async function upsertDeliveryConfig(c: Partial<DeliveryConfig>): Promise<DeliveryConfig> {
-  const row = {
-    district_name: c.districtName,
-    city_name: c.cityName,
-    fee: c.fee ?? 0,
-    is_active: c.isActive ?? true,
-  };
+  const row: Record<string, unknown> = {};
+  if (c.districtName !== undefined) row.district_name = c.districtName.trim();
+  if (c.cityName !== undefined) row.city_name = c.cityName.trim();
+  if (c.state !== undefined) row.state = c.state.trim().toUpperCase();
+  if (c.isFree !== undefined) row.is_free = c.isFree;
+  if (c.fee !== undefined || c.isFree !== undefined) row.fee = c.isFree ? 0 : Math.max(0, Number(c.fee ?? 0));
+  if (c.isActive !== undefined) row.is_active = c.isActive;
+
   if (c.id) {
     const { data, error } = await (supabase as any).from("delivery_configs").update(row).eq("id", c.id).select().single();
     if (error) throw error;
     return mapDeliveryConfig(data);
   }
-  const { data, error } = await (supabase as any).from("delivery_configs").insert(row).select().single();
+  const { data, error } = await (supabase as any).from("delivery_configs").insert({ is_active: true, ...row }).select().single();
   if (error) throw error;
   return mapDeliveryConfig(data);
 }
