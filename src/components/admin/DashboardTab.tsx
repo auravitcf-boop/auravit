@@ -187,8 +187,8 @@ export function StatusBadge({ status }: { status: string }) {
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className="status-pill" data-tone={it.tone}>
-      {Icon && <Icon />} {it.label}
+    <span className="status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full border border-white/10 bg-white/5" data-tone={it.tone}>
+      {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
   );
 }
