@@ -1,4 +1,4 @@
-// Configurações de taxas Auravit atualizadas (1-12x em lista)
+// Login de entregadores automatizado via telefone (senha interna)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
 // Link da rota de teste pública disponível em /api/public/test-route
