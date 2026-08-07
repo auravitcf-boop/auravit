@@ -61,7 +61,7 @@ export function OperationTab() {
   // Agrupar pedidos por ID para evitar duplicidades visuais caso o banco retorne linhas repetidas
 
   const uniqueOrders = useMemo(() => {
-    const m = new Map<string, any>();
+    const m = new Map();
     (orders as any[]).forEach((o) => m.set(o.id, o));
     return Array.from(m.values()) as Order[];
   }, [orders]);
