@@ -73,17 +73,13 @@ export function DeliveryAreasSection() {
         <div>
           <h2 className="font-display text-lg leading-tight text-white">Áreas de entrega — Motoboy</h2>
           <p className="text-[13px] text-white/55">
-            Bairros atendidos por motoboy e o valor cobrado (ou frete grátis).
+            Cidades atendidas por motoboy e o valor cobrado (ou frete grátis).
           </p>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-8 grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2 lg:col-span-2">
-          <Label className="text-white/70">Bairro</Label>
-          <Input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="Ex.: Centro" className={FIELD} />
-        </div>
-        <div className="space-y-2">
           <Label className="text-white/70">Cidade</Label>
           <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Macaé" className={FIELD} />
         </div>
@@ -127,11 +123,8 @@ export function DeliveryAreasSection() {
             className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4"
           >
             <div className="min-w-0">
-              <div className="font-display font-medium text-white">{area.districtName}</div>
-              <div className="text-xs text-white/50">
-                {area.cityName}
-                {area.state ? `/${area.state}` : ""}
-              </div>
+              <div className="font-display font-medium text-white">{area.cityName}</div>
+              <div className="text-xs text-white/50">{area.state || "—"}</div>
             </div>
 
             <div className="flex flex-wrap items-center gap-5">
