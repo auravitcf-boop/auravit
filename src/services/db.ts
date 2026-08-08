@@ -33,7 +33,7 @@ export type AppSettings = {
 
 export type DeliveryConfig = {
   id: string;
-  districtName: string;
+  
   cityName: string;
   state: string;
   fee: number;
@@ -192,7 +192,7 @@ function mapExpense(r: any): Expense {
 function mapDeliveryConfig(r: any): DeliveryConfig {
   return {
     id: r.id,
-    districtName: r.district_name,
+    
     cityName: r.city_name,
     state: r.state ?? "",
     fee: Number(r.fee ?? 0),
@@ -716,14 +716,14 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
 
 // ---------- Delivery Configs ----------
 export async function listDeliveryConfigs(): Promise<DeliveryConfig[]> {
-  const { data, error } = await (supabase as any).from("delivery_configs").select("*").order("city_name").order("district_name");
+  const { data, error } = await (supabase as any).from("delivery_configs").select("*").order("city_name");
   if (error) throw error;
   return (data ?? []).map(mapDeliveryConfig);
 }
 
 export async function upsertDeliveryConfig(c: Partial<DeliveryConfig>): Promise<DeliveryConfig> {
   const row: Record<string, unknown> = {};
-  if (c.districtName !== undefined) row.district_name = c.districtName.trim();
+  
   if (c.cityName !== undefined) row.city_name = c.cityName.trim();
   if (c.state !== undefined) row.state = c.state.trim().toUpperCase();
   if (c.isFree !== undefined) row.is_free = c.isFree;
