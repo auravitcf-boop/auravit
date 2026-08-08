@@ -195,6 +195,6 @@ export function DeliveryAreasSection() {
           </div>
         )}
       </div>
-    </section>
+    </CollapsibleSection>
   );
 }
