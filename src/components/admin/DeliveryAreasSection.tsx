@@ -8,11 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { useAlert } from "@/components/ui/AlertProvider";
 import { useDeliveryConfigs, useDeliveryConfigMutations } from "@/hooks/useDb";
+import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import type { DeliveryConfig } from "@/services/db";
 import { brl, normalizeText } from "@/utils/format";
-
-const CARD =
-  "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-7";
 
 const FIELD = "bg-black/20 border-white/10 text-white placeholder:text-white/30";
 
