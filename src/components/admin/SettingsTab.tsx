@@ -103,7 +103,7 @@ export function SettingsTab() {
 
   if (error) {
     return (
-      <div className={CARD}>
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-7">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-300" />
           <div>
@@ -117,20 +117,12 @@ export function SettingsTab() {
 
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto">
-      <section className={CARD}>
-        <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-violet-500/10 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-              <Percent className="h-5 w-5 text-white/80" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg leading-tight text-white">Configuração de Taxas</h2>
-              <p className="text-[13px] text-white/55">Defina as taxas para pagamentos via Cartão.</p>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-col gap-4">
+      <CollapsibleSection
+        icon={<Percent className="h-5 w-5 text-white/80" />}
+        title="Configuração de Taxas"
+        description="Defina as taxas para pagamentos via Cartão."
+      >
+        <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
               <Label className="text-[14px] text-white/80 font-medium">Débito</Label>
               <div className="relative w-32">
