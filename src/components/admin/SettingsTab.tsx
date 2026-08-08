@@ -162,7 +162,6 @@ export function SettingsTab() {
               Salvar Taxas
             </Button>
           </div>
-        </div>
       </CollapsibleSection>
 
       <DeliveryAreasSection />
