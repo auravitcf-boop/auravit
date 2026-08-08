@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { brl } from "@/utils/format";
 import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
 import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
+import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,9 +19,6 @@ import {
   getGoogleContactsStatus, testGoogleContacts,
   updateIntegrationSettings,
 } from "@/lib/google-contacts.functions";
-
-const CARD =
-  "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-7";
 
 export function SettingsTab() {
   const qc = useQueryClient();
