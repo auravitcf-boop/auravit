@@ -323,7 +323,6 @@ export type Database = {
         Row: {
           city_name: string
           created_at: string
-          district_name: string
           fee: number
           id: string
           is_active: boolean
@@ -334,7 +333,6 @@ export type Database = {
         Insert: {
           city_name: string
           created_at?: string
-          district_name: string
           fee?: number
           id?: string
           is_active?: boolean
@@ -345,7 +343,6 @@ export type Database = {
         Update: {
           city_name?: string
           created_at?: string
-          district_name?: string
           fee?: number
           id?: string
           is_active?: boolean

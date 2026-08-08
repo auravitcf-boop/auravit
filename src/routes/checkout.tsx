@@ -147,15 +147,14 @@ function CheckoutPage() {
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   
   const motoboyConfig = useMemo(() => {
-    const d = normalizeText(district);
     const c = normalizeText(city);
-    if (!d || !c) return null;
+    if (!c) return null;
     return (
       (deliveryConfigs as DeliveryConfig[]).find(
-        (cfg) => cfg.isActive && normalizeText(cfg.districtName) === d && normalizeText(cfg.cityName) === c,
+        (cfg) => cfg.isActive && normalizeText(cfg.cityName) === c,
       ) ?? null
     );
-  }, [deliveryConfigs, district, city]);
+  }, [deliveryConfigs, city]);
 
   const motoboyFee = motoboyConfig ? (motoboyConfig.isFree ? 0 : motoboyConfig.fee) : 0;
 
@@ -392,7 +391,7 @@ function CheckoutPage() {
                           <div className="flex items-center gap-1.5 text-sm font-medium text-brand">
                             <Truck className="h-4 w-4" /> 🏍️ Motoboy
                           </div>
-                          <div className="text-xs text-muted-foreground">Disponível para {district}</div>
+                          <div className="text-xs text-muted-foreground">Disponível para {city}</div>
                         </div>
                         <div className="font-display text-sm font-semibold tabular-nums">
                           {motoboyConfig.isFree ? "Grátis" : brl(motoboyFee)}
