@@ -21,20 +21,18 @@ export function DeliveryAreasSection() {
   const { data: areas = [], isLoading } = useDeliveryConfigs();
   const { upsert, remove } = useDeliveryConfigMutations();
 
-  const [district, setDistrict] = useState("");
   const [city, setCity] = useState("");
   const [uf, setUf] = useState("");
   const [fee, setFee] = useState("");
   const [isFree, setIsFree] = useState(false);
 
   const add = async () => {
-    const d = district.trim();
     const c = city.trim();
     const u = uf.trim().toUpperCase();
     const value = Number(String(fee).replace(",", ".")) || 0;
 
-    if (d.length < 2 || c.length < 2) {
-      showAlert({ title: "Dados incompletos", description: "Informe o bairro e a cidade.", type: "warning" });
+    if (c.length < 2) {
+      showAlert({ title: "Dados incompletos", description: "Informe a cidade.", type: "warning" });
       return;
     }
     if (u.length !== 2) {
@@ -46,16 +44,15 @@ export function DeliveryAreasSection() {
       return;
     }
     const duplicated = areas.some(
-      (a) => normalizeText(a.districtName) === normalizeText(d) && normalizeText(a.cityName) === normalizeText(c),
+      (a) => normalizeText(a.cityName) === normalizeText(c) && (a.state || "").toUpperCase() === u,
     );
     if (duplicated) {
-      showAlert({ title: "Área já cadastrada", description: `${d} / ${c} já está na lista.`, type: "warning" });
+      showAlert({ title: "Cidade já cadastrada", description: `${c}/${u} já está na lista.`, type: "warning" });
       return;
     }
 
     try {
-      await upsert.mutateAsync({ districtName: d, cityName: c, state: u, fee: value, isFree, isActive: true });
-      setDistrict("");
+      await upsert.mutateAsync({ cityName: c, state: u, fee: value, isFree, isActive: true });
       setCity("");
       setFee("");
       setIsFree(false);
