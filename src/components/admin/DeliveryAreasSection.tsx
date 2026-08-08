@@ -8,11 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { useAlert } from "@/components/ui/AlertProvider";
 import { useDeliveryConfigs, useDeliveryConfigMutations } from "@/hooks/useDb";
+import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import type { DeliveryConfig } from "@/services/db";
 import { brl, normalizeText } from "@/utils/format";
-
-const CARD =
-  "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-7";
 
 const FIELD = "bg-black/20 border-white/10 text-white placeholder:text-white/30";
 
@@ -65,20 +63,12 @@ export function DeliveryAreasSection() {
 
 
   return (
-    <section className={CARD}>
-      <div className="flex items-center gap-3">
-        <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-          <Bike className="h-5 w-5 text-white/80" />
-        </span>
-        <div>
-          <h2 className="font-display text-lg leading-tight text-white">Áreas de entrega — Motoboy</h2>
-          <p className="text-[13px] text-white/55">
-            Cidades atendidas por motoboy e o valor cobrado (ou frete grátis).
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <CollapsibleSection
+      icon={<Bike className="h-5 w-5 text-white/80" />}
+      title="Áreas de entrega — Motoboy"
+      description="Cidades atendidas por motoboy e o valor cobrado (ou frete grátis)."
+    >
+      <div className="grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2 lg:col-span-2">
           <Label className="text-white/70">Cidade</Label>
           <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Macaé" className={FIELD} />
@@ -205,6 +195,6 @@ export function DeliveryAreasSection() {
           </div>
         )}
       </div>
-    </section>
+    </CollapsibleSection>
   );
 }
