@@ -163,7 +163,7 @@ export function SettingsTab() {
             </Button>
           </div>
         </div>
-      </section>
+      </CollapsibleSection>
 
       <DeliveryAreasSection />
 
