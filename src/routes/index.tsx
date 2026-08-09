@@ -221,12 +221,12 @@ function CatalogPage() {
 
 
   return (
-    <div className="min-h-screen">
+    <div className="theme-paper min-h-screen">
 
 
 
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/40 bg-white/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
           <Logo tagline={false} />
           <div className="relative hidden flex-1 md:block">
@@ -235,7 +235,7 @@ function CatalogPage() {
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
               placeholder="Buscar produtos, marcas, categorias..."
-              className="h-11 rounded-full border-border/60 bg-secondary/40 pl-11 pr-4 text-sm shadow-inner focus-visible:bg-white"
+              className="h-11 rounded-none border-border bg-card pl-11 pr-4 text-sm focus-visible:bg-card"
             />
           </div>
           <nav className="ml-auto flex items-center gap-1.5 text-[13px] font-medium text-foreground/80">
@@ -243,7 +243,7 @@ function CatalogPage() {
               <>
                 <button
                   onClick={() => setAccountOpen(true)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-secondary/60 hover:text-foreground"
+                  className="inline-flex h-9 w-9 items-center justify-center text-foreground/70 hover:bg-secondary hover:text-foreground"
                   aria-label="Minha conta"
                 >
                   <UserRound className="h-4 w-4" />
@@ -251,7 +251,7 @@ function CatalogPage() {
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm hover:opacity-90"
+                    className="inline-flex h-9 w-9 items-center justify-center bg-primary text-primary-foreground hover:opacity-90"
                     aria-label="Admin"
                   >
                     <ShieldCheck className="h-4 w-4" />
@@ -261,14 +261,14 @@ function CatalogPage() {
             ) : (
               <Link
                 to="/auth"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                className="inline-flex h-9 items-center gap-1.5 bg-primary px-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground hover:opacity-90"
               >
                 <LogIn className="h-4 w-4" /> Entrar
               </Link>
             )}
             <button
               onClick={() => setCartOpen(true)}
-              className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-white px-3 text-[13px] font-semibold text-foreground shadow-sm transition hover:border-primary/40"
+              className="relative inline-flex h-9 items-center gap-1.5 border border-border bg-card px-3 text-[13px] font-semibold text-foreground transition hover:border-primary"
               aria-label="Carrinho"
             >
               <ShoppingCart className="h-4 w-4" />
@@ -277,76 +277,72 @@ function CatalogPage() {
           </nav>
         </div>
         {/* Mobile search */}
-        <div className="border-t border-border/40 bg-white/60 px-4 py-2 md:hidden">
+        <div className="border-t border-border px-4 py-2 md:hidden">
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
               placeholder="Buscar produtos..."
-              className="h-10 rounded-full border-border/60 bg-secondary/40 pl-11 text-sm"
+              className="h-10 rounded-none border-border bg-card pl-11 text-sm"
             />
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl gradient-brand p-8 text-white shadow-elegant sm:p-12">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
-          <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
-            Catálogo Oficial
-          </span>
-          <h1 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-            Explore o catálogo e faça <br /> seu pedido em poucos cliques.
-          </h1>
-          <p className="mt-3 max-w-md text-sm text-white/85">
-            Produtos originais, lacrados de fábrica. Pedido rápido pelo WhatsApp.
-          </p>
-          <a
-            href="#ofertas"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-sm transition hover:bg-foreground/90"
-          >
-            Ver ofertas <ChevronRight className="h-4 w-4" />
-          </a>
-        </div>
-      </section>
-
-
-
-
-
-      <section id="ofertas" className="mx-auto max-w-7xl px-4 pt-10 pb-20 sm:px-6">
+      <section id="ofertas" className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 md:px-10">
         {/* Breadcrumb */}
-        <nav className="mb-3 flex items-center gap-1.5 text-[11.5px] text-muted-foreground" aria-label="Breadcrumb">
+        <nav className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-foreground">Início</Link>
-          <ChevronRight className="h-3 w-3" />
+          <span className="text-[8px]">/</span>
           <span className="text-foreground">Catálogo</span>
           {category !== "Todos" && (
             <>
-              <ChevronRight className="h-3 w-3" />
+              <span className="text-[8px]">/</span>
               <span className="text-foreground">{category}</span>
             </>
           )}
           {subcategory && (
             <>
-              <ChevronRight className="h-3 w-3" />
+              <span className="text-[8px]">/</span>
               <span className="text-foreground">{subcategory}</span>
             </>
           )}
         </nav>
 
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">
+        {/* Cabeçalho editorial */}
+        <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-display text-4xl font-medium tracking-tight sm:text-5xl">
               {category === "Todos" ? "Catálogo" : category}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              <span className="num">{filtered.length}</span> {filtered.length === 1 ? "produto encontrado" : "produtos encontrados"}
+            </h1>
+            <p className="mt-2 text-sm italic text-muted-foreground">
+              Produtos originais, lacrados de fábrica — pedido rápido pelo WhatsApp.
             </p>
           </div>
+          <div className="flex items-center gap-6 text-xs">
+            <div className="flex flex-col">
+              <span className="mb-1 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground">Resultados</span>
+              <span className="num font-medium">
+                {filtered.length} {filtered.length === 1 ? "produto" : "produtos"}
+              </span>
+            </div>
+            <div className="h-8 w-px bg-border" />
+            <div className="flex flex-col">
+              <span className="mb-1 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground">Ordenar por</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="cursor-pointer border-none bg-transparent p-0 text-sm font-medium text-foreground focus:outline-none"
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
+
 
         <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           {/* SIDEBAR DE FILTROS */}
