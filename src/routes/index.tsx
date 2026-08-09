@@ -20,6 +20,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  ChevronDown,
   SlidersHorizontal,
   Truck,
   UserRound,
@@ -124,6 +125,8 @@ export const Route = createFileRoute("/")({
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  // No celular os filtros começam minimizados; no desktop ficam sempre visíveis
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
 
@@ -375,21 +378,34 @@ function CatalogPage() {
           <aside className="lg:sticky lg:top-24 lg:h-fit">
             <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/60 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03] backdrop-blur-xl">
               <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-brand">
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((v) => !v)}
+                  aria-expanded={filtersOpen}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left lg:pointer-events-none"
+                >
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                   </span>
                   <h3 className="font-display text-sm font-semibold">Filtros</h3>
-                </div>
+                  {hasActiveFilters && (
+                    <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand lg:hidden">ativos</span>
+                  )}
+                  <ChevronDown
+                    className={`ml-auto h-4 w-4 shrink-0 text-muted-foreground transition-transform lg:hidden ${filtersOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
                 {hasActiveFilters && (
                   <button
                     onClick={() => { clearFilters(); setQueryInput(""); }}
-                    className="text-[11px] font-medium text-brand hover:underline"
+                    className="ml-3 shrink-0 text-[11px] font-medium text-brand hover:underline"
                   >
                     Limpar
                   </button>
                 )}
               </div>
+
+              <div className={`${filtersOpen ? "block" : "hidden"} lg:block`}>
 
               {/* Categorias */}
               {categories.length > 1 && (
@@ -499,6 +515,7 @@ function CatalogPage() {
                   })}
                 </div>
               </FilterGroup>
+              </div>
             </div>
           </aside>
 
