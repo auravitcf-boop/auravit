@@ -668,12 +668,33 @@ function TrustItem({ icon, title, subtitle }: { icon: React.ReactNode; title: st
   );
 }
 
-function FilterGroup({ title, children, last }: { title: string; children: React.ReactNode; last?: boolean }) {
+function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={`px-4 py-3 ${last ? "" : "border-b border-border/50"}`}>
-      <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</p>
+    <section>
+      <h3 className="mb-6 text-[10px] font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
       {children}
-    </div>
+    </section>
+  );
+}
+
+function CheckRow({ label, checked, onClick }: { label: string; checked: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={checked}
+      className="group flex w-full items-center gap-3 text-left"
+    >
+      <span
+        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center border bg-card transition-colors ${
+          checked ? "border-primary" : "border-border group-hover:border-primary"
+        }`}
+      >
+        {checked && <span className="h-2 w-2 bg-primary" />}
+      </span>
+      <span className={`truncate text-sm ${checked ? "font-medium text-foreground" : "text-foreground/80"}`}>
+        {label}
+      </span>
+    </button>
   );
 }
 
@@ -681,13 +702,14 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
   return (
     <button
       onClick={onClick}
-      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+      className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition ${
         active
-          ? "bg-brand text-primary-foreground shadow-sm"
-          : "border border-border/60 bg-white/70 text-muted-foreground hover:border-brand/40 hover:text-foreground"
+          ? "bg-foreground text-background"
+          : "border border-border text-muted-foreground hover:border-primary hover:text-foreground"
       }`}
     >
       {children}
     </button>
   );
 }
+
