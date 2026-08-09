@@ -36,12 +36,3 @@ export function Logo({
     </div>
   );
 }
-        {tagline && (
-          <div className="hidden truncate text-[10px] uppercase tracking-[0.24em] text-muted-foreground sm:block">
-            Saúde &amp; Performance
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
