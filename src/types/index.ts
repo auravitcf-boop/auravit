@@ -5,14 +5,17 @@ export type Product = {
   category: string;
   subcategory: string;
   brand: string;
+  /** Preço de venda da CAIXA (valor principal do produto) */
   price: number;
   listPrice?: number;
   costPrice: number;
   shippingCost: number;
-  boxPrice?: number;
-  boxListPrice?: number;
-  boxCostPrice?: number;
-  boxShippingCost?: number;
+  /** Variação opcional: ampola (caixa fracionada) */
+  ampoulePrice?: number;
+  ampouleListPrice?: number;
+  ampouleCostPrice?: number;
+  ampouleShippingCost?: number;
+  /** Ampolas por caixa */
   unitsPerBox?: number;
   image: string;
   available: boolean;
