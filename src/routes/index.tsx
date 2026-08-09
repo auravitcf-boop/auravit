@@ -39,11 +39,25 @@ import { useCartCount } from "@/hooks/useCart";
 
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96] as const;
 const SORT_OPTIONS = [
+  { value: "relevance", label: "Relevância" },
   { value: "name-asc", label: "Nome (A–Z)" },
   { value: "name-desc", label: "Nome (Z–A)" },
   { value: "price-asc", label: "Menor preço" },
   { value: "price-desc", label: "Maior preço" },
 ] as const;
+
+/** Ordem de relevância do catálogo (ajustável). Quanto antes na lista, maior a prioridade. */
+const RELEVANCE_ORDER = ["tirzepatida", "retatrutida", "peptideo", "botox"] as const;
+
+function normalizeText(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function relevanceRank(p: { name?: string; category?: string; subcategory?: string; brand?: string; description?: string }) {
+  const hay = normalizeText([p.name, p.category, p.subcategory, p.brand, p.description].filter(Boolean).join(" "));
+  const i = RELEVANCE_ORDER.findIndex((term) => hay.includes(term));
+  return i === -1 ? RELEVANCE_ORDER.length : i;
+}
 
 const catalogSearchSchema = z.object({
   q: fallback(z.string(), "").default(""),
@@ -51,7 +65,8 @@ const catalogSearchSchema = z.object({
   sub: fallback(z.string(), "").default(""),
   brand: fallback(z.string(), "").default(""),
   stock: fallback(z.string(), "all").default("all"),
-  sort: fallback(z.string(), "name-asc").default("name-asc"),
+  sort: fallback(z.string(), "relevance").default("relevance"),
+
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
 });
@@ -117,7 +132,7 @@ function CatalogPage() {
   const subcategory = search.sub;
   const brand = search.brand;
   const stockFilter = (["all", "ready", "preorder"] as const).includes(search.stock as any) ? search.stock : "all";
-  const sort = SORT_OPTIONS.some((o) => o.value === search.sort) ? search.sort : "name-asc";
+  const sort = SORT_OPTIONS.some((o) => o.value === search.sort) ? search.sort : "relevance";
   const page = Math.max(1, search.page);
   const pageSize = PAGE_SIZE_OPTIONS.includes(search.size as typeof PAGE_SIZE_OPTIONS[number])
     ? search.size
@@ -188,6 +203,8 @@ function CatalogPage() {
     });
     const sorted = [...list];
     switch (sort) {
+      case "name-asc":
+        sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR")); break;
       case "name-desc":
         sorted.sort((a, b) => b.name.localeCompare(a.name, "pt-BR")); break;
       case "price-asc":
@@ -195,7 +212,12 @@ function CatalogPage() {
       case "price-desc":
         sorted.sort((a, b) => (b.price ?? 0) - (a.price ?? 0)); break;
       default:
-        sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+        sorted.sort((a, b) => {
+          const ra = relevanceRank(a);
+          const rb = relevanceRank(b);
+          if (ra !== rb) return ra - rb;
+          return a.name.localeCompare(b.name, "pt-BR");
+        });
     }
     return sorted;
   }, [visible, category, subcategory, brand, stockFilter, query, sort]);
@@ -351,7 +373,7 @@ function CatalogPage() {
         <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           {/* SIDEBAR DE FILTROS */}
           <aside className="lg:sticky lg:top-24 lg:h-fit">
-            <div className="overflow-hidden rounded-2xl border border-border/60 bg-white/85 shadow-sm backdrop-blur">
+            <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/60 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03] backdrop-blur-xl">
               <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-brand">
@@ -483,7 +505,7 @@ function CatalogPage() {
           {/* CONTEÚDO PRINCIPAL */}
           <div className="min-w-0">
             {/* Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-white/70 px-4 py-2.5 text-xs text-muted-foreground shadow-sm backdrop-blur">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/55 px-4 py-2.5 text-xs text-muted-foreground shadow-[0_10px_30px_-20px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03] backdrop-blur-xl">
               <span className="num">
                 {filtered.length === 0
                   ? "0 resultados"
@@ -538,35 +560,8 @@ function CatalogPage() {
                   </button>
                 )}
               </div>
-            ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
-              <div className="space-y-12">
-                {categories.filter((c) => c !== "Todos").map((cat) => {
-                  const items = visible.filter((p) => p.category === cat);
-                  if (items.length === 0) return null;
-                  return (
-                    <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
-                      <div className="mb-4 flex items-end justify-between gap-3 border-b border-border/50 pb-2">
-                        <div>
-                          <h3 className="font-display text-lg font-bold text-foreground">{cat}</h3>
-                          <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
-                        </div>
-                        <button
-                          onClick={() => setCategory(cat)}
-                          className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
-                        >
-                          Ver mais <ChevronRight className="h-3 w-3" />
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                        {items.slice(0, 8).map((p, i) => (
-                          <ProductCard key={p.id} product={p} priority={i < 2} />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             ) : (
+
               <>
                 <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
                   {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
