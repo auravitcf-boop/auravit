@@ -13,10 +13,9 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-display: "Space Grotesk", "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -115,40 +114,6 @@
   --sidebar-border: oklch(0.88 0.03 245 / 0.65);
   --sidebar-ring: var(--brand);
 }
-
-/* ── Tema "Paper & Ink" — usado na área do catálogo ─────────────────── */
-.theme-paper {
-  --radius: 0.25rem;
-
-  --brand: oklch(0.52 0.19 259);            /* #0b63d6 — azul Auravit */
-  --brand-strong: oklch(0.44 0.19 259);
-  --brand-soft: oklch(0.95 0.03 259);
-
-  --background: oklch(0.965 0.008 85);      /* #f5f3ee — papel */
-  --foreground: oklch(0.29 0.003 60);       /* #2d2d2d — tinta */
-
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
-
-  --primary: var(--brand);
-  --primary-foreground: oklch(0.99 0.004 85);
-  --secondary: oklch(0.918 0.01 82);        /* #e8e4dd */
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.918 0.01 82);
-  --muted-foreground: oklch(0.52 0.006 70);
-  --accent: oklch(0.918 0.01 82);
-  --accent-foreground: var(--foreground);
-  --border: oklch(0.29 0.003 60 / 0.14);
-  --input: oklch(0.29 0.003 60 / 0.18);
-  --ring: var(--brand);
-
-  background: var(--background);
-  color: var(--foreground);
-}
-
-
 
 
 @layer base {
