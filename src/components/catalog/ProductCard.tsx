@@ -14,8 +14,8 @@ type Badge = { label: string; tone: "premium" | "novo" | "exclusivo" | "off" };
 function pickBadges(product: Product, variant: "unit" | "box", activePrice: number): Badge[] {
   const b: Badge[] = [];
   if ((product as any).featured) b.push({ label: "PREMIUM", tone: "premium" });
-  
-  const listPrice = variant === "box" ? product.boxListPrice : product.listPrice;
+
+  const listPrice = variant === "unit" ? product.ampouleListPrice : product.listPrice;
   if (listPrice && listPrice > activePrice) {
     const off = Math.round((1 - activePrice / listPrice) * 100);
     if (off > 0) b.push({ label: `-${off}%`, tone: "off" });
@@ -26,10 +26,10 @@ function pickBadges(product: Product, variant: "unit" | "box", activePrice: numb
 function ProductCardComponent({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
   const { session } = useAuth();
-  const withBox = hasBoxVariant(product);
-  const [variant, setVariant] = useState<"unit" | "box">("unit");
-  const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
-  const listPrice = variant === "box" ? product.boxListPrice : product.listPrice;
+  const withAmpoule = hasAmpouleVariant(product);
+  const [variant, setVariant] = useState<"unit" | "box">("box");
+  const activePrice = variant === "unit" && withAmpoule ? product.ampoulePrice! : product.price;
+  const listPrice = variant === "unit" ? product.ampouleListPrice : product.listPrice;
 
   const { data: favs = [] } = useFavorites();
   const { add: addFav, remove: rmFav } = useFavoriteMutations();
@@ -37,10 +37,10 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const badges = pickBadges(product, variant, activePrice);
 
-  const boxUnavailable = variant === "box" && !withBox;
+  const variantUnavailable = variant === "unit" && !withAmpoule;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (!product.available || boxUnavailable) return;
+    if (!product.available || variantUnavailable) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
