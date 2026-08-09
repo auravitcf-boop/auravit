@@ -4,7 +4,7 @@ import { memo, useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
-import { cartKey, hasBoxVariant, type Product } from "@/types";
+import { cartKey, hasAmpouleVariant, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
@@ -14,8 +14,8 @@ type Badge = { label: string; tone: "premium" | "novo" | "exclusivo" | "off" };
 function pickBadges(product: Product, variant: "unit" | "box", activePrice: number): Badge[] {
   const b: Badge[] = [];
   if ((product as any).featured) b.push({ label: "PREMIUM", tone: "premium" });
-  
-  const listPrice = variant === "box" ? product.boxListPrice : product.listPrice;
+
+  const listPrice = variant === "unit" ? product.ampouleListPrice : product.listPrice;
   if (listPrice && listPrice > activePrice) {
     const off = Math.round((1 - activePrice / listPrice) * 100);
     if (off > 0) b.push({ label: `-${off}%`, tone: "off" });
@@ -26,10 +26,10 @@ function pickBadges(product: Product, variant: "unit" | "box", activePrice: numb
 function ProductCardComponent({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
   const { session } = useAuth();
-  const withBox = hasBoxVariant(product);
-  const [variant, setVariant] = useState<"unit" | "box">("unit");
-  const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
-  const listPrice = variant === "box" ? product.boxListPrice : product.listPrice;
+  const withAmpoule = hasAmpouleVariant(product);
+  const [variant, setVariant] = useState<"unit" | "box">("box");
+  const activePrice = variant === "unit" && withAmpoule ? product.ampoulePrice! : product.price;
+  const listPrice = variant === "unit" ? product.ampouleListPrice : product.listPrice;
 
   const { data: favs = [] } = useFavorites();
   const { add: addFav, remove: rmFav } = useFavoriteMutations();
@@ -37,10 +37,10 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const badges = pickBadges(product, variant, activePrice);
 
-  const boxUnavailable = variant === "box" && !withBox;
+  const variantUnavailable = variant === "unit" && !withAmpoule;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (!product.available || boxUnavailable) return;
+    if (!product.available || variantUnavailable) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
@@ -132,22 +132,23 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
-        {/* Variant toggle - always visible; "Caixa" disabled when unavailable */}
+        {/* Variant toggle - caixa é o padrão; ampola só quando disponível */}
         <div className="mt-2 min-h-[24px]">
           <div className="inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
-            <button
-              onClick={(e) => pick(e, "unit")}
-              className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-            >
-              Ampola
-            </button>
             <button
               onClick={(e) => pick(e, "box")}
               className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
-              Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+              Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
             </button>
-
+            {withAmpoule && (
+              <button
+                onClick={(e) => pick(e, "unit")}
+                className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                Ampola
+              </button>
+            )}
           </div>
         </div>
 
@@ -155,7 +156,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
           <div className="flex items-baseline gap-2">
-            {variant === "box" && !withBox ? (
+            {variantUnavailable ? (
               <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
                 Indisponível
               </span>
@@ -177,11 +178,11 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* CTA */}
         <button
           onClick={add}
-          disabled={!product.available || boxUnavailable}
+          disabled={!product.available || variantUnavailable}
           className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
-          {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
+          {!product.available ? "Indisponível" : variantUnavailable ? "Ampola indisponível" : "Adicionar"}
         </button>
 
 
@@ -196,8 +197,8 @@ export const ProductCard = memo(ProductCardComponent, (prev, next) =>
   prev.product.id === next.product.id &&
   prev.product.price === next.product.price &&
   prev.product.listPrice === next.product.listPrice &&
-  prev.product.boxPrice === next.product.boxPrice &&
-  prev.product.boxListPrice === next.product.boxListPrice &&
+  prev.product.ampoulePrice === next.product.ampoulePrice &&
+  prev.product.ampouleListPrice === next.product.ampouleListPrice &&
   prev.product.available === next.product.available &&
   prev.product.stock === next.product.stock &&
   prev.product.stockQuantity === next.product.stockQuantity &&

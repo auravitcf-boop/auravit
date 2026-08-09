@@ -4,7 +4,7 @@ import { ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search,
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
-import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasBoxVariant, ORDER_STATUS_LABEL } from "@/types";
+import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
@@ -517,11 +517,11 @@ function OrderFormDialog({
   const addProduct = (productId: string, variant: "unit" | "box") => {
     const p = products.find((x) => x.id === productId);
     if (!p) return;
-    const isBox = variant === "box" && hasBoxVariant(p);
-    const price = isBox ? p.boxPrice! : p.price;
+    const isAmpoule = variant === "unit" && hasAmpouleVariant(p);
+    const price = isAmpoule ? p.ampoulePrice! : p.price;
     const item: DraftItem = {
       _key: `${productId}-${variant}-${Date.now()}`,
-      productId, name: isBox ? `${p.name} · Caixa` : p.name,
+      productId, name: isAmpoule ? `${p.name} · Ampola` : `${p.name} · Caixa`,
       price, quantity: 1, variant, dosesPerUnit: p.dosesPerUnit, weeksPerDose: p.weeksPerDose,
       itemDiscountType: "none", itemDiscountValue: 0,
       lineTotal: price,
@@ -777,14 +777,14 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               <li key={p.id} className="rounded-md p-2 hover:bg-secondary/60">
                 <div className="text-xs font-semibold">{p.name}</div>
                 <div className="mt-1 flex gap-1">
-                  <button onClick={() => { onPick(p.id, "unit"); setOpen(false); setTerm(""); }}
+                  <button onClick={() => { onPick(p.id, "box"); setOpen(false); setTerm(""); }}
                     className="rounded-md bg-primary/10 px-2 py-0.5 text-[10.5px] font-semibold text-primary">
-                    Ampola · {brl(p.price)}
+                    Caixa · {brl(p.price)}
                   </button>
-                  {hasBoxVariant(p) && (
-                    <button onClick={() => { onPick(p.id, "box"); setOpen(false); setTerm(""); }}
+                  {hasAmpouleVariant(p) && (
+                    <button onClick={() => { onPick(p.id, "unit"); setOpen(false); setTerm(""); }}
                       className="rounded-md bg-leaf-soft px-2 py-0.5 text-[10.5px] font-semibold text-leaf">
-                      Caixa · {brl(p.boxPrice!)}
+                      Ampola · {brl(p.ampoulePrice!)}
                     </button>
                   )}
                 </div>

@@ -135,11 +135,11 @@ function CheckoutPage() {
       const { productId, variant } = parseCartKey(key);
       const product = products.find((x) => x.id === productId);
       if (!product) return null;
-      const isBox = variant === "box" && product.boxPrice;
-      const unitPrice = isBox ? (product.boxPrice ?? 0) : product.price;
+      const isAmpoule = variant === "unit" && !!product.ampoulePrice;
+      const unitPrice = isAmpoule ? (product.ampoulePrice ?? 0) : product.price;
       return {
-        key, product, variant: isBox ? "box" : "unit", qty, unitPrice,
-        displayName: isBox ? `${product.name} · Caixa` : product.name,
+        key, product, variant: isAmpoule ? "unit" : "box", qty, unitPrice,
+        displayName: isAmpoule ? `${product.name} · Ampola` : `${product.name} · Caixa`,
       } as Line;
     }).filter(Boolean) as Line[];
   }, [cart, products]);

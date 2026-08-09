@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { cartStorage } from "@/services/storage";
-import { cartKey, hasBoxVariant } from "@/types";
+import { cartKey, hasAmpouleVariant } from "@/types";
 import { brl } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
 
@@ -82,7 +82,7 @@ function ProductPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [cartOpen, setCartOpen] = useState(false);
-  const [variant, setVariant] = useState<"unit" | "box">("unit");
+  const [variant, setVariant] = useState<"unit" | "box">("box");
   const [cartCount, setCartCount] = useState(0);
 
   const { data: products = [], isLoading } = useProducts(true);
@@ -123,8 +123,8 @@ function ProductPage() {
     );
   }
 
-  const withBox = hasBoxVariant(product);
-  const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
+  const withAmpoule = hasAmpouleVariant(product);
+  const activePrice = variant === "unit" && withAmpoule ? product.ampoulePrice! : product.price;
 
   const add = () => {
     if (!product.available) return;
@@ -161,15 +161,15 @@ function ProductPage() {
             <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">{product.description || "Sem descrição."}</p>
 
-            {withBox && (
+            {withAmpoule && (
               <div className="mt-8">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Escolha uma opção</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")}
-                    label="Ampola" price={brl(product.price)} />
                   <VariantOption active={variant === "box"} onClick={() => setVariant("box")}
                     label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
-                    price={brl(product.boxPrice!)} />
+                    price={brl(product.price)} />
+                  <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")}
+                    label="Ampola" price={brl(product.ampoulePrice!)} />
                 </div>
               </div>
             )}
