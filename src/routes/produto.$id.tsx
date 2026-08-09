@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { cartStorage } from "@/services/storage";
-import { cartKey, hasBoxVariant } from "@/types";
+import { cartKey, hasAmpouleVariant } from "@/types";
 import { brl } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
 
@@ -123,8 +123,8 @@ function ProductPage() {
     );
   }
 
-  const withBox = hasBoxVariant(product);
-  const activePrice = variant === "box" && withBox ? product.boxPrice! : product.price;
+  const withAmpoule = hasAmpouleVariant(product);
+  const activePrice = variant === "unit" && withAmpoule ? product.ampoulePrice! : product.price;
 
   const add = () => {
     if (!product.available) return;
@@ -165,11 +165,11 @@ function ProductPage() {
               <div className="mt-8">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Escolha uma opção</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")}
-                    label="Ampola" price={brl(product.price)} />
                   <VariantOption active={variant === "box"} onClick={() => setVariant("box")}
                     label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
-                    price={brl(product.boxPrice!)} />
+                    price={brl(product.price)} />
+                  <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")}
+                    label="Ampola" price={brl(product.ampoulePrice!)} />
                 </div>
               </div>
             )}
