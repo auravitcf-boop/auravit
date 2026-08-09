@@ -373,7 +373,7 @@ function CatalogPage() {
         <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           {/* SIDEBAR DE FILTROS */}
           <aside className="lg:sticky lg:top-24 lg:h-fit">
-            <div className="overflow-hidden rounded-2xl border border-border/60 bg-white/85 shadow-sm backdrop-blur">
+            <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/60 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03] backdrop-blur-xl">
               <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-brand">
