@@ -109,6 +109,8 @@ export const Route = createFileRoute("/")({
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
 
