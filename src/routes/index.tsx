@@ -39,11 +39,25 @@ import { useCartCount } from "@/hooks/useCart";
 
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96] as const;
 const SORT_OPTIONS = [
+  { value: "relevance", label: "Relevância" },
   { value: "name-asc", label: "Nome (A–Z)" },
   { value: "name-desc", label: "Nome (Z–A)" },
   { value: "price-asc", label: "Menor preço" },
   { value: "price-desc", label: "Maior preço" },
 ] as const;
+
+/** Ordem de relevância do catálogo (ajustável). Quanto antes na lista, maior a prioridade. */
+const RELEVANCE_ORDER = ["tirzepatida", "retatrutida", "peptideo", "botox"] as const;
+
+function normalizeText(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function relevanceRank(p: { name?: string; category?: string; subcategory?: string; brand?: string; description?: string }) {
+  const hay = normalizeText([p.name, p.category, p.subcategory, p.brand, p.description].filter(Boolean).join(" "));
+  const i = RELEVANCE_ORDER.findIndex((term) => hay.includes(term));
+  return i === -1 ? RELEVANCE_ORDER.length : i;
+}
 
 const catalogSearchSchema = z.object({
   q: fallback(z.string(), "").default(""),
@@ -51,7 +65,8 @@ const catalogSearchSchema = z.object({
   sub: fallback(z.string(), "").default(""),
   brand: fallback(z.string(), "").default(""),
   stock: fallback(z.string(), "all").default("all"),
-  sort: fallback(z.string(), "name-asc").default("name-asc"),
+  sort: fallback(z.string(), "relevance").default("relevance"),
+
   page: fallback(z.number().int(), 1).default(1),
   size: fallback(z.number().int(), 24).default(24),
 });
