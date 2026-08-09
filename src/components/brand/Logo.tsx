@@ -27,11 +27,15 @@ export function Logo({
           <span className="text-primary">Aura</span>
           <span className="text-leaf">vit</span>
         </div>
-      />
-      <div className="min-w-0 leading-tight">
-        <div className="truncate font-display text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-          Auravit
-        </div>
+        {tagline && (
+          <div className="hidden truncate text-[10px] uppercase tracking-[0.24em] text-muted-foreground sm:block">
+            Importação Paraguai para Brasil
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
         {tagline && (
           <div className="hidden truncate text-[10px] uppercase tracking-[0.24em] text-muted-foreground sm:block">
             Saúde &amp; Performance
