@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/auravit-logo.jpg.asset.json";
+import logoAsset from "@/assets/auravit-mark.png.asset.json";
 
 export function Logo({
   size = 40,
