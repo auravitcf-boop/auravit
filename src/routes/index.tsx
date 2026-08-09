@@ -132,7 +132,7 @@ function CatalogPage() {
   const subcategory = search.sub;
   const brand = search.brand;
   const stockFilter = (["all", "ready", "preorder"] as const).includes(search.stock as any) ? search.stock : "all";
-  const sort = SORT_OPTIONS.some((o) => o.value === search.sort) ? search.sort : "name-asc";
+  const sort = SORT_OPTIONS.some((o) => o.value === search.sort) ? search.sort : "relevance";
   const page = Math.max(1, search.page);
   const pageSize = PAGE_SIZE_OPTIONS.includes(search.size as typeof PAGE_SIZE_OPTIONS[number])
     ? search.size
