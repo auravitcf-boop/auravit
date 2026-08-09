@@ -68,21 +68,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant"
+      className="group flex flex-col"
     >
       {/* Media */}
-      <div className="relative aspect-square overflow-hidden bg-secondary/30">
-        {/* Badges */}
+      <div className="relative aspect-[3/4] overflow-hidden bg-secondary">
         {badges.length > 0 && (
-          <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
+          <div className="absolute left-3 top-3 z-10 flex flex-col gap-1">
             {badges.map((b) => (
               <span
                 key={b.label}
-                className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
-                  b.tone === "premium" ? "bg-brand-strong" :
-                  b.tone === "novo" ? "bg-brand" :
-                  b.tone === "exclusivo" ? "bg-foreground" :
-                  "bg-alert"
+                className={`bg-card px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] ${
+                  b.tone === "off" ? "text-destructive" : "text-primary"
                 }`}
               >
                 {b.label}
@@ -95,8 +91,8 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           onClick={toggleFav}
           aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           aria-pressed={isFav}
-          className={`absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm backdrop-blur transition hover:bg-white ${
-            isFav ? "text-rose-500" : "text-muted-foreground"
+          className={`absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center bg-card/80 transition hover:bg-card ${
+            isFav ? "text-rose-500" : "text-foreground/60"
           }`}
         >
           <Heart className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
@@ -106,71 +102,80 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           src={product.image}
           alt={product.name}
           width={640}
-          height={640}
+          height={853}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
-          sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          sizes="(min-width: 1280px) 22vw, (min-width: 640px) 33vw, 50vw"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
         {!product.available && (
-          <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 backdrop-blur-[1px]">
-            <span className="rounded-md bg-white/95 px-3 py-1 text-[11px] font-semibold text-foreground">
-              Indisponível no momento
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/45">
+            <span className="bg-card px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground">
+              Indisponível
             </span>
           </div>
         )}
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-3.5">
-        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[15px] font-semibold leading-tight text-foreground">
-          {product.name}
-        </h3>
-        <p className="mt-0.5 line-clamp-1 text-[12px] text-muted-foreground">
-          {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
-        </p>
-
-        {/* Variant toggle - always visible; "Caixa" disabled when unavailable */}
-        <div className="mt-2 min-h-[24px]">
-          <div className="inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
-            <button
-              onClick={(e) => pick(e, "unit")}
-              className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-            >
-              Ampola
-            </button>
-            <button
-              onClick={(e) => pick(e, "box")}
-              className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-            >
-              Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
-            </button>
-
-          </div>
+      <div className="flex flex-1 flex-col gap-3 pt-5">
+        <div className="min-w-0">
+          <span className="block truncate text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            {product.brand || product.subcategory || "Auravit"}
+          </span>
+          <h3 className="mt-1 line-clamp-2 min-h-[2.4em] font-display text-[17px] font-medium leading-tight text-foreground transition-colors group-hover:text-primary">
+            {product.name}
+          </h3>
         </div>
 
+        {/* Variant toggle */}
+        <div className="flex w-fit bg-secondary p-1">
+          <button
+            onClick={(e) => pick(e, "unit")}
+            className={`px-3 py-1 text-[9px] font-bold uppercase tracking-wider transition ${
+              variant === "unit" ? "bg-card text-foreground shadow-sm" : "text-foreground/45 hover:text-foreground"
+            }`}
+          >
+            Ampola
+          </button>
+          <button
+            onClick={(e) => pick(e, "box")}
+            className={`px-3 py-1 text-[9px] font-bold uppercase tracking-wider transition ${
+              variant === "box" ? "bg-card text-foreground shadow-sm" : "text-foreground/45 hover:text-foreground"
+            }`}
+          >
+            Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+          </button>
+        </div>
 
-        {/* Price - pinned to bottom for consistent alignment */}
-        <div className="mt-auto pt-2.5">
+        {/* Price */}
+        <div className="mt-auto space-y-2">
           <div className="flex items-baseline gap-2">
-            {variant === "box" && !withBox ? (
-              <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
+            {boxUnavailable ? (
+              <span className="font-display text-xl font-medium tracking-tight text-muted-foreground">
                 Indisponível
               </span>
             ) : (
               <>
-                <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
                 {listPrice && listPrice > activePrice && (
-                  <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+                  <span className="text-xs font-light tabular-nums text-muted-foreground line-through">
+                    {brl(listPrice)}
+                  </span>
                 )}
+                <span className="font-display text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                  {brl(activePrice)}
+                </span>
               </>
             )}
           </div>
 
-          <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
-            <ShieldCheck className="h-3 w-3 text-brand" /> Lote verificado · Lacrado
+          <div className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="text-[10px] font-medium tracking-tight text-muted-foreground">
+              Lote verificado · Lacrado
+            </span>
           </div>
         </div>
 
@@ -178,18 +183,16 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available || boxUnavailable}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-1 inline-flex w-full items-center justify-center gap-2 bg-foreground py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-background transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
-          <ShoppingCart className="h-4 w-4" />
+          <ShoppingCart className="h-3.5 w-3.5" />
           {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
         </button>
-
-
-
       </div>
     </Link>
   );
 }
+
 
 export const ProductCard = memo(ProductCardComponent, (prev, next) =>
   prev.priority === next.priority &&
