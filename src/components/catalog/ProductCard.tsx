@@ -68,7 +68,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.03] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-white/85 hover:shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
     >
       {/* Media */}
       <div className="relative aspect-square overflow-hidden bg-secondary/30">
