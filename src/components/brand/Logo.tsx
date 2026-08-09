@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/auravit-mark.png.asset.json";
+import logoAsset from "@/assets/auravit-logo.jpg.asset.json";
 
 export function Logo({
   size = 40,
@@ -20,16 +20,15 @@ export function Logo({
         decoding="async"
         fetchPriority={priority ? "high" : "auto"}
         style={{ width: size, height: size }}
-        className="shrink-0 rounded-full bg-foreground object-cover shadow-[0_6px_18px_-6px_color-mix(in_oklab,var(--brand)_55%,transparent)] ring-1 ring-white/60"
+        className="shrink-0 rounded-full object-cover shadow-[0_6px_18px_-6px_rgba(0,96,192,0.55)] ring-1 ring-white/60"
       />
       <div className="min-w-0 leading-tight">
-        <div className="truncate font-display text-lg font-semibold tracking-tight sm:text-xl">
-          <span className="text-primary">Aura</span>
-          <span className="text-leaf">vit</span>
+        <div className="truncate font-display text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+          Auravit
         </div>
         {tagline && (
           <div className="hidden truncate text-[10px] uppercase tracking-[0.24em] text-muted-foreground sm:block">
-            Importação Paraguai para Brasil
+            Saúde &amp; Performance
           </div>
         )}
       </div>

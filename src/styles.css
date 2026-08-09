@@ -66,16 +66,16 @@
   --radius: 1rem;
 
   /* Auravit — paleta oficial da marca (azul vibrante + verde folha) */
-  --brand: oklch(0.52 0.19 258);            /* #0469d3 — azul Auravit (logotipo) */
-  --brand-strong: oklch(0.44 0.19 258);     /* azul profundo */
-  --brand-soft: oklch(0.96 0.03 255);       /* azul lavado */
-  --leaf: oklch(0.66 0.16 132);             /* #68af1f — verde folha do logotipo */
-  --leaf-strong: oklch(0.58 0.16 132);
-  --leaf-soft: oklch(0.96 0.05 132);
-  --gold: oklch(0.80 0.11 82);              /* #e7b95c — dourado da seta */
-  --gold-soft: oklch(0.96 0.04 85);
-  --warn: oklch(0.74 0.15 78);
-  --alert: oklch(0.58 0.21 27);
+  --brand: oklch(0.55 0.19 255);            /* #0060c0 — azul Auravit */
+  --brand-strong: oklch(0.48 0.20 255);     /* #004a9a — azul profundo */
+  --brand-soft: oklch(0.96 0.03 250);       /* #e6efff — lavado */
+  --leaf: oklch(0.74 0.19 130);             /* #86c232 — verde folha */
+  --leaf-strong: oklch(0.66 0.20 130);      /* verde mais intenso */
+  --leaf-soft: oklch(0.96 0.05 130);        /* #edf7db */
+  --gold: oklch(0.78 0.15 85);
+  --gold-soft: oklch(0.96 0.05 88);
+  --warn: oklch(0.72 0.16 75);
+  --alert: oklch(0.62 0.20 27);
 
   --background: oklch(0.985 0.006 250);     /* branco levemente azulado */
   --foreground: oklch(0.20 0.05 255);       /* tinta azul-marinho */
