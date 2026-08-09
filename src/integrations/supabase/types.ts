@@ -765,11 +765,11 @@ export type Database = {
       }
       products: {
         Row: {
+          ampoule_cost_price: number | null
+          ampoule_list_price: number | null
+          ampoule_price: number | null
+          ampoule_shipping_cost: number | null
           available: boolean
-          box_cost_price: number | null
-          box_list_price: number | null
-          box_price: number | null
-          box_shipping_cost: number | null
           brand: string
           category: string
           cost_price: number
@@ -792,11 +792,11 @@ export type Database = {
           weeks_per_dose: number
         }
         Insert: {
+          ampoule_cost_price?: number | null
+          ampoule_list_price?: number | null
+          ampoule_price?: number | null
+          ampoule_shipping_cost?: number | null
           available?: boolean
-          box_cost_price?: number | null
-          box_list_price?: number | null
-          box_price?: number | null
-          box_shipping_cost?: number | null
           brand?: string
           category?: string
           cost_price?: number
@@ -819,11 +819,11 @@ export type Database = {
           weeks_per_dose?: number
         }
         Update: {
+          ampoule_cost_price?: number | null
+          ampoule_list_price?: number | null
+          ampoule_price?: number | null
+          ampoule_shipping_cost?: number | null
           available?: boolean
-          box_cost_price?: number | null
-          box_list_price?: number | null
-          box_price?: number | null
-          box_shipping_cost?: number | null
           brand?: string
           category?: string
           cost_price?: number
