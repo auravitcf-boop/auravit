@@ -22,7 +22,7 @@ import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
 import { brl } from "@/utils/format";
-import { productBoxProfit, productProfit, type Product } from "@/types";
+import { productAmpouleProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
@@ -48,8 +48,8 @@ type Form = {
   featured: boolean; publicVisible: boolean;
   stock: "ready" | "preorder";
   stockQuantity: string;
-  hasBox: boolean;
-  boxPrice: string; boxListPrice: string; boxCostPrice: string; boxShippingCost: string; unitsPerBox: string;
+  hasAmpoule: boolean;
+  ampoulePrice: string; ampouleListPrice: string; ampouleCostPrice: string; ampouleShippingCost: string; unitsPerBox: string;
 };
 
 const empty: Form = {
@@ -57,8 +57,8 @@ const empty: Form = {
   price: "", listPrice: "", costPrice: "", shippingCost: "",
   dosesPerUnit: "", weeksPerDose: "",
   image: "", available: true, featured: false, publicVisible: true,
-  stock: "ready", stockQuantity: "", hasBox: false,
-  boxPrice: "", boxListPrice: "", boxCostPrice: "", boxShippingCost: "", unitsPerBox: "6",
+  stock: "ready", stockQuantity: "", hasAmpoule: false,
+  ampoulePrice: "", ampouleListPrice: "", ampouleCostPrice: "", ampouleShippingCost: "", unitsPerBox: "6",
 };
 
 const num = (v: string) => {
@@ -122,11 +122,11 @@ export function ProductsTab() {
       image: p.image, available: p.available, featured: p.featured, publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
       stockQuantity: p.stockQuantity != null ? String(p.stockQuantity) : "",
-      hasBox: !!p.boxPrice,
-      boxPrice: p.boxPrice != null ? String(p.boxPrice) : "",
-      boxListPrice: p.boxListPrice != null ? String(p.boxListPrice) : "",
-      boxCostPrice: p.boxCostPrice != null ? String(p.boxCostPrice) : "",
-      boxShippingCost: p.boxShippingCost != null ? String(p.boxShippingCost) : "",
+      hasAmpoule: !!p.ampoulePrice,
+      ampoulePrice: p.ampoulePrice != null ? String(p.ampoulePrice) : "",
+      ampouleListPrice: p.ampouleListPrice != null ? String(p.ampouleListPrice) : "",
+      ampouleCostPrice: p.ampouleCostPrice != null ? String(p.ampouleCostPrice) : "",
+      ampouleShippingCost: p.ampouleShippingCost != null ? String(p.ampouleShippingCost) : "",
       unitsPerBox: p.unitsPerBox != null ? String(p.unitsPerBox) : "6",
     });
     setOpen(true);
@@ -138,7 +138,7 @@ export function ProductsTab() {
       ...f, category: v,
       // reset subcategory when category changes
       subcategory: f.category === v ? f.subcategory : "",
-      hasBox: f.hasBox || isTirz,
+      hasAmpoule: f.hasAmpoule || isTirz,
       ...(isTirz ? { dosesPerUnit: "6", weeksPerDose: "1",
         unitsPerBox: f.unitsPerBox && num(f.unitsPerBox) > 0 ? f.unitsPerBox : "4" } : {}),
     }));
@@ -150,12 +150,14 @@ export function ProductsTab() {
     return (t / u).toFixed(2).replace(".", ",");
   };
 
-  const updateBoxField = (patch: Partial<Pick<Form, "boxCostPrice" | "boxShippingCost" | "unitsPerBox">>) => {
+  /** Ao mudar custo/frete da CAIXA ou ampolas por caixa, sugere o custo rateado da ampola. */
+  const updateBoxCost = (patch: Partial<Pick<Form, "costPrice" | "shippingCost" | "unitsPerBox">>) => {
     setForm((f) => {
       const next = { ...f, ...patch };
-      const cost = perUnit(next.boxCostPrice, next.unitsPerBox);
-      const ship = perUnit(next.boxShippingCost, next.unitsPerBox);
-      return { ...next, ...(cost ? { costPrice: cost } : {}), ...(ship ? { shippingCost: ship } : {}) };
+      if (!next.hasAmpoule) return next;
+      const cost = perUnit(next.costPrice, next.unitsPerBox);
+      const ship = perUnit(next.shippingCost, next.unitsPerBox);
+      return { ...next, ...(cost ? { ampouleCostPrice: cost } : {}), ...(ship ? { ampouleShippingCost: ship } : {}) };
     });
   };
 
@@ -167,13 +169,13 @@ export function ProductsTab() {
     });
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique");
 
-    const boxFields: Partial<Product> = form.hasBox ? {
-      boxPrice: num(form.boxPrice) || 0,
-      boxListPrice: num(form.boxListPrice) || undefined,
-      boxCostPrice: num(form.boxCostPrice) || 0,
-      boxShippingCost: num(form.boxShippingCost) || 0,
+    const ampouleFields: Partial<Product> = form.hasAmpoule ? {
+      ampoulePrice: num(form.ampoulePrice) || 0,
+      ampouleListPrice: num(form.ampouleListPrice) || undefined,
+      ampouleCostPrice: num(form.ampouleCostPrice) || 0,
+      ampouleShippingCost: num(form.ampouleShippingCost) || 0,
       unitsPerBox: num(form.unitsPerBox) || 1,
-    } : { boxPrice: undefined, boxListPrice: undefined, boxCostPrice: undefined, boxShippingCost: undefined, unitsPerBox: undefined };
+    } : { ampoulePrice: undefined, ampouleListPrice: undefined, ampouleCostPrice: undefined, ampouleShippingCost: undefined, unitsPerBox: num(form.unitsPerBox) || undefined };
 
     const rawQty = form.stockQuantity.trim();
     const stockQuantity = rawQty === "" ? null : Math.max(0, Math.floor(num(rawQty)));
@@ -181,7 +183,7 @@ export function ProductsTab() {
     const effectiveStock = stockQuantity != null && stockQuantity <= 0 ? "preorder" : form.stock;
 
     const base: Partial<Product> = {
-      ...parsed.data, ...boxFields,
+      ...parsed.data, ...ampouleFields,
       listPrice: num(form.listPrice) || undefined,
       available: form.available, featured: form.featured,
       publicVisible: form.publicVisible, stock: effectiveStock,
@@ -207,8 +209,8 @@ export function ProductsTab() {
     price: num(form.price) || 0, costPrice: num(form.costPrice) || 0, shippingCost: num(form.shippingCost) || 0,
   });
   const margin = num(form.price) > 0 ? (previewProfit / num(form.price)) * 100 : 0;
-  const previewBoxProfit = form.hasBox ? (num(form.boxPrice) || 0) - (num(form.boxCostPrice) || 0) - (num(form.boxShippingCost) || 0) : 0;
-  const boxMargin = form.hasBox && num(form.boxPrice) > 0 ? (previewBoxProfit / num(form.boxPrice)) * 100 : 0;
+  const previewAmpouleProfit = form.hasAmpoule ? (num(form.ampoulePrice) || 0) - (num(form.ampouleCostPrice) || 0) - (num(form.ampouleShippingCost) || 0) : 0;
+  const ampouleMargin = form.hasAmpoule && num(form.ampoulePrice) > 0 ? (previewAmpouleProfit / num(form.ampoulePrice)) * 100 : 0;
 
   return (
     <div className="space-y-6">
@@ -243,7 +245,7 @@ export function ProductsTab() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => {
             const profit = productProfit(p);
-            const boxProfit = productBoxProfit(p);
+            const ampouleProfit = productAmpouleProfit(p);
             return (
               <div key={p.id} className="surface surface-hover overflow-hidden animate-fade-in">
                 <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
@@ -279,7 +281,7 @@ export function ProductsTab() {
                   </div>
 
                   <dl className="surface-muted grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
-                    <div className="col-span-2 mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Ampola</div>
+                    <div className="col-span-2 mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.costPrice)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.shippingCost)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.price)}</dd></div>
@@ -287,15 +289,15 @@ export function ProductsTab() {
                       <dt className="text-muted-foreground">Lucro</dt>
                       <dd className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
                     </div>
-                    {p.boxPrice != null && (
+                    {p.ampoulePrice != null && (
                       <>
-                        <div className="col-span-2 mt-2 border-t border-border/50 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Caixa · {p.unitsPerBox ?? 1} un</div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.boxCostPrice ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.boxShippingCost ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.boxPrice)}</dd></div>
+                        <div className="col-span-2 mt-2 border-t border-border/50 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Ampola (fracionada)</div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.ampouleShippingCost ?? 0)}</dd></div>
+                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.ampoulePrice)}</dd></div>
                         <div className="flex justify-between">
                           <dt className="text-muted-foreground">Lucro</dt>
-                          <dd className={`num font-semibold ${boxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(boxProfit)}</dd>
+                          <dd className={`num font-semibold ${ampouleProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(ampouleProfit)}</dd>
                         </div>
                       </>
                     )}
@@ -391,7 +393,7 @@ export function ProductsTab() {
                   </div>
                   <div>
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Quantidade em estoque <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional — vazio = não controlar)</span>
+                      Quantidade em estoque (ampolas) <span className="text-muted-foreground/70 normal-case tracking-normal">(opcional — vazio = não controlar)</span>
                     </Label>
                     <Input
                       value={form.stockQuantity}
@@ -417,23 +419,31 @@ export function ProductsTab() {
 
               <CostAssistant
                 productId={editing?.id}
-                hasBox={form.hasBox}
+                hasBox={form.hasAmpoule}
                 unitsPerBox={form.unitsPerBox}
                 onApply={(b: CostBreakdown) => setForm((f) => ({
                   ...f,
-                  costPrice: b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.costPrice,
-                  shippingCost: b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.shippingCost,
-                  boxCostPrice: f.hasBox && b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.boxCostPrice,
-                  boxShippingCost: f.hasBox && b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.boxShippingCost,
+                  costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
+                  shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
+                  ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
+                  ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
                 }))}
               />
 
-              <FormSection index="02" title="Preço e margem — Ampola">
+              <FormSection index="02" title="Preço e margem — Caixa (padrão de venda)">
+                <p className="mb-3 text-[11px] text-muted-foreground">
+                  Todo produto é vendido por caixa. Informe aqui o custo, o frete e o preço da <strong>caixa fechada</strong>.
+                </p>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <MoneyField label="Custo" value={form.costPrice} onChange={(v) => setForm({ ...form, costPrice: v })} />
-                  <MoneyField label="Frete" value={form.shippingCost} onChange={(v) => setForm({ ...form, shippingCost: v })} />
-                  <MoneyField label="Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
+                  <MoneyField label="Custo caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
+                  <MoneyField label="Frete caixa" value={form.shippingCost} onChange={(v) => updateBoxCost({ shippingCost: v })} />
+                  <MoneyField label="Venda caixa" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
                   <MoneyField label="Promocional" value={form.listPrice} onChange={(v) => setForm({ ...form, listPrice: v })} />
+                  <div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ampolas por caixa</Label>
+                    <Input value={form.unitsPerBox} onChange={(e) => updateBoxCost({ unitsPerBox: e.target.value })}
+                      inputMode="numeric" className="mt-1 bg-white/70" />
+                  </div>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
@@ -448,33 +458,31 @@ export function ProductsTab() {
                   </div>
                 </div>
                 <div className="mt-3 rounded-xl bg-secondary/60 p-3 text-xs">
-                  <div className="flex justify-between"><span>Lucro estimado</span>
+                  <div className="flex justify-between"><span>Lucro estimado por caixa</span>
                     <span className={`num font-semibold ${previewProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(previewProfit)} · {margin.toFixed(0)}%</span>
                   </div>
                 </div>
               </FormSection>
 
-              <FormSection index="03" title="Caixa (opcional)">
+              <FormSection index="03" title="Ampola avulsa (opcional)">
                 <div className="flex items-center gap-3">
-                  <Switch checked={form.hasBox} onCheckedChange={(v) => setForm({ ...form, hasBox: v })} />
-                  <span className="text-sm text-muted-foreground">Este produto é vendido também como caixa</span>
+                  <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
+                  <span className="text-sm text-muted-foreground">Também vendemos este produto fracionado (abrindo a caixa)</span>
                 </div>
-                {form.hasBox && (
+                {form.hasAmpoule && (
                   <div className="mt-3 space-y-3">
-                    <div>
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ampolas por caixa</Label>
-                      <Input value={form.unitsPerBox} onChange={(e) => updateBoxField({ unitsPerBox: e.target.value })}
-                        inputMode="numeric" className="mt-1 bg-white/70" />
-                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      Custo e frete são sugeridos automaticamente pelo rateio da caixa ({form.unitsPerBox || "?"} ampolas). Ajuste se precisar.
+                    </p>
                     <div className="grid gap-3 sm:grid-cols-3">
-                      <MoneyField label="Custo caixa" value={form.boxCostPrice} onChange={(v) => updateBoxField({ boxCostPrice: v })} />
-                      <MoneyField label="Frete caixa" value={form.boxShippingCost} onChange={(v) => updateBoxField({ boxShippingCost: v })} />
-                      <MoneyField label="Venda caixa" value={form.boxPrice} onChange={(v) => setForm({ ...form, boxPrice: v })} />
-                      <MoneyField label="Promocional caixa" value={form.boxListPrice} onChange={(v) => setForm({ ...form, boxListPrice: v })} />
+                      <MoneyField label="Custo ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
+                      <MoneyField label="Frete ampola" value={form.ampouleShippingCost} onChange={(v) => setForm({ ...form, ampouleShippingCost: v })} />
+                      <MoneyField label="Venda ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
+                      <MoneyField label="Promocional ampola" value={form.ampouleListPrice} onChange={(v) => setForm({ ...form, ampouleListPrice: v })} />
                     </div>
                     <div className="rounded-xl bg-secondary/60 p-3 text-xs">
-                      <div className="flex justify-between"><span>Lucro caixa</span>
-                        <span className={`num font-semibold ${previewBoxProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(previewBoxProfit)} · {boxMargin.toFixed(0)}%</span>
+                      <div className="flex justify-between"><span>Lucro ampola</span>
+                        <span className={`num font-semibold ${previewAmpouleProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(previewAmpouleProfit)} · {ampouleMargin.toFixed(0)}%</span>
                       </div>
                     </div>
                   </div>
