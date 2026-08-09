@@ -538,35 +538,8 @@ function CatalogPage() {
                   </button>
                 )}
               </div>
-            ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
-              <div className="space-y-12">
-                {categories.filter((c) => c !== "Todos").map((cat) => {
-                  const items = visible.filter((p) => p.category === cat);
-                  if (items.length === 0) return null;
-                  return (
-                    <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
-                      <div className="mb-4 flex items-end justify-between gap-3 border-b border-border/50 pb-2">
-                        <div>
-                          <h3 className="font-display text-lg font-bold text-foreground">{cat}</h3>
-                          <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
-                        </div>
-                        <button
-                          onClick={() => setCategory(cat)}
-                          className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
-                        >
-                          Ver mais <ChevronRight className="h-3 w-3" />
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                        {items.slice(0, 8).map((p, i) => (
-                          <ProductCard key={p.id} product={p} priority={i < 2} />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             ) : (
+
               <>
                 <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
                   {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
