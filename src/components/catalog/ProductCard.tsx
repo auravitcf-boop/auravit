@@ -156,7 +156,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* Price - pinned to bottom for consistent alignment */}
         <div className="mt-auto pt-2.5">
           <div className="flex items-baseline gap-2">
-            {variant === "box" && !withBox ? (
+            {variantUnavailable ? (
               <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
                 Indisponível
               </span>
@@ -178,11 +178,11 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         {/* CTA */}
         <button
           onClick={add}
-          disabled={!product.available || boxUnavailable}
+          disabled={!product.available || variantUnavailable}
           className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
-          {!product.available ? "Indisponível" : boxUnavailable ? "Caixa indisponível" : "Adicionar"}
+          {!product.available ? "Indisponível" : variantUnavailable ? "Caixa indisponível" : "Adicionar"}
         </button>
 
 
@@ -197,8 +197,8 @@ export const ProductCard = memo(ProductCardComponent, (prev, next) =>
   prev.product.id === next.product.id &&
   prev.product.price === next.product.price &&
   prev.product.listPrice === next.product.listPrice &&
-  prev.product.boxPrice === next.product.boxPrice &&
-  prev.product.boxListPrice === next.product.boxListPrice &&
+  prev.product.ampoulePrice === next.product.ampoulePrice &&
+  prev.product.ampouleListPrice === next.product.ampouleListPrice &&
   prev.product.available === next.product.available &&
   prev.product.stock === next.product.stock &&
   prev.product.stockQuantity === next.product.stockQuantity &&
