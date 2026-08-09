@@ -188,6 +188,8 @@ function CatalogPage() {
     });
     const sorted = [...list];
     switch (sort) {
+      case "name-asc":
+        sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR")); break;
       case "name-desc":
         sorted.sort((a, b) => b.name.localeCompare(a.name, "pt-BR")); break;
       case "price-asc":
@@ -195,7 +197,12 @@ function CatalogPage() {
       case "price-desc":
         sorted.sort((a, b) => (b.price ?? 0) - (a.price ?? 0)); break;
       default:
-        sorted.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+        sorted.sort((a, b) => {
+          const ra = relevanceRank(a);
+          const rb = relevanceRank(b);
+          if (ra !== rb) return ra - rb;
+          return a.name.localeCompare(b.name, "pt-BR");
+        });
     }
     return sorted;
   }, [visible, category, subcategory, brand, stockFilter, query, sort]);
