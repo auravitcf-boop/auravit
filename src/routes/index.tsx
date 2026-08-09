@@ -479,47 +479,44 @@ function CatalogPage() {
 
 
             {isPending && products.length === 0 ? (
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, i) => (
+              <div className="grid grid-cols-2 gap-x-8 gap-y-14 md:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => (
                   <ProductCardSkeleton key={i} />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border/60 bg-white/70 p-12 text-center shadow-sm backdrop-blur">
-                <p className="font-display text-lg">Nenhum resultado</p>
-                <p className="mt-1 text-sm text-muted-foreground">
+              <div className="border border-dashed border-border p-16 text-center">
+                <p className="font-display text-xl font-medium">Nenhum resultado</p>
+                <p className="mt-2 text-sm text-muted-foreground">
                   Não encontramos produtos com essa combinação de filtros.
                 </p>
                 {hasActiveFilters && (
                   <button
                     onClick={() => { clearFilters(); setQueryInput(""); }}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                    className="mt-6 inline-flex items-center gap-2 bg-foreground px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-background transition-colors hover:bg-primary hover:text-primary-foreground"
                   >
                     Limpar filtros
                   </button>
                 )}
               </div>
             ) : !hasActiveFilters && sort === "name-asc" && categories.length > 2 ? (
-              <div className="space-y-12">
+              <div className="space-y-20">
                 {categories.filter((c) => c !== "Todos").map((cat) => {
                   const items = visible.filter((p) => p.category === cat);
                   if (items.length === 0) return null;
                   return (
-                    <div key={cat} className="scroll-mt-24" id={`cat-${slugify(cat)}`}>
-                      <div className="mb-4 flex items-end justify-between gap-3 border-b border-border/50 pb-2">
-                        <div>
-                          <h3 className="font-display text-lg font-bold text-foreground">{cat}</h3>
-                          <p className="text-[11px] text-muted-foreground">Mais escolhidos por clientes Auravit</p>
-                        </div>
+                    <div key={cat} className="scroll-mt-28" id={`cat-${slugify(cat)}`}>
+                      <div className="mb-8 flex items-baseline justify-between gap-3 border-b border-border pb-4">
+                        <h2 className="font-display text-xl font-medium">{cat}</h2>
                         <button
                           onClick={() => setCategory(cat)}
-                          className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white px-3 py-1 text-[11px] font-semibold text-brand hover:border-brand/40"
+                          className="border-b border-primary pb-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-primary transition hover:opacity-70"
                         >
-                          Ver mais <ChevronRight className="h-3 w-3" />
+                          Ver mais
                         </button>
                       </div>
-                      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                        {items.slice(0, 8).map((p, i) => (
+                      <div className="grid grid-cols-2 gap-x-8 gap-y-14 md:grid-cols-3">
+                        {items.slice(0, 6).map((p, i) => (
                           <ProductCard key={p.id} product={p} priority={i < 2} />
                         ))}
                       </div>
@@ -529,25 +526,25 @@ function CatalogPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                  {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 4} />))}
+                <div className="grid grid-cols-2 gap-x-8 gap-y-14 md:grid-cols-3">
+                  {paginated.map((p, i) => (<ProductCard key={p.id} product={p} priority={i < 3} />))}
                 </div>
                 {totalPages > 1 && (
-                  <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginação">
+                  <nav className="mt-16 flex items-center justify-center gap-2 border-t border-border pt-10" aria-label="Paginação">
                     <button
                       onClick={() => setPage(Math.max(1, currentPage - 1))}
                       disabled={currentPage <= 1}
-                      className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                      className="inline-flex h-11 items-center gap-1 border border-border px-5 text-[10px] font-bold uppercase tracking-[0.2em] transition hover:bg-foreground hover:text-background disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
                     >
                       <ChevronLeft className="h-4 w-4" /> Anterior
                     </button>
-                    <span className="num rounded-full bg-secondary/60 px-3 py-1 text-xs">
+                    <span className="num px-4 text-xs font-bold">
                       {currentPage} / {totalPages}
                     </span>
                     <button
                       onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
                       disabled={currentPage >= totalPages}
-                      className="inline-flex h-9 items-center gap-1 rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground disabled:opacity-40"
+                      className="inline-flex h-11 items-center gap-1 border border-border px-5 text-[10px] font-bold uppercase tracking-[0.2em] transition hover:bg-foreground hover:text-background disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
                     >
                       Próxima <ChevronRight className="h-4 w-4" />
                     </button>
@@ -555,6 +552,7 @@ function CatalogPage() {
                 )}
               </>
             )}
+
           </div>
         </div>
       </section>
