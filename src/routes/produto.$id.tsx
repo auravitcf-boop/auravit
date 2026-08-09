@@ -82,7 +82,7 @@ function ProductPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [cartOpen, setCartOpen] = useState(false);
-  const [variant, setVariant] = useState<"unit" | "box">("unit");
+  const [variant, setVariant] = useState<"unit" | "box">("box");
   const [cartCount, setCartCount] = useState(0);
 
   const { data: products = [], isLoading } = useProducts(true);
@@ -161,7 +161,7 @@ function ProductPage() {
             <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">{product.description || "Sem descrição."}</p>
 
-            {withBox && (
+            {withAmpoule && (
               <div className="mt-8">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Escolha uma opção</p>
                 <div className="grid grid-cols-2 gap-2">
