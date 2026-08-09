@@ -132,22 +132,23 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
-        {/* Variant toggle - always visible; "Caixa" disabled when unavailable */}
+        {/* Variant toggle - caixa é o padrão; ampola só quando disponível */}
         <div className="mt-2 min-h-[24px]">
           <div className="inline-flex self-start rounded-full border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
-            <button
-              onClick={(e) => pick(e, "unit")}
-              className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
-            >
-              Ampola
-            </button>
             <button
               onClick={(e) => pick(e, "box")}
               className={`rounded-full px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
-              Caixa{withBox && product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+              Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
             </button>
-
+            {withAmpoule && (
+              <button
+                onClick={(e) => pick(e, "unit")}
+                className={`rounded-full px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                Ampola
+              </button>
+            )}
           </div>
         </div>
 
