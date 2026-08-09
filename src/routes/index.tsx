@@ -505,7 +505,7 @@ function CatalogPage() {
           {/* CONTEÚDO PRINCIPAL */}
           <div className="min-w-0">
             {/* Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-white/70 px-4 py-2.5 text-xs text-muted-foreground shadow-sm backdrop-blur">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/55 px-4 py-2.5 text-xs text-muted-foreground shadow-[0_10px_30px_-20px_rgba(15,23,42,0.35)] ring-1 ring-black/[0.03] backdrop-blur-xl">
               <span className="num">
                 {filtered.length === 0
                   ? "0 resultados"
