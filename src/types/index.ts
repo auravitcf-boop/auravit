@@ -150,17 +150,20 @@ export type CartItem = {
   quantity: number;
 };
 
+/** Lucro da CAIXA (valor principal). */
 export function productProfit(p: Pick<Product, "price" | "costPrice" | "shippingCost">) {
   return (p.price ?? 0) - (p.costPrice ?? 0) - (p.shippingCost ?? 0);
 }
 
-export function productBoxProfit(p: Product) {
-  if (!p.boxPrice) return 0;
-  return p.boxPrice - (p.boxCostPrice ?? 0) - (p.boxShippingCost ?? 0);
+/** Lucro da variação ampola. */
+export function productAmpouleProfit(p: Product) {
+  if (!p.ampoulePrice) return 0;
+  return p.ampoulePrice - (p.ampouleCostPrice ?? 0) - (p.ampouleShippingCost ?? 0);
 }
 
-export function hasBoxVariant(p: Product) {
-  return !!(p.boxPrice && p.boxPrice > 0);
+/** O produto também é vendido fracionado em ampolas? */
+export function hasAmpouleVariant(p: Product) {
+  return !!(p.ampoulePrice && p.ampoulePrice > 0);
 }
 
 /** Custo unitário (custo + frete) do item, considerando variante caixa/ampola. */
@@ -168,7 +171,7 @@ export function itemUnitCost(item: Pick<OrderItem, "productId" | "variant">, pro
   if (!item.productId) return 0;
   const p = products.find((x) => x.id === item.productId);
   if (!p) return 0;
-  if (item.variant === "box") return (p.boxCostPrice ?? 0) + (p.boxShippingCost ?? 0);
+  if (item.variant === "unit") return (p.ampouleCostPrice ?? 0) + (p.ampouleShippingCost ?? 0);
   return (p.costPrice ?? 0) + (p.shippingCost ?? 0);
 }
 
