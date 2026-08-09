@@ -558,7 +558,7 @@ function CatalogPage() {
       </section>
 
 
-      <footer className="border-t border-white/40 py-8">
+      <footer className="border-t border-border py-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
           <Logo size={32} priority={false} />
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
