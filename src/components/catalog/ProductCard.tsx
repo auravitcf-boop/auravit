@@ -4,7 +4,7 @@ import { memo, useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
-import { cartKey, hasBoxVariant, type Product } from "@/types";
+import { cartKey, hasAmpouleVariant, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
