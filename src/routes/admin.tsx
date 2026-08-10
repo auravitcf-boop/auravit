@@ -141,10 +141,8 @@ function AdminPage() {
           <header className="sticky top-0 z-30 flex h-16 items-center gap-3 px-4 sm:px-8">
             <div className="flex h-11 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:px-4">
               <SidebarTrigger className="text-white/60 hover:text-white" />
-              <div className="h-5 w-px bg-white/10" />
-              <nav aria-label="breadcrumb" className="flex items-center gap-2 text-[11px] font-medium">
-                <span className="tracking-[0.14em] uppercase text-white/50">Auravit</span>
-                <span className="text-white/30">/</span>
+              <div className="hidden h-5 w-px bg-white/10 sm:block" />
+              <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[11px] font-medium sm:flex">
                 <button
                   onClick={() => setTab("dashboard")}
                   className="tracking-[0.14em] uppercase text-white/50 transition hover:text-white"
@@ -155,13 +153,7 @@ function AdminPage() {
                 <span className="tracking-[0.14em] uppercase text-white">{meta.title}</span>
               </nav>
               <div className="ml-auto flex items-center gap-2">
-                <div className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 sm:flex">
-                  <span className="relative inline-flex h-1.5 w-1.5">
-                    <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  </span>
-                  <span>Operando</span>
-                </div>
+                <CommandKHint onClick={() => setPaletteOpen(true)} />
                 <button
                   onClick={() => setTab("settings")}
                   className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/20" : ""}`}
@@ -169,7 +161,6 @@ function AdminPage() {
                 >
                   <Settings2 className="h-4 w-4" />
                 </button>
-                <div className="h-5 w-px bg-white/10" />
                 <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white">
                   Loja <ArrowUpRight className="h-3 w-3" />
                 </Link>
@@ -192,28 +183,26 @@ function AdminPage() {
             onViewStore={goStore}
           />
 
-
-          <div className="px-4 pt-4 sm:px-8">
-            <div className="mx-auto max-w-7xl">
-              <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] px-6 py-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:px-9 sm:py-9">
-                <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
-                <div className="relative">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-brand-foreground/70 [color:oklch(0.85_0.08_240)]">{meta.eyebrow}</div>
-                  <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-                    <div className="min-w-0">
-                      <h1 className="font-display text-[28px] leading-[1.1] tracking-tight text-white sm:text-[34px]">
-                        {meta.title}<TabCount tab={tab} />
-                      </h1>
-                      <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-white/60">{meta.subtitle}</p>
-                    </div>
-                  </div>
+          <div className="px-4 pt-3 sm:px-8">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/[0.07] pb-4">
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-3">
+                  <h1 className="font-display text-[22px] leading-tight tracking-tight text-white sm:text-[26px]">
+                    {meta.title}
+                  </h1>
+                  <TabCount tab={tab} />
                 </div>
+                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-white/50">{meta.subtitle}</p>
+              </div>
+              <div className="flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-[10.5px] font-medium text-emerald-300">
+                <span className="relative inline-flex h-1.5 w-1.5">
+                  <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </span>
+                <span>Sistema operando</span>
               </div>
             </div>
           </div>
-
-
 
           <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
             <div className="mx-auto max-w-7xl animate-fade-in p-0 sm:p-2">
@@ -224,6 +213,7 @@ function AdminPage() {
                 {tab === "categories" && <CategoriesTab />}
                 {tab === "clients" && <ClientsTab />}
                 {tab === "orders" && <OrdersTab />}
+                {tab === "routes" && <RoutesTab />}
                 {tab === "followups" && <FollowUpsTab />}
                 {tab === "expenses" && <ExpensesTab />}
                 {tab === "comparator" && <ComparatorTab />}
@@ -231,6 +221,7 @@ function AdminPage() {
               </Suspense>
             </div>
           </main>
+
         </div>
       </div>
     </SidebarProvider>
