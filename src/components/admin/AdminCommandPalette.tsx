@@ -13,19 +13,19 @@ import { brl } from "@/utils/format";
 
 export type AdminTab =
   | "dashboard" | "operation" | "clients" | "products"
-  | "categories" | "orders" | "followups" | "expenses" | "comparator" | "settings";
+  | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "settings";
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: any; group: string }[] = [
   { id: "dashboard",  label: "Dashboard",       icon: BarChart3,   group: "Visão geral" },
   { id: "operation",  label: "Operação do Dia", icon: Activity,    group: "Visão geral" },
-  { id: "products",   label: "Produtos",        icon: Package,     group: "Catálogo" },
-  { id: "categories", label: "Categorias",      icon: FolderTree,  group: "Catálogo" },
   { id: "orders",     label: "Pedidos",         icon: ShoppingCart,group: "Vendas" },
   { id: "clients",    label: "Clientes",        icon: Users,       group: "Vendas" },
   { id: "followups",  label: "Follow-ups",      icon: AlarmClock,  group: "Vendas" },
-  
+  { id: "products",   label: "Produtos",        icon: Package,     group: "Catálogo" },
+  { id: "categories", label: "Categorias",      icon: FolderTree,  group: "Catálogo" },
+  { id: "routes",     label: "Rotas de entrega",icon: Truck,       group: "Logística" },
   { id: "expenses",   label: "Despesas",        icon: Wallet,      group: "Financeiro" },
-  { id: "comparator", label: "Comparador",      icon: Scale,       group: "Ferramentas" },
+  { id: "comparator", label: "Comparador de custos", icon: Scale,  group: "Financeiro" },
   { id: "settings",   label: "Configurações",   icon: Settings2,   group: "Sistema" },
 ];
 
