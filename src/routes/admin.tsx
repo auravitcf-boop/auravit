@@ -59,35 +59,36 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
     { id: "operation", label: "Operação do Dia", icon: Activity },
   ]},
-  { group: "Catálogo", items: [
-    { id: "products", label: "Produtos", icon: Package },
-    { id: "categories", label: "Categorias", icon: FolderTree },
-  ]},
   { group: "Vendas", items: [
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
     { id: "clients", label: "Clientes", icon: Users },
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
+  { group: "Catálogo", items: [
+    { id: "products", label: "Produtos", icon: Package },
+    { id: "categories", label: "Categorias", icon: FolderTree },
+  ]},
+  { group: "Logística", items: [
+    { id: "routes", label: "Rotas de entrega", icon: RouteIcon },
+  ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
-  ]},
-  { group: "Ferramentas", items: [
-    { id: "comparator", label: "Comparador", icon: Scale },
+    { id: "comparator", label: "Comparador de custos", icon: Scale },
   ]},
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
-  dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Métricas consolidadas de vendas, catálogo e retenção." },
-  operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Painel em tempo real dos pedidos, entregadores e pagamentos do dia." },
-  products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastro, estoque, custo e margens por item." },
-  categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Organização e agrupamento do catálogo." },
-  clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base ativa, contato e histórico de pedidos." },
-  orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Criação, descontos e status por operação." },
-  followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos clínicos e reengajamento agendado." },
-  
-  expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento." },
-  comparator:{ eyebrow: "Ferramentas", title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros — encontre a melhor combinação." },
-  settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Integrações e conexões externas do sistema." },
+  dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje." },
+  operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Acompanhe em tempo real os pedidos, entregadores e pagamentos de hoje." },
+  products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastre pelo preço da caixa; a ampola é opcional e entra depois." },
+  categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Agrupe o catálogo para facilitar a busca na loja e no admin." },
+  clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base de contatos com histórico de pedidos e WhatsApp." },
+  orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Crie, edite e acompanhe o status de cada pedido — com lucro calculado." },
+  routes:    { eyebrow: "Logística",   title: "Rotas de entrega", subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento." },
+  followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos programados para reengajar clientes no momento certo." },
+  expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento do mês." },
+  comparator:{ eyebrow: "Financeiro",  title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros para achar a melhor combinação." },
+  settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Taxas de parcelamento e áreas de entrega do motoboy." },
 };
 
 function AdminPage() {
