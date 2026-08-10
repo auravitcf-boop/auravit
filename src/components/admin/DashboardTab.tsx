@@ -1,35 +1,32 @@
-import { AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp, ArrowUpRight, Wallet } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp,
+  Wallet, ArrowRight, Circle,
+} from "lucide-react";
 import { brl, formatDate } from "@/utils/format";
 import { productProfit, type Product, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders, useExpenses } from "@/hooks/useDb";
+import { HelpHint } from "@/components/admin/HelpHint";
 
-function StatCard({
-  icon: Icon, label, value, accent = "brand", hint,
+function KpiCard({
+  icon: Icon, label, value, hint, help, tone = "brand",
 }: {
-  icon: any; label: string; value: string | number;
-  accent?: "brand" | "leaf" | "warn" | "gold" | "alert"; hint?: string;
+  icon: any; label: string; value: string | number; hint?: string; help?: string;
+  tone?: "brand" | "success" | "warn" | "gold" | "danger";
 }) {
-  const tone =
-    accent === "leaf"  ? "success"
-    : accent === "warn"  ? "warn"
-    : accent === "gold"  ? "gold"
-    : accent === "alert" ? "danger"
-    : "brand";
-  const bar =
-    accent === "leaf" ? "bg-leaf"
-    : accent === "warn" ? "bg-amber-500"
-    : accent === "gold" ? "bg-gold"
-    : accent === "alert" ? "bg-destructive"
-    : "bg-primary";
   return (
     <div className="surface surface-hover relative overflow-hidden p-5">
-      <span className={`absolute inset-y-0 left-0 w-[3px] ${bar} opacity-80`} aria-hidden />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="eyebrow">{label}</div>
-          <div className="num mt-3 text-[30px] font-semibold leading-none tracking-tight text-foreground">{value}</div>
-          {hint && <div className="mt-2.5 text-[12px] leading-snug text-muted-foreground">{hint}</div>}
+          <div className="eyebrow flex items-center gap-1.5">
+            {label}
+            {help && <HelpHint text={help} />}
+          </div>
+          <div className="num mt-3 text-[28px] font-semibold leading-none tracking-tight text-foreground">
+            {value}
+          </div>
+          {hint && <div className="mt-2 text-[12px] leading-snug text-muted-foreground">{hint}</div>}
         </div>
         <span className="icon-tile" data-tone={tone}>
           <Icon />
@@ -39,6 +36,17 @@ function StatCard({
   );
 }
 
+function MiniStat({ label, value, help }: { label: string; value: string; help?: string }) {
+  return (
+    <div className="min-w-0 flex-1 px-5 py-4">
+      <div className="eyebrow flex items-center gap-1.5">
+        {label}
+        {help && <HelpHint text={help} />}
+      </div>
+      <div className="num mt-1.5 truncate text-[15px] font-semibold text-foreground">{value}</div>
+    </div>
+  );
+}
 
 export function DashboardTab() {
   const { data: products = [] } = useProducts();
@@ -68,44 +76,72 @@ export function DashboardTab() {
     .reduce((s, e) => s + e.totalValue, 0);
   const netMonth = revenue - expensesMonth;
 
+  const steps = [
+    { done: products.length > 0, label: "Cadastrar seus produtos", to: "products" as const, hint: "O preço principal é sempre o da caixa." },
+    { done: clients.length > 0, label: "Registrar seus clientes", to: "clients" as const, hint: "Nome e WhatsApp já bastam para começar." },
+    { done: orders.length > 0, label: "Criar o primeiro pedido", to: "orders" as const, hint: "O lucro é calculado automaticamente." },
+    { done: expenses.length > 0, label: "Lançar as despesas do mês", to: "expenses" as const, hint: "Entra no resultado do mês." },
+  ];
+  const remaining = steps.filter((s) => !s.done);
+
   return (
-    <div className="space-y-8">
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Users} label="Clientes" value={clients.length} hint={clients.length === 0 ? "Cadastre o primeiro cliente" : "Base ativa registrada"} />
-        <StatCard icon={Package} label="Produtos ativos" value={active} accent="leaf" hint={`${products.length} no catálogo`} />
-        <StatCard icon={ShoppingCart} label="Pedidos" value={orders.length} hint={`${brl(revenue)} em receita bruta`} />
-        <StatCard icon={AlarmClock} label="Follow-ups" value={followUpsDue} accent="warn" hint="Contatos pendentes hoje" />
+    <div className="space-y-6">
+      {/* Primary KPIs — o que importa todo dia */}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          icon={ShoppingCart} label="Pedidos" value={orders.length}
+          hint={pending > 0 ? `${pending} aguardando confirmação` : "Nenhum pendente"}
+          help="Total de pedidos registrados, incluindo os cancelados."
+        />
+        <KpiCard
+          icon={TrendingUp} label="Receita bruta" value={brl(revenue)} tone="success"
+          hint="Soma dos pedidos não cancelados"
+          help="Valor total vendido, sem descontar custos nem despesas."
+        />
+        <KpiCard
+          icon={CheckCircle2} label="Lucro entregue" value={brl(profit)} tone="gold"
+          hint="Somente pedidos já entregues"
+          help="Preço de venda menos custo do produto, apenas nos pedidos com status Entregue."
+        />
+        <KpiCard
+          icon={AlarmClock} label="Follow-ups hoje" value={followUpsDue} tone="warn"
+          hint={followUpsDue > 0 ? "Clientes esperando retorno" : "Tudo em dia"}
+          help="Clientes cujo retorno programado já venceu ou vence hoje."
+        />
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard icon={Wallet} label="Despesas do mês" value={brl(expensesMonth)} accent="alert" hint={`${expenses.length} lançamentos totais`} />
-        <StatCard icon={TrendingUp} label="Resultado bruto do mês" value={brl(netMonth)} accent={netMonth >= 0 ? "leaf" : "alert"} hint="Receita − despesas" />
-        <StatCard icon={CheckCircle2} label="Lucro em pedidos concluídos" value={brl(profit)} accent="gold" hint="Considerando custo + frete" />
+      {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
+      <section className="surface flex flex-wrap divide-x divide-border/50">
+        <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} help="Produtos disponíveis e visíveis na loja." />
+        <MiniStat label="Clientes" value={String(clients.length)} />
+        <MiniStat label="Despesas do mês" value={brl(expensesMonth)} help="Compras lançadas a partir do dia 1º deste mês." />
+        <MiniStat label="Resultado do mês" value={brl(netMonth)} help="Receita bruta menos as despesas do mês." />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-3">
-        <div className="surface p-6 lg:col-span-2">
+        <div className="surface self-start p-6 lg:col-span-2">
           <header className="panel-title">
             <div>
               <div className="eyebrow">Atividade</div>
               <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Últimos pedidos</h3>
             </div>
-            <div className="flex items-stretch gap-5 text-right">
-              <div>
-                <div className="eyebrow">Receita</div>
-                <div className="num mt-1 text-sm font-semibold text-foreground">{brl(revenue)}</div>
-              </div>
-              <div className="meta-divider" />
-              <div>
-                <div className="eyebrow">Lucro concluído</div>
-                <div className="num mt-1 flex items-center justify-end gap-1 text-sm font-semibold text-leaf">
-                  <TrendingUp className="h-3 w-3" /> {brl(profit)}
-                </div>
-              </div>
-            </div>
+            <Link
+              to="/admin" search={{ tab: "orders" }}
+              className="chip transition hover:text-foreground"
+            >
+              Ver todos <ArrowRight className="h-3 w-3" />
+            </Link>
           </header>
           {orders.length === 0 ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">Nenhum pedido registrado ainda.</p>
+            <div className="py-12 text-center">
+              <p className="text-sm text-muted-foreground">Nenhum pedido registrado ainda.</p>
+              <Link
+                to="/admin" search={{ tab: "orders" }}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-[12px] font-semibold text-primary-foreground"
+              >
+                Criar primeiro pedido <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           ) : (
             <ul className="divide-y divide-border/50">
               {orders.slice(0, 6).map((o) => (
@@ -121,7 +157,7 @@ export function DashboardTab() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-3">
                     <div className="num text-sm font-semibold text-foreground">{brl(o.total)}</div>
                     <StatusBadge status={o.status} />
                   </div>
@@ -131,20 +167,51 @@ export function DashboardTab() {
           )}
         </div>
 
-        <div className="surface p-6">
-          <header className="panel-title">
-            <div>
-              <div className="eyebrow">Catálogo</div>
-              <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Categorias</h3>
-            </div>
-            <span className="chip"><ArrowUpRight className="h-3 w-3" /> {products.length}</span>
-          </header>
-          <CategoryBars products={products} />
-          <div className="surface-muted mt-6 flex items-center justify-between px-3 py-2.5 text-xs">
-            <span className="text-muted-foreground">Pedidos pendentes</span>
-            <span className="num flex items-center gap-1 font-semibold text-foreground">
-              <Clock className="h-3 w-3" /> {pending}
-            </span>
+        <div className="space-y-5">
+          <div className="surface p-6">
+            <header className="panel-title">
+              <div>
+                <div className="eyebrow">Guia rápido</div>
+                <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Próximos passos</h3>
+              </div>
+            </header>
+            {remaining.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Tudo configurado. Use <span className="text-foreground">Operação do Dia</span> para acompanhar as entregas.
+              </p>
+            ) : (
+              <ul className="space-y-2.5">
+                {steps.map((s) => (
+                  <li key={s.label}>
+                    <Link
+                      to="/admin" search={{ tab: s.to }}
+                      className="surface-muted flex items-start gap-2.5 px-3 py-2.5 transition hover:border-primary/40"
+                    >
+                      {s.done
+                        ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
+                        : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/60" />}
+                      <span className="min-w-0">
+                        <span className={`block text-[13px] font-medium ${s.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                          {s.label}
+                        </span>
+                        {!s.done && <span className="mt-0.5 block text-[11.5px] leading-snug text-muted-foreground">{s.hint}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="surface p-6">
+            <header className="panel-title">
+              <div>
+                <div className="eyebrow">Catálogo</div>
+                <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Categorias</h3>
+              </div>
+              <span className="chip"><Package className="h-3 w-3" /> {products.length}</span>
+            </header>
+            <CategoryBars products={products} />
           </div>
         </div>
       </section>
@@ -187,7 +254,7 @@ export function StatusBadge({ status }: { status: string }) {
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full border border-white/10" style={{ 
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full border border-white/10" style={{
       backgroundColor: it.tone === "success" ? "rgba(16, 185, 129, 0.15)" : it.tone === "warn" ? "rgba(245, 158, 11, 0.15)" : it.tone === "danger" ? "rgba(239, 68, 68, 0.15)" : it.tone === "violet" ? "rgba(139, 92, 246, 0.15)" : "rgba(59, 130, 246, 0.15)",
       color: it.tone === "success" ? "#6ee7b7" : it.tone === "warn" ? "#fcd34d" : it.tone === "danger" ? "#fca5a5" : it.tone === "violet" ? "#c4b5fd" : "#93c5fd"
     }}>
@@ -195,5 +262,3 @@ export function StatusBadge({ status }: { status: string }) {
     </span>
   );
 }
-
-
