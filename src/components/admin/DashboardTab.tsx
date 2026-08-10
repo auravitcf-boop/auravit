@@ -119,7 +119,7 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5 lg:grid-cols-3">
-        <div className="surface p-6 lg:col-span-2">
+        <div className="surface self-start p-6 lg:col-span-2">
           <header className="panel-title">
             <div>
               <div className="eyebrow">Atividade</div>
