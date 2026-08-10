@@ -236,7 +236,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: cats = [] } = useCategories();
   const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, operation: null, followups: null, comparator: null, settings: null,
+    dashboard: null, operation: null, followups: null, comparator: null, settings: null, routes: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
@@ -244,7 +244,11 @@ function TabCount({ tab }: { tab: Tab }) {
   };
   const n = map[tab];
   if (n == null) return null;
-  return <span className="num ml-3 align-middle text-base font-medium text-white/70">{n.toLocaleString("pt-BR")}</span>;
+  return (
+    <span className="num rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[11px] font-semibold text-white/60">
+      {n.toLocaleString("pt-BR")}
+    </span>
+  );
 }
 
 function AdminSidebar({
