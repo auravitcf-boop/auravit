@@ -401,8 +401,8 @@ function OrderExpanded({
         </div>
         {(order.deliveryFee ?? 0) > 0 && (
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Taxa de entrega</span>
-            <span className="num">+{brl(order.deliveryFee)}</span>
+            <span className="text-xs text-[#8b9198]">Taxa de entrega</span>
+            <span className="num text-[#f1f3f5]">+{brl(order.deliveryFee)}</span>
           </div>
         )}
         <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2 font-semibold">
