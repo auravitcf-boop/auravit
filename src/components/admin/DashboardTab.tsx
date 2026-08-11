@@ -8,6 +8,8 @@ import { productProfit, type Product, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders, useExpenses } from "@/hooks/useDb";
 import { HelpHint } from "@/components/admin/HelpHint";
+import { cn } from "@/lib/utils";
+
 
 function KpiCard({
   icon: Icon, label, value, hint, tone = "brand", trend
