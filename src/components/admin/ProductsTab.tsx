@@ -21,6 +21,10 @@ import {
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { brl } from "@/utils/format";
 import { productAmpouleProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
@@ -453,18 +457,7 @@ export function ProductsTab() {
               </Tabs>
             </div>
 
-            <DialogFooter className="border-t border-border/60 px-6 py-4">
-              <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
-              <Button onClick={save} className="gradient-brand text-primary-foreground min-w-[120px]">
-                <Check className="mr-2 h-4 w-4" /> Salvar
-              </Button>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
-          </div>
-        </DialogContent>
-      </Dialog>
+            </div>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
