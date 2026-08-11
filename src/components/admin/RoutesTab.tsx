@@ -124,6 +124,30 @@ export function RoutesTab() {
     [orders],
   );
 
+  const isDemo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "true";
+
+  if (isDemo) {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-end">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.delete("demo");
+              window.history.pushState(null, "", url.toString());
+              window.location.reload();
+            }}
+          >
+            Sair da Rota de Demonstração
+          </Button>
+        </div>
+        <MockRoutesTab />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
