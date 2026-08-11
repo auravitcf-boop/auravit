@@ -999,6 +999,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
     </Popover>
   );
 }
+}
 
 
 
