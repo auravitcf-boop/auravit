@@ -184,7 +184,7 @@ function Column({
         <span className="num text-xs text-[#8b9198]">{orders.length}</span>
       </div>
       {orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/60 py-8 text-center text-xs text-muted-foreground">
+        <div className="rounded-xl border border-dashed border-white/10 py-8 text-center text-xs text-[#737980]">
           Sem pedidos nesta etapa.
         </div>
       ) : (
