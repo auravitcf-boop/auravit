@@ -93,7 +93,7 @@ function MyAccountPage() {
 
 
   return (
-    <div className="min-h-screen minha-conta-shell admin-shell">
+    <div className="min-h-screen minha-conta-shell">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
