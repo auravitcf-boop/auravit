@@ -587,11 +587,11 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           className="h-9 border-white/10 bg-white/5 text-xs text-[#f1f3f5]" 
         />
 
-        <ul className="mt-2 max-h-56 overflow-y-auto space-y-1">
+        <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary ${value === o ? "bg-secondary/70 font-semibold" : ""}`}>
+                className={`w-full rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-[#1683f7]/20 font-bold text-[#1683f7]" : "text-[#8b9198]"}`}>
                 {o}
               </button>
             </li>
@@ -599,7 +599,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-md bg-primary/10 px-2 py-1.5 text-left text-sm text-primary">
+                className="w-full rounded-xl bg-[#1683f7]/10 px-3 py-2 text-left text-xs font-bold text-[#1683f7] hover:bg-[#1683f7]/20">
                 Criar "{term.trim()}"
               </button>
             </li>
@@ -609,6 +609,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     </Popover>
   );
 }
+
 
 function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void; disabled?: boolean }) {
   return (
