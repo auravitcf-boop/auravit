@@ -120,8 +120,8 @@ export function DashboardTab() {
         <MiniStat label="Resultado do mês" value={brl(netMonth)} />
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-3">
-        <div className="surface self-start p-8 lg:col-span-2">
+      <section className="grid gap-5">
+        <div className="surface p-8">
           <header className="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Atividade</p>
@@ -150,21 +150,21 @@ export function DashboardTab() {
             </div>
           ) : (
             <ul className="divide-y divide-white/10">
-              {orders.slice(0, 6).map((o) => (
+              {orders.slice(0, 10).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#f1f3f5]">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                      <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
+                      <div className="num mt-0.5 text-[11px] text-[#8b9198]">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <div className="num text-sm font-semibold text-[#f1f3f5]">{brl(o.total)}</div>
+                    <div className="num text-sm font-bold text-[#f1f3f5]">{brl(o.total)}</div>
                     <StatusBadge status={o.status} />
                   </div>
                 </li>
@@ -173,39 +173,28 @@ export function DashboardTab() {
           )}
         </div>
 
-        <div className="space-y-6">
-          <div className="surface p-8">
-            <header className="mb-6 border-b border-white/10 pb-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Guia rápido</p>
-              <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Próximos passos</h3>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="surface p-6">
+            <header className="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
+                <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
+              </div>
+              <span className="rounded-full bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
             </header>
-            {remaining.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Tudo configurado. Use <span className="text-[#f1f3f5]">Operação do Dia</span> para acompanhar as entregas.
-              </p>
-            ) : (
-              <ul className="space-y-3">
-                {steps.map((s) => (
-                  <li key={s.label}>
-                    <Link
-                      to="/admin" search={{ tab: s.to }}
-                      className={`flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3.5 transition-all hover:bg-white/[0.08] ${s.done ? "opacity-40" : "border-[#1683f7]/30 bg-[#1683f7]/10 shadow-[0_8px_20px_-8px_rgba(22,131,247,0.15)]"}`}
-                    >
-                      {s.done
-                        ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                        : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-white/20" />}
-                      <span className="min-w-0">
-                        <span className={`block text-[13px] font-bold ${s.done ? "text-white/60 line-through" : "text-white"}`}>
-                          {s.label}
-                        </span>
-                        {!s.done && <span className="mt-0.5 block text-[11px] leading-snug text-white/40">{s.hint}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <CategoryBars products={products} />
           </div>
+
+          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4">
+             <div className="num text-4xl font-bold text-[#1683f7]">{clients.length}</div>
+             <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Total de Clientes</p>
+                <p className="mt-1 text-sm text-[#8b9198]">Base de clientes cadastrados</p>
+             </div>
+             <Link to="/admin" search={{ tab: "clients" }} className="chip">Gerenciar Clientes</Link>
+          </div>
+        </div>
+      </section>
 
           <div className="surface p-6">
             <header className="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
