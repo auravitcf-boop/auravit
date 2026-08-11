@@ -247,7 +247,7 @@ export function OrdersTab() {
             onClose={() => setCreating(false)}
             onSubmit={async (input) => {
               try {
-                const created = await createMutation.mutateAsync(input);
+                const created = await create.mutateAsync(input);
                 toast.success("Pedido criado");
                 setCreating(false);
                 if (created) setMessageFor(created);
