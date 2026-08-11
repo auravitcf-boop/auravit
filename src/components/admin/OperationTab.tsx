@@ -291,7 +291,7 @@ function OrderCard({
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px]"
+          size="sm" className="h-7 text-[11px] bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}
