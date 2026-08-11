@@ -157,7 +157,7 @@ export function DashboardTab() {
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
+                      <div className="truncate text-sm font-semibold text-[#f1f3f5]">{o.clientName}</div>
                       <div className="num mt-0.5 text-[11px] text-muted-foreground">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
