@@ -97,7 +97,7 @@ export function DeliveryAreasSection() {
         </label>
 
         <div className="flex items-end sm:col-span-2">
-          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 gradient-brand">
+          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Adicionar área
           </Button>
