@@ -256,10 +256,15 @@ export function CategoriesTab() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Nova categoria</DialogTitle></DialogHeader>
-          <div><Label>Nome</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" /></div>
-          <DialogFooter>
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
             <Button onClick={doCreate} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0">Criar</Button>
           </DialogFooter>
