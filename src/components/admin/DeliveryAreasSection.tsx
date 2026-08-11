@@ -12,7 +12,7 @@ import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import type { DeliveryConfig } from "@/services/db";
 import { brl, normalizeText } from "@/utils/format";
 
-const FIELD = "bg-black/20 border-white/10 text-white placeholder:text-white/30";
+const FIELD = "bg-white/5 border-white/10 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10";
 
 export function DeliveryAreasSection() {
   const { showAlert } = useAlert();
