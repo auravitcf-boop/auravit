@@ -154,3 +154,44 @@ export function OrderForm({
     </div>
   );
 }
+
+function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id: string, v: "unit" | "box") => void }) {
+  const [term, setTerm] = useState("");
+  const filtered = products.filter((p) => p.available && p.name.toLowerCase().includes(term.toLowerCase())).slice(0, 10);
+  
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-[#1683F7]/10">
+          <Plus className="h-3 w-3" /> Adicionar
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
+        <div className="relative mb-2">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
+          <input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 w-full border border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1683f7]" autoFocus />
+        </div>
+        <ul className="max-h-64 space-y-1 overflow-y-auto">
+          {filtered.map((p) => (
+            <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
+              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
+              <div className="mt-1.5 flex gap-2">
+                <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
+                  className="flex-1 rounded-lg bg-[#1683f7]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#1683f7] hover:bg-[#1683f7]/20">
+                  Caixa · {brl(p.price)}
+                </button>
+                {hasAmpouleVariant(p) && (
+                  <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
+                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                    Ampola · {brl(p.ampoulePrice!)}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8b9198]">Nenhum produto encontrado.</li>}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
