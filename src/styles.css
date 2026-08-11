@@ -459,10 +459,20 @@
 }
 /* Neutralise bright white / secondary utility backgrounds inside admin — all get glass */
 .admin-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
+.minha-conta-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
+.rotas-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
 .admin-shell .bg-card,
+.minha-conta-shell .bg-card,
+.rotas-shell .bg-card,
 .admin-shell .bg-background,
+.minha-conta-shell .bg-background,
+.rotas-shell .bg-background,
 .admin-shell [class*="bg-secondary"]:not(.status-pill),
-.admin-shell [class*="bg-muted"] {
+.minha-conta-shell [class*="bg-secondary"]:not(.status-pill),
+.rotas-shell [class*="bg-secondary"]:not(.status-pill),
+.admin-shell [class*="bg-muted"],
+.minha-conta-shell [class*="bg-muted"],
+.rotas-shell [class*="bg-muted"] {
   background: rgba(255, 255, 255, 0.035) !important;
   background-color: transparent !important;
   color: #a1a7ae;
