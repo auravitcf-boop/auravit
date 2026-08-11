@@ -642,9 +642,9 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
+      <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-border/60 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
             <div className="flex items-center justify-between">
               <div>
                 <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
@@ -656,7 +656,7 @@ function OrderFormDialog({
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-12">
               {/* CLIENTE */}
               <Section title="Cliente">

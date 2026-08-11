@@ -415,7 +415,7 @@ function BrandsPanel({
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="glass-strong">
+        <DialogContent className="admin-shell-content glass-strong">
           <DialogHeader><DialogTitle className="font-display text-xl">Nova marca</DialogTitle></DialogHeader>
           <div><Label>Nome</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" /></div>
           <DialogFooter>
@@ -426,7 +426,7 @@ function BrandsPanel({
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="glass-strong">
+        <DialogContent className="admin-shell-content glass-strong">
           <DialogHeader><DialogTitle className="font-display text-xl">Renomear marca</DialogTitle></DialogHeader>
           <div>
             <Label>Novo nome</Label>

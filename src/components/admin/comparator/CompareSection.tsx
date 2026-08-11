@@ -183,7 +183,7 @@ export function CompareSection() {
                     : "glass-panel"
                 }`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-black ${
-                  isBest ? "bg-emerald-500 text-white" : "bg-white/5 text-foreground"
+                  isBest ? "bg-emerald-500 text-white" : "bg-[#1B1E22] text-foreground"
                 }`}>
 
                   {medal}

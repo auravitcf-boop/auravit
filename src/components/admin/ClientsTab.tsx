@@ -188,9 +188,9 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0">
+        <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div>
                   <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
@@ -202,7 +202,7 @@ export function ClientsTab() {
               </div>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto px-6 py-8">
+            <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
                 <Section title="Dados Pessoais">
