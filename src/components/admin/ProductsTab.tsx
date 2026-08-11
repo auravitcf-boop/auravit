@@ -333,138 +333,128 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
+        <DialogContent className="glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="border-b border-border/60 px-6 py-5">
-              <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+              <div className="flex items-center justify-between">
+                <div>
+                  <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+                  <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações e custos do produto</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-full hover:bg-white/10">
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto">
-              <Tabs defaultValue="basic" className="flex h-full flex-col">
-                <div className="px-6 pt-4">
-                  <TabsList className="grid w-full grid-cols-3 bg-secondary/50">
-                    <TabsTrigger value="basic">1. Essencial</TabsTrigger>
-                    <TabsTrigger value="pricing">2. Preço & Custos</TabsTrigger>
-                    <TabsTrigger value="details">3. Extras</TabsTrigger>
-                  </TabsList>
-                </div>
-
-                <div className="flex-1 p-6">
-                  <TabsContent value="basic" className="mt-0 space-y-4 animate-in fade-in slide-in-from-left-2">
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label>Nome do Produto</Label>
-                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 15mg" />
+            <div className="flex-1 overflow-y-auto px-6 py-8">
+              <div className="mx-auto max-w-xl space-y-12">
+                {/* INFORMAÇÕES BÁSICAS */}
+                <Section title="Informações Básicas">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
+                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 15mg" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Categoria</Label>
+                        <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} />
                       </div>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label>Categoria</Label>
-                          <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Marca</Label>
-                          <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} />
-                        </div>
-                      </div>
-                      <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
-                      <div className="pt-4">
-                        <Button variant="secondary" className="w-full" onClick={() => {
-                          const nextTab = document.querySelector('[value="pricing"]') as HTMLElement;
-                          nextTab?.click();
-                        }}>
-                          Próximo: Preços e Custos
-                        </Button>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Marca</Label>
+                        <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} />
                       </div>
                     </div>
-                  </TabsContent>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
+                      <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="Descrição curta do produto..." className="border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    </div>
+                    <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
+                  </div>
+                </Section>
 
-                  <TabsContent value="pricing" className="mt-0 space-y-4 animate-in fade-in slide-in-from-left-2">
-                    <div className="rounded-2xl border border-border/40 bg-white/40 p-4 space-y-4">
-                      <h4 className="font-bold text-sm">Venda por Caixa (Padrão)</h4>
-                      <div className="grid gap-3 sm:grid-cols-2">
+                {/* PREÇO & CUSTO */}
+                <Section title="Preço & Custo">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 space-y-6">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#f1f3f5] mb-4">Venda por Caixa (Padrão)</h4>
+                      <div className="grid gap-4 sm:grid-cols-2">
                         <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
                         <MoneyField label="Venda da Caixa" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
                       </div>
-                      
-                      <div className="flex items-center gap-3 pt-2">
-                        <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
-                        <span className="text-sm font-medium">Vender por Ampola também?</span>
-                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3 py-2">
+                      <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
+                      <span className="text-sm font-medium text-[#f1f3f5]">Vender por Ampola também?</span>
+                    </div>
 
-                      {form.hasAmpoule && (
-                        <div className="mt-4 pt-4 border-t border-border/40 grid gap-3 sm:grid-cols-2">
+                    {form.hasAmpoule && (
+                      <div className="animate-in fade-in slide-in-from-top-2 pt-6 border-t border-white/10">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#f1f3f5] mb-4">Venda por Ampola (Fracionado)</h4>
+                        <div className="grid gap-4 sm:grid-cols-2">
                           <MoneyField label="Custo Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
                           <MoneyField label="Venda Ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
                         </div>
-                      )}
-                    </div>
-
-                    <CostAssistant
-                      productId={editing?.id}
-                      hasBox={form.hasAmpoule}
-                      unitsPerBox={form.unitsPerBox}
-                      onApply={(b: CostBreakdown) => setForm((f) => ({
-                        ...f,
-                        costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
-                        shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
-                        ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
-                        ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
-                      }))}
-                    />
-
-                    <div className="pt-4">
-                      <Button variant="secondary" className="w-full" onClick={() => {
-                        const nextTab = document.querySelector('[value="details"]') as HTMLElement;
-                        nextTab?.click();
-                      }}>
-                        Próximo: Detalhes do Produto
-                      </Button>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="details" className="mt-0 space-y-4 animate-in fade-in slide-in-from-left-2">
-                    <div className="space-y-4">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                          <Label>Status do Estoque</Label>
-                          <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="ready">Pronta Entrega</SelectItem>
-                              <SelectItem value="preorder">Encomenda</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Qtd em Estoque</Label>
-                          <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" />
-                        </div>
                       </div>
+                    )}
+                  </div>
 
-                      <div className="space-y-2">
-                        <Label>Descrição</Label>
-                        <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="Descrição curta do produto..." />
-                      </div>
+                  <CostAssistant
+                    productId={editing?.id}
+                    hasBox={form.hasAmpoule}
+                    unitsPerBox={form.unitsPerBox}
+                    onApply={(b: CostBreakdown) => setForm((f) => ({
+                      ...f,
+                      costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
+                      shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
+                      ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
+                      ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
+                    }))}
+                  />
+                </Section>
 
-                      <div className="grid grid-cols-3 gap-2 pt-2">
-                        <ToggleRow label="Público" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} />
-                        <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} />
-                        <ToggleRow label="Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
-                      </div>
+                {/* ESTOQUE & STATUS */}
+                <Section title="Estoque & Status">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status do Estoque</Label>
+                      <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
+                        <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                          <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Pronta Entrega</SelectItem>
+                          <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Encomenda</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
-                  </TabsContent>
-                </div>
-              </Tabs>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd em Estoque</Label>
+                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 pt-4">
+                    <ToggleRow label="Público" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} />
+                    <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} />
+                    <ToggleRow label="Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
+                  </div>
+                </Section>
+              </div>
             </div>
-            <DialogFooter className="border-t border-border/60 px-6 py-4">
-              <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
-              <Button onClick={save} className="gradient-brand text-primary-foreground min-w-[120px]">
-                <Check className="mr-2 h-4 w-4" /> Salvar
-              </Button>
+
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+              <div className="flex w-full items-center justify-between">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
+                  {editing ? <><Pencil className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar produto</>}
+                </Button>
+              </div>
             </DialogFooter>
           </div>
         </DialogContent>
       </Dialog>
+
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
