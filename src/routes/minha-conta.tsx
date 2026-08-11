@@ -273,42 +273,68 @@ function EmptyState({ title, text, action }: { title: string; text: string; acti
 }
 
 function ProfileForm({
-  initialName, initialPhone, email, onSave,
+  initialData, email, onSave,
 }: {
-  initialName: string; initialPhone: string; email: string;
-  onSave: (name: string, phone: string) => Promise<void>;
+  initialData: Partial<Client>; email: string;
+  onSave: (clientData: Partial<Client>) => Promise<void>;
 }) {
-  const [name, setName] = useState(initialName);
-  const [phone, setPhone] = useState(initialPhone ? maskPhone(initialPhone) : "");
+  const [formData, setFormData] = useState<Partial<Client>>(initialData);
+  const [phone, setPhone] = useState(initialData.whatsapp ? maskPhone(initialData.whatsapp) : "");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = name.trim().slice(0, 80);
+    const cleanName = formData.name?.trim().slice(0, 80);
     const digits = digitsOnly(phone);
-    if (cleanName.length < 2) return;
+    if (!cleanName || cleanName.length < 2) return;
     if (digits.length < 10 || digits.length > 13) return;
     setBusy(true);
-    try { await onSave(cleanName, digits); } finally { setBusy(false); }
+    try { await onSave({ ...formData, name: cleanName, whatsapp: digits }); } finally { setBusy(false); }
   };
 
-
   return (
-    <form onSubmit={submit} className="max-w-lg space-y-4 rounded-2xl border border-border/60 bg-white/80 p-6 shadow-sm backdrop-blur">
-      <div>
-        <Label>Email</Label>
-        <Input value={email} disabled className="opacity-60" />
+    <form onSubmit={submit} className="max-w-xl space-y-4 rounded-3xl border border-white/10 bg-[#1B1E22] p-8 shadow-2xl backdrop-blur-xl">
+      <h2 className="font-display text-lg font-semibold text-white">Dados Pessoais</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <Label>Email</Label>
+          <Input value={email} disabled className="mt-1.5 opacity-60 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-name">Nome Completo</Label>
+          <Input id="pf-name" value={formData.name || ""} onChange={(e) => setFormData(p => ({...p, name: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-phone">WhatsApp</Label>
+          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
+            placeholder="(11) 99999-9999" inputMode="tel" className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-cpf">CPF</Label>
+          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => setFormData(p => ({...p, cpf: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="pf-cep">CEP</Label>
+          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => setFormData(p => ({...p, cep: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-street">Rua</Label>
+          <Input id="pf-street" value={formData.street || ""} onChange={(e) => setFormData(p => ({...p, street: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-number">Número</Label>
+          <Input id="pf-number" value={formData.number || ""} onChange={(e) => setFormData(p => ({...p, number: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-neigh">Bairro</Label>
+          <Input id="pf-neigh" value={formData.neighborhood || ""} onChange={(e) => setFormData(p => ({...p, neighborhood: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-city">Cidade</Label>
+          <Input id="pf-city" value={formData.city || ""} onChange={(e) => setFormData(p => ({...p, city: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
       </div>
-      <div>
-        <Label htmlFor="pf-name">Nome</Label>
-        <Input id="pf-name" value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div>
-        <Label htmlFor="pf-phone">WhatsApp</Label>
-        <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
-          placeholder="(11) 99999-9999" inputMode="tel" />
-      </div>
-      <Button type="submit" disabled={busy} className="rounded-full gradient-brand text-primary-foreground">
+      <Button type="submit" disabled={busy} className="w-full mt-6 rounded-xl gradient-brand shadow-lg">
         {busy ? "Salvando..." : "Salvar alterações"}
       </Button>
     </form>
