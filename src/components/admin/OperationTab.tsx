@@ -226,7 +226,7 @@ function OrderCard({
 
       {nextStatus === "delivering" && (
         <div className="mt-2 flex items-center gap-1.5">
-          <Bike className="h-3.5 w-3.5 text-muted-foreground" />
+          <Bike className="h-3.5 w-3.5 text-[#8b9198]" />
           <Select
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
