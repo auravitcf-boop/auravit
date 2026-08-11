@@ -70,15 +70,15 @@ export function DeliveryAreasSection() {
     >
       <div className="grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2 lg:col-span-2">
-          <Label className="text-white/70">Cidade</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
           <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Macaé" className={FIELD} />
         </div>
         <div className="space-y-2">
-          <Label className="text-white/70">UF</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">UF</Label>
           <Input value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} placeholder="RJ" className={FIELD} />
         </div>
         <div className="space-y-2">
-          <Label className="text-white/70">Taxa (R$)</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
           <Input
             type="number"
             min={0}
