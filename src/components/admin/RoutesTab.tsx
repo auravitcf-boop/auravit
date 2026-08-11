@@ -126,9 +126,22 @@ export function RoutesTab() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Gerencie e despache rotas de entrega para seus motoristas.
-        </p>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground">
+            Gerencie e despache rotas de entrega para seus motoristas.
+          </p>
+          <button 
+            onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.set("demo", "true");
+              window.history.pushState(null, "", url.toString());
+              window.location.reload();
+            }}
+            className="w-fit text-[10px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
+          >
+            Ativar Rota de Demonstração (DEMO)
+          </button>
+        </div>
         <Button onClick={openNew} className="gradient-brand text-primary-foreground">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
