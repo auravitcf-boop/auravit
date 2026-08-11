@@ -205,7 +205,7 @@ export function OrdersTab() {
                           <WhatsAppButton
                             phone={o.clientPhone}
                             message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
-                            size="sm"
+                            className="h-9 px-4 rounded-xl text-[11px] font-bold uppercase tracking-wider shadow-none border border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10"
                           />
                           <div className="flex-1" />
                           <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Histórico">
