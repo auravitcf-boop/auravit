@@ -189,7 +189,7 @@ export function DashboardTab() {
                   <li key={s.label}>
                     <Link
                       to="/admin" search={{ tab: s.to }}
-                      className={`flex items-start gap-3 rounded-xl border border-white/[0.03] bg-white/[0.01] px-4 py-3.5 transition-all hover:bg-white/[0.03] ${s.done ? "opacity-40" : "border-primary/20 bg-primary/5 shadow-[0_8px_20px_-8px_rgba(59,130,246,0.1)]"}`}
+                      className={`flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3.5 transition-all hover:bg-white/[0.08] ${s.done ? "opacity-40" : "border-[#1683f7]/30 bg-[#1683f7]/10 shadow-[0_8px_20px_-8px_rgba(22,131,247,0.15)]"}`}
                     >
                       {s.done
                         ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
