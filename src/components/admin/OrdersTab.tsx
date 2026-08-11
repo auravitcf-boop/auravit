@@ -177,7 +177,7 @@ export function OrdersTab() {
                           </SelectContent>
                         </Select>
 
-                        <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Histórico de status" title="Ver histórico">
+                        <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Histórico de status" title="Ver histórico">
                           <History className="h-4 w-4" />
                         </button>
                         <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Mensagem do pedido" title="Gerar mensagem">
