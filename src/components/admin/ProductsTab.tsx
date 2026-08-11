@@ -466,7 +466,7 @@ export function ProductsTab() {
                     <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
                   </div>
                 </div>
-              </Section>
+              </FormSection>
             </div>
 
             <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
