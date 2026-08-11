@@ -213,7 +213,7 @@ function OrderCard({
     <li className="rounded-xl border border-white/10 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-[#f1f3f5]">{order.clientName}</div>
+          <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>
           <div className="text-[11px] text-[#8b9198]">
             {timeAgo(order.createdAt)} · <span className="num text-[#f1f3f5]">{brl(order.total)}</span> · {order.items.length} it.
           </div>
