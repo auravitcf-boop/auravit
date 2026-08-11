@@ -914,9 +914,9 @@ export type Database = {
     Views: {
       products_public: {
         Row: {
+          ampoule_list_price: number | null
+          ampoule_price: number | null
           available: boolean | null
-          box_list_price: number | null
-          box_price: number | null
           brand: string | null
           category: string | null
           created_at: string | null
@@ -936,9 +936,9 @@ export type Database = {
           weeks_per_dose: number | null
         }
         Insert: {
+          ampoule_list_price?: number | null
+          ampoule_price?: number | null
           available?: boolean | null
-          box_list_price?: number | null
-          box_price?: number | null
           brand?: string | null
           category?: string | null
           created_at?: string | null
@@ -958,9 +958,9 @@ export type Database = {
           weeks_per_dose?: number | null
         }
         Update: {
+          ampoule_list_price?: number | null
+          ampoule_price?: number | null
           available?: boolean | null
-          box_list_price?: number | null
-          box_price?: number | null
           brand?: string | null
           category?: string | null
           created_at?: string | null
