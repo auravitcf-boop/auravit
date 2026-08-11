@@ -181,7 +181,7 @@ function Column({
           <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
           <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
         </div>
-        <span className="num text-xs text-muted-foreground">{orders.length}</span>
+        <span className="num text-xs text-[#8b9198]">{orders.length}</span>
       </div>
       {orders.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border/60 py-8 text-center text-xs text-muted-foreground">
