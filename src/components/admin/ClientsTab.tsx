@@ -1,6 +1,23 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
+        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
+        <div className="mt-4 h-px bg-white/10" />
+      </div>
+      <div className="space-y-4">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -18,11 +35,23 @@ import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations } from "@/hooks/useDb";
+import { CreditCard, Pencil as PencilIcon } from "lucide-react";
+
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
   whatsapp: z.string().refine((v) => digitsOnly(v).length >= 10, "WhatsApp inválido"),
+  email: z.string().email("E-mail inválido").optional().or(z.literal("")),
+  cpf: z.string().optional().or(z.literal("")),
+  cep: z.string().optional().or(z.literal("")),
+  street: z.string().optional().or(z.literal("")),
+  number: z.string().optional().or(z.literal("")),
+  complement: z.string().optional().or(z.literal("")),
+  neighborhood: z.string().optional().or(z.literal("")),
+  city: z.string().optional().or(z.literal("")),
+  state: z.string().optional().or(z.literal("")),
 });
+
 
 export function ClientsTab() {
   const { data: clients = [] } = useClients();
@@ -32,15 +61,62 @@ export function ClientsTab() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [toDelete, setToDelete] = useState<Client | null>(null);
   const [historyOf, setHistoryOf] = useState<Client | null>(null);
-  const [form, setForm] = useState({ name: "", whatsapp: "" });
+  const [form, setForm] = useState({ 
+    name: "", 
+    whatsapp: "",
+    email: "",
+    cpf: "",
+    cep: "",
+    street: "",
+    number: "",
+    complement: "",
+    neighborhood: "",
+    city: "",
+    state: ""
+  });
+
 
   const filtered = useMemo(() => {
     if (!q.trim()) return clients;
     return clients.filter((c) => `${c.name} ${c.whatsapp}`.toLowerCase().includes(q.toLowerCase()));
   }, [clients, q]);
 
-  const openNew = () => { setEditing(null); setForm({ name: "", whatsapp: "" }); setOpen(true); };
-  const openEdit = (c: Client) => { setEditing(c); setForm({ name: c.name, whatsapp: c.whatsapp }); setOpen(true); };
+  const openNew = () => { 
+    setEditing(null); 
+    setForm({ 
+      name: "", 
+      whatsapp: "",
+      email: "",
+      cpf: "",
+      cep: "",
+      street: "",
+      number: "",
+      complement: "",
+      neighborhood: "",
+      city: "",
+      state: ""
+    }); 
+    setOpen(true); 
+  };
+  
+  const openEdit = (c: Client) => { 
+    setEditing(c); 
+    setForm({ 
+      name: c.name || "", 
+      whatsapp: c.whatsapp || "",
+      email: (c as any).email || "",
+      cpf: (c as any).cpf || "",
+      cep: (c as any).cep || "",
+      street: (c as any).street || "",
+      number: (c as any).number || "",
+      complement: (c as any).complement || "",
+      neighborhood: (c as any).neighborhood || "",
+      city: (c as any).city || "",
+      state: (c as any).state || ""
+    }); 
+    setOpen(true); 
+  };
+
 
   const save = async () => {
     const parsed = schema.safeParse(form);
@@ -112,29 +188,137 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong sm:max-w-md">
-          <DialogHeader className="border-b border-border/60 pb-4">
-            <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 pt-4">
-            <div className="space-y-2">
-              <Label>Nome Completo</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" />
+        <DialogContent className="glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0">
+          <div className="flex max-h-[92vh] flex-col">
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+              <div className="flex items-center justify-between">
+                <div>
+                  <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
+                  <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-full hover:bg-white/10">
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </DialogHeader>
+
+            <div className="flex-1 overflow-y-auto px-6 py-8">
+              <div className="mx-auto max-w-xl space-y-12">
+                {/* DADOS PESSOAIS */}
+                <Section title="Dados Pessoais">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
+                        <div className="relative">
+                          <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                        <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      </div>
+                    </div>
+                  </div>
+                </Section>
+
+                {/* ENDEREÇO */}
+                <Section title="Endereço de Entrega">
+                  <div className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
+                        <div className="relative">
+                          <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Input 
+                            value={form.cep} 
+                            onChange={(e) => setForm({ ...form, cep: e.target.value })} 
+                            placeholder="00000-000" 
+                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]"
+                            onBlur={async () => {
+                              const cep = form.cep.replace(/\D/g, "");
+                              if (cep.length === 8) {
+                                try {
+                                  const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                                  const data = await res.json();
+                                  if (!data.erro) {
+                                    setForm(f => ({
+                                      ...f,
+                                      street: data.logradouro,
+                                      neighborhood: data.bairro,
+                                      city: data.localidade,
+                                      state: data.uf
+                                    }));
+                                  }
+                                } catch (e) {}
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade / UF</Label>
+                        <div className="relative">
+                          <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-white/10 bg-white/5 text-[#8b9198] focus:outline-none" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div className="sm:col-span-2 space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua / Logradouro</Label>
+                        <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
+                        <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
+                        <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Complemento</Label>
+                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      </div>
+                    </div>
+                  </div>
+                </Section>
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label>WhatsApp</Label>
-              <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })}
-                inputMode="tel" placeholder="(11) 99999-9999" />
-            </div>
+
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+              <div className="flex w-full items-center justify-between">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
+                  {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
+                </Button>
+              </div>
+            </DialogFooter>
           </div>
-          <DialogFooter className="pt-4 border-t border-border/60">
-            <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="gradient-brand text-primary-foreground min-w-[100px]">
-              {editing ? "Atualizar" : "Cadastrar"}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
       <ClientHistoryDialog client={historyOf} onClose={() => setHistoryOf(null)} />
 

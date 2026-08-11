@@ -106,23 +106,50 @@ export type Database = {
       }
       clients: {
         Row: {
+          cep: string | null
+          city: string | null
+          complement: string | null
+          cpf: string | null
           created_at: string
+          email: string | null
           id: string
           name: string
+          neighborhood: string | null
+          number: string | null
+          state: string | null
+          street: string | null
           user_id: string | null
           whatsapp: string
         }
         Insert: {
+          cep?: string | null
+          city?: string | null
+          complement?: string | null
+          cpf?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name: string
+          neighborhood?: string | null
+          number?: string | null
+          state?: string | null
+          street?: string | null
           user_id?: string | null
           whatsapp?: string
         }
         Update: {
+          cep?: string | null
+          city?: string | null
+          complement?: string | null
+          cpf?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name?: string
+          neighborhood?: string | null
+          number?: string | null
+          state?: string | null
+          street?: string | null
           user_id?: string | null
           whatsapp?: string
         }
