@@ -175,7 +175,7 @@ export function DashboardTab() {
 
         <div className="space-y-6">
           <div className="surface p-8">
-            <header className="mb-6 border-b border-white/[0.05] pb-4">
+            <header className="mb-6 border-b border-white/10 pb-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Guia rápido</p>
               <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Próximos passos</h3>
             </header>
