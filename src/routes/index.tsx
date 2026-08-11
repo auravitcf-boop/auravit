@@ -31,8 +31,8 @@ import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 
-const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then(m => ({ default: m.CartDrawer })));
-const AccountDrawer = lazy(() => import("@/components/account/AccountDrawer").then(m => ({ default: m.AccountDrawer })));
+// Removed AccountDrawer unused lazy import
+
 import { Input } from "@/components/ui/input";
 import { useMyClient, useProducts } from "@/hooks/useDb";
 import { useAuth } from "@/hooks/useAuth";
@@ -124,7 +124,6 @@ export const Route = createFileRoute("/")({
 
 function CatalogPage() {
   const [cartOpen, setCartOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   // No celular os filtros começam minimizados; no desktop ficam sempre visíveis
   const [filtersOpen, setFiltersOpen] = useState(false);
   const search = Route.useSearch();
@@ -266,13 +265,13 @@ function CatalogPage() {
           <nav className="ml-auto flex items-center gap-1.5 text-[13px] font-medium text-foreground/80">
             {session ? (
               <>
-                <button
-                  onClick={() => setAccountOpen(true)}
+                <Link
+                  to="/minha-conta"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-secondary/60 hover:text-foreground"
                   aria-label="Minha conta"
                 >
                   <UserRound className="h-4 w-4" />
-                </button>
+                </Link>
                 {isAdmin && (
                   <Link
                     to="/admin"
