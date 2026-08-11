@@ -725,7 +725,7 @@ function OrderFormDialog({
 
                   <div className="space-y-2">
                     <Label>Observações do Pedido</Label>
-                    <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex: Horário comercial, endereço alternativo..." className="min-h-[80px]" />
+                    <Textarea value={notes} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)} placeholder="Ex: Horário comercial, endereço alternativo..." className="min-h-[80px]" />
                   </div>
                 </TabsContent>
               </div>
