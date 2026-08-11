@@ -136,19 +136,19 @@ function AdminPage() {
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <div className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 px-4 sm:px-8">
-            <div className="flex h-11 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:px-4">
-              <SidebarTrigger className="text-white/60 hover:text-white" />
-              <div className="hidden h-5 w-px bg-white/10 sm:block" />
-              <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[11px] font-medium sm:flex">
+          <header className="sticky top-0 z-30 flex h-16 items-center px-4 sm:px-8">
+            <div className="flex h-12 w-full items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.02] px-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-2xl">
+              <SidebarTrigger className="text-white/40 hover:text-white" />
+              <div className="hidden h-4 w-px bg-white/5 sm:block" />
+              <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <button
                   onClick={() => setTab("dashboard")}
-                  className="tracking-[0.14em] uppercase text-white/50 transition hover:text-white"
+                  className="text-white/40 transition hover:text-white"
                 >
                   Admin
                 </button>
-                <span className="text-white/30">/</span>
-                <span className="tracking-[0.14em] uppercase text-white">{meta.title}</span>
+                <span className="text-white/20">/</span>
+                <span className="text-white">{meta.title}</span>
               </nav>
               <div className="ml-auto flex items-center gap-2">
                 <button
@@ -191,9 +191,9 @@ function AdminPage() {
                 </div>
                 <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-white/50">{meta.subtitle}</p>
               </div>
-              <div className="flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-[10.5px] font-medium text-emerald-300">
-                <span className="relative inline-flex h-1.5 w-1.5">
-                  <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping" />
+              <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </span>
                 <span>Sistema operando</span>
@@ -266,8 +266,8 @@ function AdminSidebar({
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display text-[13px] font-semibold tracking-tight text-white">Auravit</div>
-              <div className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-white/45">Admin console</div>
+            <div className="font-display text-[13px] font-bold tracking-tight text-white">Auravit</div>
+              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-white/30">Admin console</div>
             </div>
           )}
         </div>
@@ -277,7 +277,7 @@ function AdminSidebar({
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className="mb-2">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-white/40">
+              <SidebarGroupLabel className="px-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.25em] text-white/20">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -292,10 +292,10 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative h-9 rounded-xl px-2.5 text-[13px] font-medium transition ${
+                        className={`relative h-10 rounded-xl px-3 text-[13px] font-medium transition-all duration-200 ${
                           active
-                            ? "!bg-white/10 !text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] ring-1 ring-white/10 data-[active=true]:!bg-white/10 data-[active=true]:!text-white"
-                            : "!text-white/60 hover:!bg-white/[0.06] hover:!text-white"
+                            ? "!bg-white/[0.05] !text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ring-1 ring-white/5 data-[active=true]:!bg-white/[0.05] data-[active=true]:!text-white"
+                            : "!text-white/40 hover:!bg-white/[0.03] hover:!text-white"
                         }`}
                       >
                         {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-white/40 shadow-[0_0_8px_rgba(255,255,255,0.2)]" />}
@@ -312,7 +312,7 @@ function AdminSidebar({
 
       <SidebarFooter className="border-t border-white/10 p-2">
         {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10.5px] text-white/40">{email}</div>
+          <div className="mb-2 truncate px-2.5 text-[10px] font-medium tracking-wide text-white/20">{email}</div>
         )}
         <div className="h-px w-full bg-white/10" />
 
