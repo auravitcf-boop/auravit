@@ -238,7 +238,7 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-white/60">{cat}</span>
             <span className="num text-white/40">{n}</span>
           </div>
-          <div className="h-1 rounded-full bg-white/[0.03]">
+          <div className="h-1 rounded-full bg-white/10">
             <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
