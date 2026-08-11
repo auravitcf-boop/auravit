@@ -438,7 +438,7 @@ export function ProductsTab() {
                     }))}
                   />
                 </div>
-              </Section>
+              </FormSection>
 
               {/* BLOCO 3: ESTOQUE */}
               <Section title="Logística & Estoque">
