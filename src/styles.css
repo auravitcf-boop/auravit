@@ -406,14 +406,18 @@
 
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
-.admin-shell {
+.admin-shell, .minha-conta-shell, .rotas-shell {
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;
   --admin-border: rgba(255, 255, 255, 0.07);
   --admin-border-strong: rgba(255, 255, 255, 0.12);
 }
 .admin-shell .surface,
-.admin-shell .surface-muted {
+.minha-conta-shell .surface,
+.rotas-shell .surface,
+.admin-shell .surface-muted,
+.minha-conta-shell .surface-muted,
+.rotas-shell .surface-muted {
   background: rgba(255, 255, 255, 0.035) !important;
   border-color: var(--admin-border) !important;
   backdrop-filter: blur(20px) saturate(110%);
