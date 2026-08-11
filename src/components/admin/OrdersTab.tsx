@@ -370,7 +370,7 @@ function OrderExpanded({
                 value={it.itemDiscountValue ?? 0}
                 onChange={(e) => patchItem(it.id!, { itemDiscountValue: Number(e.target.value) })}
                 disabled={(it.itemDiscountType ?? "none") === "none"}
-                className="h-7 w-24 text-[11px]" />
+                className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
             </div>
           </li>
         ))}
