@@ -122,7 +122,7 @@ export function DashboardTab() {
 
       <section className="grid gap-5 lg:grid-cols-3">
         <div className="surface self-start p-8 lg:col-span-2">
-          <header className="mb-6 flex items-end justify-between border-b border-white/[0.05] pb-4">
+          <header className="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Atividade</p>
               <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-white">Últimos pedidos</h3>
