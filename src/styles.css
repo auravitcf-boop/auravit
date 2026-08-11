@@ -479,29 +479,49 @@
 }
 /* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
 .admin-shell [class*="hover:bg-secondary"]:hover,
-.admin-shell [class*="hover\\:bg-secondary"]:hover {
+.admin-shell [class*="hover\\:bg-secondary"]:hover,
+.minha-conta-shell [class*="hover:bg-secondary"]:hover,
+.minha-conta-shell [class*="hover\\:bg-secondary"]:hover,
+.rotas-shell [class*="hover:bg-secondary"]:hover,
+.rotas-shell [class*="hover\\:bg-secondary"]:hover {
   background: rgba(255, 255, 255, 0.055) !important;
   color: #f1f3f5 !important;
 }
 
 .admin-shell [class*="border-border"],
 .admin-shell .border-input,
-.admin-shell .border-dashed {
+.admin-shell .border-dashed,
+.minha-conta-shell [class*="border-border"],
+.minha-conta-shell .border-input,
+.minha-conta-shell .border-dashed,
+.rotas-shell [class*="border-border"],
+.rotas-shell .border-input,
+.rotas-shell .border-dashed {
   border-color: var(--admin-border) !important;
 }
 /* Inputs, tables and generic panels adopt the dark charcoal glass */
 .admin-shell input,
 .admin-shell select,
-.admin-shell textarea {
+.admin-shell textarea,
+.minha-conta-shell input,
+.minha-conta-shell select,
+.minha-conta-shell textarea,
+.rotas-shell input,
+.rotas-shell select,
+.rotas-shell textarea {
   background: rgba(255, 255, 255, 0.045) !important;
   border-color: var(--admin-border) !important;
   color: #f1f3f5 !important;
 }
 .admin-shell input::placeholder,
-.admin-shell textarea::placeholder { color: #737980 !important; }
-.admin-shell table { color: #a1a7ae; }
-.admin-shell thead { color: #8b9198; }
-.admin-shell tr { border-color: var(--admin-border) !important; }
+.admin-shell textarea::placeholder,
+.minha-conta-shell input::placeholder,
+.minha-conta-shell textarea::placeholder,
+.rotas-shell input::placeholder,
+.rotas-shell textarea::placeholder { color: #737980 !important; }
+.admin-shell table, .minha-conta-shell table, .rotas-shell table { color: #a1a7ae; }
+.admin-shell thead, .minha-conta-shell thead, .rotas-shell thead { color: #8b9198; }
+.admin-shell tr, .minha-conta-shell tr, .rotas-shell tr { border-color: var(--admin-border) !important; }
 
 /* Icons inside admin content adopt the dark charcoal theme palette */
 .admin-shell main .text-foreground,
