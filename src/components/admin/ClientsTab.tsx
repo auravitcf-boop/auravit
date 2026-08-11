@@ -171,13 +171,13 @@ export function ClientsTab() {
                 <div className="flex items-center gap-0.5">
                   <WhatsAppButton phone={c.whatsapp} className="mr-1" />
                   <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
                     aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
                   <button onClick={() => openEdit(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
+                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]"
                     aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
 
