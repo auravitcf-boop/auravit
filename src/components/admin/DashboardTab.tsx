@@ -149,7 +149,7 @@ export function DashboardTab() {
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.03]">
+            <ul className="divide-y divide-white/10">
               {orders.slice(0, 6).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
