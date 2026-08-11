@@ -130,7 +130,7 @@ export function OperationTab() {
                 <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full bg-brand" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
+                <div className="h-full bg-[#1683f7]" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
               </div>
             </div>
           ))}
