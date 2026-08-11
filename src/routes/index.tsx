@@ -626,7 +626,7 @@ function CatalogPage() {
 
 
       <Suspense fallback={null}>
-        <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
+        <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       </Suspense>
     </div>
   );
