@@ -116,7 +116,7 @@ export function OperationTab() {
       <section className="surface p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <RouteIcon className="h-4 w-4 text-brand" />
+            <RouteIcon className="h-4 w-4 text-[#1683f7]" />
             <h3 className="font-display text-base text-[#f1f3f5]">Status das Rotas Ativas</h3>
           </div>
           <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-brand hover:underline">Ver Gestão Completa</Link>
