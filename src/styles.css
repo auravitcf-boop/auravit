@@ -300,13 +300,13 @@
     linear-gradient(180deg, hsl(220 25% 98%), hsl(220 20% 96%));
 }
 
-/* Premium admin shell — neutral charcoal/lead with sophisticated glass depth */
+/* Premium Dark SaaS Admin Shell — neutral charcoal/lead with sophisticated glass depth */
 @utility admin-shell {
-  background:
-    radial-gradient(1000px 600px at -8% -12%, rgba(255, 255, 255, 0.03), transparent 60%),
-    radial-gradient(820px 500px at 110% 0%, rgba(255, 255, 255, 0.02), transparent 62%),
-    linear-gradient(180deg, #0d0d0f 0%, #151518 60%, #0a0a0c 100%);
-  color: #e4e4e7;
+  background: 
+    radial-gradient(1000px 600px at -5% -10%, rgba(59, 130, 246, 0.05), transparent 60%),
+    radial-gradient(820px 500px at 110% 5%, rgba(139, 92, 246, 0.03), transparent 62%),
+    linear-gradient(180deg, #08090b 0%, #0b0d10 60%, #060709 100%);
+  color: #f5f7fa;
 }
 
 @utility admin-sidebar-inner {
