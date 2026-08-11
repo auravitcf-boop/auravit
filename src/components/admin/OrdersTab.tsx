@@ -186,7 +186,7 @@ export function OrdersTab() {
                         <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Editar">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
+                        <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" aria-label="Excluir">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
