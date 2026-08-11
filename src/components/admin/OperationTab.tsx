@@ -116,38 +116,6 @@ export function OperationTab() {
         </section>
       )}
 
-          {aguardandoContato.length > 0 && (
-            <section className="glass rounded-2xl p-5">
-              <div className="mb-3 flex items-center gap-2">
-                <MessageCircle className="h-4 w-4 text-orange-500" />
-                <h3 className="font-display text-base">Clientes aguardando contato</h3>
-                <span className="text-xs text-muted-foreground">(pedido parado há mais de 30 min)</span>
-              </div>
-              <ul className="divide-y divide-border/60">
-                {aguardandoContato.map((o) => (
-                  <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <div className="min-w-0">
-                      <div className="truncate font-medium">{o.clientName}</div>
-                      <div className="text-xs text-muted-foreground">Pedido há {timeAgo(o.createdAt)} · {brl(o.total)}</div>
-                    </div>
-                    {(() => {
-                      const url = waLink(o.clientPhone);
-                      return url ? (
-                        <a
-                          href={url}
-                          target="_blank" rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-leaf/10 px-3 py-1 text-xs font-medium text-leaf hover:bg-leaf/20"
-                        >
-                          <Phone className="h-3 w-3" /> WhatsApp
-                        </a>
-                      ) : null;
-                    })()}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
       {/* Resumo de Rotas simplificado */}
       <section className="glass rounded-2xl p-5 border border-white/5">
         <div className="mb-4 flex items-center justify-between">
@@ -159,6 +127,7 @@ export function OperationTab() {
         </div>
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
             <div key={r.id} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{r.delivererName || "Sem entregador"}</span>
