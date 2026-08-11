@@ -452,9 +452,8 @@
 /* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
 .admin-shell [class*="hover:bg-secondary"]:hover,
 .admin-shell [class*="hover\\:bg-secondary"]:hover {
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)) !important;
-  color: hsl(210 40% 98%) !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: #f1f3f5 !important;
 }
 
 .admin-shell [class*="border-border"],
