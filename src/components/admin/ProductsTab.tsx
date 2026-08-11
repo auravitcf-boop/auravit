@@ -447,8 +447,8 @@ export function ProductsTab() {
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                        <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
                           <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Pronta Entrega</SelectItem>
                           <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sob Encomenda</SelectItem>
                         </SelectContent>
