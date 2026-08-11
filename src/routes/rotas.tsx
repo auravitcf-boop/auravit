@@ -81,7 +81,7 @@ function RotasPage() {
 
 
   return (
-    <div className="min-h-screen admin-shell">
+    <div className="min-h-screen rotas-shell admin-shell">
       <header className="border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl sticky top-0 z-30">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
