@@ -157,7 +157,7 @@ function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: strin
   return (
     <div className="surface surface-hover p-4 transition-all duration-300">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#8b9198]">{label}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
         <span className="icon-tile !h-7 !w-7 !rounded-full bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
       </div>
       <div className="num mt-2 text-2xl font-semibold tracking-tight text-[#f1f3f5]">{value}</div>
