@@ -124,7 +124,7 @@ export function OperationTab() {
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
-            <div key={r.id} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+            <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{r.delivererName || "Sem entregador"}</span>
                 <span className="text-[10px] text-muted-foreground">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
