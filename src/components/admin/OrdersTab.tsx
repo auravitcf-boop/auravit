@@ -514,6 +514,15 @@ function OrderFormDialog({
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [cep, setCep] = useState("");
+  const [street, setStreet] = useState("");
+  const [number, setNumber] = useState("");
+  const [complement, setComplement] = useState("");
+  const [neighborhood, setNeighborhood] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
   const [items, setItems] = useState<DraftItem[]>([]);
   const [dt, setDt] = useState<DiscountType>("none");
   const [dv, setDv] = useState(0);
@@ -522,6 +531,7 @@ function OrderFormDialog({
   const [notes, setNotes] = useState("");
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
   const [deliveryDate, setDeliveryDate] = useState<string>("");
+
 
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
