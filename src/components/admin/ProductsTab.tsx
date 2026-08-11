@@ -455,9 +455,15 @@ export function ProductsTab() {
                   </TabsContent>
                 </div>
               </Tabs>
-            </div>
-
-            </div>
+            <DialogFooter className="border-t border-border/60 px-6 py-4">
+              <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button onClick={save} className="gradient-brand text-primary-foreground min-w-[120px]">
+                <Check className="mr-2 h-4 w-4" /> Salvar
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
