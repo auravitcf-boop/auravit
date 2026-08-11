@@ -1,14 +1,15 @@
 import { useState, useMemo } from "react";
-import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check } from "lucide-react";
+import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { brl } from "@/utils/format";
 import type { Order, OrderItem, Product, Client, DiscountType } from "@/types";
-import { computeOrderTotals, computeLineTotal } from "@/types";
+import { computeOrderTotals, hasAmpouleVariant } from "@/types";
 import { cn } from "@/lib/utils";
 
 export function OrderForm({
