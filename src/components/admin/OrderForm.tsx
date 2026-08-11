@@ -152,22 +152,90 @@ export function OrderForm({
         </div>
 
         {/* RESUMO */}
-        <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-3">
-          <div className="flex justify-between text-xs text-[#A1A7AE]"><span>Subtotal</span><span>{brl(totals.subtotal)}</span></div>
-          <div className="flex justify-between items-center text-xs">
-            <span>Desconto</span>
-            <div className="flex gap-2">
-              <Input className="h-8 w-20 bg-[#15171A] border-white/10" value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value))} />
+        <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">
+          <div className="flex justify-between text-xs text-[#A1A7AE]">
+            <span>Subtotal</span>
+            <span>{brl(totals.subtotal)}</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Desconto</label>
+              <div className="flex gap-2">
+                <div className="flex-1 relative">
+                  <Input 
+                    type="number"
+                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                    value={discountValue} 
+                    onChange={(e) => setDiscountValue(Number(e.target.value))} 
+                  />
+                  <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198]">
+                    {discountType === 'percent' ? <Percent className="h-3 w-3" /> : <span className="text-[10px] font-bold">R$</span>}
+                  </div>
+                </div>
+                <Select value={discountType} onValueChange={(v: any) => setDiscountType(v)}>
+                  <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#1B1E22] border-white/10">
+                    <SelectItem value="none">Nenhum</SelectItem>
+                    <SelectItem value="amount">Fixo (R$)</SelectItem>
+                    <SelectItem value="percent">Porcentagem (%)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</label>
+              <div className="relative">
+                <Input 
+                  type="number"
+                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                  value={deliveryFee} 
+                  onChange={(e) => setDeliveryFee(Number(e.target.value))} 
+                />
+                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198] text-[10px] font-bold">R$</div>
+              </div>
             </div>
           </div>
+
           <div className="h-px bg-white/5" />
-          <div className="flex justify-between font-bold text-lg"><span>Total</span><span>{brl(totals.total)}</span></div>
+          
+          <div className="flex justify-between items-end">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
+              <div className="text-2xl font-bold tracking-tight text-[#1683F7]">{brl(totals.total)}</div>
+            </div>
+            {totals.discountAmount > 0 && (
+              <div className="text-[10px] text-green-400 font-medium">
+                Economia de {brl(totals.discountAmount)}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* NOTAS */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Notas do Pedido</label>
+          <Textarea 
+            placeholder="Informações adicionais..."
+            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
         </div>
       </div>
 
       <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
-        <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-        <Button className="bg-[#1683F7] hover:bg-[#1683F7]/90" onClick={handleCreateOrder}>Criar Pedido</Button>
+        <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+        <Button 
+          className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8 shadow-lg shadow-[#1683F7]/20" 
+          onClick={handleCreateOrder}
+          disabled={!selectedClient || items.length === 0}
+        >
+          {initial ? 'Salvar Alterações' : 'Criar Pedido'}
+        </Button>
       </div>
     </div>
   );
