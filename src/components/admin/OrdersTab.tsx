@@ -383,8 +383,8 @@ function OrderExpanded({
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Percent className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">Desconto pedido</span>
+            <Percent className="h-3.5 w-3.5 text-[#8b9198]" />
+            <span className="text-xs text-[#8b9198]">Desconto pedido</span>
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
               <SelectContent>
