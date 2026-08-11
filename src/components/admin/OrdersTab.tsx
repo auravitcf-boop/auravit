@@ -100,26 +100,26 @@ export function OrdersTab() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-[#a1a7ae]">
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border/60 bg-white pl-9 text-sm" />
+            className="h-9 border-border/10 bg-white/5 pl-9 text-sm text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-foreground text-white shadow-sm"
-                  : "border border-border/60 bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
+                filter === s ? "bg-[#1683f7] text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
+                  : "border border-border/10 bg-white/5 text-[#8b9198] hover:border-[#1683f7]/30 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
         </div>
         <div className="ml-auto">
-          <Button onClick={() => setCreating(true)} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+          <Button onClick={() => setCreating(true)} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
         </div>
@@ -145,19 +145,19 @@ export function OrdersTab() {
                     <li key={o.id} className="surface surface-hover overflow-hidden">
                       <div className="flex flex-wrap items-center gap-4 p-4">
                         <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left">
-                          <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 font-semibold text-sm text-primary">
+                          <div className="grid h-10 w-10 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-sm text-[#1683f7]">
                             {o.clientName.slice(0, 1).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold text-foreground">{o.clientName}</div>
-                            <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                            <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
+                            <div className="num mt-0.5 text-[11px] text-[#8b9198]">
                               {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
-                              {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
-                              {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
-                              {" · "}<span className={`font-semibold ${profitTone}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
+                              {o.discountAmount > 0 && <> · <span className="text-[#19c987]">−{brl(o.discountAmount)}</span></>}
+                              {o.deliveryDate && <> · <span className="text-[#1683f7]">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
+                              {" · "}<span className={`font-semibold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
                             </div>
                           </div>
-                          <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`ml-auto h-4 w-4 text-[#8b9198] transition-transform ${open ? "rotate-180" : ""}`} />
                         </button>
 
                         <StatusBadge status={o.status} />
@@ -177,16 +177,16 @@ export function OrdersTab() {
                           </SelectContent>
                         </Select>
 
-                        <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Histórico de status" title="Ver histórico">
+                        <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Histórico de status" title="Ver histórico">
                           <History className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Mensagem do pedido" title="Gerar mensagem">
+                        <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Mensagem do pedido" title="Gerar mensagem">
                           <MessageSquareText className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/[0.08] hover:text-foreground" aria-label="Editar">
+                        <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Editar">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
+                        <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" aria-label="Excluir">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -339,27 +339,27 @@ function OrderExpanded({
     setItems((cur) => cur.map((it) => (it.id === id ? { ...it, ...patch, lineTotal: computeLineTotal({ ...it, ...patch }) } : it)));
 
   return (
-    <div className="border-t border-border/60 bg-secondary/30 p-4 animate-fade-in">
-      <div className="mb-3 text-xs text-muted-foreground">
-        Contato: <span className="num font-medium text-foreground">{order.clientPhone}</span>
+    <div className="border-t border-border/10 bg-white/[0.03] p-4 animate-fade-in">
+      <div className="mb-3 text-xs text-[#8b9198]">
+        Contato: <span className="num font-bold text-[#f1f3f5]">{order.clientPhone}</span>
       </div>
 
       <ul className="space-y-2">
         {items.map((it) => (
-          <li key={it.id} className="rounded-lg border border-border/60 bg-white p-3">
+          <li key={it.id} className="rounded-lg border border-border/10 bg-white/5 p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{it.name}</div>
-                <div className="num text-[11px] text-muted-foreground">
+                <div className="truncate text-sm font-bold text-[#f1f3f5]">{it.name}</div>
+                <div className="num text-[11px] text-[#8b9198]">
                   {it.quantity}× {brl(it.price)}
                 </div>
               </div>
-              <div className="num text-sm font-semibold">{brl(computeLineTotal(it))}</div>
+              <div className="num text-sm font-bold text-[#f1f3f5]">{brl(computeLineTotal(it))}</div>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Desconto item:</span>
+              <span className="text-[#8b9198]">Desconto item:</span>
               <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patchItem(it.id!, { itemDiscountType: v as DiscountType })}>
-                <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
               <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
                 <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
@@ -370,7 +370,7 @@ function OrderExpanded({
                 value={it.itemDiscountValue ?? 0}
                 onChange={(e) => patchItem(it.id!, { itemDiscountValue: Number(e.target.value) })}
                 disabled={(it.itemDiscountType ?? "none") === "none"}
-                className="h-7 w-24 text-[11px]" />
+                className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
             </div>
           </li>
         ))}
@@ -378,54 +378,54 @@ function OrderExpanded({
 
       <div className="mt-4 rounded-lg border border-border/60 bg-white p-3 text-sm">
         <div className="flex items-center justify-between">
-          <span className="text-muted-foreground">Subtotal</span>
-          <span className="num">{brl(totals.subtotal)}</span>
+          <span className="text-[#8b9198]">Subtotal</span>
+          <span className="num text-[#f1f3f5]">{brl(totals.subtotal)}</span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Percent className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">Desconto pedido</span>
+            <Percent className="h-3.5 w-3.5 text-[#8b9198]" />
+            <span className="text-xs text-[#8b9198]">Desconto pedido</span>
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Nenhum</SelectItem>
-                <SelectItem value="amount">R$</SelectItem>
-                <SelectItem value="percent">%</SelectItem>
+              <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
+              <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">%</SelectItem>
               </SelectContent>
             </Select>
             <Input type="number" min={0} step="0.01" value={dv} disabled={dt === "none"}
               onChange={(e) => setDv(Number(e.target.value))}
-              className="h-7 w-24 text-[11px]" />
+              className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
           </div>
-          <span className="num text-leaf">−{brl(totals.discountAmount)}</span>
+          <span className="num text-[#19c987]">−{brl(totals.discountAmount)}</span>
         </div>
         {(order.deliveryFee ?? 0) > 0 && (
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Taxa de entrega</span>
-            <span className="num">+{brl(order.deliveryFee)}</span>
+            <span className="text-xs text-[#8b9198]">Taxa de entrega</span>
+            <span className="num text-[#f1f3f5]">+{brl(order.deliveryFee)}</span>
           </div>
         )}
-        <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2 font-semibold">
-          <span>Total</span>
-          <span className="num">{brl(totals.total)}</span>
+        <div className="mt-2 flex items-center justify-between border-t border-border/10 pt-2 font-bold">
+          <span className="text-[#f1f3f5]">Total</span>
+          <span className="num text-[#1683f7]">{brl(totals.total)}</span>
         </div>
-        <div className="mt-3 grid gap-2 rounded-lg border border-border/60 bg-secondary/40 p-3 text-[12px] sm:grid-cols-3">
+        <div className="mt-3 grid gap-2 rounded-lg border border-border/10 bg-white/[0.03] p-3 text-[12px] sm:grid-cols-3">
           <div className="flex items-center justify-between sm:block">
-            <span className="text-muted-foreground">Custo estimado</span>
-            <div className="num font-semibold text-foreground">{brl(cost)}</div>
+            <span className="text-[#8b9198]">Custo estimado</span>
+            <div className="num font-bold text-[#f1f3f5]">{brl(cost)}</div>
           </div>
           <div className="flex items-center justify-between sm:block">
-            <span className="text-muted-foreground">Lucro</span>
-            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</div>
+            <span className="text-[#8b9198]">Lucro</span>
+            <div className={`num font-bold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>{brl(profit)}</div>
           </div>
           <div className="flex items-center justify-between sm:block">
-            <span className="text-muted-foreground">Margem</span>
-            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{(margin * 100).toFixed(1)}%</div>
+            <span className="text-[#8b9198]">Margem</span>
+            <div className={`num font-bold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>{(margin * 100).toFixed(1)}%</div>
           </div>
         </div>
         {changed && (
           <div className="mt-3 flex justify-end">
-            <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="gradient-brand text-primary-foreground">
+            <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
               Salvar alterações
             </Button>
           </div>

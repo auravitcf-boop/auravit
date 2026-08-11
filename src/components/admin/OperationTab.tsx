@@ -113,24 +113,24 @@ export function OperationTab() {
       )}
 
       {/* Resumo de Rotas simplificado */}
-      <section className="glass rounded-2xl p-5 border border-white/5">
+      <section className="surface p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <RouteIcon className="h-4 w-4 text-brand" />
-            <h3 className="font-display text-base">Status das Rotas Ativas</h3>
+            <RouteIcon className="h-4 w-4 text-[#1683f7]" />
+            <h3 className="font-display text-base font-bold text-[#f1f3f5]">Status das Rotas Ativas</h3>
           </div>
-          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-brand hover:underline">Ver Gestão Completa</Link>
+          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-[#1683f7] hover:underline">Ver Gestão Completa</Link>
         </div>
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
-            <div key={r.id} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+            <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold">{r.delivererName || "Sem entregador"}</span>
-                <span className="text-[10px] text-muted-foreground">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
+                <span className="text-xs font-semibold text-[#f1f3f5]">{r.delivererName || "Sem entregador"}</span>
+                <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
-                <div className="h-full bg-brand" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full bg-[#1683f7]" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
               </div>
             </div>
           ))}
@@ -155,12 +155,12 @@ const KPI_TONE: Record<string, string> = {
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
   return (
-    <div className="glass-panel p-4">
+    <div className="surface surface-hover p-4 transition-all duration-300">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
-        <span className="icon-tile" data-tone={KPI_TONE[tone] ?? "brand"} style={{ height: "1.75rem", width: "1.75rem", borderRadius: "9999px" }}>{icon}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
+        <span className="icon-tile !h-7 !w-7 !rounded-full bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
       </div>
-      <div className="num mt-2 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+      <div className="num mt-2 text-2xl font-bold tracking-tight text-[#f1f3f5]">{value}</div>
     </div>
   );
 }
@@ -175,16 +175,16 @@ function Column({
   nextStatus: OrderStatus; nextLabel: string;
 }) {
   return (
-    <section className="glass rounded-2xl border border-white/5 bg-white/[0.01] p-4">
+    <section className="surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
-          <h3 className="font-display text-sm">{title}</h3>
+          <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
         </div>
-        <span className="num text-xs text-muted-foreground">{orders.length}</span>
+        <span className="num text-xs text-[#8b9198]">{orders.length}</span>
       </div>
       {orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/60 py-8 text-center text-xs text-muted-foreground">
+        <div className="rounded-xl border border-dashed border-white/10 py-8 text-center text-xs text-[#737980]">
           Sem pedidos nesta etapa.
         </div>
       ) : (
@@ -210,12 +210,12 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-xl border border-border/60 bg-white/60 p-3">
+    <li className="rounded-xl border border-white/10 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{order.clientName}</div>
-          <div className="text-[11px] text-muted-foreground">
-            {timeAgo(order.createdAt)} · <span className="num">{brl(order.total)}</span> · {order.items.length} it.
+          <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>
+          <div className="text-[11px] text-[#8b9198]">
+            {timeAgo(order.createdAt)} · <span className="num text-[#f1f3f5]">{brl(order.total)}</span> · {order.items.length} it.
           </div>
         </div>
         <div className="flex flex-col items-end gap-1.5">
@@ -226,12 +226,12 @@ function OrderCard({
 
       {nextStatus === "delivering" && (
         <div className="mt-2 flex items-center gap-1.5">
-          <Bike className="h-3.5 w-3.5 text-muted-foreground" />
+          <Bike className="h-3.5 w-3.5 text-[#8b9198]" />
           <Select
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-white/10 bg-white/[0.03] text-xs backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-8 border-white/10 bg-white/[0.03] text-xs text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
             <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
@@ -247,8 +247,8 @@ function OrderCard({
       )}
 
       {order.delivererName && nextStatus !== "delivering" && (
-        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Bike className="h-3 w-3" /> {order.delivererName}
+        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-[#8b9198]">
+          <Bike className="h-3 w-3" /> <span className="text-[#f1f3f5]">{order.delivererName}</span>
         </div>
       )}
 
@@ -258,7 +258,7 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
             <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
@@ -287,11 +287,11 @@ function OrderCard({
             <Switch
               checked={!!order.paymentReceived}
               onCheckedChange={(v) => markPayment.mutate({ id: order.id, received: v })}
-            /> Pago
+            /> <span className="text-[#f1f3f5]">Pago</span>
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px]"
+          size="sm" className="h-7 text-[11px] bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}
@@ -371,16 +371,16 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-full border-leaf/30 px-2 text-[10.5px] text-leaf hover:bg-leaf/10"
+          className="h-6 gap-1 rounded-full border-[#19c987]/30 px-2 text-[10.5px] text-[#19c987] hover:bg-[#19c987]/10"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="text-[11px]">Modelos rápidos</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent align="end" className="w-60 border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+        <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-white/10" />
         {MSG_TEMPLATES.map((tpl) => (
-          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs">
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-xl">
             {tpl.label}
           </DropdownMenuItem>
         ))}
