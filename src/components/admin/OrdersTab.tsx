@@ -386,7 +386,7 @@ function OrderExpanded({
             <Percent className="h-3.5 w-3.5 text-[#8b9198]" />
             <span className="text-xs text-[#8b9198]">Desconto pedido</span>
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Nenhum</SelectItem>
                 <SelectItem value="amount">R$</SelectItem>
