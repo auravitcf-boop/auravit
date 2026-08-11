@@ -415,8 +415,8 @@ function OrderExpanded({
             <div className="num font-bold text-[#f1f3f5]">{brl(cost)}</div>
           </div>
           <div className="flex items-center justify-between sm:block">
-            <span className="text-muted-foreground">Lucro</span>
-            <div className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</div>
+            <span className="text-[#8b9198]">Lucro</span>
+            <div className={`num font-bold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>{brl(profit)}</div>
           </div>
           <div className="flex items-center justify-between sm:block">
             <span className="text-muted-foreground">Margem</span>
