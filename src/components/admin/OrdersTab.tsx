@@ -395,7 +395,7 @@ function OrderExpanded({
             </Select>
             <Input type="number" min={0} step="0.01" value={dv} disabled={dt === "none"}
               onChange={(e) => setDv(Number(e.target.value))}
-              className="h-7 w-24 text-[11px]" />
+              className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
           </div>
           <span className="num text-leaf">−{brl(totals.discountAmount)}</span>
         </div>
