@@ -112,8 +112,8 @@ export function OrdersTab() {
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-foreground text-white shadow-sm"
-                  : "border border-border/60 bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}>
+                filter === s ? "bg-[#1683f7] text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
+                  : "border border-border/10 bg-white/5 text-[#8b9198] hover:border-[#1683f7]/30 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
