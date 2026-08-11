@@ -370,8 +370,8 @@ export function ProductsTab() {
               <FormSection index="01" title="Identificação do Produto">
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
-                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 5mg" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" />
+                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Comercial</Label>
+                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 5mg" className="h-10 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
                   </div>
                   
                   <div className="grid gap-4 sm:grid-cols-2">
