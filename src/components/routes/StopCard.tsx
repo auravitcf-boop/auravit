@@ -41,7 +41,7 @@ export function StopCard({
     : "A combinar";
 
   return (
-    <div className={`glass-panel rounded-2xl p-4 ${done ? "opacity-60" : ""}`}>
+    <div className={`surface border border-white/5 rounded-2xl p-4 ${done ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
