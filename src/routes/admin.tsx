@@ -312,7 +312,7 @@ function AdminSidebar({
 
       <SidebarFooter className="border-t border-white/10 p-2">
         {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10.5px] text-white/40">{email}</div>
+          <div className="mb-2 truncate px-2.5 text-[10px] font-medium tracking-wide text-white/20">{email}</div>
         )}
         <div className="h-px w-full bg-white/10" />
 
