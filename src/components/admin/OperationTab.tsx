@@ -380,7 +380,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
         <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-white/10" />
         {MSG_TEMPLATES.map((tpl) => (
-          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs">
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-xl">
             {tpl.label}
           </DropdownMenuItem>
         ))}
