@@ -114,10 +114,10 @@ export function DashboardTab() {
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
       <section className="surface flex flex-wrap divide-x divide-white/[0.03]">
-        <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} help="Produtos disponíveis e visíveis na loja." />
+        <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
-        <MiniStat label="Despesas do mês" value={brl(expensesMonth)} help="Compras lançadas a partir do dia 1º deste mês." />
-        <MiniStat label="Resultado do mês" value={brl(netMonth)} help="Receita bruta menos as despesas do mês." />
+        <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
+        <MiniStat label="Resultado do mês" value={brl(netMonth)} />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-3">
@@ -189,16 +189,16 @@ export function DashboardTab() {
                   <li key={s.label}>
                     <Link
                       to="/admin" search={{ tab: s.to }}
-                      className="surface-muted flex items-start gap-2.5 px-3 py-2.5 transition hover:border-primary/40"
+                      className={`flex items-start gap-3 rounded-xl border border-white/[0.03] bg-white/[0.01] px-4 py-3.5 transition-all hover:bg-white/[0.03] ${s.done ? "opacity-40" : "border-primary/20 bg-primary/5 shadow-[0_8px_20px_-8px_rgba(59,130,246,0.1)]"}`}
                     >
                       {s.done
-                        ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
-                        : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/60" />}
+                        ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                        : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-white/20" />}
                       <span className="min-w-0">
-                        <span className={`block text-[13px] font-medium ${s.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                        <span className={`block text-[13px] font-bold ${s.done ? "text-white/60 line-through" : "text-white"}`}>
                           {s.label}
                         </span>
-                        {!s.done && <span className="mt-0.5 block text-[11.5px] leading-snug text-muted-foreground">{s.hint}</span>}
+                        {!s.done && <span className="mt-0.5 block text-[11px] leading-snug text-white/40">{s.hint}</span>}
                       </span>
                     </Link>
                   </li>
