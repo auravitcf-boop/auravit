@@ -1,7 +1,9 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package } from "lucide-react";
+import { ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package, UserPlus, Minus } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
 import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
