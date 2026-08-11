@@ -378,8 +378,8 @@ function OrderExpanded({
 
       <div className="mt-4 rounded-lg border border-border/60 bg-white p-3 text-sm">
         <div className="flex items-center justify-between">
-          <span className="text-muted-foreground">Subtotal</span>
-          <span className="num">{brl(totals.subtotal)}</span>
+          <span className="text-[#8b9198]">Subtotal</span>
+          <span className="num text-[#f1f3f5]">{brl(totals.subtotal)}</span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
