@@ -127,7 +127,7 @@ export function OperationTab() {
             <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#f1f3f5]">{r.delivererName || "Sem entregador"}</span>
-                <span className="text-[10px] text-muted-foreground">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
+                <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
                 <div className="h-full bg-brand" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
