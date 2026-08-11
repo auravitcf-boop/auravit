@@ -395,7 +395,7 @@ export function ProductsTab() {
               </FormSection>
 
               {/* BLOCO 2: COMERCIAL */}
-              <Section title="Comercial & Preços">
+              <FormSection index="02" title="Comercial & Preços">
                 <div className="space-y-6">
                   <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 space-y-6">
                     <div>
