@@ -405,9 +405,9 @@ function OrderExpanded({
             <span className="num text-[#f1f3f5]">+{brl(order.deliveryFee)}</span>
           </div>
         )}
-        <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-2 font-semibold">
-          <span>Total</span>
-          <span className="num">{brl(totals.total)}</span>
+        <div className="mt-2 flex items-center justify-between border-t border-border/10 pt-2 font-bold">
+          <span className="text-[#f1f3f5]">Total</span>
+          <span className="num text-[#1683f7]">{brl(totals.total)}</span>
         </div>
         <div className="mt-3 grid gap-2 rounded-lg border border-border/60 bg-secondary/40 p-3 text-[12px] sm:grid-cols-3">
           <div className="flex items-center justify-between sm:block">
