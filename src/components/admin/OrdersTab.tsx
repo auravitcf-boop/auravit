@@ -397,7 +397,7 @@ function OrderExpanded({
               onChange={(e) => setDv(Number(e.target.value))}
               className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
           </div>
-          <span className="num text-leaf">−{brl(totals.discountAmount)}</span>
+          <span className="num text-[#19c987]">−{brl(totals.discountAmount)}</span>
         </div>
         {(order.deliveryFee ?? 0) > 0 && (
           <div className="mt-2 flex items-center justify-between">
