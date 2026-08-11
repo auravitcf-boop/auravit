@@ -223,7 +223,7 @@ function CategoryBars({ products }: { products: Product[] }) {
   );
 }
 
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status, className }: { status: string; className?: string }) {
   const map: Record<string, { label: string; tone: string; icon?: any }> = {
     pending:    { label: "Pendente",          tone: "warn",    icon: Clock },
     confirmed:  { label: "Confirmado",        tone: "brand" },
