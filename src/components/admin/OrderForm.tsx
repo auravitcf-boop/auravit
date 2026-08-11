@@ -67,32 +67,102 @@ export function OrderForm({
         <div className="space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Cliente</h3>
           {!selectedClient ? (
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-[#8b9198]" />
-              <Input 
-                value={clientSearch}
-                onChange={(e) => setClientSearch(e.target.value)}
-                placeholder="Buscar por nome ou telefone..."
-                className="pl-9 bg-[#1B1E22] border-white/10"
-              />
-              {filteredClients.length > 0 && (
-                <div className="absolute top-full z-20 w-full mt-1 bg-[#1B1E22] border border-white/10 rounded-xl overflow-hidden shadow-xl">
-                  {filteredClients.map(c => (
-                    <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
-                      <div className="font-bold">{c.name}</div>
-                      <div className="text-[10px] text-[#A1A7AE]">{c.whatsapp}</div>
-                    </button>
-                  ))}
+            <div className="space-y-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-[#8b9198]" />
+                <Input 
+                  value={clientSearch}
+                  onChange={(e) => setClientSearch(e.target.value)}
+                  placeholder="Buscar por nome ou telefone..."
+                  className="pl-9 bg-[#1B1E22] border-white/10"
+                />
+                {filteredClients.length > 0 && (
+                  <div className="absolute top-full z-20 w-full mt-1 bg-[#1B1E22] border border-white/10 rounded-xl overflow-hidden shadow-xl max-h-60 overflow-y-auto">
+                    {filteredClients.map(c => (
+                      <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
+                        <div className="font-bold text-[#F1F3F5]">{c.name}</div>
+                        <div className="text-[10px] text-[#A1A7AE]">{c.whatsapp}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              
+              <div className="bg-[#1B1E22]/50 border border-white/5 p-6 rounded-2xl space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                    <User className="h-4 w-4 text-[#1683F7]" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold">Novo Cliente</div>
+                    <div className="text-[10px] text-[#8b9198]">Cadastre um cliente rapidamente</div>
+                  </div>
                 </div>
-              )}
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
+                    <Input 
+                      className="bg-[#15171A] border-white/10 text-sm h-10" 
+                      placeholder="Ex: João Silva" 
+                      id="new-client-name"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
+                    <Input 
+                      className="bg-[#15171A] border-white/10 text-sm h-10" 
+                      placeholder="Ex: 22988367127" 
+                      id="new-client-phone"
+                    />
+                  </div>
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  className="w-full border-dashed border-white/10 hover:border-[#1683F7]/50 hover:bg-[#1683F7]/5 text-xs h-10 font-bold"
+                  onClick={async () => {
+                    const name = (document.getElementById('new-client-name') as HTMLInputElement)?.value;
+                    const phone = (document.getElementById('new-client-phone') as HTMLInputElement)?.value;
+                    if (!name || !phone) return;
+                    
+                    // In a real app we would call a mutation here, 
+                    // for now we'll simulate a selected client with a temporary ID
+                    setSelectedClient({
+                      id: `temp-${Date.now()}`,
+                      name,
+                      whatsapp: phone,
+                      createdAt: Date.now()
+                    });
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5 mr-2" />
+                  Confirmar e Selecionar
+                </Button>
+              </div>
             </div>
           ) : (
-            <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between">
-              <div>
-                <div className="font-bold text-sm">{selectedClient.name}</div>
-                <div className="text-[10px] text-[#A1A7AE]">{selectedClient.whatsapp}</div>
+            <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                  <User className="h-5 w-5 text-[#1683F7]" />
+                </div>
+                <div>
+                  <div className="font-bold text-sm text-[#F1F3F5]">{selectedClient.name}</div>
+                  <div className="text-[10px] text-[#A1A7AE] flex items-center gap-1.5">
+                    <Phone className="h-2.5 w-2.5" />
+                    {selectedClient.whatsapp}
+                  </div>
+                </div>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setSelectedClient(null)}>Alterar</Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setSelectedClient(null)}
+                className="text-[#8b9198] hover:text-[#F1F3F5] opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                Alterar
+              </Button>
             </div>
           )}
         </div>
