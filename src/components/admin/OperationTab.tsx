@@ -113,7 +113,7 @@ export function OperationTab() {
       )}
 
       {/* Resumo de Rotas simplificado */}
-      <section className="glass rounded-2xl p-5 border border-white/5">
+      <section className="surface p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <RouteIcon className="h-4 w-4 text-brand" />
