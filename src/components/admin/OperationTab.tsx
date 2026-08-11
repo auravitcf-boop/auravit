@@ -258,7 +258,7 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
             <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
