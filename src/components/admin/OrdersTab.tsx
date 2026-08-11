@@ -871,11 +871,11 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="h-10 gap-2 rounded-xl border-dashed border-white/20 bg-white/5 text-[#8b9198] hover:border-[#1683f7]/50 hover:bg-[#1683f7]/5 hover:text-[#1683f7]">
+        <Button variant="outline" className="h-10 gap-2 rounded-xl border-dashed border-white/20 bg-[#1B1E22] text-[#8b9198] hover:border-[#1683f7]/50 hover:bg-[#1683f7]/5 hover:text-[#1683f7]">
           <Plus className="h-4 w-4" /> Adicionar produto
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="center" className="w-80 border-white/10 bg-[#0b1220]/95 p-2 backdrop-blur-xl rounded-2xl">
+      <PopoverContent align="center" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
           <Input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5]" autoFocus />
