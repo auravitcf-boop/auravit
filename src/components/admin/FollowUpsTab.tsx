@@ -318,15 +318,15 @@ function RowItem({
           {waDisabled ? (
             <span
               title="Cliente sem WhatsApp válido"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border/60 px-3 py-1.5 text-xs font-medium text-muted-foreground"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198]"
             >
               <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
             </span>
           ) : (
-            <div className="flex overflow-hidden rounded-lg shadow-elegant">
+            <div className="flex overflow-hidden rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 gradient-brand px-3 py-1.5 text-xs font-medium text-primary-foreground"
+                className="inline-flex h-9 items-center gap-1.5 bg-[#1683f7] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#1683f7]/90 transition-colors"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -334,29 +334,29 @@ function RowItem({
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Escolher modelo"
-                    className="inline-flex items-center border-l border-white/20 gradient-brand px-1.5 text-primary-foreground hover:brightness-110"
+                    className="inline-flex h-9 items-center border-l border-white/20 bg-[#1683f7] px-2 text-white hover:bg-[#1683f7]/90 transition-colors"
                   >
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel>Enviar com modelo</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
+                <DropdownMenuContent align="end" className="w-64 border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-white/40 px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-white/10 mx-1" />
                   {templates.map((t) => {
                     const href = waLink(phoneRaw, renderTemplate(t.message, vars));
                     if (!href) return null;
                     return (
-                      <DropdownMenuItem key={t.id} asChild>
-                        <a href={href} target="_blank" rel="noopener noreferrer">
+                      <DropdownMenuItem key={t.id} asChild className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="w-full">
                           {t.name}
                         </a>
                       </DropdownMenuItem>
                     );
                   })}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <a href={emptyHref!} target="_blank" rel="noopener noreferrer">
-                      Sem modelo (mensagem vazia)
+                  <DropdownMenuSeparator className="bg-white/10 mx-1" />
+                  <DropdownMenuItem asChild className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
+                    <a href={emptyHref!} target="_blank" rel="noopener noreferrer" className="w-full">
+                      Sem modelo (vazia)
                     </a>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -366,15 +366,13 @@ function RowItem({
 
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
-              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-white/25 hover:bg-white/[0.08] hover:text-foreground">
+              className="h-9 rounded-xl border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198] transition hover:border-white/25 hover:bg-white/10 hover:text-[#f1f3f5]">
               Reabrir
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="status-pill hover:brightness-110"
-              data-tone="success"
-              style={{ padding: "0.375rem 0.75rem", fontSize: "12px" }}>
-              <CheckCircle2 /> Concluir
+              className="h-9 flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
             </button>
           )}
 
@@ -383,17 +381,17 @@ function RowItem({
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="Mais opções"
-                  className="rounded-lg border border-border/60 bg-white p-1.5 text-muted-foreground hover:text-foreground"
+                  className="h-9 w-9 flex items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"
                 >
-                  <ChevronDown className="h-3.5 w-3.5" />
+                  <ChevronDown className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onEditCustom(row.c)}>
+              <DropdownMenuContent align="end" className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="text-red-600 focus:text-red-600"
+                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-xl text-xs cursor-pointer"
                   onClick={() => onDeleteCustom(row.c.id)}
                 >
                   <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
