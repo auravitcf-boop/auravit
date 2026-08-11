@@ -397,7 +397,7 @@ function OrderExpanded({
         ))}
       </ul>
 
-      <div className="mt-4 rounded-lg border border-border/60 bg-white p-3 text-sm">
+      <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm backdrop-blur-sm">
         <div className="flex items-center justify-between">
           <span className="text-[#8b9198]">Subtotal</span>
           <span className="num text-[#f1f3f5]">{brl(totals.subtotal)}</span>
