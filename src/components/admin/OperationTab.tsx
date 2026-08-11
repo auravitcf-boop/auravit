@@ -376,8 +376,8 @@ function QuickMessageMenu({ order }: { order: Order }) {
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="text-[11px]">Modelos rápidos</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-60 border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+        <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {MSG_TEMPLATES.map((tpl) => (
           <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs">
