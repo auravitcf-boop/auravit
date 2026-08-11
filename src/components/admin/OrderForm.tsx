@@ -101,9 +101,12 @@ export function OrderForm({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Produtos</h3>
-            <Button size="sm" variant="ghost" className="h-8 gap-2 text-xs" onClick={() => {/* Add logic */}}>
-              <Plus className="h-3 w-3" /> Adicionar
-            </Button>
+            <ProductPicker products={products} onPick={(id, v) => {
+              const p = products.find(p => p.id === id);
+              if (!p) return;
+              const price = v === "box" ? p.price : p.ampoulePrice!;
+              setItems(prev => [...prev, { productId: id, name: p.name, quantity: 1, price, lineTotal: price }]);
+            }} />
           </div>
           {items.map((item, idx) => (
             <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3">
