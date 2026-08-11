@@ -634,9 +634,10 @@ function OrderFormDialog({
       deliveryDate: deliveryDate || null,
     } as any);
 
-
-    if (mode === "create") reset();
-  };
+    if (mode === "create") {
+      reset();
+      onClose();
+    }
 
   const isEdit = mode === "edit";
 
@@ -936,9 +937,16 @@ function OrderFormDialog({
 
           <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
             <div className="flex w-full items-center justify-between">
-              <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-              <Button onClick={submit} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
-                {isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"}
+              <Button variant="ghost" onClick={onClose} disabled={create.isPending || update.isPending} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
+              <Button onClick={submit} disabled={create.isPending || update.isPending} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
+                {create.isPending || update.isPending ? (
+                  <span className="flex items-center gap-2">
+                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                    {isEdit ? "Salvando..." : "Criando..."}
+                  </span>
+                ) : (
+                  isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"
+                )}
               </Button>
             </div>
           </DialogFooter>
