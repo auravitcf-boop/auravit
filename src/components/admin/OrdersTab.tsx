@@ -339,9 +339,9 @@ function OrderExpanded({
     setItems((cur) => cur.map((it) => (it.id === id ? { ...it, ...patch, lineTotal: computeLineTotal({ ...it, ...patch }) } : it)));
 
   return (
-    <div className="border-t border-border/60 bg-secondary/30 p-4 animate-fade-in">
-      <div className="mb-3 text-xs text-muted-foreground">
-        Contato: <span className="num font-medium text-foreground">{order.clientPhone}</span>
+    <div className="border-t border-border/10 bg-white/[0.03] p-4 animate-fade-in">
+      <div className="mb-3 text-xs text-[#8b9198]">
+        Contato: <span className="num font-bold text-[#f1f3f5]">{order.clientPhone}</span>
       </div>
 
       <ul className="space-y-2">
