@@ -537,6 +537,9 @@ function OrderFormDialog({
 
   const reset = () => {
     setClientId(null); setClientName(""); setClientPhone("");
+    setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber("");
+    setComplement(""); setNeighborhood(""); setCity(""); setState("");
+
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
