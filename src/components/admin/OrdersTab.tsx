@@ -157,7 +157,7 @@ export function OrdersTab() {
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{week}</h3>
                 <div className="h-px flex-1 bg-white/10" />
               </div>
-              <ul className="space-y-2.5">
+              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {weekOrders.map((o) => {
                   const open = expanded === o.id;
                   const { profit, margin } = computeOrderProfit(o, products);
