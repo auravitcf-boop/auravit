@@ -922,7 +922,7 @@ function OrderFormDialog({
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Previsão de Entrega</Label>
-                    <Input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    <Input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] [color-scheme:dark]" />
                   </div>
 
                 </div>
