@@ -13,7 +13,7 @@ const MOCK_PEDIDOS = [
 
 export function MockRoutesTab() {
   return (
-    <div className="admin-shell space-y-6 animate-fade-in p-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display text-2xl font-bold text-white">Rotas</h2>
