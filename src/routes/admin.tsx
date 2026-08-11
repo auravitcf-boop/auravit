@@ -137,7 +137,7 @@ function AdminPage() {
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center px-4 sm:px-8">
-            <div className="flex h-12 w-full items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.02] px-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-2xl">
+            <div className="flex h-12 w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#1b1e22]/60 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
               <SidebarTrigger className="text-white/40 hover:text-white" />
               <div className="hidden h-4 w-px bg-white/5 sm:block" />
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
