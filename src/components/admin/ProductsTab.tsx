@@ -367,7 +367,7 @@ export function ProductsTab() {
 
             <div className="flex-1 overflow-y-auto bg-[#15171A] p-6 space-y-8">
               {/* BLOCO 1: O QUE É O PRODUTO? */}
-              <Section title="Informações Básicas">
+              <FormSection index="01" title="Informações Básicas">
                 <div className="space-y-4">
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
