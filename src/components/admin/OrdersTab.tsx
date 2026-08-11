@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package } from "lucide-react";
 import { toast } from "sonner";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
@@ -10,6 +10,7 @@ import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -20,6 +21,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   useOrders, useOrderMutations, useProducts, useClients, useClientMutations,
 } from "@/hooks/useDb";
