@@ -188,8 +188,8 @@ export function DeliveryAreasSection() {
 
         {!isLoading && areas.length === 0 && (
           <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
-            <p className="text-sm text-white/50">Nenhuma área cadastrada.</p>
-            <p className="mt-1 text-xs text-white/35">
+            <p className="text-sm text-[#f1f3f5]/50">Nenhuma área cadastrada.</p>
+            <p className="mt-1 text-xs text-[#f1f3f5]/35">
               Sem áreas ativas, o checkout mostra apenas o envio padrão.
             </p>
           </div>
