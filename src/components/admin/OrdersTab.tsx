@@ -168,53 +168,62 @@ export function OrdersTab() {
                   const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col">
-                      <div className="flex flex-wrap items-center gap-4 p-4">
-                        <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left">
-                          <div className="grid h-10 w-10 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-sm text-[#1683f7]">
-                            {o.clientName.slice(0, 1).toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
-                            <div className="num mt-0.5 text-[11px] text-[#8b9198]">
-                              {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
-                              {o.discountAmount > 0 && <> · <span className="text-[#19c987]">−{brl(o.discountAmount)}</span></>}
-                              {o.deliveryDate && <> · <span className="text-[#1683f7]">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
-                              {" · "}<span className={`font-semibold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
+                      <div className="flex flex-col p-4">
+                        <div className="flex items-center gap-3">
+                          <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left min-w-0">
+                            <div className="flex-shrink-0 grid h-10 w-10 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-sm text-[#1683f7]">
+                              {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
+                              <div className="num mt-0.5 text-[10px] text-[#8b9198]">
+                                {formatDate(o.createdAt)}
+                              </div>
+                            </div>
+                            <ChevronDown className={`flex-shrink-0 ml-auto h-4 w-4 text-[#8b9198] transition-transform ${open ? "rotate-180" : ""}`} />
+                          </button>
+                          
+                          <StatusBadge status={o.status} className="flex-shrink-0" />
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3">
+                          <div className="num text-xs font-bold text-[#f1f3f5]">
+                            {brl(o.total)}
+                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-[#19c987]">−{brl(o.discountAmount)}</span>}
                           </div>
-                          <ChevronDown className={`ml-auto h-4 w-4 text-[#8b9198] transition-transform ${open ? "rotate-180" : ""}`} />
-                        </button>
+                          <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>
+                            Lucro {brl(profit)}
+                          </div>
+                        </div>
 
-                        <StatusBadge status={o.status} />
+                        {o.deliveryDate && (
+                          <div className="mt-2 text-[10px] text-[#1683f7]">
+                            Entrega {formatDeliveryLabel(o.deliveryDate)}
+                          </div>
+                        )}
 
-                        <WhatsAppButton
-                          phone={o.clientPhone}
-                          message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
-                          size="md"
-                        />
-
-                        <Select value={o.status} onValueChange={(v) => setStatus.mutate({ id: o.id, status: v as OrderStatus })}>
-                          <SelectTrigger className="h-9 w-36 border-border/60 bg-white text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
-                            {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
-                          </SelectContent>
-                        </Select>
-
-                        <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Histórico de status" title="Ver histórico">
-                          <History className="h-4 w-4" />
-                        </button>
-                        <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Mensagem do pedido" title="Gerar mensagem">
-                          <MessageSquareText className="h-4 w-4" />
-                        </button>
-                        <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" aria-label="Editar">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" aria-label="Excluir">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                        <div className="mt-4 flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar">
+                          <WhatsAppButton
+                            phone={o.clientPhone}
+                            message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
+                            size="sm"
+                          />
+                          <div className="flex-1" />
+                          <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Histórico">
+                            <History className="h-4 w-4" />
+                          </button>
+                          <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Mensagem">
+                            <MessageSquareText className="h-4 w-4" />
+                          </button>
+                          <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Editar">
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" title="Excluir">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
+
 
                       {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
                     </li>
