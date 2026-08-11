@@ -1,19 +1,17 @@
-import { type Order } from "@/types";
+import { type Order, type OrderStatus, type PaymentMethod, ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import {
-  Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
-  MessageCircle, Package as PackageIcon, Phone, Plus, Radio, Trash2, Truck, UserCog,
-  Map, Calendar, LayoutDashboard, Route as RouteIcon,
-  CreditCard, QrCode, Receipt, Banknote, Landmark
+  Bike, CheckCircle2, Clock, DollarSign,
+  MessageCircle, Plus, QrCode, CreditCard, Receipt, Banknote, Landmark,
+  Truck, Route as RouteIcon, Trash2, UserCog, Phone, Radio, Activity
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
@@ -32,8 +30,6 @@ import {
   useOrders, useDeliverers, useDelivererMutations,
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
 } from "@/hooks/useDb";
-import type { OrderStatus, PaymentMethod } from "@/types";
-import { ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
 
 const METHODS: PaymentMethod[] = ["pix", "cartao", "boleto", "dinheiro", "transferencia"];
 
