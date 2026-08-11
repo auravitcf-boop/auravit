@@ -119,7 +119,7 @@ export function OperationTab() {
             <RouteIcon className="h-4 w-4 text-[#1683f7]" />
             <h3 className="font-display text-base text-[#f1f3f5]">Status das Rotas Ativas</h3>
           </div>
-          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-brand hover:underline">Ver Gestão Completa</Link>
+          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-[#1683f7] hover:underline">Ver Gestão Completa</Link>
         </div>
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
