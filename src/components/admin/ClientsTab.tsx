@@ -112,19 +112,26 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-            <div>
+        <DialogContent className="glass-strong sm:max-w-md">
+          <DialogHeader className="border-b border-border/60 pb-4">
+            <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label>Nome Completo</Label>
+              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" />
+            </div>
+            <div className="space-y-2">
               <Label>WhatsApp</Label>
               <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })}
                 inputMode="tel" placeholder="(11) 99999-9999" />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="gradient-brand text-primary-foreground"><Plus className="mr-1 h-4 w-4" /> Salvar</Button>
+          <DialogFooter className="pt-4 border-t border-border/60">
+            <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={save} className="gradient-brand text-primary-foreground min-w-[100px]">
+              {editing ? "Atualizar" : "Cadastrar"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

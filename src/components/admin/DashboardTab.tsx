@@ -77,10 +77,10 @@ export function DashboardTab() {
   const netMonth = revenue - expensesMonth;
 
   const steps = [
-    { done: products.length > 0, label: "Cadastrar seus produtos", to: "products" as const, hint: "O preço principal é sempre o da caixa." },
-    { done: clients.length > 0, label: "Registrar seus clientes", to: "clients" as const, hint: "Nome e WhatsApp já bastam para começar." },
-    { done: orders.length > 0, label: "Criar o primeiro pedido", to: "orders" as const, hint: "O lucro é calculado automaticamente." },
-    { done: expenses.length > 0, label: "Lançar as despesas do mês", to: "expenses" as const, hint: "Entra no resultado do mês." },
+    { done: products.length > 0, label: "Cadastrar seus produtos", to: "products" as const, hint: "A venda padrão é sempre por caixa." },
+    { done: clients.length > 0, label: "Registrar seus clientes", to: "clients" as const, hint: "Nome e WhatsApp são o essencial." },
+    { done: orders.length > 0, label: "Criar o primeiro pedido", to: "orders" as const, hint: "Use o formulário simplificado." },
+    { done: expenses.length > 0, label: "Lançar as despesas", to: "expenses" as const, hint: "Para ver o lucro real do mês." },
   ];
   const remaining = steps.filter((s) => !s.done);
 

@@ -55,16 +55,13 @@ type Tab = AdminTab;
 
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
-  { group: "Visão geral", items: [
+  { group: "Operacional", items: [
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
     { id: "operation", label: "Operação do Dia", icon: Activity },
-  ]},
-  { group: "Vendas", items: [
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
-    { id: "clients", label: "Clientes", icon: Users },
-    { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
-  { group: "Catálogo", items: [
+  { group: "Gestão", items: [
+    { id: "clients", label: "Clientes", icon: Users },
     { id: "products", label: "Produtos", icon: Package },
     { id: "categories", label: "Categorias", icon: FolderTree },
   ]},
@@ -73,14 +70,15 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
-    { id: "comparator", label: "Comparador de custos", icon: Scale },
+    { id: "comparator", label: "Comparador", icon: Scale },
+    { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
 ];
 
 const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje." },
   operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Acompanhe em tempo real os pedidos, entregadores e pagamentos de hoje." },
-  products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastre pelo preço da caixa; a ampola é opcional e entra depois." },
+  products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastre pelo preço da caixa; a ampola é opcional e você pode ativar se desejar fracionar." },
   categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Agrupe o catálogo para facilitar a busca na loja e no admin." },
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base de contatos com histórico de pedidos e WhatsApp." },
   orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Crie, edite e acompanhe o status de cada pedido — com lucro calculado." },
