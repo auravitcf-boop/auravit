@@ -452,6 +452,7 @@ export function ProductsTab() {
                         <ToggleRow label="Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
                       </div>
                     </div>
+                  </TabsContent>
                 </div>
               </Tabs>
             </div>
