@@ -387,10 +387,10 @@ function OrderExpanded({
             <span className="text-xs text-[#8b9198]">Desconto pedido</span>
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Nenhum</SelectItem>
-                <SelectItem value="amount">R$</SelectItem>
-                <SelectItem value="percent">%</SelectItem>
+              <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">%</SelectItem>
               </SelectContent>
             </Select>
             <Input type="number" min={0} step="0.01" value={dv} disabled={dt === "none"}
