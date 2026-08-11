@@ -365,7 +365,7 @@ export function ProductsTab() {
               </div>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto px-6 py-8">
+            <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* INFORMAÇÕES BÁSICAS */}
                 <Section title="Informações Básicas">
