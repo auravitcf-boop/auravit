@@ -247,8 +247,8 @@ function OrderCard({
       )}
 
       {order.delivererName && nextStatus !== "delivering" && (
-        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Bike className="h-3 w-3" /> {order.delivererName}
+        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-[#8b9198]">
+          <Bike className="h-3 w-3" /> <span className="text-[#f1f3f5]">{order.delivererName}</span>
         </div>
       )}
 
