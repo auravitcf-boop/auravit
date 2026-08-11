@@ -157,7 +157,7 @@ export function OrdersTab() {
                               {" · "}<span className={`font-semibold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
                             </div>
                           </div>
-                          <ChevronDown className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`ml-auto h-4 w-4 text-[#8b9198] transition-transform ${open ? "rotate-180" : ""}`} />
                         </button>
 
                         <StatusBadge status={o.status} />
