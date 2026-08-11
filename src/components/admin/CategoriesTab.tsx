@@ -413,7 +413,7 @@ function BrandsPanel({
       ) : (
         <ul className="flex flex-wrap gap-2 p-4">
           {rows.map((r) => (
-            <li key={r.name} className="group flex items-center gap-1 rounded-full border border-border/60 bg-white/80 px-3 py-1 text-xs">
+            <li key={r.name} className="group flex items-center gap-1 rounded-full border border-white/10 bg-[#1B1E22] px-3 py-1 text-xs">
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
