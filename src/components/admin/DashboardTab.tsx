@@ -113,7 +113,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="surface flex flex-wrap divide-x divide-white/[0.03]">
+      <section className="surface flex flex-wrap divide-x divide-white/[0.07]">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
