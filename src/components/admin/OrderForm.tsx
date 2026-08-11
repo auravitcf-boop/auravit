@@ -1,0 +1,353 @@
+import { useState, useMemo } from "react";
+import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { brl } from "@/utils/format";
+import type { Order, OrderItem, Product, Client, DiscountType } from "@/types";
+import { computeOrderTotals, hasAmpouleVariant } from "@/types";
+import { cn } from "@/lib/utils";
+
+export function OrderForm({
+  initial,
+  products,
+  clients,
+  onClose,
+  onSubmit,
+}: {
+  initial?: Order | null;
+  products: Product[];
+  clients: Client[];
+  onClose: () => void;
+  onSubmit: (input: any) => Promise<void>;
+}) {
+  const [clientId, setClientId] = useState(initial?.clientId || "");
+  const [items, setItems] = useState<OrderItem[]>(initial?.items || []);
+  const [discountType, setDiscountType] = useState<DiscountType>(initial?.discountType || "none");
+  const [discountValue, setDiscountValue] = useState(initial?.discountValue || 0);
+  const [deliveryFee, setDeliveryFee] = useState(initial?.deliveryFee || 0);
+  const [notes, setNotes] = useState(initial?.notes || "");
+  const [clientSearch, setClientSearch] = useState("");
+  const [selectedClient, setSelectedClient] = useState<Client | null>(
+    clients.find((c) => c.id === initial?.clientId) || null
+  );
+
+  const filteredClients = useMemo(() => {
+    if (!clientSearch.trim()) return [];
+    return clients.filter((c) => 
+      c.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      c.whatsapp.toLowerCase().includes(clientSearch.replace(/\D/g, ""))
+    );
+  }, [clientSearch, clients]);
+
+  const totals = computeOrderTotals(items, discountType, discountValue, deliveryFee);
+
+  const handleCreateOrder = async () => {
+    if (!selectedClient) return;
+    await onSubmit({
+      clientId: selectedClient.id,
+      clientName: selectedClient.name,
+      clientPhone: selectedClient.whatsapp,
+      items,
+      discountType,
+      discountValue,
+      deliveryFee,
+      notes,
+    });
+  };
+
+  return (
+    <div className="flex h-full flex-col bg-[#15171A] text-[#F1F3F5]">
+      <div className="flex-1 overflow-y-auto p-6 space-y-8">
+        {/* CLIENTE */}
+        <div className="space-y-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Cliente</h3>
+          {!selectedClient ? (
+            <div className="space-y-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-[#8b9198]" />
+                <Input 
+                  value={clientSearch}
+                  onChange={(e) => setClientSearch(e.target.value)}
+                  placeholder="Buscar por nome ou telefone..."
+                  className="pl-9 bg-[#1B1E22] border-white/10"
+                />
+                {filteredClients.length > 0 && (
+                  <div className="absolute top-full z-20 w-full mt-1 bg-[#1B1E22] border border-white/10 rounded-xl overflow-hidden shadow-xl max-h-60 overflow-y-auto">
+                    {filteredClients.map(c => (
+                      <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
+                        <div className="font-bold text-[#F1F3F5]">{c.name}</div>
+                        <div className="text-[10px] text-[#A1A7AE]">{c.whatsapp}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              
+              <div className="bg-[#1B1E22]/50 border border-white/5 p-6 rounded-2xl space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                    <User className="h-4 w-4 text-[#1683F7]" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold">Novo Cliente</div>
+                    <div className="text-[10px] text-[#8b9198]">Cadastre um cliente rapidamente</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
+                    <Input 
+                      className="bg-[#15171A] border-white/10 text-sm h-10" 
+                      placeholder="Ex: João Silva" 
+                      id="new-client-name"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
+                    <Input 
+                      className="bg-[#15171A] border-white/10 text-sm h-10" 
+                      placeholder="Ex: 22988367127" 
+                      id="new-client-phone"
+                    />
+                  </div>
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  className="w-full border-dashed border-white/10 hover:border-[#1683F7]/50 hover:bg-[#1683F7]/5 text-xs h-10 font-bold"
+                  onClick={async () => {
+                    const name = (document.getElementById('new-client-name') as HTMLInputElement)?.value;
+                    const phone = (document.getElementById('new-client-phone') as HTMLInputElement)?.value;
+                    if (!name || !phone) return;
+                    
+                    // In a real app we would call a mutation here, 
+                    // for now we'll simulate a selected client with a temporary ID
+                    setSelectedClient({
+                      id: `temp-${Date.now()}`,
+                      name,
+                      whatsapp: phone,
+                      createdAt: Date.now()
+                    });
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5 mr-2" />
+                  Confirmar e Selecionar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                  <User className="h-5 w-5 text-[#1683F7]" />
+                </div>
+                <div>
+                  <div className="font-bold text-sm text-[#F1F3F5]">{selectedClient.name}</div>
+                  <div className="text-[10px] text-[#A1A7AE] flex items-center gap-1.5">
+                    <Phone className="h-2.5 w-2.5" />
+                    {selectedClient.whatsapp}
+                  </div>
+                </div>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setSelectedClient(null)}
+                className="text-[#8b9198] hover:text-[#F1F3F5] opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                Alterar
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* PRODUTOS */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Produtos</h3>
+            <ProductPicker products={products} onPick={(id: string, v: "unit" | "box") => {
+              const p = products.find(p => p.id === id);
+              if (!p) return;
+              const price = v === "box" ? p.price : p.ampoulePrice!;
+              const newItem: OrderItem = { 
+                productId: id, 
+                name: p.name, 
+                quantity: 1, 
+                price, 
+                lineTotal: price,
+                variant: v,
+                dosesPerUnit: p.dosesPerUnit || 1,
+                weeksPerDose: p.weeksPerDose || 1
+              };
+              setItems(prev => [...prev, newItem]);
+            }} />
+          </div>
+          {items.map((item, idx) => (
+            <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3 group">
+              <Package className="h-4 w-4 text-[#1683F7]" />
+              <div className="flex-1">
+                <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
+                <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
+              </div>
+              
+              <div className="flex items-center gap-2 bg-[#15171A] rounded-lg border border-white/5 p-1">
+                <button 
+                  onClick={() => {
+                    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
+                  }}
+                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
+                >-</button>
+                <span className="w-6 text-center text-xs font-bold">{item.quantity}</span>
+                <button 
+                  onClick={() => {
+                    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))
+                  }}
+                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
+                >+</button>
+              </div>
+
+              <div className="font-bold text-sm min-w-[70px] text-right">{brl(item.lineTotal || 0)}</div>
+              
+              <Button size="icon" variant="ghost" className="h-8 w-8 text-red-400 hover:bg-red-400/10 hover:text-red-400" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {/* RESUMO */}
+        <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">
+          <div className="flex justify-between text-xs text-[#A1A7AE]">
+            <span>Subtotal</span>
+            <span>{brl(totals.subtotal)}</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Desconto</label>
+              <div className="flex gap-2">
+                <div className="flex-1 relative">
+                  <Input 
+                    type="number"
+                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                    value={discountValue} 
+                    onChange={(e) => setDiscountValue(Number(e.target.value))} 
+                  />
+                  <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198]">
+                    {discountType === 'percent' ? <Percent className="h-3 w-3" /> : <span className="text-[10px] font-bold">R$</span>}
+                  </div>
+                </div>
+                <Select value={discountType} onValueChange={(v: any) => setDiscountType(v)}>
+                  <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#1B1E22] border-white/10">
+                    <SelectItem value="none">Nenhum</SelectItem>
+                    <SelectItem value="amount">Fixo (R$)</SelectItem>
+                    <SelectItem value="percent">Porcentagem (%)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</label>
+              <div className="relative">
+                <Input 
+                  type="number"
+                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                  value={deliveryFee} 
+                  onChange={(e) => setDeliveryFee(Number(e.target.value))} 
+                />
+                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198] text-[10px] font-bold">R$</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-px bg-white/5" />
+          
+          <div className="flex justify-between items-end">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
+              <div className="text-2xl font-bold tracking-tight text-[#1683F7]">{brl(totals.total)}</div>
+            </div>
+            {totals.discountAmount > 0 && (
+              <div className="text-[10px] text-green-400 font-medium">
+                Economia de {brl(totals.discountAmount)}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* NOTAS */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Notas do Pedido</label>
+          <Textarea 
+            placeholder="Informações adicionais..."
+            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
+        <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+        <Button 
+          className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8 shadow-lg shadow-[#1683F7]/20" 
+          onClick={handleCreateOrder}
+          disabled={!selectedClient || items.length === 0}
+        >
+          {initial ? 'Salvar Alterações' : 'Criar Pedido'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id: string, v: "unit" | "box") => void }) {
+  const [term, setTerm] = useState("");
+  const filtered = products.filter((p) => p.available && p.name.toLowerCase().includes(term.toLowerCase())).slice(0, 10);
+  
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-[#1683F7]/10">
+          <Plus className="h-3 w-3" /> Adicionar
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
+        <div className="relative mb-2">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
+          <input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 w-full border border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1683f7]" autoFocus />
+        </div>
+        <ul className="max-h-64 space-y-1 overflow-y-auto">
+          {filtered.map((p) => (
+            <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
+              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
+              <div className="mt-1.5 flex gap-2">
+                <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
+                  className="flex-1 rounded-lg bg-[#1683f7]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#1683f7] hover:bg-[#1683f7]/20">
+                  Caixa · {brl(p.price)}
+                </button>
+                {hasAmpouleVariant(p) && (
+                  <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
+                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                    Ampola · {brl(p.ampoulePrice!)}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8b9198]">Nenhum produto encontrado.</li>}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}

@@ -12,7 +12,7 @@ import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import type { DeliveryConfig } from "@/services/db";
 import { brl, normalizeText } from "@/utils/format";
 
-const FIELD = "bg-black/20 border-white/10 text-white placeholder:text-white/30";
+const FIELD = "bg-white/5 border-white/10 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10";
 
 export function DeliveryAreasSection() {
   const { showAlert } = useAlert();
@@ -64,21 +64,21 @@ export function DeliveryAreasSection() {
 
   return (
     <CollapsibleSection
-      icon={<Bike className="h-5 w-5 text-white/80" />}
+      icon={<Bike className="h-5 w-5 text-[#f1f3f5]/80" />}
       title="Áreas de entrega — Motoboy"
       description="Cidades atendidas por motoboy e o valor cobrado (ou frete grátis)."
     >
       <div className="grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2 lg:col-span-2">
-          <Label className="text-white/70">Cidade</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
           <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Macaé" className={FIELD} />
         </div>
         <div className="space-y-2">
-          <Label className="text-white/70">UF</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">UF</Label>
           <Input value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} placeholder="RJ" className={FIELD} />
         </div>
         <div className="space-y-2">
-          <Label className="text-white/70">Taxa (R$)</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
           <Input
             type="number"
             min={0}
@@ -93,11 +93,11 @@ export function DeliveryAreasSection() {
 
         <label className="flex cursor-pointer items-center gap-2.5 sm:col-span-2 lg:col-span-3">
           <Checkbox checked={isFree} onCheckedChange={(v) => setIsFree(!!v)} />
-          <span className="text-sm text-white/70">Frete grátis nesta área</span>
+          <span className="text-sm text-[#f1f3f5]/70">Frete grátis nesta área</span>
         </label>
 
         <div className="flex items-end sm:col-span-2">
-          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 gradient-brand">
+          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Adicionar área
           </Button>
@@ -105,7 +105,7 @@ export function DeliveryAreasSection() {
       </div>
 
       <div className="mt-6 space-y-3">
-        {isLoading && <div className="text-sm text-white/40">Carregando áreas...</div>}
+        {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando áreas...</div>}
 
         {areas.map((area) => (
           <div
@@ -113,15 +113,15 @@ export function DeliveryAreasSection() {
             className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4"
           >
             <div className="min-w-0">
-              <div className="font-display font-medium text-white">{area.cityName}</div>
-              <div className="text-xs text-white/50">{area.state || "—"}</div>
+              <div className="font-bold text-[#f1f3f5]">{area.cityName}</div>
+              <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198]">{area.state || "—"}</div>
             </div>
 
             <div className="flex flex-wrap items-center gap-5">
               <div className="flex items-center gap-2">
-                <Label className="text-xs text-white/50">Taxa</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa</Label>
                 {area.isFree ? (
-                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                  <span className="rounded-full border border-[#19c987]/25 bg-[#19c987]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#19c987]">
                     Grátis
                   </span>
                 ) : (
@@ -144,7 +144,7 @@ export function DeliveryAreasSection() {
                   checked={area.isFree}
                   onCheckedChange={(v) => upsert.mutate({ id: area.id, isFree: !!v, fee: v ? 0 : area.fee })}
                 />
-                <span className="text-xs text-white/60">Grátis</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Grátis</span>
               </label>
 
               <div className="flex items-center gap-2">
@@ -152,10 +152,10 @@ export function DeliveryAreasSection() {
                   checked={area.isActive}
                   onCheckedChange={(v) => upsert.mutate({ id: area.id, isActive: v })}
                 />
-                <span className="text-xs text-white/60">{area.isActive ? "Ativa" : "Inativa"}</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{area.isActive ? "Ativa" : "Inativa"}</span>
               </div>
 
-              <div className="w-24 text-right font-display font-bold tabular-nums text-brand">
+              <div className="w-24 text-right num text-sm font-bold text-[#1683f7]">
                 {area.isFree ? "Grátis" : brl(area.fee)}
               </div>
 
@@ -188,8 +188,8 @@ export function DeliveryAreasSection() {
 
         {!isLoading && areas.length === 0 && (
           <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
-            <p className="text-sm text-white/50">Nenhuma área cadastrada.</p>
-            <p className="mt-1 text-xs text-white/35">
+            <p className="text-sm text-[#f1f3f5]/50">Nenhuma área cadastrada.</p>
+            <p className="mt-1 text-xs text-[#f1f3f5]/35">
               Sem áreas ativas, o checkout mostra apenas o envio padrão.
             </p>
           </div>

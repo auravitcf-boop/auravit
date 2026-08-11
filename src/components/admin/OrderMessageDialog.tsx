@@ -131,31 +131,31 @@ export function OrderMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="glass-strong max-w-2xl p-0">
+      <DialogContent className="admin-shell-content glass-strong max-w-2xl p-0">
         <div className="flex max-h-[90vh] flex-col">
-          <DialogHeader className="border-b border-border/60 px-6 py-5">
-            <DialogTitle className="font-display text-xl">Mensagem do pedido</DialogTitle>
+          <DialogHeader className="border-b border-white/5 bg-[#1B1E22] px-6 py-5">
+            <DialogTitle className="font-display text-xl text-[#f1f3f5]">Mensagem do pedido</DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 space-y-4 overflow-y-auto p-6">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-[#15171A] p-6 text-[#f1f3f5]">
             {editing ? (
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                <div className="text-[11px] uppercase tracking-[0.14em] text-[#8b9198]">
                   Editar modelo
                 </div>
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] font-mono text-xs"
+                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-[#f1f3f5]"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[11px] text-[#8b9198]">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button variant="outline" size="sm" onClick={() => { setDraft(template); setEditing(false); }}>
+                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }}>
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="gradient-brand text-primary-foreground">
+                  <Button size="sm" onClick={persistTemplate} className="bg-[#1683f7] text-white hover:bg-[#1683f7]/90">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -163,12 +163,12 @@ export function OrderMessageDialog({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-[#8b9198]">
                     Pré-visualização
                   </div>
                   <button
                     onClick={() => { setDraft(template); setEditing(true); }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1683f7] hover:underline"
                   >
                     <Pencil className="h-3 w-3" /> Editar modelo
                   </button>
@@ -176,20 +176,20 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] text-sm"
+                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-[#f1f3f5]"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[11px] text-[#8b9198]">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.
                 </p>
               </div>
             )}
           </div>
 
-          <DialogFooter className="flex-row justify-end gap-2 border-t border-border/60 px-6 py-4">
-            <Button variant="outline" onClick={onClose}>
+          <DialogFooter className="flex-row justify-end gap-2 border-t border-white/5 bg-[#1B1E22] px-6 py-4">
+            <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
               <X className="mr-1 h-4 w-4" /> Fechar
             </Button>
-            <Button variant="outline" onClick={copyMessage} disabled={editing}>
+            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
               <Copy className="mr-1 h-4 w-4" /> Copiar
             </Button>
             <Button

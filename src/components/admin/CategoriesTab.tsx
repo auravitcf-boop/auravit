@@ -173,11 +173,11 @@ export function CategoriesTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="h-9 border-border/60 bg-white pl-9 text-sm" />
+            placeholder="Buscar categorias..." className="h-9 border-white/10 bg-[#1B1E22] text-[#f1f3f5] placeholder:text-[#8b9198] focus:ring-1 focus:ring-[#1683f7] pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
-          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
           </Button>
         </div>
@@ -193,7 +193,7 @@ export function CategoriesTab() {
               const subList = subsByCategory.get(r.name) ?? [];
               return (
                 <li key={r.name}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition hover:bg-secondary/40">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition hover:bg-[#1B1E22]">
                     <button onClick={() => toggleExpand(r.name)}
                       className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
                       aria-label={isOpen ? "Recolher" : "Expandir"}>
@@ -218,7 +218,7 @@ export function CategoriesTab() {
                     </div>
                   </div>
                   {isOpen && (
-                    <div className="border-t border-border/50 bg-secondary/30 px-5 py-3">
+                    <div className="border-t border-white/10 bg-[#1B1E22]/30 px-5 py-3">
                       {subList.length === 0 ? (
                         <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
                       ) : (
@@ -226,7 +226,7 @@ export function CategoriesTab() {
                           {subList.map((s) => {
                             const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
                             return (
-                              <li key={s.id} className="flex items-center justify-between rounded-lg bg-white/70 px-3 py-2 text-sm">
+                              <li key={s.id} className="flex items-center justify-between rounded-lg bg-[#15171A]/50 px-3 py-2 text-sm border border-white/5">
                                 <div>
                                   <span className="font-medium text-foreground">{s.name}</span>
                                   <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
@@ -256,36 +256,49 @@ export function CategoriesTab() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Nova categoria</DialogTitle></DialogHeader>
-          <div><Label>Nome</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" /></div>
-          <DialogFooter>
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
-            <Button onClick={doCreate} className="gradient-brand text-primary-foreground">Criar</Button>
+            <Button onClick={doCreate} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Renomear categoria</DialogTitle></DialogHeader>
-          <div>
-            <Label>Novo nome</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} />
-            <p className="mt-1 text-xs text-muted-foreground">Todos os produtos e subcategorias serão atualizados.</p>
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear categoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos e subcategorias serão atualizados.</p>
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={doRename} className="gradient-brand text-primary-foreground">Salvar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doRename} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!addSubFor} onOpenChange={(o) => !o && setAddSubFor(null)}>
-        <DialogContent className="glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Nova subcategoria em "{addSubFor}"</DialogTitle></DialogHeader>
-          <div><Label>Nome</Label><Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" /></div>
-          <DialogFooter>
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#1683F7]">Adicionando em: {addSubFor}</p>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="outline" onClick={() => setAddSubFor(null)}>Cancelar</Button>
             <Button onClick={doCreateSub} className="gradient-brand text-primary-foreground">Criar</Button>
           </DialogFooter>
@@ -293,15 +306,17 @@ export function CategoriesTab() {
       </Dialog>
 
       <Dialog open={!!editingSub} onOpenChange={(o) => !o && setEditingSub(null)}>
-        <DialogContent className="glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Renomear subcategoria</DialogTitle></DialogHeader>
-          <div>
-            <Label>Novo nome</Label>
-            <Input value={subName} onChange={(e) => setSubName(e.target.value)} />
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
+              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditingSub(null)}>Cancelar</Button>
-            <Button onClick={doRenameSub} className="gradient-brand text-primary-foreground">Salvar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doRenameSub} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -383,13 +398,13 @@ function BrandsPanel({
 
   return (
     <div className="surface overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-border/50 px-5 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-3 bg-[#1B1E22]">
         <div className="flex items-center gap-2">
-          <Tag className="h-4 w-4 text-primary" />
-          <span className="text-sm font-semibold text-foreground">Marcas</span>
-          <span className="chip">{rows.length}</span>
+          <Tag className="h-4 w-4 text-[#1683F7]" />
+          <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
+          <span className="chip text-[10px]">{rows.length}</span>
         </div>
-        <Button size="sm" onClick={() => { setCreating(true); setNewName(""); }} className="h-8 gradient-brand text-primary-foreground">
+        <Button size="sm" onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
           <Plus className="mr-1 h-3.5 w-3.5" /> Nova marca
         </Button>
       </div>
@@ -398,7 +413,7 @@ function BrandsPanel({
       ) : (
         <ul className="flex flex-wrap gap-2 p-4">
           {rows.map((r) => (
-            <li key={r.name} className="group flex items-center gap-1 rounded-full border border-border/60 bg-white/80 px-3 py-1 text-xs">
+            <li key={r.name} className="group flex items-center gap-1 rounded-full border border-white/10 bg-[#1B1E22] px-3 py-1 text-xs">
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
@@ -415,27 +430,34 @@ function BrandsPanel({
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Nova marca</DialogTitle></DialogHeader>
-          <div><Label>Nome</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" /></div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
-            <Button onClick={doCreate} className="gradient-brand text-primary-foreground">Criar</Button>
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova marca</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doCreate} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content glass-strong">
-          <DialogHeader><DialogTitle className="font-display text-xl">Renomear marca</DialogTitle></DialogHeader>
-          <div>
-            <Label>Novo nome</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} />
-            <p className="mt-1 text-xs text-muted-foreground">Todos os produtos serão atualizados.</p>
+        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear marca</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos serão atualizados.</p>
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={doRename} className="gradient-brand text-primary-foreground">Salvar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doRename} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
