@@ -208,12 +208,12 @@ export function DashboardTab() {
           </div>
 
           <div className="surface p-6">
-            <header className="panel-title">
+            <header className="mb-6 flex items-end justify-between border-b border-white/[0.05] pb-4">
               <div>
-                <div className="eyebrow">Catálogo</div>
-                <h3 className="mt-1 font-display text-lg leading-tight tracking-tight">Categorias</h3>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
+                <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
               </div>
-              <span className="chip"><Package className="h-3 w-3" /> {products.length}</span>
+              <span className="rounded-full bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
             </header>
             <CategoryBars products={products} />
           </div>
@@ -231,15 +231,15 @@ function CategoryBars({ products }: { products: Product[] }) {
   if (rows.length === 0)
     return <p className="text-sm text-muted-foreground">Cadastre produtos para ver dados.</p>;
   return (
-    <ul className="space-y-3.5">
+    <ul className="space-y-4">
       {rows.map(([cat, n]) => (
         <li key={cat}>
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="font-medium text-foreground">{cat}</span>
-            <span className="num font-semibold text-muted-foreground">{n}</span>
+          <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
+            <span className="text-white/60">{cat}</span>
+            <span className="num text-white/40">{n}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full rounded-full gradient-brand transition-all" style={{ width: `${(n / total) * 100}%` }} />
+          <div className="h-1 rounded-full bg-white/[0.03]">
+            <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -258,9 +258,8 @@ export function StatusBadge({ status }: { status: string }) {
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full border border-white/10" style={{
-      backgroundColor: it.tone === "success" ? "rgba(16, 185, 129, 0.15)" : it.tone === "warn" ? "rgba(245, 158, 11, 0.15)" : it.tone === "danger" ? "rgba(239, 68, 68, 0.15)" : it.tone === "violet" ? "rgba(139, 92, 246, 0.15)" : "rgba(59, 130, 246, 0.15)",
-      color: it.tone === "success" ? "#6ee7b7" : it.tone === "warn" ? "#fcd34d" : it.tone === "danger" ? "#fca5a5" : it.tone === "violet" ? "#c4b5fd" : "#93c5fd"
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/5 bg-white/[0.02] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em]" style={{
+      color: it.tone === "success" ? "#34d399" : it.tone === "warn" ? "#fbbf24" : it.tone === "danger" ? "#f87171" : it.tone === "violet" ? "#a78bfa" : "#60a5fa"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
