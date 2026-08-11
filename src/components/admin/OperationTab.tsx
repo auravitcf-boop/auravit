@@ -287,7 +287,7 @@ function OrderCard({
             <Switch
               checked={!!order.paymentReceived}
               onCheckedChange={(v) => markPayment.mutate({ id: order.id, received: v })}
-            /> Pago
+            /> <span className="text-[#f1f3f5]">Pago</span>
           </label>
         </div>
         <Button
