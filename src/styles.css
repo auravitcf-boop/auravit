@@ -406,11 +406,34 @@
 
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
-.admin-shell, .rotas-shell {
+.admin-shell, .rotas-shell, .admin-shell-content {
+  --background: #15171A;
+  --foreground: #F1F3F5;
+  --muted: #1B1E22;
+  --muted-foreground: #A1A7AE;
+  --popover: #1B1E22;
+  --popover-foreground: #F1F3F5;
+  --card: #1B1E22;
+  --card-foreground: #F1F3F5;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.08);
+  --primary: #1683F7;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.035);
+  --secondary-foreground: #F1F3F5;
+  --accent: rgba(255, 255, 255, 0.05);
+  --accent-foreground: #F1F3F5;
+  --ring: #1683F7;
+
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;
   --admin-border: rgba(255, 255, 255, 0.08);
   --admin-border-strong: rgba(255, 255, 255, 0.12);
+}
+
+.admin-shell, .rotas-shell, .admin-shell-content {
+  background-color: var(--background);
+  color: var(--foreground);
 }
 .admin-shell .surface,
 .rotas-shell .surface,
@@ -534,14 +557,16 @@
 /* Glass surfaces adopt the dark panel when nested inside admin OR inside admin dialogs */
 .admin-shell .glass,
 .admin-shell .glass-strong,
+.admin-shell-content.glass,
+.admin-shell-content.glass-strong,
 body:has(.admin-shell) [role="dialog"] .glass,
 body:has(.admin-shell) [role="dialog"] .glass-strong {
-  background: var(--admin-panel, rgba(255,255,255,0.035)) !important;
+  background: var(--admin-panel, #1B1E22) !important;
   border-color: var(--admin-border, rgba(255,255,255,0.08)) !important;
   box-shadow:
     0 1px 0 0 rgba(255,255,255,0.04) inset,
-    0 20px 50px -30px rgba(0,0,0,0.7) !important;
-  color: hsl(210 30% 92%);
+    0 24px 60px -12px rgba(0, 0, 0, 0.5) !important;
+  color: #F1F3F5;
 }
 
 /* Lift Tailwind mid-tone text colors so they read on dark surfaces */
