@@ -164,7 +164,7 @@ export function DashboardTab() {
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <div className="num text-sm font-semibold text-foreground">{brl(o.total)}</div>
+                    <div className="num text-sm font-semibold text-[#f1f3f5]">{brl(o.total)}</div>
                     <StatusBadge status={o.status} />
                   </div>
                 </li>
