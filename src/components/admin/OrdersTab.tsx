@@ -523,6 +523,8 @@ function OrderFormDialog({
   clients: { id: string; name: string; whatsapp: string }[];
   onSubmit: (input: OrderFormInput) => void;
 }) {
+  const { create, update } = useOrderMutations();
+
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -638,6 +640,7 @@ function OrderFormDialog({
       reset();
       onClose();
     }
+  };
 
   const isEdit = mode === "edit";
 
@@ -996,4 +999,11 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
     </Popover>
   );
 }
+
+
+
+
+
+
+
 

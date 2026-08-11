@@ -414,7 +414,10 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error("[createOrder] Error inserting order:", error);
+    throw error;
+  }
 
   if (items.length) {
     const rows = items.map((it) => ({
@@ -434,6 +437,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     if (e2) {
       // Evita pedido órfão quando os itens forem recusados (ex.: preço inválido / produto inexistente)
       await supabase.from("orders").delete().eq("id", order.id);
+      console.error("[createOrder] Error inserting order items:", e2);
       throw e2;
     }
   }
