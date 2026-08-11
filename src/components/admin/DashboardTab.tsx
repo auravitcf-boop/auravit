@@ -181,7 +181,7 @@ export function DashboardTab() {
             </header>
             {remaining.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Tudo configurado. Use <span className="text-foreground">Operação do Dia</span> para acompanhar as entregas.
+                Tudo configurado. Use <span className="text-[#f1f3f5]">Operação do Dia</span> para acompanhar as entregas.
               </p>
             ) : (
               <ul className="space-y-3">
