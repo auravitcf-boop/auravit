@@ -227,7 +227,8 @@ function MyAccountPage() {
                         <span className="text-primary font-bold tabular-nums">{brl(p.price)}</span>
                       </div>
                       <p className="mt-2 text-xs text-white/40 line-clamp-2 leading-relaxed">{p.description}</p>
-                  <div className="mt-6 flex items-center justify-between">
+                    </div>
+                    <div className="mt-6 flex items-center justify-between">
                     <Link to="/" className="text-[10px] font-bold text-primary uppercase tracking-widest hover:text-primary/80 transition-colors">Ver Detalhes</Link>
                     <button onClick={() => rmFav.mutate(p.id)}
                       className="flex items-center gap-1 text-[10px] font-bold text-rose-500/60 uppercase tracking-widest hover:text-rose-500 transition-colors">
