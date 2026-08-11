@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Heart, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag, User } from "lucide-react";
+import { Heart, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag, User, MapPin, CreditCard, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/Logo";
@@ -18,7 +18,7 @@ import {
 } from "@/hooks/useDb";
 import { cartStorage } from "@/services/storage";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
-import { cartKey, ORDER_STATUS_LABEL, type Order, type Product } from "@/types";
+import { cartKey, ORDER_STATUS_LABEL, type Order, type Product, type Client } from "@/types";
 
 type TabValue = "orders" | "favorites" | "profile";
 
@@ -234,11 +234,11 @@ function MyAccountPage() {
           <TabsContent value="profile" className="mt-6">
             <ProfileForm
               key={client?.id ?? "loading"}
-              initialName={client?.name ?? ""}
-              initialPhone={client?.whatsapp ?? ""}
+              initialData={client ?? {}}
               email={session.user?.email ?? ""}
               onSave={async (clientData) => {
                 await updateClient.mutateAsync(clientData);
+                toast.success("Perfil atualizado!");
               }}
             />
           </TabsContent>
