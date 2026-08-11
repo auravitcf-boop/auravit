@@ -160,7 +160,7 @@ function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: strin
         <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
         <span className="icon-tile !h-7 !w-7 !rounded-full bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
       </div>
-      <div className="num mt-2 text-2xl font-semibold tracking-tight text-[#f1f3f5]">{value}</div>
+      <div className="num mt-2 text-2xl font-bold tracking-tight text-[#f1f3f5]">{value}</div>
     </div>
   );
 }
