@@ -109,7 +109,7 @@ export function OperationTab() {
             {aguardandoContato.map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm text-orange-100/80">
                 <span className="truncate">{o.clientName} ({timeAgo(o.createdAt)})</span>
-                <a href={waLink(o.clientPhone)} target="_blank" rel="noreferrer" className="text-[10px] font-bold uppercase tracking-wider text-orange-400 hover:underline">Chamar no WhatsApp</a>
+                <a href={waLink(o.clientPhone) || "#"} target="_blank" rel="noreferrer" className="text-[10px] font-bold uppercase tracking-wider text-orange-400 hover:underline">Chamar no WhatsApp</a>
               </li>
             ))}
           </ul>
