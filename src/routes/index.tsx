@@ -31,7 +31,8 @@ import { Logo } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 
-// Removed AccountDrawer unused lazy import
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then(m => ({ default: m.CartDrawer })));
+
 
 import { Input } from "@/components/ui/input";
 import { useMyClient, useProducts } from "@/hooks/useDb";
@@ -625,8 +626,7 @@ function CatalogPage() {
 
 
       <Suspense fallback={null}>
-        {cartOpen && <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />}
-        {accountOpen && <AccountDrawer open={accountOpen} onClose={() => setAccountOpen(false)} />}
+        <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
       </Suspense>
     </div>
   );
