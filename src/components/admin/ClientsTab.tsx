@@ -22,7 +22,17 @@ import { useClients, useClientMutations } from "@/hooks/useDb";
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
   whatsapp: z.string().refine((v) => digitsOnly(v).length >= 10, "WhatsApp inválido"),
+  email: z.string().email("E-mail inválido").optional().or(z.literal("")),
+  cpf: z.string().optional().or(z.literal("")),
+  cep: z.string().optional().or(z.literal("")),
+  street: z.string().optional().or(z.literal("")),
+  number: z.string().optional().or(z.literal("")),
+  complement: z.string().optional().or(z.literal("")),
+  neighborhood: z.string().optional().or(z.literal("")),
+  city: z.string().optional().or(z.literal("")),
+  state: z.string().optional().or(z.literal("")),
 });
+
 
 export function ClientsTab() {
   const { data: clients = [] } = useClients();
