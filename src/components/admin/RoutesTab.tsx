@@ -162,8 +162,9 @@ export function RoutesTab() {
               window.history.pushState(null, "", url.toString());
               window.location.reload();
             }}
-            className="w-fit text-[10px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
+            className="w-fit rounded-lg bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-primary border border-primary/20 hover:bg-primary/20 transition-all flex items-center gap-2"
           >
+            <Truck className="h-3 w-3" />
             Ativar Rota de Demonstração (DEMO)
           </button>
         </div>
