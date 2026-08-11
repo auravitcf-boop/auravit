@@ -456,7 +456,7 @@ export function ProductsTab() {
                     </div>
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd. Estoque (Caixas)</Label>
-                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" />
+                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
                     </div>
                   </div>
 
