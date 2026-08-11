@@ -35,6 +35,8 @@ import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations } from "@/hooks/useDb";
+import { CreditCard, Pencil as PencilIcon } from "lucide-react";
+
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
