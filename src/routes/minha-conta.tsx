@@ -237,9 +237,8 @@ function MyAccountPage() {
               initialName={client?.name ?? ""}
               initialPhone={client?.whatsapp ?? ""}
               email={session.user?.email ?? ""}
-              onSave={async (name, phone) => {
-                await updateClient.mutateAsync({ name, whatsapp: phone });
-                // toast.success removed
+              onSave={async (clientData) => {
+                await updateClient.mutateAsync(clientData);
               }}
             />
           </TabsContent>
