@@ -258,8 +258,8 @@ export function StatusBadge({ status }: { status: string }) {
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/5 bg-white/[0.02] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em]" style={{
-      color: it.tone === "success" ? "#34d399" : it.tone === "warn" ? "#fbbf24" : it.tone === "danger" ? "#f87171" : it.tone === "violet" ? "#a78bfa" : "#60a5fa"
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.15em]" style={{
+      color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#1683f7"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
