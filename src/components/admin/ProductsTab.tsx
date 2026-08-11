@@ -504,12 +504,17 @@ function FormSection({ index, title, children }: { index: string; title: string;
 
 function MoneyField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <div>
-      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</Label>
-      <div className="relative mt-1">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
-        <Input value={value} onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
-          inputMode="decimal" placeholder="0,00" className="pl-8 bg-white/70" />
+    <div className="space-y-1">
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{label}</Label>
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#8b9198]">R$</span>
+        <Input 
+          value={value} 
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
+          inputMode="decimal" 
+          placeholder="0,00" 
+          className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" 
+        />
       </div>
     </div>
   );
@@ -517,12 +522,13 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-3 py-2 text-sm cursor-pointer">
-      <span>{label}</span>
+    <label className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/10">
+      <span className="font-medium text-[#f1f3f5]">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
   );
 }
+
 
 function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const fileToDataUrl = (file: File) => new Promise<string>((resolve, reject) => {
