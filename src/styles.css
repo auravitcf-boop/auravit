@@ -299,23 +299,22 @@
     linear-gradient(180deg, hsl(220 25% 98%), hsl(220 20% 96%));
 }
 
-/* Premium admin shell — deep navy with subtle brand glow */
+/* Premium admin shell — neutral charcoal/lead with sophisticated glass depth */
 @utility admin-shell {
   background:
-    radial-gradient(1000px 600px at -8% -12%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 60%),
-    radial-gradient(820px 500px at 110% 0%, color-mix(in oklab, var(--brand-strong) 18%, transparent), transparent 62%),
-    radial-gradient(720px 460px at 60% 118%, color-mix(in oklab, var(--brand) 12%, transparent), transparent 60%),
-    linear-gradient(180deg, #060b18 0%, #0a1226 60%, #050912 100%);
-  color: hsl(210 30% 96%);
+    radial-gradient(1000px 600px at -8% -12%, rgba(255, 255, 255, 0.03), transparent 60%),
+    radial-gradient(820px 500px at 110% 0%, rgba(255, 255, 255, 0.02), transparent 62%),
+    linear-gradient(180deg, #0d0d0f 0%, #151518 60%, #0a0a0c 100%);
+  color: #e4e4e7;
 }
 
 @utility admin-sidebar-inner {
-  background: linear-gradient(180deg, rgba(10,18,38,0.85) 0%, rgba(6,11,24,0.9) 100%);
-  backdrop-filter: blur(24px) saturate(170%);
-  border-right: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, rgba(20, 20, 23, 0.95) 0%, rgba(15, 15, 18, 0.98) 100%);
+  backdrop-filter: blur(24px) saturate(120%);
+  border-right: 1px solid rgba(255, 255, 255, 0.03);
   box-shadow:
-    1px 0 0 0 rgba(255, 255, 255, 0.04) inset,
-    24px 0 60px -24px rgba(0, 0, 0, 0.6);
+    1px 0 0 0 rgba(255, 255, 255, 0.02) inset,
+    20px 0 50px -20px rgba(0, 0, 0, 0.4);
 }
 
 /* Premium scrollbars — admin shell + sidebar */
@@ -408,27 +407,27 @@
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
 .admin-shell {
-  --admin-panel: rgba(255, 255, 255, 0.035);
-  --admin-panel-strong: rgba(255, 255, 255, 0.06);
-  --admin-border: rgba(255, 255, 255, 0.05);
-  --admin-border-strong: rgba(255, 255, 255, 0.1);
+  --admin-panel: rgba(255, 255, 255, 0.02);
+  --admin-panel-strong: rgba(255, 255, 255, 0.04);
+  --admin-border: rgba(255, 255, 255, 0.04);
+  --admin-border-strong: rgba(255, 255, 255, 0.08);
 }
 .admin-shell .surface,
 .admin-shell .surface-muted {
   background:
-    linear-gradient(180deg, rgba(255,255,255,0.028), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.05)) !important;
-  border-color: rgba(255,255,255,0.08) !important;
-  backdrop-filter: blur(22px) saturate(150%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005) 40%, rgba(0, 0, 0, 0.02)) !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(24px) saturate(110%);
   box-shadow:
-    inset 0 1px 0 0 rgba(255,255,255,0.05),
-    0 20px 50px -30px rgba(0,0,0,0.7) !important;
-  color: hsl(210 30% 92%);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.03),
+    0 16px 40px -24px rgba(0, 0, 0, 0.5) !important;
+  color: #d4d4d8;
 }
 .admin-shell .surface-hover:hover {
-  border-color: rgba(255,255,255,0.14) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow:
-    inset 0 1px 0 0 rgba(255,255,255,0.08),
-    0 28px 60px -28px color-mix(in oklab, var(--brand) 40%, transparent) !important;
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 24px 48px -24px rgba(0, 0, 0, 0.6) !important;
 }
 .admin-shell .surface .text-foreground,
 .admin-shell .surface .num,

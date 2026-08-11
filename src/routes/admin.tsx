@@ -151,7 +151,6 @@ function AdminPage() {
                 <span className="tracking-[0.14em] uppercase text-white">{meta.title}</span>
               </nav>
               <div className="ml-auto flex items-center gap-2">
-                <CommandKHint onClick={() => setPaletteOpen(true)} />
                 <button
                   onClick={() => setTab("settings")}
                   className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/20" : ""}`}
@@ -260,9 +259,9 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
     >
-      <SidebarHeader className="border-b border-white/10 px-4 py-5">
+      <SidebarHeader className="border-b border-white/5 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl gradient-brand shadow-[0_10px_24px_-8px_rgba(59,130,246,0.55)]">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.4)]">
             <span className="font-display text-[13px] font-bold text-white">A</span>
           </div>
           {!collapsed && (
@@ -299,7 +298,7 @@ function AdminSidebar({
                             : "!text-white/60 hover:!bg-white/[0.06] hover:!text-white"
                         }`}
                       >
-                        {active && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-brand shadow-[0_0_8px_rgba(59,130,246,0.6)]" />}
+                        {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-white/40 shadow-[0_0_8px_rgba(255,255,255,0.2)]" />}
                         <Icon className="h-4 w-4" /><span>{item.label}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
