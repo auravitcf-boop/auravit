@@ -119,15 +119,33 @@ export function OrderForm({
             }} />
           </div>
           {items.map((item, idx) => (
-            <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3">
+            <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3 group">
               <Package className="h-4 w-4 text-[#1683F7]" />
               <div className="flex-1">
-                <div className="text-sm font-medium">{item.name}</div>
-                <div className="text-[10px] text-[#A1A7AE]">{item.quantity} x {brl(item.price)}</div>
+                <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
+                <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
               </div>
-              <div className="font-bold text-sm">{brl(item.lineTotal || 0)}</div>
-              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
-                <Trash2 className="h-3 w-3 text-red-400" />
+              
+              <div className="flex items-center gap-2 bg-[#15171A] rounded-lg border border-white/5 p-1">
+                <button 
+                  onClick={() => {
+                    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
+                  }}
+                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
+                >-</button>
+                <span className="w-6 text-center text-xs font-bold">{item.quantity}</span>
+                <button 
+                  onClick={() => {
+                    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))
+                  }}
+                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
+                >+</button>
+              </div>
+
+              <div className="font-bold text-sm min-w-[70px] text-right">{brl(item.lineTotal || 0)}</div>
+              
+              <Button size="icon" variant="ghost" className="h-8 w-8 text-red-400 hover:bg-red-400/10 hover:text-red-400" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
+                <Trash2 className="h-4 w-4" />
               </Button>
             </div>
           ))}
