@@ -292,24 +292,24 @@ function RowItem({
           </div>
           {isOrder ? (
             <>
-              <div className="num mt-1.5 text-[11px] text-muted-foreground">
-                Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-semibold text-foreground">{brl(row.o.total)}</span>
+              <div className="num mt-1.5 text-[11px] text-[#8b9198]">
+                Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-bold text-[#f1f3f5]">{brl(row.o.total)}</span>
               </div>
-              <ul className="mt-2 flex flex-wrap gap-1 text-[11px] text-muted-foreground">
+              <ul className="mt-2 flex flex-wrap gap-1.5">
                 {row.o.items.map((it, idx) => (
-                  <li key={it.id ?? idx} className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5">
-                    <span className="num text-foreground/80">{it.quantity}×</span> {it.name}
+                  <li key={it.id ?? idx} className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-[#8b9198]">
+                    <span className="num font-bold text-[#f1f3f5]">{it.quantity}×</span> {it.name}
                   </li>
                 ))}
               </ul>
             </>
           ) : (
             <>
-              <div className="num mt-1.5 text-[11px] text-muted-foreground">
+              <div className="num mt-1.5 text-[11px] text-[#8b9198]">
                 Agendado para {formatDate(row.c.dueAt)} · {maskPhone(row.c.clientPhone)}
               </div>
               {row.c.note && (
-                <p className="mt-2 text-[12px] text-muted-foreground">{row.c.note}</p>
+                <p className="mt-2 text-[12px] text-[#8b9198] leading-relaxed">{row.c.note}</p>
               )}
             </>
           )}
