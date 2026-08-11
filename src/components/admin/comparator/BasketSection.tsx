@@ -224,7 +224,7 @@ export function BasketSection() {
                     }`}>
                     <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
                       <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-black ${
-                        isBest ? "bg-emerald-500 text-white" : "bg-white/[0.06] text-foreground"
+                        isBest ? "bg-emerald-500 text-white" : "bg-white/10 text-foreground"
                       }`}>{medal}</div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

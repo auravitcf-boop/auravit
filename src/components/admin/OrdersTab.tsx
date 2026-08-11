@@ -642,7 +642,7 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
+      <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
           <DialogHeader className="sticky top-0 z-10 border-b border-border/60 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
             <div className="flex items-center justify-between">
