@@ -267,7 +267,7 @@ export function OrdersTab() {
             onSubmit={async (input) => {
               if (!editing) return;
               try {
-                await updateMutation.mutateAsync({ id: editing.id, input });
+                await update.mutateAsync({ id: editing.id, input });
                 toast.success("Pedido atualizado");
                 setEditing(null);
               } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
