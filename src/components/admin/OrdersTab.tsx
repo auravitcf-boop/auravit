@@ -44,15 +44,14 @@ const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const local = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
+  return local.toISOString().slice(0, 16);
 }
 
 function parseDateInput(s: string, fallback: Date): number {
   if (!s) return fallback.getTime();
-  const [y, m, d] = s.split("-").map(Number);
-  if (!y || !m || !d) return fallback.getTime();
-  const now = new Date();
-  return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? fallback.getTime() : d.getTime();
 }
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
