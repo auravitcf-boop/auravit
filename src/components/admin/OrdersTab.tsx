@@ -150,10 +150,10 @@ export function OrdersTab() {
                           </div>
                           <div className="min-w-0">
                             <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
-                            <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                            <div className="num mt-0.5 text-[11px] text-[#8b9198]">
                               {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"} · {brl(o.total)}
-                              {o.discountAmount > 0 && <> · <span className="text-leaf">−{brl(o.discountAmount)}</span></>}
-                              {o.deliveryDate && <> · <span className="text-primary">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
+                              {o.discountAmount > 0 && <> · <span className="text-[#19c987]">−{brl(o.discountAmount)}</span></>}
+                              {o.deliveryDate && <> · <span className="text-[#1683f7]">Entrega {formatDeliveryLabel(o.deliveryDate)}</span></>}
                               {" · "}<span className={`font-semibold ${profitTone}`}>Lucro {brl(profit)}{margin ? ` (${(margin * 100).toFixed(0)}%)` : ""}</span>
                             </div>
                           </div>
