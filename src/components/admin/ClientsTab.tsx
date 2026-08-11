@@ -160,13 +160,13 @@ export function ClientsTab() {
         ) : (
           <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-secondary/40">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/[0.03]">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1683f7]/10 text-sm font-bold text-[#1683f7]">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-foreground">{c.name}</div>
-                  <div className="num mt-0.5 text-[11px] text-muted-foreground">{c.whatsapp}</div>
+                  <div className="truncate text-sm font-bold text-[#f1f3f5]">{c.name}</div>
+                  <div className="num mt-0.5 text-[10px] text-[#8b9198]">{c.whatsapp}</div>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <WhatsAppButton phone={c.whatsapp} className="mr-1" />
