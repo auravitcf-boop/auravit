@@ -445,10 +445,9 @@
 .admin-shell .bg-background,
 .admin-shell [class*="bg-secondary"]:not(.status-pill),
 .admin-shell [class*="bg-muted"] {
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.008) 40%, rgba(0,0,0,0.04)) !important;
+  background: rgba(255, 255, 255, 0.035) !important;
   background-color: transparent !important;
-  color: hsl(210 30% 92%);
+  color: #a1a7ae;
 }
 /* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
 .admin-shell [class*="hover:bg-secondary"]:hover,
