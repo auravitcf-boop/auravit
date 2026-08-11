@@ -180,7 +180,7 @@ export function useMyClientMutations() {
   const qc = useQueryClient();
   return {
     update: useMutation({
-      mutationFn: (patch: { name?: string; whatsapp?: string }) => updateMyClient(patch),
+      mutationFn: (patch: Partial<Client>) => updateMyClient(patch),
       onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
     }),
   };

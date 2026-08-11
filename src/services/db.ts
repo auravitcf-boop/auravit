@@ -585,12 +585,23 @@ function sanitizeWhatsapp(v: string): string {
   return digits;
 }
 
-export async function updateMyClient(patch: { name?: string; whatsapp?: string }): Promise<Client> {
+export async function updateMyClient(patch: Partial<Client>): Promise<Client> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Não autenticado");
+  
   const row: any = {};
   if (patch.name != null) row.name = sanitizeName(patch.name);
   if (patch.whatsapp != null) row.whatsapp = sanitizeWhatsapp(patch.whatsapp);
+  if (patch.email != null) row.email = patch.email;
+  if (patch.cpf != null) row.cpf = patch.cpf;
+  if (patch.cep != null) row.cep = patch.cep;
+  if (patch.street != null) row.street = patch.street;
+  if (patch.number != null) row.number = patch.number;
+  if (patch.complement != null) row.complement = patch.complement;
+  if (patch.neighborhood != null) row.neighborhood = patch.neighborhood;
+  if (patch.city != null) row.city = patch.city;
+  if (patch.state != null) row.state = patch.state;
+
   if (Object.keys(row).length === 0) {
     const existing = await getMyClient();
     if (!existing) throw new Error("Ficha de cliente não encontrada");
