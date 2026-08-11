@@ -155,7 +155,7 @@ export function DeliveryAreasSection() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{area.isActive ? "Ativa" : "Inativa"}</span>
               </div>
 
-              <div className="w-24 text-right font-display font-bold tabular-nums text-brand">
+              <div className="w-24 text-right num text-sm font-bold text-[#1683f7]">
                 {area.isFree ? "Grátis" : brl(area.fee)}
               </div>
 
