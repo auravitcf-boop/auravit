@@ -214,8 +214,8 @@ function OrderCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium text-[#f1f3f5]">{order.clientName}</div>
-          <div className="text-[11px] text-muted-foreground">
-            {timeAgo(order.createdAt)} · <span className="num">{brl(order.total)}</span> · {order.items.length} it.
+          <div className="text-[11px] text-[#8b9198]">
+            {timeAgo(order.createdAt)} · <span className="num text-[#f1f3f5]">{brl(order.total)}</span> · {order.items.length} it.
           </div>
         </div>
         <div className="flex flex-col items-end gap-1.5">
