@@ -81,6 +81,27 @@ function RotasPage() {
   }
 
 
+  if (isDemo) {
+    return (
+      <div className="min-h-screen rotas-shell admin-shell bg-[#15171A]">
+        <MockRoutesTab />
+        <div className="fixed bottom-6 right-6 z-50">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="rounded-full bg-amber-500/10 border-amber-500/20 text-amber-500 backdrop-blur-xl hover:bg-amber-500/20"
+            onClick={() => {
+              navigate({ to: "/rotas", search: { demo: undefined }, replace: true });
+              window.location.reload();
+            }}
+          >
+            Sair do Modo Demo
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen rotas-shell admin-shell">
       <header className="border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl sticky top-0 z-30">
