@@ -392,7 +392,7 @@ export function ProductsTab() {
 
                   <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
                 </div>
-              </Section>
+              </FormSection>
 
               {/* BLOCO 2: COMERCIAL */}
               <Section title="Comercial & Preços">
