@@ -357,7 +357,7 @@ function OrderExpanded({
               <div className="num text-sm font-bold text-[#f1f3f5]">{brl(computeLineTotal(it))}</div>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Desconto item:</span>
+              <span className="text-[#8b9198]">Desconto item:</span>
               <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patchItem(it.id!, { itemDiscountType: v as DiscountType })}>
                 <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
               <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
