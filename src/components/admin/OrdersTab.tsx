@@ -349,12 +349,12 @@ function OrderExpanded({
           <li key={it.id} className="rounded-lg border border-border/10 bg-white/5 p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{it.name}</div>
-                <div className="num text-[11px] text-muted-foreground">
+                <div className="truncate text-sm font-bold text-[#f1f3f5]">{it.name}</div>
+                <div className="num text-[11px] text-[#8b9198]">
                   {it.quantity}× {brl(it.price)}
                 </div>
               </div>
-              <div className="num text-sm font-semibold">{brl(computeLineTotal(it))}</div>
+              <div className="num text-sm font-bold text-[#f1f3f5]">{brl(computeLineTotal(it))}</div>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <span className="text-muted-foreground">Desconto item:</span>
