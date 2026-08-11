@@ -111,7 +111,7 @@ export function OrderForm({
                 quantity: 1, 
                 price, 
                 lineTotal: price,
-                unit: v,
+                variant: v,
                 dosesPerUnit: p.dosesPerUnit || 1,
                 weeksPerDose: p.weeksPerDose || 1
               };
