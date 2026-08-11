@@ -218,7 +218,7 @@ export function CategoriesTab() {
                     </div>
                   </div>
                   {isOpen && (
-                    <div className="border-t border-border/50 bg-secondary/30 px-5 py-3">
+                    <div className="border-t border-white/10 bg-[#1B1E22]/30 px-5 py-3">
                       {subList.length === 0 ? (
                         <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
                       ) : (
