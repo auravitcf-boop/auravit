@@ -398,13 +398,13 @@ function BrandsPanel({
 
   return (
     <div className="surface overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-border/50 px-5 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-3 bg-[#1B1E22]">
         <div className="flex items-center gap-2">
-          <Tag className="h-4 w-4 text-primary" />
-          <span className="text-sm font-semibold text-foreground">Marcas</span>
-          <span className="chip">{rows.length}</span>
+          <Tag className="h-4 w-4 text-[#1683F7]" />
+          <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
+          <span className="chip text-[10px]">{rows.length}</span>
         </div>
-        <Button size="sm" onClick={() => { setCreating(true); setNewName(""); }} className="h-8 gradient-brand text-primary-foreground">
+        <Button size="sm" onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
           <Plus className="mr-1 h-3.5 w-3.5" /> Nova marca
         </Button>
       </div>
