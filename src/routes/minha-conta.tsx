@@ -227,37 +227,36 @@ function MyAccountPage() {
                         <span className="text-primary font-bold tabular-nums">{brl(p.price)}</span>
                       </div>
                       <p className="mt-2 text-xs text-white/40 line-clamp-2 leading-relaxed">{p.description}</p>
+                      <div className="mt-6 flex items-center justify-between">
+                        <Link to="/" className="text-[10px] font-bold text-primary uppercase tracking-widest hover:text-primary/80 transition-colors">Ver Detalhes</Link>
+                        <button onClick={() => rmFav.mutate(p.id)}
+                          className="flex items-center gap-1 text-[10px] font-bold text-rose-500/60 uppercase tracking-widest hover:text-rose-500 transition-colors">
+                          Remover
+                        </button>
+                      </div>
                     </div>
-                    <div className="mt-6 flex items-center justify-between">
-                    <Link to="/" className="text-[10px] font-bold text-primary uppercase tracking-widest hover:text-primary/80 transition-colors">Ver Detalhes</Link>
-                    <button onClick={() => rmFav.mutate(p.id)}
-                      className="flex items-center gap-1 text-[10px] font-bold text-rose-500/60 uppercase tracking-widest hover:text-rose-500 transition-colors">
-                      Remover
-                    </button>
                   </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-      </TabsContent>
+            )}
+          </TabsContent>
 
-      {/* PERFIL */}
-      <TabsContent value="profile" className="mt-6">
-        <ProfileForm
-          key={client?.id ?? "loading"}
-          initialData={client ?? {}}
-          email={session.user?.email ?? ""}
-          onSave={async (clientData) => {
-            await updateClient.mutateAsync(clientData);
-            toast.success("Perfil atualizado!");
-          }}
-        />
-      </TabsContent>
-    </Tabs>
-  </div>
-</div>
-);
+          {/* PERFIL */}
+          <TabsContent value="profile" className="mt-6">
+            <ProfileForm
+              key={client?.id ?? "loading"}
+              initialData={client ?? {}}
+              email={session.user?.email ?? ""}
+              onSave={async (clientData) => {
+                await updateClient.mutateAsync(clientData);
+                toast.success("Perfil atualizado!");
+              }}
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
 }
 
 function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
