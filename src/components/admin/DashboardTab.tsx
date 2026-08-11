@@ -195,19 +195,6 @@ export function DashboardTab() {
           </div>
         </div>
       </section>
-
-          <div className="surface p-6">
-            <header className="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
-                <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
-              </div>
-              <span className="rounded-full bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
-            </header>
-            <CategoryBars products={products} />
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
