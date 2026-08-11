@@ -105,7 +105,7 @@ export function DeliveryAreasSection() {
       </div>
 
       <div className="mt-6 space-y-3">
-        {isLoading && <div className="text-sm text-white/40">Carregando áreas...</div>}
+        {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando áreas...</div>}
 
         {areas.map((area) => (
           <div
