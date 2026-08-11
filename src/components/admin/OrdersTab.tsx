@@ -572,9 +572,22 @@ function OrderFormDialog({
 
   const pickClient = (id: string) => {
     setClientId(id);
-    const c = clients.find((x) => x.id === id);
-    if (c) { setClientName(c.name); setClientPhone(c.whatsapp); }
+    const c = (clients as any).find((x: any) => x.id === id);
+    if (c) { 
+      setClientName(c.name); 
+      setClientPhone(c.whatsapp);
+      setEmail(c.email || "");
+      setCpf(c.cpf || "");
+      setCep(c.cep || "");
+      setStreet(c.street || "");
+      setNumber(c.number || "");
+      setComplement(c.complement || "");
+      setNeighborhood(c.neighborhood || "");
+      setCity(c.city || "");
+      setState(c.state || "");
+    }
   };
+
 
   const addProduct = (productId: string, variant: "unit" | "box") => {
     const p = products.find((x) => x.id === productId);
