@@ -371,7 +371,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-full border-leaf/30 px-2 text-[10.5px] text-leaf hover:bg-leaf/10"
+          className="h-6 gap-1 rounded-full border-[#19c987]/30 px-2 text-[10.5px] text-[#19c987] hover:bg-[#19c987]/10"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
