@@ -426,7 +426,9 @@
     0 16px 40px rgba(0, 0, 0, 0.18) !important;
   color: #a1a7ae;
 }
-.admin-shell .surface-hover:hover {
+.admin-shell .surface-hover:hover,
+.minha-conta-shell .surface-hover:hover,
+.rotas-shell .surface-hover:hover {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: var(--admin-border-strong) !important;
   box-shadow:
@@ -434,13 +436,25 @@
     0 24px 48px rgba(0, 0, 0, 0.22) !important;
 }
 .admin-shell .surface .text-foreground,
+.minha-conta-shell .surface .text-foreground,
+.rotas-shell .surface .text-foreground,
 .admin-shell .surface .num,
-.admin-shell .surface-muted .text-foreground {
+.minha-conta-shell .surface .num,
+.rotas-shell .surface .num,
+.admin-shell .surface-muted .text-foreground,
+.minha-conta-shell .surface-muted .text-foreground,
+.rotas-shell .surface-muted .text-foreground {
   color: #f1f3f5 !important;
 }
 .admin-shell .surface .text-muted-foreground,
+.minha-conta-shell .surface .text-muted-foreground,
+.rotas-shell .surface .text-muted-foreground,
 .admin-shell .surface-muted .text-muted-foreground,
-.admin-shell .eyebrow {
+.minha-conta-shell .surface-muted .text-muted-foreground,
+.rotas-shell .surface-muted .text-muted-foreground,
+.admin-shell .eyebrow,
+.minha-conta-shell .eyebrow,
+.rotas-shell .eyebrow {
   color: #8b9198 !important;
 }
 /* Neutralise bright white / secondary utility backgrounds inside admin — all get glass */
