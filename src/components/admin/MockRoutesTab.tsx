@@ -1,4 +1,5 @@
-import { MapPin, MessageCircle, Info, CalendarDays, Truck } from "lucide-react";
+import { MapPin, MessageCircle, Info, CalendarDays, Truck, UserRound, ArrowLeft } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { brl } from "@/utils/format";
 import { useState } from "react";
 
