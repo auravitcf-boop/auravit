@@ -500,10 +500,10 @@ export function ProductsTab() {
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border/60 bg-white/40 p-5">
-      <header className="mb-3 flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-[10px] font-semibold text-primary">{index}</span>
-        <h3 className="font-display text-sm tracking-tight">{title}</h3>
+    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+      <header className="mb-4 flex items-center gap-2">
+        <span className="grid h-6 w-6 place-items-center rounded-lg bg-[#1683f7]/20 text-[10px] font-bold text-[#1683f7]">{index}</span>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">{title}</h3>
       </header>
       {children}
     </section>
