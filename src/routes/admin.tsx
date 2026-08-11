@@ -298,7 +298,7 @@ function AdminSidebar({
                             : "!text-white/40 hover:!bg-white/[0.03] hover:!text-white"
                         }`}
                       >
-                        {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-white/40 shadow-[0_0_8px_rgba(255,255,255,0.2)]" />}
+                        {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-[#1683f7] shadow-[0_0_8px_rgba(22,131,247,0.4)]" />}
                         <Icon className="h-4 w-4" /><span>{item.label}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
