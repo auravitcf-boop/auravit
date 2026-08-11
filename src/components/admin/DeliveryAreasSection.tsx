@@ -93,7 +93,7 @@ export function DeliveryAreasSection() {
 
         <label className="flex cursor-pointer items-center gap-2.5 sm:col-span-2 lg:col-span-3">
           <Checkbox checked={isFree} onCheckedChange={(v) => setIsFree(!!v)} />
-          <span className="text-sm text-white/70">Frete grátis nesta área</span>
+          <span className="text-sm text-[#f1f3f5]/70">Frete grátis nesta área</span>
         </label>
 
         <div className="flex items-end sm:col-span-2">
