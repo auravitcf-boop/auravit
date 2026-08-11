@@ -544,21 +544,29 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     onChange(await fileToDataUrl(f));
   };
   return (
-    <div>
-      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Imagem</Label>
-      <div className="mt-1 flex items-center gap-3">
-        <label className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-white/70 text-muted-foreground hover:border-primary/50">
-          {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-6 w-6" />}
+    <div className="space-y-1">
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
+      <div className="mt-1 flex items-center gap-4">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl border border-dashed border-white/20 bg-white/5 transition-all hover:border-[#1683f7]/50 hover:bg-white/10">
+          {value ? (
+            <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+          ) : (
+            <ImagePlus className="h-6 w-6 text-[#8b9198] transition-colors group-hover:text-[#1683f7]" />
+          )}
           <input type="file" accept="image/*" className="hidden" onChange={onFile} />
         </label>
-        <Input value={value} onChange={(e) => onChange(e.target.value)}
-          placeholder="ou cole uma URL de imagem" className="bg-white/70" />
+        <Input 
+          value={value} 
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="ou cole uma URL de imagem direta" 
+          className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" 
+        />
       </div>
     </div>
   );
 }
 
-function CategoryPicker({ value, options, onChange, placeholder = "Escolha..." }: { value: string; options: string[]; onChange: (v: string) => void; placeholder?: string }) {
+function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou digite..." }: { value: string; options: string[]; onChange: (v: string) => void; placeholder?: string }) {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
   const filtered = options.filter((o) => o.toLowerCase().includes(term.toLowerCase()));
@@ -566,13 +574,19 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha..." }
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="mt-1 flex w-full items-center justify-between rounded-md border border-border/60 bg-white/70 px-3 py-2 text-sm">
-          <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || placeholder}</span>
-          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          className="flex h-11 w-full items-center justify-between rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none">
+          <span className={value ? "text-[#f1f3f5]" : "text-[#8b9198]"}>{value || placeholder}</span>
+          <ChevronDown className="h-4 w-4 text-[#8b9198]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-2">
-        <Input placeholder="Buscar ou digitar novo..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-9" />
+      <PopoverContent align="start" className="w-64 border-white/10 bg-[#0b1220]/95 p-2 backdrop-blur-xl rounded-2xl">
+        <Input 
+          placeholder="Buscar ou criar..." 
+          value={term} 
+          onChange={(e) => setTerm(e.target.value)} 
+          className="h-9 border-white/10 bg-white/5 text-xs text-[#f1f3f5]" 
+        />
+
         <ul className="mt-2 max-h-56 overflow-y-auto space-y-1">
           {filtered.map((o) => (
             <li key={o}>
