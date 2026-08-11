@@ -144,7 +144,7 @@ export function DeliveryAreasSection() {
                   checked={area.isFree}
                   onCheckedChange={(v) => upsert.mutate({ id: area.id, isFree: !!v, fee: v ? 0 : area.fee })}
                 />
-                <span className="text-xs text-white/60">Grátis</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Grátis</span>
               </label>
 
               <div className="flex items-center gap-2">
