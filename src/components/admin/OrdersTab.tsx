@@ -346,7 +346,7 @@ function OrderExpanded({
 
       <ul className="space-y-2">
         {items.map((it) => (
-          <li key={it.id} className="rounded-lg border border-border/60 bg-white p-3">
+          <li key={it.id} className="rounded-lg border border-border/10 bg-white/5 p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="truncate text-sm font-semibold">{it.name}</div>
