@@ -359,7 +359,7 @@ function OrderExpanded({
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <span className="text-[#8b9198]">Desconto item:</span>
               <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patchItem(it.id!, { itemDiscountType: v as DiscountType })}>
-                <SelectTrigger className="h-7 w-24 text-[11px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
               <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
                 <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
