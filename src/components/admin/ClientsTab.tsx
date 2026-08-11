@@ -79,8 +79,42 @@ export function ClientsTab() {
     return clients.filter((c) => `${c.name} ${c.whatsapp}`.toLowerCase().includes(q.toLowerCase()));
   }, [clients, q]);
 
-  const openNew = () => { setEditing(null); setForm({ name: "", whatsapp: "" }); setOpen(true); };
-  const openEdit = (c: Client) => { setEditing(c); setForm({ name: c.name, whatsapp: c.whatsapp }); setOpen(true); };
+  const openNew = () => { 
+    setEditing(null); 
+    setForm({ 
+      name: "", 
+      whatsapp: "",
+      email: "",
+      cpf: "",
+      cep: "",
+      street: "",
+      number: "",
+      complement: "",
+      neighborhood: "",
+      city: "",
+      state: ""
+    }); 
+    setOpen(true); 
+  };
+  
+  const openEdit = (c: Client) => { 
+    setEditing(c); 
+    setForm({ 
+      name: c.name || "", 
+      whatsapp: c.whatsapp || "",
+      email: (c as any).email || "",
+      cpf: (c as any).cpf || "",
+      cep: (c as any).cep || "",
+      street: (c as any).street || "",
+      number: (c as any).number || "",
+      complement: (c as any).complement || "",
+      neighborhood: (c as any).neighborhood || "",
+      city: (c as any).city || "",
+      state: (c as any).state || ""
+    }); 
+    setOpen(true); 
+  };
+
 
   const save = async () => {
     const parsed = schema.safeParse(form);
