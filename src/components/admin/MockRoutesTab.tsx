@@ -1,14 +1,15 @@
-import { MapPin, MessageCircle, Info } from "lucide-react";
+import { MapPin, MessageCircle, Info, CalendarDays, Truck } from "lucide-react";
 import { brl } from "@/utils/format";
+import { useState } from "react";
 
 const MOCK_PEDIDOS = [
-  { id: "DEMO-001", client: "Mariana Costa", phone: "(11) 98888-1001", address: "Av. Paulista, 1000, Bela Vista", total: 1900, status: "Pronto para entrega" },
-  { id: "DEMO-002", client: "Ricardo Almeida", phone: "(11) 97777-1002", address: "Rua Haddock Lobo, 450, Cerqueira César", total: 690, status: "A caminho" },
-  { id: "DEMO-003", client: "Fernanda Martins", phone: "(11) 96666-1003", address: "Rua Oscar Freire, 820, Pinheiros", total: 3280, status: "Pendente" },
-  { id: "DEMO-004", client: "Lucas Ferreira", phone: "(11) 95555-1004", address: "Rua dos Pinheiros, 720, Pinheiros", total: 1380, status: "Entregue" },
-  { id: "DEMO-005", client: "Camila Rodrigues", phone: "(11) 94444-1005", address: "Alameda Santos, 1500, Jardins", total: 2850, status: "Pronto para entrega" },
-  { id: "DEMO-006", client: "Bruno Santos", phone: "(11) 93333-1006", address: "Rua Bela Cintra, 320, Consolação", total: 1190, status: "Em rota" },
-  { id: "DEMO-007", client: "Juliana Mendes", phone: "(11) 92222-1007", address: "Rua Vergueiro, 900, Vila Mariana", total: 950, status: "Pendente" },
+  { id: "DEMO-001", client: "Mariana Costa", phone: "(11) 98888-1001", address: "Av. Paulista, 1000, Bela Vista, São Paulo - SP, 01310-100", total: 1900, status: "Pronto para entrega", products: "Botox Dysport 500UI × 2" },
+  { id: "DEMO-002", client: "Ricardo Almeida", phone: "(11) 97777-1002", address: "Rua Haddock Lobo, 450, Cerqueira César, São Paulo - SP", total: 690, status: "A caminho", products: "GHK-CU Biogenesis 100mg × 1" },
+  { id: "DEMO-003", client: "Fernanda Martins", phone: "(11) 96666-1003", address: "Rua Oscar Freire, 820, Pinheiros, São Paulo - SP", total: 3280, status: "Pendente", products: "Botox Dysport 500UI × 1, GHK-CU Alluvi × 2" },
+  { id: "DEMO-004", client: "Lucas Ferreira", phone: "(11) 95555-1004", address: "Rua dos Pinheiros, 720, Pinheiros, São Paulo - SP", total: 1380, status: "Entregue", products: "GHK-CU Biogenesis 100mg × 2" },
+  { id: "DEMO-005", client: "Camila Rodrigues", phone: "(11) 94444-1005", address: "Alameda Santos, 1500, Jardins, São Paulo - SP", total: 2850, status: "Pronto para entrega", products: "Botox Dysport 500UI × 3" },
+  { id: "DEMO-006", client: "Bruno Santos", phone: "(11) 93333-1006", address: "Rua Bela Cintra, 320, Consolação, São Paulo - SP", total: 1190, status: "Em rota", products: "GHK-CU Alluvi × 1" },
+  { id: "DEMO-007", client: "Juliana Mendes", phone: "(11) 92222-1007", address: "Rua Vergueiro, 900, Vila Mariana, São Paulo - SP", total: 950, status: "Pendente", products: "Botox Dysport 500UI × 1" },
 ];
 
 export function MockRoutesTab() {
