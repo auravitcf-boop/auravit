@@ -41,7 +41,7 @@ export function StopCard({
     : "A combinar";
 
   return (
-    <div className={`glass-panel rounded-2xl p-4 ${done ? "opacity-60" : ""}`}>
+    <div className={`surface border border-white/5 rounded-2xl p-4 ${done ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export function StopCard({
               <ChevronDown className="h-3 w-3 opacity-50" />
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="glass border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1 w-48">
+            <DropdownMenuContent align="end" className="glass border-white/10 bg-[#1b1e22]/95 backdrop-blur-xl rounded-2xl p-1 w-48">
               <div className="px-2 py-1.5 text-[10px] font-bold text-white/30 uppercase tracking-widest">Alterar Pagamento</div>
               {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
                 <DropdownMenuItem

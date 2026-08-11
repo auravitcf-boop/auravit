@@ -406,14 +406,18 @@
 
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
-.admin-shell {
+.admin-shell, .minha-conta-shell, .rotas-shell {
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;
   --admin-border: rgba(255, 255, 255, 0.07);
   --admin-border-strong: rgba(255, 255, 255, 0.12);
 }
 .admin-shell .surface,
-.admin-shell .surface-muted {
+.minha-conta-shell .surface,
+.rotas-shell .surface,
+.admin-shell .surface-muted,
+.minha-conta-shell .surface-muted,
+.rotas-shell .surface-muted {
   background: rgba(255, 255, 255, 0.035) !important;
   border-color: var(--admin-border) !important;
   backdrop-filter: blur(20px) saturate(110%);
@@ -422,7 +426,9 @@
     0 16px 40px rgba(0, 0, 0, 0.18) !important;
   color: #a1a7ae;
 }
-.admin-shell .surface-hover:hover {
+.admin-shell .surface-hover:hover,
+.minha-conta-shell .surface-hover:hover,
+.rotas-shell .surface-hover:hover {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: var(--admin-border-strong) !important;
   box-shadow:
@@ -430,50 +436,92 @@
     0 24px 48px rgba(0, 0, 0, 0.22) !important;
 }
 .admin-shell .surface .text-foreground,
+.minha-conta-shell .surface .text-foreground,
+.rotas-shell .surface .text-foreground,
 .admin-shell .surface .num,
-.admin-shell .surface-muted .text-foreground {
+.minha-conta-shell .surface .num,
+.rotas-shell .surface .num,
+.admin-shell .surface-muted .text-foreground,
+.minha-conta-shell .surface-muted .text-foreground,
+.rotas-shell .surface-muted .text-foreground {
   color: #f1f3f5 !important;
 }
 .admin-shell .surface .text-muted-foreground,
+.minha-conta-shell .surface .text-muted-foreground,
+.rotas-shell .surface .text-muted-foreground,
 .admin-shell .surface-muted .text-muted-foreground,
-.admin-shell .eyebrow {
+.minha-conta-shell .surface-muted .text-muted-foreground,
+.rotas-shell .surface-muted .text-muted-foreground,
+.admin-shell .eyebrow,
+.minha-conta-shell .eyebrow,
+.rotas-shell .eyebrow {
   color: #8b9198 !important;
 }
 /* Neutralise bright white / secondary utility backgrounds inside admin — all get glass */
 .admin-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
+.minha-conta-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
+.rotas-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
 .admin-shell .bg-card,
+.minha-conta-shell .bg-card,
+.rotas-shell .bg-card,
 .admin-shell .bg-background,
+.minha-conta-shell .bg-background,
+.rotas-shell .bg-background,
 .admin-shell [class*="bg-secondary"]:not(.status-pill),
-.admin-shell [class*="bg-muted"] {
+.minha-conta-shell [class*="bg-secondary"]:not(.status-pill),
+.rotas-shell [class*="bg-secondary"]:not(.status-pill),
+.admin-shell [class*="bg-muted"],
+.minha-conta-shell [class*="bg-muted"],
+.rotas-shell [class*="bg-muted"] {
   background: rgba(255, 255, 255, 0.035) !important;
   background-color: transparent !important;
   color: #a1a7ae;
 }
 /* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
 .admin-shell [class*="hover:bg-secondary"]:hover,
-.admin-shell [class*="hover\\:bg-secondary"]:hover {
+.admin-shell [class*="hover\\:bg-secondary"]:hover,
+.minha-conta-shell [class*="hover:bg-secondary"]:hover,
+.minha-conta-shell [class*="hover\\:bg-secondary"]:hover,
+.rotas-shell [class*="hover:bg-secondary"]:hover,
+.rotas-shell [class*="hover\\:bg-secondary"]:hover {
   background: rgba(255, 255, 255, 0.055) !important;
   color: #f1f3f5 !important;
 }
 
 .admin-shell [class*="border-border"],
 .admin-shell .border-input,
-.admin-shell .border-dashed {
+.admin-shell .border-dashed,
+.minha-conta-shell [class*="border-border"],
+.minha-conta-shell .border-input,
+.minha-conta-shell .border-dashed,
+.rotas-shell [class*="border-border"],
+.rotas-shell .border-input,
+.rotas-shell .border-dashed {
   border-color: var(--admin-border) !important;
 }
 /* Inputs, tables and generic panels adopt the dark charcoal glass */
 .admin-shell input,
 .admin-shell select,
-.admin-shell textarea {
+.admin-shell textarea,
+.minha-conta-shell input,
+.minha-conta-shell select,
+.minha-conta-shell textarea,
+.rotas-shell input,
+.rotas-shell select,
+.rotas-shell textarea {
   background: rgba(255, 255, 255, 0.045) !important;
   border-color: var(--admin-border) !important;
   color: #f1f3f5 !important;
 }
 .admin-shell input::placeholder,
-.admin-shell textarea::placeholder { color: #737980 !important; }
-.admin-shell table { color: #a1a7ae; }
-.admin-shell thead { color: #8b9198; }
-.admin-shell tr { border-color: var(--admin-border) !important; }
+.admin-shell textarea::placeholder,
+.minha-conta-shell input::placeholder,
+.minha-conta-shell textarea::placeholder,
+.rotas-shell input::placeholder,
+.rotas-shell textarea::placeholder { color: #737980 !important; }
+.admin-shell table, .minha-conta-shell table, .rotas-shell table { color: #a1a7ae; }
+.admin-shell thead, .minha-conta-shell thead, .rotas-shell thead { color: #8b9198; }
+.admin-shell tr, .minha-conta-shell tr, .rotas-shell tr { border-color: var(--admin-border) !important; }
 
 /* Icons inside admin content adopt the dark charcoal theme palette */
 .admin-shell main .text-foreground,

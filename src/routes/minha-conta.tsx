@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Heart, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag, User } from "lucide-react";
+import { Heart, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag, User, MapPin, CreditCard, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/Logo";
@@ -18,7 +18,7 @@ import {
 } from "@/hooks/useDb";
 import { cartStorage } from "@/services/storage";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
-import { cartKey, ORDER_STATUS_LABEL, type Order, type Product } from "@/types";
+import { cartKey, ORDER_STATUS_LABEL, type Order, type Product, type Client } from "@/types";
 
 type TabValue = "orders" | "favorites" | "profile";
 
@@ -93,21 +93,21 @@ function MyAccountPage() {
 
 
   return (
-    <div className="min-h-screen bg-secondary/20">
-      {/* Header (matches home) */}
-      <header className="sticky top-0 z-30 border-b border-white/40 bg-white/85 backdrop-blur-xl">
+    <div className="min-h-screen minha-conta-shell admin-shell">
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
           <Link to="/"><Logo tagline={false} /></Link>
-          <nav className="ml-auto flex items-center gap-1.5 text-[13px] font-medium text-foreground/80">
-            <Link to="/" className="hidden rounded-md px-3 py-1.5 hover:text-foreground sm:inline-flex">Catálogo</Link>
+          <nav className="ml-auto flex items-center gap-3 text-[13px] font-medium">
+            <Link to="/" className="text-white/60 hover:text-white transition-colors">Catálogo</Link>
             {isAdmin && (
-              <Link to="/admin" className="inline-flex h-9 items-center justify-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground shadow-sm hover:opacity-90">
+              <Link to="/admin" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary/20 px-3 text-xs font-medium text-primary hover:bg-primary/30 transition-all border border-primary/20">
                 <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> Admin
               </Link>
             )}
             <button
               onClick={handleSignOut}
-              className="inline-flex h-9 items-center rounded-full border border-border/60 bg-white/70 px-3 text-xs font-medium text-foreground/80 hover:text-foreground"
+              className="inline-flex h-9 items-center rounded-xl border border-white/5 bg-white/5 px-3 text-xs font-medium text-white/60 hover:text-white hover:bg-white/10 transition-all"
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" /> Sair
             </button>
@@ -115,111 +115,122 @@ function MyAccountPage() {
         </div>
       </header>
 
-      {/* Hero azul (mesma linguagem da home) */}
-      <section className="relative overflow-hidden gradient-brand text-primary-foreground">
-        <div className="pointer-events-none absolute inset-0 opacity-30 [background:radial-gradient(1200px_400px_at_10%_-20%,white,transparent),radial-gradient(800px_300px_at_100%_120%,white,transparent)]" />
-        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary-foreground/80">Minha conta</p>
-          <div className="mt-3 flex flex-wrap items-center gap-5">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur-md ring-1 ring-white/30">
-              <span className="font-display text-xl">{initials}</span>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden py-12 border-b border-white/5 bg-[#0d0d0f]">
+        <div className="pointer-events-none absolute inset-0 [background:radial-gradient(1000px_400px_at_10%_-10%,rgba(22,131,247,0.1),transparent)]" />
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="flex items-center gap-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary shadow-[0_0_30px_-5px_rgba(22,131,247,0.3)]">
+                <span className="font-display text-2xl font-bold">{initials}</span>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">Área do Cliente</p>
+                <h1 className="font-display text-4xl font-bold text-white">Olá{firstName ? `, ${firstName}` : ""} 👋</h1>
+                <p className="mt-2 text-sm text-white/40">Gerencie seus pedidos e informações pessoais.</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h1 className="font-display text-3xl sm:text-4xl">Olá{firstName ? `, ${firstName}` : ""} 👋</h1>
-              <p className="mt-1 text-sm text-primary-foreground/80">Acompanhe seus pedidos, favoritos e dados de contato.</p>
+            <div className="flex gap-4">
+              <div className="surface rounded-2xl p-4 min-w-[120px] text-center">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-1">Pedidos</p>
+                <p className="font-display text-2xl font-bold text-white">{orders.length}</p>
+              </div>
+              <div className="surface rounded-2xl p-4 min-w-[120px] text-center">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-1">Favoritos</p>
+                <p className="font-display text-2xl font-bold text-white">{favProducts.length}</p>
+              </div>
             </div>
           </div>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <StatCard icon={<Package className="h-4 w-4" />} label="Pedidos" value={String(orders.length)} />
-            <StatCard icon={<Heart className="h-4 w-4" />} label="Favoritos" value={String(favProducts.length)} />
-          </div>
-
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as TabValue); window.history.replaceState(null, "", `/minha-conta?tab=${v}`); }} className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-3 rounded-full bg-white/70 p-1 shadow-sm ring-1 ring-border/60 backdrop-blur">
-            <TabsTrigger value="orders" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Package className="mr-1.5 h-4 w-4" />Pedidos</TabsTrigger>
-            <TabsTrigger value="favorites" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Heart className="mr-1.5 h-4 w-4" />Favoritos</TabsTrigger>
-            <TabsTrigger value="profile" className="rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><User className="mr-1.5 h-4 w-4" />Perfil</TabsTrigger>
+          <TabsList className="flex w-fit rounded-xl bg-white/5 p-1 border border-white/5 mb-8">
+            <TabsTrigger value="orders" className="rounded-lg px-6 py-2 text-xs font-semibold data-[state=active]:bg-primary data-[state=active]:text-white transition-all"><Package className="mr-2 h-3.5 w-3.5" />Pedidos</TabsTrigger>
+            <TabsTrigger value="favorites" className="rounded-lg px-6 py-2 text-xs font-semibold data-[state=active]:bg-primary data-[state=active]:text-white transition-all"><Heart className="mr-2 h-3.5 w-3.5" />Favoritos</TabsTrigger>
+            <TabsTrigger value="profile" className="rounded-lg px-6 py-2 text-xs font-semibold data-[state=active]:bg-primary data-[state=active]:text-white transition-all"><UserRound className="mr-2 h-3.5 w-3.5" />Perfil</TabsTrigger>
           </TabsList>
 
           {/* PEDIDOS */}
-          <TabsContent value="orders" className="mt-6">
+          <TabsContent value="orders" className="space-y-4">
             {orders.length === 0 ? (
               <EmptyState
-                title="Você ainda não fez pedidos"
-                text="Explore o catálogo e faça seu primeiro pedido."
-                action={<Link to="/" className="inline-flex items-center rounded-full gradient-brand px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm">
-                  <ShoppingBag className="mr-1.5 h-4 w-4" /> Ir ao catálogo
+                title="Sem pedidos"
+                text="Você ainda não realizou nenhum pedido em nosso catálogo."
+                action={<Link to="/" className="inline-flex items-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform">
+                  <ShoppingBag className="mr-2 h-4 w-4" /> Ver catálogo
                 </Link>}
               />
             ) : (
-              <ul className="grid gap-3">
+              <div className="grid gap-4">
                 {orders.map((o) => (
-                  <li key={o.id} className="group rounded-2xl border border-border/60 bg-white/80 p-4 shadow-sm backdrop-blur transition hover:shadow-md sm:p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/50 pb-3">
-                      <div>
-                        <div className="flex items-center gap-2">
+                  <div key={o.id} className="surface rounded-2xl p-6 hover:bg-white/[0.04] transition-all group">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/5 pb-6">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
                           <StatusBadge status={o.status} />
-                          <span className="text-xs text-muted-foreground">{formatDate(o.createdAt)}</span>
+                          <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">{formatDate(o.createdAt)}</span>
                         </div>
-                        <div className="mt-1 font-mono text-xs text-muted-foreground">Pedido #{o.id.slice(0, 8)}</div>
+                        <div className="font-mono text-[10px] text-primary/60 tracking-wider">#{o.id.slice(0, 8).toUpperCase()}</div>
                       </div>
                       <div className="text-right">
-                        <div className="font-display text-lg font-semibold tabular-nums text-primary">{brl(o.total)}</div>
-                        <div className="text-[11px] text-muted-foreground">{o.items.length} item(s)</div>
+                        <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Total do Pedido</p>
+                        <div className="font-display text-2xl font-bold tabular-nums text-white">{brl(o.total)}</div>
                       </div>
                     </div>
 
-                    <ul className="mt-3 space-y-1 text-sm">
+                    <div className="py-6 space-y-2">
                       {o.items.map((it, i) => (
-                        <li key={i} className="flex justify-between text-muted-foreground">
-                          <span className="truncate pr-2">{it.quantity}× {it.name}</span>
-                          <span className="font-display tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
-                        </li>
+                        <div key={i} className="flex justify-between text-sm">
+                          <span className="text-white/60 font-medium">{it.quantity}x {it.name}</span>
+                          <span className="font-display font-bold text-white/80 tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={() => repeatOrder(o)} className="rounded-full">
-                        <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Repetir pedido
+                    <div className="flex items-center justify-between border-t border-white/5 pt-6">
+                      <Button variant="outline" size="sm" onClick={() => repeatOrder(o)} className="rounded-xl bg-white/5 border-white/5 hover:bg-white/10 text-white/80">
+                        <RefreshCw className="mr-2 h-3.5 w-3.5" /> Repetir pedido
                       </Button>
-                      <div className="ml-auto text-[11px] text-muted-foreground">
-                        Status: <strong className="text-foreground">{ORDER_STATUS_LABEL[o.status] ?? o.status}</strong>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Status Atual</span>
+                        <span className="text-xs font-bold text-white/90">{ORDER_STATUS_LABEL[o.status] ?? o.status}</span>
                       </div>
                     </div>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </TabsContent>
 
           {/* FAVORITOS */}
-          <TabsContent value="favorites" className="mt-6">
+          <TabsContent value="favorites">
             {favProducts.length === 0 ? (
               <EmptyState
-                title="Nada favoritado ainda"
-                text="Toque no ❤ nos produtos que você gosta para salvá-los aqui."
-                action={<Link to="/" className="inline-flex items-center rounded-full gradient-brand px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm">Ver catálogo</Link>}
+                title="Sem favoritos"
+                text="Salve seus produtos preferidos para encontrá-los facilmente aqui."
+                action={<Link to="/" className="inline-flex items-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg shadow-primary/20">Explorar Catálogo</Link>}
               />
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {favProducts.map((p) => (
-                  <div key={p.id} className="group overflow-hidden rounded-2xl border border-border/60 bg-white/80 shadow-sm backdrop-blur transition hover:shadow-md">
-                    <Link to="/produto/$id" params={{ id: p.id }} className="block overflow-hidden">
+                  <div key={p.id} className="surface rounded-2xl overflow-hidden group">
+                    <Link to="/" className="block relative aspect-[4/3] overflow-hidden">
                       <img src={p.image} alt={p.name} loading="lazy" decoding="async"
-                        className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" />
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0f] to-transparent opacity-60" />
                     </Link>
-                    <div className="p-4">
-                      <h3 className="font-display text-base leading-tight">{p.name}</h3>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="font-display text-base font-semibold tabular-nums text-primary">{brl(p.price)}</span>
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-display text-base font-bold text-white line-clamp-1">{p.name}</h3>
+                        <span className="text-primary font-bold tabular-nums">{brl(p.price)}</span>
+                      </div>
+                      <p className="mt-2 text-xs text-white/40 line-clamp-2 leading-relaxed">{p.description}</p>
+                      <div className="mt-6 flex items-center justify-between">
+                        <Link to="/" className="text-[10px] font-bold text-primary uppercase tracking-widest hover:text-primary/80 transition-colors">Ver Detalhes</Link>
                         <button onClick={() => rmFav.mutate(p.id)}
-                          className="text-xs text-muted-foreground hover:text-destructive">
+                          className="flex items-center gap-1 text-[10px] font-bold text-rose-500/60 uppercase tracking-widest hover:text-rose-500 transition-colors">
                           Remover
                         </button>
                       </div>
@@ -234,12 +245,11 @@ function MyAccountPage() {
           <TabsContent value="profile" className="mt-6">
             <ProfileForm
               key={client?.id ?? "loading"}
-              initialName={client?.name ?? ""}
-              initialPhone={client?.whatsapp ?? ""}
+              initialData={client ?? {}}
               email={session.user?.email ?? ""}
-              onSave={async (name, phone) => {
-                await updateClient.mutateAsync({ name, whatsapp: phone });
-                // toast.success removed
+              onSave={async (clientData) => {
+                await updateClient.mutateAsync(clientData);
+                toast.success("Perfil atualizado!");
               }}
             />
           </TabsContent>
@@ -249,67 +259,82 @@ function MyAccountPage() {
   );
 }
 
-function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/25 bg-white/10 p-4 backdrop-blur-md">
-      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-primary-foreground">
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/70">{label}</p>
-        <p className="font-display text-xl leading-tight text-primary-foreground">{value}</p>
-      </div>
-    </div>
-  );
-}
-
 function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border/60 bg-white/70 p-10 text-center shadow-sm backdrop-blur">
-      <p className="font-display text-lg">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-      {action && <div className="mt-4">{action}</div>}
+    <div className="surface rounded-2xl border-dashed border-white/5 py-16 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/[0.02] border border-white/5 mx-auto mb-4">
+        <Package className="h-6 w-6 text-white/20" />
+      </div>
+      <p className="font-display text-xl font-bold text-white">{title}</p>
+      <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">{text}</p>
+      {action && <div className="mt-8">{action}</div>}
     </div>
   );
 }
 
 function ProfileForm({
-  initialName, initialPhone, email, onSave,
+  initialData, email, onSave,
 }: {
-  initialName: string; initialPhone: string; email: string;
-  onSave: (name: string, phone: string) => Promise<void>;
+  initialData: Partial<Client>; email: string;
+  onSave: (clientData: Partial<Client>) => Promise<void>;
 }) {
-  const [name, setName] = useState(initialName);
-  const [phone, setPhone] = useState(initialPhone ? maskPhone(initialPhone) : "");
+  const [formData, setFormData] = useState<Partial<Client>>(initialData);
+  const [phone, setPhone] = useState(initialData.whatsapp ? maskPhone(initialData.whatsapp) : "");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = name.trim().slice(0, 80);
+    const cleanName = formData.name?.trim().slice(0, 80);
     const digits = digitsOnly(phone);
-    if (cleanName.length < 2) return;
+    if (!cleanName || cleanName.length < 2) return;
     if (digits.length < 10 || digits.length > 13) return;
     setBusy(true);
-    try { await onSave(cleanName, digits); } finally { setBusy(false); }
+    try { await onSave({ ...formData, name: cleanName, whatsapp: digits }); } finally { setBusy(false); }
   };
 
-
   return (
-    <form onSubmit={submit} className="max-w-lg space-y-4 rounded-2xl border border-border/60 bg-white/80 p-6 shadow-sm backdrop-blur">
-      <div>
-        <Label>Email</Label>
-        <Input value={email} disabled className="opacity-60" />
+    <form onSubmit={submit} className="max-w-xl space-y-4 rounded-3xl border border-white/10 bg-[#1B1E22] p-8 shadow-2xl backdrop-blur-xl">
+      <h2 className="font-display text-lg font-semibold text-white">Dados Pessoais</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <Label>Email</Label>
+          <Input value={email} disabled className="mt-1.5 opacity-60 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-name">Nome Completo</Label>
+          <Input id="pf-name" value={formData.name || ""} onChange={(e) => setFormData(p => ({...p, name: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-phone">WhatsApp</Label>
+          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
+            placeholder="(11) 99999-9999" inputMode="tel" className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-cpf">CPF</Label>
+          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => setFormData(p => ({...p, cpf: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="pf-cep">CEP</Label>
+          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => setFormData(p => ({...p, cep: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-street">Rua</Label>
+          <Input id="pf-street" value={formData.street || ""} onChange={(e) => setFormData(p => ({...p, street: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-number">Número</Label>
+          <Input id="pf-number" value={formData.number || ""} onChange={(e) => setFormData(p => ({...p, number: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-neigh">Bairro</Label>
+          <Input id="pf-neigh" value={formData.neighborhood || ""} onChange={(e) => setFormData(p => ({...p, neighborhood: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
+        <div>
+          <Label htmlFor="pf-city">Cidade</Label>
+          <Input id="pf-city" value={formData.city || ""} onChange={(e) => setFormData(p => ({...p, city: e.target.value}))} className="mt-1.5 bg-[#15171A]" />
+        </div>
       </div>
-      <div>
-        <Label htmlFor="pf-name">Nome</Label>
-        <Input id="pf-name" value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div>
-        <Label htmlFor="pf-phone">WhatsApp</Label>
-        <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
-          placeholder="(11) 99999-9999" inputMode="tel" />
-      </div>
-      <Button type="submit" disabled={busy} className="rounded-full gradient-brand text-primary-foreground">
+      <Button type="submit" disabled={busy} className="w-full mt-6 rounded-xl gradient-brand shadow-lg">
         {busy ? "Salvando..." : "Salvar alterações"}
       </Button>
     </form>

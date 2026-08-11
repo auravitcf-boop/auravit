@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { CalendarDays, Lock, Truck, ShieldAlert } from "lucide-react";
+import { CalendarDays, Lock, Truck, ShieldAlert, UserRound, RefreshCw } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -81,62 +81,78 @@ function RotasPage() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-secondary/40 via-background to-background">
-      <header className="border-b border-border/60 bg-background/70 backdrop-blur-md">
+    <div className="min-h-screen rotas-shell admin-shell">
+      <header className="border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl sticky top-0 z-30">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
-          <Link to="/" aria-label="Início"><Logo /></Link>
-          <span className="text-xs text-muted-foreground">
-            {isPublicView ? "Acesso à Rota" : (me?.name ?? session?.user?.email)}
-          </span>
+          <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex flex-col items-end">
+              <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Entregador</span>
+              <span className="text-xs font-medium text-white/80">{me?.name ?? session?.user?.email}</span>
+            </div>
+            <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <UserRound className="h-4 w-4" />
+            </div>
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto max-w-3xl px-4 py-8">
-        <h1 className="font-display text-2xl">Minhas rotas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Gerencie suas entregas do dia com facilidade e segurança.
-        </p>
+      <main className="container mx-auto max-w-3xl px-4 py-10">
+        <div className="mb-10">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">Logística</p>
+          <h1 className="font-display text-3xl font-bold text-white">Minhas rotas</h1>
+          <p className="mt-2 text-sm text-white/40">
+            Acompanhe e gerencie suas entregas do dia.
+          </p>
+        </div>
 
         {!me && !isPublicView && !isAdmin ? (
-          <div className="glass mt-8 rounded-3xl p-10 text-center">
-            <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 font-display">Conta sem entregador vinculado</p>
-            <p className="mt-1 text-sm text-muted-foreground">Peça ao administrador para vincular seu login a um entregador.</p>
-            <Button asChild variant="outline" className="mt-4"><Link to="/">Voltar ao início</Link></Button>
+          <div className="surface rounded-3xl p-12 text-center border-dashed border-white/5">
+            <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <Lock className="h-8 w-8 text-white/20" />
+            </div>
+            <h2 className="font-display text-xl font-bold text-white">Acesso Restrito</h2>
+            <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">Sua conta ainda não possui um entregador vinculado. Solicite acesso ao administrador.</p>
+            <Button asChild variant="outline" className="mt-8 rounded-xl bg-white/5 border-white/5 text-white/80"><Link to="/">Voltar ao início</Link></Button>
           </div>
         ) : isLoading ? (
-          <div className="mt-8 text-sm text-muted-foreground">Carregando rotas…</div>
+          <div className="flex items-center gap-3 text-sm text-white/40 bg-white/[0.02] p-6 rounded-2xl border border-white/5">
+            <RefreshCw className="h-4 w-4 animate-spin text-primary" />
+            Sincronizando rotas...
+          </div>
         ) : routes.length === 0 ? (
-          <div className="glass mt-8 rounded-3xl p-10 text-center">
-            <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 font-display">Nenhuma rota ativa no momento</p>
-            <p className="mt-1 text-sm text-muted-foreground">Assim que o administrador liberar, ela aparece aqui.</p>
+          <div className="surface rounded-3xl p-12 text-center border-dashed border-white/5">
+            <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <Truck className="h-8 w-8 text-white/20" />
+            </div>
+            <h2 className="font-display text-xl font-bold text-white">Nenhuma rota ativa</h2>
+            <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">Não há rotas liberadas para você no momento. Aguarde o despacho.</p>
           </div>
         ) : (
-          <div className="mt-6 space-y-5">
+          <div className="space-y-6">
             {routes.map((r) => {
               const total = r.stops.reduce((s, x) => s + x.amount, 0);
-              const done = r.stops.filter((s) => s.done).length;
+              const doneCount = r.stops.filter((s) => s.done).length;
               return (
-                <section key={r.id} className="glass rounded-3xl p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-lg">{r.name}</h2>
-                      <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="h-3.5 w-3.5" />
+                <section key={r.id} className="surface rounded-3xl p-6 overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+                    <div className="space-y-2">
+                      <h2 className="font-display text-xl font-bold text-white">{r.name}</h2>
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/20 uppercase tracking-widest bg-white/[0.03] px-2 py-1 rounded-lg">
+                          <CalendarDays className="h-3 w-3" />
                           {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                         </span>
-                        <span>{done}/{r.stops.length} entregues</span>
+                        <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{doneCount}/{r.stops.length} concluídas</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[11px] text-muted-foreground">Total a cobrar</div>
-                      <div className="font-display text-xl font-bold tabular-nums">{brl(total)}</div>
+                      <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Total da Rota</p>
+                      <div className="font-display text-2xl font-bold tabular-nums text-white">{brl(total)}</div>
                     </div>
                   </div>
 
-                  <div className="mt-4 space-y-3">
+                  <div className="space-y-4">
                     {r.stops.map((s, i) => (
                       <StopCard key={s.id} index={i} clientName={s.clientName} whatsapp={s.whatsapp}
                         address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} done={s.done}

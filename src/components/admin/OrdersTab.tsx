@@ -44,15 +44,14 @@ const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const local = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
+  return local.toISOString().slice(0, 16);
 }
 
 function parseDateInput(s: string, fallback: Date): number {
   if (!s) return fallback.getTime();
-  const [y, m, d] = s.split("-").map(Number);
-  if (!y || !m || !d) return fallback.getTime();
-  const now = new Date();
-  return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? fallback.getTime() : d.getTime();
 }
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
@@ -151,7 +150,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
@@ -206,7 +205,7 @@ export function OrdersTab() {
                           <WhatsAppButton
                             phone={o.clientPhone}
                             message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
-                            size="sm"
+                            className="h-9 px-4 rounded-xl text-[11px] font-bold uppercase tracking-wider shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
                           />
                           <div className="flex-1" />
                           <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Histórico">
@@ -919,11 +918,11 @@ function OrderFormDialog({
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Data do Pedido</Label>
-                    <Input type="datetime-local" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    <Input type="datetime-local" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] [color-scheme:dark]" />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Previsão de Entrega</Label>
-                    <Input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    <Input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] [color-scheme:dark]" />
                   </div>
 
                 </div>

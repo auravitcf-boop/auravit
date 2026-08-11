@@ -13,7 +13,7 @@ import {
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
 } from "@/services/db";
-import type { Deliverer, DiscountType, Expense, OrderItem, PaymentMethod, Product } from "@/types";
+import type { Client, Deliverer, DiscountType, Expense, OrderItem, PaymentMethod, Product } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
@@ -180,7 +180,7 @@ export function useMyClientMutations() {
   const qc = useQueryClient();
   return {
     update: useMutation({
-      mutationFn: (patch: { name?: string; whatsapp?: string }) => updateMyClient(patch),
+      mutationFn: (patch: Partial<Client>) => updateMyClient(patch),
       onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
     }),
   };
