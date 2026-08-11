@@ -1,5 +1,6 @@
 import { type Order } from "@/types";
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 
 import {
   Activity, Bike, Boxes, CheckCircle2, Clock, DollarSign,
@@ -9,7 +10,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
-import { RoutesTab } from "./RoutesTab";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,7 +159,6 @@ export function OperationTab() {
         </div>
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
             <div key={r.id} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{r.delivererName || "Sem entregador"}</span>
