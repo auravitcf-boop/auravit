@@ -8,10 +8,12 @@ import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyDeliverer, useRoutes, useRouteMutations } from "@/hooks/useRoutes";
 import { StopCard } from "@/components/routes/StopCard";
+import { MockRoutesTab } from "@/components/admin/MockRoutesTab";
 
 export const Route = createFileRoute("/rotas")({
-  validateSearch: (search: Record<string, unknown>): { id?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { id?: string; demo?: boolean } => ({
     id: (search.id as string) || undefined,
+    demo: search.demo === true || search.demo === "true",
   }),
   head: () => ({
     meta: [
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/rotas")({
 
 function RotasPage() {
   const navigate = useNavigate();
-  const { id: routeId } = Route.useSearch();
+  const { id: routeId, demo: isDemo } = Route.useSearch();
   const { session, loading, isAdmin } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes();
@@ -79,6 +81,27 @@ function RotasPage() {
     );
   }
 
+
+  if (isDemo) {
+    return (
+      <div className="min-h-screen rotas-shell admin-shell bg-[#15171A]">
+        <MockRoutesTab />
+        <div className="fixed bottom-6 right-6 z-50">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="rounded-full bg-amber-500/10 border-amber-500/20 text-amber-500 backdrop-blur-xl hover:bg-amber-500/20"
+            onClick={() => {
+              navigate({ to: "/rotas", search: { demo: undefined }, replace: true });
+              window.location.reload();
+            }}
+          >
+            Sair do Modo Demo
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen rotas-shell admin-shell">
