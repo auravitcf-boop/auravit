@@ -52,9 +52,10 @@ export function WhatsAppButton({
       onClick={openWa}
       title="Abrir conversa no WhatsApp"
       aria-label="Enviar mensagem no WhatsApp"
-      className={`inline-flex ${dim} items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm transition hover:brightness-110 hover:shadow-md ${className}`}
+      className={`inline-flex ${className.includes('h-') ? '' : dim} items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm transition hover:brightness-110 hover:shadow-md ${className}`}
     >
       <MessageCircle className={icon} strokeWidth={2.4} />
+      {className.includes('px-') && <span className="ml-2">WhatsApp</span>}
     </a>
   );
 }
