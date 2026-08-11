@@ -614,12 +614,14 @@ function OrderFormDialog({
     if (items.length === 0) return toast.error("Adicione ao menos um item");
     onSubmit({
       clientId, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
+      email, cpf, cep, street, number, complement, neighborhood, city, state,
       items: items.map(({ _key, ...rest }) => rest),
       discountType: dt, discountValue: dv, deliveryFee,
       status, notes,
       createdAt: parseDateInput(orderDate, new Date()),
       deliveryDate: deliveryDate || null,
-    });
+    } as any);
+
 
     if (mode === "create") reset();
   };
