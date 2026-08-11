@@ -425,7 +425,7 @@ function OrderExpanded({
         </div>
         {changed && (
           <div className="mt-3 flex justify-end">
-            <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="gradient-brand text-primary-foreground">
+            <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
               Salvar alterações
             </Button>
           </div>
