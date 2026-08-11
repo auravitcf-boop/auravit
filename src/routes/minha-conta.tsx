@@ -256,23 +256,7 @@ function MyAccountPage() {
     </Tabs>
   </div>
 </div>
-
-          {/* PERFIL */}
-          <TabsContent value="profile" className="mt-6">
-            <ProfileForm
-              key={client?.id ?? "loading"}
-              initialData={client ?? {}}
-              email={session.user?.email ?? ""}
-              onSave={async (clientData) => {
-                await updateClient.mutateAsync(clientData);
-                toast.success("Perfil atualizado!");
-              }}
-            />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
-  );
+);
 }
 
 function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
