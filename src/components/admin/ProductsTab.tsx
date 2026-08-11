@@ -32,6 +32,22 @@ import { productAmpouleProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
+        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
+        <div className="mt-4 h-px bg-white/10" />
+      </div>
+      <div className="space-y-4">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
   description: z.string().trim().max(400, "Descrição muito longa").optional().transform((v) => v ?? ""),
