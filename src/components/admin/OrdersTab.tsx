@@ -1,15 +1,16 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { 
   ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package, 
-  UserPlus, Minus, User, Phone, CreditCard, Mail, MapPin, Building 
+  UserPlus, Minus, User, Phone, CreditCard, Mail, MapPin, Building, ChevronRight, Check,
+  AlertCircle, ArrowRight, LayoutList
 } from "lucide-react";
 
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-
-import type { DiscountType, Order, OrderItem, OrderStatus, Product } from "@/types";
+import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client } from "@/types";
+import type { OrderInput } from "@/services/db";
 import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
@@ -31,11 +32,13 @@ import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
 
 import {
-  useOrders, useOrderMutations, useProducts, useClients, useClientMutations,
+  useOrders, useOrderMutations, useProducts, useClients, useClientMutations, useAppSettings
 } from "@/hooks/useDb";
 import { OrderMessageDialog } from "./OrderMessageDialog";
+import { OrderForm } from "./OrderForm";
 
 const STATUSES: OrderStatus[] = [
   "pending", "confirmed", "delivering", "delivered", "cancelled",
@@ -83,7 +86,7 @@ export function OrdersTab() {
   const { data: orders = [] } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
-  const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
+  const { setStatus, remove, create: createMutation, update: updateMutation, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
 
   const [q, setQ] = useState("");
@@ -130,14 +133,14 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border/10 bg-white/5 pl-9 text-sm text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10" />
+            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#1683f7] text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
-                  : "border border-border/10 bg-white/5 text-[#8b9198] hover:border-[#1683f7]/30 hover:text-[#f1f3f5]"}`}>
+                  : "border border-white/10 bg-white/5 text-[#8b9198] hover:border-[#1683f7]/30 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -234,75 +237,42 @@ export function OrdersTab() {
         </div>
       )}
 
-      <OrderFormDialog
-        open={creating}
-        mode="create"
-        initial={null}
-        onClose={() => setCreating(false)}
-        products={products}
-        clients={clients}
-        onSubmit={async (input) => {
-          try {
-            let clientId = input.clientId ?? null;
-            if (!clientId && input.clientPhone && input.clientName) {
-              const c = await upsertClient.mutateAsync({ 
-                name: input.clientName, 
-                whatsapp: input.clientPhone,
-                email: (input as any).email || "",
-                cpf: (input as any).cpf || "",
-                cep: (input as any).cep || "",
-                street: (input as any).street || "",
-                number: (input as any).number || "",
-                complement: (input as any).complement || "",
-                neighborhood: (input as any).neighborhood || "",
-                city: (input as any).city || "",
-                state: (input as any).state || ""
-              });
+      <Dialog open={creating} onOpenChange={setCreating}>
+        <DialogContent className="admin-shell-content glass-strong p-0 max-w-lg overflow-hidden h-[90vh]">
+          <OrderForm
+            products={products}
+            clients={clients}
+            onClose={() => setCreating(false)}
+            onSubmit={async (input) => {
+              try {
+                const created = await createMutation.mutateAsync(input);
+                toast.success("Pedido criado");
+                setCreating(false);
+                if (created) setMessageFor(created);
+              } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
-              clientId = c.id;
-            }
-            const created = await create.mutateAsync({ ...input, clientId });
-            toast.success("Pedido criado");
-            setCreating(false);
-            if (created) setMessageFor(created);
-          } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
-        }}
-      />
-
-      <OrderFormDialog
-        open={!!editing}
-        mode="edit"
-        initial={editing}
-        onClose={() => setEditing(null)}
-        products={products}
-        clients={clients}
-        onSubmit={async (input) => {
-          if (!editing) return;
-          try {
-            let clientId = input.clientId ?? null;
-            if (!clientId && input.clientPhone && input.clientName) {
-              const c = await upsertClient.mutateAsync({ 
-                name: input.clientName, 
-                whatsapp: input.clientPhone,
-                email: (input as any).email || "",
-                cpf: (input as any).cpf || "",
-                cep: (input as any).cep || "",
-                street: (input as any).street || "",
-                number: (input as any).number || "",
-                complement: (input as any).complement || "",
-                neighborhood: (input as any).neighborhood || "",
-                city: (input as any).city || "",
-                state: (input as any).state || ""
-              });
-              clientId = c.id;
-            }
-
-            await update.mutateAsync({ id: editing.id, input: { ...input, clientId } });
-            toast.success("Pedido atualizado");
-            setEditing(null);
-          } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
-        }}
-      />
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="admin-shell-content glass-strong p-0 max-w-lg overflow-hidden h-[90vh]">
+          <OrderForm
+            initial={editing}
+            products={products}
+            clients={clients}
+            onClose={() => setEditing(null)}
+            onSubmit={async (input) => {
+              if (!editing) return;
+              try {
+                await updateMutation.mutateAsync({ id: editing.id, input });
+                toast.success("Pedido atualizado");
+                setEditing(null);
+              } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
@@ -345,7 +315,7 @@ function OrderStatusHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="glass-strong max-w-md">
+      <DialogContent className="admin-shell-content glass-strong max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
         </DialogHeader>
@@ -398,137 +368,77 @@ function OrderExpanded({
     setItems((cur) => cur.map((it) => (it.id === id ? { ...it, ...patch, lineTotal: computeLineTotal({ ...it, ...patch }) } : it)));
 
   return (
-    <div className="border-t border-border/10 bg-white/[0.03] p-4 animate-fade-in">
-      <div className="mb-3 text-xs text-[#8b9198]">
-        Contato: <span className="num font-bold text-[#f1f3f5]">{order.clientPhone}</span>
-      </div>
-
-      <ul className="space-y-2">
-        {items.map((it) => (
-          <li key={it.id} className="rounded-lg border border-border/10 bg-white/5 p-3">
-            <div className="flex items-center justify-between gap-3">
+    <div className="border-t border-white/5 bg-white/[0.01] p-4 animate-in fade-in slide-in-from-top-2">
+      <div className="space-y-4">
+        <ul className="space-y-2">
+          {items.map((it) => (
+            <li key={it.id} className="flex items-center justify-between rounded-xl bg-white/[0.03] p-3 border border-white/5">
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[#f1f3f5]">{it.name}</div>
-                <div className="num text-[11px] text-[#8b9198]">
-                  {it.quantity}× {brl(it.price)}
+                <div className="text-xs font-bold text-[#f1f3f5]">{it.name}</div>
+                <div className="num text-[10px] text-[#8b9198]">
+                  {it.quantity} × {brl(it.price)}
                 </div>
               </div>
-              <div className="num text-sm font-bold text-[#f1f3f5]">{brl(computeLineTotal(it))}</div>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[#8b9198]">Desconto item:</span>
-              <Select value={it.itemDiscountType ?? "none"} onValueChange={(v) => patchItem(it.id!, { itemDiscountType: v as DiscountType })}>
-              <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
-                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">%</SelectItem>
-              </SelectContent>
-              </Select>
-              <Input type="number" min={0} step="0.01"
-                value={it.itemDiscountValue ?? 0}
-                onChange={(e) => patchItem(it.id!, { itemDiscountValue: Number(e.target.value) })}
-                disabled={(it.itemDiscountType ?? "none") === "none"}
-                className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
-            </div>
-          </li>
-        ))}
-      </ul>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1">
+                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-[#8b9198] hover:text-[#f1f3f5]"><Minus className="h-3 w-3" /></button>
+                  <span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span>
+                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-[#8b9198] hover:text-[#f1f3f5]"><Plus className="h-3 w-3" /></button>
+                </div>
+                <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
 
-      <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm backdrop-blur-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-[#8b9198]">Subtotal</span>
-          <span className="num text-[#f1f3f5]">{brl(totals.subtotal)}</span>
-        </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/5 mt-2">
           <div className="flex items-center gap-2">
-            <Percent className="h-3.5 w-3.5 text-[#8b9198]" />
-            <span className="text-xs text-[#8b9198]">Desconto pedido</span>
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
               <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
-                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Nenhum</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">R$</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">%</SelectItem>
+                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sem desc.</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Valor (R$)</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Perc. (%)</SelectItem>
               </SelectContent>
             </Select>
-            <Input type="number" min={0} step="0.01" value={dv} disabled={dt === "none"}
-              onChange={(e) => setDv(Number(e.target.value))}
-              className="h-7 w-24 text-[11px] border-border/10 bg-white/5 text-[#f1f3f5]" />
+            {dt !== "none" && (
+              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-white/10 bg-white/5 text-xs text-[#f1f3f5]" />
+            )}
           </div>
-          <span className="num text-[#19c987]">−{brl(totals.discountAmount)}</span>
-        </div>
-        {(order.deliveryFee ?? 0) > 0 && (
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-[#8b9198]">Taxa de entrega</span>
-            <span className="num text-[#f1f3f5]">+{brl(order.deliveryFee)}</span>
-          </div>
-        )}
-        <div className="mt-2 flex items-center justify-between border-t border-border/10 pt-2 font-bold">
-          <span className="text-[#f1f3f5]">Total</span>
-          <span className="num text-[#1683f7]">{brl(totals.total)}</span>
-        </div>
-        <div className="mt-3 grid gap-2 rounded-lg border border-border/10 bg-white/[0.03] p-3 text-[12px] sm:grid-cols-3">
-          <div className="flex items-center justify-between sm:block">
-            <span className="text-[#8b9198]">Custo estimado</span>
-            <div className="num font-bold text-[#f1f3f5]">{brl(cost)}</div>
-          </div>
-          <div className="flex items-center justify-between sm:block">
-            <span className="text-[#8b9198]">Lucro</span>
-            <div className={`num font-bold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>{brl(profit)}</div>
-          </div>
-          <div className="flex items-center justify-between sm:block">
-            <span className="text-[#8b9198]">Margem</span>
-            <div className={`num font-bold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>{(margin * 100).toFixed(1)}%</div>
+          <div className="text-right">
+            <div className="num text-xs font-bold text-[#f1f3f5]">{brl(totals.total)}</div>
+            <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
           </div>
         </div>
+
         {changed && (
-          <div className="mt-3 flex justify-end">
-            <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
-              Salvar alterações
-            </Button>
-          </div>
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+            Salvar alterações
+          </Button>
         )}
       </div>
     </div>
   );
 }
 
-// ---------- New order dialog ----------
 type DraftItem = OrderItem & { _key: string };
 
-type OrderFormInput = {
-  clientId: string | null;
-  clientName: string;
-  clientPhone: string;
-  items: OrderItem[];
-  discountType: DiscountType;
-  discountValue: number;
-  deliveryFee: number;
-  status: OrderStatus;
-  notes?: string;
-  createdAt: number;
-  deliveryDate: string | null;
-};
-
-
 function OrderFormDialog({
-  open, mode, initial, onClose, products, clients, onSubmit,
+  open, mode, initial, onClose, onSubmit, products, clients,
 }: {
   open: boolean;
   mode: "create" | "edit";
   initial: Order | null;
   onClose: () => void;
+  onSubmit: (input: OrderInput) => Promise<void>;
   products: Product[];
-  clients: { id: string; name: string; whatsapp: string }[];
-  onSubmit: (input: OrderFormInput) => void;
+  clients: Client[];
 }) {
-  const { create, update } = useOrderMutations();
-
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [email, setEmail] = useState("");
+
   const [cpf, setCpf] = useState("");
   const [cep, setCep] = useState("");
   const [street, setStreet] = useState("");
@@ -940,16 +850,9 @@ function OrderFormDialog({
 
           <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
             <div className="flex w-full items-center justify-between">
-              <Button variant="ghost" onClick={onClose} disabled={create.isPending || update.isPending} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-              <Button onClick={submit} disabled={create.isPending || update.isPending} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
-                {create.isPending || update.isPending ? (
-                  <span className="flex items-center gap-2">
-                    <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                    {isEdit ? "Salvando..." : "Criando..."}
-                  </span>
-                ) : (
-                  isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"
-                )}
+              <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
+              <Button onClick={submit} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
+                {isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"}
               </Button>
             </div>
           </DialogFooter>

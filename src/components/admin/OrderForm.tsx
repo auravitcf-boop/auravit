@@ -1,0 +1,142 @@
+import { useState, useMemo } from "react";
+import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { brl } from "@/utils/format";
+import type { Order, OrderItem, Product, Client, DiscountType } from "@/types";
+import { computeOrderTotals, computeLineTotal } from "@/types";
+import { cn } from "@/lib/utils";
+
+export function OrderForm({
+  initial,
+  products,
+  clients,
+  onClose,
+  onSubmit,
+}: {
+  initial?: Order | null;
+  products: Product[];
+  clients: Client[];
+  onClose: () => void;
+  onSubmit: (input: any) => Promise<void>;
+}) {
+  const [clientId, setClientId] = useState(initial?.clientId || "");
+  const [items, setItems] = useState<OrderItem[]>(initial?.items || []);
+  const [discountType, setDiscountType] = useState<DiscountType>(initial?.discountType || "none");
+  const [discountValue, setDiscountValue] = useState(initial?.discountValue || 0);
+  const [deliveryFee, setDeliveryFee] = useState(initial?.deliveryFee || 0);
+  const [notes, setNotes] = useState(initial?.notes || "");
+  const [clientSearch, setClientSearch] = useState("");
+  const [selectedClient, setSelectedClient] = useState<Client | null>(
+    clients.find((c) => c.id === initial?.clientId) || null
+  );
+
+  const filteredClients = useMemo(() => {
+    if (!clientSearch.trim()) return [];
+    return clients.filter((c) => 
+      c.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      c.whatsapp.toLowerCase().includes(clientSearch.replace(/\D/g, ""))
+    );
+  }, [clientSearch, clients]);
+
+  const totals = computeOrderTotals(items, discountType, discountValue, deliveryFee);
+
+  const handleCreateOrder = async () => {
+    if (!selectedClient) return;
+    await onSubmit({
+      clientId: selectedClient.id,
+      clientName: selectedClient.name,
+      clientPhone: selectedClient.whatsapp,
+      items,
+      discountType,
+      discountValue,
+      deliveryFee,
+      notes,
+    });
+  };
+
+  return (
+    <div className="flex h-full flex-col bg-[#15171A] text-[#F1F3F5]">
+      <div className="flex-1 overflow-y-auto p-6 space-y-8">
+        {/* CLIENTE */}
+        <div className="space-y-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Cliente</h3>
+          {!selectedClient ? (
+            <div className="relative">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-[#8b9198]" />
+              <Input 
+                value={clientSearch}
+                onChange={(e) => setClientSearch(e.target.value)}
+                placeholder="Buscar por nome ou telefone..."
+                className="pl-9 bg-[#1B1E22] border-white/10"
+              />
+              {filteredClients.length > 0 && (
+                <div className="absolute top-full z-20 w-full mt-1 bg-[#1B1E22] border border-white/10 rounded-xl overflow-hidden shadow-xl">
+                  {filteredClients.map(c => (
+                    <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
+                      <div className="font-bold">{c.name}</div>
+                      <div className="text-[10px] text-[#A1A7AE]">{c.whatsapp}</div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between">
+              <div>
+                <div className="font-bold text-sm">{selectedClient.name}</div>
+                <div className="text-[10px] text-[#A1A7AE]">{selectedClient.whatsapp}</div>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setSelectedClient(null)}>Alterar</Button>
+            </div>
+          )}
+        </div>
+
+        {/* PRODUTOS */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Produtos</h3>
+            <Button size="sm" variant="ghost" className="h-8 gap-2 text-xs" onClick={() => {/* Add logic */}}>
+              <Plus className="h-3 w-3" /> Adicionar
+            </Button>
+          </div>
+          {items.map((item, idx) => (
+            <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3">
+              <Package className="h-4 w-4 text-[#1683F7]" />
+              <div className="flex-1">
+                <div className="text-sm font-medium">{item.name}</div>
+                <div className="text-[10px] text-[#A1A7AE]">{item.quantity} x {brl(item.price)}</div>
+              </div>
+              <div className="font-bold text-sm">{brl(item.lineTotal || 0)}</div>
+              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
+                <Trash2 className="h-3 w-3 text-red-400" />
+              </Button>
+            </div>
+          ))}
+        </div>
+
+        {/* RESUMO */}
+        <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-3">
+          <div className="flex justify-between text-xs text-[#A1A7AE]"><span>Subtotal</span><span>{brl(totals.subtotal)}</span></div>
+          <div className="flex justify-between items-center text-xs">
+            <span>Desconto</span>
+            <div className="flex gap-2">
+              <Input className="h-8 w-20 bg-[#15171A] border-white/10" value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value))} />
+            </div>
+          </div>
+          <div className="h-px bg-white/5" />
+          <div className="flex justify-between font-bold text-lg"><span>Total</span><span>{brl(totals.total)}</span></div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
+        <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+        <Button className="bg-[#1683F7] hover:bg-[#1683F7]/90" onClick={handleCreateOrder}>Criar Pedido</Button>
+      </div>
+    </div>
+  );
+}

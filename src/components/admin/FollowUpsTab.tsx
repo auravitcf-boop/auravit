@@ -326,7 +326,7 @@ function RowItem({
             <div className="flex overflow-hidden rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-[#1683f7] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#1683f7]/90 transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 bg-[#25D366] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:brightness-110 transition-colors"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -334,7 +334,7 @@ function RowItem({
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Escolher modelo"
-                    className="inline-flex h-9 items-center border-l border-white/20 bg-[#1683f7] px-2 text-white hover:bg-[#1683f7]/90 transition-colors"
+                    className="inline-flex h-9 items-center border-l border-white/20 bg-[#25D366] px-2 text-white hover:brightness-110 transition-colors"
                   >
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>

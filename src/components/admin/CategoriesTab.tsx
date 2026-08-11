@@ -173,11 +173,11 @@ export function CategoriesTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="h-9 border-border/60 bg-white pl-9 text-sm" />
+            placeholder="Buscar categorias..." className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
-          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
           </Button>
         </div>
@@ -261,7 +261,7 @@ export function CategoriesTab() {
           <div><Label>Nome</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" /></div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
-            <Button onClick={doCreate} className="gradient-brand text-primary-foreground">Criar</Button>
+            <Button onClick={doCreate} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
