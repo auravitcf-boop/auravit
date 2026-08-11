@@ -411,8 +411,8 @@ function OrderExpanded({
         </div>
         <div className="mt-3 grid gap-2 rounded-lg border border-border/10 bg-white/[0.03] p-3 text-[12px] sm:grid-cols-3">
           <div className="flex items-center justify-between sm:block">
-            <span className="text-muted-foreground">Custo estimado</span>
-            <div className="num font-semibold text-foreground">{brl(cost)}</div>
+            <span className="text-[#8b9198]">Custo estimado</span>
+            <div className="num font-bold text-[#f1f3f5]">{brl(cost)}</div>
           </div>
           <div className="flex items-center justify-between sm:block">
             <span className="text-muted-foreground">Lucro</span>
