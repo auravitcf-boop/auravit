@@ -226,7 +226,7 @@ export function CategoriesTab() {
                           {subList.map((s) => {
                             const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
                             return (
-                              <li key={s.id} className="flex items-center justify-between rounded-lg bg-white/70 px-3 py-2 text-sm">
+                              <li key={s.id} className="flex items-center justify-between rounded-lg bg-[#15171A]/50 px-3 py-2 text-sm border border-white/5">
                                 <div>
                                   <span className="font-medium text-foreground">{s.name}</span>
                                   <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
