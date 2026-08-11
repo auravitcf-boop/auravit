@@ -113,8 +113,8 @@ export function DeliveryAreasSection() {
             className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4"
           >
             <div className="min-w-0">
-              <div className="font-display font-medium text-white">{area.cityName}</div>
-              <div className="text-xs text-white/50">{area.state || "—"}</div>
+              <div className="font-bold text-[#f1f3f5]">{area.cityName}</div>
+              <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198]">{area.state || "—"}</div>
             </div>
 
             <div className="flex flex-wrap items-center gap-5">
