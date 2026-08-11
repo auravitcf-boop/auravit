@@ -208,7 +208,7 @@ export function DashboardTab() {
           </div>
 
           <div className="surface p-6">
-            <header className="mb-6 flex items-end justify-between border-b border-white/[0.05] pb-4">
+            <header className="mb-6 flex items-end justify-between border-b border-white/10 pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
                 <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
