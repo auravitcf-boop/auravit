@@ -114,8 +114,8 @@ export function FollowUpsTab() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-6 text-[#a1a7ae]">
+      <div className="toolbar-rail">
         <div className="grid flex-1 gap-3 sm:grid-cols-4">
           <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
           <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
@@ -124,38 +124,43 @@ export function FollowUpsTab() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline" size="sm" onClick={() => setManageOpen(true)}>
-          <Settings2 className="mr-1.5 h-4 w-4" /> Modelos de mensagem
-        </Button>
-        <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }}>
-          <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
-        </Button>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-sm font-bold uppercase tracking-widest text-white/40">Gestão de Contatos</h2>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setManageOpen(true)} className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
+            <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
+          </Button>
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+            <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
+          </Button>
+        </div>
       </div>
 
-      <Section
-        title="Precisam de contato agora"
-        items={[...buckets.overdue, ...buckets.due]}
-        templates={templates}
-        onDone={markDone} onReopen={reopen}
-        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-        onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
-        emptyLabel="Nenhum follow-up pendente 🎉"
-      />
-      <Section
-        title="Próximos follow-ups" items={buckets.upcoming} templates={templates}
-        onDone={markDone} onReopen={reopen}
-        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-        onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
-        emptyLabel="Nada agendado por enquanto."
-      />
-      <Section
-        title="Concluídos" items={buckets.done} templates={templates}
-        onDone={markDone} onReopen={reopen}
-        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-        onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
-        emptyLabel="—" muted
-      />
+      <div className="grid gap-8">
+        <Section
+          title="Precisam de contato agora"
+          items={[...buckets.overdue, ...buckets.due]}
+          templates={templates}
+          onDone={markDone} onReopen={reopen}
+          onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+          onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+          emptyLabel="Nenhum follow-up pendente 🎉"
+        />
+        <Section
+          title="Próximos follow-ups" items={buckets.upcoming} templates={templates}
+          onDone={markDone} onReopen={reopen}
+          onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+          onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+          emptyLabel="Nada agendado por enquanto."
+        />
+        <Section
+          title="Concluídos" items={buckets.done} templates={templates}
+          onDone={markDone} onReopen={reopen}
+          onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+          onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+          emptyLabel="—" muted
+        />
+      </div>
 
       <ManageTemplatesDialog
         open={manageOpen} onOpenChange={setManageOpen}
@@ -207,9 +212,9 @@ function Section({
 }) {
   return (
     <div className="space-y-3">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>
+      <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{title}</h3>
       {items.length === 0 ? (
-        <div className="surface p-8 text-center text-sm text-muted-foreground">{emptyLabel}</div>
+        <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
           {items.map((r) => (
@@ -265,17 +270,22 @@ function RowItem({
 
 
   return (
-    <li className={`surface surface-hover p-4 ${muted ? "opacity-70" : ""}`}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="status-pill" data-tone={tone}>
-              <AlarmClock /> {label}
+    <li className={`surface surface-hover p-4 ${muted ? "opacity-60" : ""}`}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`status-pill h-6 px-2 text-[10px] font-bold uppercase tracking-wider ${
+              status === 'overdue' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
+              status === 'due' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
+              status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
+              'bg-[#1683f7]/10 text-[#1683f7] border-[#1683f7]/20'
+            }`}>
+              <AlarmClock className="h-3 w-3" /> {label}
             </span>
 
-            <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+            <span className="truncate text-sm font-bold text-[#f1f3f5]">{name}</span>
             {!isOrder && (
-              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+              <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#8b9198]">
                 manual
               </span>
             )}
@@ -431,11 +441,17 @@ function buildVars(row: Row): Record<string, string> {
 }
 
 function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
-  const cls = { danger: "text-red-700", warn: "text-amber-700", brand: "text-primary", leaf: "text-leaf" }[tone];
+  const cls = { 
+    danger: "text-rose-500", 
+    warn: "text-amber-500", 
+    brand: "text-[#1683f7]", 
+    leaf: "text-emerald-500" 
+  }[tone];
+  
   return (
-    <div className="surface p-4">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
-      <div className={`num mt-2 text-2xl font-semibold leading-none ${cls}`}>{value}</div>
+    <div className="surface p-4 flex flex-col items-center justify-center text-center">
+      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">{label}</div>
+      <div className={`num mt-2 text-2xl font-bold leading-none ${cls}`}>{value}</div>
     </div>
   );
 }
