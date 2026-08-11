@@ -86,9 +86,9 @@ export function OrdersTab() {
   const { data: orders = [] } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
-  const orderMutations = useOrderMutations();
-  const { setStatus, remove, create, update, setDiscount } = orderMutations;
+  const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
+
 
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | OrderStatus>("all");
