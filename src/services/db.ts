@@ -105,8 +105,18 @@ function mapClient(r: any): Client {
     whatsapp: r.whatsapp ?? "",
     createdAt: new Date(r.created_at).getTime(),
     userId: r.user_id ?? null,
+    email: r.email ?? "",
+    cpf: r.cpf ?? "",
+    cep: r.cep ?? "",
+    street: r.street ?? "",
+    number: r.number ?? "",
+    complement: r.complement ?? "",
+    neighborhood: r.neighborhood ?? "",
+    city: r.city ?? "",
+    state: r.state ?? ""
   };
 }
+
 
 
 function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []): Order {
