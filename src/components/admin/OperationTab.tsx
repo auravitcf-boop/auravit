@@ -175,7 +175,7 @@ function Column({
   nextStatus: OrderStatus; nextLabel: string;
 }) {
   return (
-    <section className="glass rounded-2xl p-4">
+    <section className="glass rounded-2xl border border-white/5 bg-white/[0.01] p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
