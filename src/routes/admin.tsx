@@ -55,16 +55,13 @@ type Tab = AdminTab;
 
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
-  { group: "Visão geral", items: [
+  { group: "Operacional", items: [
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
     { id: "operation", label: "Operação do Dia", icon: Activity },
-  ]},
-  { group: "Vendas", items: [
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
-    { id: "clients", label: "Clientes", icon: Users },
-    { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
-  { group: "Catálogo", items: [
+  { group: "Gestão", items: [
+    { id: "clients", label: "Clientes", icon: Users },
     { id: "products", label: "Produtos", icon: Package },
     { id: "categories", label: "Categorias", icon: FolderTree },
   ]},
@@ -73,7 +70,8 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
-    { id: "comparator", label: "Comparador de custos", icon: Scale },
+    { id: "comparator", label: "Comparador", icon: Scale },
+    { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
 ];
 
