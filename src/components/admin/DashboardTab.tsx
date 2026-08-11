@@ -20,20 +20,20 @@ function KpiCard({
     <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">{label}</p>
-          <div className="num mt-2 text-3xl font-bold tracking-tight text-white">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8b9198]">{label}</p>
+          <div className="num mt-2 text-3xl font-bold tracking-tight text-[#f1f3f5]">
             {value}
           </div>
           <div className="mt-2 flex items-center gap-2">
             {trend && (
-              <span className={`text-[10px] font-bold ${trend.pos ? 'text-emerald-400' : 'text-rose-400'}`}>
+              <span className={`text-[10px] font-bold ${trend.pos ? 'text-[#19c987]' : 'text-[#e5484d]'}`}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-white/30">{hint}</span>}
+            {hint && <span className="text-[11px] text-[#737980]">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-primary transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-[#1683f7] transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
