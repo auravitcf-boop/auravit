@@ -304,18 +304,31 @@ export async function listClients(): Promise<Client[]> {
   if (error) throw error;
   return (data ?? []).map(mapClient);
 }
-export async function upsertClient(c: Partial<Client> & { name: string; whatsapp: string }): Promise<Client> {
+export async function upsertClient(c: any): Promise<Client> {
+  const payload = {
+    name: c.name,
+    whatsapp: c.whatsapp,
+    email: c.email,
+    cpf: c.cpf,
+    cep: c.cep,
+    street: c.street,
+    number: c.number,
+    complement: c.complement,
+    neighborhood: c.neighborhood,
+    city: c.city,
+    state: c.state
+  };
+
   if (c.id) {
-    const { data, error } = await supabase.from("clients").update({ name: c.name, whatsapp: c.whatsapp }).eq("id", c.id).select().single();
+    const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().single();
     if (error) throw error;
     return mapClient(data);
   }
-  const { data, error } = await supabase.from("clients").insert({ name: c.name, whatsapp: c.whatsapp }).select().single();
+  const { data, error } = await supabase.from("clients").insert(payload).select().single();
   if (error) throw error;
-  
-  
   return mapClient(data);
 }
+
 export async function deleteClient(id: string) {
   const { error } = await supabase.from("clients").delete().eq("id", id);
   if (error) throw error;

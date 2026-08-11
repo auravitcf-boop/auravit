@@ -269,9 +269,22 @@ export function OrdersTab() {
           try {
             let clientId = input.clientId ?? null;
             if (!clientId && input.clientPhone && input.clientName) {
-              const c = await upsertClient.mutateAsync({ name: input.clientName, whatsapp: input.clientPhone });
+              const c = await upsertClient.mutateAsync({ 
+                name: input.clientName, 
+                whatsapp: input.clientPhone,
+                email: (input as any).email || "",
+                cpf: (input as any).cpf || "",
+                cep: (input as any).cep || "",
+                street: (input as any).street || "",
+                number: (input as any).number || "",
+                complement: (input as any).complement || "",
+                neighborhood: (input as any).neighborhood || "",
+                city: (input as any).city || "",
+                state: (input as any).state || ""
+              });
               clientId = c.id;
             }
+
             await update.mutateAsync({ id: editing.id, input: { ...input, clientId } });
             toast.success("Pedido atualizado");
             setEditing(null);
