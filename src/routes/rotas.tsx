@@ -30,7 +30,7 @@ export const Route = createFileRoute("/rotas")({
 
 function RotasPage() {
   const navigate = useNavigate();
-  const { id: routeId } = Route.useSearch();
+  const { id: routeId, demo: isDemo } = Route.useSearch();
   const { session, loading, isAdmin } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes();
