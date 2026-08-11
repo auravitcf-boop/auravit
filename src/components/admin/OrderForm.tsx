@@ -101,11 +101,21 @@ export function OrderForm({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Produtos</h3>
-            <ProductPicker products={products} onPick={(id, v) => {
+            <ProductPicker products={products} onPick={(id: string, v: "unit" | "box") => {
               const p = products.find(p => p.id === id);
               if (!p) return;
               const price = v === "box" ? p.price : p.ampoulePrice!;
-              setItems(prev => [...prev, { productId: id, name: p.name, quantity: 1, price, lineTotal: price }]);
+              const newItem: OrderItem = { 
+                productId: id, 
+                name: p.name, 
+                quantity: 1, 
+                price, 
+                lineTotal: price,
+                unit: v,
+                dosesPerUnit: p.dosesPerUnit || 1,
+                weeksPerDose: p.weeksPerDose || 1
+              };
+              setItems(prev => [...prev, newItem]);
             }} />
           </div>
           {items.map((item, idx) => (
