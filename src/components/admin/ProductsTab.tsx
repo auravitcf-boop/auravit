@@ -452,9 +452,9 @@ export function ProductsTab() {
                         <ToggleRow label="Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
                       </div>
                     </div>
-                  </TabsContent>
                 </div>
               </Tabs>
+            </div>
             <DialogFooter className="border-t border-border/60 px-6 py-4">
               <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
               <Button onClick={save} className="gradient-brand text-primary-foreground min-w-[120px]">
