@@ -145,7 +145,7 @@ export function OrdersTab() {
                     <li key={o.id} className="surface surface-hover overflow-hidden">
                       <div className="flex flex-wrap items-center gap-4 p-4">
                         <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left">
-                          <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 font-semibold text-sm text-primary">
+                          <div className="grid h-10 w-10 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-sm text-[#1683f7]">
                             {o.clientName.slice(0, 1).toUpperCase()}
                           </div>
                           <div className="min-w-0">
