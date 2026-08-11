@@ -23,6 +23,7 @@ import { useRoutes, useRouteMutations } from "@/hooks/useRoutes";
 import { useQuery } from "@tanstack/react-query";
 import { listProfiles, type StopInput } from "@/services/routes";
 import { StopCard } from "@/components/routes/StopCard";
+import { MockRoutesTab } from "./MockRoutesTab";
 
 const selectCls =
   "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#0b1220] [&>option]:text-white";
@@ -123,12 +124,49 @@ export function RoutesTab() {
     [orders],
   );
 
+  const isDemo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "true";
+
+  if (isDemo) {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-end">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.delete("demo");
+              window.history.pushState(null, "", url.toString());
+              window.location.reload();
+            }}
+          >
+            Sair da Rota de Demonstração
+          </Button>
+        </div>
+        <MockRoutesTab />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Gerencie e despache rotas de entrega para seus motoristas.
-        </p>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground">
+            Gerencie e despache rotas de entrega para seus motoristas.
+          </p>
+          <button 
+            onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.set("demo", "true");
+              window.history.pushState(null, "", url.toString());
+              window.location.reload();
+            }}
+            className="w-fit text-[10px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
+          >
+            Ativar Rota de Demonstração (DEMO)
+          </button>
+        </div>
         <Button onClick={openNew} className="gradient-brand text-primary-foreground">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
