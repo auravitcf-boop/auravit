@@ -42,7 +42,20 @@ export function ClientsTab() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [toDelete, setToDelete] = useState<Client | null>(null);
   const [historyOf, setHistoryOf] = useState<Client | null>(null);
-  const [form, setForm] = useState({ name: "", whatsapp: "" });
+  const [form, setForm] = useState({ 
+    name: "", 
+    whatsapp: "",
+    email: "",
+    cpf: "",
+    cep: "",
+    street: "",
+    number: "",
+    complement: "",
+    neighborhood: "",
+    city: "",
+    state: ""
+  });
+
 
   const filtered = useMemo(() => {
     if (!q.trim()) return clients;
