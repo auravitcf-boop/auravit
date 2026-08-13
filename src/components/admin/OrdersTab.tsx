@@ -633,13 +633,18 @@ function OrderFormDialog({
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button variant="outline" className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
+                  <Button
+                    variant="outline"
+                    onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber(""); setComplement(""); setNeighborhood(""); setCity(""); setState(""); }}
+                    className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10"
+                  >
                     <UserPlus className="h-4 w-4" /> Novo
                   </Button>
                 </div>
 
-                {(clientId || clientName) && (
+                {(
                   <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 animate-in fade-in slide-in-from-top-2">
+
                     <div className="space-y-4">
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1">
