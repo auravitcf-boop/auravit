@@ -334,13 +334,14 @@ export function ProductsTab() {
                     </span>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => openEdit(p)} aria-label="Editar"
-                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-primary">
+                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/10 hover:text-[#f1f3f5]">
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => setToDelete(p)} aria-label="Excluir"
-                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-destructive">
+                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-500/10 hover:text-red-400">
                         <Trash2 className="h-4 w-4" />
                       </button>
+
                     </div>
                   </div>
                 </div>
@@ -582,17 +583,18 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-11 w-full items-center justify-between rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none">
+          className="flex h-11 w-full items-center justify-between rounded-md border border-white/10 bg-[#1B1E22] px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20">
+
           <span className={value ? "text-[#f1f3f5]" : "text-[#8b9198]"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#8b9198]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-white/10 bg-[#0b1220]/95 p-2 backdrop-blur-xl rounded-2xl">
+      <PopoverContent align="start" className="w-64 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-9 border-white/10 bg-white/5 text-xs text-[#f1f3f5]" 
+          className="h-9 border-white/10 bg-[#15171A] text-xs text-[#f1f3f5] focus:ring-1 focus:ring-white/20" 
         />
 
         <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
@@ -625,7 +627,7 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full appearance-none rounded-md border border-white/10 bg-white/5 pl-3 pr-8 text-sm text-[#f1f3f5] focus:bg-white/10 focus:outline-none"
+        className="h-9 w-full appearance-none rounded-md border border-white/10 bg-[#1B1E22] pl-3 pr-8 text-sm text-[#f1f3f5] focus:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20"
       >
         <option value="" className="bg-[#15171A]">Todas as {label.toLowerCase()}</option>
         {options.map((o) => (
