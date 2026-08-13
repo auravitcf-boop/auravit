@@ -226,14 +226,16 @@ export async function listProducts(publicOnly = false): Promise<Product[]> {
 
 
 export async function createProduct(p: Partial<Product>): Promise<Product> {
-  const { data, error } = await supabase.from("products").insert(productToRow(p)).select().single();
+  const { data, error } = await supabase.from("products").insert(productToRow(p)).select().maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error("Falha ao inserir produto");
   return mapProduct(data);
 }
 
 export async function updateProduct(id: string, p: Partial<Product>): Promise<Product> {
-  const { data, error } = await supabase.from("products").update(productToRow(p)).eq("id", id).select().single();
+  const { data, error } = await supabase.from("products").update(productToRow(p)).eq("id", id).select().maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error("Produto não encontrado para atualização");
   return mapProduct(data);
 }
 
@@ -330,12 +332,14 @@ export async function upsertClient(c: Partial<Client> & { name: string; whatsapp
   };
 
   if (c.id) {
-    const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().single();
+    const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().maybeSingle();
     if (error) throw error;
+    if (!data) throw new Error("Cliente não encontrado para atualização");
     return mapClient(data);
   }
-  const { data, error } = await supabase.from("clients").insert(payload).select().single();
+  const { data, error } = await supabase.from("clients").insert(payload).select().maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error("Falha ao inserir cliente");
   return mapClient(data);
 }
 
@@ -386,7 +390,7 @@ export type OrderInput = {
 
 
 export async function createOrder(input: OrderInput): Promise<Order> {
-  console.log("[createOrder] Starting...", { client: input.clientName, items: input.items.length });
+  console.log("[createOrder] Starting...", { client: input.clientName, items: input.items.length, input });
   
   const items = input.items.map((it) => ({
     ...it,
@@ -419,11 +423,11 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     .from("orders")
     .insert(orderRow)
     .select()
-    .single();
+    .maybeSingle();
 
-  if (error) {
+  if (error || !order) {
     console.error("[createOrder] Error inserting order:", error);
-    throw error;
+    throw error || new Error("Falha ao criar o pedido base");
   }
 
   console.log("[createOrder] Order row inserted, ID:", order.id);
