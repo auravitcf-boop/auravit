@@ -272,7 +272,9 @@ export function OrdersTab() {
         onSubmit={async (input) => {
           if (!editing) return;
           try {
+            console.log("[OrdersTab] Mutating updateOrder...");
             await update.mutateAsync({ id: editing.id, input });
+            console.log("[OrdersTab] Update success");
             toast.success("Pedido atualizado");
             setEditing(null);
           } catch (e: any) { 
