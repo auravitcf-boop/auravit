@@ -409,7 +409,7 @@ function OrderExpanded({
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+              <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                 <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sem desc.</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Valor (R$)</SelectItem>
                 <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Perc. (%)</SelectItem>
@@ -626,7 +626,7 @@ function OrderFormDialog({
                       <SelectTrigger className="h-11 border-white/10 bg-white/5 pl-9 text-[#f1f3f5] focus:bg-white/10">
                         <SelectValue placeholder="Buscar cliente existente..." />
                       </SelectTrigger>
-                      <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                      <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                         <SelectItem value="__none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Novo Cliente (Preencher abaixo)</SelectItem>
                         {clients.map((c) => (<SelectItem key={c.id} value={c.id} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{c.name} — {c.whatsapp}</SelectItem>))}
                       </SelectContent>
@@ -866,7 +866,7 @@ function OrderFormDialog({
                       <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                      <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                         {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
                       </SelectContent>
                     </Select>
