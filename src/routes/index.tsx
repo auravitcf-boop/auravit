@@ -1,4 +1,6 @@
-// Execute esta instrucao no projeto: A logo da auravit não está aparecendo
+// Execute esta instrucao no projeto: Ao adicionar os produtos em novo pedido, o formulario dos produtos está com a identidade visual antiga (azul) 
+
+// Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
