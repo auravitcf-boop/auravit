@@ -437,13 +437,14 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       item_discount_value: it.itemDiscountValue ?? 0,
       line_total: it.lineTotal ?? 0,
     }));
+    console.log("[createOrder] Inserting order items:", rows.length);
     const { error: e2 } = await supabase.from("order_items").insert(rows);
     if (e2) {
-      // Evita pedido órfão quando os itens forem recusados (ex.: preço inválido / produto inexistente)
-      await supabase.from("orders").delete().eq("id", order.id);
       console.error("[createOrder] Error inserting order items:", e2);
+      await supabase.from("orders").delete().eq("id", order.id);
       throw e2;
     }
+    console.log("[createOrder] Order items inserted successfully");
   }
   return mapOrder(order, items);
 }
