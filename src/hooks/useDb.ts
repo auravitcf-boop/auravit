@@ -115,7 +115,8 @@ export function useClients() {
 }
 export function useClientMutations() {
   const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["clients"] });
+  // fire-and-forget: não bloqueia o mutateAsync esperando o refetch
+  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["clients"] }); };
   return {
     upsert: useMutation({ mutationFn: upsertClient, onSuccess: invalidate }),
     remove: useMutation({ mutationFn: (id: string) => deleteClient(id), onSuccess: invalidate }),
@@ -128,7 +129,10 @@ export function useOrders() {
 }
 export function useOrderMutations() {
   const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["orders"] });
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["orders"] });
+    void qc.refetchQueries({ queryKey: ["orders"], type: "active" });
+  };
   return {
     create: useMutation({ mutationFn: (input: OrderInput) => createOrder(input), onSuccess: invalidate }),
     update: useMutation({
