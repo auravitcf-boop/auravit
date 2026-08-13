@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Como vai funcionar para o cliente colocar o cep e puxar a taxa de entrega dele?
+// Execute esta instrucao no projeto: Algo deu errado\nTente novamente ou retorne à tela inicial. Corrija isso, eu quero testar a rota
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
