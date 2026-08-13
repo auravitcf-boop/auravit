@@ -566,17 +566,21 @@ function OrderFormDialog({
       deliveryDate: deliveryDate || null,
     };
     
+    console.log("[OrderFormDialog] Submitting payload:", payload);
     const result = onSubmit(payload as any);
     if (result && typeof (result as any).then === 'function') {
       (result as any).then(() => {
+        console.log("[OrderFormDialog] Submit success");
         if (mode === "create") {
           reset();
           onClose();
         }
       }).catch((e: any) => {
-        console.error("Erro ao processar submit:", e);
+        console.error("[OrderFormDialog] Submit failed:", e);
+        toast.error(e?.message || "Erro ao salvar pedido");
       });
     } else {
+      console.log("[OrderFormDialog] Submit call returned non-promise:", result);
       if (mode === "create") {
         reset();
         onClose();
