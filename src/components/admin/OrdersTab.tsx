@@ -244,6 +244,7 @@ export function OrdersTab() {
         open={creating} 
         onClose={() => setCreating(false)}
         mode="create"
+        initial={null}
         products={products}
         clients={clients}
         onSubmit={async (input) => {
