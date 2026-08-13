@@ -276,6 +276,7 @@ export function OrdersTab() {
           } catch (e: any) { 
             console.error("Erro ao editar pedido:", e);
             toast.error(e?.message ?? "Falha ao salvar"); 
+            throw e;
           }
         }}
       />
