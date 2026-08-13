@@ -539,15 +539,30 @@ function OrderFormDialog({
   const submit = () => {
     if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o cliente");
     if (items.length === 0) return toast.error("Adicione ao menos um item");
-    onSubmit({
-      clientId, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
-      email, cpf, cep, street, number, complement, neighborhood, city, state,
+    const payload = {
+      clientId, 
+      clientName: clientName.trim(), 
+      clientPhone: digitsOnly(clientPhone),
+      email: email?.trim() || "",
+      cpf: digitsOnly(cpf),
+      cep: digitsOnly(cep),
+      street: street?.trim() || "",
+      number: number?.trim() || "",
+      complement: complement?.trim() || "",
+      neighborhood: neighborhood?.trim() || "",
+      city: city?.trim() || "",
+      state: state?.trim() || "",
       items: items.map(({ _key, ...rest }) => rest),
-      discountType: dt, discountValue: dv, deliveryFee,
-      status, notes,
+      discountType: dt, 
+      discountValue: dv, 
+      deliveryFee,
+      status, 
+      notes: notes?.trim() || "",
       createdAt: parseDateInput(orderDate, new Date()),
       deliveryDate: deliveryDate || null,
-    } as any);
+    };
+    
+    onSubmit(payload as any);
 
     if (mode === "create") {
       reset();
