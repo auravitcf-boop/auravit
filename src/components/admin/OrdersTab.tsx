@@ -249,13 +249,15 @@ export function OrdersTab() {
         clients={clients}
         onSubmit={async (input) => {
           try {
+            console.log("[OrdersTab] Mutating createOrder...");
             const created = await create.mutateAsync(input);
+            console.log("[OrdersTab] Mutation success:", created);
             toast.success("Pedido criado");
             setCreating(false);
-            if (created) setMessageFor(created);
           } catch (e: any) { 
             console.error("Erro ao criar pedido:", e);
             toast.error(e?.message ?? "Falha ao criar"); 
+            throw e;
           }
         }}
       />
@@ -270,12 +272,15 @@ export function OrdersTab() {
         onSubmit={async (input) => {
           if (!editing) return;
           try {
+            console.log("[OrdersTab] Mutating updateOrder...");
             await update.mutateAsync({ id: editing.id, input });
+            console.log("[OrdersTab] Update success");
             toast.success("Pedido atualizado");
             setEditing(null);
           } catch (e: any) { 
             console.error("Erro ao editar pedido:", e);
             toast.error(e?.message ?? "Falha ao salvar"); 
+            throw e;
           }
         }}
       />
@@ -565,10 +570,26 @@ function OrderFormDialog({
       deliveryDate: deliveryDate || null,
     };
     
-    onSubmit(payload as any);
-
-    if (mode === "create") {
-      reset();
+    console.log("[OrderFormDialog] Submitting payload:", payload);
+    const result = onSubmit(payload as any);
+    
+    // Check if it's a promise
+    if (result instanceof Promise || (result && typeof (result as any).then === 'function')) {
+      Promise.resolve(result).then(() => {
+        console.log("[OrderFormDialog] Submit success hook");
+        if (mode === "create") {
+          reset();
+        }
+        onClose();
+      }).catch((e: any) => {
+        console.error("[OrderFormDialog] Submit failed hook:", e);
+        toast.error(e?.message || "Erro ao salvar pedido");
+      });
+    } else {
+      console.warn("[OrderFormDialog] Submit did not return a promise, closing immediately");
+      if (mode === "create") {
+        reset();
+      }
       onClose();
     }
   };
