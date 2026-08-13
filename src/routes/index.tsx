@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Verifique em /admin e /rotas se todos os Select/Dropdown/Combobox (incluindo multi-select e command menu) seguem o tema Charcoal Dark em todos os estados (normal, hover, focus, aberto, selecionado). 
+// Execute esta instrucao no projeto: Audite em /admin e /rotas todos os Select/Dropdown/Combobox (incluindo multi-select e command menu) e gere uma lista do que ainda não está seguindo Charcoal Dark em cada estado.\n\nCorrija todos os Select/Dropdown/Combobox que ainda exibem estilos fora do Charcoal Dark para garantir consistência em normal, hover, focus, aberto e selecionado.\n\nEm Clientes >> Produtos >> Adicionar está com cores erradas\n\nEm Produtos >> Novo produto >> Categoria e Marca está em cores erradas\n\nEm Novo Produto >> Logisitca E estoque >> Disponibilidade >> Está com cores erradas 
 
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)

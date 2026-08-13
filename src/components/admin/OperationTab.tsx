@@ -231,10 +231,10 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-white/10 bg-white/[0.03] text-xs text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-8 border-white/10 bg-[#1B1E22] text-xs text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
+            <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
               <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white">Sem entregador</SelectItem>
               {activeDeliverers.map((d) => (
                 <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-white/10 focus:text-white">
@@ -258,10 +258,10 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-white/[0.03] text-[11px] text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-[#1B1E22] text-[11px] text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+            <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
               <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">---</SelectItem>
               <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
