@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, FolderPlus, Pencil, Plus, Search, Tag, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, FolderPlus, Pencil, Plus, Search, Tag, Trash2, LayoutGrid, X, Check } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,21 @@ import {
   useSubcategories, useSubcategoryMutations,
   useBrands, useBrandMutations,
 } from "@/hooks/useDb";
+
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
+        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
+        <div className="mt-4 h-px bg-white/10" />
+      </div>
+      <div className="space-y-4">
+        {children}
+      </div>
+    </div>
+  );
+}
 
 const FALLBACK = "Sem categoria";
 
