@@ -567,13 +567,13 @@ function OrderFormDialog({
     };
     
     const result = onSubmit(payload as any);
-    if (result && result instanceof Promise) {
-      result.then(() => {
+    if (result && typeof (result as any).then === 'function') {
+      (result as any).then(() => {
         if (mode === "create") {
           reset();
           onClose();
         }
-      }).catch(e => {
+      }).catch((e: any) => {
         console.error("Erro ao processar submit:", e);
       });
     } else {
