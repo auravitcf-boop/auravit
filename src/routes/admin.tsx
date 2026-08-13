@@ -71,6 +71,8 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
     { id: "comparator", label: "Comparador", icon: Scale },
+  ]},
+  { group: "Comercial", items: [
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
 ];
