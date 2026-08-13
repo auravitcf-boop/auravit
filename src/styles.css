@@ -406,7 +406,7 @@
 
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
-.admin-shell, .rotas-shell, .admin-shell-content {
+.admin-shell, .rotas-shell, .admin-shell-content, [data-radix-popper-content-wrapper]:has(.admin-shell), [data-radix-popper-content-wrapper]:has(.rotas-shell) {
   --background: #15171A;
   --foreground: #F1F3F5;
   --muted: #1B1E22;
@@ -421,9 +421,9 @@
   --primary-foreground: #ffffff;
   --secondary: rgba(255, 255, 255, 0.035);
   --secondary-foreground: #F1F3F5;
-  --accent: rgba(255, 255, 255, 0.05);
+  --accent: rgba(255, 255, 255, 0.06);
   --accent-foreground: #F1F3F5;
-  --ring: #1683F7;
+  --ring: rgba(255, 255, 255, 0.2);
 
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;
@@ -508,6 +508,28 @@
   border-color: var(--admin-border) !important;
 }
 
+/* Force Radix Portals to use Charcoal variables when coming from admin/rotas */
+[data-radix-portal] .admin-shell-content,
+[data-radix-portal] [role="listbox"],
+[data-radix-portal] [role="menu"],
+[data-radix-portal] [role="dialog"]:has(.admin-shell),
+[data-radix-portal] [cmdk-root] {
+  --background: #15171A;
+  --foreground: #F1F3F5;
+  --popover: #1B1E22;
+  --popover-foreground: #F1F3F5;
+  --accent: rgba(255, 255, 255, 0.08);
+  --accent-foreground: #F1F3F5;
+  --muted: #1B1E22;
+  --muted-foreground: #A1A7AE;
+  --border: rgba(255, 255, 255, 0.08);
+  --ring: rgba(255, 255, 255, 0.2);
+  
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border-color: var(--border) !important;
+}
+
 /* Specific overrides for Radix/Shadcn components within Admin/Rotas */
 .admin-shell [role="combobox"],
 .admin-shell [role="listbox"],
@@ -518,6 +540,7 @@
   --popover: #1B1E22;
   --popover-foreground: #F1F3F5;
   --accent: rgba(255, 255, 255, 0.08);
+
   --accent-foreground: #F1F3F5;
   --border: rgba(255, 255, 255, 0.1);
 }
