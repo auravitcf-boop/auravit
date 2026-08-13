@@ -298,6 +298,7 @@ export function OrderForm({
           />
         </div>
       </div>
+    </div>
 
       <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
         <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
