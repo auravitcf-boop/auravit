@@ -324,10 +324,16 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </Button>
 
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
+      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl z-[9999]">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
-          <input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 w-full border border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5] rounded-lg focus:outline-none focus:ring-1 focus:ring-white/20" autoFocus />
+          <input 
+            placeholder="Buscar produto..." 
+            value={term} 
+            onChange={(e) => setTerm(e.target.value)} 
+            className="h-10 w-full border border-white/10 bg-[#15171A] pl-10 pr-4 text-xs text-[#f1f3f5] rounded-xl focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
+            autoFocus 
+          />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {filtered.map((p) => (

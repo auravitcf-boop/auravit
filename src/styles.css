@@ -549,7 +549,16 @@ body > [data-radix-portal] {
   --admin-blue-fix: #15171A;
 }
 
-/* Hard reset for blue backgrounds in administrative contexts */
+/* Global Hard reset for any element that might carry the brand-blue color in admin/rotas */
+.admin-shell, .rotas-shell, [data-radix-portal] {
+  --ring: transparent !important;
+  --accent: rgba(255, 255, 255, 0.1) !important;
+  --accent-foreground: #F1F3F5 !important;
+  --primary: #1B1E22 !important;
+  --primary-foreground: #F1F3F5 !important;
+}
+
+/* Hard reset for blue backgrounds and borders in administrative contexts */
 .admin-shell [role="listbox"],
 .rotas-shell [role="listbox"],
 .admin-shell [role="menu"],
@@ -558,46 +567,61 @@ body > [data-radix-portal] {
 .rotas-shell [cmdk-root],
 [data-radix-portal] [role="listbox"],
 [data-radix-portal] [role="menu"],
-[data-radix-portal] [cmdk-root] {
+[data-radix-portal] [cmdk-root],
+[data-radix-portal] [role="dialog"],
+[data-radix-portal] [data-radix-popper-content-wrapper],
+[data-radix-portal] [role="presentation"] {
   background-color: #1B1E22 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #F1F3F5 !important;
+  box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5) !important;
 }
 
-/* Force neutral states for items in these containers */
+/* Specific fix for the input focus ring and glow in search/command fields */
+.admin-shell [cmdk-input-wrapper],
+.rotas-shell [cmdk-input-wrapper],
+[data-radix-portal] [cmdk-input-wrapper],
+.admin-shell input:focus,
+.rotas-shell input:focus {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.admin-shell [cmdk-input]:focus,
+.rotas-shell [cmdk-input]:focus,
+[data-radix-portal] [cmdk-input]:focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Force neutral states for items in these containers, overriding ANY brand classes */
 [role="listbox"] [data-highlighted],
 [role="menu"] [data-highlighted],
 [cmdk-root] [data-selected="true"],
 [role="listbox"] [aria-selected="true"],
-[role="menu"] [aria-selected="true"] {
+[role="menu"] [aria-selected="true"],
+[role="option"][aria-selected="true"],
+[role="option"][data-highlighted],
+[role="menuitem"][data-highlighted],
+[role="menuitem"][aria-selected="true"],
+.admin-shell .hover\:bg-accent:hover,
+.rotas-shell .hover\:bg-accent:hover {
   background-color: rgba(255, 255, 255, 0.1) !important;
   color: #F1F3F5 !important;
 }
 
-/* Specific fix for the blue input focus ring/glow in command/select inputs within admin */
-.admin-shell [cmdk-input-wrapper],
-.rotas-shell [cmdk-input-wrapper] {
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.admin-shell [cmdk-input]:focus,
-.rotas-shell [cmdk-input]:focus {
-  box-shadow: none !important;
-}
-
-/* If a portal contains an element that was triggered from admin/rotas, force dark theme */
+/* If a portal contains an element that was triggered from admin/rotas, force dark theme transparency */
 [data-radix-portal]:has([role="listbox"]),
 [data-radix-portal]:has([role="menu"]),
 [data-radix-portal]:has([cmdk-root]) {
   background-color: transparent !important;
 }
 
-/* Target the actual popover content which is often where the blue lives */
-[data-radix-popper-content-wrapper] [role="listbox"],
-[data-radix-popper-content-wrapper] [role="menu"] {
-  background-color: #1B1E22 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #F1F3F5 !important;
+/* Ensure the popper wrapper itself doesn't introduce stray colors */
+[data-radix-popper-content-wrapper] {
+  z-index: 9999 !important;
 }
 
 .admin-shell [class*="border-border"],
