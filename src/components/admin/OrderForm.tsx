@@ -61,8 +61,9 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#15171A] text-[#F1F3F5]">
-      <div className="flex-1 overflow-y-auto p-6 space-y-8">
+    <div className="flex flex-col h-full bg-[#15171A] text-[#F1F3F5] overflow-hidden">
+      <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
+        <div className="min-h-0">
         {/* CLIENTE */}
         <div className="space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Cliente</h3>
@@ -297,6 +298,7 @@ export function OrderForm({
           />
         </div>
       </div>
+    </div>
 
       <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
         <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>

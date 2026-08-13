@@ -241,7 +241,7 @@ export function OrdersTab() {
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content glass-strong p-0 max-w-lg overflow-hidden h-[90vh]">
+        <DialogContent className="admin-shell-content glass-strong p-0 max-w-2xl w-[95vw] overflow-hidden h-[90vh] flex flex-col border-white/10">
           <OrderForm
             products={products}
             clients={clients}
@@ -259,7 +259,7 @@ export function OrdersTab() {
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content glass-strong p-0 max-w-lg overflow-hidden h-[90vh]">
+        <DialogContent className="admin-shell-content glass-strong p-0 max-w-2xl w-[95vw] overflow-hidden h-[90vh] flex flex-col border-white/10">
           <OrderForm
             initial={editing}
             products={products}
