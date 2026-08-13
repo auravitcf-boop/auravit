@@ -448,6 +448,7 @@ function OrderFormDialog({
   products: Product[];
   clients: Client[];
 }) {
+  const { upsert: upsertClient } = useClientMutations();
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
