@@ -249,7 +249,9 @@ export function OrdersTab() {
         clients={clients}
         onSubmit={async (input) => {
           try {
-            await create.mutateAsync(input);
+            console.log("[OrdersTab] Mutating createOrder...");
+            const created = await create.mutateAsync(input);
+            console.log("[OrdersTab] Mutation success:", created);
             toast.success("Pedido criado");
             setCreating(false);
           } catch (e: any) { 
