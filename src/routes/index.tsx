@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Ao adicionar os produtos em novo pedido, o formulario dos produtos está com a identidade visual antiga (azul) 
+// Execute esta instrucao no projeto: Preciso corrigir uma inconsistência de identidade visual somente nas áreas `/admin` e `/rotas` do SaaS. 
 
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)

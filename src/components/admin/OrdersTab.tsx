@@ -142,7 +142,7 @@ export function OrdersTab() {
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#1683f7] text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
-                  : "border border-white/10 bg-white/5 text-[#8b9198] hover:border-[#1683f7]/30 hover:text-[#f1f3f5]"}`}>
+                  : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -151,6 +151,7 @@ export function OrdersTab() {
           <Button onClick={() => setCreating(true)} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
+
         </div>
       </div>
 

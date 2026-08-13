@@ -120,7 +120,8 @@ export function OrderForm({
 
                 <Button 
                   variant="outline" 
-                  className="w-full border-dashed border-white/10 hover:border-[#1683F7]/50 hover:bg-[#1683F7]/5 text-xs h-10 font-bold"
+                  className="w-full border-dashed border-white/10 hover:border-[#F1F3F5]/30 hover:bg-white/5 text-xs h-10 font-bold"
+
                   onClick={async () => {
                     const name = (document.getElementById('new-client-name') as HTMLInputElement)?.value;
                     const phone = (document.getElementById('new-client-phone') as HTMLInputElement)?.value;
@@ -318,14 +319,15 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-[#1683F7]/10">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-white/5">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
+
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
-          <input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 w-full border border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1683f7]" autoFocus />
+          <input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 w-full border border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5] rounded-lg focus:outline-none focus:ring-1 focus:ring-white/20" autoFocus />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {filtered.map((p) => (
@@ -333,7 +335,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-[#1683f7]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#1683f7] hover:bg-[#1683f7]/20">
+                  className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#f1f3f5] hover:bg-white/10">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (

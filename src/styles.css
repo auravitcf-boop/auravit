@@ -498,11 +498,56 @@
 .admin-shell [class*="border-border"],
 .admin-shell .border-input,
 .admin-shell .border-dashed,
+.admin-shell .border-white\/10,
+.admin-shell .border-white\/5,
 .rotas-shell [class*="border-border"],
 .rotas-shell .border-input,
-.rotas-shell .border-dashed {
+.rotas-shell .border-dashed,
+.rotas-shell .border-white\/10,
+.rotas-shell .border-white\/5 {
   border-color: var(--admin-border) !important;
 }
+
+/* Specific overrides for Radix/Shadcn components within Admin/Rotas */
+.admin-shell [role="combobox"],
+.admin-shell [role="listbox"],
+.admin-shell [data-radix-popper-content-wrapper],
+.rotas-shell [role="combobox"],
+.rotas-shell [role="listbox"],
+.rotas-shell [data-radix-popper-content-wrapper] {
+  --popover: #1B1E22;
+  --popover-foreground: #F1F3F5;
+  --accent: rgba(255, 255, 255, 0.08);
+  --accent-foreground: #F1F3F5;
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+.admin-shell [role="option"][data-highlighted],
+.admin-shell [role="option"]:hover,
+.admin-shell [data-radix-collection-item]:hover,
+.rotas-shell [role="option"][data-highlighted],
+.rotas-shell [role="option"]:hover,
+.rotas-shell [data-radix-collection-item]:hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+.admin-shell .bg-primary,
+.rotas-shell .bg-primary {
+  background-color: #1683F7 !important;
+  color: #ffffff !important;
+}
+
+.admin-shell .bg-primary\/10,
+.rotas-shell .bg-primary\/10 {
+  background-color: rgba(22, 131, 247, 0.1) !important;
+}
+
+.admin-shell .text-primary,
+.rotas-shell .text-primary {
+  color: #1683F7 !important;
+}
+
 /* Inputs, tables and generic panels adopt the dark charcoal glass */
 .admin-shell input,
 .admin-shell select,
