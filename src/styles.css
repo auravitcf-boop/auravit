@@ -559,16 +559,6 @@ body > [data-radix-portal] {
 }
 
 /* Hard reset for blue backgrounds and borders in administrative contexts */
-/* Global Hard reset for any element that might carry the brand-blue color in admin/rotas */
-.admin-shell, .rotas-shell, [data-radix-portal] {
-  --ring: transparent !important;
-  --accent: rgba(255, 255, 255, 0.1) !important;
-  --accent-foreground: #F1F3F5 !important;
-  --primary: #1B1E22 !important;
-  --primary-foreground: #F1F3F5 !important;
-}
-
-/* Hard reset for blue backgrounds and borders in administrative contexts */
 .admin-shell [role="listbox"],
 .rotas-shell [role="listbox"],
 .admin-shell [role="menu"],
@@ -579,7 +569,8 @@ body > [data-radix-portal] {
 [data-radix-portal] [role="menu"],
 [data-radix-portal] [cmdk-root],
 [data-radix-portal] [role="dialog"],
-[data-radix-portal] [data-radix-popper-content-wrapper] {
+[data-radix-portal] [data-radix-popper-content-wrapper],
+[data-radix-portal] [role="presentation"] {
   background-color: #1B1E22 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #F1F3F5 !important;
@@ -613,6 +604,8 @@ body > [data-radix-portal] {
 [role="menu"] [aria-selected="true"],
 [role="option"][aria-selected="true"],
 [role="option"][data-highlighted],
+[role="menuitem"][data-highlighted],
+[role="menuitem"][aria-selected="true"],
 .admin-shell .hover\:bg-accent:hover,
 .rotas-shell .hover\:bg-accent:hover {
   background-color: rgba(255, 255, 255, 0.1) !important;
