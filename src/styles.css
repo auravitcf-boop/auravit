@@ -406,7 +406,7 @@
 
 
 /* ————— Dark glass overrides scoped to the admin shell ————— */
-.admin-shell, .rotas-shell, .admin-shell-content {
+.admin-shell, .rotas-shell, .admin-shell-content, [data-radix-popper-content-wrapper]:has(.admin-shell), [data-radix-popper-content-wrapper]:has(.rotas-shell) {
   --background: #15171A;
   --foreground: #F1F3F5;
   --muted: #1B1E22;
@@ -421,9 +421,9 @@
   --primary-foreground: #ffffff;
   --secondary: rgba(255, 255, 255, 0.035);
   --secondary-foreground: #F1F3F5;
-  --accent: rgba(255, 255, 255, 0.05);
+  --accent: rgba(255, 255, 255, 0.06);
   --accent-foreground: #F1F3F5;
-  --ring: #1683F7;
+  --ring: rgba(255, 255, 255, 0.2);
 
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;

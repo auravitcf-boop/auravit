@@ -245,13 +245,13 @@ export function OrderForm({
                   </div>
                 </div>
                 <Select value={discountType} onValueChange={(v: any) => setDiscountType(v)}>
-                  <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px]">
+                  <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px] focus:ring-white/20">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#1B1E22] border-white/10">
-                    <SelectItem value="none">Nenhum</SelectItem>
-                    <SelectItem value="amount">Fixo (R$)</SelectItem>
-                    <SelectItem value="percent">Porcentagem (%)</SelectItem>
+                  <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
+                    <SelectItem value="none" className="focus:bg-white/10 focus:text-[#F1F3F5]">Nenhum</SelectItem>
+                    <SelectItem value="amount" className="focus:bg-white/10 focus:text-[#F1F3F5]">Fixo (R$)</SelectItem>
+                    <SelectItem value="percent" className="focus:bg-white/10 focus:text-[#F1F3F5]">Porcentagem (%)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
