@@ -386,7 +386,7 @@ export type OrderInput = {
 
 
 export async function createOrder(input: OrderInput): Promise<Order> {
-  console.log("[createOrder] Starting...", { client: input.clientName, items: input.items.length });
+  console.log("[createOrder] Starting...", { client: input.clientName, items: input.items.length, input });
   
   const items = input.items.map((it) => ({
     ...it,

@@ -252,6 +252,9 @@ export function OrdersTab() {
             console.log("[OrdersTab] Mutating createOrder...");
             const created = await create.mutateAsync(input);
             console.log("[OrdersTab] Mutation success:", created);
+            if (!created || !created.id) {
+               throw new Error("Resposta do servidor não contém ID do pedido");
+            }
             toast.success("Pedido criado");
             setCreating(false);
           } catch (e: any) { 
