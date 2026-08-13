@@ -422,63 +422,35 @@ div[role="listbox"]:has(.rotas-shell),
 div[role="menu"]:has(.admin-shell),
 div[role="menu"]:has(.rotas-shell),
 div[cmdk-root]:has(.admin-shell),
-div[cmdk-root]:has(.rotas-shell),
-/* Aggressive portal catching */
-[data-radix-portal],
-[data-radix-popper-content-wrapper],
-[role="listbox"],
-[role="menu"],
-[cmdk-root] {
-  /* Only apply these overrides if we are inside an admin/rotas context */
-  &:where(.admin-shell *, .rotas-shell *, .admin-shell-content *, :has(.admin-shell), :has(.rotas-shell)) {
-    --background: #15171A !important;
-    --foreground: #F1F3F5 !important;
-    --muted: #1B1E22 !important;
-    --muted-foreground: #A1A7AE !important;
-    --popover: #1B1E22 !important;
-    --popover-foreground: #F1F3F5 !important;
-    --card: #1B1E22 !important;
-    --card-foreground: #F1F3F5 !important;
-    --border: rgba(255, 255, 255, 0.1) !important;
-    --input: rgba(255, 255, 255, 0.1) !important;
-    --primary: #1683F7 !important;
-    --primary-foreground: #ffffff !important;
-    --secondary: rgba(255, 255, 255, 0.05) !important;
-    --secondary-foreground: #F1F3F5 !important;
-    --accent: rgba(255, 255, 255, 0.1) !important;
-    --accent-foreground: #F1F3F5 !important;
-    --ring: rgba(255, 255, 255, 0.2) !important;
+div[cmdk-root]:has(.rotas-shell) {
+  --background: #15171A !important;
+  --foreground: #F1F3F5 !important;
+  --muted: #1B1E22 !important;
+  --muted-foreground: #A1A7AE !important;
+  --popover: #1B1E22 !important;
+  --popover-foreground: #F1F3F5 !important;
+  --card: #1B1E22 !important;
+  --card-foreground: #F1F3F5 !important;
+  --border: rgba(255, 255, 255, 0.1) !important;
+  --input: rgba(255, 255, 255, 0.1) !important;
+  --primary: #1683F7 !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: rgba(255, 255, 255, 0.05) !important;
+  --secondary-foreground: #F1F3F5 !important;
+  --accent: rgba(255, 255, 255, 0.1) !important;
+  --accent-foreground: #F1F3F5 !important;
+  --ring: rgba(255, 255, 255, 0.2) !important;
 
-    --admin-panel: #1b1e22;
-    --admin-panel-strong: #20242a;
-    --admin-border: rgba(255, 255, 255, 0.1);
-    --admin-border-strong: rgba(255, 255, 255, 0.15);
-  }
+  --admin-panel: #1b1e22;
+  --admin-panel-strong: #20242a;
+  --admin-border: rgba(255, 255, 255, 0.1);
+  --admin-border-strong: rgba(255, 255, 255, 0.15);
 }
 
 .admin-shell, .rotas-shell, .admin-shell-content {
-  background-color: #15171A !important;
-  color: #F1F3F5 !important;
+  background-color: var(--background);
+  color: var(--foreground);
 }
-
-/* Ensure Radix/CMDK items use neutral highlights in admin */
-:where(.admin-shell, .rotas-shell, [data-radix-portal], [data-radix-popper-content-wrapper]) [data-highlighted],
-:where(.admin-shell, .rotas-shell, [data-radix-portal], [data-radix-popper-content-wrapper]) [data-selected="true"],
-:where(.admin-shell, .rotas-shell, [data-radix-portal], [data-radix-popper-content-wrapper]) [role="option"]:hover,
-:where(.admin-shell, .rotas-shell, [data-radix-portal], [data-radix-popper-content-wrapper]) [role="menuitem"]:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  color: #F1F3F5 !important;
-}
-
-/* Hard reset for blue rings/borders on inputs in admin */
-:where(.admin-shell, .rotas-shell) input:focus,
-:where(.admin-shell, .rotas-shell) select:focus,
-:where(.admin-shell, .rotas-shell) [cmdk-input]:focus {
-  border-color: rgba(255, 255, 255, 0.2) !important;
-  --ring: rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 0 0 1px var(--ring) !important;
-}
-
 .admin-shell .surface,
 .rotas-shell .surface,
 .admin-shell .surface-muted,
@@ -526,7 +498,6 @@ div[cmdk-root]:has(.rotas-shell),
 .rotas-shell [class*="bg-secondary"]:not(.status-pill),
 .admin-shell [class*="bg-muted"],
 .rotas-shell [class*="bg-muted"] {
-
   background: rgba(255, 255, 255, 0.035) !important;
   background-color: transparent !important;
   color: #a1a7ae;
