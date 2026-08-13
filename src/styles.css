@@ -563,8 +563,6 @@ body > [data-radix-portal] {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #F1F3F5 !important;
 }
-  color: #f1f3f5 !important;
-}
 
 .admin-shell [class*="border-border"],
 .admin-shell .border-input,
