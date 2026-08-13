@@ -409,7 +409,7 @@ function OrderExpanded({
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+              <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                 <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sem desc.</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Valor (R$)</SelectItem>
                 <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Perc. (%)</SelectItem>
@@ -448,6 +448,7 @@ function OrderFormDialog({
   products: Product[];
   clients: Client[];
 }) {
+  const { upsert: upsertClient } = useClientMutations();
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -547,53 +548,53 @@ function OrderFormDialog({
 
   const removeItem = (key: string) => setItems((cur) => cur.filter((it) => it._key !== key));
 
-  const submit = () => {
-    if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o cliente");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    if (saving) return;
+    if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o nome e o telefone do cliente");
     if (items.length === 0) return toast.error("Adicione ao menos um item");
-    const payload = {
-      clientId, 
-      clientName: clientName.trim(), 
-      clientPhone: digitsOnly(clientPhone),
-      email: email?.trim() || "",
-      cpf: digitsOnly(cpf),
-      cep: digitsOnly(cep),
-      street: street?.trim() || "",
-      number: number?.trim() || "",
-      complement: complement?.trim() || "",
-      neighborhood: neighborhood?.trim() || "",
-      city: city?.trim() || "",
-      state: state?.trim() || "",
-      items: items.map(({ _key, ...rest }) => rest),
-      discountType: dt, 
-      discountValue: dv, 
-      deliveryFee,
-      status, 
-      notes: notes?.trim() || "",
-      createdAt: parseDateInput(orderDate, new Date()),
-      deliveryDate: deliveryDate || null,
-    };
-    
-    console.log("[OrderFormDialog] Submitting payload:", payload);
-    const result = onSubmit(payload as any);
-    
-    // Check if it's a promise
-    if (result instanceof Promise || (result && typeof (result as any).then === 'function')) {
-      Promise.resolve(result).then(() => {
-        console.log("[OrderFormDialog] Submit success hook");
-        if (mode === "create") {
-          reset();
-        }
-        onClose();
-      }).catch((e: any) => {
-        console.error("[OrderFormDialog] Submit failed hook:", e);
-        toast.error(e?.message || "Erro ao salvar pedido");
-      });
-    } else {
-      console.warn("[OrderFormDialog] Submit did not return a promise, closing immediately");
-      if (mode === "create") {
-        reset();
-      }
+
+    setSaving(true);
+    try {
+      // Garante que o cliente exista no banco (cria ou atualiza) antes do pedido
+      const savedClient = await upsertClient.mutateAsync({
+        ...(clientId ? { id: clientId } : {}),
+        name: clientName.trim(),
+        whatsapp: digitsOnly(clientPhone),
+        email: email?.trim() || "",
+        cpf: digitsOnly(cpf),
+        cep: digitsOnly(cep),
+        street: street?.trim() || "",
+        number: number?.trim() || "",
+        complement: complement?.trim() || "",
+        neighborhood: neighborhood?.trim() || "",
+        city: city?.trim() || "",
+        state: state?.trim() || "",
+      } as any);
+
+      const payload: OrderInput = {
+        clientId: savedClient?.id ?? clientId ?? null,
+        clientName: clientName.trim(),
+        clientPhone: digitsOnly(clientPhone),
+        items: items.map(({ _key, ...rest }) => rest),
+        discountType: dt,
+        discountValue: dv,
+        deliveryFee,
+        status,
+        notes: notes?.trim() || "",
+        createdAt: parseDateInput(orderDate, new Date()),
+        deliveryDate: deliveryDate || null,
+      };
+
+      await onSubmit(payload);
+      if (mode === "create") reset();
       onClose();
+    } catch (e: any) {
+      console.error("[OrderFormDialog] Falha ao salvar pedido:", e);
+      toast.error(e?.message || "Erro ao salvar pedido");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -626,19 +627,24 @@ function OrderFormDialog({
                       <SelectTrigger className="h-11 border-white/10 bg-white/5 pl-9 text-[#f1f3f5] focus:bg-white/10">
                         <SelectValue placeholder="Buscar cliente existente..." />
                       </SelectTrigger>
-                      <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                      <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                         <SelectItem value="__none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Novo Cliente (Preencher abaixo)</SelectItem>
                         {clients.map((c) => (<SelectItem key={c.id} value={c.id} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{c.name} — {c.whatsapp}</SelectItem>))}
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button variant="outline" className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
+                  <Button
+                    variant="outline"
+                    onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber(""); setComplement(""); setNeighborhood(""); setCity(""); setState(""); }}
+                    className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10"
+                  >
                     <UserPlus className="h-4 w-4" /> Novo
                   </Button>
                 </div>
 
-                {(clientId || clientName) && (
+                {(
                   <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 animate-in fade-in slide-in-from-top-2">
+
                     <div className="space-y-4">
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1">
@@ -866,7 +872,7 @@ function OrderFormDialog({
                       <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="border-white/10 bg-[#0b1220]/95 backdrop-blur-xl rounded-2xl p-1">
+                      <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                         {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
                       </SelectContent>
                     </Select>
@@ -896,8 +902,8 @@ function OrderFormDialog({
           <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
             <div className="flex w-full items-center justify-between">
               <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-              <Button onClick={submit} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90">
-                {isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"}
+              <Button onClick={submit} disabled={saving} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90 disabled:opacity-60">
+                {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"}
               </Button>
             </div>
           </DialogFooter>

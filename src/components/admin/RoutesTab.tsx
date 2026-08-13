@@ -26,7 +26,7 @@ import { StopCard } from "@/components/routes/StopCard";
 import { MockRoutesTab } from "./MockRoutesTab";
 
 const selectCls =
-  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#0b1220] [&>option]:text-white";
+  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#1B1E22] [&>option]:text-white";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -310,7 +310,7 @@ export function RoutesTab() {
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-2xl border-white/10 bg-[#0b1220]/95 backdrop-blur-xl">
+                        <DropdownMenuContent align="end" className="w-56 rounded-2xl border-white/10 bg-[#1B1E22] backdrop-blur-xl">
                           <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Segurança do Link</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-white/10" />
                           <DropdownMenuItem 
