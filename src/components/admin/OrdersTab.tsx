@@ -568,23 +568,25 @@ function OrderFormDialog({
     
     console.log("[OrderFormDialog] Submitting payload:", payload);
     const result = onSubmit(payload as any);
-    if (result && typeof (result as any).then === 'function') {
-      (result as any).then(() => {
-        console.log("[OrderFormDialog] Submit success");
+    
+    // Check if it's a promise
+    if (result instanceof Promise || (result && typeof (result as any).then === 'function')) {
+      Promise.resolve(result).then(() => {
+        console.log("[OrderFormDialog] Submit success hook");
         if (mode === "create") {
           reset();
-          onClose();
         }
+        onClose();
       }).catch((e: any) => {
-        console.error("[OrderFormDialog] Submit failed:", e);
+        console.error("[OrderFormDialog] Submit failed hook:", e);
         toast.error(e?.message || "Erro ao salvar pedido");
       });
     } else {
-      console.log("[OrderFormDialog] Submit call returned non-promise:", result);
+      console.warn("[OrderFormDialog] Submit did not return a promise, closing immediately");
       if (mode === "create") {
         reset();
-        onClose();
       }
+      onClose();
     }
   };
 
