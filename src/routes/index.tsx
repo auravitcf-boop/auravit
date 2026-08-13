@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Preciso corrigir uma inconsistência de identidade visual somente nas áreas `/admin` e `/rotas` do SaaS. 
+// Execute esta instrucao no projeto: Verifique em /admin e /rotas se todos os Select/Dropdown/Combobox (incluindo multi-select e command menu) seguem o tema Charcoal Dark em todos os estados (normal, hover, focus, aberto, selecionado). 
 
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
