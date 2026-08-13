@@ -249,13 +249,13 @@ export function OrdersTab() {
         clients={clients}
         onSubmit={async (input) => {
           try {
-            const created = await create.mutateAsync(input);
+            await create.mutateAsync(input);
             toast.success("Pedido criado");
             setCreating(false);
-            if (created) setMessageFor(created);
           } catch (e: any) { 
             console.error("Erro ao criar pedido:", e);
             toast.error(e?.message ?? "Falha ao criar"); 
+            throw e;
           }
         }}
       />
