@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, FolderPlus, Pencil, Plus, Search, Tag, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, FolderPlus, Pencil, Plus, Search, Tag, Trash2, LayoutGrid, X, Check } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,21 @@ import {
   useSubcategories, useSubcategoryMutations,
   useBrands, useBrandMutations,
 } from "@/hooks/useDb";
+
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
+        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
+        <div className="mt-4 h-px bg-white/10" />
+      </div>
+      <div className="space-y-4">
+        {children}
+      </div>
+    </div>
+  );
+}
 
 const FALLBACK = "Sem categoria";
 
@@ -177,7 +193,7 @@ export function CategoriesTab() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
-          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-6 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
             <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
           </Button>
         </div>
@@ -207,13 +223,13 @@ export function CategoriesTab() {
                     </div>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => { setAddSubFor(r.name); setNewSubName(""); }}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#1683f7]"
                         aria-label="Adicionar subcategoria"><Plus className="h-4 w-4" /></button>
                       <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#1683f7]"
                         aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => setToDelete(r.name)}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400"
                         aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
@@ -233,11 +249,11 @@ export function CategoriesTab() {
                                 </div>
                                 <div className="flex items-center gap-0.5">
                                   <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
-                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-primary" aria-label="Renomear">
+                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-[#1683f7]" aria-label="Renomear">
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                   <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
-                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
+                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-red-400/10 hover:text-red-400" aria-label="Excluir">
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
@@ -265,8 +281,8 @@ export function CategoriesTab() {
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
-            <Button onClick={doCreate} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0">Criar</Button>
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doCreate} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white font-bold px-8">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -299,8 +315,8 @@ export function CategoriesTab() {
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="outline" onClick={() => setAddSubFor(null)}>Cancelar</Button>
-            <Button onClick={doCreateSub} className="gradient-brand text-primary-foreground">Criar</Button>
+            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doCreateSub} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -404,7 +420,7 @@ function BrandsPanel({
           <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
           <span className="chip text-[10px]">{rows.length}</span>
         </div>
-        <Button size="sm" onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+        <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
           <Plus className="mr-1 h-3.5 w-3.5" /> Nova marca
         </Button>
       </div>
@@ -417,11 +433,11 @@ function BrandsPanel({
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                className="ml-1 rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-primary" aria-label="Renomear">
+                className="ml-1 rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-[#1683f7]">
                 <Pencil className="h-3 w-3" />
               </button>
               <button onClick={() => setToDelete(r.name)}
-                className="rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive" aria-label="Excluir">
+                className="rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-red-400">
                 <Trash2 className="h-3 w-3" />
               </button>
             </li>
