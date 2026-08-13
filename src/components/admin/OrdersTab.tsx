@@ -240,42 +240,44 @@ export function OrdersTab() {
         </div>
       )}
 
-      <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content glass-strong p-0 max-w-2xl w-[95vw] overflow-hidden h-[90vh] flex flex-col border-white/10">
-          <OrderForm
-            products={products}
-            clients={clients}
-            onClose={() => setCreating(false)}
-            onSubmit={async (input) => {
-              try {
-                const created = await create.mutateAsync(input);
-                toast.success("Pedido criado");
-                setCreating(false);
-                if (created) setMessageFor(created);
-              } catch (e: any) { toast.error(e?.message ?? "Falha ao criar"); }
-            }}
-          />
-        </DialogContent>
-      </Dialog>
+      <OrderFormDialog 
+        open={creating} 
+        onClose={() => setCreating(false)}
+        mode="create"
+        products={products}
+        clients={clients}
+        onSubmit={async (input) => {
+          try {
+            const created = await create.mutateAsync(input);
+            toast.success("Pedido criado");
+            setCreating(false);
+            if (created) setMessageFor(created);
+          } catch (e: any) { 
+            console.error("Erro ao criar pedido:", e);
+            toast.error(e?.message ?? "Falha ao criar"); 
+          }
+        }}
+      />
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content glass-strong p-0 max-w-2xl w-[95vw] overflow-hidden h-[90vh] flex flex-col border-white/10">
-          <OrderForm
-            initial={editing}
-            products={products}
-            clients={clients}
-            onClose={() => setEditing(null)}
-            onSubmit={async (input) => {
-              if (!editing) return;
-              try {
-                await update.mutateAsync({ id: editing.id, input });
-                toast.success("Pedido atualizado");
-                setEditing(null);
-              } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
-            }}
-          />
-        </DialogContent>
-      </Dialog>
+      <OrderFormDialog 
+        open={!!editing} 
+        onClose={() => setEditing(null)}
+        mode="edit"
+        initial={editing}
+        products={products}
+        clients={clients}
+        onSubmit={async (input) => {
+          if (!editing) return;
+          try {
+            await update.mutateAsync({ id: editing.id, input });
+            toast.success("Pedido atualizado");
+            setEditing(null);
+          } catch (e: any) { 
+            console.error("Erro ao editar pedido:", e);
+            toast.error(e?.message ?? "Falha ao salvar"); 
+          }
+        }}
+      />
 
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
