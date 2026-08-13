@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -47,23 +48,35 @@ export function OrderForm({
   const totals = computeOrderTotals(items, discountType, discountValue, deliveryFee);
 
   const handleCreateOrder = async () => {
-    if (!selectedClient) return;
-    await onSubmit({
-      clientId: selectedClient.id,
-      clientName: selectedClient.name,
-      clientPhone: selectedClient.whatsapp,
-      items,
-      discountType,
-      discountValue,
-      deliveryFee,
-      notes,
-    });
+    if (!selectedClient) {
+      toast.error("Por favor, selecione ou cadastre um cliente.");
+      return;
+    }
+    if (items.length === 0) {
+      toast.error("Adicione pelo menos um produto ao pedido.");
+      return;
+    }
+    
+    try {
+      await onSubmit({
+        clientId: selectedClient.id,
+        clientName: selectedClient.name,
+        clientPhone: selectedClient.whatsapp,
+        items,
+        discountType,
+        discountValue,
+        deliveryFee,
+        notes,
+      });
+    } catch (error) {
+      console.error("Erro ao criar pedido:", error);
+    }
   };
 
   return (
     <div className="flex flex-col h-full bg-[#15171A] text-[#F1F3F5] overflow-hidden">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
-        <div className="min-h-0">
+        {/* CLIENTE */}
         {/* CLIENTE */}
         <div className="space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Cliente</h3>
@@ -298,7 +311,6 @@ export function OrderForm({
           />
         </div>
       </div>
-    </div>
 
       <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
         <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
