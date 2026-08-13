@@ -387,12 +387,14 @@ export type OrderInput = {
 
 export async function createOrder(input: OrderInput): Promise<Order> {
   console.log("[createOrder] Starting...", { client: input.clientName, items: input.items.length });
+  
   const items = input.items.map((it) => ({
     ...it,
     itemDiscountType: it.itemDiscountType ?? "none",
     itemDiscountValue: it.itemDiscountValue ?? 0,
     lineTotal: computeLineTotal(it),
   }));
+  
   const { subtotal, discountAmount, deliveryFee, total } =
     computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
 
@@ -401,7 +403,8 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     client_name: input.clientName,
     client_phone: input.clientPhone,
     status: input.status ?? "pending",
-    subtotal, total,
+    subtotal, 
+    total,
     discount_type: input.discountType,
     discount_value: input.discountValue,
     discount_amount: discountAmount,
@@ -423,6 +426,8 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     throw error;
   }
 
+  console.log("[createOrder] Order row inserted, ID:", order.id);
+
   if (items.length) {
     const rows = items.map((it) => ({
       order_id: order.id,
@@ -437,16 +442,22 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       item_discount_value: it.itemDiscountValue ?? 0,
       line_total: it.lineTotal ?? 0,
     }));
+    
     console.log("[createOrder] Inserting order items:", rows.length);
     const { error: e2 } = await supabase.from("order_items").insert(rows);
+    
     if (e2) {
       console.error("[createOrder] Error inserting order items:", e2);
+      // Clean up orphaned order
       await supabase.from("orders").delete().eq("id", order.id);
       throw e2;
     }
     console.log("[createOrder] Order items inserted successfully");
   }
-  return mapOrder(order, items);
+  
+  const finalOrder = mapOrder(order, items);
+  console.log("[createOrder] Success:", finalOrder.id);
+  return finalOrder;
 }
 
 export async function updateOrderStatus(id: string, status: Order["status"]) {
