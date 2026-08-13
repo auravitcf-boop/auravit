@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Algo deu errado\nTente novamente ou retorne à tela inicial. Corrija isso, eu quero testar a rota
+// Execute esta instrucao no projeto: A logo da auravit não está aparecendo
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
 // Fluxo de pedidos: Pendente -> Confirmado -> Saiu para entrega -> Entregue/Cancelado
 // Sistema de rotas (/rotas) validado e funcional
