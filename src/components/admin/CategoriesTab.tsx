@@ -223,13 +223,13 @@ export function CategoriesTab() {
                     </div>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => { setAddSubFor(r.name); setNewSubName(""); }}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#1683f7]"
                         aria-label="Adicionar subcategoria"><Plus className="h-4 w-4" /></button>
                       <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#1683f7]"
                         aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => setToDelete(r.name)}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400"
                         aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
@@ -249,11 +249,11 @@ export function CategoriesTab() {
                                 </div>
                                 <div className="flex items-center gap-0.5">
                                   <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
-                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-primary" aria-label="Renomear">
+                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-[#1683f7]" aria-label="Renomear">
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                   <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
-                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-red-50 hover:text-destructive" aria-label="Excluir">
+                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-red-400/10 hover:text-red-400" aria-label="Excluir">
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
@@ -315,8 +315,8 @@ export function CategoriesTab() {
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="outline" onClick={() => setAddSubFor(null)}>Cancelar</Button>
-            <Button onClick={doCreateSub} className="gradient-brand text-primary-foreground">Criar</Button>
+            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doCreateSub} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -420,7 +420,7 @@ function BrandsPanel({
           <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
           <span className="chip text-[10px]">{rows.length}</span>
         </div>
-        <Button size="sm" onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+        <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
           <Plus className="mr-1 h-3.5 w-3.5" /> Nova marca
         </Button>
       </div>
