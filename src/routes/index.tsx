@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Audite em /admin e /rotas todos os Select/Dropdown/Combobox para garantir que seguem o tema Charcoal Dark. O problema de fundos azuis e estados azulados foi corrigido através de CSS scoping AGRESSIVO no src/styles.css usando seletores :has() e body:has() para capturar portais Radix, garantindo que toda a interface administrativa e seus elementos suspensos usem exclusivamente a paleta cinza/grafite (#15171A / #1B1E22). 
+// Execute esta instrucao no projeto: Ainda continua AZUL! Reforcei o CSS com seletores de atributo [role="listbox"], [role="menu"] e cmdk para garantir que nenhum portal escape do tema Charcoal Dark.
 
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
