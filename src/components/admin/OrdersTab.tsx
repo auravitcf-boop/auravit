@@ -547,53 +547,53 @@ function OrderFormDialog({
 
   const removeItem = (key: string) => setItems((cur) => cur.filter((it) => it._key !== key));
 
-  const submit = () => {
-    if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o cliente");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    if (saving) return;
+    if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o nome e o telefone do cliente");
     if (items.length === 0) return toast.error("Adicione ao menos um item");
-    const payload = {
-      clientId, 
-      clientName: clientName.trim(), 
-      clientPhone: digitsOnly(clientPhone),
-      email: email?.trim() || "",
-      cpf: digitsOnly(cpf),
-      cep: digitsOnly(cep),
-      street: street?.trim() || "",
-      number: number?.trim() || "",
-      complement: complement?.trim() || "",
-      neighborhood: neighborhood?.trim() || "",
-      city: city?.trim() || "",
-      state: state?.trim() || "",
-      items: items.map(({ _key, ...rest }) => rest),
-      discountType: dt, 
-      discountValue: dv, 
-      deliveryFee,
-      status, 
-      notes: notes?.trim() || "",
-      createdAt: parseDateInput(orderDate, new Date()),
-      deliveryDate: deliveryDate || null,
-    };
-    
-    console.log("[OrderFormDialog] Submitting payload:", payload);
-    const result = onSubmit(payload as any);
-    
-    // Check if it's a promise
-    if (result instanceof Promise || (result && typeof (result as any).then === 'function')) {
-      Promise.resolve(result).then(() => {
-        console.log("[OrderFormDialog] Submit success hook");
-        if (mode === "create") {
-          reset();
-        }
-        onClose();
-      }).catch((e: any) => {
-        console.error("[OrderFormDialog] Submit failed hook:", e);
-        toast.error(e?.message || "Erro ao salvar pedido");
-      });
-    } else {
-      console.warn("[OrderFormDialog] Submit did not return a promise, closing immediately");
-      if (mode === "create") {
-        reset();
-      }
+
+    setSaving(true);
+    try {
+      // Garante que o cliente exista no banco (cria ou atualiza) antes do pedido
+      const savedClient = await upsertClient.mutateAsync({
+        ...(clientId ? { id: clientId } : {}),
+        name: clientName.trim(),
+        whatsapp: digitsOnly(clientPhone),
+        email: email?.trim() || "",
+        cpf: digitsOnly(cpf),
+        cep: digitsOnly(cep),
+        street: street?.trim() || "",
+        number: number?.trim() || "",
+        complement: complement?.trim() || "",
+        neighborhood: neighborhood?.trim() || "",
+        city: city?.trim() || "",
+        state: state?.trim() || "",
+      } as any);
+
+      const payload: OrderInput = {
+        clientId: savedClient?.id ?? clientId ?? null,
+        clientName: clientName.trim(),
+        clientPhone: digitsOnly(clientPhone),
+        items: items.map(({ _key, ...rest }) => rest),
+        discountType: dt,
+        discountValue: dv,
+        deliveryFee,
+        status,
+        notes: notes?.trim() || "",
+        createdAt: parseDateInput(orderDate, new Date()),
+        deliveryDate: deliveryDate || null,
+      };
+
+      await onSubmit(payload);
+      if (mode === "create") reset();
       onClose();
+    } catch (e: any) {
+      console.error("[OrderFormDialog] Falha ao salvar pedido:", e);
+      toast.error(e?.message || "Erro ao salvar pedido");
+    } finally {
+      setSaving(false);
     }
   };
 
