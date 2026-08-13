@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -47,17 +48,29 @@ export function OrderForm({
   const totals = computeOrderTotals(items, discountType, discountValue, deliveryFee);
 
   const handleCreateOrder = async () => {
-    if (!selectedClient) return;
-    await onSubmit({
-      clientId: selectedClient.id,
-      clientName: selectedClient.name,
-      clientPhone: selectedClient.whatsapp,
-      items,
-      discountType,
-      discountValue,
-      deliveryFee,
-      notes,
-    });
+    if (!selectedClient) {
+      toast.error("Por favor, selecione ou cadastre um cliente.");
+      return;
+    }
+    if (items.length === 0) {
+      toast.error("Adicione pelo menos um produto ao pedido.");
+      return;
+    }
+    
+    try {
+      await onSubmit({
+        clientId: selectedClient.id,
+        clientName: selectedClient.name,
+        clientPhone: selectedClient.whatsapp,
+        items,
+        discountType,
+        discountValue,
+        deliveryFee,
+        notes,
+      });
+    } catch (error) {
+      console.error("Erro ao criar pedido:", error);
+    }
   };
 
   return (

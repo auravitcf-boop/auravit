@@ -54,8 +54,6 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <h1 className="font-display text-2xl whitespace-pre-line">Algo deu errado</h1>
         <p className="mt-2 text-sm text-muted-foreground whitespace-pre-line">
           Tente novamente ou retorne à tela inicial.
-
-Corrija isso, eu quero testar a rota
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -161,7 +159,6 @@ function RootComponent() {
           position="top-center"
           className="hidden" // Hiding it visually as we use the central Alert Dialog
         />
-        <Suspense fallback={null}><LgpdBanner /></Suspense>
         <Suspense fallback={null}><LgpdBanner /></Suspense>
       </AlertProvider>
     </QueryClientProvider>
