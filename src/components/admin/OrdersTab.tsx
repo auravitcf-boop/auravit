@@ -566,14 +566,22 @@ function OrderFormDialog({
       deliveryDate: deliveryDate || null,
     };
     
-    onSubmit(payload as any).then(() => {
+    const promise = onSubmit(payload as any);
+    if (promise && typeof promise.then === 'function') {
+      promise.then(() => {
+        if (mode === "create") {
+          reset();
+          onClose();
+        }
+      }).catch(e => {
+        console.error("Erro ao processar submit:", e);
+      });
+    } else {
       if (mode === "create") {
         reset();
         onClose();
       }
-    }).catch(e => {
-      console.error("Erro ao processar submit:", e);
-    });
+    }
   };
 
   const isEdit = mode === "edit";
