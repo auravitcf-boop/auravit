@@ -115,7 +115,8 @@ export function useClients() {
 }
 export function useClientMutations() {
   const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["clients"] });
+  // fire-and-forget: não bloqueia o mutateAsync esperando o refetch
+  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["clients"] }); };
   return {
     upsert: useMutation({ mutationFn: upsertClient, onSuccess: invalidate }),
     remove: useMutation({ mutationFn: (id: string) => deleteClient(id), onSuccess: invalidate }),
