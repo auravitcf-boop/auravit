@@ -549,6 +549,42 @@ body > [data-radix-portal] {
   --admin-blue-fix: #15171A;
 }
 
+/* Hard reset for blue backgrounds in administrative contexts */
+.admin-shell [role="listbox"],
+.rotas-shell [role="listbox"],
+.admin-shell [role="menu"],
+.rotas-shell [role="menu"],
+.admin-shell [cmdk-root],
+.rotas-shell [cmdk-root],
+[data-radix-portal] [role="listbox"],
+[data-radix-portal] [role="menu"],
+[data-radix-portal] [cmdk-root] {
+  background-color: #1B1E22 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F3F5 !important;
+}
+
+/* Force neutral states for items in these containers */
+[role="listbox"] [data-highlighted],
+[role="menu"] [data-highlighted],
+[cmdk-root] [data-selected="true"],
+[role="listbox"] [aria-selected="true"],
+[role="menu"] [aria-selected="true"] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F3F5 !important;
+}
+
+/* Specific fix for the blue input focus ring/glow in command/select inputs within admin */
+.admin-shell [cmdk-input-wrapper],
+.rotas-shell [cmdk-input-wrapper] {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.admin-shell [cmdk-input]:focus,
+.rotas-shell [cmdk-input]:focus {
+  box-shadow: none !important;
+}
+
 /* If a portal contains an element that was triggered from admin/rotas, force dark theme */
 [data-radix-portal]:has([role="listbox"]),
 [data-radix-portal]:has([role="menu"]),
