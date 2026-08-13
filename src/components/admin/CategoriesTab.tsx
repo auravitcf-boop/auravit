@@ -433,7 +433,6 @@ function BrandsPanel({
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
-               <button onClick={() => { setEditing(r.name); setName(r.name); }}
                 className="ml-1 rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-[#1683f7]">
                 <Pencil className="h-3 w-3" />
               </button>
