@@ -565,12 +565,14 @@ function OrderFormDialog({
       deliveryDate: deliveryDate || null,
     };
     
-    onSubmit(payload as any);
-
-    if (mode === "create") {
-      reset();
-      onClose();
-    }
+    onSubmit(payload as any).then(() => {
+      if (mode === "create") {
+        reset();
+        onClose();
+      }
+    }).catch(e => {
+      console.error("Erro ao processar submit:", e);
+    });
   };
 
   const isEdit = mode === "edit";
