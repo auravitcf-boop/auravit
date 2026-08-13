@@ -566,9 +566,9 @@ function OrderFormDialog({
       deliveryDate: deliveryDate || null,
     };
     
-    const promise = onSubmit(payload as any);
-    if (promise && typeof promise.then === 'function') {
-      promise.then(() => {
+    const result = onSubmit(payload as any);
+    if (result && result instanceof Promise) {
+      result.then(() => {
         if (mode === "create") {
           reset();
           onClose();
