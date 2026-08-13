@@ -412,7 +412,17 @@
 [data-radix-popper-content-wrapper]:has(.admin-shell), 
 [data-radix-popper-content-wrapper]:has(.rotas-shell),
 [data-radix-portal]:has(.admin-shell),
-[data-radix-portal]:has(.rotas-shell) {
+[data-radix-portal]:has(.rotas-shell),
+[data-radix-portal] .admin-shell,
+[data-radix-portal] .rotas-shell,
+[data-radix-select-viewport]:has(.admin-shell),
+[data-radix-select-viewport]:has(.rotas-shell),
+div[role="listbox"]:has(.admin-shell),
+div[role="listbox"]:has(.rotas-shell),
+div[role="menu"]:has(.admin-shell),
+div[role="menu"]:has(.rotas-shell),
+div[cmdk-root]:has(.admin-shell),
+div[cmdk-root]:has(.rotas-shell) {
   --background: #15171A !important;
   --foreground: #F1F3F5 !important;
   --muted: #1B1E22 !important;
@@ -498,6 +508,61 @@
 .rotas-shell [class*="hover:bg-secondary"]:hover,
 .rotas-shell [class*="hover\\:bg-secondary"]:hover {
   background: rgba(255, 255, 255, 0.055) !important;
+}
+
+/* Hard reset for ANY blue or branded background/border inside admin/rotas */
+.admin-shell [class*="bg-blue"],
+.admin-shell [class*="bg-brand"],
+.admin-shell [class*="border-blue"],
+.admin-shell [class*="border-brand"],
+.admin-shell [class*="ring-blue"],
+.admin-shell [class*="ring-brand"],
+.rotas-shell [class*="bg-blue"],
+.rotas-shell [class*="bg-brand"],
+.rotas-shell [class*="border-blue"],
+.rotas-shell [class*="border-brand"],
+.rotas-shell [class*="ring-blue"],
+.rotas-shell [class*="ring-brand"] {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
+.admin-shell [class*="hover:bg-blue"]:hover,
+.admin-shell [class*="hover:bg-brand"]:hover,
+.rotas-shell [class*="hover:bg-blue"]:hover,
+.rotas-shell [class*="hover:bg-brand"]:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Fix for Select items and other highlighted states */
+.admin-shell [data-highlighted],
+.rotas-shell [data-highlighted],
+.admin-shell [data-selected="true"],
+.rotas-shell [data-selected="true"] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F3F5 !important;
+}
+
+/* Ensure Radix Portal inherits variables even if it's a direct child of body */
+body > [data-radix-portal] {
+  --admin-blue-fix: #15171A;
+}
+
+/* If a portal contains an element that was triggered from admin/rotas, force dark theme */
+[data-radix-portal]:has([role="listbox"]),
+[data-radix-portal]:has([role="menu"]),
+[data-radix-portal]:has([cmdk-root]) {
+  background-color: transparent !important;
+}
+
+/* Target the actual popover content which is often where the blue lives */
+[data-radix-popper-content-wrapper] [role="listbox"],
+[data-radix-popper-content-wrapper] [role="menu"] {
+  background-color: #1B1E22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F1F3F5 !important;
+}
   color: #f1f3f5 !important;
 }
 
