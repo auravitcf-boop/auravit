@@ -134,7 +134,16 @@ export function useOrderMutations() {
     void qc.refetchQueries({ queryKey: ["orders"], type: "active" });
   };
   return {
-    create: useMutation({ mutationFn: (input: OrderInput) => createOrder(input), onSuccess: invalidate }),
+    create: useMutation({
+      mutationFn: (input: OrderInput) => createOrder(input),
+      onSuccess: (created) => {
+        qc.setQueryData<Order[]>(["orders"], (current = []) => [
+          created,
+          ...current.filter((order) => order.id !== created.id),
+        ]);
+        invalidate();
+      },
+    }),
     update: useMutation({
       mutationFn: ({ id, input }: { id: string; input: OrderInput }) => updateOrder(id, input),
       onSuccess: invalidate,
