@@ -13,7 +13,7 @@ import {
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
 } from "@/services/db";
-import type { Client, Deliverer, DiscountType, Expense, OrderItem, PaymentMethod, Product } from "@/types";
+import type { Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
