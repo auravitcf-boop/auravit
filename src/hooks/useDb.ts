@@ -13,7 +13,7 @@ import {
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
 } from "@/services/db";
-import type { Client, Deliverer, DiscountType, Expense, OrderItem, PaymentMethod, Product } from "@/types";
+import type { Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
@@ -134,7 +134,16 @@ export function useOrderMutations() {
     void qc.refetchQueries({ queryKey: ["orders"], type: "active" });
   };
   return {
-    create: useMutation({ mutationFn: (input: OrderInput) => createOrder(input), onSuccess: invalidate }),
+    create: useMutation({
+      mutationFn: (input: OrderInput) => createOrder(input),
+      onSuccess: (created) => {
+        qc.setQueryData<Order[]>(["orders"], (current = []) => [
+          created,
+          ...current.filter((order) => order.id !== created.id),
+        ]);
+        invalidate();
+      },
+    }),
     update: useMutation({
       mutationFn: ({ id, input }: { id: string; input: OrderInput }) => updateOrder(id, input),
       onSuccess: invalidate,
