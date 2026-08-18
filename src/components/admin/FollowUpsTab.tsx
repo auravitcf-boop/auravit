@@ -524,11 +524,11 @@ function TemplateEditorDialog({
 
   return (
     <Dialog open={!!template} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}</DialogTitle>
+      <DialogContent className="admin-shell-content glass-strong max-w-lg p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
+          <DialogTitle className="font-display text-xl text-white">{template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
+        <div className="bg-[#15171A] p-6 space-y-3">
           <div>
             <Label>Nome</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Reposição de tratamento" />
@@ -544,7 +544,7 @@ function TemplateEditorDialog({
               {TEMPLATE_VARS.map((v) => (
                 <button
                   key={v.key} type="button" onClick={() => insertVar(v.key)}
-                  className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/40 hover:border-white/20 hover:text-white"
                   title={v.label}
                 >
                   {`{${v.key}}`}
