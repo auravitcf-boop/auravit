@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { brl } from "@/utils/format";
-import type { Order, OrderItem, Product, Client, DiscountType } from "@/types";
+import type { Order, OrderItem, Product, Client, DiscountType, PaymentMethod } from "@/types";
 import { computeOrderTotals, hasAmpouleVariant } from "@/types";
 import { cn } from "@/lib/utils";
 
