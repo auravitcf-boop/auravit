@@ -354,7 +354,7 @@ function OrderStatusHistoryDialog({
                 </div>
                 <div className="pb-6">
                   <div className="text-xs font-bold text-white uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">
+                  <div className="text-[10px] text-white/40 mt-0.5">
                     {formatDate(h.createdAt)} às {new Date(h.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   {h.changedByName && (
