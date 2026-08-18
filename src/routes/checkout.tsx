@@ -88,6 +88,8 @@ function CheckoutPage() {
   const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
+  const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro">("pix");
+  const [installments, setInstallments] = useState(1);
 
   useEffect(() => {
     if (session?.user?.email) setEmail((e) => e || session.user.email || "");
@@ -210,6 +212,7 @@ function CheckoutPage() {
         deliveryFee: shipping + insuranceFee,
         notes: notes,
         status: "confirmed",
+        paymentMethod: paymentMethod === "cartao" ? "cartao" : paymentMethod as any,
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
           return {
@@ -237,6 +240,10 @@ function CheckoutPage() {
       }).catch(console.error);
 
 
+      const paymentLabel = paymentMethod === "pix" ? "Pix" : 
+                           paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x)` :
+                           paymentMethod === "debito" ? "Cartão de Débito" : "Dinheiro";
+
       const message = [
         "Quero finalizar meu pedido! 🛍️",
         "",
@@ -249,7 +256,7 @@ function CheckoutPage() {
         `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
         `💳 *Total:* ${brl(total)}`,
         "",
-        `*Forma de pagamento:* A definir`,
+        `*Forma de pagamento:* ${paymentLabel}`,
       ].filter(Boolean).join("\n");
 
 
