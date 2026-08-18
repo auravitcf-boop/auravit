@@ -157,5 +157,3 @@ function ObrigadoPage() {
     </div>
   );
 }
-  );
-}
