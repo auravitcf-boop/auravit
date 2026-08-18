@@ -136,14 +136,14 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-white/10 text-white shadow-[0_4px_12px_rgba(255,255,255,0.05)]"
-                  : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
+                  : "border border-white/10 bg-white/5 text-white/40 hover:bg-white/10 hover:text-white"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -157,7 +157,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-white/40 border-dashed border-white/5">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
