@@ -143,6 +143,7 @@ function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []
     paymentReceived: !!r.payment_received,
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     statusHistory: history,
+    whatsapp_template: r.whatsapp_template ?? null,
   };
 }
 
