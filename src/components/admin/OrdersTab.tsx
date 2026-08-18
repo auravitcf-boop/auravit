@@ -878,7 +878,7 @@ function OrderFormDialog({
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status</Label>
                     <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                      <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
+                      <SelectTrigger className="h-11 border-white/10 bg-white/5 text-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
