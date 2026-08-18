@@ -101,14 +101,14 @@ export function ExpensesTab() {
     <div className="space-y-6">
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/20" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por item ou fornecedor..."
-            className="h-9 border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-6 shadow-lg">
+          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
         </div>
@@ -116,12 +116,12 @@ export function ExpensesTab() {
 
       <div className="surface overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-12 text-center text-sm text-white/40">Nenhuma despesa cadastrada.</div>
+          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-white">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/5 text-left text-[10.5px] uppercase tracking-[0.14em] text-white/40">
+                <tr className="border-b border-border/60 text-left text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
                   <th className="px-4 py-3">Data</th>
                   <th className="px-4 py-3">Item</th>
                   <th className="px-4 py-3 text-right">Qtd</th>
@@ -134,13 +134,13 @@ export function ExpensesTab() {
               </thead>
               <tbody>
                 {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 num text-xs text-white/40">{formatDate(e.purchasedAt)}</td>
-                    <td className="px-4 py-3 font-medium text-white">{e.item}</td>
-                    <td className="px-4 py-3 num text-right text-white/60">{e.quantity}</td>
-                    <td className="px-4 py-3 num text-right text-white/60">{brl(e.unitValue)}</td>
-                    <td className="px-4 py-3 num text-right font-semibold text-white">{brl(e.totalValue)}</td>
-                    <td className="px-4 py-3 text-xs text-white/40">{e.supplier || "—"}</td>
+                  <tr key={e.id} className="border-b border-border/40 last:border-b-0 hover:bg-secondary/40">
+                    <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
+                    <td className="px-4 py-3 font-medium">{e.item}</td>
+                    <td className="px-4 py-3 num text-right">{e.quantity}</td>
+                    <td className="px-4 py-3 num text-right">{brl(e.unitValue)}</td>
+                    <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
+                    <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
                       <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
                         {PAYMENT_LABELS[e.paymentMethod]}
@@ -167,54 +167,54 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content glass-strong sm:max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
-            <DialogTitle className="font-display text-xl flex items-center gap-2 text-white">
+        <DialogContent className="glass-strong sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl flex items-center gap-2">
               <Wallet className="h-5 w-5 text-white/40" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
-          <div className="bg-[#15171A] p-6 grid gap-4">
-            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20" /></div>
+          <div className="grid gap-3">
+            <div><Label>Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" className="bg-[#1B1E22] border-white/10 text-white" /></div>
-              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20" /></div>
+              <div><Label>Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" /></div>
+              <div><Label>Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" /></div>
             </div>
             <div className="rounded-lg bg-white/5 p-3 text-sm flex justify-between border border-white/5">
-              <span className="text-white/40">Valor total</span>
-              <span className="num font-semibold text-white">{brl(totalPreview)}</span>
+              <span className="text-muted-foreground">Valor total</span>
+              <span className="num font-semibold">{brl(totalPreview)}</span>
             </div>
-            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Fornecedor</Label><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} className="bg-[#1B1E22] border-white/10 text-white" /></div>
+            <div><Label>Fornecedor</Label><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Forma de pagamento</Label>
+                <Label>Forma de pagamento</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                  <SelectTrigger className="mt-1 bg-[#1B1E22] border-white/10 text-white"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
-                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="focus:bg-white/10 focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {METHODS.map((m) => (<SelectItem key={m} value={m}>{PAYMENT_LABELS[m]}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Data</Label><Input type="date" value={form.purchasedAt} onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} className="bg-[#1B1E22] border-white/10 text-white" /></div>
+              <div><Label>Data</Label><Input type="date" value={form.purchasedAt} onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} /></div>
             </div>
-            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-[#1B1E22] border-white/10 text-white" /></div>
+            <div><Label>Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setOpen(false)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
             <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent className="admin-shell-content glass-strong border-white/10">
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white">Excluir despesa?</AlertDialogTitle>
-            <AlertDialogDescription className="text-white/60">Essa ação é permanente.</AlertDialogDescription>
+            <AlertDialogTitle>Excluir despesa?</AlertDialogTitle>
+            <AlertDialogDescription>Essa ação é permanente.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="bg-transparent text-white/60 border-white/10 hover:bg-white/5 hover:text-white">Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20">Excluir</AlertDialogAction>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

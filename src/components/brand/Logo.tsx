@@ -33,7 +33,7 @@ export function Logo({
           fetchPriority={priority ? "high" : "auto"}
           style={{ width: size, height: size }}
           onError={() => setError(true)}
-          className="shrink-0 rounded-full object-cover shadow-lg ring-1 ring-white/60"
+          className="shrink-0 rounded-full object-cover shadow-[0_6px_18px_-6px_rgba(0,96,192,0.55)] ring-1 ring-white/60"
         />
       )}
       <div className="min-w-0 leading-tight">

@@ -141,15 +141,10 @@ export async function upsertContact(
   accessToken: string,
   contact: { name: string; phone?: string; email?: string; notes?: string }
 ) {
-  // Limpar telefone para identificar últimos 4 dígitos: Victor # 4851
-  const cleanPhone = (contact.phone || "").replace(/[^\d]/g, "");
-  const last4 = cleanPhone.slice(-4);
-  const patternName = last4 ? `${contact.name} # ${last4}` : contact.name;
-
   const existingResourceName = await findContact(accessToken, { phone: contact.phone, email: contact.email });
 
   const body = {
-    names: [{ givenName: patternName }],
+    names: [{ givenName: contact.name }],
     phoneNumbers: contact.phone ? [{ value: contact.phone }] : [],
     emailAddresses: contact.email ? [{ value: contact.email }] : [],
     biographies: contact.notes ? [{ value: contact.notes, contentType: "TEXT_PLAIN" }] : [],
@@ -202,16 +197,11 @@ export async function logSync(
 ) {
   try {
     const db = await admin();
-    // Sanitização básica antes de logar
-    const safeName = (contact.name || "Sem Nome").slice(0, 80);
-    const safePhone = (contact.phone || "").replace(/[^\d+]/g, "").slice(0, 20);
-    const safeMsg = (message || "").slice(0, 500);
-
     await db.from("google_contacts_sync_log").insert({
-      contact_name: safeName,
-      contact_phone: safePhone || null,
+      contact_name: contact.name,
+      contact_phone: contact.phone ?? null,
       status,
-      message: safeMsg || null,
+      message: message ?? null,
     });
   } catch (e) {
     console.error("Falha ao registrar log de sincronização", e);

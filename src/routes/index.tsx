@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Ajuste todo o CSS para ser 100% responsivo, focando em uma experiência perfeita em dispositivos móveis e tablets. 
+// Execute esta instrucao no projeto: Em todos os pedidos deve ter 3 pontinhos vertical com modelo de mensagens para enviar para o cliente 
 
 // Exemplo: 
 // >> Confirmação de Pedido 
@@ -22,8 +22,7 @@ import { cartStorage } from "@/services/storage";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { useProducts } from "@/hooks/useDb";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
-import { lazy, Suspense } from "react";
-const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then(m => ({ default: m.CartDrawer })));
+import { CartDrawer } from "@/components/catalog/CartDrawer";
 
 
 // Execute esta instrucao no projeto: Essa fonte está diferente da fonte do SaaS 
@@ -78,7 +77,7 @@ function HeaderComponent() {
              <ShoppingBag className="mr-1.5 inline h-4 w-4" />
              <span className="hidden sm:inline">Carrinho</span>
              {cartCount > 0 && (
-               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#151718] px-1 text-[10px] font-semibold text-white">
+               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                  {cartCount}
                </span>
              )}
@@ -93,7 +92,7 @@ function CatalogHero() {
   return (
     <section className="relative overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-20">
       <div className="container mx-auto px-4">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-[#151718] p-8 sm:p-12 md:p-16 border border-white/5">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#1683F7] via-[#0060c0] to-[#00c0a0] p-8 sm:p-12 md:p-16 shadow-[0_20px_50px_-20px_rgba(22,131,247,0.5)]">
           <div className="relative z-10 max-w-2xl">
             <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase backdrop-blur-md mb-6">
               Catálogo Oficial
@@ -153,55 +152,39 @@ function ProductGridComponent() {
     <section id="catalog-grid" className="container mx-auto px-4 pb-24">
       <div className="flex flex-col gap-8 md:flex-row">
         {/* Filters Sidebar */}
-        <aside className="w-full md:w-64 shrink-0">
-          <details className="md:block group" open>
-            <summary className="flex md:hidden list-none items-center justify-between gap-2 mb-4 rounded-2xl border border-white/60 bg-white/70 p-4 shadow-sm backdrop-blur-xl cursor-pointer select-none">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                  </svg>
-                </div>
-                <h2 className="font-display font-bold text-foreground">Filtros</h2>
+        <aside className="w-full md:w-64 shrink-0 space-y-6">
+          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
               </div>
-              <svg className="h-5 w-5 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-              </svg>
-            </summary>
+              <h2 className="font-display font-bold text-foreground">Filtros</h2>
+            </div>
             
-            <div className="space-y-6 rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl md:mt-0">
-              <div className="hidden md:flex items-center gap-2 mb-6">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                  </svg>
-                </div>
-                <h2 className="font-display font-bold text-foreground">Filtros</h2>
-              </div>
-              
-              <div>
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Categorias</h3>
-                <div className="space-y-1">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setActiveCategory(cat)}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-all ${
-                        activeCategory === cat 
-                          ? "bg-black text-white font-semibold shadow-md shadow-black/20" 
-                          : "text-muted-foreground hover:bg-white hover:text-foreground"
-                      }`}
-                    >
-                      <span>{cat}</span>
-                      <span className={`text-[10px] rounded-full px-1.5 py-0.5 ${activeCategory === cat ? "bg-white/20" : "bg-muted"}`}>
-                        {cat === "Todos" ? products.length : products.filter(p => p.category === cat).length}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+            <div>
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Categorias</h3>
+              <div className="space-y-1">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-all ${
+                      activeCategory === cat 
+                        ? "bg-primary text-white font-semibold shadow-md shadow-primary/20" 
+                        : "text-muted-foreground hover:bg-white hover:text-foreground"
+                    }`}
+                  >
+                    <span>{cat}</span>
+                    <span className={`text-[10px] rounded-full px-1.5 py-0.5 ${activeCategory === cat ? "bg-white/20" : "bg-muted"}`}>
+                      {cat === "Todos" ? products.length : products.filter(p => p.category === cat).length}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
-          </details>
+          </div>
         </aside>
 
         {/* Main Content */}
@@ -223,7 +206,7 @@ function ProductGridComponent() {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground whitespace-nowrap">Ordenar por</span>
-                <select className="rounded-xl border border-white/60 bg-white/70 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-black/20">
+                <select className="rounded-xl border border-white/60 bg-white/70 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20">
                   <option>Relevância</option>
                   <option>Preço: Menor para Maior</option>
                   <option>Preço: Maior para Menor</option>
@@ -233,8 +216,8 @@ function ProductGridComponent() {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((p, idx) => (
-              <ProductCard key={p.id} product={p} priority={idx < 4} />
+            {filteredProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </div>
@@ -266,17 +249,15 @@ function Index() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background selection:bg-black/20">
+    <div className="flex min-h-screen flex-col bg-background selection:bg-primary/20">
       <HeaderComponent />
       <main className="flex-1">
         <CatalogHero />
         <ProductGridComponent />
       </main>
       <FooterComponent />
-      <Suspense fallback={null}>
-        <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      </Suspense>
-      <Suspense fallback={null}><LgpdBanner /></Suspense>
+      <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <LgpdBanner />
     </div>
   );
 }

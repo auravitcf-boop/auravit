@@ -1,4 +1,3 @@
-/* Execute esta instrucao no projeto: Erro continua, reforça todo o codigo para encontrar */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -67,9 +66,9 @@
   --radius: 1rem;
 
   /* Auravit — paleta oficial da marca (azul vibrante + verde folha) */
-  --brand: #ffffff;
-  --brand-strong: #ffffff;
-  --brand-soft: rgba(255, 255, 255, 0.05);
+  --brand: oklch(0.55 0.19 255);            /* #0060c0 — azul Auravit */
+  --brand-strong: oklch(0.48 0.20 255);     /* #004a9a — azul profundo */
+  --brand-soft: oklch(0.96 0.03 250);       /* #e6efff — lavado */
   --leaf: oklch(0.74 0.19 130);             /* #86c232 — verde folha */
   --leaf-strong: oklch(0.66 0.20 130);      /* verde mais intenso */
   --leaf-soft: oklch(0.96 0.05 130);        /* #edf7db */
@@ -78,16 +77,16 @@
   --warn: oklch(0.72 0.16 75);
   --alert: oklch(0.62 0.20 27);
 
-  --background: #f8f9fa;     /* branco suave */
-  --foreground: oklch(0.99 0 0);       /* Puro branco para admin/rotas */
+  --background: oklch(0.985 0.006 250);     /* branco levemente azulado */
+  --foreground: oklch(0.20 0.05 255);       /* tinta azul-marinho */
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
 
-  --primary: #000000;
-  --primary-foreground: oklch(0.08 0 0);
+  --primary: var(--brand);
+  --primary-foreground: oklch(0.99 0.005 250);
   --secondary: var(--brand-soft);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.96 0.01 240);
@@ -98,9 +97,9 @@
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.88 0.03 245 / 0.65);
   --input: oklch(0.88 0.03 245 / 0.6);
-  --ring: #000000;
+  --ring: var(--brand);
 
-  --chart-1: #000000;
+  --chart-1: var(--brand);
   --chart-2: var(--leaf);
   --chart-3: var(--gold);
   --chart-4: var(--warn);
@@ -108,12 +107,12 @@
 
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: #000000;
+  --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: var(--brand-soft);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: oklch(0.88 0.03 245 / 0.65);
-  --sidebar-ring: #000000;
+  --sidebar-ring: var(--brand);
 }
 
 
@@ -131,9 +130,9 @@
   html, body {
     font-family: var(--font-sans);
     background:
-      radial-gradient(1200px 640px at 6% -12%, rgba(0, 0, 0, 0.05), transparent 62%),
-      radial-gradient(900px 500px at 108% 6%, rgba(0, 0, 0, 0.03), transparent 58%),
-      radial-gradient(720px 420px at 50% 118%, rgba(0, 0, 0, 0.02), transparent 60%),
+      radial-gradient(1200px 640px at 6% -12%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 62%),
+      radial-gradient(900px 500px at 108% 6%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 58%),
+      radial-gradient(720px 420px at 50% 118%, color-mix(in oklab, var(--leaf) 8%, transparent), transparent 60%),
       var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
@@ -168,38 +167,22 @@
   }
 
   /* Optimize layout for small devices - Balanced spacing */
-  @media (max-width: 640px) {
+  @media (max-width: 480px) {
     .container {
       padding-left: 1rem;
       padding-right: 1rem;
     }
     .surface {
-      padding: 1rem !important;
-      border-radius: 0.875rem !important;
+      padding: 1.25rem !important;
+      border-radius: 1rem !important;
     }
     .num.text-3xl {
-      font-size: 1.5rem !important;
+      font-size: 1.75rem !important;
       line-height: 1.2;
     }
-    /* Grid spacing balance for mobile */
+    /* Grid spacing balance */
     .grid {
-      gap: 0.75rem !important;
-    }
-    
-    /* Typography adjustments for readability on small screens */
-    h1 { font-size: 1.875rem !important; line-height: 1.1; }
-    h2 { font-size: 1.5rem !important; }
-    h3 { font-size: 1.125rem !important; }
-  }
-
-  /* Tablet refinements */
-  @media (min-width: 641px) and (max-width: 1024px) {
-    .container {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
-    }
-    .grid {
-      gap: 1.25rem !important;
+      gap: 1rem !important;
     }
   }
 
@@ -264,7 +247,7 @@
 }
 
 @utility gradient-brand {
-  background-image: linear-gradient(135deg, #000000 0%, #1a1a1a 55%, #333333 130%);
+  background-image: linear-gradient(135deg, var(--brand-strong) 0%, var(--brand) 55%, var(--leaf) 130%);
 }
 
 @utility gradient-leaf {
@@ -454,15 +437,12 @@
 [data-radix-portal]:has(.rotas-shell),
 [data-radix-portal] .admin-shell,
 [data-radix-portal] .rotas-shell,
-[data-radix-portal] .admin-shell-content,
 [data-radix-select-viewport]:has(.admin-shell),
 [data-radix-select-viewport]:has(.rotas-shell),
 div[role="listbox"]:has(.admin-shell),
 div[role="listbox"]:has(.rotas-shell),
 div[role="menu"]:has(.admin-shell),
 div[role="menu"]:has(.rotas-shell),
-div[role="menuitem"]:has(.admin-shell),
-div[role="menuitem"]:has(.rotas-shell),
 div[cmdk-root]:has(.admin-shell),
 div[cmdk-root]:has(.rotas-shell) {
   --background: #15171A !important;
@@ -475,8 +455,8 @@ div[cmdk-root]:has(.rotas-shell) {
   --card-foreground: #F1F3F5 !important;
   --border: rgba(255, 255, 255, 0.1) !important;
   --input: rgba(255, 255, 255, 0.1) !important;
-  --primary: #ffffff !important;
-  --primary-foreground: #15171A !important;
+  --primary: #1683F7 !important;
+  --primary-foreground: #ffffff !important;
   --secondary: rgba(255, 255, 255, 0.05) !important;
   --secondary-foreground: #F1F3F5 !important;
   --accent: rgba(255, 255, 255, 0.1) !important;
@@ -485,13 +465,8 @@ div[cmdk-root]:has(.rotas-shell) {
 
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;
-  --admin-border: rgba(255, 255, 255, 0.08);
-  --admin-border-strong: rgba(255, 255, 255, 0.12);
-  --primary: #ffffff !important;
-  --primary-foreground: #15171A !important;
-  --brand: #ffffff !important;
-  --brand-strong: #ffffff !important;
-  --brand-soft: rgba(255, 255, 255, 0.05) !important;
+  --admin-border: rgba(255, 255, 255, 0.1);
+  --admin-border-strong: rgba(255, 255, 255, 0.15);
 }
 
 .admin-shell, .rotas-shell, .admin-shell-content {
@@ -524,7 +499,7 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell .surface .num,
 .admin-shell .surface-muted .text-foreground,
 .rotas-shell .surface-muted .text-foreground {
-  color: #ffffff !important;
+  color: #f1f3f5 !important;
 }
 .admin-shell .surface .text-muted-foreground,
 .rotas-shell .surface .text-muted-foreground,
@@ -532,7 +507,7 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell .surface-muted .text-muted-foreground,
 .admin-shell .eyebrow,
 .rotas-shell .eyebrow {
-  color: rgba(255, 255, 255, 0.3) !important;
+  color: #8b9198 !important;
 }
 /* Neutralise bright white / secondary utility backgrounds inside admin — all get glass */
 .admin-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
@@ -547,7 +522,7 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell [class*="bg-muted"] {
   background: rgba(255, 255, 255, 0.035) !important;
   background-color: transparent !important;
-  color: rgba(255, 255, 255, 0.4);
+  color: #a1a7ae;
 }
 /* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
 .admin-shell [class*="hover:bg-secondary"]:hover,
@@ -560,38 +535,25 @@ div[cmdk-root]:has(.rotas-shell) {
 /* Hard reset for ANY blue or branded background/border inside admin/rotas */
 .admin-shell [class*="bg-blue"],
 .admin-shell [class*="bg-brand"],
-.admin-shell [class*="bg-[#1683f7]"],
 .admin-shell [class*="border-blue"],
 .admin-shell [class*="border-brand"],
-.admin-shell [class*="border-[#1683f7]"],
 .admin-shell [class*="ring-blue"],
 .admin-shell [class*="ring-brand"],
-.admin-shell [class*="text-blue"],
-.admin-shell [class*="text-brand"],
-.admin-shell [class*="text-[#1683f7]"],
 .rotas-shell [class*="bg-blue"],
 .rotas-shell [class*="bg-brand"],
-.rotas-shell [class*="bg-[#1683f7]"],
 .rotas-shell [class*="border-blue"],
 .rotas-shell [class*="border-brand"],
-.rotas-shell [class*="border-[#1683f7]"],
 .rotas-shell [class*="ring-blue"],
-.rotas-shell [class*="ring-brand"],
-.rotas-shell [class*="text-blue"],
-.rotas-shell [class*="text-brand"],
-.rotas-shell [class*="text-[#1683f7]"] {
+.rotas-shell [class*="ring-brand"] {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
-  color: inherit !important;
   box-shadow: none !important;
 }
 
 .admin-shell [class*="hover:bg-blue"]:hover,
 .admin-shell [class*="hover:bg-brand"]:hover,
-.admin-shell [class*="hover:bg-[#1683f7]"]:hover,
 .rotas-shell [class*="hover:bg-blue"]:hover,
-.rotas-shell [class*="hover:bg-brand"]:hover,
-.rotas-shell [class*="hover:bg-[#1683f7]"]:hover {
+.rotas-shell [class*="hover:bg-brand"]:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -599,11 +561,9 @@ div[cmdk-root]:has(.rotas-shell) {
 .admin-shell [data-highlighted],
 .rotas-shell [data-highlighted],
 .admin-shell [data-selected="true"],
-.rotas-shell [data-selected="true"],
-.admin-shell [aria-selected="true"],
-.rotas-shell [aria-selected="true"] {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  color: #ffffff !important;
+.rotas-shell [data-selected="true"] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F3F5 !important;
 }
 
 /* Ensure Radix Portal inherits variables even if it's a direct child of body */
@@ -615,9 +575,9 @@ body > [data-radix-portal] {
 .admin-shell, .rotas-shell, [data-radix-portal] {
   --ring: transparent !important;
   --accent: rgba(255, 255, 255, 0.1) !important;
-  --accent-foreground: #ffffff !important;
-  --primary: #ffffff !important;
-  --primary-foreground: #15171A !important;
+  --accent-foreground: #F1F3F5 !important;
+  --primary: #1B1E22 !important;
+  --primary-foreground: #F1F3F5 !important;
 }
 
 /* Hard reset for blue backgrounds and borders in administrative contexts */
@@ -1241,7 +1201,7 @@ body:has(.admin-shell) [role="dialog"] .status-pill[data-tone="neutral"] { --ton
 }
 
 
-a[href*="lovable.dev"], 
+a[href*="lovable.dev"],
 iframe[src*="lovable.dev"],
 div[style*="Edit with Lovable"],
 .lovable-badge {

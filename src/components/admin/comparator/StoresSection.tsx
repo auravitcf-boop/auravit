@@ -154,11 +154,11 @@ export function StoresSection() {
                   ) : null; })()}
                   {(() => { const site = normalizeUrl(st.website); return site ? (
                     <a href={site} target="_blank" rel="noreferrer"
-                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/10 hover:text-white"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                       aria-label="Site"><ExternalLink className="h-4 w-4" /></a>
                   ) : null; })()}
                   <button onClick={() => openEdit(st)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/10 hover:text-white"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(st.id)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"

@@ -65,7 +65,7 @@ export function QueryStatusBanner({ queries }: { queries: LabeledQuery[] }) {
   if (loading.length > 0) {
     return (
       <div className="glass-panel flex items-center gap-3 rounded-2xl p-4 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-white" />
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
         <span>Carregando {loading.map((q) => q.label.toLowerCase()).join(", ")}…</span>
       </div>
     );

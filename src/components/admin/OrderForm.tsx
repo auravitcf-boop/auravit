@@ -97,7 +97,7 @@ export function OrderForm({
                     {filteredClients.map(c => (
                       <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
                         <div className="font-bold text-[#F1F3F5]">{c.name}</div>
-                        <div className="text-[10px] text-white/40">{c.whatsapp}</div>
+                        <div className="text-[10px] text-[#A1A7AE]">{c.whatsapp}</div>
                       </button>
                     ))}
                   </div>
@@ -106,28 +106,28 @@ export function OrderForm({
               
               <div className="bg-[#1B1E22]/50 border border-white/5 p-6 rounded-2xl space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center">
-                    <User className="h-4 w-4 text-white/60" />
+                  <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                    <User className="h-4 w-4 text-[#1683F7]" />
                   </div>
                   <div>
                     <div className="text-sm font-bold">Novo Cliente</div>
-                    <div className="text-[10px] text-white/40">Cadastre um cliente rapidamente</div>
+                    <div className="text-[10px] text-[#8b9198]">Cadastre um cliente rapidamente</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome Completo</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
                     <Input 
-                      className="bg-[#15171A] border-white/10 text-sm h-10 text-white" 
+                      className="bg-[#15171A] border-white/10 text-sm h-10" 
                       placeholder="Ex: João Silva" 
                       id="new-client-name"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">WhatsApp</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
                     <Input 
-                      className="bg-[#15171A] border-white/10 text-sm h-10 text-white" 
+                      className="bg-[#15171A] border-white/10 text-sm h-10" 
                       placeholder="Ex: 22988367127" 
                       id="new-client-phone"
                     />
@@ -136,7 +136,7 @@ export function OrderForm({
 
                 <Button 
                   variant="outline" 
-                  className="w-full border-dashed border-white/10 hover:border-white/30 hover:bg-white/5 text-xs h-10 font-bold text-white"
+                  className="w-full border-dashed border-white/10 hover:border-[#F1F3F5]/30 hover:bg-white/5 text-xs h-10 font-bold"
 
                   onClick={async () => {
                     const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
@@ -190,8 +190,8 @@ export function OrderForm({
                   <User className="h-5 w-5 text-white/40" />
                 </div>
                 <div>
-                  <div className="font-bold text-sm text-white">{selectedClient.name}</div>
-                  <div className="text-[10px] text-white/40 flex items-center gap-1.5">
+                  <div className="font-bold text-sm text-[#F1F3F5]">{selectedClient.name}</div>
+                  <div className="text-[10px] text-[#A1A7AE] flex items-center gap-1.5">
                     <Phone className="h-2.5 w-2.5" />
                     {selectedClient.whatsapp}
                   </div>
@@ -201,7 +201,7 @@ export function OrderForm({
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setSelectedClient(null)}
-                className="text-white/40 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                className="text-[#8b9198] hover:text-[#F1F3F5] opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 Alterar
               </Button>
@@ -212,7 +212,7 @@ export function OrderForm({
         {/* PRODUTOS */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white/40">Produtos</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Produtos</h3>
             <ProductPicker products={products} onPick={(id: string, v: "unit" | "box") => {
               const p = products.find(p => p.id === id);
               if (!p) return;
@@ -234,8 +234,8 @@ export function OrderForm({
             <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3 group">
               <Package className="h-4 w-4 text-white/40" />
               <div className="flex-1">
-                <div className="text-sm font-medium text-white">{item.name} <span className="text-[10px] text-white/40 ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
-                <div className="text-[10px] text-white/40 mt-0.5">{brl(item.price)} cada</div>
+                <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
+                <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
               </div>
               
               <div className="flex items-center gap-2 bg-[#15171A] rounded-lg border border-white/5 p-1">
@@ -243,18 +243,18 @@ export function OrderForm({
                   onClick={() => {
                     setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
                   }}
-                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-white/40"
+                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
                 >-</button>
-                <span className="w-6 text-center text-xs font-bold text-white">{item.quantity}</span>
+                <span className="w-6 text-center text-xs font-bold">{item.quantity}</span>
                 <button 
                   onClick={() => {
                     setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))
                   }}
-                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-white/40"
+                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
                 >+</button>
               </div>
 
-              <div className="font-bold text-sm min-w-[70px] text-right text-white">{brl(item.lineTotal || 0)}</div>
+              <div className="font-bold text-sm min-w-[70px] text-right">{brl(item.lineTotal || 0)}</div>
               
               <Button size="icon" variant="ghost" className="h-8 w-8 text-red-400 hover:bg-red-400/10 hover:text-red-400" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
                 <Trash2 className="h-4 w-4" />
@@ -265,19 +265,19 @@ export function OrderForm({
 
         {/* RESUMO */}
         <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">
-          <div className="flex justify-between text-xs text-white/40">
+          <div className="flex justify-between text-xs text-[#A1A7AE]">
             <span>Subtotal</span>
             <span>{brl(totals.subtotal)}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Desconto</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Desconto</label>
               <div className="flex gap-2">
                 <div className="flex-1 relative">
                   <Input 
                     type="number"
-                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7 text-white" 
+                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
                     value={discountValue} 
                     onChange={(e) => setDiscountValue(Number(e.target.value))} 
                   />
@@ -289,22 +289,21 @@ export function OrderForm({
                   <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px] focus:ring-white/20">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
-                    <SelectItem value="none" className="focus:bg-white/10 focus:text-white">Nenhum</SelectItem>
-                    <SelectItem value="amount" className="focus:bg-white/10 focus:text-white">Fixo (R$)</SelectItem>
-                    <SelectItem value="percent" className="focus:bg-white/10 focus:text-white">Porcentagem (%)</SelectItem>
+                  <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
+                    <SelectItem value="none" className="focus:bg-white/10 focus:text-[#F1F3F5]">Nenhum</SelectItem>
+                    <SelectItem value="amount" className="focus:bg-white/10 focus:text-[#F1F3F5]">Fixo (R$)</SelectItem>
+                    <SelectItem value="percent" className="focus:bg-white/10 focus:text-[#F1F3F5]">Porcentagem (%)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Taxa de Entrega</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</label>
               <div className="relative">
                 <Input 
                   type="number"
-                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7 text-white" 
-
+                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
                   value={deliveryFee} 
                   onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                 />
@@ -317,7 +316,7 @@ export function OrderForm({
           
           <div className="flex justify-between items-end">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-white/40">Total Final</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
               <div className="text-2xl font-bold tracking-tight text-white">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
@@ -330,10 +329,10 @@ export function OrderForm({
 
         {/* NOTAS */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Notas do Pedido</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Notas do Pedido</label>
           <Textarea 
             placeholder="Informações adicionais..."
-            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm text-white"
+            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -342,24 +341,24 @@ export function OrderForm({
 
       <div className="border-t border-white/10 p-6 flex flex-wrap justify-between items-center gap-4 bg-[#1B1E22]">
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Pagamento:</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Pagamento:</label>
           <Select 
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-white focus:ring-white/20">
+            <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-[#F1F3F5] focus:ring-white/20">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
-              <SelectItem value="pix" className="focus:bg-white/10 focus:text-white">Pix</SelectItem>
-              <SelectItem value="dinheiro" className="focus:bg-white/10 focus:text-white">Dinheiro</SelectItem>
-              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-white">Crédito</SelectItem>
-              <SelectItem value="debito" className="focus:bg-white/10 focus:text-white">Débito</SelectItem>
+            <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
+              <SelectItem value="pix" className="focus:bg-white/10 focus:text-[#F1F3F5]">Pix</SelectItem>
+              <SelectItem value="dinheiro" className="focus:bg-white/10 focus:text-[#F1F3F5]">Dinheiro</SelectItem>
+              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-[#F1F3F5]">Crédito</SelectItem>
+              <SelectItem value="debito" className="focus:bg-white/10 focus:text-[#F1F3F5]">Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex gap-3">
-          <Button variant="ghost" onClick={onClose} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
           <Button 
             className="bg-white/10 hover:bg-white/15 text-white font-bold px-8 shadow-lg border border-white/10" 
             onClick={handleCreateOrder}
@@ -392,22 +391,22 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-white/10 bg-[#15171A] pl-10 pr-4 text-xs text-white rounded-xl focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
+            className="h-10 w-full border border-white/10 bg-[#15171A] pl-10 pr-4 text-xs text-[#f1f3f5] rounded-xl focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
             autoFocus 
           />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {filtered.map((p) => (
             <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
-              <div className="text-[11px] font-bold text-white">{p.name}</div>
+              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white hover:bg-white/10">
+                  className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#f1f3f5] hover:bg-white/10">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white/40 hover:bg-white/10 hover:text-white">
+                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}

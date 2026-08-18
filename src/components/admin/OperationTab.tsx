@@ -267,10 +267,10 @@ function OrderCard({
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
               <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-white/60" /> {PAYMENT_LABELS.cartao}</div>
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
               <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-white/60" /> {PAYMENT_LABELS.debito}</div>
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
               </SelectItem>
               <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-amber-400" /> {PAYMENT_LABELS.dinheiro}</div>

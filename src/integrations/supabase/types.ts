@@ -115,11 +115,7 @@ export type Database = {
           cpf: string | null
           created_at: string
           email: string | null
-          google_contact_id: string | null
-          google_sync_error: string | null
-          google_sync_status: string | null
           id: string
-          last_google_sync_at: string | null
           name: string
           neighborhood: string | null
           number: string | null
@@ -135,11 +131,7 @@ export type Database = {
           cpf?: string | null
           created_at?: string
           email?: string | null
-          google_contact_id?: string | null
-          google_sync_error?: string | null
-          google_sync_status?: string | null
           id?: string
-          last_google_sync_at?: string | null
           name: string
           neighborhood?: string | null
           number?: string | null
@@ -155,11 +147,7 @@ export type Database = {
           cpf?: string | null
           created_at?: string
           email?: string | null
-          google_contact_id?: string | null
-          google_sync_error?: string | null
-          google_sync_status?: string | null
           id?: string
-          last_google_sync_at?: string | null
           name?: string
           neighborhood?: string | null
           number?: string | null

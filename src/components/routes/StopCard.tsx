@@ -94,9 +94,9 @@ export function StopCard({
                     >
                       <div className="flex items-center gap-2">
                         {m === 'pix' && <span className="text-emerald-400">📱</span>}
-                        {m === 'cartao' && <span className="text-white/60">💳</span>}
+                        {m === 'cartao' && <span className="text-blue-400">💳</span>}
                         {m === 'dinheiro' && <span className="text-amber-400">💵</span>}
-                        {m === 'debito' && <span className="text-white/60">💳</span>}
+                        {m === 'debito' && <span className="text-sky-400">💳</span>}
                         {PAYMENT_LABELS[m]}
                       </div>
                     </DropdownMenuItem>
@@ -152,7 +152,7 @@ export function StopCard({
                                 {parcela === 1 && <span className={`text-[9px] uppercase font-bold ml-1 ${isSelected ? "text-white/80" : "text-brand/60"}`}>À vista</span>}
                               </div>
                             </div>
-                            {isSelected && <ShieldCheck className="h-4 w-4 text-white" />}
+                            {isSelected && <ShieldCheck className="h-4 w-4 text-primary" />}
                           </button>
                         );
                       })}
@@ -182,12 +182,12 @@ export function StopCard({
               <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
             </a>
             <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/60 transition hover:bg-white/10">
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/20">
               <ExternalLink className="h-3.5 w-3.5" /> Google Maps
             </a>
             {onToggleDone && (
               <button onClick={onToggleDone}
-                className={`ml-auto flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-white/20 bg-white/10 text-white hover:bg-white/20`}>
+                className={`ml-auto flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-primary/40 bg-primary/20 text-white hover:bg-primary/30`}>
                 Marcar como entregue
               </button>
             )}

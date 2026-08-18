@@ -119,7 +119,7 @@ export function FollowUpsTab() {
         <div className="grid flex-1 gap-3 sm:grid-cols-4">
           <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
           <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
-          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="white" />
+          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="brand" />
           <MiniStat label="Concluídos" value={buckets.done.length} tone="leaf" />
         </div>
       </div>
@@ -255,7 +255,7 @@ function RowItem({
     status === "overdue" ? "danger" :
     status === "due" ? "warn" :
     status === "done" ? "success" :
-    "white";
+    "brand";
 
 
   const vars = buildVars(row);
@@ -278,7 +278,7 @@ function RowItem({
               status === 'overdue' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
               status === 'due' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
               status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-              'bg-white/10 text-white/60 border-white/10'
+              'bg-white/10 text-white border-white/10'
             }`}>
               <AlarmClock className="h-3 w-3" /> {label}
             </span>
@@ -438,11 +438,11 @@ function buildVars(row: Row): Record<string, string> {
   };
 }
 
-function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "white" | "leaf" }) {
+function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
   const cls = { 
     danger: "text-rose-500", 
     warn: "text-amber-500", 
-    white: "text-white/60", 
+    brand: "text-[#1683f7]", 
     leaf: "text-emerald-500" 
   }[tone];
   
@@ -468,11 +468,11 @@ function ManageTemplatesDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="admin-shell-content glass-strong max-w-lg p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
-          <DialogTitle className="font-display text-xl text-white">Modelos de mensagem</DialogTitle>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Modelos de mensagem</DialogTitle>
         </DialogHeader>
-        <div className="bg-[#15171A] p-6 space-y-2">
+        <div className="space-y-2">
           {templates.map((t) => (
             <div key={t.id} className="surface flex items-start justify-between gap-3 p-3">
               <div className="min-w-0">
@@ -494,9 +494,9 @@ function ManageTemplatesDialog({
             </div>
           ))}
         </div>
-        <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22] flex-row justify-between sm:justify-between">
-          <Button variant="ghost" size="sm" onClick={onReset} className="text-white/40 hover:text-white hover:bg-white/5">Restaurar padrões</Button>
-          <Button size="sm" onClick={onNew} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">
+        <DialogFooter className="flex-row justify-between sm:justify-between">
+          <Button variant="ghost" size="sm" onClick={onReset}>Restaurar padrões</Button>
+          <Button size="sm" onClick={onNew}>
             <Plus className="mr-1 h-4 w-4" /> Novo modelo
           </Button>
         </DialogFooter>
@@ -524,11 +524,11 @@ function TemplateEditorDialog({
 
   return (
     <Dialog open={!!template} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="admin-shell-content glass-strong max-w-lg p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
-          <DialogTitle className="font-display text-xl text-white">{template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}</DialogTitle>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}</DialogTitle>
         </DialogHeader>
-        <div className="bg-[#15171A] p-6 space-y-3">
+        <div className="space-y-3">
           <div>
             <Label>Nome</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Reposição de tratamento" />
@@ -544,7 +544,7 @@ function TemplateEditorDialog({
               {TEMPLATE_VARS.map((v) => (
                 <button
                   key={v.key} type="button" onClick={() => insertVar(v.key)}
-                  className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/40 hover:border-white/20 hover:text-white"
+                  className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary/30 hover:text-foreground"
                   title={v.label}
                 >
                   {`{${v.key}}`}
@@ -553,9 +553,9 @@ function TemplateEditorDialog({
             </div>
           </div>
         </div>
-        <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-          <Button variant="ghost" onClick={onClose} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
-          <Button onClick={() => template && onSave({ ...template, name, message })} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          <Button onClick={() => template && onSave({ ...template, name, message })}>Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -629,17 +629,17 @@ function CustomFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="admin-shell-content glass-strong max-w-lg p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
-          <DialogTitle className="font-display text-xl text-white">{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
         </DialogHeader>
-        <div className="bg-[#15171A] p-6 space-y-3">
+        <div className="space-y-3">
           <div>
             <Label>Cliente existente</Label>
             <select
               value={clientId}
               onChange={(e) => pickClient(e.target.value)}
-              className="h-10 w-full rounded-md border border-white/10 bg-[#1B1E22] px-3 text-sm text-white"
+              className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
             >
               <option value="">— Novo contato —</option>
               {clients.map((c) => (
@@ -667,7 +667,7 @@ function CustomFollowUpDialog({
               <select
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
-                className="h-10 w-full rounded-md border border-white/10 bg-[#1B1E22] px-3 text-sm text-white"
+                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
               >
                 <option value="">— Primeiro modelo —</option>
                 {templates.map((t) => (
@@ -681,9 +681,9 @@ function CustomFollowUpDialog({
             <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
         </div>
-        <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
-          <Button onClick={handleSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button onClick={handleSave}>Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

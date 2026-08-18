@@ -163,7 +163,7 @@ export function FreightersSection() {
                       aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
                   ) : null; })()}
                   <button onClick={() => openEdit(f)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/10 hover:text-white"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(f.id)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"

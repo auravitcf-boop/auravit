@@ -57,16 +57,10 @@ function RotasPage() {
   useEffect(() => {
     if (loading) return;
     const hasValidToken = !!(routeId && secureToken);
-    
-    // Verificação de expiração também no frontend para UX imediata
-    if (hasExpired && hasValidToken) {
-      return; // O componente de expiração será renderizado
-    }
-
     if (!session && !hasValidToken && !isAdmin) {
       navigate({ to: "/auth", search: { mode: "deliverer" }, replace: true });
     }
-  }, [loading, session, routeId, secureToken, isAdmin, navigate, hasExpired]);
+  }, [loading, session, routeId, secureToken, isAdmin, navigate]);
 
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;

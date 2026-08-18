@@ -157,7 +157,7 @@ function ProductPage() {
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{product.category}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">{product.category}</span>
             <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">{product.description || "Sem descrição."}</p>
 
@@ -180,7 +180,7 @@ function ProductPage() {
                 <p className="mt-1 font-mono text-3xl font-semibold">{brl(activePrice)}</p>
               </div>
               <button onClick={add} disabled={!product.available}
-                className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-semibold text-white shadow-elegant transition hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-40">
+                className="inline-flex items-center gap-2 rounded-full gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
                 <Plus className="h-4 w-4" /> Adicionar
               </button>
             </div>
@@ -189,13 +189,13 @@ function ProductPage() {
               <ul className="mt-8 grid gap-2 text-sm text-muted-foreground">
                 {product.dosesPerUnit > 0 && (
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-500" />
+                    <Check className="h-4 w-4 text-primary" />
                     {product.dosesPerUnit} dose{product.dosesPerUnit > 1 ? "s" : ""} por unidade
                   </li>
                 )}
                 {product.weeksPerDose > 0 && (
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-500" />
+                    <Check className="h-4 w-4 text-primary" />
                     {product.weeksPerDose} semana{product.weeksPerDose > 1 ? "s" : ""} entre doses
                   </li>
                 )}
@@ -230,7 +230,7 @@ function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () =
           <ShoppingBag className="mr-1.5 inline h-4 w-4" />
           <span className="hidden sm:inline">Carrinho</span>
           {cartCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-[10px] font-semibold text-white">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
               {cartCount}
             </span>
           )}

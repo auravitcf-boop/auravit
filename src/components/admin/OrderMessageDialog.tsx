@@ -127,28 +127,28 @@ export function OrderMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content glass-strong max-w-2xl p-0 overflow-hidden">
+      <DialogContent className="admin-shell-content glass-strong max-w-2xl p-0">
         <div className="flex max-h-[90vh] flex-col">
           <DialogHeader className="border-b border-white/5 bg-[#1B1E22] px-6 py-5">
-            <DialogTitle className="font-display text-xl text-white">Mensagem do pedido</DialogTitle>
+            <DialogTitle className="font-display text-xl text-[#f1f3f5]">Mensagem do pedido</DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 space-y-4 overflow-y-auto bg-[#15171A] p-6 text-white">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-[#15171A] p-6 text-[#f1f3f5]">
             {editing ? (
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-white/40">
+                <div className="text-[11px] uppercase tracking-[0.14em] text-[#8b9198]">
                   Editar modelo
                 </div>
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-white placeholder:text-white/20"
+                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-[#f1f3f5]"
                 />
-                <p className="text-[11px] text-white/40">
+                <p className="text-[11px] text-[#8b9198]">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="text-white/40 hover:text-white hover:bg-white/5">
+                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }}>
                     Cancelar
                   </Button>
                   <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold">
@@ -159,7 +159,7 @@ export function OrderMessageDialog({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[11px] uppercase tracking-[0.14em] text-white/40">
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-[#8b9198]">
                     Pré-visualização
                   </div>
                   <button
@@ -172,9 +172,9 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-white placeholder:text-white/20"
+                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-[#f1f3f5]"
                 />
-                <p className="text-[11px] text-white/40">
+                <p className="text-[11px] text-[#8b9198]">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.
                 </p>
               </div>
@@ -182,10 +182,10 @@ export function OrderMessageDialog({
           </div>
 
           <DialogFooter className="flex-row justify-end gap-2 border-t border-white/5 bg-[#1B1E22] px-6 py-4">
-            <Button variant="ghost" onClick={onClose} className="text-white/40 hover:bg-white/5 hover:text-white">
+            <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
               <X className="mr-1 h-4 w-4" /> Fechar
             </Button>
-            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-white/40 hover:bg-white/5 hover:text-white">
+            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
               <Copy className="mr-1 h-4 w-4" /> Copiar
             </Button>
             <Button

@@ -90,7 +90,7 @@ export function ClientHistoryDialog({
                           </ul>
 
                           {fu && fuAt && (
-                            <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-white/60 bg-white/5 w-fit px-2 py-0.5 rounded-full border border-white/10">
+                            <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-[#1683f7] bg-[#1683f7]/5 w-fit px-2 py-0.5 rounded-full border border-[#1683f7]/10">
                               Follow-up {fu === "done" ? "concluído" : fu === "overdue" ? "atrasado" : fu === "due" ? "hoje" : "em"} · {formatDate(fuAt)}
                             </div>
                           )}

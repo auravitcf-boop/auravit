@@ -37,7 +37,7 @@ export function ComparatorTab() {
               className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-medium transition ${
                 active
                   ? "bg-white/10 text-white shadow-lg ring-1 ring-white/20"
-                  : "text-white/40 hover:bg-white/[0.06] hover:text-white"
+                  : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
               }`}>
               <Icon className="h-4 w-4" /> {t.label}
             </button>
@@ -100,7 +100,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
               </div>
               <div className="min-w-0">
                 <div className="eyebrow">{c.label}</div>
-                <div className="num mt-1 text-2xl font-black text-white">{c.value.toLocaleString("pt-BR")}</div>
+                <div className="num mt-1 text-2xl font-black text-foreground">{c.value.toLocaleString("pt-BR")}</div>
               </div>
             </button>
           );
@@ -108,8 +108,8 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
       </div>
 
       {emptyState && (
-        <div className="surface p-8 text-center text-sm text-white/40">
-          <div className="font-display text-lg text-white">Comece pelo básico</div>
+        <div className="surface p-8 text-center text-sm text-muted-foreground">
+          <div className="font-display text-lg text-foreground">Comece pelo básico</div>
           <p className="mt-2">
             Cadastre <button className="underline" onClick={() => onGo("cities")}>cidades</button>,
             {" "}<button className="underline" onClick={() => onGo("stores")}>lojas</button>,
@@ -121,12 +121,12 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
 
       <div className="surface p-6">
         <div className="eyebrow">Como funciona</div>
-        <ol className="mt-3 space-y-2 text-sm text-white/40">
-          <li><span className="mr-2 font-semibold text-white">1.</span> Cadastre as <strong>cidades</strong> onde você compra.</li>
-          <li><span className="mr-2 font-semibold text-white">2.</span> Adicione as <strong>lojas</strong> de cada cidade.</li>
-          <li><span className="mr-2 font-semibold text-white">3.</span> Cadastre os <strong>freteiros</strong> disponíveis por cidade.</li>
-          <li><span className="mr-2 font-semibold text-white">4.</span> Crie um <strong>produto</strong> e informe o preço em cada loja.</li>
-          <li><span className="mr-2 font-semibold text-white">5.</span> Abra <strong>Comparar</strong> para ver o ranking de todas as combinações loja × freteiro e descobrir a melhor opção.</li>
+        <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <li><span className="mr-2 font-semibold text-foreground">1.</span> Cadastre as <strong>cidades</strong> onde você compra.</li>
+          <li><span className="mr-2 font-semibold text-foreground">2.</span> Adicione as <strong>lojas</strong> de cada cidade.</li>
+          <li><span className="mr-2 font-semibold text-foreground">3.</span> Cadastre os <strong>freteiros</strong> disponíveis por cidade.</li>
+          <li><span className="mr-2 font-semibold text-foreground">4.</span> Crie um <strong>produto</strong> e informe o preço em cada loja.</li>
+          <li><span className="mr-2 font-semibold text-foreground">5.</span> Abra <strong>Comparar</strong> para ver o ranking de todas as combinações loja × freteiro e descobrir a melhor opção.</li>
         </ol>
       </div>
     </div>

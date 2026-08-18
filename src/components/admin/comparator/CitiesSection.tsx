@@ -119,7 +119,7 @@ export function CitiesSection() {
                 </div>
                 <div className="flex items-center gap-0.5">
                   <button onClick={() => setEditing({ id: r.id, name: r.name })}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-white/10 hover:text-white"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
                     aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(r.id)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"

@@ -37,11 +37,8 @@ export const Route = createFileRoute("/api/public/google-contacts-callback")({
         if (!s?.client_id || !s.client_secret) {
           return page("Configuração ausente", "Cadastre o Client ID e o Client Secret antes de conectar.", false);
         }
-        
-        // Proteção contra timing attacks e comparação segura
-        const expectedState = s.oauth_state;
-        if (!expectedState || state !== expectedState) {
-          return page("Sessão expirada", "O pedido de autorização não confere ou expirou. Tente conectar novamente.", false);
+        if (!s.oauth_state || s.oauth_state !== state) {
+          return page("Sessão expirada", "O pedido de autorização não confere. Tente conectar novamente.", false);
         }
 
         try {
