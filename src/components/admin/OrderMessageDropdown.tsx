@@ -125,19 +125,19 @@ export function OrderMessageDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger || (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#8b9198]">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:bg-white/5 hover:text-white">
               <MoreVertical className="h-4 w-4" />
             </Button>
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="admin-shell-content glass-strong w-64 border-white/10">
-          <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
+          <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
             Modelos de Mensagem
           </div>
           {templates.map((t) => (
             <div key={t.id} className="group flex items-center pr-1">
               <DropdownMenuItem 
-                className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5]"
+                className="flex-1 focus:bg-white/5 focus:text-white"
                 onClick={() => handleSend(t.content)}
               >
                 <MessageCircle className="mr-2 h-3.5 w-3.5 text-white/40" />
@@ -146,13 +146,13 @@ export function OrderMessageDropdown({
               <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
-                  className="p-1.5 text-[#8b9198] hover:text-white"
+                  className="p-1.5 text-white/40 hover:text-white"
                 >
                   <Pencil size={12} />
                 </button>
                 <button 
                   onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
-                  className="p-1.5 text-[#8b9198] hover:text-[#ff4d4d]"
+                  className="p-1.5 text-white/40 hover:text-red-400"
                 >
                   <Trash2 size={12} />
                 </button>
@@ -186,29 +186,29 @@ export function OrderMessageDropdown({
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Modelo</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome do Modelo</label>
               <Input 
                 value={editingTemplate ? editingTemplate.name : newName}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                 placeholder="Ex: Confirmação de Entrega"
-                className="bg-[#1B1E22] border-white/10"
+                className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Conteúdo</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Conteúdo</label>
               <Textarea 
                 value={editingTemplate ? editingTemplate.content : newContent}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                 placeholder="Olá {cliente}..."
-                className="bg-[#1B1E22] border-white/10 min-h-[150px]"
+                className="bg-[#1B1E22] border-white/10 min-h-[150px] text-white placeholder:text-white/20"
               />
-              <p className="text-[10px] text-[#8b9198]">
+              <p className="text-[10px] text-white/40">
                 Variáveis: {"{cliente}, {itens}, {subtotal}, {frete}, {total}"}
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
             <Button 
               className="bg-white/10 text-white border border-white/10 hover:bg-white/15" 
               onClick={() => {
