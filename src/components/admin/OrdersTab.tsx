@@ -405,7 +405,7 @@ function OrderExpanded({
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1">
                   <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button>
-                  <span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span>
+                  <span className="num w-5 text-center text-[11px] font-bold text-white">{it.quantity}</span>
                   <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button>
                 </div>
                 <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
