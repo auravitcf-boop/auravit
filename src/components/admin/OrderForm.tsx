@@ -31,6 +31,7 @@ export function OrderForm({
   const [discountType, setDiscountType] = useState<DiscountType>(initial?.discountType || "none");
   const [discountValue, setDiscountValue] = useState(initial?.discountValue || 0);
   const [deliveryFee, setDeliveryFee] = useState(initial?.deliveryFee || 0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>((initial?.paymentMethod as any) || "pix");
   const [notes, setNotes] = useState(initial?.notes || "");
   const [clientSearch, setClientSearch] = useState("");
   const [selectedClient, setSelectedClient] = useState<Client | null>(
@@ -66,6 +67,7 @@ export function OrderForm({
         discountType,
         discountValue,
         deliveryFee,
+        paymentMethod,
         notes,
       });
     } catch (error) {
@@ -341,12 +343,8 @@ export function OrderForm({
         <div className="flex items-center gap-2">
           <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Pagamento:</label>
           <Select 
-            value={(initial as any)?.paymentMethod || "pix"} 
-            onValueChange={(v) => {
-              if (initial) {
-                (initial as any).paymentMethod = v;
-              }
-            }}
+            value={paymentMethod} 
+            onValueChange={(v: any) => setPaymentMethod(v)}
           >
             <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-[#F1F3F5] focus:ring-white/20">
               <SelectValue />
