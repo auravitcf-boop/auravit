@@ -944,12 +944,12 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               <div className="text-[11px] font-bold text-white">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-[#1683f7]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#1683f7] hover:bg-[#1683f7]/20">
+                  className="flex-1 rounded-lg bg-white/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white hover:bg-white/20">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white/40 hover:bg-white/10 hover:text-white">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}
