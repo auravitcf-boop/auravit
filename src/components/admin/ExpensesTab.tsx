@@ -136,11 +136,11 @@ export function ExpensesTab() {
                 {filtered.map((e) => (
                   <tr key={e.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.02]">
                     <td className="px-4 py-3 num text-xs text-white/40">{formatDate(e.purchasedAt)}</td>
-                    <td className="px-4 py-3 font-medium">{e.item}</td>
-                    <td className="px-4 py-3 num text-right">{e.quantity}</td>
-                    <td className="px-4 py-3 num text-right">{brl(e.unitValue)}</td>
-                    <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
-                    <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
+                    <td className="px-4 py-3 font-medium text-white">{e.item}</td>
+                    <td className="px-4 py-3 num text-right text-white/60">{e.quantity}</td>
+                    <td className="px-4 py-3 num text-right text-white/60">{brl(e.unitValue)}</td>
+                    <td className="px-4 py-3 num text-right font-semibold text-white">{brl(e.totalValue)}</td>
+                    <td className="px-4 py-3 text-xs text-white/40">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
                       <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
                         {PAYMENT_LABELS[e.paymentMethod]}
