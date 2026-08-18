@@ -196,7 +196,7 @@ export function OrdersTab() {
                         </div>
 
                         <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3">
-                          <div className="num text-xs font-bold text-[#f1f3f5]">
+                          <div className="num text-xs font-bold text-white">
                             {brl(o.total)}
                             {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-white/40">−{brl(o.discountAmount)}</span>}
                           </div>
