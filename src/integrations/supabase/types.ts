@@ -1010,7 +1010,10 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      create_order_with_items: {
+        Args: { p_items: Json; p_order: Json }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "user"
