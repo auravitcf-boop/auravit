@@ -142,7 +142,7 @@ export function ClientsTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nome ou WhatsApp..."
-            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
@@ -165,19 +165,19 @@ export function ClientsTab() {
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-bold text-[#f1f3f5]">{c.name}</div>
-                  <div className="num mt-0.5 text-[10px] text-[#8b9198]">{c.whatsapp}</div>
+                  <div className="truncate text-sm font-bold text-white">{c.name}</div>
+                  <div className="num mt-0.5 text-[10px] text-white/40">{c.whatsapp}</div>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-white/10" />
                   <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                    className="rounded-lg p-2 text-white/40 transition hover:bg-white/[0.08] hover:text-white"
                     aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
                   <button onClick={() => openEdit(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                    className="rounded-lg p-2 text-white/40 transition hover:bg-white/[0.08] hover:text-white"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]"
+                    className="rounded-lg p-2 text-white/40 transition hover:bg-red-400/10 hover:text-red-400"
                     aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
 
@@ -194,7 +194,7 @@ export function ClientsTab() {
               <div className="flex items-center justify-between">
                 <div>
                   <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-                  <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                  <p className="mt-1 text-xs text-white/40">Cadastre todas as informações de contato e endereço</p>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-full hover:bg-white/10">
                   <X className="h-4 w-4" />
