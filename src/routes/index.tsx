@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Atualizar o modelo para design e identidade visual atual
+// Execute esta instrucao no projeto: No checkout removeu a parte da Forma de Pagamento sem autorização
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
