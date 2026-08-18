@@ -445,10 +445,10 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       price: Math.max(0, Number(it.price) || 0),
       quantity: Math.max(1, Number(it.quantity) || 1),
       variant: it.variant ?? "box",
-      doses_per_unit: Math.max(0, Number(it.doses_per_unit) || 1),
-      weeks_per_dose: Math.max(0.1, Number(it.weeks_per_dose) || 1),
-      item_discount_type: it.item_discount_type ?? "none",
-      item_discount_value: Math.max(0, Number(it.item_discount_value) || 0),
+      doses_per_unit: Math.max(0, Number(it.dosesPerUnit) || 1),
+      weeks_per_dose: Math.max(0.1, Number(it.weeksPerDose) || 1),
+      item_discount_type: it.itemDiscountType ?? "none",
+      item_discount_value: Math.max(0, Number(it.itemDiscountValue) || 0),
       line_total: Math.max(0, Number(it.lineTotal) || 0),
     }));
 
