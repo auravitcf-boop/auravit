@@ -158,14 +158,19 @@ function RotasPage() {
                   </div>
 
                   <div className="space-y-4">
-                    {r.stops.map((s, i) => (
-                      <StopCard key={s.id} index={i} clientName={s.clientName} whatsapp={s.whatsapp}
-                        address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} 
-                        installments={s.installments ?? undefined} done={s.done}
-                        onToggleDone={() => stopDone.mutate({ id: s.id, done: !s.done })}
-                        onUpdatePayment={(method) => updatePayment.mutate({ id: s.id, method, installments: s.installments })}
-                        onUpdateInstallments={(n) => updatePayment.mutate({ id: s.id, method: (s.paymentMethod as any) || 'pix', installments: n })} />
-                    ))}
+                    {r.stops
+                      .sort((a, b) => {
+                        if (a.done === b.done) return 0;
+                        return a.done ? 1 : -1;
+                      })
+                      .map((s, i) => (
+                        <StopCard key={s.id} index={i} clientName={s.clientName} whatsapp={s.whatsapp}
+                          address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} 
+                          installments={s.installments ?? undefined} done={s.done}
+                          onToggleDone={() => stopDone.mutate({ id: s.id, done: !s.done })}
+                          onUpdatePayment={(method) => updatePayment.mutate({ id: s.id, method, installments: s.installments })}
+                          onUpdateInstallments={(n) => updatePayment.mutate({ id: s.id, method: (s.paymentMethod as any) || 'pix', installments: n })} />
+                      ))}
                   </div>
                 </section>
               );

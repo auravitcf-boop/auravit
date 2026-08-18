@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Ao clicar na parcela, deve minimizar a lista de parcelas
+// Execute esta instrucao no projeto: Ao marcar o pedido como entregue, o pedido deve ser minimizado e ficar sempre para baixo.
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";

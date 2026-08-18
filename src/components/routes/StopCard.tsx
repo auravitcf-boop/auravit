@@ -49,8 +49,25 @@ export function StopCard({
     : "A combinar";
 
   return (
-    <div className={`surface border border-white/5 rounded-2xl p-4 ${done ? "opacity-60" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className={`surface border border-white/5 rounded-2xl p-4 transition-all duration-300 ${done ? "opacity-60 grayscale-[0.2]" : ""}`}>
+      {done ? (
+        <div className="flex items-center justify-between cursor-pointer" onClick={onToggleDone}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="block font-medium text-white/80 truncate">{clientName || "Cliente"}</span>
+              <span className="text-[10px] font-bold text-emerald-500/60 uppercase tracking-widest">Entregue</span>
+            </div>
+          </div>
+          <div className="text-right">
+             <div className="font-display text-sm font-bold tabular-nums text-white/60">{brl(amount)}</div>
+             <div className="text-[9px] text-white/30 uppercase font-bold tracking-tighter">{payLabel}</div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-primary/15 text-[11px] font-semibold text-primary">
@@ -190,6 +207,7 @@ export function StopCard({
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }
