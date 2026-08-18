@@ -12,6 +12,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,6 +161,10 @@ export function RoutesTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-3 mb-1">
+             <h2 className="font-display text-lg font-bold text-[#f1f3f5]">Logística & Entregas</h2>
+             <DelivererManager deliverers={deliverers} />
+          </div>
           <p className="text-sm text-muted-foreground">
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
@@ -420,3 +433,94 @@ function DelivererAccounts() {
     </div>
   );
 }
+
+function DelivererManager({ deliverers }: { deliverers: { id: string; name: string; phone: string; active: boolean }[] }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const { upsert, remove } = useDelivererMutations();
+
+  const submit = async () => {
+    if (!name || !phone) return toast.error("Preencha nome e telefone");
+    try {
+      await upsert.mutateAsync({ name, phone, active: true });
+      setName("");
+      setPhone("");
+      toast.success("Entregador cadastrado");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao salvar");
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-full border-white/10 bg-white/5 text-[11px] font-bold uppercase tracking-wider text-[#A1A7AE] hover:bg-white/10 hover:text-white">
+          <UserCog className="h-3.5 w-3.5" /> Acesso dos Entregadores
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="border-white/10 bg-[#1B1E22] text-[#F1F3F5] sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display">Gestão de Entregadores</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-6 py-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#15171A] border-white/10" placeholder="Ex: João" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Telefone/WhatsApp</Label>
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="bg-[#15171A] border-white/10" placeholder="22999..." />
+            </div>
+          </div>
+          <Button onClick={submit} className="w-full gradient-brand text-white font-bold" disabled={upsert.isPending}>
+            {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+            Cadastrar Entregador
+          </Button>
+
+          <div className="space-y-3">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Entregadores Ativos</Label>
+            <div className="max-h-48 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
+              {deliverers.map((d) => (
+                <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.04]">
+                  <div>
+                    <div className="text-sm font-bold">{d.name}</div>
+                    <div className="text-[10px] text-[#8b9198]">{d.phone}</div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-[#8b9198] hover:text-white"
+                      onClick={() => upsert.mutate({ ...d, active: !d.active })}
+                    >
+                      {d.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-rose-400 hover:bg-rose-500/10 hover:text-rose-400"
+                      onClick={() => { if (confirm("Excluir entregador?")) remove.mutate(d.id); }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+              {deliverers.length === 0 && (
+                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-white/10 rounded-xl">
+                  Nenhum entregador cadastrado.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#A1A7AE]">Fechar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
