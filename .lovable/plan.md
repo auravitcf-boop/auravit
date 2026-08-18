@@ -1,31 +1,56 @@
-# Auditoria e Tratamento de Erros Robusto
+# Google People API Integration Plan
 
-O objetivo é aumentar a resiliência do sistema contra falhas inesperadas, melhorar a segurança (LGPD/Privacidade) e garantir uma experiência de usuário sem interrupções (fail-safe).
+Implement a native, automatic integration between the SaaS and Google Contacts using the Google People API (OAuth 2.0).
 
-## Melhorias de Segurança (LGPD)
+## 1. Google OAuth Authentication Flow
 
-- **Sanitização Universal**: Reforçar a limpeza de inputs em serviços críticos para evitar injeção de scripts (XSS) e garantir a integridade dos dados (CPF, Telefone, E-mail).
-- **Minimização de Erros**: Garantir que mensagens de erro expostas ao usuário não revelem detalhes da infraestrutura ou existência de registros sensíveis.
+- **Settings Integration**: Add a dedicated "Google Integration" section in the admin settings tab.
+- **Client Credentials**: Allow admins to securely save their Google Cloud `client_id` and `client_secret`.
+- **OAuth Connection**: Implement the OAuth 2.0 flow to obtain a `refresh_token` with `https://www.googleapis.com/auth/contacts` scope.
+- **Connection Management**: Display the connected account email and provide "Disconnect" functionality.
 
-## Tratamento de Erros Robusto
+## 2. Automatic Synchronization Engine
 
-- **Centralização de Logs**: Implementar um padrão de captura de erro que integra com o `reportLovableError` para monitoramento.
-- **Fail-safe no Checkout**: Adicionar camadas de proteção na finalização do pedido para evitar perda de dados se o redirecionamento para o WhatsApp falhar.
-- **Resiliência em Funções de Servidor**: Melhorar o tratamento de exceções em `google-contacts` e `deliverer-auth` para evitar falhas silenciosas.
+- **Trigger**: Every time a client is created or updated in the SaaS, trigger the synchronization.
+- **Data Pattern**:
+    - **Google Contact Name**: `{Client Name} # {Last 4 Digits of Phone}`.
+    - **Phone Cleaning**: Remove all non-numeric characters before extracting the last 4 digits.
+    - **Original Data**: The SaaS database remains unchanged; only the Google Contact uses the pattern.
+- **Duplicate Prevention**:
+    - Search Google Contacts by phone/email before creating.
+    - Store `google_contact_id` in the `clients` table to link records.
+- **Background Processing**: Use a non-blocking server function call during client creation.
 
-## Implementação
+## 3. UI and Monitoring
 
-### 1. Serviços de Dados (`src/services/db.ts`)
-- Adicionar blocos `try/catch` em operações críticas.
-- Melhorar a sanitização de nomes e telefones antes de enviar ao banco.
+- **Client List Status**: Add visual indicators (badges) in the client list:
+    - `Synced`, `Pending`, `Error`, `No Connection`.
+- **Manual Retry**: Add a "Sync Now" button for clients with `Error` or `Pending` status.
+- **Error Tracking**: Log synchronization failures and display them in the admin interface.
 
-### 2. Autenticação de Entregadores (`src/lib/deliverer-auth.functions.ts`)
-- Tratar especificamente erros de criação de usuário no Supabase para evitar conflitos de e-mail interno.
-- Adicionar validação de tamanho de string para prevenir DoS via payloads gigantes.
+## Technical Details
 
-### 3. Checkout e Rotas (`src/routes/checkout.tsx` e `src/services/routes.ts`)
-- Garantir que falhas em serviços externos (ViaCEP, Google Contacts) não impeçam a conclusão da tarefa principal do usuário.
-- Adicionar validação Zod mais estrita em campos de texto.
+- **Database Changes**: The `google_contact_id`, `google_sync_status`, `last_google_sync_at`, and `google_sync_error` columns have been added to the `clients` table via migration.
+- **Server Functions**:
+    - `getGoogleContactsStatus`: Returns current connection state.
+    - `saveGoogleCredentials`: Stores OAuth credentials.
+    - `startGoogleAuthorization`: Initiates OAuth flow.
+    - `syncClientToGoogle`: (New) Handles the logic for individual client syncing.
+- **Sanitization**: Phone numbers will be sanitized using a regex `[^\d]` to extract digits accurately.
+- **Security**: OAuth tokens are handled exclusively on the server side using the `supabaseAdmin` client for secure storage in `google_contacts_settings`.
 
-### 4. Componente de Alerta (`src/components/ui/AlertProvider.tsx`)
-- Ajustar para que erros críticos de sistema sejam logados internamente enquanto o usuário recebe instruções de recuperação amigáveis.
+## Implementation Tasks
+
+- [ ] Update `src/types/index.ts` and `src/services/db.ts` to include new client fields.
+- [ ] Create/Update `src/lib/google-contacts.server.ts` with the new naming pattern and sanitization logic.
+- [ ] Implement `syncClientToGoogle` server function in `src/lib/google-contacts.functions.ts`.
+- [ ] Redesign the "Google Integration" section in `src/components/admin/SettingsTab.tsx`.
+- [ ] Add sync status badges and retry actions to `src/components/admin/ClientsTab.tsx`.
+- [ ] Hook the synchronization trigger into `upsertClient` in `src/services/db.ts`.
+
+---
+**Required Google Cloud Setup**:
+1. Enable **People API** in Google Cloud Console.
+2. Create **OAuth 2.0 Client ID** (Web Application).
+3. Add Redirect URI: `https://YOUR_DOMAIN/api/public/google-contacts-callback`.
+4. Add Scopes: `.../auth/contacts` and `.../auth/userinfo.email`.
