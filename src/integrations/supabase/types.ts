@@ -386,14 +386,17 @@ export type Database = {
         Row: {
           address: string
           amount: number
+          amount_2: number | null
           client_name: string
           created_at: string
           done: boolean
           id: string
           installments: number | null
+          installments_2: number | null
           notes: string | null
           order_id: string | null
           payment_method: string | null
+          payment_method_2: string | null
           position: number
           route_id: string
           whatsapp: string
@@ -401,14 +404,17 @@ export type Database = {
         Insert: {
           address?: string
           amount?: number
+          amount_2?: number | null
           client_name?: string
           created_at?: string
           done?: boolean
           id?: string
           installments?: number | null
+          installments_2?: number | null
           notes?: string | null
           order_id?: string | null
           payment_method?: string | null
+          payment_method_2?: string | null
           position?: number
           route_id: string
           whatsapp?: string
@@ -416,14 +422,17 @@ export type Database = {
         Update: {
           address?: string
           amount?: number
+          amount_2?: number | null
           client_name?: string
           created_at?: string
           done?: boolean
           id?: string
           installments?: number | null
+          installments_2?: number | null
           notes?: string | null
           order_id?: string | null
           payment_method?: string | null
+          payment_method_2?: string | null
           position?: number
           route_id?: string
           whatsapp?: string

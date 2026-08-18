@@ -1,4 +1,5 @@
-// Execute esta instrucao no projeto: Ao clicar na parcela, deve minimizar a lista de parcelas
+// Execute esta instrucao no projeto: Permitir o motoboy colocar a opção "Duas formas de pagamento" 
+// Mas sempre estar pré-definido apenas 1 forma de pagamento... caso aconteça de pagar de duas formas ele conseguir registrar
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
