@@ -175,10 +175,10 @@ export function ExpensesTab() {
             </DialogTitle>
           </DialogHeader>
           <div className="bg-[#15171A] p-6 grid gap-4">
-            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" className="bg-[#1B1E22] border-white/10 text-white" /></div>
+            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" className="bg-[#1B1E22] border-white/10 text-white" /></div>
-              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" className="bg-[#1B1E22] border-white/10 text-white" /></div>
+              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20" /></div>
             </div>
             <div className="rounded-lg bg-white/5 p-3 text-sm flex justify-between border border-white/5">
               <span className="text-white/40">Valor total</span>
