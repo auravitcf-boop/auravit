@@ -124,11 +124,11 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-3.5">
-        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[15px] font-semibold leading-tight text-foreground">
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
+        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[14px] sm:text-[15px] font-semibold leading-tight text-foreground">
           {product.name}
         </h3>
-        <p className="mt-0.5 line-clamp-1 text-[12px] text-muted-foreground">
+        <p className="mt-0.5 line-clamp-1 text-[11px] sm:text-[12px] text-muted-foreground">
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
@@ -162,9 +162,9 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               </span>
             ) : (
               <>
-                <span className="font-display text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
+                <span className="font-display text-[18px] sm:text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
                 {listPrice && listPrice > activePrice && (
-                  <span className="text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+                  <span className="text-[11px] sm:text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
                 )}
               </>
             )}
@@ -179,7 +179,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available || variantUnavailable}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[12px] sm:text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
           {!product.available ? "Indisponível" : variantUnavailable ? "Ampola indisponível" : "Adicionar"}
