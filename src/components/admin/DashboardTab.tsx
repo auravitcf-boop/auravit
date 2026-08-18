@@ -147,7 +147,7 @@ export function DashboardTab() {
               <p className="mt-1 text-sm text-white/30">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-8px_rgba(59,130,246,0.6)] transition-all hover:scale-[1.02] hover:bg-primary/90"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
@@ -157,7 +157,7 @@ export function DashboardTab() {
               {orders.slice(0, 10).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-xs font-semibold text-white/40">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -226,7 +226,7 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="num text-white/40">{n}</span>
           </div>
           <div className="h-1 rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
+            <div className="h-full rounded-full bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}
