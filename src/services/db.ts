@@ -382,6 +382,7 @@ export type OrderInput = {
   deliveryFee?: number;
   status?: Order["status"];
   notes?: string;
+  paymentMethod?: PaymentMethod | null;
   createdAt?: number | null;
   deliveryDate?: string | null;
 };
@@ -410,6 +411,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     discount_amount: discountAmount,
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
+    payment_method: input.paymentMethod ?? null,
     delivery_date: input.deliveryDate ?? null,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
@@ -474,6 +476,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     discount_amount: discountAmount,
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
+    payment_method: input.paymentMethod ?? null,
     delivery_date: input.deliveryDate ?? null,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   }).eq("id", id);
