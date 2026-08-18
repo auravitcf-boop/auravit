@@ -1,7 +1,7 @@
-// Execute esta instrucao no projeto: No catalogo a ordem de relevancia deve ser a tirzepatida primeiro, depois retatrutida, depois peptideo e por ultimo botox
+// Execute esta instrucao no projeto: Substituir Minha Conta por icone
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { cartStorage } from "@/services/storage";
@@ -56,7 +56,9 @@ function HeaderComponent() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link to="/"><Logo /></Link>
         <div className="flex items-center gap-3">
-           <Link to="/minha-conta" className="text-sm font-medium text-muted-foreground hover:text-foreground">Minha Conta</Link>
+           <Link to="/minha-conta" className="flex h-9 w-9 items-center justify-center rounded-full glass text-muted-foreground hover:text-foreground transition-colors" title="Minha Conta">
+             <User className="h-5 w-5" />
+           </Link>
            <button onClick={() => window.dispatchEvent(new CustomEvent("auravit:open-cart"))} className="relative rounded-full glass px-3.5 py-2 text-sm font-medium transition hover:bg-white">
              <ShoppingBag className="mr-1.5 inline h-4 w-4" />
              <span className="hidden sm:inline">Carrinho</span>
