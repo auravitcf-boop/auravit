@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Na Forma de Pagamento Crédito Deve ter somente os valores por parcela Sem mostrar total O mesmo se aplica na parte de Rotas do motoboy
+// Execute esta instrucao no projeto: No catalogo a ordem de relevancia deve ser a tirzepatida primeiro, depois retatrutida, depois peptideo e por ultimo botox
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
@@ -116,9 +116,21 @@ function ProductGridComponent() {
   }
 
   const categories = ["Todos", ...Array.from(new Set(products.map(p => p.category).filter(Boolean)))];
-  const filteredProducts = activeCategory === "Todos" 
+  
+  const filteredProducts = (activeCategory === "Todos" 
     ? products 
-    : products.filter(p => p.category === activeCategory);
+    : products.filter(p => p.category === activeCategory)
+  ).sort((a, b) => {
+    const getRelevance = (name: string) => {
+      const lower = name.toLowerCase();
+      if (lower.includes("tirzepatida")) return 1;
+      if (lower.includes("retatrutida")) return 2;
+      if (lower.includes("peptideo") || lower.includes("peptídeo")) return 3;
+      if (lower.includes("botox")) return 4;
+      return 5;
+    };
+    return getRelevance(a.name) - getRelevance(b.name);
+  });
 
   return (
     <section id="catalog-grid" className="container mx-auto px-4 pb-24">
