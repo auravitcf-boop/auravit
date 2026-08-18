@@ -278,7 +278,7 @@ function RowItem({
               status === 'overdue' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
               status === 'due' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
               status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-              'bg-white/10 text-white border-white/10'
+              'bg-white/10 text-white/60 border-white/10'
             }`}>
               <AlarmClock className="h-3 w-3" /> {label}
             </span>
