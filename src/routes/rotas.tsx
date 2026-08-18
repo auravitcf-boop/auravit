@@ -8,7 +8,7 @@ import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyDeliverer, useRoutes, useRouteMutations } from "@/hooks/useRoutes";
 import { StopCard } from "@/components/routes/StopCard";
-import { MockRoutesTab } from "@/components/admin/MockRoutesTab";
+
 
 export const Route = createFileRoute("/rotas")({
   validateSearch: (search: Record<string, unknown>): { id?: string; token?: string; demo?: boolean } => ({
