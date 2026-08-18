@@ -5,8 +5,12 @@ import {
 } from "@/services/routes";
 import { PaymentMethod } from "@/types";
 
-export function useRoutes() {
-  return useQuery({ queryKey: ["delivery-routes"], queryFn: listRoutes, staleTime: 15_000 });
+export function useRoutes(id?: string, token?: string) {
+  return useQuery({ 
+    queryKey: ["delivery-routes", id, token], 
+    queryFn: () => listRoutes(id, token), 
+    staleTime: 15_000 
+  });
 }
 
 export function useMyDeliverer() {

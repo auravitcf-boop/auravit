@@ -11,8 +11,9 @@ import { StopCard } from "@/components/routes/StopCard";
 import { MockRoutesTab } from "@/components/admin/MockRoutesTab";
 
 export const Route = createFileRoute("/rotas")({
-  validateSearch: (search: Record<string, unknown>): { id?: string; demo?: boolean } => ({
+  validateSearch: (search: Record<string, unknown>): { id?: string; token?: string; demo?: boolean } => ({
     id: (search.id as string) || undefined,
+    token: (search.token as string) || undefined,
     demo: search.demo === true || search.demo === "true",
   }),
   head: () => ({
@@ -31,10 +32,10 @@ export const Route = createFileRoute("/rotas")({
 
 function RotasPage() {
   const navigate = useNavigate();
-  const { id: routeId, demo: isDemo } = Route.useSearch();
+  const { id: routeId, token: secureToken, demo: isDemo } = Route.useSearch();
   const { session, loading, isAdmin } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
-  const { data: allRoutes = [], isLoading } = useRoutes();
+  const { data: allRoutes = [], isLoading } = useRoutes(routeId, secureToken);
   const { stopDone, updatePayment } = useRouteMutations();
 
   const routes = useMemo(() => {
@@ -52,21 +53,22 @@ function RotasPage() {
     return new Date(r.expiresAt) < new Date();
   }, [allRoutes, routeId]);
 
-  // Acesso seguro para entregadores: se não houver ID na URL ou se não houver sessão, pede identificação.
+  // Acesso seguro para entregadores: se não houver ID+token na URL ou se não houver sessão, pede identificação.
   useEffect(() => {
     if (loading) return;
-    if (!session && !routeId && !isAdmin) {
+    const hasValidToken = !!(routeId && secureToken);
+    if (!session && !hasValidToken && !isAdmin) {
       navigate({ to: "/auth", search: { mode: "deliverer" }, replace: true });
     }
-  }, [loading, session, routeId, navigate]);
+  }, [loading, session, routeId, secureToken, isAdmin, navigate]);
 
   if (loading || meLoading) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   }
 
-  if (!session) return null;
+  if (!session && !(routeId && secureToken)) return null;
 
-  const isPublicView = false;
+  const isPublicView = !!(routeId && secureToken);
 
   if (routeId && hasExpired) {
     return (
@@ -111,7 +113,7 @@ function RotasPage() {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col items-end">
               <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Entregador</span>
-              <span className="text-xs font-medium text-white/80">{me?.name ?? session?.user?.email}</span>
+              <span className="text-xs font-medium text-white/80">{me?.name ?? (session?.user?.email || "Acesso via Link")}</span>
             </div>
             <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
               <UserRound className="h-4 w-4" />

@@ -418,7 +418,8 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
             <div>
               <Label className="text-xs">Nome</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: João" />
-            </div>
+                    </div>
+
             <div>
               <Label className="text-xs">Telefone</Label>
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(00) 00000-0000" />
