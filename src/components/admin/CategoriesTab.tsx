@@ -338,7 +338,7 @@ export function CategoriesTab() {
       </Dialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="admin-shell-content glass-strong border-white/10">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir categoria "{toDelete}"?</AlertDialogTitle>
             <AlertDialogDescription>Produtos vinculados serão movidos para "{FALLBACK}" e as subcategorias serão removidas.</AlertDialogDescription>
@@ -351,7 +351,7 @@ export function CategoriesTab() {
       </AlertDialog>
 
       <AlertDialog open={!!subToDelete} onOpenChange={(o) => !o && setSubToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="admin-shell-content glass-strong border-white/10">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir subcategoria "{subToDelete?.name}"?</AlertDialogTitle>
             <AlertDialogDescription>Produtos ficarão sem subcategoria.</AlertDialogDescription>
@@ -417,7 +417,7 @@ function BrandsPanel({
       <div className="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-3 bg-[#1B1E22]">
         <div className="flex items-center gap-2">
           <Tag className="h-4 w-4 text-white/40" />
-          <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
+          <span className="text-sm font-semibold text-white">Marcas</span>
           <span className="chip text-[10px]">{rows.length}</span>
         </div>
         <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg px-4">
@@ -430,14 +430,14 @@ function BrandsPanel({
         <ul className="flex flex-wrap gap-2 p-4">
           {rows.map((r) => (
             <li key={r.name} className="group flex items-center gap-1 rounded-full border border-white/10 bg-[#1B1E22] px-3 py-1 text-xs">
-              <span className="font-medium text-foreground">{r.name}</span>
-              <span className="num text-muted-foreground">· {r.count}</span>
+              <span className="font-medium text-white">{r.name}</span>
+              <span className="num text-white/40">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                className="ml-1 rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-white">
+                className="ml-1 rounded p-0.5 text-white/40 opacity-0 transition group-hover:opacity-100 hover:text-white">
                 <Pencil className="h-3 w-3" />
               </button>
               <button onClick={() => setToDelete(r.name)}
-                className="rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-red-400">
+                className="rounded p-0.5 text-white/40 opacity-0 transition group-hover:opacity-100 hover:text-red-400">
                 <Trash2 className="h-3 w-3" />
               </button>
             </li>
@@ -447,15 +447,15 @@ function BrandsPanel({
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova marca</DialogTitle></DialogHeader>
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-white">Nova marca</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome</Label>
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#1B1E22] border-white/10 text-white" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
@@ -463,23 +463,23 @@ function BrandsPanel({
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear marca</DialogTitle></DialogHeader>
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-white">Renomear marca</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
-              <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos serão atualizados.</p>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Novo nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-white" />
+              <p className="mt-1 text-[10px] text-white/40">Todos os produtos serão atualizados.</p>
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={doRename} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="admin-shell-content glass-strong border-white/10">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir marca "{toDelete}"?</AlertDialogTitle>
             <AlertDialogDescription>Produtos vinculados ficarão sem marca.</AlertDialogDescription>
