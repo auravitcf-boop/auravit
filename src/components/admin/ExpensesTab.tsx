@@ -108,7 +108,7 @@ export function ExpensesTab() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-6 shadow-lg">
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
         </div>
