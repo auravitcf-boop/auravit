@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Verifique todo o código por completo, pois ainda continua azul 
+// Execute esta instrucao no projeto: Otimize a performance do carregamento, aplique lazy loading em imagens e reduza o tempo de execução do JS para atingir nota máxima no PageSpeed. 
 
 // Exemplo: 
 // >> Confirmação de Pedido 
@@ -22,7 +22,8 @@ import { cartStorage } from "@/services/storage";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { useProducts } from "@/hooks/useDb";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
-import { CartDrawer } from "@/components/catalog/CartDrawer";
+import { lazy, Suspense } from "react";
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then(m => ({ default: m.CartDrawer })));
 
 
 // Execute esta instrucao no projeto: Essa fonte está diferente da fonte do SaaS 
@@ -216,8 +217,8 @@ function ProductGridComponent() {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {filteredProducts.map((p, idx) => (
+              <ProductCard key={p.id} product={p} priority={idx < 4} />
             ))}
           </div>
         </div>
@@ -256,8 +257,10 @@ function Index() {
         <ProductGridComponent />
       </main>
       <FooterComponent />
-      <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      <LgpdBanner />
+      <Suspense fallback={null}>
+        <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      </Suspense>
+      <Suspense fallback={null}><LgpdBanner /></Suspense>
     </div>
   );
 }
