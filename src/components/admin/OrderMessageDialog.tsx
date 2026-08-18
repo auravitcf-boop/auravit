@@ -151,7 +151,7 @@ export function OrderMessageDialog({
                   <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }}>
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10">
+                  <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
