@@ -629,17 +629,17 @@ function CustomFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
+      <DialogContent className="admin-shell-content glass-strong max-w-lg p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
+          <DialogTitle className="font-display text-xl text-white">{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
+        <div className="bg-[#15171A] p-6 space-y-3">
           <div>
             <Label>Cliente existente</Label>
             <select
               value={clientId}
               onChange={(e) => pickClient(e.target.value)}
-              className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+              className="h-10 w-full rounded-md border border-white/10 bg-[#1B1E22] px-3 text-sm text-white"
             >
               <option value="">— Novo contato —</option>
               {clients.map((c) => (
@@ -667,7 +667,7 @@ function CustomFollowUpDialog({
               <select
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
-                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border border-white/10 bg-[#1B1E22] px-3 text-sm text-white"
               >
                 <option value="">— Primeiro modelo —</option>
                 {templates.map((t) => (
@@ -681,9 +681,9 @@ function CustomFollowUpDialog({
             <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave}>Salvar</Button>
+        <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+          <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
+          <Button onClick={handleSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
