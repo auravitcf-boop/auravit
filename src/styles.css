@@ -78,7 +78,7 @@
   --warn: oklch(0.72 0.16 75);
   --alert: oklch(0.62 0.20 27);
 
-  --background: oklch(0.985 0.006 250);     /* branco levemente azulado */
+  --background: #f8f9fa;     /* branco suave */
   --foreground: oklch(0.99 0 0);       /* Puro branco para admin/rotas */
 
   --card: oklch(1 0 0);
