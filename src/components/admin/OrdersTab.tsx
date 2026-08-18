@@ -166,14 +166,14 @@ export function OrdersTab() {
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{week}</h3>
                 <div className="h-px flex-1 bg-white/10" />
               </div>
-              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {weekOrders.map((o) => {
                   const open = expanded === o.id;
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col">
-                      <div className="flex flex-col p-4">
+                      <div className="flex flex-col p-4 sm:p-5">
                         <div className="flex items-center gap-3">
                           <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left min-w-0">
                             <div className="flex-shrink-0 grid h-10 w-10 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-sm text-[#1683f7]">

@@ -166,17 +166,23 @@
     }
   }
 
-  /* Optimize layout for small devices */
+  /* Optimize layout for small devices - Balanced spacing */
   @media (max-width: 480px) {
     .container {
-      padding-left: 0.75rem;
-      padding-right: 0.75rem;
+      padding-left: 1rem;
+      padding-right: 1rem;
     }
     .surface {
-      padding: 1rem !important;
+      padding: 1.25rem !important;
+      border-radius: 1rem !important;
     }
     .num.text-3xl {
-      font-size: 1.5rem !important;
+      font-size: 1.75rem !important;
+      line-height: 1.2;
+    }
+    /* Grid spacing balance */
+    .grid {
+      gap: 1rem !important;
     }
   }
 
