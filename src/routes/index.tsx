@@ -1,4 +1,13 @@
-// Execute esta instrucao no projeto: Ao marcar o pedido como entregue, o pedido deve ser minimizado e ficar sempre para baixo.
+// Execute esta instrucao no projeto: Ao criar um novo pedido, deve aparecer um modelo de mensagem com opção de Copiar ou enviar para o numero do cliente com wa.me/55{numero do cliente} 
+
+// Algo assim: (somente um exemplo, não usar)
+// Olá Gabriele! 👋
+// Recebemos seu pedido na Auravit. Segue o resumo:
+// * 1x Tirzec 15mg · Caixa — R$ 990,00
+// Subtotal: R$ 990,00
+// Frete: R$ 100,00
+// Total: R$ 1.090,00
+// Aguardamos a confirmação para prosseguir com o seu pedido! 💚
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
