@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink } from "lucide-react";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
@@ -18,10 +18,11 @@ export function waLink(phone: string, text?: string) {
 }
 
 export function mapsLink(address: string) {
-  // Use a different structure for maps search to be more robust
+  // Use the universal search URL that works better as a direct intent on mobile
   const cleanAddress = (address || "").trim();
   if (!cleanAddress) return "#";
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanAddress)}`;
+  // Fallback for native apps
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanAddress)}`;
 }
 
 export function StopCard({
@@ -152,7 +153,7 @@ export function StopCard({
         </a>
         <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/20">
-          <MapPin className="h-3.5 w-3.5" /> Google Maps
+          <ExternalLink className="h-3.5 w-3.5" /> Google Maps
         </a>
         {onToggleDone && (
           <button onClick={onToggleDone}
