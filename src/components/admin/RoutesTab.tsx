@@ -364,7 +364,7 @@ export function RoutesTab() {
         </div>
       )}
 
-      <DelivererAccounts />
+      
     </div>
   );
 }
