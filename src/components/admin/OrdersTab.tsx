@@ -214,8 +214,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
-                            className="h-9 flex-1 px-4 rounded-xl text-[11px] font-bold uppercase tracking-wider shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
                           />
                           <div className="flex items-center gap-0.5">
                             <OrderMessageDropdown order={o} />

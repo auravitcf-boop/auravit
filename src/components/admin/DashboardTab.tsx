@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import {
   AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp,
@@ -169,6 +170,10 @@ export function DashboardTab() {
                   <div className="flex shrink-0 items-center gap-3">
                     <div className="num text-sm font-bold text-[#f1f3f5]">{brl(o.total)}</div>
                     <div className="flex items-center gap-2">
+                      <WhatsAppButton
+                        phone={o.clientPhone}
+                        className="h-8 w-8 shrink-0 rounded-lg shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                      />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
                     </div>
