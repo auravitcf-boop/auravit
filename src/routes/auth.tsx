@@ -180,7 +180,7 @@ function AuthPage() {
       <form onSubmit={submit} className="glass-strong w-full max-w-sm rounded-3xl p-8 animate-fade-in">
         <div className="mb-6 flex flex-col items-center gap-3">
           <Logo size={44} />
-          <div className="mt-1 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">
+          <div className="mt-1 flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 px-3 py-1 text-[11px] font-medium text-white/60">
             <ShieldCheck className="h-3 w-3" /> Sua conta Auravit
           </div>
         </div>
@@ -244,7 +244,7 @@ function AuthPage() {
             </>
           )}
 
-          <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
+          <Button type="submit" disabled={busy} className="w-full bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">
             {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
               mode === "signup" ? <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</> :
                 <><Truck className="mr-1.5 h-4 w-4" /> Acessar Rotas</>}

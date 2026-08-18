@@ -59,11 +59,11 @@ function PrivacyPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-8 flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full gradient-brand text-primary-foreground shadow-[0_8px_20px_-8px_hsl(var(--primary)/0.55)]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white shadow-lg">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
               LGPD · Lei 13.709/2018
             </p>
             <h1 className="font-display text-3xl leading-tight text-foreground">
