@@ -30,7 +30,7 @@ function KpiCard({
           </div>
           <div className="mt-2 flex items-center gap-2">
             {trend && (
-              <span className={`text-[10px] font-bold ${trend.pos ? 'text-[#19c987]' : 'text-[#e5484d]'}`}>
+              <span className={`text-[10px] font-bold ${trend.pos ? 'text-white/60' : 'text-white/40'}`}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
@@ -172,7 +172,7 @@ export function DashboardTab() {
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-lg shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                        className="h-8 w-8 shrink-0 rounded-lg shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
