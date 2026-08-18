@@ -633,7 +633,7 @@ function OrderFormDialog({
                   <div className="relative flex-1">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
                     <Select value={clientId ?? "__none"} onValueChange={(v) => v === "__none" ? (setClientId(null), setClientName(""), setClientPhone("")) : pickClient(v)}>
-                      <SelectTrigger className="h-11 border-white/10 bg-white/5 pl-9 text-[#f1f3f5] focus:bg-white/10">
+                      <SelectTrigger className="h-11 border-white/10 bg-white/5 pl-9 text-white focus:bg-white/10">
                         <SelectValue placeholder="Buscar cliente existente..." />
                       </SelectTrigger>
                       <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
@@ -645,7 +645,7 @@ function OrderFormDialog({
                   <Button
                     variant="outline"
                     onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber(""); setComplement(""); setNeighborhood(""); setCity(""); setState(""); }}
-                    className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10"
+                    className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-white hover:bg-white/10"
                   >
                     <UserPlus className="h-4 w-4" /> Novo
                   </Button>
