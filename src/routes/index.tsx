@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Piorou, ficou assim.
+// Execute esta instrucao no projeto: Essa fonte está diferente da fonte do SaaS \n\nEssa aba fica no histórico de compras daquele cliente, atualize essa fonte para igual a do SaaS.
 // Reforcei o CSS com seletores de atributo [role="listbox"], [role="menu"] e cmdk para garantir que nenhum portal escape do tema Charcoal Dark.
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
