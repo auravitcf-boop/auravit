@@ -238,16 +238,20 @@ function CheckoutPage() {
 
 
       const message = [
-        "*Novo pedido — Auravit*",
-        created?.id ? `Identificação: ${created.id.slice(0, 8).toUpperCase()}` : "",
+        "Quero finalizar meu pedido! 🛍️",
         "",
-        "Olá! Acabei de realizar um pedido no site e gostaria de confirmar os detalhes.",
+        `📦 *Pedido #${created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO"}*`,
         "",
-        "*Resumo do Pedido*",
+        "*Itens:*",
         ...lines.map((l) => `• ${l.qty}x ${l.displayName}`),
         "",
-        `Total: ${brl(total)}`,
+        `💰 *Subtotal:* ${brl(subtotal)}`,
+        `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
+        `💳 *Total:* ${brl(total)}`,
+        "",
+        `*Forma de pagamento:* A definir`,
       ].filter(Boolean).join("\n");
+
 
       openWhatsApp(message);
       // toast.success removed
