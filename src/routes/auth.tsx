@@ -77,7 +77,7 @@ function AuthPage() {
       ? loginSchema.safeParse({ email, password })
       : mode === "signup"
         ? signupSchema.safeParse({ name, phone, email, password })
-        : z.object({ phone: z.string().min(10, "Telefone inválido") }).safeParse({ phone });
+        : z.object({ phone: z.string().min(10, "Telefone inválido").max(20, "Telefone inválido") }).safeParse({ phone });
 
     if (!parsed.success) {
       showAlert({ 
@@ -235,7 +235,13 @@ function AuthPage() {
 
           <button
             type="button"
-            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+            onClick={() => {
+              if (mode === "deliverer") {
+                setMode("login");
+              } else {
+                setMode(mode === "login" ? "signup" : "login");
+              }
+            }}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
             {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
