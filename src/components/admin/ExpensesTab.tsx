@@ -207,14 +207,14 @@ export function ExpensesTab() {
       </Dialog>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="admin-shell-content glass-strong border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir despesa?</AlertDialogTitle>
-            <AlertDialogDescription>Essa ação é permanente.</AlertDialogDescription>
+            <AlertDialogTitle className="text-white">Excluir despesa?</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/60">Essa ação é permanente.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Excluir</AlertDialogAction>
+            <AlertDialogCancel className="bg-transparent text-white/60 border-white/10 hover:bg-white/5 hover:text-white">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20">Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
