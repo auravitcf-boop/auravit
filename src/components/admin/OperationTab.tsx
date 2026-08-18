@@ -178,7 +178,7 @@ function Column({
     <section className="surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-white/5 text-white/40">{icon}</span>
           <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
         </div>
         <span className="num text-xs text-[#8b9198]">{orders.length}</span>
