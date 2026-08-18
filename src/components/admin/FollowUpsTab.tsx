@@ -119,7 +119,7 @@ export function FollowUpsTab() {
         <div className="grid flex-1 gap-3 sm:grid-cols-4">
           <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
           <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
-          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="brand" />
+          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="default" />
           <MiniStat label="Concluídos" value={buckets.done.length} tone="leaf" />
         </div>
       </div>
@@ -255,7 +255,7 @@ function RowItem({
     status === "overdue" ? "danger" :
     status === "due" ? "warn" :
     status === "done" ? "success" :
-    "brand";
+    "default";
 
 
   const vars = buildVars(row);
