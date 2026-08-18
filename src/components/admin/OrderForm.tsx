@@ -186,8 +186,8 @@ export function OrderForm({
           ) : (
             <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
-                  <User className="h-5 w-5 text-[#1683F7]" />
+                <div className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center">
+                  <User className="h-5 w-5 text-white/40" />
                 </div>
                 <div>
                   <div className="font-bold text-sm text-[#F1F3F5]">{selectedClient.name}</div>
