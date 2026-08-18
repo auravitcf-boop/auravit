@@ -77,7 +77,7 @@ function AuthPage() {
       ? loginSchema.safeParse({ email, password })
       : mode === "signup"
         ? signupSchema.safeParse({ name, phone, email, password })
-        : z.object({ phone: z.string().min(10, "Telefone inválido") }).safeParse({ phone });
+        : z.object({ phone: z.string().min(10, "Telefone inválido").max(20, "Telefone inválido") }).safeParse({ phone });
 
     if (!parsed.success) {
       showAlert({ 
@@ -98,12 +98,19 @@ function AuthPage() {
         if (error) throw error;
       } else if (mode === "deliverer") {
         const phone = digitsOnly(clean.phone ?? "");
-        const { email: internalEmail } = await authDeliverer({ data: { phone } });
+        const response = await authDeliverer({ data: { phone } });
+        
+        if (!response || !response.email) {
+          throw new Error("Não foi possível validar o acesso.");
+        }
+
         const { error } = await supabase.auth.signInWithPassword({
-          email: internalEmail,
+          email: response.email,
           password: phone,
         });
-        if (error) throw new Error("Não foi possível validar o acesso.");
+        
+        if (error) throw error;
+        
         navigate({ to: "/rotas", search: {}, replace: true });
         return;
       } else {
@@ -228,10 +235,16 @@ function AuthPage() {
 
           <button
             type="button"
-            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+            onClick={() => {
+              if (mode === "deliverer") {
+                setMode("login");
+              } else {
+                setMode(mode === "login" ? "signup" : "login");
+              }
+            }}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
-            {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
+            {mode === "deliverer" ? "Voltar para o Login" : (mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar")}
           </button>
 
 
