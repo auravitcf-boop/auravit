@@ -153,8 +153,6 @@
     height: auto;
   }
   svg { 
-    height: 1em; 
-    width: 1em;
     display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
