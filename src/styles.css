@@ -167,10 +167,16 @@
   }
 
   /* Optimize layout for small devices */
-  @media (max-width: 380px) {
+  @media (max-width: 480px) {
     .container {
-      padding-left: 1rem;
-      padding-right: 1rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    .surface {
+      padding: 1rem !important;
+    }
+    .num.text-3xl {
+      font-size: 1.5rem !important;
     }
   }
 
