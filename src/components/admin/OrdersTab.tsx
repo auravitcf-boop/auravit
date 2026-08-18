@@ -865,7 +865,7 @@ function OrderFormDialog({
                       <div className="my-2 h-px bg-white/10" />
                       <div className="flex justify-between items-end">
                         <span className="text-xs font-bold uppercase tracking-wider text-[#8b9198]">Total</span>
-                        <span className="num text-2xl font-bold text-[#1683f7]">{brl(totals.total)}</span>
+                        <span className="num text-2xl font-bold text-white">{brl(totals.total)}</span>
                       </div>
                     </div>
                   </div>
