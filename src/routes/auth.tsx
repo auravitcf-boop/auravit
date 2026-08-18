@@ -128,8 +128,17 @@ function AuthPage() {
         
         if (signInError) throw signInError;
         
-        // Use window.location.href for a hard redirect to ensure the route is loaded with the new session
-        window.location.href = "/rotas";
+        // Garante que a sessão foi persistida localmente antes do redirecionamento
+        const { data: { session: newSession } } = await supabase.auth.getSession();
+        
+        if (newSession) {
+          window.location.href = "/rotas";
+        } else {
+          // Fallback caso a sessão demore a registrar
+          setTimeout(() => {
+            window.location.href = "/rotas";
+          }, 500);
+        }
         return;
       } else {
         const { error } = await supabase.auth.signUp({

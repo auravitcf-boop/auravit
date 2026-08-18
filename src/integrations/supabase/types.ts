@@ -1016,10 +1016,19 @@ export type Database = {
       }
     }
     Functions: {
+      can_view_route: { Args: { _route_id: string }; Returns: boolean }
       create_order_with_items: {
         Args: { p_items: Json; p_order: Json }
         Returns: string
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_my_deliverer: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
