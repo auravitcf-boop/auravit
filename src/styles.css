@@ -168,22 +168,38 @@
   }
 
   /* Optimize layout for small devices - Balanced spacing */
-  @media (max-width: 480px) {
+  @media (max-width: 640px) {
     .container {
       padding-left: 1rem;
       padding-right: 1rem;
     }
     .surface {
-      padding: 1.25rem !important;
-      border-radius: 1rem !important;
+      padding: 1rem !important;
+      border-radius: 0.875rem !important;
     }
     .num.text-3xl {
-      font-size: 1.75rem !important;
+      font-size: 1.5rem !important;
       line-height: 1.2;
     }
-    /* Grid spacing balance */
+    /* Grid spacing balance for mobile */
     .grid {
-      gap: 1rem !important;
+      gap: 0.75rem !important;
+    }
+    
+    /* Typography adjustments for readability on small screens */
+    h1 { font-size: 1.875rem !important; line-height: 1.1; }
+    h2 { font-size: 1.5rem !important; }
+    h3 { font-size: 1.125rem !important; }
+  }
+
+  /* Tablet refinements */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    .grid {
+      gap: 1.25rem !important;
     }
   }
 

@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Otimize a performance do carregamento, aplique lazy loading em imagens e reduza o tempo de execução do JS para atingir nota máxima no PageSpeed. 
+// Execute esta instrucao no projeto: Ajuste todo o CSS para ser 100% responsivo, focando em uma experiência perfeita em dispositivos móveis e tablets. 
 
 // Exemplo: 
 // >> Confirmação de Pedido 
@@ -153,39 +153,55 @@ function ProductGridComponent() {
     <section id="catalog-grid" className="container mx-auto px-4 pb-24">
       <div className="flex flex-col gap-8 md:flex-row">
         {/* Filters Sidebar */}
-        <aside className="w-full md:w-64 shrink-0 space-y-6">
-          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                </svg>
+        <aside className="w-full md:w-64 shrink-0">
+          <details className="md:block group" open>
+            <summary className="flex md:hidden list-none items-center justify-between gap-2 mb-4 rounded-2xl border border-white/60 bg-white/70 p-4 shadow-sm backdrop-blur-xl cursor-pointer select-none">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                </div>
+                <h2 className="font-display font-bold text-foreground">Filtros</h2>
               </div>
-              <h2 className="font-display font-bold text-foreground">Filtros</h2>
-            </div>
+              <svg className="h-5 w-5 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
             
-            <div>
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Categorias</h3>
-              <div className="space-y-1">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-all ${
-                      activeCategory === cat 
-                        ? "bg-black text-white font-semibold shadow-md shadow-black/20" 
-                        : "text-muted-foreground hover:bg-white hover:text-foreground"
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    <span className={`text-[10px] rounded-full px-1.5 py-0.5 ${activeCategory === cat ? "bg-white/20" : "bg-muted"}`}>
-                      {cat === "Todos" ? products.length : products.filter(p => p.category === cat).length}
-                    </span>
-                  </button>
-                ))}
+            <div className="space-y-6 rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl md:mt-0">
+              <div className="hidden md:flex items-center gap-2 mb-6">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                </div>
+                <h2 className="font-display font-bold text-foreground">Filtros</h2>
+              </div>
+              
+              <div>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Categorias</h3>
+                <div className="space-y-1">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-all ${
+                        activeCategory === cat 
+                          ? "bg-black text-white font-semibold shadow-md shadow-black/20" 
+                          : "text-muted-foreground hover:bg-white hover:text-foreground"
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span className={`text-[10px] rounded-full px-1.5 py-0.5 ${activeCategory === cat ? "bg-white/20" : "bg-muted"}`}>
+                        {cat === "Todos" ? products.length : products.filter(p => p.category === cat).length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          </details>
         </aside>
 
         {/* Main Content */}

@@ -125,10 +125,10 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
       {/* Body */}
       <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
-        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[14px] sm:text-[15px] font-semibold leading-tight text-foreground">
+        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[13px] sm:text-[15px] font-semibold leading-tight text-foreground">
           {product.name}
         </h3>
-        <p className="mt-0.5 line-clamp-1 text-[11px] sm:text-[12px] text-muted-foreground">
+        <p className="mt-0.5 line-clamp-1 text-[10px] sm:text-[12px] text-muted-foreground">
           {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
         </p>
 
