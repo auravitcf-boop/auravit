@@ -39,6 +39,7 @@ import {
 } from "@/hooks/useDb";
 import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderForm } from "./OrderForm";
+import { OrderMessageDropdown } from "./OrderMessageDropdown";
 
 const STATUSES: OrderStatus[] = [
   "pending", "confirmed", "delivering", "delivered", "cancelled",
