@@ -127,7 +127,7 @@ export function OrderMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content glass-strong max-w-2xl p-0">
+      <DialogContent className="admin-shell-content glass-strong max-w-2xl p-0 overflow-hidden">
         <div className="flex max-h-[90vh] flex-col">
           <DialogHeader className="border-b border-white/5 bg-[#1B1E22] px-6 py-5">
             <DialogTitle className="font-display text-xl text-white">Mensagem do pedido</DialogTitle>
