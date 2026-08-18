@@ -183,7 +183,7 @@ function AdminPage() {
           />
 
           <div className="px-4 pt-3 sm:px-8">
-            <div className={`mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/[0.07] pb-4 ${tab === 'routes' && new URLSearchParams(window.location.search).get('demo') === 'true' ? 'hidden' : ''}`}>
+            <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/[0.07] pb-4">
               <div className="min-w-0">
                 <div className="flex items-baseline gap-3">
                   <h1 className="font-display text-[22px] leading-tight tracking-tight text-white sm:text-[26px]">

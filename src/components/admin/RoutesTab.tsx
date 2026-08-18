@@ -133,31 +133,9 @@ export function RoutesTab() {
     [orders],
   );
 
-  const isDemo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "true";
-
-  if (isDemo) {
-    return (
-      <div className="space-y-6">
-        <div className="flex justify-end">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => {
-              const url = new URL(window.location.href);
-              url.searchParams.delete("demo");
-              window.history.pushState(null, "", url.toString());
-              window.location.reload();
-            }}
-          >
-            Sair da Rota de Demonstração
-          </Button>
-        </div>
-        <MockRoutesTab />
-      </div>
-    );
-  }
-
   return (
+
+
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
@@ -168,18 +146,6 @@ export function RoutesTab() {
           <p className="text-sm text-muted-foreground">
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
-          <button 
-            onClick={() => {
-              const url = new URL(window.location.href);
-              url.searchParams.set("demo", "true");
-              window.history.pushState(null, "", url.toString());
-              window.location.reload();
-            }}
-            className="w-fit rounded-lg bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-primary border border-primary/20 hover:bg-primary/20 transition-all flex items-center gap-2"
-          >
-            <Truck className="h-3 w-3" />
-            Ativar Rota de Demonstração (DEMO)
-          </button>
         </div>
         <Button onClick={openNew} className="gradient-brand text-primary-foreground">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
@@ -398,41 +364,11 @@ export function RoutesTab() {
         </div>
       )}
 
-      <DelivererAccounts />
+      
     </div>
   );
 }
 
-function DelivererAccounts() {
-  const { data: deliverers = [] } = useDeliverers();
-  const { upsert } = useDelivererMutations();
-  const { data: profiles = [] } = useQuery({ queryKey: ["profiles"], queryFn: listProfiles, staleTime: 60_000 });
-
-  return (
-    <div className="glass-panel rounded-3xl p-5">
-      <div className="flex items-center gap-2">
-        <UserCog className="h-4 w-4 text-primary" />
-        <h3 className="font-display text-sm font-semibold">Acesso dos entregadores</h3>
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Vincule cada entregador a uma conta de login. Ele verá apenas as rotas liberadas para ele em <code>/rotas</code>.
-      </p>
-      <div className="mt-4 space-y-2">
-        {deliverers.map((d) => (
-          <div key={d.id} className="grid items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:grid-cols-[1fr_1fr]">
-            <span className="truncate text-sm font-medium">{d.name}</span>
-            <select className={selectCls} value={d.userId ?? ""}
-              onChange={(e) => upsert.mutate({ id: d.id, name: d.name, phone: d.phone, active: d.active, userId: e.target.value || null })}>
-              <option value="">Sem conta vinculada</option>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.email || p.name || p.id}</option>)}
-            </select>
-          </div>
-        ))}
-        {deliverers.length === 0 && <p className="text-xs text-muted-foreground">Cadastre entregadores em Operação do Dia.</p>}
-      </div>
-    </div>
-  );
-}
 
 function DelivererManager({ deliverers }: { deliverers: { id: string; name: string; phone: string; active: boolean }[] }) {
   const [open, setOpen] = useState(false);
