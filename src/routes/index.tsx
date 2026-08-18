@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Exato, mas deve escolher a parcela igual na foto
+// Execute esta instrucao no projeto: Faça o mesmo na parte de rotas, que ao inves de simulação é seleção de parcelas
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
