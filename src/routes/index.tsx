@@ -92,7 +92,7 @@ function CatalogHero() {
   return (
     <section className="relative overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-20">
       <div className="container mx-auto px-4">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#1683F7] via-[#0060c0] to-[#00c0a0] p-8 sm:p-12 md:p-16 shadow-[0_20px_50px_-20px_rgba(22,131,247,0.5)]">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-[#151718] p-8 sm:p-12 md:p-16 border border-white/5">
           <div className="relative z-10 max-w-2xl">
             <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase backdrop-blur-md mb-6">
               Catálogo Oficial
