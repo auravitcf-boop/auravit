@@ -149,11 +149,11 @@ export function ExpensesTab() {
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-0.5">
                         <button onClick={() => openEdit(e)} aria-label="Editar"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-white/10 hover:text-white">
+                          className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white">
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button onClick={() => setToDelete(e)} aria-label="Excluir"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-400/10 hover:text-red-400">
+                          className="rounded-lg p-1.5 text-white/40 transition hover:bg-red-400/10 hover:text-red-400">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
