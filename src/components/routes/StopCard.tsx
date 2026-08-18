@@ -91,40 +91,38 @@ export function StopCard({
       {(paymentMethod === "cartao" || paymentMethod === "debito") && (
         <div className="mt-3 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
           {paymentMethod === "cartao" ? (
-            <details className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between p-3 transition hover:bg-white/5">
-                <div className="flex items-center gap-2">
-                  <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Simulação de Crédito
-                  </p>
-                  <Calculator className="h-3 w-3 text-white/20" />
-                </div>
-                <ChevronDown className="h-4 w-4 text-white/30 transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="border-t border-white/5 p-3 pt-0">
-                <div className="grid grid-cols-1 gap-2 text-xs">
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
-                    const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
-                    const feeRate = (fees as any)?.[feeKey] ?? 0;
-                    
-                    const totalComTaxa = amount / (1 - (feeRate / 100));
-                    const valorParcela = totalComTaxa / parcela;
-                    
-                    return (
-                      <div key={parcela} className="flex items-center gap-4 border-b border-white/5 py-1.5 last:border-0">
-                        <div className="flex w-6 items-center">
-                          <span className="text-white/50">{parcela}x</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}</span>
-                          {parcela === 1 && <span className="text-[9px] uppercase text-brand/60 font-bold ml-1">À vista</span>}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+            <div className="p-3">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Escolha as Parcelas
+                </p>
+                <Calculator className="h-3 w-3 text-white/20" />
               </div>
-            </details>
+              <div className="grid gap-1">
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
+                  const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
+                  const feeRate = (fees as any)?.[feeKey] ?? 0;
+                  
+                  const totalComTaxa = amount / (1 - (feeRate / 100));
+                  const valorParcela = totalComTaxa / parcela;
+                  
+                  return (
+                    <button 
+                      key={parcela} 
+                      className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-sm transition-all hover:bg-white/10 active:scale-[0.98]"
+                    >
+                      <div className="flex w-6 items-center">
+                        <span className="text-white/50">{parcela}x</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}</span>
+                        {parcela === 1 && <span className="text-[9px] uppercase text-brand/60 font-bold ml-1">À vista</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ) : (
             <div className="p-3">
               <div className="mb-2 flex items-center justify-between">
