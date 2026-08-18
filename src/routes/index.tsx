@@ -1,6 +1,8 @@
-// Execute esta instrucao no projeto: Ao criar um novo pedido, deve aparecer um modelo de mensagem com opção de Copiar ou enviar para o numero do cliente com wa.me/55{numero do cliente} 
+// Execute esta instrucao no projeto: Em todos os pedidos deve ter 3 pontinhos vertical com modelo de mensagens para enviar para o cliente 
 
-// Algo assim: (somente um exemplo, não usar)
+// Exemplo: 
+// >> Confirmação de Pedido 
+// Ao clicar, enviar/copiar modelo de mensagem:
 // Olá Gabriele! 👋
 // Recebemos seu pedido na Auravit. Segue o resumo:
 // * 1x Tirzec 15mg · Caixa — R$ 990,00
@@ -8,6 +10,9 @@
 // Frete: R$ 100,00
 // Total: R$ 1.090,00
 // Aguardamos a confirmação para prosseguir com o seu pedido! 💚
+// >> Saiu para entrega 
+// Mensagem avisando que já saiu para entrega 
+// Todos os modelos podem ser editados, excluidos e adicionados
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
