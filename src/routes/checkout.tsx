@@ -323,8 +323,8 @@ function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-secondary/40 via-background to-background">
-      <header className="border-b border-border/60 bg-background/70 backdrop-blur-md">
+    <div className="min-h-screen admin-shell">
+      <header className="border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl sticky top-0 z-30">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao catálogo"><Logo /></Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
@@ -334,19 +334,19 @@ function CheckoutPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <h1 className="font-display text-2xl sm:text-3xl">Checkout</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
+        <h1 className="font-display text-2xl sm:text-3xl text-white">Checkout</h1>
+        <p className="mt-1 text-sm text-white/40">Confirme seus dados e o endereço de entrega para finalizar.</p>
 
         {lines.length === 0 ? (
-          <div className="glass mt-8 rounded-3xl p-10 text-center">
-            <p className="font-display text-lg">Seu carrinho está vazio</p>
-            <Button asChild className="mt-4 gradient-brand text-primary-foreground"><Link to="/">Ver catálogo</Link></Button>
+          <div className="surface mt-8 rounded-3xl p-10 text-center border-dashed border-white/5">
+            <p className="font-display text-lg text-white">Seu carrinho está vazio</p>
+            <Button asChild className="mt-4 bg-white/10 text-white border border-white/10 hover:bg-white/15"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
-              <section className="glass space-y-3 rounded-3xl p-5">
-                <h2 className="font-display text-base font-semibold">Dados do comprador</h2>
+              <section className="surface space-y-3 rounded-3xl p-5 border border-white/5">
+                <h2 className="font-display text-base font-semibold text-white">Dados do comprador</h2>
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
                   <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" />
@@ -368,8 +368,8 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="glass space-y-3 rounded-3xl p-5">
-                <h2 className="font-display text-base font-semibold">Endereço de entrega</h2>
+              <section className="surface space-y-3 rounded-3xl p-5 border border-white/5">
+                <h2 className="font-display text-base font-semibold text-white">Endereço de entrega</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="ck-cep">CEP</Label>
@@ -412,33 +412,33 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="glass space-y-4 rounded-3xl p-5">
-                <h2 className="font-display text-base font-semibold">Entrega e opções</h2>
+              <section className="surface space-y-4 rounded-3xl p-5 border border-white/5">
+                <h2 className="font-display text-base font-semibold text-white">Entrega e opções</h2>
 
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold"><Truck className="h-4 w-4 text-primary" /> Prazo para rastreio</div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white/80"><Truck className="h-4 w-4 text-white/40" /> Prazo para rastreio</div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Enviamos o código de rastreio em até 48 horas após a confirmação do pagamento. Acompanhe seu pedido em tempo real!
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Tipo de Frete{"\n"}</Label>
+                  <Label className="text-white/60">Tipo de Frete{"\n"}</Label>
                   <div className="grid gap-2">
                     <button
                       type="button"
                       onClick={() => setShippingMethod("standard")}
                       className={`flex items-center justify-between rounded-2xl border p-4 transition ${
                         shippingMethod === "standard"
-                          ? "border-primary bg-primary/5 ring-1 ring-primary"
-                          : "border-border/60 hover:bg-secondary/40"
+                          ? "border-white/20 bg-white/10 shadow-lg"
+                          : "border-white/5 hover:bg-white/5"
                       }`}
                     >
                       <div className="text-left">
-                        <div className="text-sm font-medium">📦 Envio por Transportadora</div>
+                        <div className="text-sm font-medium text-white/80">📦 Envio por Transportadora</div>
                         <div className="text-xs text-muted-foreground">{"\n"}</div>
                       </div>
-                      <div className="font-display text-sm font-semibold tabular-nums">{brl(SHIPPING_STANDARD)}</div>
+                      <div className="font-display text-sm font-semibold tabular-nums text-white/80">{brl(SHIPPING_STANDARD)}</div>
                     </button>
 
                     {motoboyConfig && (
@@ -447,17 +447,17 @@ function CheckoutPage() {
                         onClick={() => setShippingMethod("motoboy")}
                         className={`flex items-center justify-between rounded-2xl border p-4 transition ${
                           shippingMethod === "motoboy"
-                            ? "border-primary bg-primary/5 ring-1 ring-primary"
-                            : "border-border/60 hover:bg-secondary/40"
+                            ? "border-white/20 bg-white/10 shadow-lg"
+                            : "border-white/5 hover:bg-white/5"
                         }`}
                       >
                         <div className="text-left">
-                          <div className="flex items-center gap-1.5 text-sm font-medium text-brand">
-                            <Truck className="h-4 w-4" /> 🏍️ Motoboy
+                          <div className="flex items-center gap-1.5 text-sm font-medium text-white/80">
+                            <Truck className="h-4 w-4 text-white/40" /> 🏍️ Motoboy
                           </div>
                           <div className="text-xs text-muted-foreground">Disponível para {city}</div>
                         </div>
-                        <div className="font-display text-sm font-semibold tabular-nums">
+                        <div className="font-display text-sm font-semibold tabular-nums text-white/80">
                           {motoboyConfig.isFree ? "Grátis" : brl(motoboyFee)}
                         </div>
                       </button>
@@ -465,18 +465,18 @@ function CheckoutPage() {
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border/60 p-4">
-                  <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5" />
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/5 p-4 hover:bg-white/5 transition">
+                  <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5 border-white/20" />
                   <span className="text-xs">
-                    <span className="flex items-center gap-1.5 text-sm font-medium"><ShieldCheck className="h-4 w-4 text-primary" /> Adicionar seguro de envio (+10%)</span>
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-white/80"><ShieldCheck className="h-4 w-4 text-white/40" /> Adicionar seguro de envio (+10%)</span>
                     <span className="mt-1 block text-muted-foreground">
                       Seguro de envio que garante cobertura em caso de extravio, dano ou problemas na entrega.
                       Pedidos sem seguro são de responsabilidade do comprador — não nos responsabilizamos por problemas no transporte.
                     </span>
                   </span>
                 </label>
-                <section className="glass space-y-4 rounded-3xl p-5">
-                  <h2 className="font-display text-base font-semibold">Forma de Pagamento</h2>
+                <section className="space-y-4 rounded-3xl p-5 bg-white/5 border border-white/5">
+                  <h2 className="font-display text-base font-semibold text-white">Forma de Pagamento</h2>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
                       { id: "pix", label: "Pix", icon: "📱" },
@@ -488,20 +488,20 @@ function CheckoutPage() {
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentMethod(method.id as any)}
-                        className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
-                          paymentMethod === method.id
-                            ? "border-primary bg-primary/5 ring-1 ring-primary"
-                            : "border-border/60 hover:bg-secondary/40"
-                        }`}
+                      className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
+                        paymentMethod === method.id
+                          ? "border-white/20 bg-white/10 shadow-lg"
+                          : "border-white/5 hover:bg-white/5"
+                      }`}
                       >
                         <span className="text-xl">{method.icon}</span>
-                        <span className="text-xs font-medium">{method.label}</span>
+                        <span className="text-xs font-medium text-white/80">{method.label}</span>
                       </button>
                     ))}
                   </div>
 
                   {paymentMethod === "cartao" && (
-                    <div className="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <details className="group" open={installmentsOpen} onToggle={(e) => setInstallmentsOpen((e.target as HTMLDetailsElement).open)}>
                         <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
 
@@ -528,14 +528,14 @@ function CheckoutPage() {
                                   setInstallmentsOpen(false);
                                 }}
 
-                                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
-                                  isSelected 
-                                    ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20" 
-                                    : "text-foreground hover:bg-black/5"
-                                }`}
+                              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
+                                isSelected 
+                                  ? "bg-white/10 text-white font-semibold shadow-lg" 
+                                  : "text-white/60 hover:bg-white/5"
+                              }`}
                               >
                                 <span>{n}x de {brl(valorParcela)}</span>
-                                {isSelected && <ShieldCheck className="h-4 w-4" />}
+                                {isSelected && <ShieldCheck className="h-4 w-4 text-white/40" />}
                               </button>
                             );
                           })}
@@ -548,35 +548,35 @@ function CheckoutPage() {
             </div>
 
             <aside className="lg:sticky lg:top-6 lg:h-fit">
-              <div className="glass rounded-3xl p-5">
-                <h2 className="font-display text-base font-semibold">Resumo do pedido</h2>
+              <div className="surface rounded-3xl p-5 border border-white/5">
+                <h2 className="font-display text-base font-semibold text-white">Resumo do pedido</h2>
                 <ul className="mt-3 space-y-2">
                   {lines.map((l) => (
                     <li key={l.key} className="flex items-start justify-between gap-3 text-sm">
-                      <span className="min-w-0"><span className="tabular-nums text-muted-foreground">{l.qty}x</span> {l.displayName}</span>
-                      <span className="shrink-0 font-display font-semibold tabular-nums">{brl(l.unitPrice * l.qty)}</span>
+                      <span className="min-w-0 text-white/80"><span className="tabular-nums text-white/30">{l.qty}x</span> {l.displayName}</span>
+                      <span className="shrink-0 font-display font-semibold tabular-nums text-white/90">{brl(l.unitPrice * l.qty)}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-4 space-y-1.5 border-t border-border/60 pt-4 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{brl(subtotal)}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums">{shipping === 0 ? "Grátis" : brl(shipping)}</span></div>
+                <div className="mt-4 space-y-1.5 border-t border-white/10 pt-4 text-sm">
+                  <div className="flex justify-between"><span className="text-white/40">Subtotal</span><span className="tabular-nums text-white/80">{brl(subtotal)}</span></div>
+                  <div className="flex justify-between"><span className="text-white/40">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-white/80">{shipping === 0 ? "Grátis" : brl(shipping)}</span></div>
                   {insurance && (
-                    <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums">{brl(insuranceFee)}</span></div>
+                    <div className="flex justify-between"><span className="text-white/40">Seguro de envio (10%)</span><span className="tabular-nums text-white/80">{brl(insuranceFee)}</span></div>
                   )}
-                  <div className="flex items-center justify-between border-t border-border/60 pt-2">
-                    <span className="font-medium">Total</span>
-                    <span className="font-display text-xl font-bold tabular-nums">{brl(total)}</span>
+                  <div className="flex items-center justify-between border-t border-white/10 pt-2">
+                    <span className="font-medium text-white/60">Total</span>
+                    <span className="font-display text-xl font-bold tabular-nums text-white">{brl(total)}</span>
                   </div>
                 </div>
 
                 {!session && !authLoading ? (
-                  <Button onClick={() => navigate({ to: "/auth" })} className="mt-4 w-full gradient-brand text-primary-foreground">
+                  <Button onClick={() => navigate({ to: "/auth" })} className="mt-4 w-full bg-white/10 text-white border border-white/10 hover:bg-white/15">
                     Entrar / criar conta
                   </Button>
                 ) : (
-                  <Button onClick={submit} disabled={busy} className="mt-4 w-full gradient-brand text-primary-foreground shadow-md">
+                  <Button onClick={submit} disabled={busy} className="mt-4 w-full bg-white/10 text-white border border-white/10 hover:bg-white/15 shadow-lg backdrop-blur-sm">
                     {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
                     Finalizar via WhatsApp
                   </Button>

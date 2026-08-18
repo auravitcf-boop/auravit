@@ -144,12 +144,12 @@ export function CompareSection() {
             </div>
           </div>
           {best && (
-            <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-4 text-white shadow-elegant">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest opacity-90">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white shadow-lg">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-white/60">
                 <TrendingDown className="h-3.5 w-3.5" /> Economia máxima
               </div>
               <div className="num mt-1 text-2xl font-black">{formatBRL(savings)}</div>
-              <div className="num text-[11px] opacity-90">{savingsPct.toFixed(1)}% vs. mais cara</div>
+              <div className="num text-[11px] text-white/40">{savingsPct.toFixed(1)}% vs. mais cara</div>
             </div>
           )}
         </div>
@@ -179,11 +179,11 @@ export function CompareSection() {
               <div key={r.key}
                 className={`grid gap-4 rounded-2xl border p-5 transition sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center ${
                   isBest
-                    ? "glass-panel border-emerald-400/50 ring-1 ring-emerald-400/30 shadow-[0_10px_30px_-16px_rgba(16,185,129,0.5)]"
+                    ? "glass-panel border-white/20 ring-1 ring-white/10 shadow-lg"
                     : "glass-panel"
                 }`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-black ${
-                  isBest ? "bg-emerald-500 text-white" : "bg-[#1B1E22] text-foreground"
+                  isBest ? "bg-white/10 text-white" : "bg-[#1B1E22] text-white/40"
                 }`}>
 
                   {medal}
@@ -193,7 +193,7 @@ export function CompareSection() {
                     <div className="truncate text-base font-semibold text-foreground">{r.storeName}</div>
                     <span className="chip text-[10px]">{r.cityName}</span>
                     {isBest && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white/80">
                         <Trophy className="h-3 w-3" /> Melhor opção
                       </span>
                     )}
@@ -212,7 +212,7 @@ export function CompareSection() {
                 </div>
                 <div className="text-right">
                   <div className="eyebrow">Total</div>
-                  <div className={`num text-2xl font-black ${isBest ? "text-emerald-400" : "text-foreground"}`}>
+                  <div className={`num text-2xl font-black ${isBest ? "text-white" : "text-white/80"}`}>
                     {formatBRL(r.total)}
                   </div>
                 </div>

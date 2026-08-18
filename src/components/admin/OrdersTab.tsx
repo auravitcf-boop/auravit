@@ -142,14 +142,14 @@ export function OrdersTab() {
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-[#1683f7] text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
+                filter === s ? "bg-white/10 text-white shadow-[0_4px_12px_rgba(255,255,255,0.05)]"
                   : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
         </div>
         <div className="ml-auto">
-          <Button onClick={() => setCreating(true)} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button onClick={() => setCreating(true)} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg backdrop-blur-sm">
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
 
@@ -171,13 +171,13 @@ export function OrdersTab() {
                 {weekOrders.map((o) => {
                   const open = expanded === o.id;
                   const { profit, margin } = computeOrderProfit(o, products);
-                  const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
+                  const profitTone = "text-white/60";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-xs text-[#1683f7]">
+                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-full bg-white/5 font-bold text-xs text-white/40">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -198,15 +198,15 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3">
                           <div className="num text-xs font-bold text-[#f1f3f5]">
                             {brl(o.total)}
-                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-[#19c987]">−{brl(o.discountAmount)}</span>}
+                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-white/40">−{brl(o.discountAmount)}</span>}
                           </div>
-                          <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>
+                          <div className="num text-[10px] font-medium text-white/60">
                             Lucro {brl(profit)}
                           </div>
                         </div>
 
                         {o.deliveryDate && (
-                          <div className="mt-2 text-[10px] text-[#1683f7]">
+                          <div className="mt-2 text-[10px] text-white/40 italic">
                             Entrega {formatDeliveryLabel(o.deliveryDate)}
                           </div>
                         )}
@@ -214,7 +214,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             <OrderMessageDropdown order={o} />
@@ -349,8 +349,8 @@ function OrderStatusHistoryDialog({
             history.map((h, i) => (
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-3 w-3 rounded-full border-2 border-primary mt-1.5 ${i === 0 ? 'bg-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]' : 'bg-transparent'}`} />
-                  {i < history.length - 1 && <div className="w-px flex-1 bg-border/40 mt-1" />}
+                  <div className={`h-3 w-3 rounded-full border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
+                  {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
                 </div>
                 <div className="pb-6">
                   <div className="text-xs font-bold text-foreground uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
@@ -358,7 +358,7 @@ function OrderStatusHistoryDialog({
                     {formatDate(h.createdAt)} às {new Date(h.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   {h.changedByName && (
-                    <div className="text-[10px] text-primary/80 mt-1">Atualizado por: {h.changedByName}</div>
+                    <div className="text-[10px] text-white/40 mt-1">Atualizado por: {h.changedByName}</div>
                   )}
                 </div>
               </div>
@@ -404,9 +404,9 @@ function OrderExpanded({
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1">
-                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-[#8b9198] hover:text-[#f1f3f5]"><Minus className="h-3 w-3" /></button>
+                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button>
                   <span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span>
-                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-[#8b9198] hover:text-[#f1f3f5]"><Plus className="h-3 w-3" /></button>
+                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button>
                 </div>
                 <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
               </div>
@@ -430,12 +430,12 @@ function OrderExpanded({
           </div>
           <div className="text-right">
             <div className="num text-xs font-bold text-[#f1f3f5]">{brl(totals.total)}</div>
-            <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
+            <div className="num text-[10px] font-medium text-white/60">Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
           </div>
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold shadow-lg">
             Salvar alterações
           </Button>
         )}

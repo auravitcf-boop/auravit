@@ -97,7 +97,7 @@ export function DeliveryAreasSection() {
         </label>
 
         <div className="flex items-end sm:col-span-2">
-          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Adicionar área
           </Button>
@@ -155,7 +155,7 @@ export function DeliveryAreasSection() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{area.isActive ? "Ativa" : "Inativa"}</span>
               </div>
 
-              <div className="w-24 text-right num text-sm font-bold text-[#1683f7]">
+              <div className="w-24 text-right num text-sm font-bold text-white">
                 {area.isFree ? "Grátis" : brl(area.fee)}
               </div>
 

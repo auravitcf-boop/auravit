@@ -68,7 +68,7 @@ export function StopCard({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-primary/15 text-[11px] font-semibold text-primary">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/5 text-[11px] font-semibold text-white/40 border border-white/5">
                   {index + 1}
                 </span>
                 <span className="truncate font-medium">{clientName || "Cliente"}</span>
@@ -139,7 +139,7 @@ export function StopCard({
                             }}
                             className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
                               isSelected 
-                                ? "border-primary bg-primary/20 text-white font-semibold shadow-lg shadow-primary/10" 
+                                ? "border-white/20 bg-white/10 text-white font-semibold shadow-lg" 
                                 : "border-white/5 bg-white/[0.02] text-white/90 hover:bg-white/10"
                             }`}
                           >

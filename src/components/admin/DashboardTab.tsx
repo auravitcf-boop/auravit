@@ -30,14 +30,14 @@ function KpiCard({
           </div>
           <div className="mt-2 flex items-center gap-2">
             {trend && (
-              <span className={`text-[10px] font-bold ${trend.pos ? 'text-[#19c987]' : 'text-[#e5484d]'}`}>
+              <span className={`text-[10px] font-bold ${trend.pos ? 'text-white/60' : 'text-white/40'}`}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
             {hint && <span className="text-[11px] text-[#737980]">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-[#1683f7] transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-white/40 transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -147,7 +147,7 @@ export function DashboardTab() {
               <p className="mt-1 text-sm text-white/30">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_-8px_rgba(59,130,246,0.6)] transition-all hover:scale-[1.02] hover:bg-primary/90"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
@@ -157,7 +157,7 @@ export function DashboardTab() {
               {orders.slice(0, 10).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-xs font-semibold text-white/40">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -172,7 +172,7 @@ export function DashboardTab() {
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-lg shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                        className="h-8 w-8 shrink-0 rounded-lg shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
@@ -197,7 +197,7 @@ export function DashboardTab() {
           </div>
 
           <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4">
-             <div className="num text-4xl font-bold text-[#1683f7]">{clients.length}</div>
+             <div className="num text-4xl font-bold text-white/90">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Total de Clientes</p>
                 <p className="mt-1 text-sm text-[#8b9198]">Base de clientes cadastrados</p>
@@ -226,7 +226,7 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="num text-white/40">{n}</span>
           </div>
           <div className="h-1 rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
+            <div className="h-full rounded-full bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}

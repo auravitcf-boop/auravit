@@ -186,8 +186,8 @@ export function OrderForm({
           ) : (
             <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
-                  <User className="h-5 w-5 text-[#1683F7]" />
+                <div className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center">
+                  <User className="h-5 w-5 text-white/40" />
                 </div>
                 <div>
                   <div className="font-bold text-sm text-[#F1F3F5]">{selectedClient.name}</div>
@@ -232,7 +232,7 @@ export function OrderForm({
           </div>
           {items.map((item, idx) => (
             <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3 group">
-              <Package className="h-4 w-4 text-[#1683F7]" />
+              <Package className="h-4 w-4 text-white/40" />
               <div className="flex-1">
                 <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
                 <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
@@ -317,7 +317,7 @@ export function OrderForm({
           <div className="flex justify-between items-end">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
-              <div className="text-2xl font-bold tracking-tight text-[#1683F7]">{brl(totals.total)}</div>
+              <div className="text-2xl font-bold tracking-tight text-white">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
               <div className="text-[10px] text-green-400 font-medium">
@@ -360,7 +360,7 @@ export function OrderForm({
         <div className="flex gap-3">
           <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
           <Button 
-            className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8 shadow-lg shadow-[#1683F7]/20" 
+            className="bg-white/10 hover:bg-white/15 text-white font-bold px-8 shadow-lg border border-white/10" 
             onClick={handleCreateOrder}
             disabled={!selectedClient || items.length === 0}
           >
@@ -379,7 +379,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-white/5">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-white/40 hover:bg-white/5 hover:text-white">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
 

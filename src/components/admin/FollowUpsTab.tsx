@@ -130,7 +130,7 @@ export function FollowUpsTab() {
           <Button variant="outline" size="sm" onClick={() => setManageOpen(true)} className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>
@@ -278,7 +278,7 @@ function RowItem({
               status === 'overdue' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
               status === 'due' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
               status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-              'bg-[#1683f7]/10 text-[#1683f7] border-[#1683f7]/20'
+              'bg-white/10 text-white border-white/10'
             }`}>
               <AlarmClock className="h-3 w-3" /> {label}
             </span>
@@ -323,10 +323,10 @@ function RowItem({
               <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
             </span>
           ) : (
-            <div className="flex overflow-hidden rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
+            <div className="flex overflow-hidden rounded-xl shadow-lg border border-white/10">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-[#25D366] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:brightness-110 transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-white/10 transition-colors"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -334,7 +334,7 @@ function RowItem({
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Escolher modelo"
-                    className="inline-flex h-9 items-center border-l border-white/20 bg-[#25D366] px-2 text-white hover:brightness-110 transition-colors"
+                    className="inline-flex h-9 items-center border-l border-white/10 bg-white/5 px-2 text-white hover:bg-white/10 transition-colors"
                   >
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
@@ -371,7 +371,7 @@ function RowItem({
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="h-9 flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+              className="h-9 flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 hover:bg-white/10 hover:text-white transition-colors">
               <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
             </button>
           )}

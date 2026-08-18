@@ -86,8 +86,8 @@ export function OperationTab() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="amber" />
         <Kpi icon={<Truck className="h-4 w-4" />} label="Em Entrega" value={delivering.length} tone="violet" />
-        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Concluídos Hoje" value={deliveredToday.length} tone="leaf" />
-        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A Receber" value={brl(aReceber)} tone="rose" />
+        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Concluídos Hoje" value={deliveredToday.length} tone="white" />
+        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A Receber" value={brl(aReceber)} tone="white" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -116,10 +116,10 @@ export function OperationTab() {
       <section className="surface p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <RouteIcon className="h-4 w-4 text-[#1683f7]" />
+            <RouteIcon className="h-4 w-4 text-white/40" />
             <h3 className="font-display text-base font-bold text-[#f1f3f5]">Status das Rotas Ativas</h3>
           </div>
-          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-[#1683f7] hover:underline">Ver Gestão Completa</Link>
+          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-white/40 hover:text-white/60 hover:underline">Ver Gestão Completa</Link>
         </div>
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -130,7 +130,7 @@ export function OperationTab() {
                 <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full bg-[#1683f7]" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
+                <div className="h-full bg-white/40" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
               </div>
             </div>
           ))}
@@ -149,7 +149,7 @@ const KPI_TONE: Record<string, string> = {
   blue: "brand",
   violet: "violet",
   leaf: "success",
-  rose: "danger",
+  rose: "white",
   orange: "gold",
 };
 
@@ -178,7 +178,7 @@ function Column({
     <section className="surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-white/5 text-white/40">{icon}</span>
           <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
         </div>
         <span className="num text-xs text-[#8b9198]">{orders.length}</span>
@@ -285,7 +285,7 @@ function OrderCard({
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px] bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
+          size="sm" className="h-7 text-[11px] bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}
@@ -365,7 +365,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-full border-[#19c987]/30 px-2 text-[10.5px] text-[#19c987] hover:bg-[#19c987]/10"
+          className="h-6 gap-1 rounded-full border-white/10 px-2 text-[10.5px] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>

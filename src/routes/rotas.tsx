@@ -95,7 +95,7 @@ function RotasPage() {
               <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Entregador</span>
               <span className="text-xs font-medium text-white/80">{me?.name ?? (session?.user?.email || "Acesso via Link")}</span>
             </div>
-            <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            <div className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40">
               <UserRound className="h-4 w-4" />
             </div>
           </div>
@@ -104,7 +104,7 @@ function RotasPage() {
 
       <main className="container mx-auto max-w-3xl px-4 py-10">
         <div className="mb-10">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">Logística</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 mb-1">Logística</p>
           <h1 className="font-display text-3xl font-bold text-white">Minhas rotas</h1>
           <p className="mt-2 text-sm text-white/40">
             Acompanhe e gerencie suas entregas do dia.
@@ -122,7 +122,7 @@ function RotasPage() {
           </div>
         ) : isLoading ? (
           <div className="flex items-center gap-3 text-sm text-white/40 bg-white/[0.02] p-6 rounded-2xl border border-white/5">
-            <RefreshCw className="h-4 w-4 animate-spin text-primary" />
+            <RefreshCw className="h-4 w-4 animate-spin text-white/40" />
             Sincronizando rotas...
           </div>
         ) : routes.length === 0 ? (
@@ -148,7 +148,7 @@ function RotasPage() {
                           <CalendarDays className="h-3 w-3" />
                           {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                         </span>
-                        <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{doneCount}/{r.stops.length} concluídas</span>
+                        <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{doneCount}/{r.stops.length} concluídas</span>
                       </div>
                     </div>
                     <div className="text-right">

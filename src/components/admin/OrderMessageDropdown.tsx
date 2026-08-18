@@ -140,13 +140,13 @@ export function OrderMessageDropdown({
                 className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5]"
                 onClick={() => handleSend(t.content)}
               >
-                <MessageCircle className="mr-2 h-3.5 w-3.5 text-[#25D366]" />
+                <MessageCircle className="mr-2 h-3.5 w-3.5 text-white/40" />
                 <span className="truncate">{t.name}</span>
               </DropdownMenuItem>
               <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
                 <button 
                   onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
-                  className="p-1.5 text-[#8b9198] hover:text-[#1683f7]"
+                  className="p-1.5 text-[#8b9198] hover:text-white"
                 >
                   <Pencil size={12} />
                 </button>
@@ -161,7 +161,7 @@ export function OrderMessageDropdown({
           ))}
           <DropdownMenuSeparator className="bg-white/5" />
           <DropdownMenuItem 
-            className="text-[#1683f7] focus:bg-[#1683f7]/10 focus:text-[#1683f7]"
+            className="text-white/60 focus:bg-white/5 focus:text-white"
             onClick={() => setIsAdding(true)}
           >
             <Plus className="mr-2 h-3.5 w-3.5" />
@@ -210,7 +210,7 @@ export function OrderMessageDropdown({
           <DialogFooter>
             <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }}>Cancelar</Button>
             <Button 
-              className="bg-[#1683f7]" 
+              className="bg-white/10 text-white border border-white/10 hover:bg-white/15" 
               onClick={() => {
                 if (isAdding) {
                   addTemplate(newName, newContent);

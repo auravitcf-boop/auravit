@@ -52,14 +52,14 @@ export function ProductsSection() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produtos..." className="h-9 border-border/60 bg-white pl-9 text-sm" />
+            placeholder="Buscar produtos..." className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} produtos</span>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-primary/5 px-4 py-3 text-[12px] text-muted-foreground">
+      <div className="rounded-2xl bg-white/5 border border-white/10 px-4 py-3 text-[12px] text-white/40">
         Os produtos vêm do <span className="font-semibold text-foreground">Catálogo</span>. Para adicionar, editar ou remover produtos, use a aba <span className="font-semibold text-foreground">Produtos</span> do painel.
       </div>
 
@@ -78,7 +78,7 @@ export function ProductsSection() {
             {rows.map((p) => (
               <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/5 text-white/40">
                     <Package className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -90,7 +90,7 @@ export function ProductsSection() {
                 </div>
                 <div className="flex items-center gap-0.5">
                   <button onClick={() => setPricingProductId(p.id)}
-                    className="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-primary transition hover:bg-primary/10">
+                    className="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-white/60 transition hover:bg-white/10 hover:text-white">
                     Preços
                   </button>
                 </div>
@@ -180,7 +180,7 @@ function PricesDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={doSave} className="gradient-brand text-primary-foreground" disabled={activeStores.length === 0}>
+          <Button onClick={doSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg" disabled={activeStores.length === 0}>
             <Save className="mr-1.5 h-4 w-4" /> Salvar preços
           </Button>
         </DialogFooter>

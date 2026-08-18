@@ -210,7 +210,7 @@ export function CostAssistant(props: {
         onClick={() => setExpanded((v) => !v)}
         className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.02]"
       >
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white ring-1 ring-white/20">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -375,8 +375,8 @@ export function CostAssistant(props: {
                       onClick={() => setFreightMode(k)}
                       className={`rounded-md px-2 py-1.5 font-semibold transition ${
                         freightMode === k
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
+                      ? "bg-white/10 text-white shadow-sm"
+                          : "text-[#8b9198] hover:text-white"
                       }`}
                     >
                       {lbl}
@@ -411,7 +411,7 @@ export function CostAssistant(props: {
                   type="button"
                   size="sm"
                   onClick={() => onApply(breakdown)}
-                  className="h-7 gradient-brand text-primary-foreground"
+                  className="h-7 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
                 >
                   Aplicar aos campos
                 </Button>
@@ -458,8 +458,8 @@ function SourceTab({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition ${
         active
-          ? "bg-primary text-primary-foreground shadow-sm"
-          : "text-muted-foreground hover:text-foreground"
+          ? "bg-white/10 text-white shadow-sm"
+          : "text-[#8b9198] hover:text-white"
       }`}
     >
       {icon}
@@ -485,7 +485,7 @@ function Card({
     <div
       className={`rounded-xl border p-3.5 ${
         tone === "primary"
-          ? "border-primary/25 bg-primary/[0.06]"
+          ? "border-white/20 bg-white/10"
           : "border-white/[0.08] bg-white/[0.02]"
       }`}
     >
@@ -494,7 +494,7 @@ function Card({
           <span
             className={`grid h-5 w-5 place-items-center rounded-md ${
               tone === "primary"
-                ? "bg-primary/20 text-primary"
+                ? "bg-white/10 text-white"
                 : "bg-white/[0.06] text-foreground/80"
             }`}
           >

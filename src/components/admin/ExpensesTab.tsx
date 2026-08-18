@@ -104,11 +104,11 @@ export function ExpensesTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por item ou fornecedor..."
-            className="h-9 border-border/60 bg-white pl-9 text-sm" />
+            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
-          <Button onClick={openNew} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
         </div>
@@ -142,18 +142,18 @@ export function ExpensesTab() {
                     <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
                     <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-md bg-secondary px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+                      <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-0.5">
                         <button onClick={() => openEdit(e)} aria-label="Editar"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-primary">
+                          className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white">
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button onClick={() => setToDelete(e)} aria-label="Excluir"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-destructive">
+                          className="rounded-lg p-1.5 text-white/40 transition hover:bg-red-400/10 hover:text-red-400">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -170,7 +170,7 @@ export function ExpensesTab() {
         <DialogContent className="glass-strong sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-xl flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-primary" />
+              <Wallet className="h-5 w-5 text-white/40" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
@@ -180,7 +180,7 @@ export function ExpensesTab() {
               <div><Label>Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" /></div>
               <div><Label>Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" /></div>
             </div>
-            <div className="rounded-lg bg-secondary/60 p-3 text-sm flex justify-between">
+            <div className="rounded-lg bg-white/5 p-3 text-sm flex justify-between border border-white/5">
               <span className="text-muted-foreground">Valor total</span>
               <span className="num font-semibold">{brl(totalPreview)}</span>
             </div>
@@ -201,7 +201,7 @@ export function ExpensesTab() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="gradient-brand text-primary-foreground">Salvar</Button>
+            <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
