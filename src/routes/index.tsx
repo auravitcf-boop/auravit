@@ -7,6 +7,8 @@ import { cartStorage } from "@/services/storage";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { useProducts } from "@/hooks/useDb";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
+import { CartDrawer } from "@/components/catalog/CartDrawer";
+
 
 // Execute esta instrucao no projeto: Essa fonte está diferente da fonte do SaaS 
 // Essa aba fica no histórico de compras daquele cliente, atualize essa fonte para igual a do SaaS
@@ -117,6 +119,14 @@ function FooterComponent() {
 }
 
 function Index() {
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setIsCartOpen(true);
+    window.addEventListener("auravit:open-cart", handler);
+    return () => window.removeEventListener("auravit:open-cart", handler);
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col bg-background selection:bg-primary/20">
       <HeaderComponent />
@@ -125,7 +135,9 @@ function Index() {
         <ProductGridComponent />
       </main>
       <FooterComponent />
+      <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
       <LgpdBanner />
     </div>
   );
 }
+
