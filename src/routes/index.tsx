@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: O catalogo deve ser assim, o modelo antigo
+// Execute esta instrucao no projeto: Na Forma de Pagamento Crédito Deve ter somente os valores por parcela Sem mostrar total O mesmo se aplica na parte de Rotas do motoboy
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
