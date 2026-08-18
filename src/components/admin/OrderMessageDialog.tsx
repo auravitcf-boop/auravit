@@ -191,7 +191,7 @@ export function OrderMessageDialog({
             <Button
               onClick={sendWhatsApp}
               disabled={editing || !number}
-              className="bg-[#25D366] text-white hover:brightness-110"
+              className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold"
             >
               <MessageCircle className="mr-1 h-4 w-4" /> Enviar
             </Button>
