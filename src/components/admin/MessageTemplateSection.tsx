@@ -89,7 +89,7 @@ export function MessageTemplateSection({
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="rounded-full px-8 h-10 gradient-brand"
+          className="rounded-full px-8 h-10 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
         >
           {isSaving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
