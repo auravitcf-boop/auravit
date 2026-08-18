@@ -173,59 +173,74 @@ export function OrdersTab() {
                   const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col">
-                      <div className="flex flex-col p-4 sm:p-5">
-                        <div className="flex items-center gap-3">
-                          <button onClick={() => setExpanded(open ? null : o.id)} className="flex flex-1 items-center gap-3 text-left min-w-0">
+                      <div className="flex flex-col p-5">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-center gap-3 min-w-0">
                             <div className="flex-shrink-0 grid h-10 w-10 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-sm text-[#1683f7]">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-0">
                               <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
-                              <div className="num mt-0.5 whitespace-nowrap text-[10px] text-[#8b9198]">
+                              <div className="num mt-0.5 text-[11px] text-[#8b9198]">
                                 {formatDate(o.createdAt)}
                               </div>
                             </div>
-                            <ChevronDown className={`flex-shrink-0 ml-auto h-4 w-4 text-[#8b9198] transition-transform ${open ? "rotate-180" : ""}`} />
-                          </button>
+                          </div>
                           
-                          <StatusBadge status={o.status} className="flex-shrink-0" />
+                          <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                            <StatusBadge status={o.status} />
+                            <button 
+                              onClick={() => setExpanded(open ? null : o.id)} 
+                              className="p-1 text-[#8b9198] hover:text-[#f1f3f5] transition-colors"
+                            >
+                              <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+                            </button>
+                          </div>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3">
-                          <div className="num text-xs font-bold text-[#f1f3f5]">
-                            {brl(o.total)}
-                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-[#19c987]">−{brl(o.discountAmount)}</span>}
+                        <div className="mt-5 space-y-1.5 border-t border-white/5 pt-4">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] uppercase tracking-wider text-white/30 font-semibold">Valor Total</span>
+                            <div className="num text-sm font-bold text-[#f1f3f5]">
+                              {brl(o.total)}
+                              {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-[#19c987]">−{brl(o.discountAmount)}</span>}
+                            </div>
                           </div>
-                          <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>
-                            Lucro {brl(profit)}
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] uppercase tracking-wider text-white/30 font-semibold">Lucro Estimado</span>
+                            <div className={`num text-xs font-bold ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>
+                              {brl(profit)}
+                            </div>
                           </div>
                         </div>
 
                         {o.deliveryDate && (
-                          <div className="mt-2 text-[10px] text-[#1683f7]">
+                          <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-[#1683f7] bg-[#1683f7]/5 w-fit px-2 py-0.5 rounded-full border border-[#1683f7]/10">
+                            <Package className="h-3 w-3" />
                             Entrega {formatDeliveryLabel(o.deliveryDate)}
                           </div>
                         )}
 
-                        <div className="mt-4 flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar">
+                        <div className="mt-5 flex items-center gap-2">
                           <WhatsAppButton
                             phone={o.clientPhone}
                             message={`Olá ${o.clientName?.split(" ")[0] ?? ""}, sobre seu pedido na Auravit...`}
-                            className="h-9 px-4 rounded-xl text-[11px] font-bold uppercase tracking-wider shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                            className="h-10 flex-1 px-4 rounded-xl text-[11px] font-bold uppercase tracking-wider shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
                           />
-                          <div className="flex-1" />
-                          <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Histórico">
-                            <History className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Mensagem">
-                            <MessageSquareText className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Editar">
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" title="Excluir">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          <div className="flex items-center bg-white/[0.03] rounded-xl border border-white/5 p-1">
+                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Histórico">
+                              <History className="h-4 w-4" />
+                            </button>
+                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Mensagem">
+                              <MessageSquareText className="h-4 w-4" />
+                            </button>
+                            <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]" title="Editar">
+                              <Pencil className="h-4 w-4" />
+                            </button>
+                            <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" title="Excluir">
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
                       </div>
 
