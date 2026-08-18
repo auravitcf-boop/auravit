@@ -77,7 +77,7 @@ function AuthPage() {
       ? loginSchema.safeParse({ email, password })
       : mode === "signup"
         ? signupSchema.safeParse({ name, phone, email, password })
-        : z.object({ phone: z.string().min(10, "Telefone inválido").max(20, "Telefone inválido") }).safeParse({ phone });
+        : { success: true, data: { phone } };
 
     if (!parsed.success) {
       showAlert({ 
