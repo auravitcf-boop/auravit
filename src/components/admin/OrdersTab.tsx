@@ -936,12 +936,12 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
       <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
-          <Input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5]" autoFocus />
+          <Input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 border-white/10 bg-white/5 pl-8 text-xs text-white" autoFocus />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {filtered.map((p) => (
             <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
-              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
+              <div className="text-[11px] font-bold text-white">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
                   className="flex-1 rounded-lg bg-[#1683f7]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#1683f7] hover:bg-[#1683f7]/20">
