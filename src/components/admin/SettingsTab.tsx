@@ -155,7 +155,7 @@ export function SettingsTab() {
 
           <div className="mt-8 flex justify-end">
             <Button
-              className="rounded-full px-8 h-10 gradient-brand"
+              className="rounded-full px-8 h-10 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
               onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
               disabled={updateFees.isPending}
             >
