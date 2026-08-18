@@ -267,6 +267,7 @@ function CheckoutPage() {
       navigate({ to: "/obrigado", search: { order: created?.id, total } });
     } catch (e: any) {
       console.error("Checkout error:", e);
+      toast.error("A conexão com o WhatsApp foi recusada. Tente novamente ou entre em contato conosco.");
     } finally { setBusy(false); }
   };
 
