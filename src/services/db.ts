@@ -387,6 +387,7 @@ export type OrderInput = {
   paymentMethod?: PaymentMethod | null;
   createdAt?: number | null;
   deliveryDate?: string | null;
+  whatsapp_template?: string | null;
 };
 
 
