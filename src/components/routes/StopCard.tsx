@@ -41,6 +41,8 @@ export function StopCard({
   onUpdateInstallments?: (n: number) => void;
 }) {
   const { data: fees } = useAppSettings();
+  const [detailsOpen, setDetailsOpen] = useState(!installments);
+
 
   const payLabel = paymentMethod
     ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
@@ -94,8 +96,9 @@ export function StopCard({
         <div className="mt-3 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
           {paymentMethod === "cartao" ? (
             <div className="p-3">
-              <details className="group" open={!installments}>
+              <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
                 <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
+
                   <div className="flex items-center gap-2">
                     <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
                       {installments ? `Parcelas: ${installments}x` : "Escolha as Parcelas"}
@@ -116,8 +119,12 @@ export function StopCard({
                     return (
                       <button 
                         key={parcela} 
-                        type="button"
-                        onClick={() => onUpdateInstallments?.(parcela)}
+                      type="button"
+                      onClick={() => {
+                        onUpdateInstallments?.(parcela);
+                        setDetailsOpen(false);
+                      }}
+
                         className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
                           isSelected 
                             ? "border-primary bg-primary/20 text-white font-semibold shadow-lg shadow-primary/10" 
