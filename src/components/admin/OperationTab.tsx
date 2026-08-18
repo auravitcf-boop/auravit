@@ -31,7 +31,7 @@ import {
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
 } from "@/hooks/useDb";
 
-const METHODS: PaymentMethod[] = ["pix", "cartao", "boleto", "dinheiro", "transferencia"];
+const METHODS: PaymentMethod[] = ["pix", "cartao", "dinheiro", "debito"];
 
 function isToday(ts: number) {
   const d = new Date(ts);
@@ -269,17 +269,11 @@ function OrderCard({
               <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
-              <SelectItem value="débito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> Cartão de Débito</div>
-              </SelectItem>
-              <SelectItem value="boleto" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Receipt className="h-3 w-3 text-orange-400" /> {PAYMENT_LABELS.boleto}</div>
+              <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
               </SelectItem>
               <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
                 <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-amber-400" /> {PAYMENT_LABELS.dinheiro}</div>
-              </SelectItem>
-              <SelectItem value="transferencia" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
-                <div className="flex items-center gap-2"><Landmark className="h-3 w-3 text-indigo-400" /> {PAYMENT_LABELS.transferencia}</div>
               </SelectItem>
             </SelectContent>
           </Select>
