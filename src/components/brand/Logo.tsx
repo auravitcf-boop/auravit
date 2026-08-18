@@ -1,6 +1,6 @@
 import { Activity } from "lucide-react";
 import { useState } from "react";
-import logoAsset from "@/assets/auravit-logo.jpg.asset.json";
+import logoAsset from "@/assets/logo_auravit.jpeg.asset.json";
 
 export function Logo({
   size = 40,
