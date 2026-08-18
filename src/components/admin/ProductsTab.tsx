@@ -372,7 +372,7 @@ export function ProductsTab() {
                 <div className="space-y-4">
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Comercial</Label>
-                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 5mg" className="h-10 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
+                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 5mg" className="h-10 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-white/20" />
                   </div>
                   
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -388,7 +388,7 @@ export function ProductsTab() {
 
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
-                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="Descrição curta do produto..." className="border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
+                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="Descrição curta do produto..." className="border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-white/20" />
                   </div>
 
                   <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
