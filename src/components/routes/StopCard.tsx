@@ -77,8 +77,17 @@ export function StopCard({
 
 
   return (
-    <div className={`surface border border-white/5 rounded-2xl p-4 ${done ? "opacity-60" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className={`surface border border-white/5 rounded-2xl p-4 transition-all duration-300 ${done ? "opacity-40 scale-[0.98] blur-[0.5px]" : ""}`}>
+      {done && (
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/5 opacity-60">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Entrega Concluída</span>
+          </div>
+          <button onClick={onToggleDone} className="text-[10px] text-white/20 hover:text-white transition uppercase font-bold">Desfazer</button>
+        </div>
+      )}
+      <div className={`flex flex-wrap items-start justify-between gap-3 ${done ? "pointer-events-none select-none" : ""}`}>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-primary/15 text-[11px] font-semibold text-primary">
