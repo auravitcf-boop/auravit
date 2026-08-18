@@ -482,6 +482,7 @@ function Card({
   action?: React.ReactNode;
 }) {
   return (
+    <div
       className={`rounded-xl border p-3.5 ${
         tone === "primary"
           ? "border-white/20 bg-white/10"
@@ -493,7 +494,7 @@ function Card({
           <span
             className={`grid h-5 w-5 place-items-center rounded-md ${
               tone === "primary"
-                ? "bg-primary/20 text-primary"
+                ? "bg-white/10 text-white"
                 : "bg-white/[0.06] text-foreground/80"
             }`}
           >
