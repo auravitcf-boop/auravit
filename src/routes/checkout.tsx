@@ -500,26 +500,34 @@ function CheckoutPage() {
 
                   {paymentMethod === "cartao" && (
                     <div className="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <Label htmlFor="installments">Escolha as parcelas</Label>
-                      <select
-                        id="installments"
-                        value={installments}
-                        onChange={(e) => setInstallments(Number(e.target.value))}
-                        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      >
-                        <option value="" disabled>Selecione o número de parcelas</option>
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                        Selecione o número de parcelas
+                      </Label>
+                      <div className="grid gap-1">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
                           const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
                           const feeRate = (appSettings as any)?.[feeKey] ?? 0;
                           const totalComTaxa = total / (1 - (feeRate / 100));
                           const valorParcela = totalComTaxa / n;
+                          const isSelected = installments === n;
+                          
                           return (
-                            <option key={n} value={n}>
-                              {n}x de {brl(valorParcela)}
-                            </option>
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setInstallments(n)}
+                              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
+                                isSelected 
+                                  ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20" 
+                                  : "text-foreground hover:bg-black/5"
+                              }`}
+                            >
+                              <span>{n}x de {brl(valorParcela)}</span>
+                              {isSelected && <ShieldCheck className="h-4 w-4" />}
+                            </button>
                           );
                         })}
-                      </select>
+                      </div>
                     </div>
                   )}
                 </section>
