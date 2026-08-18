@@ -119,7 +119,7 @@ export function ExpensesTab() {
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm text-white">
               <thead>
                 <tr className="border-b border-white/5 text-left text-[10.5px] uppercase tracking-[0.14em] text-white/40">
                   <th className="px-4 py-3">Data</th>
