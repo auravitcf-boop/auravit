@@ -142,14 +142,14 @@ export function OrdersTab() {
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-[#1683f7] text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]"
+                filter === s ? "bg-white/10 text-white shadow-[0_4px_12px_rgba(255,255,255,0.05)]"
                   : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
         </div>
         <div className="ml-auto">
-          <Button onClick={() => setCreating(true)} className="h-9 bg-[#1683f7] hover:bg-[#1683f7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button onClick={() => setCreating(true)} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg backdrop-blur-sm">
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
 
@@ -177,7 +177,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-full bg-[#1683f7]/10 font-bold text-xs text-[#1683f7]">
+                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-full bg-white/5 font-bold text-xs text-white/40">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -206,7 +206,7 @@ export function OrdersTab() {
                         </div>
 
                         {o.deliveryDate && (
-                          <div className="mt-2 text-[10px] text-[#1683f7]">
+                          <div className="mt-2 text-[10px] text-white/40 italic">
                             Entrega {formatDeliveryLabel(o.deliveryDate)}
                           </div>
                         )}
