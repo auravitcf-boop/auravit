@@ -224,9 +224,17 @@ function CheckoutPage() {
     if (lines.length === 0) return;
     setBusy(true);
     try {
-      const client = myClient ?? await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
+      // 1. Garantir ficha de cliente (LGPD: Integridade e Minimização)
+      const client = myClient ?? await ensureMyClient({ 
+        name: parsed.data.name, 
+        whatsapp: parsed.data.phone 
+      });
+      
       if (parsed.data.name !== client.name || digitsOnly(parsed.data.phone) !== digitsOnly(client.whatsapp)) {
-        await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
+        await updateMyClient.mutateAsync({ 
+          name: parsed.data.name, 
+          whatsapp: parsed.data.phone 
+        }).catch(e => console.warn("Silent failure updating client profile:", e));
       }
 
       const address =
@@ -242,6 +250,7 @@ function CheckoutPage() {
         `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
       ].join("\n");
 
+      // 2. Criação do Pedido com tratamento de erro robusto
       const created = await createOrder({
         clientId: client.id,
         clientName: parsed.data.name,
@@ -266,9 +275,12 @@ function CheckoutPage() {
             itemDiscountValue: 0,
           };
         }),
+      }).catch(err => {
+        console.error("Order creation database failure:", err);
+        throw new Error("Não foi possível registrar o pedido no sistema. Tente novamente em instantes.");
       });
 
-      // Sincroniza dados completos no fechamento do pedido
+      // 3. Integrações de Terceiros (Fire-and-forget com tratamento de erro isolado)
       syncToGoogleContacts({ 
         data: { 
           name: parsed.data.name, 
@@ -276,8 +288,9 @@ function CheckoutPage() {
           email: parsed.data.email,
           notes: `Endereço: ${address}\nCPF: ${parsed.data.cpf}`
         } 
-      }).catch(console.error);
-
+      }).catch(err => {
+        console.warn("Google Contacts sync failure (Non-blocking):", err);
+      });
 
       const paymentLabel = paymentMethod === "pix" ? "Pix" : 
                             paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x)` :
@@ -311,15 +324,17 @@ function CheckoutPage() {
         ].join("\n");
       }
 
-
+      // 4. Redirecionamento e Limpeza (Fail-safe)
       openWhatsApp(message);
-      // toast.success removed
       cartStorage.set({});
       navigate({ to: "/obrigado", search: { order: created?.id, total } });
+
     } catch (e: any) {
-      console.error("Checkout error:", e);
-      toast.error("A conexão com o WhatsApp foi recusada. Tente novamente ou entre em contato conosco.");
-    } finally { setBusy(false); }
+      console.error("Critical Checkout failure:", e);
+      toast.error(e.message || "Ocorreu um erro inesperado ao finalizar seu pedido. Por favor, tente novamente.");
+    } finally { 
+      setBusy(false); 
+    }
   };
 
   return (

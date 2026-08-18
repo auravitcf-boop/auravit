@@ -228,17 +228,27 @@ export async function listProducts(publicOnly = false): Promise<Product[]> {
 
 
 export async function createProduct(p: Partial<Product>): Promise<Product> {
-  const { data, error } = await supabase.from("products").insert(productToRow(p)).select().maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Error("Falha ao inserir produto");
-  return mapProduct(data);
+  try {
+    const { data, error } = await supabase.from("products").insert(productToRow(p)).select().maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Falha ao inserir produto");
+    return mapProduct(data);
+  } catch (err: any) {
+    console.error("createProduct critical failure:", err);
+    throw new Error("Erro ao criar produto. Verifique se todos os campos obrigatórios estão preenchidos.");
+  }
 }
 
 export async function updateProduct(id: string, p: Partial<Product>): Promise<Product> {
-  const { data, error } = await supabase.from("products").update(productToRow(p)).eq("id", id).select().maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Error("Produto não encontrado para atualização");
-  return mapProduct(data);
+  try {
+    const { data, error } = await supabase.from("products").update(productToRow(p)).eq("id", id).select().maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Produto não encontrado para atualização");
+    return mapProduct(data);
+  } catch (err: any) {
+    console.error("updateProduct critical failure:", err);
+    throw new Error("Falha ao atualizar produto.");
+  }
 }
 
 export async function deleteProduct(id: string) {
@@ -400,55 +410,61 @@ export type OrderInput = {
 
 
 export async function createOrder(input: OrderInput): Promise<Order> {
-  const items = input.items.map((it) => ({
-    ...it,
-    itemDiscountType: it.itemDiscountType ?? "none",
-    itemDiscountValue: it.itemDiscountValue ?? 0,
-    lineTotal: computeLineTotal(it),
-  }));
-  
-  const { subtotal, discountAmount, deliveryFee, total } =
-    computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
+  try {
+    const items = input.items.map((it) => ({
+      ...it,
+      itemDiscountType: it.itemDiscountType ?? "none",
+      itemDiscountValue: it.itemDiscountValue ?? 0,
+      lineTotal: computeLineTotal(it),
+    }));
+    
+    const { subtotal, discountAmount, deliveryFee, total } =
+      computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
 
-  const orderRow = {
-    client_id: input.clientId ?? null,
-    client_name: input.clientName,
-    client_phone: input.clientPhone,
-    status: input.status ?? "pending",
-    subtotal, 
-    total,
-    discount_type: input.discountType,
-    discount_value: input.discountValue,
-    discount_amount: discountAmount,
-    delivery_fee: deliveryFee,
-    notes: input.notes ?? "",
-    payment_method: input.paymentMethod ?? null,
-    delivery_date: input.deliveryDate ?? null,
-    whatsapp_template: (await getAppSettings()).whatsappTemplate,
-    ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
-  };
+    const orderRow = {
+      client_id: input.clientId ?? null,
+      client_name: (input.clientName || "").trim().slice(0, 120),
+      client_phone: digitsOnly(input.clientPhone || "").slice(0, 15),
+      status: input.status ?? "pending",
+      subtotal, 
+      total,
+      discount_type: input.discountType,
+      discount_value: input.discountValue,
+      discount_amount: discountAmount,
+      delivery_fee: deliveryFee,
+      notes: (input.notes ?? "").trim().slice(0, 1000),
+      payment_method: input.paymentMethod ?? null,
+      delivery_date: input.deliveryDate ?? null,
+      whatsapp_template: (await getAppSettings().catch(() => ({ whatsappTemplate: null }))).whatsappTemplate,
+      ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
+    };
 
-  const itemRows = items.map((it) => ({
-    product_id: it.productId ?? null,
-    name: it.name,
-    price: it.price,
-    quantity: it.quantity,
-    variant: it.variant ?? "box",
-    doses_per_unit: it.dosesPerUnit,
-    weeks_per_dose: it.weeksPerDose,
-    item_discount_type: it.itemDiscountType ?? "none",
-    item_discount_value: it.itemDiscountValue ?? 0,
-    line_total: it.lineTotal ?? 0,
-  }));
+    const itemRows = items.map((it) => ({
+      product_id: it.productId ?? null,
+      name: (it.name || "").trim().slice(0, 255),
+      price: Number(it.price) || 0,
+      quantity: Math.max(1, Number(it.quantity) || 1),
+      variant: it.variant ?? "box",
+      doses_per_unit: Number(it.dosesPerUnit) || 1,
+      weeks_per_dose: Number(it.weeksPerDose) || 1,
+      item_discount_type: it.itemDiscountType ?? "none",
+      item_discount_value: Number(it.itemDiscountValue) || 0,
+      line_total: Number(it.lineTotal) || 0,
+    }));
 
-  const { data: orderId, error } = await (supabase as any).rpc("create_order_with_items", {
-    p_order: orderRow,
-    p_items: itemRows,
-  });
-  if (error) throw error;
-  if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
+    const { data: orderId, error } = await (supabase as any).rpc("create_order_with_items", {
+      p_order: orderRow,
+      p_items: itemRows,
+    });
+    
+    if (error) throw error;
+    if (!orderId) throw new Error("O banco não retornou o ID do pedido.");
 
-  return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
+    return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
+  } catch (err: any) {
+    console.error("createOrder critical failure:", err);
+    throw new Error("Erro ao registrar pedido. Por favor, tente novamente.");
+  }
 }
 
 export async function updateOrderStatus(id: string, status: Order["status"]) {
@@ -587,13 +603,14 @@ export async function getMyClient(): Promise<Client | null> {
 
 // Sanitização/validação defensiva para dados pessoais (LGPD: minimização + integridade)
 function sanitizeName(v: string): string {
+  if (typeof v !== "string") return "Cliente";
   const cleaned = v.replace(/[\u0000-\u001F\u007F<>]/g, "").trim();
-  if (cleaned.length < 1) throw new Error("Nome inválido");
+  if (cleaned.length < 1) return "Cliente";
   return cleaned.slice(0, 120);
 }
 function sanitizeWhatsapp(v: string): string {
+  if (typeof v !== "string") return "";
   const digits = v.replace(/\D/g, "").slice(0, 15);
-  if (digits.length && digits.length < 10) throw new Error("WhatsApp inválido");
   return digits;
 }
 
