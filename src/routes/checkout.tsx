@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Loader2, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, ChevronDown, Loader2, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
