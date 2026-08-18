@@ -220,8 +220,14 @@ function CheckoutPage() {
     if (authLoading) return;
     if (!session) { navigate({ to: "/auth" }); return; }
     const parsed = schema.safeParse({ name, email, phone, cpf, cep, street, number, complement, district, city, state: uf });
-    if (!parsed.success) return;
-    if (lines.length === 0) return;
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || "Verifique os campos obrigatórios");
+      return;
+    }
+    if (lines.length === 0) {
+      toast.error("Seu carrinho está vazio");
+      return;
+    }
     setBusy(true);
     try {
       // 1. Garantir ficha de cliente (LGPD: Integridade e Minimização)

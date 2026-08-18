@@ -442,14 +442,14 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     const itemRows = items.map((it) => ({
       product_id: it.productId ?? null,
       name: (it.name || "").trim().slice(0, 255),
-      price: Number(it.price) || 0,
+      price: Math.max(0, Number(it.price) || 0),
       quantity: Math.max(1, Number(it.quantity) || 1),
       variant: it.variant ?? "box",
-      doses_per_unit: Number(it.dosesPerUnit) || 1,
-      weeks_per_dose: Number(it.weeksPerDose) || 1,
+      doses_per_unit: Math.max(0, Number(it.dosesPerUnit) || 1),
+      weeks_per_dose: Math.max(0.1, Number(it.weeksPerDose) || 1),
       item_discount_type: it.itemDiscountType ?? "none",
-      item_discount_value: Number(it.itemDiscountValue) || 0,
-      line_total: Number(it.lineTotal) || 0,
+      item_discount_value: Math.max(0, Number(it.itemDiscountValue) || 0),
+      line_total: Math.max(0, Number(it.lineTotal) || 0),
     }));
 
     const { data: orderId, error } = await (supabase as any).rpc("create_order_with_items", {

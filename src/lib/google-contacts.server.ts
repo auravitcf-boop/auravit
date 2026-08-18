@@ -197,11 +197,16 @@ export async function logSync(
 ) {
   try {
     const db = await admin();
+    // Sanitização básica antes de logar
+    const safeName = (contact.name || "Sem Nome").slice(0, 80);
+    const safePhone = (contact.phone || "").replace(/[^\d+]/g, "").slice(0, 20);
+    const safeMsg = (message || "").slice(0, 500);
+
     await db.from("google_contacts_sync_log").insert({
-      contact_name: contact.name,
-      contact_phone: contact.phone ?? null,
+      contact_name: safeName,
+      contact_phone: safePhone || null,
       status,
-      message: message ?? null,
+      message: safeMsg || null,
     });
   } catch (e) {
     console.error("Falha ao registrar log de sincronização", e);
