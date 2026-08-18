@@ -133,12 +133,8 @@ export function RoutesTab() {
     [orders],
   );
 
-  const candidateOrders = useMemo(
-    () => orders.filter((o) => o.status !== "cancelled" && o.status !== "delivered").slice(0, 60),
-    [orders],
-  );
-
   return (
+
 
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
