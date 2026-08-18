@@ -1,16 +1,7 @@
-import { useState, useEffect } from "react";
-import { Plus, Trash2, Save, MessageCircle, Copy, MoreVertical, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Copy, MessageCircle, Pencil, Save, X, Trash2, Plus, MoreVertical } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,106 +9,115 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
-import type { Order } from "@/types";
-import { renderOrderMessage } from "./OrderMessageDialog";
-import { waNumber } from "@/utils/format";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Order } from "@/types";
+import { waNumber, brl } from "@/utils/format";
 
-export interface MessageTemplate {
+interface MessageTemplate {
   id: string;
   name: string;
   content: string;
-}
-
-const STORAGE_KEY = "auravit:custom-message-templates:v1";
-
-export function useMessageTemplates() {
-  const [templates, setTemplates] = useState<MessageTemplate[]>([]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setTemplates(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse templates", e);
-      }
-    } else {
-      // Default templates
-      const defaults: MessageTemplate[] = [
-        {
-          id: "confirmation",
-          name: "Confirmação de Pedido",
-          content: `Olá {cliente}! 👋\n\nRecebemos seu pedido na Auravit. Segue o resumo:\n\n{itens}\n\nSubtotal: {subtotal}\nFrete: {frete}\nTotal: {total}\n\nAguardamos a confirmação para prosseguir com o seu pedido! 💚`
-        },
-        {
-          id: "delivering",
-          name: "Saiu para entrega",
-          content: `Olá {cliente}! 👋\n\nBoas notícias! Seu pedido da Auravit já saiu para entrega e logo chegará até você. 🚚💨`
-        }
-      ];
-      setTemplates(defaults);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
-    }
-  }, []);
-
-  const saveTemplates = (newTemplates: MessageTemplate[]) => {
-    setTemplates(newTemplates);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newTemplates));
-  };
-
-  const addTemplate = (name: string, content: string) => {
-    const newTemplate = {
-      id: Math.random().toString(36).substring(2, 9),
-      name,
-      content
-    };
-    saveTemplates([...templates, newTemplate]);
-  };
-
-  const updateTemplate = (id: string, name: string, content: string) => {
-    saveTemplates(templates.map(t => t.id === id ? { ...t, name, content } : t));
-  };
-
-  const removeTemplate = (id: string) => {
-    saveTemplates(templates.filter(t => t.id !== id));
-  };
-
-  return { templates, addTemplate, updateTemplate, removeTemplate };
 }
 
 export function OrderMessageDropdown({ 
   order, 
   trigger 
 }: { 
-  order: Order; 
-  trigger?: React.ReactNode 
+  order: Order;
+  trigger?: React.ReactNode;
 }) {
-  const { templates, addTemplate, updateTemplate, removeTemplate } = useMessageTemplates();
-  const [editingTemplate, setEditingTemplate] = useState<MessageTemplate | null>(null);
+  const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [isAdding, setIsAdding] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<MessageTemplate | null>(null);
   const [newName, setNewName] = useState("");
   const [newContent, setNewContent] = useState("");
 
-  const handleSend = (templateContent: string) => {
-    const message = renderOrderMessage(templateContent, order);
-    const number = waNumber(order.clientPhone);
-    if (!number) {
-      toast.error("Número de telefone inválido");
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
+
+  const fetchTemplates = async () => {
+    const { data, error } = await supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", "message_templates")
+      .maybeSingle();
+
+    if (error) {
+      console.error("Error fetching templates:", error);
       return;
     }
-    const text = encodeURIComponent(message);
-    window.open(`https://wa.me/${number}?text=${text}`, "_blank");
+
+    if (data?.value) {
+      setTemplates(data.value as MessageTemplate[]);
+    }
   };
 
-  const handleCopy = async (templateContent: string) => {
-    const message = renderOrderMessage(templateContent, order);
-    try {
-      await navigator.clipboard.writeText(message);
-      toast.success("Mensagem copiada!");
-    } catch (err) {
-      toast.error("Erro ao copiar mensagem");
+  const saveAllTemplates = async (newTemplates: MessageTemplate[]) => {
+    const { error } = await supabase
+      .from("app_settings")
+      .upsert({ 
+        key: "message_templates", 
+        value: newTemplates 
+      }, { onConflict: 'key' });
+
+    if (error) {
+      toast.error("Erro ao salvar modelos");
+      return;
     }
+    setTemplates(newTemplates);
+  };
+
+  const addTemplate = (name: string, content: string) => {
+    const newTpl = {
+      id: crypto.randomUUID(),
+      name,
+      content
+    };
+    saveAllTemplates([...templates, newTpl]);
+  };
+
+  const updateTemplate = (id: string, name: string, content: string) => {
+    const newTemplates = templates.map(t => t.id === id ? { ...t, name, content } : t);
+    saveAllTemplates(newTemplates);
+  };
+
+  const removeTemplate = (id: string) => {
+    const newTemplates = templates.filter(t => t.id !== id);
+    saveAllTemplates(newTemplates);
+  };
+
+  const handleSend = (content: string) => {
+    const firstName = (order.clientName || "").split(" ")[0];
+    const itens = order.items
+      .map((it) => `* ${it.quantity}x ${it.name}${it.variant === 'box' ? ' · Caixa' : it.variant === 'unit' ? ' · Ampola' : ''}`)
+      .join("\n");
+    
+    const map: Record<string, string> = {
+      "{cliente}": firstName,
+      "{itens}": itens,
+      "{subtotal}": brl(order.subtotal || 0),
+      "{frete}": brl(order.deliveryFee || 0),
+      "{total}": brl(order.total || 0),
+    };
+
+    const message = content.replace(/\{[a-z_]+\}/gi, (m) => map[m.toLowerCase()] ?? m);
+    const number = waNumber(order.clientPhone);
+    if (!number) {
+      toast.error("Telefone não cadastrado");
+      return;
+    }
+
+    window.open(`https://api.whatsapp.com/send?phone=${number}&text=${encodeURIComponent(message)}`, "_blank");
   };
 
   return (
@@ -125,8 +125,8 @@ export function OrderMessageDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger || (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:bg-white/5 hover:text-white">
-              <MoreVertical className="h-4 w-4" />
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/5">
+              <MoreVertical size={16} />
             </Button>
           )}
         </DropdownMenuTrigger>
@@ -191,7 +191,7 @@ export function OrderMessageDropdown({
                 value={editingTemplate ? editingTemplate.name : newName}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                 placeholder="Ex: Confirmação de Entrega"
-                className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20"
+                className="bg-[#1B1E22] border-white/10 text-white placeholder:text-white/20 focus-visible:ring-white/20"
               />
             </div>
             <div className="space-y-1.5">
@@ -200,7 +200,7 @@ export function OrderMessageDropdown({
                 value={editingTemplate ? editingTemplate.content : newContent}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                 placeholder="Olá {cliente}..."
-                className="bg-[#1B1E22] border-white/10 min-h-[150px] text-white placeholder:text-white/20"
+                className="bg-[#1B1E22] border-white/10 min-h-[150px] text-white placeholder:text-white/20 focus-visible:ring-white/20"
               />
               <p className="text-[10px] text-white/40">
                 Variáveis: {"{cliente}, {itens}, {subtotal}, {frete}, {total}"}
