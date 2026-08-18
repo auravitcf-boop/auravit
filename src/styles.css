@@ -153,9 +153,11 @@
     height: auto;
   }
   svg { 
-    height: revert-layer; 
+    height: 1em; 
+    width: 1em;
     display: inline-block;
     vertical-align: middle;
+    flex-shrink: 0;
   }
 
   /* Prevent iOS input zoom-in on focus (font-size < 16px triggers zoom) */
