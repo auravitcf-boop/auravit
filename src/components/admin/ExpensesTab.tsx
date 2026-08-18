@@ -167,40 +167,40 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl flex items-center gap-2">
+        <DialogContent className="admin-shell-content glass-strong sm:max-w-lg p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
+            <DialogTitle className="font-display text-xl flex items-center gap-2 text-white">
               <Wallet className="h-5 w-5 text-white/40" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
-          <div className="grid gap-3">
-            <div><Label>Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" /></div>
+          <div className="bg-[#15171A] p-6 grid gap-4">
+            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" className="bg-[#1B1E22] border-white/10 text-white" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" /></div>
-              <div><Label>Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" /></div>
+              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" className="bg-[#1B1E22] border-white/10 text-white" /></div>
+              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" className="bg-[#1B1E22] border-white/10 text-white" /></div>
             </div>
             <div className="rounded-lg bg-white/5 p-3 text-sm flex justify-between border border-white/5">
-              <span className="text-muted-foreground">Valor total</span>
-              <span className="num font-semibold">{brl(totalPreview)}</span>
+              <span className="text-white/40">Valor total</span>
+              <span className="num font-semibold text-white">{brl(totalPreview)}</span>
             </div>
-            <div><Label>Fornecedor</Label><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></div>
+            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Fornecedor</Label><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} className="bg-[#1B1E22] border-white/10 text-white" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Forma de pagamento</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Forma de pagamento</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {METHODS.map((m) => (<SelectItem key={m} value={m}>{PAYMENT_LABELS[m]}</SelectItem>))}
+                  <SelectTrigger className="mt-1 bg-[#1B1E22] border-white/10 text-white"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
+                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="focus:bg-white/10 focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Data</Label><Input type="date" value={form.purchasedAt} onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} /></div>
+              <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Data</Label><Input type="date" value={form.purchasedAt} onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} className="bg-[#1B1E22] border-white/10 text-white" /></div>
             </div>
-            <div><Label>Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div><Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-[#1B1E22] border-white/10 text-white" /></div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setOpen(false)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
