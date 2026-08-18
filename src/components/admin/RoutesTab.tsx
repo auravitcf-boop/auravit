@@ -369,36 +369,6 @@ export function RoutesTab() {
   );
 }
 
-function DelivererAccounts() {
-  const { data: deliverers = [] } = useDeliverers();
-  const { upsert } = useDelivererMutations();
-  const { data: profiles = [] } = useQuery({ queryKey: ["profiles"], queryFn: listProfiles, staleTime: 60_000 });
-
-  return (
-    <div className="glass-panel rounded-3xl p-5">
-      <div className="flex items-center gap-2">
-        <UserCog className="h-4 w-4 text-primary" />
-        <h3 className="font-display text-sm font-semibold">Acesso dos entregadores</h3>
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Vincule cada entregador a uma conta de login. Ele verá apenas as rotas liberadas para ele em <code>/rotas</code>.
-      </p>
-      <div className="mt-4 space-y-2">
-        {deliverers.map((d) => (
-          <div key={d.id} className="grid items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:grid-cols-[1fr_1fr]">
-            <span className="truncate text-sm font-medium">{d.name}</span>
-            <select className={selectCls} value={d.userId ?? ""}
-              onChange={(e) => upsert.mutate({ id: d.id, name: d.name, phone: d.phone, active: d.active, userId: e.target.value || null })}>
-              <option value="">Sem conta vinculada</option>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.email || p.name || p.id}</option>)}
-            </select>
-          </div>
-        ))}
-        {deliverers.length === 0 && <p className="text-xs text-muted-foreground">Cadastre entregadores em Operação do Dia.</p>}
-      </div>
-    </div>
-  );
-}
 
 function DelivererManager({ deliverers }: { deliverers: { id: string; name: string; phone: string; active: boolean }[] }) {
   const [open, setOpen] = useState(false);
