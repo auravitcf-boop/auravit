@@ -121,7 +121,7 @@ export function ExpensesTab() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                <tr className="border-b border-white/5 text-left text-[10.5px] uppercase tracking-[0.14em] text-white/40">
                   <th className="px-4 py-3">Data</th>
                   <th className="px-4 py-3">Item</th>
                   <th className="px-4 py-3 text-right">Qtd</th>
@@ -134,7 +134,7 @@ export function ExpensesTab() {
               </thead>
               <tbody>
                 {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-border/40 last:border-b-0 hover:bg-secondary/40">
+                  <tr key={e.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.02]">
                     <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
                     <td className="px-4 py-3 font-medium">{e.item}</td>
                     <td className="px-4 py-3 num text-right">{e.quantity}</td>
