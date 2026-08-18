@@ -98,12 +98,19 @@ function AuthPage() {
         if (error) throw error;
       } else if (mode === "deliverer") {
         const phone = digitsOnly(clean.phone ?? "");
-        const { email: internalEmail } = await authDeliverer({ data: { phone } });
+        const response = await authDeliverer({ data: { phone } });
+        
+        if (!response || !response.email) {
+          throw new Error("Não foi possível validar o acesso.");
+        }
+
         const { error } = await supabase.auth.signInWithPassword({
-          email: internalEmail,
+          email: response.email,
           password: phone,
         });
-        if (error) throw new Error("Não foi possível validar o acesso.");
+        
+        if (error) throw error;
+        
         navigate({ to: "/rotas", search: {}, replace: true });
         return;
       } else {
