@@ -500,34 +500,43 @@ function CheckoutPage() {
 
                   {paymentMethod === "cartao" && (
                     <div className="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                        Selecione o número de parcelas
-                      </Label>
-                      <div className="grid gap-1">
-                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
-                          const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
-                          const feeRate = (appSettings as any)?.[feeKey] ?? 0;
-                          const totalComTaxa = total / (1 - (feeRate / 100));
-                          const valorParcela = totalComTaxa / n;
-                          const isSelected = installments === n;
-                          
-                          return (
-                            <button
-                              key={n}
-                              type="button"
-                              onClick={() => setInstallments(n)}
-                              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
-                                isSelected 
-                                  ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20" 
-                                  : "text-foreground hover:bg-black/5"
-                              }`}
-                            >
-                              <span>{n}x de {brl(valorParcela)}</span>
-                              {isSelected && <ShieldCheck className="h-4 w-4" />}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <details className="group" open={!installments || installments === 1}>
+                        <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
+                          <Label className="cursor-pointer text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                            {installments > 1 ? `Parcelas: ${installments}x` : "Selecione o número de parcelas"}
+                          </Label>
+                          <ChevronDown className="h-3 w-3 text-muted-foreground/40 transition-transform group-open:rotate-180" />
+                        </summary>
+                        
+                        <div className="grid gap-1 mt-3">
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
+                            const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
+                            const feeRate = (appSettings as any)?.[feeKey] ?? 0;
+                            const totalComTaxa = total / (1 - (feeRate / 100));
+                            const valorParcela = totalComTaxa / n;
+                            const isSelected = installments === n;
+                            
+                            return (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() => {
+                                  setInstallments(n);
+                                  // Auto-close on selection if desired, though <details> needs manual toggle or state
+                                }}
+                                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
+                                  isSelected 
+                                    ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20" 
+                                    : "text-foreground hover:bg-black/5"
+                                }`}
+                              >
+                                <span>{n}x de {brl(valorParcela)}</span>
+                                {isSelected && <ShieldCheck className="h-4 w-4" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </details>
                     </div>
                   )}
                 </section>
