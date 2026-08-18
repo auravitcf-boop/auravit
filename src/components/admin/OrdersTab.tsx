@@ -171,7 +171,7 @@ export function OrdersTab() {
                 {weekOrders.map((o) => {
                   const open = expanded === o.id;
                   const { profit, margin } = computeOrderProfit(o, products);
-                  const profitTone = profit >= 0 ? "text-leaf" : "text-destructive";
+                  const profitTone = profit >= 0 ? "text-white/60" : "text-white/40";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col">
                       <div className="flex flex-col p-4">
@@ -198,9 +198,9 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3">
                           <div className="num text-xs font-bold text-[#f1f3f5]">
                             {brl(o.total)}
-                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-[#19c987]">−{brl(o.discountAmount)}</span>}
+                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-white/40">−{brl(o.discountAmount)}</span>}
                           </div>
-                          <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>
+                          <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-white/60" : "text-white/40"}`}>
                             Lucro {brl(profit)}
                           </div>
                         </div>
@@ -214,7 +214,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
+                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             <OrderMessageDropdown order={o} />
