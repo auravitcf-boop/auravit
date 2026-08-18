@@ -255,7 +255,7 @@ function RowItem({
     status === "overdue" ? "danger" :
     status === "due" ? "warn" :
     status === "done" ? "success" :
-    "default";
+    "white";
 
 
   const vars = buildVars(row);
