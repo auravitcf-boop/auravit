@@ -208,33 +208,33 @@ export function ClientsTab() {
                 <Section title="Dados Pessoais">
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome Completo</Label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-white" />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">WhatsApp</Label>
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                          <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-white/10 bg-white/5 text-white" />
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">CPF</Label>
                         <div className="relative">
                           <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-white/10 bg-white/5 text-white" />
                         </div>
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">E-mail</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                        <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-white/10 bg-white/5 text-white" />
                       </div>
                     </div>
                   </div>
@@ -245,14 +245,14 @@ export function ClientsTab() {
                   <div className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">CEP</Label>
                         <div className="relative">
                           <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
                           <Input 
                             value={form.cep} 
                             onChange={(e) => setForm({ ...form, cep: e.target.value })} 
                             placeholder="00000-000" 
-                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]"
+                            className="h-11 pl-9 border-white/10 bg-white/5 text-white"
                             onBlur={async () => {
                               const cep = form.cep.replace(/\D/g, "");
                               if (cep.length === 8) {
