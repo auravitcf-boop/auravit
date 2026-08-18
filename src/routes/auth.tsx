@@ -97,21 +97,26 @@ function AuthPage() {
         });
         if (error) throw error;
       } else if (mode === "deliverer") {
-        const phone = digitsOnly(clean.phone ?? "");
-        const response = await authDeliverer({ data: { phone } });
+        const cleanPhone = digitsOnly(phone);
+        if (cleanPhone.length < 10) {
+          throw new Error("Telefone inválido.");
+        }
+
+        const response = await authDeliverer({ data: { phone: cleanPhone } });
         
         if (!response || !response.email) {
           throw new Error("Não foi possível validar o acesso.");
         }
 
-        const { error } = await supabase.auth.signInWithPassword({
+        const { error: signInError } = await supabase.auth.signInWithPassword({
           email: response.email,
-          password: phone,
+          password: cleanPhone,
         });
         
-        if (error) throw error;
+        if (signInError) throw signInError;
         
-        navigate({ to: "/rotas", search: {}, replace: true });
+        // Use window.location.href for a hard redirect to ensure the route is loaded with the new session
+        window.location.href = "/rotas";
         return;
       } else {
         const { error } = await supabase.auth.signUp({
