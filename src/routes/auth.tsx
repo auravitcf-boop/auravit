@@ -244,7 +244,7 @@ function AuthPage() {
             }}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
-            {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
+            {mode === "deliverer" ? "Voltar para o Login" : (mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar")}
           </button>
 
 
