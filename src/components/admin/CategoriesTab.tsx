@@ -416,11 +416,11 @@ function BrandsPanel({
     <div className="surface overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-3 bg-[#1B1E22]">
         <div className="flex items-center gap-2">
-          <Tag className="h-4 w-4 text-[#1683F7]" />
+          <Tag className="h-4 w-4 text-white/40" />
           <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
           <span className="chip text-[10px]">{rows.length}</span>
         </div>
-        <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-0 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+        <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-8 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg px-4">
           <Plus className="mr-1 h-3.5 w-3.5" /> Nova marca
         </Button>
       </div>
@@ -433,7 +433,7 @@ function BrandsPanel({
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                className="ml-1 rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-[#1683f7]">
+                className="ml-1 rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-white">
                 <Pencil className="h-3 w-3" />
               </button>
               <button onClick={() => setToDelete(r.name)}
@@ -456,7 +456,7 @@ function BrandsPanel({
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doCreate} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Criar</Button>
+            <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -473,7 +473,7 @@ function BrandsPanel({
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doRename} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Salvar</Button>
+            <Button onClick={doRename} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
