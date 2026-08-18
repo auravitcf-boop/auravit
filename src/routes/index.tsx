@@ -260,7 +260,7 @@ function Index() {
       <Suspense fallback={null}>
         <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
       </Suspense>
-      <LgpdBanner />
+      <Suspense fallback={null}><LgpdBanner /></Suspense>
     </div>
   );
 }
