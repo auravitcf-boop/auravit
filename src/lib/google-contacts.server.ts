@@ -141,10 +141,15 @@ export async function upsertContact(
   accessToken: string,
   contact: { name: string; phone?: string; email?: string; notes?: string }
 ) {
+  // Limpar telefone para identificar últimos 4 dígitos: Victor # 4851
+  const cleanPhone = (contact.phone || "").replace(/[^\d]/g, "");
+  const last4 = cleanPhone.slice(-4);
+  const patternName = last4 ? `${contact.name} # ${last4}` : contact.name;
+
   const existingResourceName = await findContact(accessToken, { phone: contact.phone, email: contact.email });
 
   const body = {
-    names: [{ givenName: contact.name }],
+    names: [{ givenName: patternName }],
     phoneNumbers: contact.phone ? [{ value: contact.phone }] : [],
     emailAddresses: contact.email ? [{ value: contact.email }] : [],
     biographies: contact.notes ? [{ value: contact.notes, contentType: "TEXT_PLAIN" }] : [],

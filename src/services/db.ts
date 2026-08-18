@@ -114,7 +114,11 @@ function mapClient(r: any): Client {
     complement: r.complement ?? "",
     neighborhood: r.neighborhood ?? "",
     city: r.city ?? "",
-    state: r.state ?? ""
+    state: r.state ?? "",
+    googleContactId: r.google_contact_id ?? null,
+    googleSyncStatus: r.google_sync_status ?? 'no_connection',
+    lastGoogleSyncAt: r.last_google_sync_at ? new Date(r.last_google_sync_at).getTime() : null,
+    googleSyncError: r.google_sync_error ?? null
   };
 }
 
@@ -347,16 +351,41 @@ export async function upsertClient(c: Partial<Client> & { name: string; whatsapp
   };
 
   try {
+    let saved: any;
     if (c.id) {
       const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().maybeSingle();
       if (error) throw error;
       if (!data) throw new Error("Cliente não encontrado para atualização");
-      return mapClient(data);
+      saved = data;
+    } else {
+      const { data, error } = await supabase.from("clients").insert(payload).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Falha ao inserir cliente");
+      saved = data;
     }
-    const { data, error } = await supabase.from("clients").insert(payload).select().maybeSingle();
-    if (error) throw error;
-    if (!data) throw new Error("Falha ao inserir cliente");
-    return mapClient(data);
+
+    const result = mapClient(saved);
+    // Background sync to Google Contacts - error handled inside the server function
+    void syncToGoogleContacts({
+      data: {
+        name: result.name,
+        phone: result.whatsapp,
+        email: result.email || undefined,
+      }
+    }).then(res => {
+      if (res && typeof res === 'object') {
+        const status = res.success ? 'synced' : 'error';
+        const msg = res.message || null;
+        // Update local sync status
+        void supabase.from("clients").update({
+          google_sync_status: status,
+          google_sync_error: status === 'error' ? msg : null,
+          last_google_sync_at: new Date().toISOString()
+        }).eq("id", result.id);
+      }
+    });
+
+    return result;
   } catch (err: any) {
     console.error("upsertClient error:", err);
     throw new Error("Erro ao salvar dados do cliente. Verifique as informações.");

@@ -45,6 +45,10 @@ export type Client = {
   neighborhood?: string;
   city?: string;
   state?: string;
+  googleContactId?: string | null;
+  googleSyncStatus?: 'synced' | 'pending' | 'error' | 'no_connection';
+  lastGoogleSyncAt?: number | null;
+  googleSyncError?: string | null;
 };
 
 
