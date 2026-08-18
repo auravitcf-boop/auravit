@@ -1224,7 +1224,7 @@ body:has(.admin-shell) [role="dialog"] .status-pill[data-tone="neutral"] { --ton
 }
 
 
-a[href*="lovable.dev"],
+a[href*="lovable.dev"], 
 iframe[src*="lovable.dev"],
 div[style*="Edit with Lovable"],
 .lovable-badge {
