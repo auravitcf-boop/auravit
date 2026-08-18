@@ -848,7 +848,7 @@ function OrderFormDialog({
                     <div className="space-y-3">
                       <div className="flex justify-between text-sm">
                         <span className="text-[#8b9198]">Subtotal</span>
-                        <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
+                        <span className="num font-bold text-white">{brl(totals.subtotal)}</span>
                       </div>
                       {totals.discountAmount > 0 && (
                         <div className="flex justify-between text-sm">
@@ -859,7 +859,7 @@ function OrderFormDialog({
                       {deliveryFee > 0 && (
                         <div className="flex justify-between text-sm">
                           <span className="text-[#8b9198]">Frete</span>
-                          <span className="num font-bold text-[#f1f3f5]">+ {brl(deliveryFee)}</span>
+                          <span className="num font-bold text-white">+ {brl(deliveryFee)}</span>
                         </div>
                       )}
                       <div className="my-2 h-px bg-white/10" />
