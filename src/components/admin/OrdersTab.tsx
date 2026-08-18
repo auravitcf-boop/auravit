@@ -181,7 +181,7 @@ export function OrdersTab() {
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
-                              <div className="num mt-0.5 text-[10px] text-[#8b9198]">
+                              <div className="num mt-0.5 whitespace-nowrap text-[10px] text-[#8b9198]">
                                 {formatDate(o.createdAt)}
                               </div>
                             </div>
