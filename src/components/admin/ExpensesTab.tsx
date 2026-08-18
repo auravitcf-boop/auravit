@@ -104,11 +104,11 @@ export function ExpensesTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por item ou fornecedor..."
-            className="h-9 border-border/60 bg-white pl-9 text-sm" />
+            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
-          <Button onClick={openNew} className="h-9 gradient-brand text-primary-foreground shadow-elegant">
+          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
         </div>
@@ -142,7 +142,7 @@ export function ExpensesTab() {
                     <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
                     <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-md bg-secondary px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+                      <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
                     </td>
@@ -201,7 +201,7 @@ export function ExpensesTab() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="gradient-brand text-primary-foreground">Salvar</Button>
+            <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
