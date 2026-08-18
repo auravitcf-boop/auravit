@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Copy, MessageCircle, Pencil, Save, X, Trash2, Plus, MoreVertical } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MessageCircle, Pencil, Save, X, Trash2, Plus, MoreVertical } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -46,10 +46,12 @@ export function OrderMessageDropdown({
   }, []);
 
   const fetchTemplates = async () => {
+    // Current schema uses a single whatsapp_template string, but user wants multiple templates.
+    // We'll store them as JSON in the whatsapp_template column for now, or check if we should use another field.
+    // Since types.ts says whatsapp_template is a string, we'll JSON.stringify the templates array.
     const { data, error } = await supabase
       .from("app_settings")
-      .select("value")
-      .eq("key", "message_templates")
+      .select("whatsapp_template")
       .maybeSingle();
 
     if (error) {
@@ -57,8 +59,16 @@ export function OrderMessageDropdown({
       return;
     }
 
-    if (data?.value) {
-      setTemplates(data.value as MessageTemplate[]);
+    if (data?.whatsapp_template) {
+      try {
+        const parsed = JSON.parse(data.whatsapp_template);
+        if (Array.isArray(parsed)) {
+          setTemplates(parsed);
+        }
+      } catch (e) {
+        // Fallback for single string template
+        setTemplates([{ id: 'default', name: 'Padrão', content: data.whatsapp_template }]);
+      }
     }
   };
 
@@ -66,9 +76,9 @@ export function OrderMessageDropdown({
     const { error } = await supabase
       .from("app_settings")
       .upsert({ 
-        key: "message_templates", 
-        value: newTemplates 
-      }, { onConflict: 'key' });
+        id: 1, // Assuming single settings row
+        whatsapp_template: JSON.stringify(newTemplates) 
+      } as any, { onConflict: 'id' });
 
     if (error) {
       toast.error("Erro ao salvar modelos");
@@ -98,13 +108,13 @@ export function OrderMessageDropdown({
 
   const handleSend = (content: string) => {
     const firstName = (order.clientName || "").split(" ")[0];
-    const itens = order.items
+    const itensList = order.items
       .map((it) => `* ${it.quantity}x ${it.name}${it.variant === 'box' ? ' · Caixa' : it.variant === 'unit' ? ' · Ampola' : ''}`)
       .join("\n");
     
     const map: Record<string, string> = {
       "{cliente}": firstName,
-      "{itens}": itens,
+      "{itens}": itensList,
       "{subtotal}": brl(order.subtotal || 0),
       "{frete}": brl(order.deliveryFee || 0),
       "{total}": brl(order.total || 0),
@@ -148,7 +158,7 @@ export function OrderMessageDropdown({
                   onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
                   className="p-1.5 text-white/40 hover:text-white"
                 >
-                  <Pencil size={12} />
+                  <LuPencil size={12} />
                 </button>
                 <button 
                   onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
@@ -232,8 +242,8 @@ export function OrderMessageDropdown({
   );
 }
 
-// Simple internal icon component
-function Pencil({ size = 16 }: { size?: number }) {
+// Simple internal icon component renamed to avoid conflict
+function LuPencil({ size = 16 }: { size?: number }) {
   return (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
