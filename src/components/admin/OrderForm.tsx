@@ -337,15 +337,38 @@ export function OrderForm({
         </div>
       </div>
 
-      <div className="border-t border-white/10 p-6 flex justify-end gap-3 bg-[#1B1E22]">
-        <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-        <Button 
-          className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8 shadow-lg shadow-[#1683F7]/20" 
-          onClick={handleCreateOrder}
-          disabled={!selectedClient || items.length === 0}
-        >
-          {initial ? 'Salvar Alterações' : 'Criar Pedido'}
-        </Button>
+      <div className="border-t border-white/10 p-6 flex flex-wrap justify-between items-center gap-4 bg-[#1B1E22]">
+        <div className="flex items-center gap-2">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Pagamento:</label>
+          <Select 
+            value={(initial as any)?.paymentMethod || "pix"} 
+            onValueChange={(v) => {
+              if (initial) {
+                (initial as any).paymentMethod = v;
+              }
+            }}
+          >
+            <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-[#F1F3F5] focus:ring-white/20">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
+              <SelectItem value="pix" className="focus:bg-white/10 focus:text-[#F1F3F5]">Pix</SelectItem>
+              <SelectItem value="dinheiro" className="focus:bg-white/10 focus:text-[#F1F3F5]">Dinheiro</SelectItem>
+              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-[#F1F3F5]">Cartão de Crédito</SelectItem>
+              <SelectItem value="debito" className="focus:bg-white/10 focus:text-[#F1F3F5]">Cartão de Débito</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex gap-3">
+          <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+          <Button 
+            className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8 shadow-lg shadow-[#1683F7]/20" 
+            onClick={handleCreateOrder}
+            disabled={!selectedClient || items.length === 0}
+          >
+            {initial ? 'Salvar Alterações' : 'Criar Pedido'}
+          </Button>
+        </div>
       </div>
     </div>
   );
