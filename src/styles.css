@@ -166,6 +166,14 @@
     }
   }
 
+  /* Optimize layout for small devices */
+  @media (max-width: 380px) {
+    .container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+  }
+
   /* Comfortable touch targets on coarse pointers (phones/tablets) */
   @media (pointer: coarse) {
     button, [role="button"], a.btn, .btn, [data-touch-target] {
