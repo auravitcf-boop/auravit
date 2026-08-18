@@ -515,7 +515,7 @@ function CheckoutPage() {
                           const valorParcela = totalComTaxa / n;
                           return (
                             <option key={n} value={n}>
-                              {n}x de {brl(valorParcela)}
+                              {n}x de {brl(valorParcela)} (Total: {brl(totalComTaxa)})
                             </option>
                           );
                         })}
