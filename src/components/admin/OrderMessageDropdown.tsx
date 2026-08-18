@@ -140,7 +140,7 @@ export function OrderMessageDropdown({
                 className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5]"
                 onClick={() => handleSend(t.content)}
               >
-                <MessageCircle className="mr-2 h-3.5 w-3.5 text-[#25D366]" />
+                <MessageCircle className="mr-2 h-3.5 w-3.5 text-white/40" />
                 <span className="truncate">{t.name}</span>
               </DropdownMenuItem>
               <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
