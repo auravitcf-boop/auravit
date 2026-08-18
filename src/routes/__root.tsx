@@ -160,6 +160,9 @@ function RootComponent() {
           className="hidden" // Hiding it visually as we use the central Alert Dialog
         />
         <Suspense fallback={null}><LgpdBanner /></Suspense>
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
       </AlertProvider>
     </QueryClientProvider>
   );
