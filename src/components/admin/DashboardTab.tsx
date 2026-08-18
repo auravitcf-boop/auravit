@@ -37,7 +37,7 @@ function KpiCard({
             {hint && <span className="text-[11px] text-[#737980]">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-[#1683f7] transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-white/40 transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -197,7 +197,7 @@ export function DashboardTab() {
           </div>
 
           <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4">
-             <div className="num text-4xl font-bold text-[#1683f7]">{clients.length}</div>
+             <div className="num text-4xl font-bold text-white/90">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Total de Clientes</p>
                 <p className="mt-1 text-sm text-[#8b9198]">Base de clientes cadastrados</p>
