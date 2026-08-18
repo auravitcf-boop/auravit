@@ -9,11 +9,11 @@ function TestRouteComponent() {
   return (
     <div className="min-h-screen bg-[#050505] text-white flex items-center justify-center p-6">
       <div className="max-w-md w-full rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 h-48 w-48 bg-blue-500/10 blur-[100px]" />
+        <div className="absolute -top-24 -right-24 h-48 w-48 bg-white/5 blur-[100px]" />
         
         <div className="relative space-y-6 text-center">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-blue-500/20 border border-blue-500/20 flex items-center justify-center">
-            <Zap className="w-8 h-8 text-blue-400" />
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center">
+            <Zap className="w-8 h-8 text-white/60" />
           </div>
           
           <div className="space-y-2">
