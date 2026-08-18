@@ -24,6 +24,7 @@ export type AppSettings = {
   feeCredit11x: number;
   feeCredit12x: number;
   feeDebit: number;
+  whatsappTemplate: string | null;
   updatedAt: string | null;
 };
 
