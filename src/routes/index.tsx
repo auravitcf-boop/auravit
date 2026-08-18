@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: o catalogo ainda está o antigo
+// Execute esta instrucao no projeto: O catalogo deve ser assim, o modelo antigo
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
@@ -72,35 +72,127 @@ function HeaderComponent() {
   );
 }
 
-function HeroComponent() {
+function CatalogHero() {
   return (
-    <section className="relative overflow-hidden py-20 sm:py-32">
-      <div className="container relative z-10 mx-auto px-4 text-center">
-        <h1 className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-7xl">
-          Sua saúde, <span className="text-primary">nossa tecnologia.</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          Produtos de alta performance para quem busca o máximo em bem-estar e resultados.
-        </p>
+    <section className="relative overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-20">
+      <div className="container mx-auto px-4">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#1683F7] via-[#0060c0] to-[#00c0a0] p-8 sm:p-12 md:p-16 shadow-[0_20px_50px_-20px_rgba(22,131,247,0.5)]">
+          <div className="relative z-10 max-w-2xl">
+            <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase backdrop-blur-md mb-6">
+              Catálogo Oficial
+            </span>
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl mb-6">
+              Explore o catálogo e faça seu pedido em poucos cliques.
+            </h1>
+            <p className="text-lg text-white/80 mb-8 max-w-lg">
+              Produtos originais, lacrados de fábrica. Pedido rápido pelo WhatsApp.
+            </p>
+            <button 
+              onClick={() => document.getElementById('catalog-grid')?.scrollIntoView({ behavior: 'smooth' })}
+              className="group inline-flex items-center gap-2 rounded-full bg-[#151718] px-8 py-3.5 text-sm font-bold text-white transition-all hover:bg-black hover:scale-105 active:scale-95"
+            >
+              Ver ofertas
+              <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          
+          {/* Decorative glows */}
+          <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-white/10 blur-[100px]" />
+          <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-black/10 blur-[80px]" />
+        </div>
       </div>
-      <div className="absolute inset-0 -z-10 [background:radial-gradient(1000px_600px_at_50%_-20%,rgba(22,131,247,0.1),transparent)]" />
     </section>
   );
 }
 
 function ProductGridComponent() {
   const { data: products = [], isLoading } = useProducts(true);
+  const [activeCategory, setActiveCategory] = useState("Todos");
   
   if (isLoading) {
     return <div className="py-20 text-center text-muted-foreground">Carregando catálogo...</div>;
   }
 
+  const categories = ["Todos", ...Array.from(new Set(products.map(p => p.category).filter(Boolean)))];
+  const filteredProducts = activeCategory === "Todos" 
+    ? products 
+    : products.filter(p => p.category === activeCategory);
+
   return (
-    <section className="container mx-auto px-4 py-20">
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
+    <section id="catalog-grid" className="container mx-auto px-4 pb-24">
+      <div className="flex flex-col gap-8 md:flex-row">
+        {/* Filters Sidebar */}
+        <aside className="w-full md:w-64 shrink-0 space-y-6">
+          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+              </div>
+              <h2 className="font-display font-bold text-foreground">Filtros</h2>
+            </div>
+            
+            <div>
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Categorias</h3>
+              <div className="space-y-1">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-all ${
+                      activeCategory === cat 
+                        ? "bg-primary text-white font-semibold shadow-md shadow-primary/20" 
+                        : "text-muted-foreground hover:bg-white hover:text-foreground"
+                    }`}
+                  >
+                    <span>{cat}</span>
+                    <span className={`text-[10px] rounded-full px-1.5 py-0.5 ${activeCategory === cat ? "bg-white/20" : "bg-muted"}`}>
+                      {cat === "Todos" ? products.length : products.filter(p => p.category === cat).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <div className="flex-1 space-y-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between">
+            <div>
+              <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+                <Link to="/" className="hover:text-foreground">Início</Link>
+                <span>›</span>
+                <span className="text-foreground font-medium">Catálogo</span>
+              </nav>
+              <h2 className="font-display text-3xl font-bold text-foreground">Catálogo</h2>
+              <p className="text-sm text-muted-foreground">{filteredProducts.length} produtos encontrados</p>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-white/60 bg-white/70 px-4 py-2 text-xs backdrop-blur-xl">
+                <span className="text-muted-foreground">Exibindo {filteredProducts.length} de {products.length}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Ordenar por</span>
+                <select className="rounded-xl border border-white/60 bg-white/70 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20">
+                  <option>Relevância</option>
+                  <option>Preço: Menor para Maior</option>
+                  <option>Preço: Maior para Menor</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -108,7 +200,7 @@ function ProductGridComponent() {
 
 function FooterComponent() {
   return (
-    <footer className="border-t border-border bg-secondary/30 py-12">
+    <footer className="border-t border-border bg-white/30 py-12">
       <div className="container mx-auto px-4 text-center">
         <Logo size={32} tagline={false} />
         <p className="mt-4 text-xs text-muted-foreground">
@@ -132,7 +224,7 @@ function Index() {
     <div className="flex min-h-screen flex-col bg-background selection:bg-primary/20">
       <HeaderComponent />
       <main className="flex-1">
-        <HeroComponent />
+        <CatalogHero />
         <ProductGridComponent />
       </main>
       <FooterComponent />
@@ -141,4 +233,5 @@ function Index() {
     </div>
   );
 }
+
 
