@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Esse é o logotipo.
+// Execute esta instrucao no projeto: Ajuste todo o CSS para ser 100% responsivo, focando em uma experiência perfeita em dispositivos móveis e tablets..
 // Reforcei o CSS com seletores de atributo [role="listbox"], [role="menu"] e cmdk para garantir que nenhum portal escape do tema Charcoal Dark.
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
