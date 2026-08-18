@@ -12,6 +12,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -484,7 +493,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 text-[#8b9198] hover:text-white"
-                      onClick={() => upsert.mutate({ id: d.id, active: !d.active })}
+                      onClick={() => upsert.mutate({ ...d, active: !d.active })}
                     >
                       {d.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                     </Button>
