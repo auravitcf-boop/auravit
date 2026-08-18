@@ -133,31 +133,13 @@ export function RoutesTab() {
     [orders],
   );
 
-  const isDemo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "true";
-
-  if (isDemo) {
-    return (
-      <div className="space-y-6">
-        <div className="flex justify-end">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => {
-              const url = new URL(window.location.href);
-              url.searchParams.delete("demo");
-              window.history.pushState(null, "", url.toString());
-              window.location.reload();
-            }}
-          >
-            Sair da Rota de Demonstração
-          </Button>
-        </div>
-        <MockRoutesTab />
-      </div>
-    );
-  }
+  const candidateOrders = useMemo(
+    () => orders.filter((o) => o.status !== "cancelled" && o.status !== "delivered").slice(0, 60),
+    [orders],
+  );
 
   return (
+
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
