@@ -116,7 +116,7 @@ export function ExpensesTab() {
 
       <div className="surface overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
+          <div className="p-12 text-center text-sm text-white/40">Nenhuma despesa cadastrada.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-white">
