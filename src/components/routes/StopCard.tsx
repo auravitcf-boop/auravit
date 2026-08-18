@@ -118,8 +118,7 @@ export function StopCard({
                         </div>
                         <div className="flex items-center gap-3">
                           <ArrowRight className="h-2.5 w-2.5 text-white/10" />
-                          <span className="font-semibold text-white/90 tabular-nums">{brl(totalComTaxa)}</span>
-                          <span className="text-[10px] text-white/40 tabular-nums">({brl(valorParcela)}/mês)</span>
+                          <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}/mês</span>
                         </div>
                       </div>
                     );
