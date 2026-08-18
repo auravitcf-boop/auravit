@@ -280,23 +280,36 @@ function CheckoutPage() {
 
 
       const paymentLabel = paymentMethod === "pix" ? "Pix" : 
-                           paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x)` :
-                           paymentMethod === "debito" ? "Cartão de Débito" : "Dinheiro";
+                            paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x)` :
+                            paymentMethod === "debito" ? "Cartão de Débito" : "Dinheiro";
 
-      const message = [
-        "Quero finalizar meu pedido! 🛍️",
-        "",
-        `📦 *Pedido #${created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO"}*`,
-        "",
-        "*Itens:*",
-        ...lines.map((l) => `• ${l.qty}x ${l.displayName}`),
-        "",
-        `💰 *Subtotal:* ${brl(subtotal)}`,
-        `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
-        `💳 *Total:* ${brl(total)}`,
-        "",
-        `*Forma de pagamento:* ${paymentLabel}`,
-      ].filter(Boolean).join("\n");
+      let message = "";
+      const template = appSettings?.whatsappTemplate;
+
+      if (template) {
+        message = template
+          .replace(/{numero_do_pedido}/g, created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO")
+          .replace(/{lista_de_itens}/g, lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"))
+          .replace(/{subtotal}/g, brl(subtotal))
+          .replace(/{frete}/g, brl(shipping + insuranceFee))
+          .replace(/{total}/g, brl(total))
+          .replace(/{forma_de_pagamento}/g, paymentLabel);
+      } else {
+        message = [
+          "Quero finalizar meu pedido! 🛍️",
+          "",
+          `📦 *Pedido #${created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO"}*`,
+          "",
+          "*Itens:*",
+          ...lines.map((l) => `• ${l.qty}x ${l.displayName}`),
+          "",
+          `💰 *Subtotal:* ${brl(subtotal)}`,
+          `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
+          `💳 *Total:* ${brl(total)}`,
+          "",
+          `*Forma de pagamento:* ${paymentLabel}`,
+        ].filter(Boolean).join("\n");
+      }
 
 
       openWhatsApp(message);

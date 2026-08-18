@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   CheckCircle2, Link2, Loader2,
   ShieldCheck, RefreshCw, AlertTriangle,
-  Percent, CreditCard, Save, Plus, Trash2, Truck
+  Percent, CreditCard, Save, Plus, Trash2, Truck, MessageSquare
 } from "lucide-react";
+import { MessageTemplateSection } from "@/components/admin/MessageTemplateSection";
 import { toast } from "sonner";
 import { brl } from "@/utils/format";
 import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
@@ -165,6 +166,21 @@ export function SettingsTab() {
       </CollapsibleSection>
 
       <DeliveryAreasSection />
+
+      <CollapsibleSection
+        icon={<MessageSquare className="h-5 w-5 text-white/80" />}
+        title="Modelo de Mensagens"
+        description="Personalize a mensagem automática de finalização de pedido no WhatsApp."
+      >
+        <MessageTemplateSection
+          initialValue={appSettings?.whatsappTemplate || ""}
+          onSave={async (val) => {
+             await updateFees.mutateAsync({ whatsappTemplate: val });
+          }}
+          isSaving={updateFees.isPending}
+        />
+      </CollapsibleSection>
+
 
     </div>
 
