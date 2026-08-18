@@ -414,6 +414,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
     delivery_date: input.deliveryDate ?? null,
+    whatsapp_template: (await getAppSettings()).whatsappTemplate,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
 

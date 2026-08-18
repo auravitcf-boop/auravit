@@ -733,6 +733,7 @@ export type Database = {
           subtotal: number
           total: number
           updated_at: string
+          whatsapp_template: string | null
         }
         Insert: {
           client_id?: string | null
@@ -754,6 +755,7 @@ export type Database = {
           subtotal?: number
           total?: number
           updated_at?: string
+          whatsapp_template?: string | null
         }
         Update: {
           client_id?: string | null
@@ -775,6 +777,7 @@ export type Database = {
           subtotal?: number
           total?: number
           updated_at?: string
+          whatsapp_template?: string | null
         }
         Relationships: [
           {
