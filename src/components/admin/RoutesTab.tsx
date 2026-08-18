@@ -146,18 +146,6 @@ export function RoutesTab() {
           <p className="text-sm text-muted-foreground">
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
-          <button 
-            onClick={() => {
-              const url = new URL(window.location.href);
-              url.searchParams.set("demo", "true");
-              window.history.pushState(null, "", url.toString());
-              window.location.reload();
-            }}
-            className="w-fit rounded-lg bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-primary border border-primary/20 hover:bg-primary/20 transition-all flex items-center gap-2"
-          >
-            <Truck className="h-3 w-3" />
-            Ativar Rota de Demonstração (DEMO)
-          </button>
         </div>
         <Button onClick={openNew} className="gradient-brand text-primary-foreground">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
