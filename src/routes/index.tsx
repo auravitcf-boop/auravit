@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Faça o mesmo na parte de rotas, que ao inves de simulação é seleção de parcelas
+// Execute esta instrucao no projeto: O botão de escolher a parcela não funciona no minhas rotas do entregador.
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";

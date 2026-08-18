@@ -34,14 +34,16 @@ export function StopCard({
   address: string;
   amount: number;
   paymentMethod?: PaymentMethod | string | null;
+  installments?: number;
   done?: boolean;
   onToggleDone?: () => void;
   onUpdatePayment?: (method: PaymentMethod) => void;
+  onUpdateInstallments?: (n: number) => void;
 }) {
   const { data: fees } = useAppSettings();
 
   const payLabel = paymentMethod
-    ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod))
+    ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
     : "A combinar";
 
   return (
@@ -105,19 +107,29 @@ export function StopCard({
                   
                   const totalComTaxa = amount / (1 - (feeRate / 100));
                   const valorParcela = totalComTaxa / parcela;
+                  const isSelected = installments === parcela;
                   
                   return (
                     <button 
                       key={parcela} 
-                      className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-sm transition-all hover:bg-white/10 active:scale-[0.98]"
+                      type="button"
+                      onClick={() => onUpdateInstallments?.(parcela)}
+                      className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
+                        isSelected 
+                          ? "border-primary bg-primary/20 text-white font-semibold shadow-lg shadow-primary/10" 
+                          : "border-white/5 bg-white/[0.02] text-white/90 hover:bg-white/10"
+                      }`}
                     >
-                      <div className="flex w-6 items-center">
-                        <span className="text-white/50">{parcela}x</span>
+                      <div className="flex items-center gap-4">
+                        <div className="flex w-6 items-center">
+                          <span className={isSelected ? "text-white" : "text-white/50"}>{parcela}x</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold tabular-nums">{brl(valorParcela)}</span>
+                          {parcela === 1 && <span className={`text-[9px] uppercase font-bold ml-1 ${isSelected ? "text-white/80" : "text-brand/60"}`}>À vista</span>}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}</span>
-                        {parcela === 1 && <span className="text-[9px] uppercase text-brand/60 font-bold ml-1">À vista</span>}
-                      </div>
+                      {isSelected && <ShieldCheck className="h-4 w-4 text-primary" />}
                     </button>
                   );
                 })}
