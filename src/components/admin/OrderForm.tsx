@@ -97,7 +97,7 @@ export function OrderForm({
                     {filteredClients.map(c => (
                       <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
                         <div className="font-bold text-[#F1F3F5]">{c.name}</div>
-                        <div className="text-[10px] text-[#A1A7AE]">{c.whatsapp}</div>
+                        <div className="text-[10px] text-white/40">{c.whatsapp}</div>
                       </button>
                     ))}
                   </div>
@@ -111,23 +111,23 @@ export function OrderForm({
                   </div>
                   <div>
                     <div className="text-sm font-bold">Novo Cliente</div>
-                    <div className="text-[10px] text-[#8b9198]">Cadastre um cliente rapidamente</div>
+                    <div className="text-[10px] text-white/40">Cadastre um cliente rapidamente</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome Completo</label>
                     <Input 
-                      className="bg-[#15171A] border-white/10 text-sm h-10" 
+                      className="bg-[#15171A] border-white/10 text-sm h-10 text-white" 
                       placeholder="Ex: João Silva" 
                       id="new-client-name"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">WhatsApp</label>
                     <Input 
-                      className="bg-[#15171A] border-white/10 text-sm h-10" 
+                      className="bg-[#15171A] border-white/10 text-sm h-10 text-white" 
                       placeholder="Ex: 22988367127" 
                       id="new-client-phone"
                     />
@@ -136,7 +136,7 @@ export function OrderForm({
 
                 <Button 
                   variant="outline" 
-                  className="w-full border-dashed border-white/10 hover:border-[#F1F3F5]/30 hover:bg-white/5 text-xs h-10 font-bold"
+                  className="w-full border-dashed border-white/10 hover:border-white/30 hover:bg-white/5 text-xs h-10 font-bold text-white"
 
                   onClick={async () => {
                     const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
@@ -191,7 +191,7 @@ export function OrderForm({
                 </div>
                 <div>
                   <div className="font-bold text-sm text-white">{selectedClient.name}</div>
-                  <div className="text-[10px] text-[#A1A7AE] flex items-center gap-1.5">
+                  <div className="text-[10px] text-white/40 flex items-center gap-1.5">
                     <Phone className="h-2.5 w-2.5" />
                     {selectedClient.whatsapp}
                   </div>
@@ -201,7 +201,7 @@ export function OrderForm({
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setSelectedClient(null)}
-                className="text-[#8b9198] hover:text-[#F1F3F5] opacity-0 group-hover:opacity-100 transition-opacity"
+                className="text-white/40 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 Alterar
               </Button>
@@ -212,7 +212,7 @@ export function OrderForm({
         {/* PRODUTOS */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A7AE]">Produtos</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white/40">Produtos</h3>
             <ProductPicker products={products} onPick={(id: string, v: "unit" | "box") => {
               const p = products.find(p => p.id === id);
               if (!p) return;
