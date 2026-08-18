@@ -799,11 +799,11 @@ function OrderFormDialog({
                             <td className="px-4 py-3">
                               <Input type="number" min={0} step="0.01" value={it.price} onChange={(e) => patch(it._key, { price: Number(e.target.value) })} className="h-8 w-24 border-white/10 bg-white/5 text-[13px] text-white" />
                             </td>
-                            <td className="px-4 py-3 num font-bold text-[#f1f3f5]">
+                            <td className="px-4 py-3 num font-bold text-white">
                               {brl(computeLineTotal(it))}
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <button onClick={() => removeItem(it._key)} className="rounded-lg p-1.5 text-[#8b9198] hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]">
+                              <button onClick={() => removeItem(it._key)} className="rounded-lg p-1.5 text-white/40 hover:bg-red-400/10 hover:text-red-400">
                                 <Trash2 className="h-4 w-4" />
                               </button>
                             </td>
