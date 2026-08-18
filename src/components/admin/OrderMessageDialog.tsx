@@ -130,21 +130,21 @@ export function OrderMessageDialog({
       <DialogContent className="admin-shell-content glass-strong max-w-2xl p-0">
         <div className="flex max-h-[90vh] flex-col">
           <DialogHeader className="border-b border-white/5 bg-[#1B1E22] px-6 py-5">
-            <DialogTitle className="font-display text-xl text-[#f1f3f5]">Mensagem do pedido</DialogTitle>
+            <DialogTitle className="font-display text-xl text-white">Mensagem do pedido</DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 space-y-4 overflow-y-auto bg-[#15171A] p-6 text-[#f1f3f5]">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-[#15171A] p-6 text-white">
             {editing ? (
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-[#8b9198]">
+                <div className="text-[11px] uppercase tracking-[0.14em] text-white/40">
                   Editar modelo
                 </div>
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-[#f1f3f5]"
+                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-white"
                 />
-                <p className="text-[11px] text-[#8b9198]">
+                <p className="text-[11px] text-white/40">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
@@ -159,7 +159,7 @@ export function OrderMessageDialog({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[11px] uppercase tracking-[0.14em] text-[#8b9198]">
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-white/40">
                     Pré-visualização
                   </div>
                   <button
@@ -172,9 +172,9 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-[#f1f3f5]"
+                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-white"
                 />
-                <p className="text-[11px] text-[#8b9198]">
+                <p className="text-[11px] text-white/40">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.
                 </p>
               </div>
