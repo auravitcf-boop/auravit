@@ -468,8 +468,13 @@ div[cmdk-root]:has(.rotas-shell) {
 
   --admin-panel: #1b1e22;
   --admin-panel-strong: #20242a;
-  --admin-border: rgba(255, 255, 255, 0.1);
-  --admin-border-strong: rgba(255, 255, 255, 0.15);
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-border-strong: rgba(255, 255, 255, 0.12);
+  --primary: #ffffff !important;
+  --primary-foreground: #15171A !important;
+  --brand: #ffffff !important;
+  --brand-strong: #ffffff !important;
+  --brand-soft: rgba(255, 255, 255, 0.05) !important;
 }
 
 .admin-shell, .rotas-shell, .admin-shell-content {
@@ -538,25 +543,38 @@ div[cmdk-root]:has(.rotas-shell) {
 /* Hard reset for ANY blue or branded background/border inside admin/rotas */
 .admin-shell [class*="bg-blue"],
 .admin-shell [class*="bg-brand"],
+.admin-shell [class*="bg-[#1683f7]"],
 .admin-shell [class*="border-blue"],
 .admin-shell [class*="border-brand"],
+.admin-shell [class*="border-[#1683f7]"],
 .admin-shell [class*="ring-blue"],
 .admin-shell [class*="ring-brand"],
+.admin-shell [class*="text-blue"],
+.admin-shell [class*="text-brand"],
+.admin-shell [class*="text-[#1683f7]"],
 .rotas-shell [class*="bg-blue"],
 .rotas-shell [class*="bg-brand"],
+.rotas-shell [class*="bg-[#1683f7]"],
 .rotas-shell [class*="border-blue"],
 .rotas-shell [class*="border-brand"],
+.rotas-shell [class*="border-[#1683f7]"],
 .rotas-shell [class*="ring-blue"],
-.rotas-shell [class*="ring-brand"] {
+.rotas-shell [class*="ring-brand"],
+.rotas-shell [class*="text-blue"],
+.rotas-shell [class*="text-brand"],
+.rotas-shell [class*="text-[#1683f7]"] {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
+  color: inherit !important;
   box-shadow: none !important;
 }
 
 .admin-shell [class*="hover:bg-blue"]:hover,
 .admin-shell [class*="hover:bg-brand"]:hover,
+.admin-shell [class*="hover:bg-[#1683f7]"]:hover,
 .rotas-shell [class*="hover:bg-blue"]:hover,
-.rotas-shell [class*="hover:bg-brand"]:hover {
+.rotas-shell [class*="hover:bg-brand"]:hover,
+.rotas-shell [class*="hover:bg-[#1683f7]"]:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
