@@ -142,7 +142,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-white"
+                  className="min-h-[240px] border-white/10 bg-white/5 font-mono text-xs text-white placeholder:text-white/20"
                 />
                 <p className="text-[11px] text-white/40">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
@@ -172,7 +172,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-white"
+                  className="min-h-[280px] border-white/10 bg-white/5 text-sm text-white placeholder:text-white/20"
                 />
                 <p className="text-[11px] text-white/40">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.
