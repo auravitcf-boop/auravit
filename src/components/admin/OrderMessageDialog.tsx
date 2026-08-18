@@ -16,19 +16,15 @@ const TEMPLATE_KEY = "auravit:order-msg-template:v2";
 export const DEFAULT_TEMPLATE =
   `Olá {cliente}! 👋
 
-Recebemos seu pedido na *Auravit*. Segue o resumo:
+Recebemos seu pedido na Auravit. Segue o resumo:
 
 {itens}
 
 Subtotal: {subtotal}
-Desconto: -{desconto}
 Frete: {frete}
-*Total: {total}*
+Total: {total}
 
-Entrega prevista: {entrega}
-Observações: {observacoes}
-
-Qualquer dúvida é só chamar por aqui. Obrigado pela preferência! 💚`;
+Aguardamos a confirmação para prosseguir com o seu pedido! 💚`;
 
 export function loadTemplate(): string {
   if (typeof window === "undefined") return DEFAULT_TEMPLATE;
@@ -55,7 +51,7 @@ function formatDeliveryDate(iso: string | null | undefined): string {
 export function renderOrderMessage(template: string, order: Order): string {
   const firstName = (order.clientName || "").split(" ")[0] || order.clientName || "";
   const itens = order.items
-    .map((it) => `• ${it.quantity}x ${it.name} — ${brl((it.price || 0) * (it.quantity || 0))}`)
+    .map((it) => `* ${it.quantity}x ${it.name}${it.variant === 'box' ? ' · Caixa' : it.variant === 'unit' ? ' · Ampola' : ''} — ${brl((it.price || 0) * (it.quantity || 0))}`)
     .join("\n");
   const map: Record<string, string> = {
     "{cliente}": firstName,
