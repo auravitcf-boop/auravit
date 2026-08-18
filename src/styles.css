@@ -78,7 +78,7 @@
   --alert: oklch(0.62 0.20 27);
 
   --background: oklch(0.985 0.006 250);     /* branco levemente azulado */
-  --foreground: oklch(0.20 0.05 255);       /* tinta azul-marinho */
+  --foreground: oklch(0.99 0 0);       /* Puro branco para admin/rotas */
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -86,7 +86,7 @@
   --popover-foreground: var(--foreground);
 
   --primary: var(--brand);
-  --primary-foreground: oklch(0.99 0.005 250);
+  --primary-foreground: oklch(0.08 0 0);
   --secondary: var(--brand-soft);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.96 0.01 240);
@@ -502,7 +502,7 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell .surface .num,
 .admin-shell .surface-muted .text-foreground,
 .rotas-shell .surface-muted .text-foreground {
-  color: #f1f3f5 !important;
+  color: #ffffff !important;
 }
 .admin-shell .surface .text-muted-foreground,
 .rotas-shell .surface .text-muted-foreground,
@@ -510,7 +510,7 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell .surface-muted .text-muted-foreground,
 .admin-shell .eyebrow,
 .rotas-shell .eyebrow {
-  color: #8b9198 !important;
+  color: rgba(255, 255, 255, 0.3) !important;
 }
 /* Neutralise bright white / secondary utility backgrounds inside admin — all get glass */
 .admin-shell [class*="bg-white"]:not([class*="text-white"]):not(.icon-tile):not(.status-pill),
@@ -525,7 +525,7 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell [class*="bg-muted"] {
   background: rgba(255, 255, 255, 0.035) !important;
   background-color: transparent !important;
-  color: #a1a7ae;
+  color: rgba(255, 255, 255, 0.4);
 }
 /* Hover lifts (bg-secondary/40, bg-secondary/60 hover) instead of flat grey */
 .admin-shell [class*="hover:bg-secondary"]:hover,
