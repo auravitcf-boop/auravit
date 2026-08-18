@@ -169,7 +169,7 @@ export function ClientsTab() {
                   <div className="num mt-0.5 text-[10px] text-[#8b9198]">{c.whatsapp}</div>
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <WhatsAppButton phone={c.whatsapp} className="mr-1" />
+                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-white/10" />
                   <button onClick={() => setHistoryOf(c)}
                     className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
                     aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
@@ -310,7 +310,7 @@ export function ClientsTab() {
             <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
               <div className="flex w-full items-center justify-between">
                 <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15">
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">
                   {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
                 </Button>
               </div>
