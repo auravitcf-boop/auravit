@@ -151,6 +151,7 @@
   img, video, svg, canvas, iframe {
     max-width: 100%;
     height: auto;
+    object-fit: contain;
   }
   svg { 
     display: inline-block;
@@ -159,9 +160,9 @@
   }
 
   /* Prevent iOS input zoom-in on focus (font-size < 16px triggers zoom) */
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     input, select, textarea {
-      font-size: max(16px, 1em);
+      font-size: 16px !important;
     }
   }
 
