@@ -503,7 +503,7 @@ function FormSection({ index, title, children }: { index: string; title: string;
   return (
     <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
       <header className="mb-4 flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-lg bg-[#1683f7]/20 text-[10px] font-bold text-[#1683f7]">{index}</span>
+        <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/10 text-[10px] font-bold text-white">{index}</span>
         <h3 className="text-xs font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">{title}</h3>
       </header>
       {children}
@@ -556,11 +556,11 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl border border-dashed border-white/20 bg-white/5 transition-all hover:border-[#1683f7]/50 hover:bg-white/10">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl border border-dashed border-white/20 bg-white/5 transition-all hover:border-white/50 hover:bg-white/10">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
-            <ImagePlus className="h-6 w-6 text-[#8b9198] transition-colors group-hover:text-[#1683f7]" />
+            <ImagePlus className="h-6 w-6 text-[#8b9198] transition-colors group-hover:text-white" />
           )}
           <input type="file" accept="image/*" className="hidden" onChange={onFile} />
         </label>
@@ -601,7 +601,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-[#1683f7]/20 font-bold text-[#1683f7]" : "text-[#8b9198]"}`}>
+                className={`w-full rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-white/10 font-bold text-white" : "text-[#8b9198]"}`}>
                 {o}
               </button>
             </li>
@@ -609,7 +609,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-xl bg-[#1683f7]/10 px-3 py-2 text-left text-xs font-bold text-[#1683f7] hover:bg-[#1683f7]/20">
+                className="w-full rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-bold text-white hover:bg-white/20">
                 Criar "{term.trim()}"
               </button>
             </li>
