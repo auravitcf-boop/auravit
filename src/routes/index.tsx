@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Substituir Minha Conta por icone
+// Execute esta instrucao no projeto: Na parte do entregador e simulação de crédito, alinhar os valores na esquerda... os valores somente da parcela
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
