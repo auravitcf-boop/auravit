@@ -68,7 +68,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.03] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-white/85 hover:shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.03] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-black/40 hover:bg-white/85 hover:shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
     >
       {/* Media */}
       <div className="relative aspect-square overflow-hidden bg-secondary/30">
@@ -79,10 +79,10 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               <span
                 key={b.label}
                 className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
-                  b.tone === "premium" ? "bg-brand-strong" :
-                  b.tone === "novo" ? "bg-brand" :
-                  b.tone === "exclusivo" ? "bg-foreground" :
-                  "bg-alert"
+                  b.tone === "premium" ? "bg-black" :
+                  b.tone === "novo" ? "bg-black/80" :
+                  b.tone === "exclusivo" ? "bg-black/60" :
+                  "bg-red-500"
                 }`}
               >
                 {b.label}
@@ -171,7 +171,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           </div>
 
           <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
-            <ShieldCheck className="h-3 w-3 text-brand" /> Lote verificado · Lacrado
+            <ShieldCheck className="h-3 w-3 text-black" /> Lote verificado · Lacrado
           </div>
         </div>
 
@@ -179,7 +179,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available || variantUnavailable}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[12px] sm:text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-black text-[12px] sm:text-[13px] font-semibold text-white shadow-sm transition hover:bg-black/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
           {!product.available ? "Indisponível" : variantUnavailable ? "Ampola indisponível" : "Adicionar"}
