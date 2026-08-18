@@ -824,8 +824,8 @@ function OrderFormDialog({
                 <Section title="Desconto">
                   <div className="flex flex-col gap-3">
                     <div className="flex gap-2">
-                      <button onClick={() => setDt("amount")} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "amount" ? "border-[#1683f7] bg-[#1683f7]/10 text-[#1683f7]" : "border-white/10 bg-white/5 text-[#8b9198]"}`}>R$</button>
-                      <button onClick={() => setDt("percent")} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "percent" ? "border-[#1683f7] bg-[#1683f7]/10 text-[#1683f7]" : "border-white/10 bg-white/5 text-[#8b9198]"}`}>%</button>
+                      <button onClick={() => setDt("amount")} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "amount" ? "border-white/20 bg-white/10 text-white" : "border-white/10 bg-white/5 text-white/40"}`}>R$</button>
+                      <button onClick={() => setDt("percent")} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "percent" ? "border-white/20 bg-white/10 text-white" : "border-white/10 bg-white/5 text-white/40"}`}>%</button>
                       <button onClick={() => { setDt("none"); setDv(0); }} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "none" ? "border-white/30 bg-white/10 text-[#f1f3f5]" : "border-white/10 bg-white/5 text-[#8b9198]"}`}>Nenhum</button>
                     </div>
                     {dt !== "none" && (
