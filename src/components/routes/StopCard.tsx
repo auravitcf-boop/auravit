@@ -26,7 +26,7 @@ export function mapsLink(address: string) {
 }
 
 export function StopCard({
-  index, clientName, whatsapp, address, amount, paymentMethod, done, onToggleDone, onUpdatePayment,
+  index, clientName, whatsapp, address, amount, paymentMethod, installments, done, onToggleDone, onUpdatePayment, onUpdateInstallments,
 }: {
   index: number;
   clientName: string;
