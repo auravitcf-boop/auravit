@@ -119,7 +119,7 @@ export function FollowUpsTab() {
         <div className="grid flex-1 gap-3 sm:grid-cols-4">
           <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
           <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
-          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="default" />
+          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="white" />
           <MiniStat label="Concluídos" value={buckets.done.length} tone="leaf" />
         </div>
       </div>
@@ -438,11 +438,11 @@ function buildVars(row: Row): Record<string, string> {
   };
 }
 
-function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
+function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "white" | "leaf" }) {
   const cls = { 
     danger: "text-rose-500", 
     warn: "text-amber-500", 
-    brand: "text-[#1683f7]", 
+    white: "text-white/60", 
     leaf: "text-emerald-500" 
   }[tone];
   
