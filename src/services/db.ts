@@ -319,30 +319,38 @@ export async function listClients(): Promise<Client[]> {
   return (data ?? []).map(mapClient);
 }
 export async function upsertClient(c: Partial<Client> & { name: string; whatsapp: string }): Promise<Client> {
+  const safeName = sanitizeName(c.name);
+  const safeWhatsapp = sanitizeWhatsapp(c.whatsapp);
+  
   const payload = {
-    name: c.name,
-    whatsapp: c.whatsapp,
-    email: c.email || "",
-    cpf: c.cpf || "",
-    cep: c.cep || "",
-    street: c.street || "",
-    number: c.number || "",
-    complement: c.complement || "",
-    neighborhood: c.neighborhood || "",
-    city: c.city || "",
-    state: c.state || ""
+    name: safeName,
+    whatsapp: safeWhatsapp,
+    email: (c.email || "").trim().toLowerCase().slice(0, 255),
+    cpf: digitsOnly(c.cpf || "").slice(0, 11),
+    cep: digitsOnly(c.cep || "").slice(0, 8),
+    street: (c.street || "").trim().slice(0, 255),
+    number: (c.number || "").trim().slice(0, 50),
+    complement: (c.complement || "").trim().slice(0, 255),
+    neighborhood: (c.neighborhood || "").trim().slice(0, 100),
+    city: (c.city || "").trim().slice(0, 100),
+    state: (c.state || "").trim().toUpperCase().slice(0, 2)
   };
 
-  if (c.id) {
-    const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().maybeSingle();
+  try {
+    if (c.id) {
+      const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Cliente não encontrado para atualização");
+      return mapClient(data);
+    }
+    const { data, error } = await supabase.from("clients").insert(payload).select().maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error("Cliente não encontrado para atualização");
+    if (!data) throw new Error("Falha ao inserir cliente");
     return mapClient(data);
+  } catch (err: any) {
+    console.error("upsertClient error:", err);
+    throw new Error("Erro ao salvar dados do cliente. Verifique as informações.");
   }
-  const { data, error } = await supabase.from("clients").insert(payload).select().maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Error("Falha ao inserir cliente");
-  return mapClient(data);
 }
 
 
