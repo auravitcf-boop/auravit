@@ -73,21 +73,34 @@ function AuthPage() {
     e.preventDefault();
 
     // Validação + sanitização (trim/max) antes de qualquer chamada.
-    const parsed = mode === "login"
-      ? loginSchema.safeParse({ email, password })
-      : mode === "signup"
-        ? signupSchema.safeParse({ name, phone, email, password })
-        : z.object({ phone: z.string().min(10, "Telefone inválido").max(20, "Telefone inválido") }).safeParse({ phone });
+    let clean: any = {};
+    
+    if (mode === "deliverer") {
+      const cleanPhone = digitsOnly(phone);
+      if (cleanPhone.length < 10) {
+        showAlert({ 
+          title: "Verifique os dados", 
+          description: "Telefone inválido.",
+          type: "warning"
+        });
+        return;
+      }
+      clean = { phone: cleanPhone };
+    } else {
+      const parsed = mode === "login"
+        ? loginSchema.safeParse({ email, password })
+        : signupSchema.safeParse({ name, phone, email, password });
 
-    if (!parsed.success) {
-      showAlert({ 
-        title: "Verifique os dados", 
-        description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-        type: "warning"
-      });
-      return;
+      if (!parsed.success) {
+        showAlert({ 
+          title: "Verifique os dados", 
+          description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
+          type: "warning"
+        });
+        return;
+      }
+      clean = parsed.data;
     }
-    const clean = parsed.data as any;
 
     setBusy(true);
     try {
@@ -97,21 +110,26 @@ function AuthPage() {
         });
         if (error) throw error;
       } else if (mode === "deliverer") {
-        const phone = digitsOnly(clean.phone ?? "");
-        const response = await authDeliverer({ data: { phone } });
+        const cleanPhone = digitsOnly(phone);
+        if (cleanPhone.length < 10) {
+          throw new Error("Telefone inválido.");
+        }
+
+        const response = await authDeliverer({ data: { phone: cleanPhone } });
         
         if (!response || !response.email) {
           throw new Error("Não foi possível validar o acesso.");
         }
 
-        const { error } = await supabase.auth.signInWithPassword({
+        const { error: signInError } = await supabase.auth.signInWithPassword({
           email: response.email,
-          password: phone,
+          password: cleanPhone,
         });
         
-        if (error) throw error;
+        if (signInError) throw signInError;
         
-        navigate({ to: "/rotas", search: {}, replace: true });
+        // Use window.location.href for a hard redirect to ensure the route is loaded with the new session
+        window.location.href = "/rotas";
         return;
       } else {
         const { error } = await supabase.auth.signUp({
