@@ -190,7 +190,7 @@ export function OrderForm({
                   <User className="h-5 w-5 text-white/40" />
                 </div>
                 <div>
-                  <div className="font-bold text-sm text-[#F1F3F5]">{selectedClient.name}</div>
+                  <div className="font-bold text-sm text-white">{selectedClient.name}</div>
                   <div className="text-[10px] text-[#A1A7AE] flex items-center gap-1.5">
                     <Phone className="h-2.5 w-2.5" />
                     {selectedClient.whatsapp}
