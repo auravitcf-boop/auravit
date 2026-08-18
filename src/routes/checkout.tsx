@@ -301,14 +301,14 @@ function CheckoutPage() {
           `📦 *Pedido #${created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO"}*`,
           "",
           "*Itens:*",
-          ...lines.map((l) => `• ${l.qty}x ${l.displayName}`),
+          lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"),
           "",
           `💰 *Subtotal:* ${brl(subtotal)}`,
           `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
           `💳 *Total:* ${brl(total)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
-        ].filter(Boolean).join("\n");
+        ].join("\n");
       }
 
 
