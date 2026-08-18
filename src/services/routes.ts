@@ -111,7 +111,10 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
     if (error) throw error;
     const { error: delErr } = await (supabase as any)
       .from("delivery_route_stops").delete().eq("route_id", routeId);
-    if (delErr) throw delErr;
+    if (delErr) {
+      console.error("Error deleting stops:", delErr);
+      throw delErr;
+    }
   } else {
     const { data, error } = await (supabase as any)
       .from("delivery_routes").insert(row).select("id").single();
@@ -133,7 +136,10 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
       notes: s.notes ?? "",
     }));
     const { error } = await (supabase as any).from("delivery_route_stops").insert(payload);
-    if (error) throw error;
+    if (error) {
+      console.error("Error inserting stops:", error);
+      throw error;
+    }
   }
 
   const { data, error } = await (supabase as any)
