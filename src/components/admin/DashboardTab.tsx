@@ -24,8 +24,8 @@ function KpiCard({
     <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8b9198]">{label}</p>
-          <div className="num mt-2 text-3xl font-bold tracking-tight text-[#f1f3f5]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{label}</p>
+          <div className="num mt-2 text-3xl font-bold tracking-tight text-white">
             {value}
           </div>
           <div className="mt-2 flex items-center gap-2">
@@ -34,7 +34,7 @@ function KpiCard({
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-[#737980]">{hint}</span>}
+            {hint && <span className="text-[11px] text-white/20">{hint}</span>}
           </div>
         </div>
         <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-white/40 transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
@@ -161,14 +161,14 @@ export function DashboardTab() {
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-[#8b9198]">
+                      <div className="truncate text-sm font-bold text-white">{o.clientName}</div>
+                      <div className="num mt-0.5 text-[11px] text-white/40">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <div className="num text-sm font-bold text-[#f1f3f5]">{brl(o.total)}</div>
+                    <div className="num text-sm font-bold text-white">{brl(o.total)}</div>
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
@@ -200,7 +200,7 @@ export function DashboardTab() {
              <div className="num text-4xl font-bold text-white/90">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Total de Clientes</p>
-                <p className="mt-1 text-sm text-[#8b9198]">Base de clientes cadastrados</p>
+                <p className="mt-1 text-sm text-white/40">Base de clientes cadastrados</p>
              </div>
              <Link to="/admin" search={{ tab: "clients" }} className="chip">Gerenciar Clientes</Link>
           </div>
