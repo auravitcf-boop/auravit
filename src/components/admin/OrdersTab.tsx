@@ -408,7 +408,7 @@ function OrderExpanded({
                   <span className="num w-5 text-center text-[11px] font-bold text-white">{it.quantity}</span>
                   <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button>
                 </div>
-                <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
+                <div className="num text-xs font-bold text-white">{brl(it.lineTotal || 0)}</div>
               </div>
             </li>
           ))}
