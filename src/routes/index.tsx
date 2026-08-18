@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Na parte do entregador e simulação de crédito, alinhar os valores na esquerda... os valores somente da parcela
+// Execute esta instrucao no projeto: Exato, mas deve escolher a parcela igual na foto
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
