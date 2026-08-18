@@ -173,9 +173,12 @@ function CheckoutPage() {
 
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
-    const url = STORE_WHATSAPP ? `https://wa.me/${STORE_WHATSAPP}?text=${text}` : `https://wa.me/?text=${text}`;
-    // Usamos redirecionamento direto para evitar bloqueio de popup em alguns navegadores
-    window.location.href = url;
+    const url = STORE_WHATSAPP 
+      ? `https://api.whatsapp.com/send?phone=${STORE_WHATSAPP}&text=${text}`
+      : `https://api.whatsapp.com/send?text=${text}`;
+    
+    // Abrir em uma nova aba para evitar interrupção do fluxo do checkout
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const submit = async () => {
