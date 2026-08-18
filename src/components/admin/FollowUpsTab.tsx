@@ -468,11 +468,11 @@ function ManageTemplatesDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Modelos de mensagem</DialogTitle>
+      <DialogContent className="admin-shell-content glass-strong max-w-lg p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
+          <DialogTitle className="font-display text-xl text-white">Modelos de mensagem</DialogTitle>
         </DialogHeader>
-        <div className="space-y-2">
+        <div className="bg-[#15171A] p-6 space-y-2">
           {templates.map((t) => (
             <div key={t.id} className="surface flex items-start justify-between gap-3 p-3">
               <div className="min-w-0">
@@ -494,9 +494,9 @@ function ManageTemplatesDialog({
             </div>
           ))}
         </div>
-        <DialogFooter className="flex-row justify-between sm:justify-between">
-          <Button variant="ghost" size="sm" onClick={onReset}>Restaurar padrões</Button>
-          <Button size="sm" onClick={onNew}>
+        <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22] flex-row justify-between sm:justify-between">
+          <Button variant="ghost" size="sm" onClick={onReset} className="text-white/40 hover:text-white hover:bg-white/5">Restaurar padrões</Button>
+          <Button size="sm" onClick={onNew} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">
             <Plus className="mr-1 h-4 w-4" /> Novo modelo
           </Button>
         </DialogFooter>
