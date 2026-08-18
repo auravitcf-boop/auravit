@@ -232,7 +232,7 @@ export function OrderForm({
           </div>
           {items.map((item, idx) => (
             <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3 group">
-              <Package className="h-4 w-4 text-[#1683F7]" />
+              <Package className="h-4 w-4 text-white/40" />
               <div className="flex-1">
                 <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
                 <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
