@@ -131,7 +131,6 @@ export function useOrderMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ["orders"] });
-    void qc.refetchQueries({ queryKey: ["orders"], type: "active" });
   };
   return {
     create: useMutation({

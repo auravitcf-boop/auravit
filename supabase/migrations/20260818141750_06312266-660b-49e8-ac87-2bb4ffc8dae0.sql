@@ -1,0 +1,1 @@
+ALTER FUNCTION public.create_order_with_items(jsonb, jsonb) SECURITY INVOKER;

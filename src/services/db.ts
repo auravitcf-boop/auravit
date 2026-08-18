@@ -388,8 +388,6 @@ export type OrderInput = {
 
 
 export async function createOrder(input: OrderInput): Promise<Order> {
-  console.log("[createOrder] Starting...", { client: input.clientName, items: input.items.length, input });
-  
   const items = input.items.map((it) => ({
     ...it,
     itemDiscountType: it.itemDiscountType ?? "none",
@@ -416,50 +414,27 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
 
-  console.log("[createOrder] Inserting order row:", orderRow);
-  const { data: order, error } = await supabase
-    .from("orders")
-    .insert(orderRow)
-    .select()
-    .maybeSingle();
+  const itemRows = items.map((it) => ({
+    product_id: it.productId ?? null,
+    name: it.name,
+    price: it.price,
+    quantity: it.quantity,
+    variant: it.variant ?? "box",
+    doses_per_unit: it.dosesPerUnit,
+    weeks_per_dose: it.weeksPerDose,
+    item_discount_type: it.itemDiscountType ?? "none",
+    item_discount_value: it.itemDiscountValue ?? 0,
+    line_total: it.lineTotal ?? 0,
+  }));
 
-  if (error || !order) {
-    console.error("[createOrder] Error inserting order:", error);
-    throw error || new Error("Falha ao criar o pedido base");
-  }
+  const { data: orderId, error } = await (supabase as any).rpc("create_order_with_items", {
+    p_order: orderRow,
+    p_items: itemRows,
+  });
+  if (error) throw error;
+  if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
 
-  console.log("[createOrder] Order row inserted, ID:", order.id);
-
-  if (items.length) {
-    const rows = items.map((it) => ({
-      order_id: order.id,
-      product_id: it.productId ?? null,
-      name: it.name,
-      price: it.price,
-      quantity: it.quantity,
-      variant: it.variant ?? "unit",
-      doses_per_unit: it.dosesPerUnit,
-      weeks_per_dose: it.weeksPerDose,
-      item_discount_type: it.itemDiscountType ?? "none",
-      item_discount_value: it.itemDiscountValue ?? 0,
-      line_total: it.lineTotal ?? 0,
-    }));
-    
-    console.log("[createOrder] Inserting order items:", rows.length);
-    const { error: e2 } = await supabase.from("order_items").insert(rows);
-    
-    if (e2) {
-      console.error("[createOrder] Error inserting order items:", e2);
-      // Clean up orphaned order
-      await supabase.from("orders").delete().eq("id", order.id);
-      throw e2;
-    }
-    console.log("[createOrder] Order items inserted successfully");
-  }
-  
-  const finalOrder = mapOrder(order, items);
-  console.log("[createOrder] Success:", finalOrder.id);
-  return finalOrder;
+  return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
 }
 
 export async function updateOrderStatus(id: string, status: Order["status"]) {
