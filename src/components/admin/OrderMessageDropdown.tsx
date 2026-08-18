@@ -130,7 +130,7 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content glass-strong w-64 border-white/10">
+        <DropdownMenuContent align="end" className="admin-shell-content glass-strong w-64 border-white/10 p-1">
           <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
             Modelos de Mensagem
           </div>
@@ -161,7 +161,7 @@ export function OrderMessageDropdown({
           ))}
           <DropdownMenuSeparator className="bg-white/5" />
           <DropdownMenuItem 
-            className="text-white/60 focus:bg-white/5 focus:text-white"
+            className="text-white/60 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white cursor-pointer"
             onClick={() => setIsAdding(true)}
           >
             <Plus className="mr-2 h-3.5 w-3.5" />

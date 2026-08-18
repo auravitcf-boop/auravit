@@ -77,7 +77,7 @@ function HeaderComponent() {
              <ShoppingBag className="mr-1.5 inline h-4 w-4" />
              <span className="hidden sm:inline">Carrinho</span>
              {cartCount > 0 && (
-               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#151718] px-1 text-[10px] font-semibold text-white">
                  {cartCount}
                </span>
              )}

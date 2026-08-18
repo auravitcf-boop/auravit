@@ -456,7 +456,7 @@ div[cmdk-root]:has(.rotas-shell) {
   --border: rgba(255, 255, 255, 0.1) !important;
   --input: rgba(255, 255, 255, 0.1) !important;
   --primary: #ffffff !important;
-  --primary-foreground: #ffffff !important;
+  --primary-foreground: #15171A !important;
   --secondary: rgba(255, 255, 255, 0.05) !important;
   --secondary-foreground: #F1F3F5 !important;
   --accent: rgba(255, 255, 255, 0.1) !important;
