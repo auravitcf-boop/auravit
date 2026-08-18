@@ -902,7 +902,7 @@ function OrderFormDialog({
                 </div>
                 <div className="space-y-1">
                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Observações</Label>
-                  <Textarea value={notes} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)} placeholder="Instruções de entrega, referências, horários..." className="min-h-[100px] border-white/10 bg-white/5 text-[#f1f3f5]" />
+                  <Textarea value={notes} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)} placeholder="Instruções de entrega, referências, horários..." className="min-h-[100px] border-white/10 bg-white/5 text-white" />
                 </div>
               </Section>
             </div>
