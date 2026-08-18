@@ -92,6 +92,36 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro">("pix");
   const [installments, setInstallments] = useState(1);
 
+  // Persistence for buyer data
+  useEffect(() => {
+    const saved = localStorage.getItem("auravit:checkout:buyer");
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        if (data.name) setName(data.name);
+        if (data.email) setEmail(data.email);
+        if (data.phone) setPhone(data.phone);
+        if (data.cpf) setCpf(data.cpf);
+        // Also restore address if available
+        if (data.cep) setCep(data.cep);
+        if (data.street) setStreet(data.street);
+        if (data.number) setNumber(data.number);
+        if (data.complement) setComplement(data.complement);
+        if (data.district) setDistrict(data.district);
+        if (data.city) setCity(data.city);
+        if (data.uf) setUf(data.uf);
+      } catch (e) {
+        console.error("Error loading saved buyer data", e);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const data = { name, email, phone, cpf, cep, street, number, complement, district, city, uf };
+    localStorage.setItem("auravit:checkout:buyer", JSON.stringify(data));
+  }, [name, email, phone, cpf, cep, street, number, complement, district, city, uf]);
+
+
   useEffect(() => {
     if (session?.user?.email) setEmail((e) => e || session.user.email || "");
     if (myClient) {
