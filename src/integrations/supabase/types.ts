@@ -31,6 +31,7 @@ export type Database = {
           fee_debit: number | null
           id: number
           updated_at: string | null
+          whatsapp_template: string | null
         }
         Insert: {
           fee_credit_10x?: number | null
@@ -48,6 +49,7 @@ export type Database = {
           fee_debit?: number | null
           id?: number
           updated_at?: string | null
+          whatsapp_template?: string | null
         }
         Update: {
           fee_credit_10x?: number | null
@@ -65,6 +67,7 @@ export type Database = {
           fee_debit?: number | null
           id?: number
           updated_at?: string | null
+          whatsapp_template?: string | null
         }
         Relationships: []
       }
@@ -730,6 +733,7 @@ export type Database = {
           subtotal: number
           total: number
           updated_at: string
+          whatsapp_template: string | null
         }
         Insert: {
           client_id?: string | null
@@ -751,6 +755,7 @@ export type Database = {
           subtotal?: number
           total?: number
           updated_at?: string
+          whatsapp_template?: string | null
         }
         Update: {
           client_id?: string | null
@@ -772,6 +777,7 @@ export type Database = {
           subtotal?: number
           total?: number
           updated_at?: string
+          whatsapp_template?: string | null
         }
         Relationships: [
           {

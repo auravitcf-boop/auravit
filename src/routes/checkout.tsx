@@ -284,7 +284,7 @@ function CheckoutPage() {
                             paymentMethod === "debito" ? "Cartão de Débito" : "Dinheiro";
 
       let message = "";
-      const template = appSettings?.whatsappTemplate;
+      const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
 
       if (template) {
         message = template

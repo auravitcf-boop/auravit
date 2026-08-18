@@ -143,6 +143,7 @@ function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []
     paymentReceived: !!r.payment_received,
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     statusHistory: history,
+    whatsapp_template: r.whatsapp_template ?? null,
   };
 }
 
@@ -359,7 +360,7 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 export async function listOrders(): Promise<Order[]> {
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*), deliverers(name)")
+    .select("*, order_items(*), deliverers(name), whatsapp_template")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r: any) =>
@@ -386,6 +387,7 @@ export type OrderInput = {
   paymentMethod?: PaymentMethod | null;
   createdAt?: number | null;
   deliveryDate?: string | null;
+  whatsapp_template?: string | null;
 };
 
 
@@ -414,6 +416,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
     delivery_date: input.deliveryDate ?? null,
+    whatsapp_template: (await getAppSettings()).whatsappTemplate,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
 

@@ -120,6 +120,7 @@ export type Order = {
   paymentReceived?: boolean;
   paymentMethod?: PaymentMethod | null;
   statusHistory?: OrderStatusHistory[];
+  whatsapp_template?: string | null;
 };
 
 export type Deliverer = {
