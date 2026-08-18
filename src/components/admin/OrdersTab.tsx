@@ -181,7 +181,7 @@ export function OrdersTab() {
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
+                              <div className="truncate text-sm font-bold text-white">{o.clientName}</div>
                               <div className="num mt-0.5 text-[10px] text-[#8b9198] whitespace-nowrap">
                                 {formatDate(o.createdAt)}
                               </div>
