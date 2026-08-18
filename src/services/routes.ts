@@ -13,6 +13,7 @@ export type RouteStop = {
   position: number;
   done: boolean;
   notes?: string;
+  installments?: number | null;
 };
 
 export type DeliveryRoute = {
@@ -43,6 +44,7 @@ function mapStop(r: any): RouteStop {
     position: Number(r.position ?? 0),
     done: !!r.done,
     notes: r.notes ?? "",
+    installments: r.installments != null ? Number(r.installments) : null,
   };
 }
 
@@ -93,7 +95,7 @@ export type RouteInput = {
   notes?: string;
 };
 
-export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { id?: string; done?: boolean };
+export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { id?: string; done?: boolean; installments?: number | null };
 
 export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<DeliveryRoute> {
   const row = {
@@ -134,6 +136,7 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
       position: i,
       done: s.done ?? false,
       notes: s.notes ?? "",
+      installments: s.installments ?? null,
     }));
     const { error } = await (supabase as any).from("delivery_route_stops").insert(payload);
     if (error) {
@@ -183,10 +186,13 @@ export async function setStopDone(id: string, done: boolean) {
   if (error) throw error;
 }
 
-export async function updateStopPayment(id: string, paymentMethod: PaymentMethod) {
+export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null) {
   const { error } = await (supabase as any)
     .from("delivery_route_stops")
-    .update({ payment_method: paymentMethod })
+    .update({ 
+      payment_method: paymentMethod,
+      installments: installments ?? null
+    })
     .eq("id", id);
   if (error) throw error;
 }

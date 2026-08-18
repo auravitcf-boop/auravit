@@ -160,9 +160,11 @@ function RotasPage() {
                   <div className="space-y-4">
                     {r.stops.map((s, i) => (
                       <StopCard key={s.id} index={i} clientName={s.clientName} whatsapp={s.whatsapp}
-                        address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} done={s.done}
+                        address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} 
+                        installments={s.installments ?? undefined} done={s.done}
                         onToggleDone={() => stopDone.mutate({ id: s.id, done: !s.done })}
-                        onUpdatePayment={(method) => updatePayment.mutate({ id: s.id, method })} />
+                        onUpdatePayment={(method) => updatePayment.mutate({ id: s.id, method, installments: s.installments })}
+                        onUpdateInstallments={(n) => updatePayment.mutate({ id: s.id, method: (s.paymentMethod as any) || 'pix', installments: n })} />
                     ))}
                   </div>
                 </section>

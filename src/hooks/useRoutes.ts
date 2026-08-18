@@ -35,7 +35,8 @@ export function useRouteMutations() {
       onSuccess: invalidate,
     }),
     updatePayment: useMutation({
-      mutationFn: ({ id, method }: { id: string; method: PaymentMethod }) => updateStopPayment(id, method),
+      mutationFn: ({ id, method, installments }: { id: string; method: PaymentMethod; installments?: number | null }) => 
+        updateStopPayment(id, method, installments),
       onSuccess: invalidate,
     }),
     updateSecurity: useMutation({
