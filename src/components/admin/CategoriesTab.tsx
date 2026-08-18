@@ -189,11 +189,11 @@ export function CategoriesTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="h-9 border-white/10 bg-[#1B1E22] text-[#f1f3f5] placeholder:text-[#8b9198] focus:ring-1 focus:ring-[#1683f7] pl-9 text-sm" />
+            placeholder="Buscar categorias..." className="h-9 border-white/10 bg-[#1B1E22] text-[#f1f3f5] placeholder:text-[#8b9198] focus:ring-1 focus:ring-white/20 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
-          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-6 shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-6 shadow-lg">
             <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
           </Button>
         </div>
@@ -223,10 +223,10 @@ export function CategoriesTab() {
                     </div>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => { setAddSubFor(r.name); setNewSubName(""); }}
-                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#1683f7]"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
                         aria-label="Adicionar subcategoria"><Plus className="h-4 w-4" /></button>
                       <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#1683f7]"
+                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
                         aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => setToDelete(r.name)}
                         className="rounded-lg p-2 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400"
@@ -282,7 +282,7 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doCreate} className="bg-[#1683f7] hover:bg-[#1683f7]/90 text-white font-bold px-8">Criar</Button>
+            <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -299,7 +299,7 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doRename} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Salvar</Button>
+            <Button onClick={doRename} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -308,7 +308,7 @@ export function CategoriesTab() {
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#1683F7]">Adicionando em: {addSubFor}</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Adicionando em: {addSubFor}</p>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
               <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
@@ -316,7 +316,7 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doCreateSub} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Criar</Button>
+            <Button onClick={doCreateSub} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -332,7 +332,7 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doRenameSub} className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8">Salvar</Button>
+            <Button onClick={doRenameSub} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
