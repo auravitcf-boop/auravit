@@ -397,7 +397,7 @@ function OrderExpanded({
           {items.map((it) => (
             <li key={it.id} className="flex items-center justify-between rounded-xl bg-white/[0.03] p-3 border border-white/5">
               <div className="min-w-0">
-                <div className="text-xs font-bold text-[#f1f3f5]">{it.name}</div>
+                <div className="text-xs font-bold text-white">{it.name}</div>
                 <div className="num text-[10px] text-[#8b9198]">
                   {it.quantity} × {brl(it.price)}
                 </div>
