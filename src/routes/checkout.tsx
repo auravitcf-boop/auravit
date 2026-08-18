@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
-import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs } from "@/hooks/useDb";
+import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs, useAppSettings } from "@/hooks/useDb";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -60,6 +60,7 @@ function CheckoutPage() {
   const { data: myClient } = useMyClient();
   const { update: updateMyClient } = useMyClientMutations();
   const { data: deliveryConfigs = [] } = useDeliveryConfigs();
+  const { data: appSettings } = useAppSettings();
 
   const [cart, setCart] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -422,6 +423,56 @@ function CheckoutPage() {
                     </span>
                   </span>
                 </label>
+                <section className="glass space-y-4 rounded-3xl p-5">
+                  <h2 className="font-display text-base font-semibold">Forma de Pagamento</h2>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {[
+                      { id: "pix", label: "Pix", icon: "📱" },
+                      { id: "cartao", label: "Crédito", icon: "💳" },
+                      { id: "debito", label: "Débito", icon: "💳" },
+                      { id: "dinheiro", label: "Dinheiro", icon: "💵" },
+                    ].map((method) => (
+                      <button
+                        key={method.id}
+                        type="button"
+                        onClick={() => setPaymentMethod(method.id as any)}
+                        className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
+                          paymentMethod === method.id
+                            ? "border-primary bg-primary/5 ring-1 ring-primary"
+                            : "border-border/60 hover:bg-secondary/40"
+                        }`}
+                      >
+                        <span className="text-xl">{method.icon}</span>
+                        <span className="text-xs font-medium">{method.label}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {paymentMethod === "cartao" && (
+                    <div className="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <Label htmlFor="installments">Escolha as parcelas</Label>
+                      <select
+                        id="installments"
+                        value={installments}
+                        onChange={(e) => setInstallments(Number(e.target.value))}
+                        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      >
+                        <option value="" disabled>Selecione o número de parcelas</option>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
+                          const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
+                          const feeRate = (appSettings as any)?.[feeKey] ?? 0;
+                          const totalComTaxa = total / (1 - (feeRate / 100));
+                          const valorParcela = totalComTaxa / n;
+                          return (
+                            <option key={n} value={n}>
+                              {n}x de {brl(valorParcela)}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                  )}
+                </section>
               </section>
             </div>
 
