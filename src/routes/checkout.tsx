@@ -205,28 +205,14 @@ function CheckoutPage() {
     const text = encodeURIComponent(message);
     const phone = STORE_WHATSAPP ? digitsOnly(STORE_WHATSAPP) : "";
     
-    // Tentativa 1: wa.me (atalho mais comum)
+    // O usuário solicitou explicitamente o uso do redirecionamento direto via wa.me
+    // que aponta internamente para https://api.whatsapp.com/send/?phone=...
     const url = phone 
       ? `https://wa.me/${phone}?text=${text}`
       : `https://wa.me/?text=${text}`;
     
-    // Tentativa 2: api.whatsapp.com (fallback se wa.me falhar)
-    const fallbackUrl = phone
-      ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}`
-      : `https://api.whatsapp.com/send?text=${text}`;
-
-    try {
-      // Tentar abrir em nova aba primeiro
-      const newWin = window.open(url, "_blank", "noopener,noreferrer");
-      
-      // Se o navegador bloqueou o popup ou a aba não abriu, redireciona na mesma aba
-      if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
-        window.location.href = url;
-      }
-    } catch (e) {
-      // Fallback final: usar o domínio alternativo na mesma aba
-      window.location.href = fallbackUrl;
-    }
+    // Redirecionamento direto na mesma aba para evitar bloqueios de popup/cross-origin
+    window.location.href = url;
   };
 
 
