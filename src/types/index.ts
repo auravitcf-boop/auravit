@@ -136,9 +136,9 @@ export type PaymentMethod = "pix" | "cartao" | "dinheiro" | "debito";
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   pix: "Pix",
-  cartao: "Cartão de Crédito",
+  cartao: "Crédito",
   dinheiro: "Dinheiro",
-  debito: "Cartão de Débito",
+  debito: "Débito",
 };
 
 export type Expense = {

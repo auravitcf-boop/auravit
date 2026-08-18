@@ -95,7 +95,7 @@ export function StopCard({
               <summary className="flex cursor-pointer list-none items-center justify-between p-3 transition hover:bg-white/5">
                 <div className="flex items-center gap-2">
                   <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Simulação de Crédito (Taxas Auravit)
+                    Simulação de Crédito
                   </p>
                   <Calculator className="h-3 w-3 text-white/20" />
                 </div>
