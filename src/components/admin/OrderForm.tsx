@@ -350,16 +350,16 @@ export function OrderForm({
             <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-white focus:ring-white/20">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
-              <SelectItem value="pix" className="focus:bg-white/10 focus:text-[#F1F3F5]">Pix</SelectItem>
-              <SelectItem value="dinheiro" className="focus:bg-white/10 focus:text-[#F1F3F5]">Dinheiro</SelectItem>
-              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-[#F1F3F5]">Crédito</SelectItem>
-              <SelectItem value="debito" className="focus:bg-white/10 focus:text-[#F1F3F5]">Débito</SelectItem>
+            <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
+              <SelectItem value="pix" className="focus:bg-white/10 focus:text-white">Pix</SelectItem>
+              <SelectItem value="dinheiro" className="focus:bg-white/10 focus:text-white">Dinheiro</SelectItem>
+              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-white">Crédito</SelectItem>
+              <SelectItem value="debito" className="focus:bg-white/10 focus:text-white">Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex gap-3">
-          <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
           <Button 
             className="bg-white/10 hover:bg-white/15 text-white font-bold px-8 shadow-lg border border-white/10" 
             onClick={handleCreateOrder}
