@@ -10,9 +10,6 @@ export type RouteStop = {
   address: string;
   amount: number;
   paymentMethod?: PaymentMethod | null;
-  paymentMethod2?: PaymentMethod | null;
-  amount2?: number | null;
-  installments2?: number | null;
   position: number;
   done: boolean;
   notes?: string;
@@ -44,9 +41,6 @@ function mapStop(r: any): RouteStop {
     address: r.address ?? "",
     amount: Number(r.amount ?? 0),
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
-    paymentMethod2: (r.payment_method_2 ?? null) as PaymentMethod | null,
-    amount2: r.amount_2 != null ? Number(r.amount_2) : null,
-    installments2: r.installments_2 != null ? Number(r.installments_2) : null,
     position: Number(r.position ?? 0),
     done: !!r.done,
     notes: r.notes ?? "",
@@ -101,14 +95,7 @@ export type RouteInput = {
   notes?: string;
 };
 
-export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { 
-  id?: string; 
-  done?: boolean; 
-  installments?: number | null;
-  paymentMethod2?: PaymentMethod | null;
-  amount2?: number | null;
-  installments2?: number | null;
-};
+export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { id?: string; done?: boolean; installments?: number | null };
 
 export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<DeliveryRoute> {
   const row = {
@@ -146,9 +133,6 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
       address: s.address ?? "",
       amount: Number(s.amount) || 0,
       payment_method: s.paymentMethod ?? null,
-      payment_method_2: s.paymentMethod2 ?? null,
-      amount_2: s.amount2 ?? null,
-      installments_2: s.installments2 ?? null,
       position: i,
       done: s.done ?? false,
       notes: s.notes ?? "",
@@ -202,22 +186,12 @@ export async function setStopDone(id: string, done: boolean) {
   if (error) throw error;
 }
 
-export async function updateStopPayment(
-  id: string, 
-  paymentMethod: PaymentMethod, 
-  installments?: number | null,
-  paymentMethod2?: PaymentMethod | null,
-  amount2?: number | null,
-  installments2?: number | null
-) {
+export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null) {
   const { error } = await (supabase as any)
     .from("delivery_route_stops")
     .update({ 
       payment_method: paymentMethod,
-      installments: installments ?? null,
-      payment_method_2: paymentMethod2 ?? null,
-      amount_2: amount2 ?? null,
-      installments_2: installments2 ?? null
+      installments: installments ?? null
     })
     .eq("id", id);
   if (error) throw error;

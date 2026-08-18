@@ -161,35 +161,10 @@ function RotasPage() {
                     {r.stops.map((s, i) => (
                       <StopCard key={s.id} index={i} clientName={s.clientName} whatsapp={s.whatsapp}
                         address={s.address} amount={s.amount} paymentMethod={s.paymentMethod} 
-                        installments={s.installments ?? undefined} 
-                        paymentMethod2={s.paymentMethod2}
-                        amount2={s.amount2}
-                        installments2={s.installments2}
-                        done={s.done}
+                        installments={s.installments ?? undefined} done={s.done}
                         onToggleDone={() => stopDone.mutate({ id: s.id, done: !s.done })}
-                        onUpdatePayment={(method) => updatePayment.mutate({ 
-                          id: s.id, method, 
-                          installments: s.installments,
-                          method2: s.paymentMethod2,
-                          amount2: s.amount2,
-                          installments2: s.installments2
-                        })}
-                        onUpdateInstallments={(n) => updatePayment.mutate({ 
-                          id: s.id, method: (s.paymentMethod as any) || 'pix', 
-                          installments: n,
-                          method2: s.paymentMethod2,
-                          amount2: s.amount2,
-                          installments2: s.installments2
-                        })}
-                        onUpdateMultiPayment={(data) => updatePayment.mutate({
-                          id: s.id,
-                          method: (s.paymentMethod as any) || 'pix',
-                          installments: s.installments,
-                          method2: data.method2,
-                          amount2: data.amount2,
-                          installments2: data.installments2
-                        })}
-                      />
+                        onUpdatePayment={(method) => updatePayment.mutate({ id: s.id, method, installments: s.installments })}
+                        onUpdateInstallments={(n) => updatePayment.mutate({ id: s.id, method: (s.paymentMethod as any) || 'pix', installments: n })} />
                     ))}
                   </div>
                 </section>
