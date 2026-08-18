@@ -111,14 +111,13 @@ export function StopCard({
                     const valorParcela = totalComTaxa / parcela;
                     
                     return (
-                      <div key={parcela} className="flex items-center justify-between border-b border-white/5 py-1.5 last:border-0">
-                        <div className="flex items-center gap-2">
+                      <div key={parcela} className="flex items-center gap-4 border-b border-white/5 py-1.5 last:border-0">
+                        <div className="flex w-6 items-center">
                           <span className="text-white/50">{parcela}x</span>
-                          {parcela === 1 && <span className="text-[9px] uppercase text-brand/60 font-bold">À vista</span>}
                         </div>
-                        <div className="flex items-center gap-3">
-                          <ArrowRight className="h-2.5 w-2.5 text-white/10" />
-                          <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}/mês</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-white/90 tabular-nums">{brl(valorParcela)}</span>
+                          {parcela === 1 && <span className="text-[9px] uppercase text-brand/60 font-bold ml-1">À vista</span>}
                         </div>
                       </div>
                     );
