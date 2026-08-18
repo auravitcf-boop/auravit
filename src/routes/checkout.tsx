@@ -205,14 +205,12 @@ function CheckoutPage() {
     const text = encodeURIComponent(message);
     const phone = STORE_WHATSAPP ? digitsOnly(STORE_WHATSAPP) : "";
     
-    // O usuário solicitou explicitamente o uso do redirecionamento direto via wa.me
-    // que aponta internamente para https://api.whatsapp.com/send/?phone=...
+    // Usamos api.whatsapp.com/send para maior compatibilidade com caracteres especiais e emojis
     const url = phone 
-      ? `https://wa.me/${phone}?text=${text}`
-      : `https://wa.me/?text=${text}`;
+      ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}`
+      : `https://api.whatsapp.com/send?text=${text}`;
     
-    // Redirecionamento direto na mesma aba para evitar bloqueios de popup/cross-origin
-    window.location.href = url;
+    window.open(url, "_blank");
   };
 
 
