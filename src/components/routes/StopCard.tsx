@@ -94,46 +94,51 @@ export function StopCard({
         <div className="mt-3 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
           {paymentMethod === "cartao" ? (
             <div className="p-3">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Escolha as Parcelas
-                </p>
-                <Calculator className="h-3 w-3 text-white/20" />
-              </div>
-              <div className="grid gap-1">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
-                  const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
-                  const feeRate = (fees as any)?.[feeKey] ?? 0;
-                  
-                  const totalComTaxa = amount / (1 - (feeRate / 100));
-                  const valorParcela = totalComTaxa / parcela;
-                  const isSelected = installments === parcela;
-                  
-                  return (
-                    <button 
-                      key={parcela} 
-                      type="button"
-                      onClick={() => onUpdateInstallments?.(parcela)}
-                      className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
-                        isSelected 
-                          ? "border-primary bg-primary/20 text-white font-semibold shadow-lg shadow-primary/10" 
-                          : "border-white/5 bg-white/[0.02] text-white/90 hover:bg-white/10"
-                      }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="flex w-6 items-center">
-                          <span className={isSelected ? "text-white" : "text-white/50"}>{parcela}x</span>
+              <details className="group" open={!installments}>
+                <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
+                  <div className="flex items-center gap-2">
+                    <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      {installments ? `Parcelas: ${installments}x` : "Escolha as Parcelas"}
+                    </p>
+                  </div>
+                  <ChevronDown className="h-3 w-3 text-white/20 transition-transform group-open:rotate-180" />
+                </summary>
+                
+                <div className="grid gap-1 mt-3">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
+                    const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
+                    const feeRate = (fees as any)?.[feeKey] ?? 0;
+                    
+                    const totalComTaxa = amount / (1 - (feeRate / 100));
+                    const valorParcela = totalComTaxa / parcela;
+                    const isSelected = installments === parcela;
+                    
+                    return (
+                      <button 
+                        key={parcela} 
+                        type="button"
+                        onClick={() => onUpdateInstallments?.(parcela)}
+                        className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
+                          isSelected 
+                            ? "border-primary bg-primary/20 text-white font-semibold shadow-lg shadow-primary/10" 
+                            : "border-white/5 bg-white/[0.02] text-white/90 hover:bg-white/10"
+                        }`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="flex w-6 items-center">
+                            <span className={isSelected ? "text-white" : "text-white/50"}>{parcela}x</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold tabular-nums">{brl(valorParcela)}</span>
+                            {parcela === 1 && <span className={`text-[9px] uppercase font-bold ml-1 ${isSelected ? "text-white/80" : "text-brand/60"}`}>À vista</span>}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold tabular-nums">{brl(valorParcela)}</span>
-                          {parcela === 1 && <span className={`text-[9px] uppercase font-bold ml-1 ${isSelected ? "text-white/80" : "text-brand/60"}`}>À vista</span>}
-                        </div>
-                      </div>
-                      {isSelected && <ShieldCheck className="h-4 w-4 text-primary" />}
-                    </button>
-                  );
-                })}
-              </div>
+                        {isSelected && <ShieldCheck className="h-4 w-4 text-primary" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
             </div>
           ) : (
             <div className="p-3">
