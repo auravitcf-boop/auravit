@@ -128,10 +128,17 @@ function AuthPage() {
         
         if (signInError) throw signInError;
         
-        // Pequeno delay para garantir persistência antes do redirect hard
-        setTimeout(() => {
+        // Garante que a sessão foi persistida localmente antes do redirecionamento
+        const { data: { session: newSession } } = await supabase.auth.getSession();
+        
+        if (newSession) {
           window.location.href = "/rotas";
-        }, 100);
+        } else {
+          // Fallback caso a sessão demore a registrar
+          setTimeout(() => {
+            window.location.href = "/rotas";
+          }, 500);
+        }
         return;
       } else {
         const { error } = await supabase.auth.signUp({
