@@ -187,7 +187,7 @@ export function StopCard({
             </a>
             {onToggleDone && (
               <button onClick={onToggleDone}
-                className={`ml-auto flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-primary/40 bg-primary/20 text-white hover:bg-primary/30`}>
+                className={`ml-auto flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-white/20 bg-white/10 text-white hover:bg-white/20`}>
                 Marcar como entregue
               </button>
             )}

@@ -66,9 +66,9 @@
   --radius: 1rem;
 
   /* Auravit — paleta oficial da marca (azul vibrante + verde folha) */
-  --brand: #ffffff;            /* Neutralizado — removido azul Auravit */
-  --brand-strong: oklch(0.48 0.20 255);     /* #004a9a — azul profundo */
-  --brand-soft: oklch(0.96 0.03 250);       /* #e6efff — lavado */
+  --brand: #ffffff;
+  --brand-strong: #ffffff;
+  --brand-soft: rgba(255, 255, 255, 0.05);
   --leaf: oklch(0.74 0.19 130);             /* #86c232 — verde folha */
   --leaf-strong: oklch(0.66 0.20 130);      /* verde mais intenso */
   --leaf-soft: oklch(0.96 0.05 130);        /* #edf7db */
@@ -564,9 +564,11 @@ div[cmdk-root]:has(.rotas-shell) {
 .admin-shell [data-highlighted],
 .rotas-shell [data-highlighted],
 .admin-shell [data-selected="true"],
-.rotas-shell [data-selected="true"] {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  color: #F1F3F5 !important;
+.rotas-shell [data-selected="true"],
+.admin-shell [aria-selected="true"],
+.rotas-shell [aria-selected="true"] {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
 }
 
 /* Ensure Radix Portal inherits variables even if it's a direct child of body */
@@ -578,9 +580,9 @@ body > [data-radix-portal] {
 .admin-shell, .rotas-shell, [data-radix-portal] {
   --ring: transparent !important;
   --accent: rgba(255, 255, 255, 0.1) !important;
-  --accent-foreground: #F1F3F5 !important;
-  --primary: #1B1E22 !important;
-  --primary-foreground: #F1F3F5 !important;
+  --accent-foreground: #ffffff !important;
+  --primary: #ffffff !important;
+  --primary-foreground: #15171A !important;
 }
 
 /* Hard reset for blue backgrounds and borders in administrative contexts */
