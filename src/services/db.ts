@@ -114,7 +114,11 @@ function mapClient(r: any): Client {
     complement: r.complement ?? "",
     neighborhood: r.neighborhood ?? "",
     city: r.city ?? "",
-    state: r.state ?? ""
+    state: r.state ?? "",
+    googleContactId: r.google_contact_id ?? null,
+    googleSyncStatus: r.google_sync_status ?? 'no_connection',
+    lastGoogleSyncAt: r.last_google_sync_at ? new Date(r.last_google_sync_at).getTime() : null,
+    googleSyncError: r.google_sync_error ?? null
   };
 }
 
