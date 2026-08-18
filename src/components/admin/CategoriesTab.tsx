@@ -249,7 +249,7 @@ export function CategoriesTab() {
                                 </div>
                                 <div className="flex items-center gap-0.5">
                                   <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
-                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-[#1683f7]" aria-label="Renomear">
+                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-white" aria-label="Renomear">
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                   <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
