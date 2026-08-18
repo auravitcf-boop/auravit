@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Em todos os pedidos deve ter 3 pontinhos vertical com modelo de mensagens para enviar para o cliente 
+// Execute esta instrucao no projeto: Verifique todo o código por completo, pois ainda continua azul 
 
 // Exemplo: 
 // >> Confirmação de Pedido 
