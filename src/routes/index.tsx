@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Então, ajuste os cards e todos os componentes para versão mobile, dependendo ainda corta....
+// Execute esta instrucao no projeto: Mas faça uma otimização mas que fique organizado, nada apertado e nem nada em cima do outro.
 // Reforcei o CSS com seletores de atributo [role="listbox"], [role="menu"] e cmdk para garantir que nenhum portal escape do tema Charcoal Dark.
 // Assim como em novo produto, em categoria, marca também está com a identidade visual antiga
 // Permissões de banco de dados para /rotas corrigidas (GRANT + RLS)
