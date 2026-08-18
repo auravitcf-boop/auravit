@@ -203,39 +203,6 @@ function ProductGridComponent() {
             </div>
           </details>
         </aside>
-          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                </svg>
-              </div>
-              <h2 className="font-display font-bold text-foreground">Filtros</h2>
-            </div>
-            
-            <div>
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">Categorias</h3>
-              <div className="space-y-1">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-all ${
-                      activeCategory === cat 
-                        ? "bg-black text-white font-semibold shadow-md shadow-black/20" 
-                        : "text-muted-foreground hover:bg-white hover:text-foreground"
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    <span className={`text-[10px] rounded-full px-1.5 py-0.5 ${activeCategory === cat ? "bg-white/20" : "bg-muted"}`}>
-                      {cat === "Todos" ? products.length : products.filter(p => p.category === cat).length}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </aside>
 
         {/* Main Content */}
         <div className="flex-1 space-y-8">
