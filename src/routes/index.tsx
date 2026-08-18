@@ -1,13 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Header } from "@/routes/produto.$id";
-import { Hero } from "@/routes/index"; // Not available, will define inline if needed or check if it was moved
-import { ProductGrid } from "@/routes/index"; // Not available
-import { Footer } from "@/routes/index"; // Not available
-import { CookieConsent } from "@/components/lgpd/LgpdBanner"; // Best match for LGPD
-
-// Definition of Hero, ProductGrid, Footer might be missing because index.tsx was overwritten incorrectly.
-// I will reconstruct a functional Index based on common patterns in the app.
-
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
 import { Link } from "@tanstack/react-router";
