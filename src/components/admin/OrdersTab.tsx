@@ -780,24 +780,24 @@ function OrderFormDialog({
                         items.map((it) => (
                           <tr key={it._key} className="group hover:bg-white/[0.02]">
                             <td className="px-4 py-3">
-                              <div className="font-bold text-[#f1f3f5]">{it.name}</div>
+                              <div className="font-bold text-white">{it.name}</div>
                               <div className="text-[10px] text-[#8b9198]">
                                 {it.variant === "box" ? "Caixa" : "Ampola"}
                               </div>
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2">
-                                <button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                                <button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-white/40 hover:bg-white/10 hover:text-white">
                                   <Minus className="h-3 w-3" />
                                 </button>
-                                <span className="num w-6 text-center font-bold text-[#f1f3f5]">{it.quantity}</span>
-                                <button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                                <span className="num w-6 text-center font-bold text-white">{it.quantity}</span>
+                                <button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-white/40 hover:bg-white/10 hover:text-white">
                                   <Plus className="h-3 w-3" />
                                 </button>
                               </div>
                             </td>
                             <td className="px-4 py-3">
-                              <Input type="number" min={0} step="0.01" value={it.price} onChange={(e) => patch(it._key, { price: Number(e.target.value) })} className="h-8 w-24 border-white/10 bg-white/5 text-[13px] text-[#f1f3f5]" />
+                              <Input type="number" min={0} step="0.01" value={it.price} onChange={(e) => patch(it._key, { price: Number(e.target.value) })} className="h-8 w-24 border-white/10 bg-white/5 text-[13px] text-white" />
                             </td>
                             <td className="px-4 py-3 num font-bold text-[#f1f3f5]">
                               {brl(computeLineTotal(it))}
