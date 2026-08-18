@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import {
   AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp,
