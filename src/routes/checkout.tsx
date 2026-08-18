@@ -91,6 +91,8 @@ function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro">("pix");
   const [installments, setInstallments] = useState(1);
+  const [installmentsOpen, setInstallmentsOpen] = useState(true);
+
 
   // Persistence for buyer data
   useEffect(() => {
@@ -500,8 +502,9 @@ function CheckoutPage() {
 
                   {paymentMethod === "cartao" && (
                     <div className="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <details className="group" open={!installments || installments === 1}>
+                      <details className="group" open={installmentsOpen} onToggle={(e) => setInstallmentsOpen((e.target as HTMLDetailsElement).open)}>
                         <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
+
                           <Label className="cursor-pointer text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
                             {installments > 1 ? `Parcelas: ${installments}x` : "Selecione o número de parcelas"}
                           </Label>
@@ -522,8 +525,9 @@ function CheckoutPage() {
                                 type="button"
                                 onClick={() => {
                                   setInstallments(n);
-                                  // Auto-close on selection if desired, though <details> needs manual toggle or state
+                                  setInstallmentsOpen(false);
                                 }}
+
                                 className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
                                   isSelected 
                                     ? "bg-primary text-white font-semibold shadow-lg shadow-primary/20" 

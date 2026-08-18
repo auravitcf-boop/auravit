@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Ao escolher a parcela, minimizar "Escolha as parcelas"
+// Execute esta instrucao no projeto: Ao clicar na parcela, deve minimizar a lista de parcelas
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User } from "lucide-react";
