@@ -352,8 +352,8 @@ export function OrderForm({
             <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
               <SelectItem value="pix" className="focus:bg-white/10 focus:text-[#F1F3F5]">Pix</SelectItem>
               <SelectItem value="dinheiro" className="focus:bg-white/10 focus:text-[#F1F3F5]">Dinheiro</SelectItem>
-              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-[#F1F3F5]">Cartão de Crédito</SelectItem>
-              <SelectItem value="debito" className="focus:bg-white/10 focus:text-[#F1F3F5]">Cartão de Débito</SelectItem>
+              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-[#F1F3F5]">Crédito</SelectItem>
+              <SelectItem value="debito" className="focus:bg-white/10 focus:text-[#F1F3F5]">Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>
