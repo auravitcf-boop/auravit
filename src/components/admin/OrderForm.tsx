@@ -289,10 +289,10 @@ export function OrderForm({
                   <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px] focus:ring-white/20">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
-                    <SelectItem value="none" className="focus:bg-white/10 focus:text-[#F1F3F5]">Nenhum</SelectItem>
-                    <SelectItem value="amount" className="focus:bg-white/10 focus:text-[#F1F3F5]">Fixo (R$)</SelectItem>
-                    <SelectItem value="percent" className="focus:bg-white/10 focus:text-[#F1F3F5]">Porcentagem (%)</SelectItem>
+                  <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
+                    <SelectItem value="none" className="focus:bg-white/10 focus:text-white">Nenhum</SelectItem>
+                    <SelectItem value="amount" className="focus:bg-white/10 focus:text-white">Fixo (R$)</SelectItem>
+                    <SelectItem value="percent" className="focus:bg-white/10 focus:text-white">Porcentagem (%)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -303,7 +303,8 @@ export function OrderForm({
               <div className="relative">
                 <Input 
                   type="number"
-                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7 text-white" 
+
                   value={deliveryFee} 
                   onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                 />
