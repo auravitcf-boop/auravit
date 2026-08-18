@@ -437,12 +437,15 @@
 [data-radix-portal]:has(.rotas-shell),
 [data-radix-portal] .admin-shell,
 [data-radix-portal] .rotas-shell,
+[data-radix-portal] .admin-shell-content,
 [data-radix-select-viewport]:has(.admin-shell),
 [data-radix-select-viewport]:has(.rotas-shell),
 div[role="listbox"]:has(.admin-shell),
 div[role="listbox"]:has(.rotas-shell),
 div[role="menu"]:has(.admin-shell),
 div[role="menu"]:has(.rotas-shell),
+div[role="menuitem"]:has(.admin-shell),
+div[role="menuitem"]:has(.rotas-shell),
 div[cmdk-root]:has(.admin-shell),
 div[cmdk-root]:has(.rotas-shell) {
   --background: #15171A !important;
