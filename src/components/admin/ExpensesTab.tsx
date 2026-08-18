@@ -149,11 +149,11 @@ export function ExpensesTab() {
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-0.5">
                         <button onClick={() => openEdit(e)} aria-label="Editar"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-primary">
+                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-white/10 hover:text-white">
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button onClick={() => setToDelete(e)} aria-label="Excluir"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-destructive">
+                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-400/10 hover:text-red-400">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -170,7 +170,7 @@ export function ExpensesTab() {
         <DialogContent className="glass-strong sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-xl flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-primary" />
+              <Wallet className="h-5 w-5 text-white/40" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
@@ -180,7 +180,7 @@ export function ExpensesTab() {
               <div><Label>Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" /></div>
               <div><Label>Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" /></div>
             </div>
-            <div className="rounded-lg bg-secondary/60 p-3 text-sm flex justify-between">
+            <div className="rounded-lg bg-white/5 p-3 text-sm flex justify-between border border-white/5">
               <span className="text-muted-foreground">Valor total</span>
               <span className="num font-semibold">{brl(totalPreview)}</span>
             </div>
