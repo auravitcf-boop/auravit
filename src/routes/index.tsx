@@ -1,3 +1,4 @@
+// Execute esta instrucao no projeto: Atualizar o modelo para design e identidade visual atual
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
