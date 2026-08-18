@@ -168,7 +168,10 @@ export function DashboardTab() {
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
                     <div className="num text-sm font-bold text-[#f1f3f5]">{brl(o.total)}</div>
-                    <StatusBadge status={o.status} />
+                    <div className="flex items-center gap-2">
+                      <OrderMessageDropdown order={o} />
+                      <StatusBadge status={o.status} />
+                    </div>
                   </div>
                 </li>
               ))}
