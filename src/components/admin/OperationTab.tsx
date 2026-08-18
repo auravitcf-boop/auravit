@@ -81,7 +81,7 @@ export function OperationTab() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-3">
-        <DelivererManager deliverers={deliverers} />
+        <h2 className="font-display text-lg font-bold text-[#f1f3f5]">Operação em Tempo Real</h2>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="amber" />
@@ -383,84 +383,5 @@ function QuickMessageMenu({ order }: { order: Order }) {
   );
 }
 
-// ----------------- Deliverer manager dialog -----------------
-function DelivererManager({ deliverers }: { deliverers: { id: string; name: string; phone: string; active: boolean }[] }) {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const { upsert, remove } = useDelivererMutations();
+// DelivererManager was removed in favor of Logistics Tab management
 
-  const submit = () => {
-    if (!name.trim()) { toast.error("Informe o nome"); return; }
-    upsert.mutate({ name: name.trim(), phone: phone.trim(), active: true }, {
-      onSuccess: () => { setName(""); setPhone(""); toast.success("Entregador cadastrado"); },
-    });
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 text-xs">
-          <UserCog className="mr-1.5 h-3.5 w-3.5" /> Entregadores
-          <span className="num ml-1.5 text-muted-foreground">({deliverers.length})</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle>Entregadores</DialogTitle></DialogHeader>
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <Label className="text-xs">Nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: João" />
-            </div>
-
-            <div>
-              <Label className="text-xs">Telefone</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(00) 00000-0000" />
-            </div>
-          </div>
-          <Button onClick={submit} className="w-full" size="sm">
-            <Plus className="mr-1.5 h-4 w-4" /> Adicionar
-          </Button>
-
-          <div className="max-h-64 overflow-y-auto rounded-lg border border-border/60">
-            {deliverers.length === 0 ? (
-              <div className="p-6 text-center text-xs text-muted-foreground">Nenhum entregador cadastrado.</div>
-            ) : (
-              <ul className="divide-y divide-border/60">
-                {deliverers.map((d) => (
-                  <li key={d.id} className="flex items-center justify-between gap-2 p-3">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">{d.name}</div>
-                      <div className="text-[11px] text-muted-foreground">{d.phone || "sem telefone"}</div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={d.active}
-                        onCheckedChange={(v) => upsert.mutate({ id: d.id, name: d.name, phone: d.phone, active: v })}
-                      />
-                      <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                        onClick={() => remove.mutate(d.id)}>
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-        <div className="mt-4 border-t border-white/5 pt-4">
-          <h4 className="text-[10px] font-bold uppercase tracking-wider text-white/40">Acesso do Entregador</h4>
-          <p className="mt-1 text-[11px] leading-relaxed text-white/50">
-            Os entregadores acessam suas rotas via link seguro gerado na aba de <strong>Logística</strong>. Não é necessário criar conta.
-          </p>
-        </div>
-        <DialogFooter className="mt-6">
-          <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Fechar</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-
-  );
-}
