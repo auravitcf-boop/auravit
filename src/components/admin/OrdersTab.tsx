@@ -430,12 +430,12 @@ function OrderExpanded({
           </div>
           <div className="text-right">
             <div className="num text-xs font-bold text-[#f1f3f5]">{brl(totals.total)}</div>
-            <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-[#19c987]" : "text-[#ff4d4d]"}`}>Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
+            <div className={`num text-[10px] font-medium ${profit >= 0 ? "text-white/60" : "text-white/40"}`}>Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
           </div>
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_4px_12px_rgba(22,131,247,0.3)]">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold shadow-lg">
             Salvar alterações
           </Button>
         )}
