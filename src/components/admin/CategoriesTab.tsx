@@ -23,8 +23,8 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
-        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
+        <h3 className="text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
+        {description && <p className="mt-1 text-xs text-white/40">{description}</p>}
         <div className="mt-4 h-px bg-white/10" />
       </div>
       <div className="space-y-4">
@@ -189,7 +189,7 @@ export function CategoriesTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="h-9 border-white/10 bg-[#1B1E22] text-[#f1f3f5] placeholder:text-[#8b9198] focus:ring-1 focus:ring-white/20 pl-9 text-sm" />
+            placeholder="Buscar categorias..." className="h-9 border-white/10 bg-[#1B1E22] text-white placeholder:text-white/40 focus:ring-1 focus:ring-white/20 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
@@ -216,27 +216,27 @@ export function CategoriesTab() {
                       {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                     </button>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">{r.name}</div>
-                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                      <div className="truncate text-sm font-semibold text-white">{r.name}</div>
+                      <div className="num mt-0.5 text-[11px] text-white/40">
                         {r.count} {r.count === 1 ? "produto" : "produtos"} · {subList.length} subcategoria(s)
                       </div>
                     </div>
                     <div className="flex items-center gap-0.5">
                       <button onClick={() => { setAddSubFor(r.name); setNewSubName(""); }}
-                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                        className="rounded-lg p-2 text-white/40 transition hover:bg-white/[0.08] hover:text-white"
                         aria-label="Adicionar subcategoria"><Plus className="h-4 w-4" /></button>
                       <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                        className="rounded-lg p-2 text-white/40 transition hover:bg-white/[0.08] hover:text-white"
                         aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => setToDelete(r.name)}
-                        className="rounded-lg p-2 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400"
+                        className="rounded-lg p-2 text-white/40 transition hover:bg-red-400/10 hover:text-red-400"
                         aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
                   {isOpen && (
                     <div className="border-t border-white/10 bg-[#1B1E22]/30 px-5 py-3">
                       {subList.length === 0 ? (
-                        <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
+                        <div className="text-xs text-white/40">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
                       ) : (
                         <ul className="space-y-1">
                           {subList.map((s) => {
@@ -244,16 +244,16 @@ export function CategoriesTab() {
                             return (
                               <li key={s.id} className="flex items-center justify-between rounded-lg bg-[#15171A]/50 px-3 py-2 text-sm border border-white/5">
                                 <div>
-                                  <span className="font-medium text-foreground">{s.name}</span>
-                                  <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
+                                  <span className="font-medium text-white">{s.name}</span>
+                                  <span className="ml-2 num text-[11px] text-white/40">{count} produto(s)</span>
                                 </div>
                                 <div className="flex items-center gap-0.5">
                                   <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
-                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-white" aria-label="Renomear">
+                                    className="rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white" aria-label="Renomear">
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                   <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
-                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-red-400/10 hover:text-red-400" aria-label="Excluir">
+                                    className="rounded-md p-1.5 text-white/40 hover:bg-red-400/10 hover:text-red-400" aria-label="Excluir">
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
@@ -273,15 +273,15 @@ export function CategoriesTab() {
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-white">Nova categoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome</Label>
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#1B1E22] border-white/10 text-white" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
@@ -289,16 +289,16 @@ export function CategoriesTab() {
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear categoria</DialogTitle></DialogHeader>
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-white">Renomear categoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
-              <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos e subcategorias serão atualizados.</p>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Novo nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-white" />
+              <p className="mt-1 text-[10px] text-white/40">Todos os produtos e subcategorias serão atualizados.</p>
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={doRename} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
@@ -306,16 +306,16 @@ export function CategoriesTab() {
 
       <Dialog open={!!addSubFor} onOpenChange={(o) => !o && setAddSubFor(null)}>
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-white">Nova subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Adicionando em: {addSubFor}</p>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome</Label>
+              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#1B1E22] border-white/10 text-white" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={doCreateSub} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
@@ -323,15 +323,15 @@ export function CategoriesTab() {
 
       <Dialog open={!!editingSub} onOpenChange={(o) => !o && setEditingSub(null)}>
         <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-white">Renomear subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
-              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Novo nome</Label>
+              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-white" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
-            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-white/40 hover:text-white hover:bg-white/5">Cancelar</Button>
             <Button onClick={doRenameSub} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
