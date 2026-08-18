@@ -350,7 +350,7 @@ function OrderStatusHistoryDialog({
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
                   <div className={`h-3 w-3 rounded-full border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
-                  {i < history.length - 1 && <div className="w-px flex-1 bg-border/40 mt-1" />}
+                  {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
                 </div>
                 <div className="pb-6">
                   <div className="text-xs font-bold text-foreground uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
