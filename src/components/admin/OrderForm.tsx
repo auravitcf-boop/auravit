@@ -317,7 +317,7 @@ export function OrderForm({
           <div className="flex justify-between items-end">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
-              <div className="text-2xl font-bold tracking-tight text-[#1683F7]">{brl(totals.total)}</div>
+              <div className="text-2xl font-bold tracking-tight text-white">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
               <div className="text-[10px] text-green-400 font-medium">
@@ -360,7 +360,7 @@ export function OrderForm({
         <div className="flex gap-3">
           <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
           <Button 
-            className="bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold px-8 shadow-lg shadow-[#1683F7]/20" 
+            className="bg-white/10 hover:bg-white/15 text-white font-bold px-8 shadow-lg border border-white/10" 
             onClick={handleCreateOrder}
             disabled={!selectedClient || items.length === 0}
           >
@@ -379,7 +379,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-white/5">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-white/40 hover:bg-white/5 hover:text-white">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
 
