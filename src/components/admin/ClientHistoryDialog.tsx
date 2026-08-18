@@ -36,59 +36,72 @@ export function ClientHistoryDialog({
 
   return (
     <Dialog open={!!client} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="glass-strong max-h-[90vh] max-w-2xl overflow-y-auto font-display">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl tracking-tight">{client?.name}</DialogTitle>
-          <p className="font-mono text-xs text-muted-foreground">WhatsApp {client?.whatsapp}</p>
-        </DialogHeader>
+      <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0 border-white/10">
+        <div className="flex max-h-[92vh] flex-col">
+          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
+            <DialogTitle className="text-xl font-bold text-[#f1f3f5]">{client?.name}</DialogTitle>
+            <div className="mt-1 text-xs text-[#8b9198]">WhatsApp {client?.whatsapp}</div>
+          </DialogHeader>
 
-        <div className="grid grid-cols-3 gap-3">
-          <Stat label="Compras" value={String(stats.count)} />
-          <Stat label="Total gasto" value={brl(stats.total)} />
-          <Stat label="Freq./mês" value={stats.freq} />
-        </div>
+          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+            <div className="mx-auto max-w-xl space-y-8">
+              <div className="grid grid-cols-3 gap-4">
+                <Stat label="Compras" value={String(stats.count)} />
+                <Stat label="Total gasto" value={brl(stats.total)} />
+                <Stat label="Freq./mês" value={stats.freq} />
+              </div>
 
-        <div className="mt-4">
-          <h4 className="mb-2 font-display text-sm font-semibold tracking-tight">Histórico de compras</h4>
-          {clientOrders.length === 0 ? (
-            <div className="glass-panel rounded-2xl p-8 text-center text-sm text-muted-foreground">Nenhuma compra registrada.</div>
-          ) : (
-            <ul className="space-y-2">
-              {clientOrders.map((o) => {
-                const fu = followUpStatus(o);
-                const fuAt = orderFollowUpAt(o);
-                return (
-                  <li key={o.id} className="glass-panel rounded-2xl p-4 font-display">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-semibold tracking-tight">{formatDate(o.createdAt)}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {o.items.length} {o.items.length === 1 ? "item" : "itens"}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm">{brl(o.total)}</span>
-                        <StatusBadge status={o.status} />
-                      </div>
-                    </div>
-                    <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                      {o.items.map((it, idx) => (
-                        <li key={it.id ?? idx} className="flex justify-between">
-                          <span>{it.quantity}× {it.name}</span>
-                          <span className="font-mono">{brl((it.lineTotal ?? it.price * it.quantity))}</span>
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/10" />
+                  <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Histórico de compras</h4>
+                  <div className="h-px flex-1 bg-white/10" />
+                </div>
+
+                {clientOrders.length === 0 ? (
+                  <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5 shadow-none">Nenhuma compra registrada.</div>
+                ) : (
+                  <ul className="space-y-3">
+                    {clientOrders.map((o) => {
+                      const fu = followUpStatus(o);
+                      const fuAt = orderFollowUpAt(o);
+                      return (
+                        <li key={o.id} className="surface surface-hover p-4 shadow-none">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <div className="num text-sm font-bold text-[#f1f3f5]">{formatDate(o.createdAt)}</div>
+                              <div className="text-[10px] text-[#8b9198] mt-0.5">
+                                {o.items.length} {o.items.length === 1 ? "item" : "itens"}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="num text-sm font-bold text-[#f1f3f5]">{brl(o.total)}</span>
+                              <StatusBadge status={o.status} className="scale-90 origin-right" />
+                            </div>
+                          </div>
+                          
+                          <ul className="mt-4 space-y-1.5 border-t border-white/5 pt-4">
+                            {o.items.map((it, idx) => (
+                              <li key={it.id ?? idx} className="flex justify-between items-center text-[11px]">
+                                <span className="text-[#8b9198]">{it.quantity}× {it.name}</span>
+                                <span className="num text-[#f1f3f5]">{brl((it.lineTotal ?? it.price * it.quantity))}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {fu && fuAt && (
+                            <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-[#1683f7] bg-[#1683f7]/5 w-fit px-2 py-0.5 rounded-full border border-[#1683f7]/10">
+                              Follow-up {fu === "done" ? "concluído" : fu === "overdue" ? "atrasado" : fu === "due" ? "hoje" : "em"} · {formatDate(fuAt)}
+                            </div>
+                          )}
                         </li>
-                      ))}
-                    </ul>
-                    {fu && fuAt && (
-                      <div className="glass-panel mt-2 rounded-xl px-3 py-2 text-[11px] text-primary">
-                        Follow-up {fu === "done" ? "concluído" : fu === "overdue" ? "atrasado" : fu === "due" ? "hoje" : "em"} · {formatDate(fuAt)}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -97,9 +110,9 @@ export function ClientHistoryDialog({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="glass-panel rounded-2xl p-3 text-center">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 font-mono text-lg font-semibold">{value}</div>
+    <div className="surface p-4 text-center shadow-none">
+      <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{label}</div>
+      <div className="num mt-1.5 text-lg font-bold text-[#f1f3f5]">{value}</div>
     </div>
   );
 }
