@@ -101,7 +101,7 @@ export function ExpensesTab() {
     <div className="space-y-6">
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/20" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por item ou fornecedor..."
             className="h-9 border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:bg-white/10 pl-9 text-sm" />
