@@ -51,7 +51,7 @@ function formatDeliveryDate(iso: string | null | undefined): string {
 export function renderOrderMessage(template: string, order: Order): string {
   const firstName = (order.clientName || "").split(" ")[0] || order.clientName || "";
   const itens = order.items
-    .map((it) => `• ${it.quantity}x ${it.name} — ${brl((it.price || 0) * (it.quantity || 0))}`)
+    .map((it) => `* ${it.quantity}x ${it.name}${it.variant === 'box' ? ' · Caixa' : it.variant === 'unit' ? ' · Ampola' : ''} — ${brl((it.price || 0) * (it.quantity || 0))}`)
     .join("\n");
   const map: Record<string, string> = {
     "{cliente}": firstName,
