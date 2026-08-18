@@ -261,6 +261,10 @@ export function OrdersTab() {
             }
             toast.success("Pedido criado");
             setCreating(false);
+            // Trigger the message dialog for the newly created order
+            setTimeout(() => {
+              setMessageFor(created);
+            }, 500);
           } catch (e: any) { 
             console.error("Erro ao criar pedido:", e);
             toast.error(e?.message ?? "Falha ao criar"); 
