@@ -36,7 +36,7 @@ export function ComparatorTab() {
             <button key={t.id} onClick={() => setSub(t.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-medium transition ${
                 active
-                  ? "bg-primary text-primary-foreground shadow-[0_8px_20px_-12px_color-mix(in_oklab,var(--brand)_60%,transparent)]"
+                  ? "bg-white/10 text-white shadow-lg ring-1 ring-white/20"
                   : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
               }`}>
               <Icon className="h-4 w-4" /> {t.label}
@@ -95,7 +95,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
               className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl gradient-brand text-primary-foreground">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/5 text-white/40">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
