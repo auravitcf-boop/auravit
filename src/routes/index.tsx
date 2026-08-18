@@ -1,4 +1,4 @@
-// Execute esta instrucao no projeto: Você adicionou a forma de pagamento e mudou o catalogo. O catalogo deve ser como estava, só adicionar a forma de pagamento igual está.
+// Execute esta instrucao no projeto: o catalogo ainda está o antigo
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag } from "lucide-react";
