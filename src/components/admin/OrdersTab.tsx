@@ -929,7 +929,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-[#1683F7]/10">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-white/60 hover:bg-white/10 hover:text-white">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
       </PopoverTrigger>
