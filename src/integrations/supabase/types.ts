@@ -31,6 +31,7 @@ export type Database = {
           fee_debit: number | null
           id: number
           updated_at: string | null
+          whatsapp_template: string | null
         }
         Insert: {
           fee_credit_10x?: number | null
@@ -48,6 +49,7 @@ export type Database = {
           fee_debit?: number | null
           id?: number
           updated_at?: string | null
+          whatsapp_template?: string | null
         }
         Update: {
           fee_credit_10x?: number | null
@@ -65,6 +67,7 @@ export type Database = {
           fee_debit?: number | null
           id?: number
           updated_at?: string | null
+          whatsapp_template?: string | null
         }
         Relationships: []
       }
