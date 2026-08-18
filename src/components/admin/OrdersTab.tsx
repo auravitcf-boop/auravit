@@ -417,7 +417,7 @@ function OrderExpanded({
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/5 mt-2">
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-white"><SelectValue /></SelectTrigger>
               <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
                 <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sem desc.</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Valor (R$)</SelectItem>
@@ -425,7 +425,7 @@ function OrderExpanded({
               </SelectContent>
             </Select>
             {dt !== "none" && (
-              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-white/10 bg-white/5 text-xs text-[#f1f3f5]" />
+              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-white/10 bg-white/5 text-xs text-white" />
             )}
           </div>
           <div className="text-right">
