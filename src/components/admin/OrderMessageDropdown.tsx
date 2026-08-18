@@ -210,7 +210,7 @@ export function OrderMessageDropdown({
           <DialogFooter>
             <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
             <Button 
-              className="bg-white/10 text-white border border-white/10 hover:bg-white/15" 
+              className="bg-white/10 text-white border border-white/10 hover:bg-white/15 font-bold shadow-lg" 
               onClick={() => {
                 if (isAdding) {
                   addTemplate(newName, newContent);
