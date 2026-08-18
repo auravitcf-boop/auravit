@@ -390,6 +390,7 @@ export type Database = {
           created_at: string
           done: boolean
           id: string
+          installments: number | null
           notes: string | null
           order_id: string | null
           payment_method: string | null
@@ -404,6 +405,7 @@ export type Database = {
           created_at?: string
           done?: boolean
           id?: string
+          installments?: number | null
           notes?: string | null
           order_id?: string | null
           payment_method?: string | null
@@ -418,6 +420,7 @@ export type Database = {
           created_at?: string
           done?: boolean
           id?: string
+          installments?: number | null
           notes?: string | null
           order_id?: string | null
           payment_method?: string | null
