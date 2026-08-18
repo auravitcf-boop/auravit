@@ -349,7 +349,7 @@ function OrderStatusHistoryDialog({
             history.map((h, i) => (
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-3 w-3 rounded-full border-2 border-primary mt-1.5 ${i === 0 ? 'bg-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]' : 'bg-transparent'}`} />
+                  <div className={`h-3 w-3 rounded-full border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
                   {i < history.length - 1 && <div className="w-px flex-1 bg-border/40 mt-1" />}
                 </div>
                 <div className="pb-6">
@@ -358,7 +358,7 @@ function OrderStatusHistoryDialog({
                     {formatDate(h.createdAt)} às {new Date(h.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   {h.changedByName && (
-                    <div className="text-[10px] text-primary/80 mt-1">Atualizado por: {h.changedByName}</div>
+                    <div className="text-[10px] text-white/40 mt-1">Atualizado por: {h.changedByName}</div>
                   )}
                 </div>
               </div>
