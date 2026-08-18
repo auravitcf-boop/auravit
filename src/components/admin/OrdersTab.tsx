@@ -743,11 +743,11 @@ function OrderFormDialog({
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
-                          <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-white" />
                         </div>
                         <div className="space-y-1">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Complemento</Label>
-                          <Input value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-white" />
                         </div>
                       </div>
                     </div>
