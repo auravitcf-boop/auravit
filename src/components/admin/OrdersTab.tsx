@@ -429,7 +429,7 @@ function OrderExpanded({
             )}
           </div>
           <div className="text-right">
-            <div className="num text-xs font-bold text-[#f1f3f5]">{brl(totals.total)}</div>
+            <div className="num text-xs font-bold text-white">{brl(totals.total)}</div>
             <div className="num text-[10px] font-medium text-white/60">Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
           </div>
         </div>
