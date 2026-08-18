@@ -218,6 +218,7 @@ export function OrdersTab() {
                             className="h-9 flex-1 px-4 rounded-xl text-[11px] font-bold uppercase tracking-wider shadow-none border border-[#25D366]/20 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20"
                           />
                           <div className="flex items-center gap-0.5">
+                            <OrderMessageDropdown order={o} />
                             <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Histórico">
                               <History className="h-4 w-4" />
                             </button>
