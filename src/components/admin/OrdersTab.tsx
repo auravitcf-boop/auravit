@@ -701,7 +701,7 @@ function OrderFormDialog({
                               value={cep} 
                               onChange={(e) => setCep(e.target.value)} 
                               placeholder="00000-000" 
-                              className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]"
+                              className="h-11 pl-9 border-white/10 bg-white/5 text-white"
                               onBlur={async () => {
                                 const digits = cep.replace(/\D/g, "");
                                 if (digits.length === 8) {
@@ -732,11 +732,11 @@ function OrderFormDialog({
                       <div className="grid gap-4 sm:grid-cols-3">
                         <div className="sm:col-span-2 space-y-1">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua</Label>
-                          <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-white" />
                         </div>
                         <div className="space-y-1">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-                          <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-white/10 bg-white/5 text-white" />
                         </div>
                       </div>
 
