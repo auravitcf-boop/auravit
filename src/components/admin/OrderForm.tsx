@@ -333,7 +333,7 @@ export function OrderForm({
           <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Notas do Pedido</label>
           <Textarea 
             placeholder="Informações adicionais..."
-            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm"
+            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm text-white"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -347,7 +347,7 @@ export function OrderForm({
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-[#F1F3F5] focus:ring-white/20">
+            <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-white focus:ring-white/20">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
