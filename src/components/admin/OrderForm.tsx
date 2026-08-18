@@ -106,8 +106,8 @@ export function OrderForm({
               
               <div className="bg-[#1B1E22]/50 border border-white/5 p-6 rounded-2xl space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
-                    <User className="h-4 w-4 text-[#1683F7]" />
+                  <div className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center">
+                    <User className="h-4 w-4 text-white/60" />
                   </div>
                   <div>
                     <div className="text-sm font-bold">Novo Cliente</div>

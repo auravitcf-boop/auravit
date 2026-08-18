@@ -189,7 +189,7 @@ export function OrdersTab() {
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
                             <StatusBadge status={o.status} className="scale-90 origin-right" />
-                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8b9198]">
+                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-white/40 hover:text-white">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
                           </div>
@@ -218,13 +218,13 @@ export function OrdersTab() {
                           />
                           <div className="flex items-center gap-0.5">
                             <OrderMessageDropdown order={o} />
-                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Histórico">
+                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/[0.08] hover:text-white" title="Histórico">
                               <History className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Mensagem">
+                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/[0.08] hover:text-white" title="Mensagem">
                               <MessageSquareText className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Editar">
+                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/[0.08] hover:text-white" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
                             <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" title="Excluir">
