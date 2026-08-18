@@ -265,19 +265,19 @@ export function OrderForm({
 
         {/* RESUMO */}
         <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">
-          <div className="flex justify-between text-xs text-[#A1A7AE]">
+          <div className="flex justify-between text-xs text-white/40">
             <span>Subtotal</span>
             <span>{brl(totals.subtotal)}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Desconto</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Desconto</label>
               <div className="flex gap-2">
                 <div className="flex-1 relative">
                   <Input 
                     type="number"
-                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7 text-white" 
                     value={discountValue} 
                     onChange={(e) => setDiscountValue(Number(e.target.value))} 
                   />
@@ -299,7 +299,7 @@ export function OrderForm({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Taxa de Entrega</label>
               <div className="relative">
                 <Input 
                   type="number"
@@ -317,7 +317,7 @@ export function OrderForm({
           
           <div className="flex justify-between items-end">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-white/40">Total Final</div>
               <div className="text-2xl font-bold tracking-tight text-white">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
@@ -330,7 +330,7 @@ export function OrderForm({
 
         {/* NOTAS */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Notas do Pedido</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Notas do Pedido</label>
           <Textarea 
             placeholder="Informações adicionais..."
             className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm text-white"
@@ -342,7 +342,7 @@ export function OrderForm({
 
       <div className="border-t border-white/10 p-6 flex flex-wrap justify-between items-center gap-4 bg-[#1B1E22]">
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Pagamento:</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Pagamento:</label>
           <Select 
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
@@ -392,22 +392,22 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-white/10 bg-[#15171A] pl-10 pr-4 text-xs text-[#f1f3f5] rounded-xl focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
+            className="h-10 w-full border border-white/10 bg-[#15171A] pl-10 pr-4 text-xs text-white rounded-xl focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
             autoFocus 
           />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {filtered.map((p) => (
             <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
-              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
+              <div className="text-[11px] font-bold text-white">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#f1f3f5] hover:bg-white/10">
+                  className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white hover:bg-white/10">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-white/40 hover:bg-white/10 hover:text-white">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}
