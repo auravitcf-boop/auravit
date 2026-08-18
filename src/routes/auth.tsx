@@ -234,13 +234,6 @@ function AuthPage() {
             {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setMode(mode === "deliverer" ? "login" : "deliverer")}
-            className="w-full text-center text-xs font-medium text-primary hover:underline"
-          >
-            {mode === "deliverer" ? "Voltar ao login comum" : "Sou entregador — Acessar rotas"}
-          </button>
 
         </div>
       </form>

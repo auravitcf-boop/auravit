@@ -419,6 +419,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
               <Label className="text-xs">Nome</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: João" />
             </div>
+
             <div>
               <Label className="text-xs">Telefone</Label>
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(00) 00000-0000" />
@@ -455,10 +456,17 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
             )}
           </div>
         </div>
-        <DialogFooter>
+        <div className="mt-4 border-t border-white/5 pt-4">
+          <h4 className="text-[10px] font-bold uppercase tracking-wider text-white/40">Acesso do Entregador</h4>
+          <p className="mt-1 text-[11px] leading-relaxed text-white/50">
+            Os entregadores acessam suas rotas via link seguro gerado na aba de <strong>Logística</strong>. Não é necessário criar conta.
+          </p>
+        </div>
+        <DialogFooter className="mt-6">
           <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Fechar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
   );
 }

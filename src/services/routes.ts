@@ -66,12 +66,19 @@ function mapRoute(r: any): DeliveryRoute {
 const SELECT = "*, deliverers(name), delivery_route_stops(*)";
 
 /** Admin: todas as rotas. Entregador: apenas as próprias já liberadas (RLS). */
-export async function listRoutes(): Promise<DeliveryRoute[]> {
-  const { data, error } = await (supabase as any)
+export async function listRoutes(id?: string, token?: string): Promise<DeliveryRoute[]> {
+  let query = (supabase as any)
     .from("delivery_routes")
-    .select(SELECT)
+    .select(SELECT);
+
+  if (id && token) {
+    query = query.eq("id", id).eq("secure_token", token);
+  }
+
+  const { data, error } = await query
     .order("route_date", { ascending: false })
     .order("created_at", { ascending: false });
+
   if (error) throw error;
   return (data ?? []).map(mapRoute);
 }
