@@ -204,12 +204,13 @@ function CheckoutPage() {
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
     const url = STORE_WHATSAPP 
-      ? `https://api.whatsapp.com/send?phone=${STORE_WHATSAPP}&text=${text}`
-      : `https://api.whatsapp.com/send?text=${text}`;
+      ? `https://wa.me/${digitsOnly(STORE_WHATSAPP)}?text=${text}`
+      : `https://wa.me/?text=${text}`;
     
-    // Abrir em uma nova aba para evitar interrupção do fluxo do checkout
+    // Usar window.location.href em vez de window.open se o bloqueio persistir
     window.open(url, "_blank", "noopener,noreferrer");
   };
+
 
   const submit = async () => {
     if (authLoading) return;
