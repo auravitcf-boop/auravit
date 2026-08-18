@@ -152,7 +152,11 @@
     max-width: 100%;
     height: auto;
   }
-  svg { height: revert-layer; }
+  svg { 
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
 
   /* Prevent iOS input zoom-in on focus (font-size < 16px triggers zoom) */
   @media (max-width: 640px) {
