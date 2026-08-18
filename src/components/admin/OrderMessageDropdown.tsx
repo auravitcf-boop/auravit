@@ -180,11 +180,11 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content glass-strong max-w-md">
-          <DialogHeader>
-            <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
+        <DialogContent className="admin-shell-content glass-strong max-w-md p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]">
+            <DialogTitle className="font-display text-xl text-white">{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
+          <div className="bg-[#15171A] p-6 space-y-4">
             <div className="space-y-1.5">
               <label className="text-[10px] font-bold uppercase tracking-wider text-white/40">Nome do Modelo</label>
               <Input 
@@ -207,7 +207,7 @@ export function OrderMessageDropdown({
               </p>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
             <Button 
               className="bg-white/10 text-white border border-white/10 hover:bg-white/15 font-bold shadow-lg" 
