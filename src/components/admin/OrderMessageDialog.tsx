@@ -151,7 +151,7 @@ export function OrderMessageDialog({
                   <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }}>
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-[#1683f7] text-white hover:bg-[#1683f7]/90">
+                  <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -164,7 +164,7 @@ export function OrderMessageDialog({
                   </div>
                   <button
                     onClick={() => { setDraft(template); setEditing(true); }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1683f7] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/40 hover:text-white/60 hover:underline"
                   >
                     <Pencil className="h-3 w-3" /> Editar modelo
                   </button>
