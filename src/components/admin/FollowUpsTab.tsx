@@ -553,9 +553,9 @@ function TemplateEditorDialog({
             </div>
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-          <Button onClick={() => template && onSave({ ...template, name, message })}>Salvar</Button>
+        <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+          <Button variant="ghost" onClick={onClose} className="text-white/40 hover:bg-white/5 hover:text-white">Cancelar</Button>
+          <Button onClick={() => template && onSave({ ...template, name, message })} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
