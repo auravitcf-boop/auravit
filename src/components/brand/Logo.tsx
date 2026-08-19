@@ -6,15 +6,17 @@ export function Logo({
   size = 40,
   tagline = true,
   priority = true,
+  className,
 }: {
   size?: number;
   tagline?: boolean;
   priority?: boolean;
+  className?: string;
 }) {
   const [error, setError] = useState(false);
 
   return (
-    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+    <div className={`flex min-w-0 items-center gap-2 sm:gap-3 ${className || ""}`}>
       {error ? (
         <div 
           style={{ width: size, height: size }}
