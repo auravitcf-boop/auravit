@@ -361,6 +361,45 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_base: {
+        Row: {
+          address: string | null
+          cep: string | null
+          city: string | null
+          complement: string | null
+          id: number
+          latitude: number | null
+          longitude: number | null
+          number: string | null
+          state: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          address?: string | null
+          cep?: string | null
+          city?: string | null
+          complement?: string | null
+          id: number
+          latitude?: number | null
+          longitude?: number | null
+          number?: string | null
+          state?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          cep?: string | null
+          city?: string | null
+          complement?: string | null
+          id?: number
+          latitude?: number | null
+          longitude?: number | null
+          number?: string | null
+          state?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       delivery_configs: {
         Row: {
           city_name: string
@@ -515,6 +554,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      delivery_rules: {
+        Row: {
+          city: string
+          created_at: string | null
+          fee: number
+          id: string
+          is_active: boolean
+          max_distance_km: number | null
+          priority: number
+          region: string | null
+          rule_type: Database["public"]["Enums"]["delivery_rule_type"]
+          updated_at: string | null
+        }
+        Insert: {
+          city: string
+          created_at?: string | null
+          fee?: number
+          id?: string
+          is_active?: boolean
+          max_distance_km?: number | null
+          priority?: number
+          region?: string | null
+          rule_type?: Database["public"]["Enums"]["delivery_rule_type"]
+          updated_at?: string | null
+        }
+        Update: {
+          city?: string
+          created_at?: string | null
+          fee?: number
+          id?: string
+          is_active?: boolean
+          max_distance_km?: number | null
+          priority?: number
+          region?: string | null
+          rule_type?: Database["public"]["Enums"]["delivery_rule_type"]
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       expenses: {
         Row: {
@@ -1063,6 +1141,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user"
       comp_freight_type: "fixed" | "per_product" | "per_order"
+      delivery_rule_type: "distance" | "fixed"
       discount_type: "none" | "amount" | "percent"
       order_status:
         | "pending"
@@ -1203,6 +1282,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user"],
       comp_freight_type: ["fixed", "per_product", "per_order"],
+      delivery_rule_type: ["distance", "fixed"],
       discount_type: ["none", "amount", "percent"],
       order_status: [
         "pending",
