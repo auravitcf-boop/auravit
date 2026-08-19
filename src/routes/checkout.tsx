@@ -219,73 +219,61 @@ function CheckoutPage() {
     // Since we don't have a geocoding key, we'll focus on the rule-based logic.
   }, [street, number, city, uf]);
 
-  const motoboyRule = useMemo(() => {
+  const motoboyFee = useMemo(() => {
     const normalizedCity = normalizeText(city);
     const normalizedDistrict = normalizeText(district);
     const fullAddressText = normalizeText(`${street} ${district} ${city}`);
     
-    if (!normalizedCity) return null;
+    if (!normalizedCity) return 0;
 
-    // Filter active rules
     const activeRules = deliveryRules.filter(r => r.isActive);
     
-    // 1. Priority: Specific Regions
-    const specificRegionMatch = activeRules
+    // 1. Priority: Specific Regional Overrides (Bairro/Região)
+    const regionalOverride = activeRules
       .filter(r => r.region)
       .find(r => {
         const reg = normalizeText(r.region!);
-        // If the rule is for Rio das Ostras, the address must also be in Rio das Ostras
-        if (normalizeText(r.city) === 'rio das ostras' && normalizedCity !== 'rio das ostras') return false;
-        
+        // Ensure city matches if specified in rule
+        if (normalizeText(r.city) !== normalizedCity) return false;
         return fullAddressText.includes(reg) || normalizedDistrict.includes(reg);
       });
 
-    if (specificRegionMatch) return specificRegionMatch;
+    if (regionalOverride) return regionalOverride.fee;
 
-    // 2. Fallback: Distance or City Base
-    const cityRules = activeRules.filter(r => normalizeText(r.city) === normalizedCity);
-    
-    // Rio das Ostras only uses specific regions
-    if (normalizedCity === 'rio das ostras') return null;
-
-    if (cityRules.length > 0) {
-      // If we have coordinates, use distance tiers
-      if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
-        const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
-        
-        const distanceMatches = cityRules
-          .filter(r => r.ruleType === 'distance' && r.maxDistanceKm !== null)
-          .sort((a, b) => (a.maxDistanceKm || 0) - (b.maxDistanceKm || 0));
-        
-        const bestMatch = distanceMatches.find(r => distance <= (r.maxDistanceKm || 0));
-        if (bestMatch) return bestMatch;
-
-        const fallbackRule = cityRules.find(r => r.ruleType === 'distance' && r.maxDistanceKm === null);
-        if (fallbackRule) return fallbackRule;
-      }
-
-      // If no coordinates or no distance match, try fixed city base rule
-      const fixedCityRule = cityRules.find(r => r.ruleType === 'fixed' && !r.region);
-      if (fixedCityRule) return fixedCityRule;
+    // 2. Distance-based Calculation (Base + KM * Distance)
+    if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
+      const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
+      // We apply a 1.3x multiplier to estimate real road distance from straight-line Haversine
+      const estimatedRoadDistance = distance * 1.3;
+      
+      const calcFee = (deliveryBase.baseFee || 0) + (estimatedRoadDistance * (deliveryBase.kmRate || 0));
+      return Math.max(calcFee, deliveryBase.minFee || 0);
     }
 
-    // FINAL FALLBACK: If we still don't have a rule but the city is exactly one we support,
-    // and there's a simple city rule without region, use it even if coords failed.
-    const simpleCityRule = activeRules.find(r => normalizeText(r.city) === normalizedCity && !r.region);
-    if (simpleCityRule) return simpleCityRule;
+    // 3. Fallback: Fixed City-wide Rule
+    const cityRule = activeRules.find(r => normalizeText(r.city) === normalizedCity && !r.region);
+    if (cityRule) return cityRule.fee;
 
-    return null;
+    return 0;
   }, [deliveryRules, deliveryBase, city, district, street, customerLat, customerLng]);
 
-  const motoboyFee = motoboyRule ? motoboyRule.fee : 0;
+  const motoboyAvailable = useMemo(() => {
+    // Motoboy is available if we have a fee (meaning a rule or distance calculation applied)
+    // or if the city is explicitly supported in rules.
+    const normalizedCity = normalizeText(city);
+    const hasCityRule = deliveryRules.some(r => r.isActive && normalizeText(r.city) === normalizedCity);
+    return motoboyFee > 0 || hasCityRule;
+  }, [motoboyFee, deliveryRules, city]);
+
 
   useEffect(() => {
-    if (!motoboyRule && shippingMethod === "motoboy") {
+    if (!motoboyAvailable && shippingMethod === "motoboy") {
       setShippingMethod("standard");
     }
-  }, [motoboyRule, shippingMethod]);
+  }, [motoboyAvailable, shippingMethod]);
 
-  const shipping = shippingMethod === "motoboy" && motoboyRule ? motoboyFee : SHIPPING_STANDARD;
+
+  const shipping = shippingMethod === "motoboy" ? motoboyFee : SHIPPING_STANDARD;
 
   const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
   const total = subtotal + shipping + insuranceFee;
