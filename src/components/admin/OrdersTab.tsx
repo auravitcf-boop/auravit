@@ -576,6 +576,8 @@ function OrderFormDialog({
   const [notes, setNotes] = useState("");
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
   const [deliveryDate, setDeliveryDate] = useState<string>("");
+  const [createViaLink, setCreateViaLink] = useState(false);
+
 
 
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
@@ -588,7 +590,9 @@ function OrderFormDialog({
     setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
+    setCreateViaLink(false);
   };
+
 
 
   // Preenche o formulário quando abrir para editar
@@ -687,11 +691,13 @@ function OrderFormDialog({
         discountType: dt,
         discountValue: dv,
         deliveryFee,
-        status,
+        status: createViaLink ? "waiting_client" : status,
+        origin: createViaLink ? "link" : "site",
         notes: notes?.trim() || "",
         createdAt: parseDateInput(orderDate, new Date()),
         deliveryDate: deliveryDate || null,
       };
+
 
       await onSubmit(payload);
       if (mode === "create") reset();
@@ -724,6 +730,32 @@ function OrderFormDialog({
 
           <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-12">
+              {/* CONFIGURAÇÃO DE LINK */}
+              {!isEdit && (
+                <div className="rounded-2xl border border-[#1683F7]/20 bg-[#1B1E22] p-6 space-y-3 shadow-xl">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1683F7]/10 text-[#1683F7]">
+                        <Link className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-bold text-[#F1F3F5]">Pedido por Link</div>
+                        <div className="text-[10px] text-[#8b9198]">Enviar para o cliente preencher dados e pagar</div>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={createViaLink}
+                      onCheckedChange={setCreateViaLink}
+                    />
+                  </div>
+                  {createViaLink && (
+                    <div className="rounded-lg bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-400/80 border border-emerald-500/10">
+                      O pedido será criado como <strong>Aguardando Cliente</strong>. Você receberá um link exclusivo para compartilhar.
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* CLIENTE */}
               <Section title="Cliente">
                 <div className="flex items-center gap-3">
