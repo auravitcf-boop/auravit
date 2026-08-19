@@ -823,28 +823,8 @@ export async function deleteDeliveryConfig(id: string) {
 
 // ---------- New Delivery System ----------
 
-export type DeliveryRule = {
-  id: string;
-  city: string;
-  region: string | null;
-  ruleType: 'distance' | 'fixed';
-  maxDistanceKm: number | null;
-  fee: number;
-  priority: number;
-  isActive: boolean;
-};
+// Definitions at the top of file now.
 
-export type DeliveryBase = {
-  id: number;
-  address: string | null;
-  cep: string | null;
-  number: string | null;
-  complement: string | null;
-  city: string | null;
-  state: string | null;
-  latitude: number | null;
-  longitude: number | null;
-};
 
 function mapDeliveryRule(r: any): DeliveryRule {
   return {
@@ -856,6 +836,7 @@ function mapDeliveryRule(r: any): DeliveryRule {
     fee: Number(r.fee),
     priority: Number(r.priority),
     isActive: !!r.is_active,
+    createdAt: new Date(r.created_at).getTime(),
   };
 }
 
@@ -870,6 +851,10 @@ function mapDeliveryBase(r: any): DeliveryBase {
     state: r.state,
     latitude: r.latitude ? Number(r.latitude) : null,
     longitude: r.longitude ? Number(r.longitude) : null,
+    baseFee: Number(r.base_fee ?? 0),
+    kmRate: Number(r.km_rate ?? 0),
+    minFee: Number(r.min_fee ?? 0),
+    updatedAt: r.updated_at ?? null,
   };
 }
 
@@ -907,7 +892,10 @@ export async function deleteDeliveryRule(id: string) {
 export async function getDeliveryBase(): Promise<DeliveryBase> {
   const { data, error } = await supabase.from("delivery_base").select("*").eq("id", 1).maybeSingle();
   if (error) throw error;
-  if (!data) return { id: 1, address: null, cep: null, number: null, complement: null, city: null, state: null, latitude: null, longitude: null };
+  if (!data) return { 
+    id: 1, address: null, cep: null, number: null, complement: null, city: null, state: null, 
+    latitude: null, longitude: null, baseFee: 0, kmRate: 0, minFee: 0, updatedAt: null 
+  };
   return mapDeliveryBase(data);
 }
 
@@ -921,8 +909,12 @@ export async function updateDeliveryBase(base: Partial<DeliveryBase>): Promise<D
     state: base.state,
     latitude: base.latitude,
     longitude: base.longitude,
+    base_fee: base.baseFee,
+    km_rate: base.kmRate,
+    min_fee: base.minFee,
   };
   const { data, error } = await supabase.from("delivery_base").update(row).eq("id", 1).select().single();
   if (error) throw error;
   return mapDeliveryBase(data);
 }
+
