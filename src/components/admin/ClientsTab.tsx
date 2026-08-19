@@ -188,9 +188,9 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#191D22] border-[#282D33] max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
+        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#191D22] px-6 py-5">
+            <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#0D0F12] px-6 py-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5">
@@ -210,7 +210,7 @@ export function ClientsTab() {
             <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
-                <Section title="Dados Pessoais" description="Informações de identificação básica">
+                <Section title="Dados Pessoais" description="Informações de identificação básica" className="text-[#A7ADB5]">
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
