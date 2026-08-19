@@ -1,5 +1,5 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { 
   ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package, 
   UserPlus, Minus, User, Phone, CreditCard, Mail, MapPin, Building, ChevronRight, Check,
@@ -93,6 +93,34 @@ export function OrdersTab() {
   const { data: clients = [] } = useClients();
   const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
+
+  const handleCreateSubmit = useCallback(async (input: OrderInput) => {
+    try {
+      console.log("[OrdersTab] Mutating createOrder...");
+      const created = await create.mutateAsync(input);
+      console.log("[OrdersTab] Mutation success:", created);
+      if (!created || !created.id) {
+         throw new Error("Resposta do servidor não contém ID do pedido");
+      }
+      toast.success("Pedido criado");
+      setCreating(false);
+      
+      // If it's a link order, show the link dialog
+      if (input.origin === 'link') {
+        setLinkOrder(created);
+      } else {
+        // Trigger the message dialog for the newly created order
+        setTimeout(() => {
+          setMessageFor(created);
+        }, 500);
+      }
+    } catch (e: any) { 
+      console.error("Erro ao criar pedido:", e);
+      toast.error(e?.message ?? "Falha ao criar"); 
+      throw e;
+    }
+  }, [create, setCreating, setLinkOrder, setMessageFor]);
+
 
 
   const [q, setQ] = useState("");
@@ -273,33 +301,9 @@ export function OrdersTab() {
         initial={null}
         products={products}
         clients={clients}
-        onSubmit={async (input) => {
-          try {
-            console.log("[OrdersTab] Mutating createOrder...");
-            const created = await create.mutateAsync(input);
-            console.log("[OrdersTab] Mutation success:", created);
-            if (!created || !created.id) {
-               throw new Error("Resposta do servidor não contém ID do pedido");
-            }
-            toast.success("Pedido criado");
-            setCreating(false);
-            
-            // If it's a link order, show the link dialog
-            if (input.origin === 'link') {
-              setLinkOrder(created);
-            } else {
-              // Trigger the message dialog for the newly created order
-              setTimeout(() => {
-                setMessageFor(created);
-              }, 500);
-            }
-          } catch (e: any) { 
-            console.error("Erro ao criar pedido:", e);
-            toast.error(e?.message ?? "Falha ao criar"); 
-            throw e;
-          }
-        }}
+        onSubmit={handleCreateSubmit}
       />
+
 
       <OrderFormDialog 
         open={!!editing} 
