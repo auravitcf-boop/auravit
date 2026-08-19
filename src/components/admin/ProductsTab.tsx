@@ -367,29 +367,29 @@ export function ProductsTab() {
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Nome do Produto</Label>
                       <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida" className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Categoria</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Categoria</Label>
                         <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Marca</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Marca</Label>
                         <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} placeholder="Selecione..." />
                       </div>
                     </div>
                   </div>
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Subcategoria</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Subcategoria</Label>
                       <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
                     </div>
                     <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
                   </div>
                   <div className="md:col-span-2 space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
+                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Descrição</Label>
                     <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
                   </div>
                 </div>
@@ -444,7 +444,7 @@ export function ProductsTab() {
                 <div className="space-y-6">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
                         <SelectTrigger className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]"><SelectValue /></SelectTrigger>
                         <SelectContent className="bg-[#191D22] border-[#282D33] rounded-md p-1 shadow-2xl">
@@ -454,7 +454,7 @@ export function ProductsTab() {
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd. Estoque (Caixas)</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Qtd. Estoque (Caixas)</Label>
                       <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
                     </div>
                   </div>
@@ -471,7 +471,7 @@ export function ProductsTab() {
 
           <DialogFooter className="px-6 py-5 border-t border-[#282D33] bg-[#0D0F12] shrink-0">
             <div className="flex w-full items-center justify-between">
-              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5] rounded-lg">Cancelar</Button>
+              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#737A84] hover:bg-white/5 hover:text-[#F1F3F5] rounded-md">Cancelar</Button>
               <Button onClick={save} className="h-10 min-w-[180px] rounded-md bg-[#3B82F6] font-bold text-white shadow-lg border border-[#282D33] hover:bg-[#3B82F6]/90 transition-all">
                 <Check className="mr-2 h-4 w-4" />
                 {editing ? "Salvar alterações" : "Cadastrar produto"}
@@ -512,7 +512,7 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
   };
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
         <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#191D22]">
           {value ? (
@@ -594,7 +594,7 @@ function FormSection({ index, title, children }: { index: string; title: string;
 function MoneyField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{label}</Label>
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">{label}</Label>
       <div className="relative">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#737A84]">R$</span>
         <Input 
@@ -634,7 +634,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   };
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
         <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#191D22]">
           {value ? (
