@@ -629,45 +629,48 @@ function CustomFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
+      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl max-w-lg p-0 overflow-hidden">
+        <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
+          <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
+            <AlarmClock className="h-5 w-5 text-[#3B82F6]" />
+            {initial ? "Editar follow-up" : "Novo follow-up"}
+          </DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
+        <div className="p-6 space-y-5 bg-[#0D0F12]">
           <div>
-            <Label>Cliente existente</Label>
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Cliente existente</Label>
             <select
               value={clientId}
               onChange={(e) => pickClient(e.target.value)}
-              className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+              className="h-10 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-[#F1F3F5] focus:outline-none transition-all"
             >
               <option value="">— Novo contato —</option>
               {clients.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id} className="bg-[#191D22] text-[#F1F3F5]">{c.name}</option>
               ))}
             </select>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label>Nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
             </div>
             <div>
-              <Label>WhatsApp</Label>
-              <Input value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 90000-0000" />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">WhatsApp</Label>
+              <Input value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 90000-0000" className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]" />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label>Data do contato</Label>
-              <Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Data do contato</Label>
+              <Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] [color-scheme:dark]" />
             </div>
             <div>
-              <Label>Modelo padrão</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Modelo padrão</Label>
               <select
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
-                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-[#F1F3F5] focus:outline-none transition-all"
               >
                 <option value="">— Primeiro modelo —</option>
                 {templates.map((t) => (
@@ -677,13 +680,17 @@ function CustomFollowUpDialog({
             </div>
           </div>
           <div>
-            <Label>Observação</Label>
-            <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Observação</Label>
+            <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} className="border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]" />
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave}>Salvar</Button>
+        <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
+          <Button variant="ghost" onClick={() => onOpenChange(false)} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">
+            Cancelar
+          </Button>
+          <Button onClick={handleSave} className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20">
+            Salvar follow-up
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
