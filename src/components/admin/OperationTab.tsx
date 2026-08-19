@@ -262,17 +262,17 @@ function OrderCard({
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
             <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
-              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">---</SelectItem>
-              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">---</SelectItem>
+              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
-              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
-              <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
               </SelectItem>
-              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-amber-400" /> {PAYMENT_LABELS.dinheiro}</div>
               </SelectItem>
             </SelectContent>
@@ -374,7 +374,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
         <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-white/10" />
         {MSG_TEMPLATES.map((tpl) => (
-          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-xl">
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-lg">
             {tpl.label}
           </DropdownMenuItem>
         ))}
