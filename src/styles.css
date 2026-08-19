@@ -328,6 +328,12 @@
 @utility admin-shell {
   background: #15171a;
   color: #f1f3f5;
+  --popover: #1B1E22;
+  --popover-foreground: #f1f3f5;
+  --border: rgba(255, 255, 255, 0.05);
+  --accent: rgba(255, 255, 255, 0.05);
+  --accent-foreground: #f1f3f5;
+  --radius: 0.5rem;
 }
 
 @utility admin-sidebar-inner {
@@ -444,7 +450,8 @@ div[role="listbox"]:has(.rotas-shell),
 div[role="menu"]:has(.admin-shell),
 div[role="menu"]:has(.rotas-shell),
 div[cmdk-root]:has(.admin-shell),
-div[cmdk-root]:has(.rotas-shell) {
+div[cmdk-root]:has(.rotas-shell),
+[data-radix-popper-content-wrapper] {
   --background: #15171A !important;
   --foreground: #F1F3F5 !important;
   --muted: #1B1E22 !important;
