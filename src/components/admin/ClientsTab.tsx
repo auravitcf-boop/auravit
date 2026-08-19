@@ -283,7 +283,7 @@ export function ClientsTab() {
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade / UF</Label>
                         <div className="relative">
                           <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                          <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-white/10 bg-white/5 text-[#8b9198] focus:outline-none" />
+                          <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-white/10 bg-white/5 text-[#8b9198] focus:outline-none rounded-lg" />
                         </div>
                       </div>
                     </div>
