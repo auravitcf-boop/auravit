@@ -127,11 +127,32 @@ export function DeliveryAreasSection() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
-              <Input value={baseCEP} onChange={(e) => setBaseCEP(maskCEP(e.target.value))} placeholder="00000-000" className={FIELD} />
+              <div className="relative">
+                <Input 
+                  value={baseCEP} 
+                  onChange={(e) => setBaseCEP(maskCEP(e.target.value))} 
+                  onBlur={async () => {
+                    const cep = digitsOnly(baseCEP);
+                    if (cep.length === 8) {
+                      try {
+                        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                        const data = await res.json();
+                        if (!data.erro) {
+                          setBaseAddress(data.logradouro || "");
+                          setBaseCity(data.localidade || "");
+                          setBaseState(data.uf || "");
+                        }
+                      } catch (e) {}
+                    }
+                  }}
+                  placeholder="00000-000" 
+                  className={FIELD} 
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-              <Input value={baseNumber} onChange={(e) => setBaseNumber(e.target.value)} placeholder="123" className={FIELD} />
+              <Input value={baseNumber} onChange={(e) => setBaseNumber(e.target.value)} placeholder="Opcional" className={FIELD} />
             </div>
             <div className="space-y-2 lg:col-span-1">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
@@ -151,7 +172,7 @@ export function DeliveryAreasSection() {
             </div>
           </div>
           <div className="flex justify-end pt-2">
-            <Button onClick={handleSaveBase} disabled={updateBase.isPending} className="gap-2 bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20 hover:bg-[#3B82F6]/20">
+            <Button onClick={handleSaveBase} disabled={updateBase.isPending} className="h-9 gap-2 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-6 shadow-lg shadow-blue-500/10 transition-all">
               {updateBase.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Salvar Base
             </Button>
