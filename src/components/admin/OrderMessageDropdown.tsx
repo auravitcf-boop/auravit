@@ -145,7 +145,7 @@ export function OrderMessageDropdown({
                   <span className="truncate flex-1">{t.name}</span>
                 </DropdownMenuItem>
                 
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity bg-[#1B1E22]/80 backdrop-blur-sm rounded-md px-1">
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity !bg-transparent backdrop-blur-sm rounded-md px-1">
                   <button 
                     onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
                     className="p-1.5 text-[#8b9198] hover:text-white transition-colors"
