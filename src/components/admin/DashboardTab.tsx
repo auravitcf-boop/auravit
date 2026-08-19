@@ -191,7 +191,7 @@ export function DashboardTab() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
                 <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
               </div>
-              <span className="rounded-full bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
+              <span className="rounded-lg bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
             </header>
             <CategoryBars products={products} />
           </div>
@@ -225,8 +225,8 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-white/60">{cat}</span>
             <span className="num text-white/40">{n}</span>
           </div>
-          <div className="h-1 rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
+          <div className="h-1 rounded-lg bg-white/10">
+            <div className="h-full rounded-lg bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}

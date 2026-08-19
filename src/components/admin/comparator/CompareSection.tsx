@@ -193,7 +193,7 @@ export function CompareSection() {
                     <div className="truncate text-base font-semibold text-foreground">{r.storeName}</div>
                     <span className="chip text-[10px]">{r.cityName}</span>
                     {isBest && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white/80">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white/80">
                         <Trophy className="h-3 w-3" /> Melhor opção
                       </span>
                     )}
