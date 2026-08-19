@@ -42,6 +42,41 @@ export function OrderForm({
     clients.find((c) => c.id === initial?.clientId) || null
   );
   const [createViaLink, setCreateViaLink] = useState(false);
+  const [shippingMethod, setShippingMethod] = useState<"motoboy" | "standard">("motoboy");
+
+  // Effect to auto-calculate delivery fee when client is selected
+  useEffect(() => {
+    if (!selectedClient || initial) return;
+    
+    const city = normalizeText(selectedClient.city || "");
+    const district = normalizeText(selectedClient.neighborhood || "");
+    
+    if (!city) {
+      setDeliveryFee(50); // Fallback standard
+      setShippingMethod("standard");
+      return;
+    }
+
+    const cityRules = deliveryRules.filter(r => r.isActive && normalizeText(r.city) === city);
+    cityRules.sort((a, b) => b.priority - a.priority);
+
+    const regionMatch = cityRules.find(r => r.region && normalizeText(r.region) === district);
+    if (regionMatch) {
+      setDeliveryFee(regionMatch.fee);
+      setShippingMethod("motoboy");
+      return;
+    }
+
+    const cityMatch = cityRules.find(r => r.ruleType === 'fixed' && !r.region);
+    if (cityMatch) {
+      setDeliveryFee(cityMatch.fee);
+      setShippingMethod("motoboy");
+    } else {
+      setDeliveryFee(50);
+      setShippingMethod("standard");
+    }
+  }, [selectedClient, deliveryRules, initial]);
+
 
   const filteredClients = useMemo(() => {
     if (!clientSearch.trim()) return [];
