@@ -936,14 +936,98 @@ function OrderFormDialog({
 
                 {currentStep === 2 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                    <Section title="Entrega e Pagamento">
-                      <div className="space-y-4">
-                        <Input value={cep} onChange={(e) => setCep(e.target.value)} onBlur={async () => { /* ... */ }} placeholder="CEP" className="h-11 border-white/10 bg-white/5" />
-                        <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Rua" className="h-11 border-white/10 bg-white/5" />
-                        <div className="grid gap-4 sm:grid-cols-2">
-                           <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Número" className="h-11 border-white/10 bg-white/5" />
-                           <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-white/10 bg-white/5" />
+                    <Section title="Logística e Entrega">
+                      <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            onClick={() => setDeliveryType("motoboy")}
+                            className={cn(
+                              "flex flex-col items-center gap-2 rounded-2xl border p-4 transition-all",
+                              deliveryType === "motoboy" 
+                                ? "border-[#1683F7] bg-[#1683F7]/5 text-[#1683F7]" 
+                                : "border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                            )}
+                          >
+                            <Truck className="h-6 w-6" />
+                            <span className="text-xs font-bold uppercase tracking-wider">Motoboy</span>
+                          </button>
+                          <button
+                            onClick={() => setDeliveryType("standard")}
+                            className={cn(
+                              "flex flex-col items-center gap-2 rounded-2xl border p-4 transition-all",
+                              deliveryType === "standard" 
+                                ? "border-[#1683F7] bg-[#1683F7]/5 text-[#1683F7]" 
+                                : "border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                            )}
+                          >
+                            <Package className="h-6 w-6" />
+                            <span className="text-xs font-bold uppercase tracking-wider">Transportadora</span>
+                          </button>
                         </div>
+
+                        <div className="space-y-4 rounded-2xl bg-white/[0.02] p-6 border border-white/5">
+                          <div className="flex items-center justify-between mb-2">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
+                              {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
+                            </Label>
+                            <span className="num text-xs font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
+                          </div>
+                          <Input 
+                            type="number" 
+                            value={deliveryFee || ""} 
+                            onChange={(e) => setDeliveryFee(Number(e.target.value))}
+                            placeholder="R$ 0,00"
+                            className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                          />
+                        </div>
+
+                        {!createViaLink && (
+                          <Section title="Endereço de Entrega" className="pt-4">
+                            <div className="space-y-4">
+                              <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
+                                  <Input 
+                                    value={cep} 
+                                    onChange={(e) => {
+                                      const masked = maskCEP(e.target.value);
+                                      setCep(masked);
+                                      if (digitsOnly(masked).length === 8) {
+                                        // Auto-fetch CEP
+                                        fetch(`https://viacep.com.br/ws/${digitsOnly(masked)}/json/`)
+                                          .then(r => r.json())
+                                          .then(j => {
+                                            if (j.erro) return;
+                                            setStreet(j.logradouro || "");
+                                            setNeighborhood(j.bairro || "");
+                                            setCity(j.localidade || "");
+                                            setState(j.uf || "");
+                                          })
+                                          .catch(console.error);
+                                      }
+                                    }} 
+                                    placeholder="00000-000" 
+                                    className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                                  />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua</Label>
+                                  <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Logradouro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                </div>
+                              </div>
+                              <div className="grid gap-4 sm:grid-cols-3">
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
+                                  <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                </div>
+                                <div className="space-y-2 sm:col-span-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
+                                  <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                </div>
+                              </div>
+                            </div>
+                          </Section>
+                        )}
                       </div>
                     </Section>
                   </div>
@@ -952,8 +1036,102 @@ function OrderFormDialog({
                 {currentStep === 3 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
-                      <div className="text-2xl font-bold text-[#1683f7]">{brl(totals.total)}</div>
-                      <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Observações..." className="h-24 bg-white/5" />
+                      <div className="space-y-6">
+                        <div className="rounded-2xl border border-white/10 bg-[#1B1E22] p-6 shadow-xl space-y-4">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-[#8b9198]">Subtotal</span>
+                            <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-[#8b9198]">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
+                            <span className="num font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
+                          </div>
+                          
+                          <div className="pt-4 border-t border-white/5 space-y-4">
+                            <div className="flex items-center justify-between">
+                              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Aplicar Desconto</Label>
+                              <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
+                                <SelectTrigger className="h-8 w-32 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl">
+                                  <SelectItem value="none" className="text-xs">Sem desconto</SelectItem>
+                                  <SelectItem value="amount" className="text-xs">Valor Fixo (R$)</SelectItem>
+                                  <SelectItem value="percent" className="text-xs">Percentual (%)</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            {dt !== "none" && (
+                              <div className="flex items-center gap-2 animate-in fade-in zoom-in-95">
+                                <div className="relative flex-1">
+                                  {dt === "amount" ? (
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8b9198]">R$</span>
+                                  ) : (
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8b9198]">%</span>
+                                  )}
+                                  <Input 
+                                    type="number" 
+                                    value={dv || ""} 
+                                    onChange={(e) => setDv(Number(e.target.value))}
+                                    className={cn(
+                                      "h-10 border-white/10 bg-white/5 text-xs text-[#f1f3f5]",
+                                      dt === "amount" ? "pl-9" : "pr-9"
+                                    )} 
+                                  />
+                                </div>
+                              </div>
+                            )}
+
+                            {totals.discountAmount > 0 && (
+                              <div className="flex items-center justify-between text-sm text-[#ff4d4d]">
+                                <span>Desconto aplicado</span>
+                                <span className="num font-bold">-{brl(totals.discountAmount)}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="pt-4 border-t border-[#1683F7]/20 flex items-center justify-between">
+                            <span className="text-base font-bold text-[#f1f3f5]">Total Final</span>
+                            <span className="num text-2xl font-bold text-[#1683F7]">{brl(totals.total)}</span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Observações do Pedido</Label>
+                          <Textarea 
+                            value={notes} 
+                            onChange={(e) => setNotes(e.target.value)} 
+                            placeholder="Adicione observações importantes sobre o pedido ou entrega..." 
+                            className="h-24 bg-white/5 border-white/10 text-[#f1f3f5] resize-none" 
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status do Pedido</Label>
+                            <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
+                              <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl">
+                                {STATUSES.map(s => (
+                                  <SelectItem key={s} value={s} className="text-xs">{ORDER_STATUS_LABEL[s]}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Data do Pedido</Label>
+                            <Input 
+                              type="datetime-local" 
+                              value={orderDate} 
+                              onChange={(e) => setOrderDate(e.target.value)}
+                              className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </Section>
                   </div>
                 )}
