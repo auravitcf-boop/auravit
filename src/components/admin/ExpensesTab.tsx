@@ -167,41 +167,104 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl flex items-center gap-2">
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle className="font-display text-xl flex items-center gap-2 text-[#f1f3f5]">
               <Wallet className="h-5 w-5 text-white/40" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
-          <div className="grid gap-3">
-            <div><Label>Item</Label><Input value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} placeholder="Ex.: Tirzepatida 15mg" /></div>
-            <div className="grid grid-cols-2 gap-3">
-              <div><Label>Quantidade</Label><Input value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} inputMode="decimal" /></div>
-              <div><Label>Valor unitário (R$)</Label><Input value={form.unitValue} onChange={(e) => setForm({ ...form, unitValue: e.target.value })} inputMode="decimal" placeholder="0,00" /></div>
+          
+          <div className="p-6 pt-2 space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-white/60">Item</Label>
+              <Input 
+                value={form.item} 
+                onChange={(e) => setForm({ ...form, item: e.target.value })} 
+                placeholder="Ex.: Tirzepatida 15mg"
+                className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 rounded-lg transition-all" 
+              />
             </div>
-            <div className="rounded-lg bg-white/5 p-3 text-sm flex justify-between border border-white/10">
-              <span className="text-muted-foreground">Valor total</span>
-              <span className="num font-semibold">{brl(totalPreview)}</span>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-white/60">Quantidade</Label>
+                <Input 
+                  value={form.quantity} 
+                  onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
+                  inputMode="decimal"
+                  className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all" 
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-white/60">Valor unitário (R$)</Label>
+                <Input 
+                  value={form.unitValue} 
+                  onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
+                  inputMode="decimal" 
+                  placeholder="0,00"
+                  className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] rounded-lg focus:bg-white/10 transition-all" 
+                />
+              </div>
             </div>
-            <div><Label>Fornecedor</Label><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Forma de pagamento</Label>
+
+            <div className="rounded-lg bg-white/5 p-4 flex justify-between items-center border border-white/10">
+              <span className="text-xs font-medium text-white/40 uppercase tracking-wider">Valor total</span>
+              <span className="num text-lg font-semibold text-[#f1f3f5]">{brl(totalPreview)}</span>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-white/60">Fornecedor</Label>
+              <Input 
+                value={form.supplier} 
+                onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
+                className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all" 
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-white/60">Forma de pagamento</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {METHODS.map((m) => (<SelectItem key={m} value={m}>{PAYMENT_LABELS[m]}</SelectItem>))}
+                  <SelectTrigger className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#1B1E22] border-white/10">
+                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="text-[#f1f3f5] focus:bg-white/10 focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Data</Label><Input type="date" value={form.purchasedAt} onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} /></div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-white/60">Data</Label>
+                <Input 
+                  type="date" 
+                  value={form.purchasedAt} 
+                  onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} 
+                  className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all [color-scheme:dark]" 
+                />
+              </div>
             </div>
-            <div><Label>Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-white/60">Observações</Label>
+              <Input 
+                value={form.notes} 
+                onChange={(e) => setForm({ ...form, notes: e.target.value })} 
+                className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all" 
+              />
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" className="rounded-lg" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold rounded-lg transition-all">Salvar</Button>
+
+          <DialogFooter className="bg-white/[0.02] border-t border-white/10 p-4 flex gap-3 sm:gap-0">
+            <Button variant="ghost" className="h-10 rounded-lg text-white/60 hover:text-white hover:bg-white/5" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button 
+              onClick={save} 
+              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-8 transition-all"
+            >
+              Salvar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
