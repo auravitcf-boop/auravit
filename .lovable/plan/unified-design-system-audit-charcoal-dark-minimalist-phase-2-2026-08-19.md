@@ -11,7 +11,7 @@ This plan covers the final visual standardization of administrative components t
 
 ### 2. Standardize `CostAssistant.tsx`
 - Remove legacy `rounded-xl` and `rounded-full` utility classes.
-- Update surface backgrounds from `bg-white/[0.03]` to flat `#1B1E22` or consistent transparency.
+- Update surface backgrounds from `bg-white/[0.03]` to flat `#1B1E22`.
 - Standardize borders to `white/5` or `white/10`.
 - Update icon containers and tabs to use `rounded-lg` (8px).
 
@@ -24,7 +24,6 @@ This plan covers the final visual standardization of administrative components t
 - Standardize all "Cancel" buttons to `ghost` variant with `rounded-lg`.
 
 ## Technical Details
-
 - **Surfaces**: Use `#1B1E22` for cards/dialogs and `#15171A` for page backgrounds.
 - **Borders**: Enforce `1px solid rgba(255, 255, 255, 0.05)` or `0.1`.
 - **Radii**: Replace all `rounded-full`, `rounded-xl`, `rounded-md`, and `rounded-sm` with `rounded-lg` (8px).

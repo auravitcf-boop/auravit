@@ -146,7 +146,7 @@ export function ClientsTab() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-lg">
             <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
           </Button>
         </div>
@@ -309,8 +309,8 @@ export function ClientsTab() {
 
             <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex w-full items-center justify-between">
-                <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white border border-white/10 hover:bg-white/15 transition-all">
                   {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
                 </Button>
               </div>
