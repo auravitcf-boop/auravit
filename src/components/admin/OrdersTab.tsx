@@ -631,11 +631,12 @@ function OrderFormDialog({
 
   const reset = () => {
     setCurrentStep(0);
+    setQ("");
     setClientId(null); setClientName(""); setClientPhone("");
     setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber("");
     setComplement(""); setNeighborhood(""); setCity(""); setState("");
 
-    setItems([]); setDt("none"); setDv(0); setDeliveryFee(0); setStatus("pending"); setNotes("");
+    setItems([]); setDt("none"); setDv(0); setDeliveryType("standard"); setDeliveryFee(0); setStatus("pending"); setNotes("");
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
     setCreateViaLink(false);
