@@ -61,12 +61,17 @@ export function DeliveryAreasSection() {
   const addRule = async () => {
     const c = city.trim();
     const value = Number(String(fee).replace(",", ".")) || 0;
-    const dist = ruleType === 'distance' ? Number(maxDistance) : null;
+    const dist = ruleType === 'distance' ? (maxDistance ? Number(maxDistance) : null) : null;
 
     if (c.length < 2) {
       showAlert({ title: "Dados incompletos", description: "Informe a cidade.", type: "warning" });
       return;
     }
+
+    // Commercial Priority Logic: Region (20) > Distance Tier (10) > City Base (5)
+    let autoPriority = 5;
+    if (region.trim()) autoPriority = 20;
+    else if (ruleType === 'distance') autoPriority = dist ? 10 : 5;
 
     try {
       await upsertRule.mutateAsync({
@@ -75,7 +80,7 @@ export function DeliveryAreasSection() {
         ruleType,
         maxDistanceKm: dist,
         fee: value,
-        priority: Number(priority),
+        priority: autoPriority,
         isActive: true
       });
       setCity("");
