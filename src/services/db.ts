@@ -34,13 +34,41 @@ export type AppSettings = {
 
 export type DeliveryConfig = {
   id: string;
-  
   cityName: string;
   state: string;
   fee: number;
   isFree: boolean;
   isActive: boolean;
 };
+
+export type DeliveryRule = {
+  id: string;
+  city: string;
+  region: string | null;
+  ruleType: 'distance' | 'fixed';
+  maxDistanceKm: number | null;
+  fee: number;
+  priority: number;
+  isActive: boolean;
+  createdAt: number;
+};
+
+export type DeliveryBase = {
+  id: number;
+  address: string | null;
+  cep: string | null;
+  number: string | null;
+  complement: string | null;
+  city: string | null;
+  state: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  baseFee: number;
+  kmRate: number;
+  minFee: number;
+  updatedAt: string | null;
+};
+
 
 // ---------- mappers ----------
 function mapProduct(r: any): Product {
