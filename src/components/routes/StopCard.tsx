@@ -46,11 +46,11 @@ export function StopCard({
     : "A combinar";
 
   return (
-    <div className={`surface border border-white/5 rounded-2xl p-4 transition-all duration-300 ${done ? "opacity-60 grayscale-[0.2]" : ""}`}>
+    <div className={`surface border border-white/5 rounded-lg p-4 transition-all duration-300 ${done ? "opacity-60 grayscale-[0.2]" : ""}`}>
       {done ? (
         <div className="flex items-center justify-between cursor-pointer" onClick={onToggleDone}>
           <div className="flex items-center gap-3 min-w-0">
-            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-500/20 text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -84,13 +84,13 @@ export function StopCard({
                   <ChevronDown className="h-3 w-3 opacity-50" />
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent align="end" className="glass border-white/10 bg-[#1b1e22]/95 backdrop-blur-xl rounded-2xl p-1 w-52">
+                <DropdownMenuContent align="end" className="glass border-white/10 bg-[#1b1e22] rounded-lg p-1 w-52">
                   <div className="px-2 py-1.5 text-[10px] font-bold text-white/30 uppercase tracking-widest">Alterar Pagamento</div>
                   {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
                     <DropdownMenuItem
                       key={m}
                       onClick={() => onUpdatePayment?.(m)}
-                      className="text-xs text-white/70 focus:bg-white/10 focus:text-white rounded-xl py-2 cursor-pointer"
+                      className="text-xs text-white/70 focus:bg-white/10 focus:text-white rounded-md py-2 cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
                         {m === 'pix' && <span className="text-emerald-400">📱</span>}
@@ -107,7 +107,7 @@ export function StopCard({
           </div>
 
           {(paymentMethod === "cartao" || paymentMethod === "debito") && (
-            <div className="mt-3 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
+            <div className="mt-3 overflow-hidden rounded-lg border border-white/5 bg-white/[0.02]">
               {paymentMethod === "cartao" ? (
                 <div className="p-3">
                   <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
@@ -137,7 +137,7 @@ export function StopCard({
                               onUpdateInstallments?.(parcela);
                               setDetailsOpen(false);
                             }}
-                            className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
+                            className={`flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
                               isSelected 
                                 ? "border-white/20 bg-white/10 text-white font-semibold shadow-lg" 
                                 : "border-white/5 bg-white/[0.02] text-white/90 hover:bg-white/10"
@@ -178,16 +178,16 @@ export function StopCard({
 
           <div className="mt-3 flex flex-wrap gap-2">
             <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/20">
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/20">
               <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
             </a>
             <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/20">
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/20">
               <ExternalLink className="h-3.5 w-3.5" /> Google Maps
             </a>
             {onToggleDone && (
               <button onClick={onToggleDone}
-                className={`ml-auto flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-primary/40 bg-primary/20 text-white hover:bg-primary/30`}>
+                className={`ml-auto flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-primary/40 bg-primary/20 text-white hover:bg-primary/30`}>
                 Marcar como entregue
               </button>
             )}
