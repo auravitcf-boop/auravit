@@ -32,6 +32,7 @@ export function DeliveryAreasSection() {
   const [ruleType, setRuleType] = useState<'distance' | 'fixed'>('fixed');
   const [maxDistance, setMaxDistance] = useState("");
   const [fee, setFee] = useState("");
+  // Internal priority set based on rule type
   const [priority, setPriority] = useState("0");
 
   // Base Form State
