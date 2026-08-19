@@ -263,7 +263,7 @@ function AdminSidebar({
     >
       <SidebarHeader className="border-b border-white/5 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.4)]">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/[0.05] border border-white/10">
             <span className="font-display text-[13px] font-bold text-white">A</span>
           </div>
           {!collapsed && (
@@ -294,9 +294,9 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative h-10 rounded-xl px-3 text-[13px] font-medium transition-all duration-200 ${
+                        className={`relative h-10 rounded-lg px-3 text-[13px] font-medium transition-all duration-200 ${
                           active
-                            ? "!bg-white/[0.05] !text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ring-1 ring-white/5 data-[active=true]:!bg-white/[0.05] data-[active=true]:!text-white"
+                            ? "!bg-white/[0.05] !text-white border border-white/10 data-[active=true]:!bg-white/[0.05] data-[active=true]:!text-white"
                             : "!text-white/40 hover:!bg-white/[0.03] hover:!text-white"
                         }`}
                       >

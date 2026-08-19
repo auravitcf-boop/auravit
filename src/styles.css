@@ -63,7 +63,7 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.5rem; /* 8px default radius */
 
   /* Auravit — paleta oficial da marca (azul vibrante + verde folha) */
   --brand: oklch(0.55 0.19 255);            /* #0060c0 — azul Auravit */
@@ -455,7 +455,7 @@ div[cmdk-root]:has(.rotas-shell) {
   --card-foreground: #F1F3F5 !important;
   --border: rgba(255, 255, 255, 0.1) !important;
   --input: rgba(255, 255, 255, 0.1) !important;
-  --primary: #1683F7 !important;
+  --primary: #3B82F6 !important;
   --primary-foreground: #ffffff !important;
   --secondary: rgba(255, 255, 255, 0.05) !important;
   --secondary-foreground: #F1F3F5 !important;
@@ -477,12 +477,11 @@ div[cmdk-root]:has(.rotas-shell) {
 .rotas-shell .surface,
 .admin-shell .surface-muted,
 .rotas-shell .surface-muted {
-  background: rgba(27, 30, 34, 0.6) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(12px) saturate(120%);
-  box-shadow:
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.03),
-    0 8px 32px rgba(0, 0, 0, 0.24) !important;
+  background: #1B1E22 !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+  border-radius: 8px !important;
   color: #a1a7ae;
 }
 .admin-shell .surface-hover:hover,
