@@ -257,7 +257,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-lg bg-white/5 font-bold text-xs text-white/40">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-white/5 font-bold text-xs text-white/40">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -268,7 +268,7 @@ export function OrdersTab() {
                             </div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right" />
+                            <StatusBadge status={o.status} className="scale-90 origin-right !rounded-lg" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8b9198]">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
@@ -294,7 +294,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-lg shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-lg border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -320,7 +320,7 @@ export function OrdersTab() {
                       </div>
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#1B1E22] border border-white/10 text-white rounded-lg" }))} />}
                     </li>
                   );
                 })}
@@ -578,7 +578,7 @@ function OrderExpanded({
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold shadow-lg">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold transition-all">
             Salvar alterações
           </Button>
         )}
