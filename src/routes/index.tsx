@@ -1,5 +1,9 @@
 /**
- * Execute esta instrucao no projeto: Tema antigo ainda continua! Por favor, reefazer e aplicar o tema atual
+ * Execute esta instrucao no projeto: Permitir editar regras de cobertura em Areas de entrega 
+ * 
+ * Oque seria prioridade?
+ * 
+ * Na base de operação, ao colocar CEP já é o suficiente não precisa preencher as outras informações
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
