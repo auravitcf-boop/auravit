@@ -138,7 +138,7 @@ export function OrderMessageDropdown({
             {templates.map((t) => (
               <div key={t.id} className="group relative mb-0.5 last:mb-0">
                 <DropdownMenuItem 
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium focus:bg-white/5 focus:text-[#f1f3f5] cursor-pointer"
+                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium focus:bg-[#20252B] focus:text-[#F1F3F5] cursor-pointer"
                   onClick={() => handleSend(t.content)}
                 >
                   <MessageCircle className="h-4 w-4 text-white/40" />
