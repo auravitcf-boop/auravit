@@ -527,7 +527,7 @@ function CheckoutPage() {
                       <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">{brl(SHIPPING_STANDARD)}</div>
                     </button>
 
-                    {motoboyRule && (
+                    {motoboyAvailable && (
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}
