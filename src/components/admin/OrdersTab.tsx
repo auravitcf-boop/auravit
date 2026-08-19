@@ -769,7 +769,7 @@ function OrderFormDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
       <DialogContent className="admin-shell-content max-h-[92vh] max-w-3xl overflow-hidden p-0 rounded-lg border-white/10">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
+          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5">
             <div className="flex items-center justify-between">
               <div>
                 <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
@@ -807,7 +807,7 @@ function OrderFormDialog({
                     )}
                     <Section title="Dados do Cliente">
                       {createViaLink && (
-                        <div className="rounded-xl bg-blue-500/5 p-4 text-[11px] leading-relaxed text-[#1683F7] border border-[#1683F7]/10 mb-2">
+                        <div className="rounded-lg bg-blue-500/5 p-4 text-[11px] leading-relaxed text-[#3B82F6] border border-[#3B82F6]/10 mb-2">
                           <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
                         </div>
                       )}
