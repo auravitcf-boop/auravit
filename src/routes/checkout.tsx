@@ -59,7 +59,8 @@ function CheckoutPage() {
   const { data: products = [] } = useProducts(true);
   const { data: myClient } = useMyClient();
   const { update: updateMyClient } = useMyClientMutations();
-  const { data: deliveryConfigs = [] } = useDeliveryConfigs();
+  const { data: deliveryRules = [] } = useDeliveryRules();
+  const { data: deliveryBase } = useDeliveryBase();
   const { data: appSettings } = useAppSettings();
 
   const [cart, setCart] = useState<Record<string, number>>({});
