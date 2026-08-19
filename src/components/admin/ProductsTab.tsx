@@ -338,10 +338,9 @@ export function ProductsTab() {
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => setToDelete(p)} aria-label="Excluir"
-                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-500/10 hover:text-red-400">
+                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400">
                         <Trash2 className="h-4 w-4" />
                       </button>
-
                     </div>
                   </div>
                 </div>
@@ -352,30 +351,132 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
-          <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
-                  <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações e custos do produto</p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10">
-                  <X className="h-4 w-4" />
-                </Button>
+        <DialogContent className="bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22] shrink-0">
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+                <p className="mt-1 text-xs text-[#8b9198]">Configure os dados, estoque e custos fracionados</p>
               </div>
-            </DialogHeader>
+            </div>
+          </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto bg-[#15171A] p-6 space-y-6">
-              {/* BLOCO 1: O QUE É O PRODUTO? */}
-              <FormSection index="01" title="Identificação do Produto">
-                <div className="space-y-4">
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Comercial</Label>
-                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida 5mg" className="h-10 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-white/20" />
+          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+            <div className="mx-auto max-w-3xl space-y-12">
+              <Section title="Informações Básicas">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
+                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Categoria</Label>
+                        <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Marca</Label>
+                        <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm({ ...form, brand: v })} placeholder="Selecione..." />
+                      </div>
+                    </div>
                   </div>
-                  
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Subcategoria</Label>
+                      <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
+                    </div>
+                    <ProductImage value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
+                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] border-white/10 bg-white/5 text-[#f1f3f5]" />
+                  </div>
+                </div>
+              </Section>
+            </div>
+          </div>
+
+          <DialogFooter className="px-6 py-5 border-t border-white/5 bg-[#1B1E22] shrink-0">
+            <div className="flex w-full items-center justify-between">
+              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5] rounded-lg">Cancelar</Button>
+              <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/5 hover:bg-[#3B82F6]/90 transition-all">
+                <Check className="mr-2 h-4 w-4" />
+                {editing ? "Salvar alterações" : "Cadastrar produto"}
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir produto?</AlertDialogTitle>
+            <AlertDialogDescription>Essa ação não pode ser desfeita e removerá o produto do catálogo.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-lg">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600 rounded-lg">Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function ProductImage({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    if (f.size > 4 * 1024 * 1024) return toast.error("Imagem até 4MB");
+    onChange(await fileToDataUrl(f));
+  };
+  return (
+    <div className="space-y-1">
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
+      <div className="mt-1 flex items-center gap-4">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-white/20 bg-white/5 transition-all hover:border-white/50 hover:bg-white/10">
+          {value ? (
+            <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+          ) : (
+            <ImagePlus className="h-6 w-6 text-[#8b9198] transition-colors group-hover:text-white" />
+          )}
+          <input type="file" accept="image/*" className="hidden" onChange={onFile} />
+        </label>
+        <Input 
+          value={value} 
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="ou cole uma URL de imagem direta" 
+          className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" 
+        />
+      </div>
+    </div>
+  );
+}
+
+function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou digite..." }: { value: string; options: string[]; onChange: (v: string) => void; placeholder?: string }) {
+  const [open, setOpen] = useState(false);
+  const [term, setTerm] = useState("");
+  const filtered = options.filter((o) => o.toLowerCase().includes(term.toLowerCase()));
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button"
+          className="flex h-11 w-full items-center justify-between rounded-lg border border-white/10 bg-[#1B1E22] px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20">
+
+          <span className={value ? "text-[#f1f3f5]" : "text-[#8b9198]"}>{value || placeholder}</span>
+          <ChevronDown className="h-4 w-4 text-[#8b9198]" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 border-white/5 bg-[#1B1E22] p-2 rounded-lg shadow-2xl">
+        <Input 
+          placeholder="Buscar ou criar..." 
+          value={term} 
+          onChange={(e) => setTerm(e.target.value)} 
+          className="h-9 border-white/10 bg-[#15171A] text-xs text-[#f1f3f5] focus:ring-1 focus:ring-white/20" 
+        />
+
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Categoria</Label>
                       <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} />

@@ -108,7 +108,7 @@ export function ExpensesTab() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/5 shadow-lg rounded-lg transition-all">
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
         </div>
@@ -167,7 +167,7 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg">
+        <DialogContent className="bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-xl flex items-center gap-2">
               <Wallet className="h-5 w-5 text-white/40" />
@@ -201,7 +201,7 @@ export function ExpensesTab() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
+            <Button onClick={save} className="bg-white/10 hover:bg-white/15 text-white border border-white/5 font-bold shadow-lg rounded-lg transition-all">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

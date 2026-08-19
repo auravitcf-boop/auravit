@@ -124,7 +124,7 @@ export function OperationTab() {
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
-            <div key={r.id} className="rounded-lg border border-white/10 bg-white/[0.04] p-3">
+            <div key={r.id} className="rounded-lg border border-white/5 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#f1f3f5]">{r.delivererName || "Sem entregador"}</span>
                 <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
@@ -184,7 +184,7 @@ function Column({
         <span className="num text-xs text-[#8b9198]">{orders.length}</span>
       </div>
       {orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/10 py-8 text-center text-xs text-[#737980]">
+        <div className="rounded-lg border border-dashed border-white/10 py-8 text-center text-xs text-[#737980]">
           Sem pedidos nesta etapa.
         </div>
       ) : (
@@ -210,7 +210,7 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-lg border border-white/10 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
+    <li className="rounded-lg border border-white/5 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>
@@ -285,7 +285,7 @@ function OrderCard({
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px] bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg rounded-lg"
+          size="sm" className="h-7 text-[11px] bg-white/10 hover:bg-white/15 text-white border border-white/5 shadow-lg rounded-lg transition-all"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}
@@ -370,7 +370,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
+      <DropdownMenuContent align="end" className="w-60 border-white/5 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
         <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-white/10" />
         {MSG_TEMPLATES.map((tpl) => (

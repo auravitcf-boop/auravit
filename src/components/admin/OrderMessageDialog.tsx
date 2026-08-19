@@ -148,10 +148,10 @@ export function OrderMessageDialog({
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }}>
+                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="rounded-lg">
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold">
+                  <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold rounded-lg">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -182,16 +182,16 @@ export function OrderMessageDialog({
           </div>
 
           <DialogFooter className="flex-row justify-end gap-2 border-t border-white/5 bg-[#1B1E22] px-6 py-4">
-            <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
+            <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5] rounded-lg">
               <X className="mr-1 h-4 w-4" /> Fechar
             </Button>
-            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
+            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5] rounded-lg">
               <Copy className="mr-1 h-4 w-4" /> Copiar
             </Button>
             <Button
               onClick={sendWhatsApp}
               disabled={editing || !number}
-              className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold"
+              className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold rounded-lg"
             >
               <MessageCircle className="mr-1 h-4 w-4" /> Enviar
             </Button>
