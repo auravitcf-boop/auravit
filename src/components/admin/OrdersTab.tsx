@@ -139,7 +139,13 @@ export function OrdersTab() {
   const filtered = useMemo(() => {
     return orders
       .filter((o) => (filter === "all" ? true : o.status === filter))
-      .filter((o) => !q.trim() ? true : `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(q.toLowerCase()))
+      .filter((o) => {
+        if (!q.trim()) return true;
+        const search = q.toLowerCase();
+        const searchDigits = q.replace(/\D/g, "");
+        return o.clientName.toLowerCase().includes(search) || 
+               (searchDigits && o.clientPhone.replace(/\D/g, "").includes(searchDigits));
+      })
       .sort((a, b) => b.createdAt - a.createdAt);
   }, [orders, filter, q]);
 
