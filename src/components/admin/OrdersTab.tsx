@@ -953,7 +953,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   const filtered = products.filter((p) => 
     p.available && 
     (p.name.toLowerCase().includes(term.toLowerCase()) || 
-     (p.sku && p.sku.toLowerCase().includes(term.toLowerCase())))
+     (p.brand && p.brand.toLowerCase().includes(term.toLowerCase())))
   ).slice(0, 10);
 
   useEffect(() => {
@@ -1033,7 +1033,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                       </div>
                       <div>
                         <div className="text-sm font-bold">{p.name}</div>
-                        <div className="text-[10px] text-[#8b9198] uppercase tracking-wider">Código: {p.sku || '---'}</div>
+                        <div className="text-[10px] text-[#8b9198] uppercase tracking-wider">{p.brand}</div>
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-[#8b9198]" />
@@ -1047,8 +1047,6 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                       size="sm" 
                       className="border-white/10 text-xs font-bold uppercase tracking-wider hover:bg-white/5"
                       onClick={() => {
-                        // Triggers the same logic as the main "Novo Produto" button if we wanted, 
-                        // but usually it just navigates or opens another modal.
                         toast.info("Use o botão 'Novo Produto' na aba de Cadastro");
                       }}
                     >
@@ -1066,7 +1064,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-[#f1f3f5]">{selectedProduct.name}</h3>
-                <p className="text-[10px] text-[#8b9198] uppercase tracking-wider mt-1">Código: {selectedProduct.sku || '---'}</p>
+                <p className="text-[10px] text-[#8b9198] uppercase tracking-wider mt-1">{selectedProduct.brand}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-full hover:bg-white/10">
                 <X className="h-4 w-4" />
@@ -1128,6 +1126,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </div>
       )}
     </div>
+
   );
 }
 
