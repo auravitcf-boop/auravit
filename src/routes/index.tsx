@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: A parte do sistema de entrega por motoboy ainda não funciona! Precisamos que ele funcione
+ * Execute esta instrucao no projeto: ## CORREÇÃO DEFINITIVA — APLIQUE O CHARCOAL DARK REAL
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 

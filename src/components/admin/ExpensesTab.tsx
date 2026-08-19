@@ -104,27 +104,27 @@ export function ExpensesTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por item ou fornecedor..."
-            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
           <Button 
             onClick={openNew} 
-            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-4 transition-all"
+            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-4 transition-all"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
         </div>
       </div>
 
-      <div className="surface overflow-hidden">
+      <div className="surface overflow-hidden !bg-[#15181C] !border-[#282D33] !rounded-lg">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-left text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                <tr className="border-b border-[#282D33] text-left text-[10.5px] uppercase tracking-[0.14em] text-[#737A84]">
                   <th className="px-4 py-3">Data</th>
                   <th className="px-4 py-3">Item</th>
                   <th className="px-4 py-3 text-right">Qtd</th>
@@ -137,7 +137,7 @@ export function ExpensesTab() {
               </thead>
               <tbody>
                 {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.03] transition-colors">
+                  <tr key={e.id} className="border-b border-[#282D33]/40 last:border-b-0 hover:bg-[#191D22] transition-colors">
                     <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
                     <td className="px-4 py-3 font-medium">{e.item}</td>
                     <td className="px-4 py-3 num text-right">{e.quantity}</td>
@@ -145,7 +145,7 @@ export function ExpensesTab() {
                     <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
                     <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-lg bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
+                      <span className="rounded-md bg-[#121519] border border-[#282D33] px-2 py-0.5 text-[10.5px] font-semibold text-[#A7ADB5]">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
                     </td>
@@ -170,101 +170,101 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle className="font-display text-xl flex items-center gap-2 text-[#f1f3f5]">
-              <Wallet className="h-5 w-5 text-white/40" />
+              <Wallet className="h-5 w-5 text-[#737A84]" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
           
           <div className="p-6 pt-2 space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-white/60">Item</Label>
+              <Label className="text-xs font-medium text-[#A7ADB5]">Item</Label>
               <Input 
                 value={form.item} 
                 onChange={(e) => setForm({ ...form, item: e.target.value })} 
                 placeholder="Ex.: Tirzepatida 15mg"
-                className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 rounded-lg transition-all" 
+                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] rounded-md transition-all" 
               />
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-white/60">Quantidade</Label>
+                <Label className="text-xs font-medium text-[#A7ADB5]">Quantidade</Label>
                 <Input 
                   value={form.quantity} 
                   onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
                   inputMode="decimal"
-                  className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all" 
+                  className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all" 
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-white/60">Valor unitário (R$)</Label>
+                <Label className="text-xs font-medium text-[#A7ADB5]">Valor unitário (R$)</Label>
                 <Input 
                   value={form.unitValue} 
                   onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
                   inputMode="decimal" 
                   placeholder="0,00"
-                  className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] rounded-lg focus:bg-white/10 transition-all" 
+                  className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519] transition-all" 
                 />
               </div>
             </div>
 
-            <div className="rounded-lg bg-white/5 p-4 flex justify-between items-center border border-white/10">
-              <span className="text-xs font-medium text-white/40 uppercase tracking-wider">Valor total</span>
+            <div className="rounded-lg bg-[#121519] p-4 flex justify-between items-center border border-[#282D33]">
+              <span className="text-xs font-medium text-[#737A84] uppercase tracking-wider">Valor total</span>
               <span className="num text-lg font-semibold text-[#f1f3f5]">{brl(totalPreview)}</span>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-white/60">Fornecedor</Label>
+              <Label className="text-xs font-medium text-[#A7ADB5]">Fornecedor</Label>
               <Input 
                 value={form.supplier} 
                 onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
-                className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all" 
+                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all" 
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-white/60">Forma de pagamento</Label>
+                <Label className="text-xs font-medium text-[#A7ADB5]">Forma de pagamento</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                  <SelectTrigger className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all">
+                  <SelectTrigger className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#1B1E22] border-white/10">
-                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="text-[#f1f3f5] focus:bg-white/10 focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
+                  <SelectContent className="bg-[#191D22] border-[#282D33]">
+                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="text-[#F1F3F5] focus:bg-[#20252B] focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-white/60">Data</Label>
+                <Label className="text-xs font-medium text-[#A7ADB5]">Data</Label>
                 <Input 
                   type="date" 
                   value={form.purchasedAt} 
                   onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} 
-                  className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all [color-scheme:dark]" 
+                  className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all [color-scheme:dark]" 
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-white/60">Observações</Label>
+              <Label className="text-xs font-medium text-[#A7ADB5]">Observações</Label>
               <Input 
                 value={form.notes} 
                 onChange={(e) => setForm({ ...form, notes: e.target.value })} 
-                className="h-10 border-white/10 bg-white/5 text-[#f1f3f5] rounded-lg focus:bg-white/10 transition-all" 
+                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all" 
               />
             </div>
           </div>
 
-          <DialogFooter className="bg-white/[0.02] border-t border-white/10 p-4 flex gap-3 sm:gap-0">
-            <Button variant="ghost" className="h-10 rounded-lg text-white/60 hover:text-white hover:bg-white/5" onClick={() => setOpen(false)}>
+          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-4 flex gap-3 sm:gap-0">
+            <Button variant="ghost" className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B]" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-8 transition-all"
+              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-8 transition-all"
             >
               Salvar
             </Button>
