@@ -764,6 +764,11 @@ function OrderFormDialog({
 
               {/* CLIENTE */}
               <Section title="Cliente">
+                {createViaLink && (
+                  <div className="rounded-xl bg-blue-500/5 p-4 text-[11px] leading-relaxed text-[#1683F7] border border-[#1683F7]/10 mb-2">
+                    <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
+                  </div>
+                )}
                 <div className="space-y-4">
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
