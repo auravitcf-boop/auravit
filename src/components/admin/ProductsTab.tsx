@@ -338,6 +338,78 @@ export function ProductsTab() {
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => setToDelete(p)} aria-label="Excluir"
+                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22] shrink-0">
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+                <p className="mt-1 text-xs text-[#8b9198]">Configure os dados, estoque e custos fracionados</p>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+            <div className="mx-auto max-w-3xl space-y-12">
+              <Section title="Informações Básicas">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
+                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Categoria</Label>
+                        <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Marca</Label>
+                        <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm({ ...form, brand: v })} placeholder="Selecione..." />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Subcategoria</Label>
+                      <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
+                    </div>
+                    <ProductImage value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
+                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] border-white/10 bg-white/5 text-[#f1f3f5]" />
+                  </div>
+                </div>
+              </Section>
+            </div>
+          </div>
+
+          <DialogFooter className="px-6 py-5 border-t border-white/5 bg-[#1B1E22] shrink-0">
+            <div className="flex w-full items-center justify-between">
+              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5] rounded-lg">Cancelar</Button>
+              <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/5 hover:bg-[#3B82F6]/90 transition-all">
+                <Check className="mr-2 h-4 w-4" />
+                {editing ? "Salvar alterações" : "Cadastrar produto"}
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+                      <button onClick={() => setToDelete(p)} aria-label="Excluir"
                         className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-500/10 hover:text-red-400">
                         <Trash2 className="h-4 w-4" />
                       </button>
