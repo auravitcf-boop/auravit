@@ -81,7 +81,6 @@ export function DeliveryAreasSection() {
       setRegion("");
       setMaxDistance("");
       setFee("");
-      setPriority("0");
     } catch {
       showAlert({ title: "Erro", description: "Não foi possível salvar a regra.", type: "error" });
     }
