@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
-import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent } from "lucide-react";
+import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent, Link } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ export function OrderForm({
   const [selectedClient, setSelectedClient] = useState<Client | null>(
     clients.find((c) => c.id === initial?.clientId) || null
   );
+  const [createViaLink, setCreateViaLink] = useState(false);
 
   const filteredClients = useMemo(() => {
     if (!clientSearch.trim()) return [];
@@ -78,6 +79,35 @@ export function OrderForm({
   return (
     <div className="flex flex-col h-full bg-[#15171A] text-[#F1F3F5] overflow-hidden">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
+        {/* CONFIGURAÇÃO DE LINK */}
+        {!initial && (
+          <div className="bg-[#1B1E22] border border-[#1683F7]/20 p-4 rounded-xl space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Link className="h-4 w-4 text-[#1683F7]" />
+                <span className="text-sm font-bold">Pedido por Link</span>
+              </div>
+              <button 
+                onClick={() => setCreateViaLink(!createViaLink)}
+                className={cn(
+                  "w-10 h-5 rounded-full transition-colors relative",
+                  createViaLink ? "bg-[#1683F7]" : "bg-white/10"
+                )}
+              >
+                <div className={cn(
+                  "absolute top-1 w-3 h-3 bg-white rounded-full transition-all",
+                  createViaLink ? "left-6" : "left-1"
+                )} />
+              </button>
+            </div>
+            <p className="text-[10px] text-[#A1A7AE]">
+              {createViaLink 
+                ? "O cliente receberá um link para preencher seus dados e escolher o pagamento."
+                : "Você preenche todos os dados e confirma o pedido manualmente."}
+            </p>
+          </div>
+        )}
+
         {/* CLIENTE */}
         {/* CLIENTE */}
         <div className="space-y-4">
@@ -360,11 +390,16 @@ export function OrderForm({
         <div className="flex gap-3">
           <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
           <Button 
-            className="bg-white/10 hover:bg-white/15 text-white font-bold px-8 shadow-lg border border-white/10" 
+            className={cn(
+              "font-bold px-8 shadow-lg border",
+              createViaLink 
+                ? "bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-[#1683F7]/20"
+                : "bg-white/10 hover:bg-white/15 text-white border-white/10"
+            )}
             onClick={handleCreateOrder}
-            disabled={!selectedClient || items.length === 0}
+            disabled={(!createViaLink && !selectedClient) || items.length === 0}
           >
-            {initial ? 'Salvar Alterações' : 'Criar Pedido'}
+            {initial ? 'Salvar Alterações' : createViaLink ? 'Gerar Link do Pedido' : 'Criar Pedido'}
           </Button>
         </div>
       </div>
