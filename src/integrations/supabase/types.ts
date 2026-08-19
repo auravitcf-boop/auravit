@@ -751,8 +751,10 @@ export type Database = {
           follow_up_done: boolean
           id: string
           notes: string | null
+          origin: string | null
           payment_method: string | null
           payment_received: boolean
+          secure_token: string | null
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
@@ -773,8 +775,10 @@ export type Database = {
           follow_up_done?: boolean
           id?: string
           notes?: string | null
+          origin?: string | null
           payment_method?: string | null
           payment_received?: boolean
+          secure_token?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
@@ -795,8 +799,10 @@ export type Database = {
           follow_up_done?: boolean
           id?: string
           notes?: string | null
+          origin?: string | null
           payment_method?: string | null
           payment_received?: boolean
+          secure_token?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
@@ -1067,6 +1073,7 @@ export type Database = {
         | "separating"
         | "delivering"
         | "delivered"
+        | "waiting_client"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1206,6 +1213,7 @@ export const Constants = {
         "separating",
         "delivering",
         "delivered",
+        "waiting_client",
       ],
     },
   },
