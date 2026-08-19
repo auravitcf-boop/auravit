@@ -535,7 +535,7 @@ function OrderExpanded({
       <div className="space-y-4">
         <ul className="space-y-2">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center justify-between rounded-xl bg-white/[0.03] p-3 border border-white/5">
+            <li key={it.id} className="flex items-center justify-between rounded-lg bg-white/[0.03] p-3 border border-white/5">
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#f1f3f5]">{it.name}</div>
                 <div className="num text-[10px] text-[#8b9198]">
@@ -558,10 +558,10 @@ function OrderExpanded({
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
-                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sem desc.</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Valor (R$)</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Perc. (%)</SelectItem>
+              <SelectContent className="border-white/10 bg-[#1B1E22] rounded-lg p-1">
+                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-md">Sem desc.</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-md">Valor (R$)</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-md">Perc. (%)</SelectItem>
               </SelectContent>
             </Select>
             {dt !== "none" && (
@@ -575,7 +575,7 @@ function OrderExpanded({
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold shadow-lg">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold shadow-lg">
             Salvar alterações
           </Button>
         )}
@@ -767,7 +767,7 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-3xl overflow-hidden p-0">
+      <DialogContent className="admin-shell-content max-h-[92vh] max-w-3xl overflow-hidden p-0 rounded-lg border-white/10">
         <div className="flex max-h-[92vh] flex-col">
           <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
             <div className="flex items-center justify-between">
@@ -790,10 +790,10 @@ function OrderFormDialog({
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-2xl border border-white/10 bg-[#1B1E22] p-5 space-y-3 shadow-xl">
+                      <div className="rounded-lg border border-white/10 bg-[#1B1E22] p-4 space-y-3 shadow-lg">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1683F7]/10 text-[#1683F7]">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3B82F6]/10 text-[#3B82F6]">
                               <Link className="h-5 w-5" />
                             </div>
                             <div>
@@ -822,7 +822,7 @@ function OrderFormDialog({
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-xl border border-white/10 bg-[#1B1E22] shadow-2xl backdrop-blur-xl">
+                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-white/10 bg-[#1B1E22] shadow-2xl">
                               <ul className="max-h-[200px] overflow-y-auto py-2">
                                 {clients
                                   .filter(c => 
@@ -860,7 +860,7 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-xl bg-[#1683F7]/5 border border-[#1683F7]/20 p-4">
+                          <div className="flex items-center justify-between rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4">
                             <div className="flex items-center gap-3">
                               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/40">
                                 <User className="h-5 w-5" />
