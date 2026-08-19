@@ -225,9 +225,20 @@ function CheckoutPage() {
     setBusy(true);
     try {
       const client = myClient ?? await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
-      if (parsed.data.name !== client.name || digitsOnly(parsed.data.phone) !== digitsOnly(client.whatsapp)) {
-        await updateMyClient.mutateAsync({ name: parsed.data.name, whatsapp: parsed.data.phone });
-      }
+      // Persiste a ficha completa do cliente (CPF, e-mail e endereço) no cadastro.
+      await updateMyClient.mutateAsync({
+        name: parsed.data.name,
+        whatsapp: parsed.data.phone,
+        email: parsed.data.email,
+        cpf: parsed.data.cpf,
+        cep: parsed.data.cep,
+        street: parsed.data.street,
+        number: parsed.data.number,
+        complement: parsed.data.complement ?? "",
+        neighborhood: parsed.data.district,
+        city: parsed.data.city,
+        state: parsed.data.state,
+      });
 
       const address =
         `${parsed.data.street}, ${parsed.data.number}` +

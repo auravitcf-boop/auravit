@@ -25,9 +25,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brl } from "@/utils/format";
+import { brl, digitsOnly } from "@/utils/format";
 import { PAYMENT_LABELS, type Order, type PaymentMethod } from "@/types";
-import { useDeliverers, useDelivererMutations, useOrders } from "@/hooks/useDb";
+import { useDeliverers, useDelivererMutations, useOrders, useClients } from "@/hooks/useDb";
 import { useRoutes, useRouteMutations } from "@/hooks/useRoutes";
 import { useQuery } from "@tanstack/react-query";
 import { listProfiles, type StopInput } from "@/services/routes";
@@ -39,8 +39,23 @@ const selectCls =
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
-  const line = notes.split("\n").find((l) => l.toLowerCase().startsWith("endereço:"));
+  const line = notes
+    .split("\n")
+    .find((l) => l.toLowerCase().replace(/ç/g, "c").startsWith("endereco:"));
   return line ? line.slice(line.indexOf(":") + 1).trim() : "";
+}
+
+/** Monta o endereço a partir da ficha do cliente (fallback quando o pedido não tem nota). */
+function clientAddress(c?: { street?: string; number?: string; complement?: string; neighborhood?: string; city?: string; state?: string; cep?: string } | null) {
+  if (!c) return "";
+  const parts = [
+    [c.street, c.number].filter(Boolean).join(", "),
+    c.complement,
+    c.neighborhood,
+    [c.city, c.state].filter(Boolean).join("/"),
+    c.cep ? `CEP ${c.cep}` : "",
+  ].filter((p) => p && String(p).trim().length > 0);
+  return parts.join(" - ");
 }
 
 function today() {
@@ -51,6 +66,7 @@ export function RoutesTab() {
   const { data: routes = [], isLoading } = useRoutes();
   const { data: deliverers = [] } = useDeliverers();
   const { data: orders = [] } = useOrders();
+  const { data: clients = [] } = useClients();
   const { save, remove, release, stopDone, updateSecurity } = useRouteMutations();
 
   const [editing, setEditing] = useState<null | { id?: string }>(null);
@@ -92,7 +108,15 @@ export function RoutesTab() {
       orderId: o.id,
       clientName: o.clientName,
       whatsapp: o.clientPhone ?? "",
-      address: extractAddress(o.notes),
+      address:
+        extractAddress(o.notes) ||
+        clientAddress(
+          clients.find(
+            (c) =>
+              (o.clientId && c.id === o.clientId) ||
+              (o.clientPhone && digitsOnly(c.whatsapp) === digitsOnly(o.clientPhone)),
+          ),
+        ),
       amount: o.total ?? 0,
       paymentMethod: o.paymentMethod ?? null,
       position: prev.length,
