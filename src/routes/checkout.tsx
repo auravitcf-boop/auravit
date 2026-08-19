@@ -523,7 +523,7 @@ function CheckoutPage() {
                           <div className="text-xs text-muted-foreground">Disponível para {city}</div>
                         </div>
                         <div className="font-display text-sm font-semibold tabular-nums text-white/80">
-                          {motoboyConfig.isFree ? "Grátis" : brl(motoboyFee)}
+                          {motoboyFee === 0 ? "Grátis" : brl(motoboyFee)}
                         </div>
                       </button>
                     )}
