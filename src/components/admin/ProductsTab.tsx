@@ -351,24 +351,24 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22] shrink-0">
+        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12] shrink-0">
             <div className="flex items-center justify-between">
               <div>
-                  <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
-                <p className="mt-1 text-xs text-[#8b9198]">Configure os dados, estoque e custos fracionados</p>
+                  <DialogTitle className="text-xl font-bold text-[#F1F3F5]">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+                <p className="mt-1 text-xs text-[#737A84]">Configure os dados, estoque e custos fracionados</p>
               </div>
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
             <div className="mx-auto max-w-3xl space-y-12">
               <Section title="Informações Básicas">
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome do Produto</Label>
-                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida" className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
@@ -390,14 +390,14 @@ export function ProductsTab() {
                   </div>
                   <div className="md:col-span-2 space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
-                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
                   </div>
                 </div>
               </Section>
 
               <Section title="Comercial & Preços">
                 <div className="space-y-6">
-                  <div className="rounded-lg border border-white/10 bg-white/[0.04] p-5 space-y-6">
+                  <div className="rounded-md border border-[#282D33] bg-[#121519] p-5 space-y-6">
                     <div>
                       <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] mb-4 opacity-50">Venda por Caixa (Padrão)</h4>
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -446,8 +446,8 @@ export function ProductsTab() {
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
+                        <SelectTrigger className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-[#191D22] border-[#282D33] rounded-md p-1 shadow-2xl">
                           <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Pronta Entrega</SelectItem>
                           <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sob Encomenda</SelectItem>
                         </SelectContent>
@@ -455,7 +455,7 @@ export function ProductsTab() {
                     </div>
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd. Estoque (Caixas)</Label>
-                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
+                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
                     </div>
                   </div>
 
@@ -469,10 +469,10 @@ export function ProductsTab() {
             </div>
           </div>
 
-          <DialogFooter className="px-6 py-5 border-t border-white/5 bg-[#1B1E22] shrink-0">
+          <DialogFooter className="px-6 py-5 border-t border-[#282D33] bg-[#0D0F12] shrink-0">
             <div className="flex w-full items-center justify-between">
               <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5] rounded-lg">Cancelar</Button>
-              <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/5 hover:bg-[#3B82F6]/90 transition-all">
+              <Button onClick={save} className="h-10 min-w-[180px] rounded-md bg-[#3B82F6] font-bold text-white shadow-lg border border-[#282D33] hover:bg-[#3B82F6]/90 transition-all">
                 <Check className="mr-2 h-4 w-4" />
                 {editing ? "Salvar alterações" : "Cadastrar produto"}
               </Button>
