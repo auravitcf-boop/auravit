@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 const CARD =
-  "relative overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)]  sm:p-7";
+  "relative overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22] p-6 sm:p-7";
 
 interface CollapsibleSectionProps {
   icon: ReactNode;
@@ -38,7 +38,7 @@ export function CollapsibleSection({
           </div>
         </div>
         <span
-          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-white/70 transition-transform duration-300 ${
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.05] text-white/70 transition-transform duration-300 ${
             isOpen ? "rotate-180" : ""
           }`}
         >
