@@ -215,7 +215,7 @@ export function OrderMessageDropdown({
           <DialogFooter>
             <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="rounded-lg">Cancelar</Button>
             <Button 
-              className="bg-white/10 text-white border border-white/10 hover:bg-white/15 rounded-lg" 
+              className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg transition-all" 
 
               onClick={() => {
                 if (isAdding) {
