@@ -866,7 +866,7 @@ export async function upsertDeliveryRule(rule: Partial<DeliveryRule>): Promise<D
     if (error) throw error;
     return mapDeliveryRule(data);
   }
-  const { data, error } = await supabase.from("delivery_rules").insert(row).select().single();
+  const { data, error } = await supabase.from("delivery_rules").insert({ ...row, city: rule.city ?? "" }).select().single();
   if (error) throw error;
   return mapDeliveryRule(data);
 }
