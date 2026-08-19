@@ -312,10 +312,15 @@ export function ClientsTab() {
               </div>
             </div>
 
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-white/[0.02] px-6 py-5">
               <div className="flex w-full items-center justify-between">
-                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white border border-white/10 hover:bg-white/15 transition-all">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
+                  Cancelar
+                </Button>
+                <Button 
+                  onClick={save} 
+                  className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6]/90 font-bold text-white transition-all shadow-lg shadow-blue-500/10"
+                >
                   {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
                 </Button>
               </div>
