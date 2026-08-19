@@ -204,13 +204,13 @@ export function CostAssistant(props: {
   ]);
 
   return (
-    <section className="cost-assistant overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22]">
+    <section className="cost-assistant overflow-hidden rounded-md border border-[#282D33] bg-[#0D0F12]">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.04]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#191D22]"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/5 text-white/40 border border-white/5">
+        <span className="grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5]">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -229,10 +229,10 @@ export function CostAssistant(props: {
       </button>
 
       {expanded && (
-        <div className="space-y-4 border-t border-white/5 bg-[#15171A]/50 p-4">
+        <div className="space-y-4 border-t border-[#282D33] bg-[#121519]/50 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1 text-[10px] uppercase font-bold tracking-wider">
+            <div className="inline-flex rounded-md border border-[#282D33] bg-[#0D0F12] p-1 text-[10px] uppercase font-bold tracking-wider">
               <SourceTab
                 active={source === "manual"}
                 onClick={() => setSource("manual")}
@@ -361,7 +361,7 @@ export function CostAssistant(props: {
                 <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Tipo de rateio
                 </Label>
-                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1 text-[11px]">
+                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-[#282D33] bg-[#0D0F12] p-1 text-[11px]">
                   {(
                     [
                       ["fixed_order", "Fixo por encomenda"],
@@ -375,7 +375,7 @@ export function CostAssistant(props: {
                       onClick={() => setFreightMode(k)}
                       className={`rounded-lg px-2 py-1.5 font-semibold transition ${
                         freightMode === k
-                      ? "bg-[#3B82F6] text-white shadow-sm"
+                      ? "bg-[#3B82F6] text-white shadow-sm rounded-md"
                           : "text-[#8b9198] hover:text-white"
                       }`}
                     >
@@ -411,7 +411,7 @@ export function CostAssistant(props: {
                   type="button"
                   size="sm"
                   onClick={() => onApply(breakdown)}
-                  className="h-7 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-3 transition-all"
+                  className="h-7 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-3 transition-all"
                 >
                   Aplicar aos campos
                 </Button>
@@ -456,10 +456,10 @@ function SourceTab({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold transition ${
+      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-bold transition ${
         active
           ? "bg-[#3B82F6] text-white"
-          : "text-[#8b9198] hover:text-white"
+          : "text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]"
       }`}
     >
       {icon}
@@ -483,20 +483,20 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-lg border p-3.5 ${
+      className={`rounded-md border p-3.5 ${
         tone === "primary"
-          ? "border-[#3B82F6]/20 bg-[#3B82F6]/5"
-          : "border-white/5 bg-white/[0.02]"
+          ? "border-[#3B82F6]/20 bg-[#121519]"
+          : "border-[#282D33] bg-[#0D0F12]"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           <span
-            className={`grid h-5 w-5 place-items-center rounded-md ${
-              tone === "primary"
-                ? "bg-white/10 text-white"
-                : "bg-white/[0.06] text-foreground/80"
-            }`}
+              className={`grid h-5 w-5 place-items-center rounded-sm ${
+                tone === "primary"
+                  ? "bg-[#3B82F6]/20 text-[#3B82F6]"
+                  : "bg-[#191D22] text-[#A7ADB5]"
+              }`}
           >
             {icon}
           </span>
