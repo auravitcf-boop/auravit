@@ -1051,21 +1051,25 @@ function OrderFormDialog({
               {/* INFORMAÇÕES ADICIONAIS */}
               <Section title="Informações Adicionais">
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status</Label>
-                    <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                      <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
-                        {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</Label>
-                    <Input type="number" min={0} step="0.01" value={deliveryFee} onChange={(e) => setDeliveryFee(Math.max(0, Number(e.target.value) || 0))} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                  </div>
+                  {!createViaLink && (
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status</Label>
+                      <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
+                        <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
+                          {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  {!createViaLink && (
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</Label>
+                      <Input type="number" min={0} step="0.01" value={deliveryFee} onChange={(e) => setDeliveryFee(Math.max(0, Number(e.target.value) || 0))} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                    </div>
+                  )}
                   <div className="space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Data do Pedido</Label>
                     <Input type="datetime-local" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] [color-scheme:dark]" />
