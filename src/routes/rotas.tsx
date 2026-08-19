@@ -73,7 +73,7 @@ function RotasPage() {
   if (routeId && hasExpired) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
-        <div className="glass max-w-sm rounded-lg p-10 border-white/10">
+        <div className="bg-[#1B1E22] border border-white/10 max-w-sm rounded-lg p-10 shadow-2xl">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
           <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>

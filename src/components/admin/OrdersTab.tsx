@@ -417,7 +417,7 @@ function OrderStatusHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content glass-strong max-w-md">
+      <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
         </DialogHeader>
@@ -475,7 +475,7 @@ function OrderLinkDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content glass-strong max-w-md">
+      <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
             <Link className="h-5 w-5 text-[#1683F7]" />

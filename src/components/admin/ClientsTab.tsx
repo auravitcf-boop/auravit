@@ -188,7 +188,7 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
             <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
               <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export function ClientsTab() {
               </div>
             </div>
 
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex w-full items-center justify-between">
                 <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
                 <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">

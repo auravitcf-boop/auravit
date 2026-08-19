@@ -96,7 +96,7 @@ export function OperationTab() {
       </div>
 
       {aguardandoContato.length > 0 && (
-        <section className="glass rounded-2xl p-5 border border-orange-500/20 bg-orange-500/5">
+        <section className="rounded-lg p-5 border border-orange-500/20 bg-orange-500/5">
           <div className="mb-3 flex items-center gap-2">
             <MessageCircle className="h-4 w-4 text-orange-400" />
             <h3 className="font-display text-sm font-semibold text-orange-200">Atenção: Clientes sem contato (+30min)</h3>
