@@ -218,8 +218,8 @@ export function OrdersTab() {
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-white/10 text-white shadow-[0_4px_12px_rgba(255,255,255,0.05)]"
+              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
+                filter === s ? "bg-[#3B82F6] text-white"
                   : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
@@ -294,7 +294,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-lg shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -431,7 +431,7 @@ function OrderStatusHistoryDialog({
             history.map((h, i) => (
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-3 w-3 rounded-lg border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
+                  <div className={`h-2.5 w-2.5 rounded-sm border border-white/20 mt-1.5 ${i === 0 ? 'bg-[#3B82F6]' : 'bg-transparent'}`} />
                   {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
                 </div>
                 <div className="pb-6">

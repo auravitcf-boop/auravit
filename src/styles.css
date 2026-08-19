@@ -170,7 +170,7 @@
     }
     .surface {
       padding: 1.25rem !important;
-      border-radius: 1rem !important;
+      border-radius: 0.5rem !important;
     }
     .num.text-3xl {
       font-size: 1.75rem !important;

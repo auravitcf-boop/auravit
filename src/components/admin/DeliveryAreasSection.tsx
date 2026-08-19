@@ -261,6 +261,7 @@ export function DeliveryAreasSection() {
                   <Switch
                     checked={rule.isActive}
                     onCheckedChange={(v) => upsertRule.mutate({ id: rule.id, isActive: v })}
+                    className="data-[state=checked]:bg-[#3B82F6]"
                   />
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
                     {rule.isActive ? "Ativa" : "Inativa"}
