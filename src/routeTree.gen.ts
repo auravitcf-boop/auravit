@@ -19,6 +19,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
+import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
 import { Route as ApiPublicGoogleContactsCallbackRouteImport } from './routes/api/public/google-contacts-callback'
 
@@ -72,6 +73,11 @@ const ProdutoIdRoute = ProdutoIdRouteImport.update({
   path: '/produto/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PedidoTokenRoute = PedidoTokenRouteImport.update({
+  id: '/pedido/$token',
+  path: '/pedido/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   id: '/api/public/test-route',
   path: '/api/public/test-route',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
+    | '/pedido/$token'
     | '/produto/$id'
     | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
+    | '/pedido/$token'
     | '/produto/$id'
     | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
+    | '/pedido/$token'
     | '/produto/$id'
     | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   PrivacidadeRoute: typeof PrivacidadeRoute
   RotasRoute: typeof RotasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  PedidoTokenRoute: typeof PedidoTokenRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicGoogleContactsCallbackRoute: typeof ApiPublicGoogleContactsCallbackRoute
   ApiPublicTestRouteRoute: typeof ApiPublicTestRouteRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pedido/$token': {
+      id: '/pedido/$token'
+      path: '/pedido/$token'
+      fullPath: '/pedido/$token'
+      preLoaderRoute: typeof PedidoTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/test-route': {
       id: '/api/public/test-route'
       path: '/api/public/test-route'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacidadeRoute: PrivacidadeRoute,
   RotasRoute: RotasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  PedidoTokenRoute: PedidoTokenRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicGoogleContactsCallbackRoute: ApiPublicGoogleContactsCallbackRoute,
   ApiPublicTestRouteRoute: ApiPublicTestRouteRoute,
