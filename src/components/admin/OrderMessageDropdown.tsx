@@ -125,12 +125,12 @@ export function OrderMessageDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger || (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#8b9198]">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#8b9198] rounded-lg">
               <MoreVertical className="h-4 w-4" />
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 border-white/10">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl w-64">
           <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
             Modelos de Mensagem
           </div>
@@ -180,7 +180,7 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-w-md">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl max-w-md">
           <DialogHeader>
             <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
           </DialogHeader>
@@ -208,9 +208,10 @@ export function OrderMessageDropdown({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="rounded-lg">Cancelar</Button>
             <Button 
-              className="bg-white/10 text-white border border-white/10 hover:bg-white/15" 
+              className="bg-white/10 text-white border border-white/10 hover:bg-white/15 rounded-lg" 
+
               onClick={() => {
                 if (isAdding) {
                   addTemplate(newName, newContent);
