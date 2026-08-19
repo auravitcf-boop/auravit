@@ -158,14 +158,15 @@ function CheckoutPage() {
 
       // Attempt to get coordinates for better delivery calculation
       const address = `${j.logradouro}, ${j.localidade}, ${j.uf}`;
-      const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
-      if (geoRes.ok) {
-        const geoData = await geoRes.json();
-        if (geoData && geoData[0]) {
-          setCustomerLat(Number(geoData[0].lat));
-          setCustomerLng(Number(geoData[0].lon));
-        }
-      }
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
+        .then(res => res.json())
+        .then(geoData => {
+          if (geoData && geoData[0]) {
+            setCustomerLat(Number(geoData[0].lat));
+            setCustomerLng(Number(geoData[0].lon));
+          }
+        })
+        .catch(() => {});
     } catch {
       // Silence errors
     } finally { setCepLoading(false); }
@@ -228,13 +229,12 @@ function CheckoutPage() {
     // Filter active rules
     const activeRules = deliveryRules.filter(r => r.isActive);
     
-    // 1. Prioridade Máxima: Regiões Específicas (Unamar, Hospital, etc.)
-    // Verificamos se o nome da região está presente em qualquer parte do endereço
+    // 1. Priority: Specific Regions
     const specificRegionMatch = activeRules
       .filter(r => r.region)
       .find(r => {
         const reg = normalizeText(r.region!);
-        // Se a cidade da regra for Rio das Ostras, exigimos que a cidade do endereço também seja
+        // If the rule is for Rio das Ostras, the address must also be in Rio das Ostras
         if (normalizeText(r.city) === 'rio das ostras' && normalizedCity !== 'rio das ostras') return false;
         
         return fullAddressText.includes(reg) || normalizedDistrict.includes(reg);
@@ -242,18 +242,17 @@ function CheckoutPage() {
 
     if (specificRegionMatch) return specificRegionMatch;
 
-    // 2. Prioridade Média: Faixas de distância por cidade
+    // 2. Fallback: Distance or City Base
     const cityRules = activeRules.filter(r => normalizeText(r.city) === normalizedCity);
     
-    // Rio das Ostras não tem regra de cidade, apenas regiões específicas
+    // Rio das Ostras only uses specific regions
     if (normalizedCity === 'rio das ostras') return null;
 
     if (cityRules.length > 0) {
-      // Calculamos a distância se tivermos coordenadas
+      // If we have coordinates, use distance tiers
       if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
         const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
         
-        // Procura a menor faixa que atenda a distância
         const distanceMatches = cityRules
           .filter(r => r.ruleType === 'distance' && r.maxDistanceKm !== null)
           .sort((a, b) => (a.maxDistanceKm || 0) - (b.maxDistanceKm || 0));
@@ -261,15 +260,19 @@ function CheckoutPage() {
         const bestMatch = distanceMatches.find(r => distance <= (r.maxDistanceKm || 0));
         if (bestMatch) return bestMatch;
 
-        // Se passou de todas as faixas, procura a regra "sem limite" daquela cidade
         const fallbackRule = cityRules.find(r => r.ruleType === 'distance' && r.maxDistanceKm === null);
         if (fallbackRule) return fallbackRule;
       }
 
-      // Se não temos coordenadas, mas temos uma regra "toda a cidade" (fixed sem region)
+      // If no coordinates or no distance match, try fixed city base rule
       const fixedCityRule = cityRules.find(r => r.ruleType === 'fixed' && !r.region);
       if (fixedCityRule) return fixedCityRule;
     }
+
+    // FINAL FALLBACK: If we still don't have a rule but the city is exactly one we support,
+    // and there's a simple city rule without region, use it even if coords failed.
+    const simpleCityRule = activeRules.find(r => normalizeText(r.city) === normalizedCity && !r.region);
+    if (simpleCityRule) return simpleCityRule;
 
     return null;
   }, [deliveryRules, deliveryBase, city, district, street, customerLat, customerLng]);
