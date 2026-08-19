@@ -1,5 +1,9 @@
 /**
- * Execute esta instrucao no projeto: Os anexos estão com visual antigo, favor aplicar visual atual
+ * Execute esta instrucao no projeto: Em Base de Operação, ao colocar o CEP auto preencher, não é necessário colocar número
+ *
+ * Apenas usado para calculo de area de entrega
+ *
+ * Além disso, permitir editar as taxas de entrega
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
