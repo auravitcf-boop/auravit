@@ -108,7 +108,15 @@ export function RoutesTab() {
       orderId: o.id,
       clientName: o.clientName,
       whatsapp: o.clientPhone ?? "",
-      address: extractAddress(o.notes),
+      address:
+        extractAddress(o.notes) ||
+        clientAddress(
+          clients.find(
+            (c) =>
+              (o.clientId && c.id === o.clientId) ||
+              (o.clientPhone && digitsOnly(c.whatsapp) === digitsOnly(o.clientPhone)),
+          ),
+        ),
       amount: o.total ?? 0,
       paymentMethod: o.paymentMethod ?? null,
       position: prev.length,
