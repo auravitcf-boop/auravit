@@ -213,14 +213,14 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
+              className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#3B82F6] text-white"
-                  : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
+                  : "border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -228,7 +228,7 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg shadow-lg shadow-blue-500/10 transition-all px-6"
+            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md shadow-lg shadow-blue-500/10 transition-all px-6"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
@@ -253,7 +253,7 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col !bg-[#15181C] !border-[#282D33] !rounded-lg">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -320,7 +320,7 @@ export function OrdersTab() {
                       </div>
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#1B1E22] border border-white/10 text-white rounded-lg" }))} />}
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#191D22] border border-[#282D33] text-white rounded-md" }))} />}
                     </li>
                   );
                 })}
