@@ -364,36 +364,45 @@ export type Database = {
       delivery_base: {
         Row: {
           address: string | null
+          base_fee: number | null
           cep: string | null
           city: string | null
           complement: string | null
           id: number
+          km_rate: number | null
           latitude: number | null
           longitude: number | null
+          min_fee: number | null
           number: string | null
           state: string | null
           updated_at: string | null
         }
         Insert: {
           address?: string | null
+          base_fee?: number | null
           cep?: string | null
           city?: string | null
           complement?: string | null
           id: number
+          km_rate?: number | null
           latitude?: number | null
           longitude?: number | null
+          min_fee?: number | null
           number?: string | null
           state?: string | null
           updated_at?: string | null
         }
         Update: {
           address?: string | null
+          base_fee?: number | null
           cep?: string | null
           city?: string | null
           complement?: string | null
           id?: number
+          km_rate?: number | null
           latitude?: number | null
           longitude?: number | null
+          min_fee?: number | null
           number?: string | null
           state?: string | null
           updated_at?: string | null
