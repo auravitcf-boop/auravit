@@ -822,7 +822,7 @@ function OrderFormDialog({
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-white/10 bg-[#1B1E22] shadow-2xl">
+                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22] shadow-2xl animate-in fade-in slide-in-from-top-2">
                               <ul className="max-h-[200px] overflow-y-auto py-2">
                                 {clients
                                   .filter(c => 
@@ -860,7 +860,7 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4">
+                          <div className="flex items-center justify-between rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4 transition-all">
                             <div className="flex items-center gap-3">
                               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-white/40">
                                 <User className="h-5 w-5" />
@@ -870,7 +870,7 @@ function OrderFormDialog({
                                 <div className="text-[10px] text-[#8b9198]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8b9198] hover:text-[#F1F3F5]">Alterar</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8b9198] hover:bg-white/5 hover:text-[#F1F3F5] rounded-lg">Alterar</Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
@@ -919,7 +919,7 @@ function OrderFormDialog({
                 {currentStep === 1 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Adicionar Produtos">
-                      <div className="rounded-lg border border-white/10 bg-white/[0.04] overflow-hidden">
+                      <div className="rounded-lg border border-white/5 bg-white/[0.04] overflow-hidden">
                         <table className="w-full text-left text-sm">
                           <tbody className="divide-y divide-white/10">
                             {items.map((it) => (
@@ -932,7 +932,7 @@ function OrderFormDialog({
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-center"><ProductPicker products={products} onPick={addProduct} /></div>
+                      <div className="flex justify-center w-full"><ProductPicker products={products} onPick={addProduct} /></div>
                     </Section>
                   </div>
                 )}
@@ -941,14 +941,14 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Logística e Entrega">
                       <div className="space-y-6">
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-4">
                           <button
                             onClick={() => setDeliveryType("motoboy")}
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "motoboy" 
                                 ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
-                                : "border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                : "border-white/5 bg-white/5 text-[#8b9198] hover:bg-white/10"
                             )}
                           >
                             <Truck className="h-6 w-6" />
@@ -960,7 +960,7 @@ function OrderFormDialog({
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "standard" 
                                 ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
-                                : "border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                : "border-white/5 bg-white/5 text-[#8b9198] hover:bg-white/10"
                             )}
                           >
                             <Package className="h-6 w-6" />
@@ -1040,7 +1040,7 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-lg border border-white/10 bg-[#1B1E22] p-6 shadow-xl space-y-4">
+                        <div className="rounded-lg border border-white/5 bg-[#1B1E22] p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[#8b9198]">Subtotal</span>
                             <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
@@ -1057,7 +1057,7 @@ function OrderFormDialog({
                                 <SelectTrigger className="h-8 w-32 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]">
                                   <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-white/10 bg-[#1B1E22] ">
+                                <SelectContent className="border-white/5 bg-[#1B1E22] ">
                                   <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desconto</SelectItem>
                                   <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor Fixo (R$)</SelectItem>
                                   <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Percentual (%)</SelectItem>
@@ -1117,7 +1117,7 @@ function OrderFormDialog({
                               <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="border-white/10 bg-[#1B1E22] ">
+                              <SelectContent className="border-white/5 bg-[#1B1E22] ">
                                 {STATUSES.map(s => (
                                   <SelectItem key={s} value={s} className="text-xs">{ORDER_STATUS_LABEL[s]}</SelectItem>
                                 ))}
