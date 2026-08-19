@@ -204,13 +204,13 @@ export function CostAssistant(props: {
   ]);
 
   return (
-    <section className="cost-assistant overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] shadow-[0_1px_0_rgba(255,255,255,0.04)_inset]">
+    <section className="cost-assistant overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22]">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
         className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.04]"
       >
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white ring-1 ring-white/20">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/5 text-white border border-white/10">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -229,10 +229,10 @@ export function CostAssistant(props: {
       </button>
 
       {expanded && (
-        <div className="space-y-4 border-t border-white/[0.06] bg-black/10 p-4">
+        <div className="space-y-4 border-t border-white/5 bg-[#15171A]/50 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 text-xs">
+            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1 text-xs">
               <SourceTab
                 active={source === "manual"}
                 onClick={() => setSource("manual")}
@@ -243,7 +243,7 @@ export function CostAssistant(props: {
                 active={source === "comparator"}
                 onClick={() => setSource("comparator")}
                 icon={<Link2 className="h-3.5 w-3.5" />}
-                label="Puxar do Comparador"
+                label="Puxar"
               />
             </div>
             <label className="inline-flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -411,7 +411,7 @@ export function CostAssistant(props: {
                   type="button"
                   size="sm"
                   onClick={() => onApply(breakdown)}
-                  className="h-7 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
+                  className="h-7 bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-lg"
                 >
                   Aplicar aos campos
                 </Button>
@@ -456,9 +456,9 @@ function SourceTab({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition ${
+      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition ${
         active
-          ? "bg-white/10 text-white shadow-sm"
+          ? "bg-white/10 text-white"
           : "text-[#8b9198] hover:text-white"
       }`}
     >
@@ -483,10 +483,10 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border p-3.5 ${
+      className={`rounded-lg border p-3.5 ${
         tone === "primary"
-          ? "border-white/20 bg-white/10"
-          : "border-white/[0.08] bg-white/[0.04]"
+          ? "border-white/20 bg-white/5"
+          : "border-white/5 bg-white/[0.02]"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
