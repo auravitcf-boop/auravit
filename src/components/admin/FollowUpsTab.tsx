@@ -127,7 +127,7 @@ export function FollowUpsTab() {
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-sm font-bold uppercase tracking-widest text-[#F1F3F5]">Gestão de Contatos</h2>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-[#282D33] bg-[#0D0F12] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] rounded-md">
+          <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-[#282D33] bg-[#15171A] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] rounded-md">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
           <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-md shadow-lg shadow-blue-500/10 transition-all">
@@ -270,7 +270,7 @@ function RowItem({
 
 
   return (
-    <li className={`surface surface-hover !bg-[#15181C] !border-[#282D33] p-4 ${muted ? "opacity-60" : ""}`}>
+    <li className={`surface surface-hover !bg-[#1B1E22] !border-[#282D33] p-4 ${muted ? "opacity-60" : ""}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -339,7 +339,7 @@ function RowItem({
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 border border-[#282D33] bg-[#191D22] rounded-md p-1">
+                <DropdownMenuContent align="end" className="w-64 border border-[#282D33] bg-[#22262B] rounded-md p-1">
                   <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-white/40 px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-white/10 mx-1" />
                   {templates.map((t) => {
@@ -381,7 +381,7 @@ function RowItem({
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="Mais opções"
-                  className="h-9 w-9 flex items-center justify-center rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"
+                  className="h-9 w-9 flex items-center justify-center rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>

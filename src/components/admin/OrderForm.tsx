@@ -138,7 +138,7 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0D0F12] text-[#F1F3F5] overflow-hidden">
+    <div className="flex flex-col h-full bg-[#15171A] text-[#F1F3F5] overflow-hidden">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
@@ -184,7 +184,7 @@ export function OrderForm({
                   className="pl-9 bg-[#121519] border-[#282D33]"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-20 w-full mt-1 bg-[#191D22] border border-[#282D33] rounded-lg overflow-hidden shadow-xl max-h-60 overflow-y-auto">
+                  <div className="absolute top-full z-20 w-full mt-1 bg-[#22262B] border border-[#282D33] rounded-lg overflow-hidden shadow-xl max-h-60 overflow-y-auto">
                     {filteredClients.map(c => (
                       <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
                         <div className="font-bold text-[#F1F3F5]">{c.name}</div>
@@ -378,7 +378,7 @@ export function OrderForm({
                   <SelectTrigger className="h-9 w-20 bg-[#121519] border-[#282D33] text-[10px] focus:ring-white/20">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#191D22] border-[#282D33] text-[#F1F3F5]">
+                  <SelectContent className="bg-[#22262B] border-[#282D33] text-[#F1F3F5]">
                     <SelectItem value="none" className="focus:bg-white/10 focus:text-[#F1F3F5]">Nenhum</SelectItem>
                     <SelectItem value="amount" className="focus:bg-white/10 focus:text-[#F1F3F5]">Fixo (R$)</SelectItem>
                     <SelectItem value="percent" className="focus:bg-white/10 focus:text-[#F1F3F5]">Porcentagem (%)</SelectItem>

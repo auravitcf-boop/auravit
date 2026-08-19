@@ -351,8 +351,8 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12] shrink-0">
+        <DialogContent className="admin-shell-content bg-[#15171A] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#15171A] shrink-0">
             <div className="flex items-center justify-between">
               <div>
                   <DialogTitle className="text-xl font-bold text-[#F1F3F5]">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
@@ -361,7 +361,7 @@ export function ProductsTab() {
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
             <div className="mx-auto max-w-3xl space-y-12">
               <Section title="Informações Básicas">
                 <div className="grid gap-6 md:grid-cols-2">
@@ -447,7 +447,7 @@ export function ProductsTab() {
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
                         <SelectTrigger className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="bg-[#191D22] border-[#282D33] rounded-md p-1 shadow-2xl">
+                        <SelectContent className="bg-[#22262B] border-[#282D33] rounded-md p-1 shadow-2xl">
                           <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Pronta Entrega</SelectItem>
                           <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sob Encomenda</SelectItem>
                         </SelectContent>
@@ -469,7 +469,7 @@ export function ProductsTab() {
             </div>
           </div>
 
-          <DialogFooter className="px-6 py-5 border-t border-[#282D33] bg-[#0D0F12] shrink-0">
+          <DialogFooter className="px-6 py-5 border-t border-[#282D33] bg-[#15171A] shrink-0">
             <div className="flex w-full items-center justify-between">
               <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#737A84] hover:bg-white/5 hover:text-[#F1F3F5] rounded-md">Cancelar</Button>
               <Button onClick={save} className="h-10 min-w-[180px] rounded-md bg-[#3B82F6] font-bold text-white shadow-lg border border-[#282D33] hover:bg-[#3B82F6]/90 transition-all">
@@ -514,7 +514,7 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#191D22]">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#22262B]">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
@@ -542,18 +542,18 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-10 w-full items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-sm transition-colors hover:bg-[#191D22] focus:outline-none">
+          className="flex h-10 w-full items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-sm transition-colors hover:bg-[#22262B] focus:outline-none">
 
           <span className={value ? "text-[#F1F3F5]" : "text-[#737A84]"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#737A84]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#191D22] p-2 rounded-md shadow-2xl">
+      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#22262B] p-2 rounded-md shadow-2xl">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-9 border-[#282D33] bg-[#0D0F12] text-xs text-[#F1F3F5] focus:bg-[#0D0F12]" 
+          className="h-9 border-[#282D33] bg-[#15171A] text-xs text-[#F1F3F5] focus:bg-[#15171A]" 
         />
 
         <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
@@ -583,7 +583,7 @@ function FormSection({ index, title, children }: { index: string; title: string;
   return (
     <section className="rounded-md border border-[#282D33] bg-[#121519] p-5">
       <header className="mb-4 flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-sm bg-[#191D22] text-[10px] font-bold text-[#F1F3F5] border border-[#282D33]">{index}</span>
+        <span className="grid h-6 w-6 place-items-center rounded-sm bg-[#22262B] text-[10px] font-bold text-[#F1F3F5] border border-[#282D33]">{index}</span>
         <h3 className="text-xs font-bold uppercase tracking-widest text-[#A7ADB5]">{title}</h3>
       </header>
       {children}
@@ -611,7 +611,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-[#191D22]">
+    <label className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-[#22262B]">
       <span className="font-medium text-[#F1F3F5]">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
@@ -636,7 +636,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#191D22]">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#22262B]">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (

@@ -220,7 +220,7 @@ export function OrdersTab() {
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#3B82F6] text-white"
-                  : "border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"}`}>
+                  : "border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -253,7 +253,7 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col !bg-[#15181C] !border-[#282D33] !rounded-lg">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -294,7 +294,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -320,7 +320,7 @@ export function OrdersTab() {
                       </div>
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#191D22] border border-[#282D33] text-white rounded-md" }))} />}
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#22262B] border border-[#282D33] text-white rounded-md" }))} />}
                     </li>
                   );
                 })}
@@ -420,7 +420,7 @@ function OrderStatusHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] max-w-md rounded-lg shadow-2xl">
+      <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
         </DialogHeader>
@@ -561,10 +561,10 @@ function OrderExpanded({
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-8 w-24 border-[#282D33] bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-[#F1F3F5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-[#282D33] bg-[#191D22] rounded-md p-1 shadow-2xl">
-                <SelectItem value="none" className="text-xs focus:bg-[#20252B] focus:text-white rounded-md">Sem desc.</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-[#20252B] focus:text-white rounded-md">Valor (R$)</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-[#20252B] focus:text-white rounded-md">Perc. (%)</SelectItem>
+              <SelectContent className="border-[#282D33] bg-[#22262B] rounded-md p-1 shadow-2xl">
+                <SelectItem value="none" className="text-xs focus:bg-[#282D33] focus:text-white rounded-md">Sem desc.</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-[#282D33] focus:text-white rounded-md">Valor (R$)</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-[#282D33] focus:text-white rounded-md">Perc. (%)</SelectItem>
               </SelectContent>
             </Select>
             {dt !== "none" && (

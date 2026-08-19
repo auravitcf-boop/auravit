@@ -204,11 +204,11 @@ export function CostAssistant(props: {
   ]);
 
   return (
-    <section className="cost-assistant overflow-hidden rounded-md border border-[#282D33] bg-[#0D0F12]">
+    <section className="cost-assistant overflow-hidden rounded-md border border-[#282D33] bg-[#15171A]">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#191D22]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#22262B]"
       >
         <span className="grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5]">
           <Sparkles className="h-4 w-4" />
@@ -232,7 +232,7 @@ export function CostAssistant(props: {
         <div className="space-y-4 border-t border-[#282D33] bg-[#121519]/50 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-md border border-[#282D33] bg-[#0D0F12] p-1 text-[10px] uppercase font-bold tracking-wider">
+            <div className="inline-flex rounded-md border border-[#282D33] bg-[#15171A] p-1 text-[10px] uppercase font-bold tracking-wider">
               <SourceTab
                 active={source === "manual"}
                 onClick={() => setSource("manual")}
@@ -361,7 +361,7 @@ export function CostAssistant(props: {
                 <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Tipo de rateio
                 </Label>
-                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-[#282D33] bg-[#0D0F12] p-1 text-[11px]">
+                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-[#282D33] bg-[#15171A] p-1 text-[11px]">
                   {(
                     [
                       ["fixed_order", "Fixo por encomenda"],
@@ -459,7 +459,7 @@ function SourceTab({
       className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-bold transition ${
         active
           ? "bg-[#3B82F6] text-white"
-          : "text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]"
+          : "text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#22262B]"
       }`}
     >
       {icon}
@@ -486,7 +486,7 @@ function Card({
       className={`rounded-md border p-3.5 ${
         tone === "primary"
           ? "border-[#3B82F6]/20 bg-[#121519]"
-          : "border-[#282D33] bg-[#0D0F12]"
+          : "border-[#282D33] bg-[#15171A]"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -495,7 +495,7 @@ function Card({
               className={`grid h-5 w-5 place-items-center rounded-sm ${
                 tone === "primary"
                   ? "bg-[#3B82F6]/20 text-[#3B82F6]"
-                  : "bg-[#191D22] text-[#A7ADB5]"
+                  : "bg-[#22262B] text-[#A7ADB5]"
               }`}
           >
             {icon}

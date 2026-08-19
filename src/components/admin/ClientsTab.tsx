@@ -152,7 +152,7 @@ export function ClientsTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-[#15181C] !border-[#282D33] !rounded-lg">
+      <div className="surface overflow-hidden !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
@@ -160,7 +160,7 @@ export function ClientsTab() {
         ) : (
           <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-[#191D22]">
+              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-[#22262B]">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/5 text-sm font-bold text-white/40">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
@@ -188,9 +188,9 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#191D22] border-[#282D33] max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
+        <DialogContent className="admin-shell-content bg-[#22262B] border-[#282D33] max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#191D22] px-6 py-5">
+            <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#22262B] px-6 py-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5">
@@ -207,7 +207,7 @@ export function ClientsTab() {
               </div>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
+            <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
                 <Section title="Dados Pessoais" description="Informações de identificação básica">
@@ -312,9 +312,9 @@ export function ClientsTab() {
               </div>
             </div>
 
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-[#282D33] bg-[#0D0F12] px-6 py-5">
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-[#282D33] bg-[#15171A] px-6 py-5">
               <div className="flex w-full items-center justify-between">
-                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-md text-[#A7ADB5] hover:bg-[#20252B] hover:text-[#F1F3F5]">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-md text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]">
                   Cancelar
                 </Button>
                 <Button 

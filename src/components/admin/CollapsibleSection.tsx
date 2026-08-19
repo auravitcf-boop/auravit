@@ -24,14 +24,14 @@ export function CollapsibleSection({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-md border border-[#282D33] bg-[#15181C] transition-all",
+        "relative overflow-hidden rounded-md border border-[#282D33] bg-[#1B1E22] transition-all",
         className
       )}
     >
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-[#191D22]"
+        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-[#22262B]"
       >
         <div className="flex items-center gap-3">
           {icon && (
@@ -63,7 +63,7 @@ export function CollapsibleSection({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-[#282D33] p-6 bg-[#0D0F12]">{children}</div>
+          <div className="border-t border-[#282D33] p-6 bg-[#15171A]">{children}</div>
         </div>
       </div>
     </div>

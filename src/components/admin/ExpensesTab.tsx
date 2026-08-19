@@ -117,7 +117,7 @@ export function ExpensesTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-[#15181C] !border-[#282D33] !rounded-lg">
+      <div className="surface overflow-hidden !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (
@@ -137,7 +137,7 @@ export function ExpensesTab() {
               </thead>
               <tbody>
                 {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-[#282D33]/40 last:border-b-0 hover:bg-[#191D22] transition-colors">
+                  <tr key={e.id} className="border-b border-[#282D33]/40 last:border-b-0 hover:bg-[#22262B] transition-colors">
                     <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
                     <td className="px-4 py-3 font-medium">{e.item}</td>
                     <td className="px-4 py-3 num text-right">{e.quantity}</td>
@@ -170,7 +170,7 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle className="font-display text-xl flex items-center gap-2 text-[#f1f3f5]">
               <Wallet className="h-5 w-5 text-[#737A84]" />
@@ -232,8 +232,8 @@ export function ExpensesTab() {
                   <SelectTrigger className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#191D22] border-[#282D33]">
-                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="text-[#F1F3F5] focus:bg-[#20252B] focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
+                  <SelectContent className="bg-[#22262B] border-[#282D33]">
+                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="text-[#F1F3F5] focus:bg-[#282D33] focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
                   </SelectContent>
                 </Select>
               </div>
@@ -258,8 +258,8 @@ export function ExpensesTab() {
             </div>
           </div>
 
-          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-4 flex gap-3 sm:gap-0">
-            <Button variant="ghost" className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B]" onClick={() => setOpen(false)}>
+          <DialogFooter className="bg-[#15171A] border-t border-[#282D33] p-4 flex gap-3 sm:gap-0">
+            <Button variant="ghost" className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33]" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
             <Button 
