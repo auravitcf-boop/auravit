@@ -112,7 +112,7 @@ function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="grid min-h-screen place-items-center p-6">
-        <div className="bg-[#1B1E22] border border-white/10 max-w-md rounded-lg p-10 text-center shadow-2xl">
+        <div className="bg-[#15181C] border border-[#282D33] max-w-md rounded-lg p-10 text-center shadow-2xl">
           <h1 className="font-display text-2xl">Acesso restrito</h1>
           <p className="mt-2 text-sm text-muted-foreground">Sua conta ({user?.email}) ainda não tem permissão de admin. Peça a um admin existente para promover.</p>
           <button
@@ -139,7 +139,7 @@ function AdminPage() {
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center px-4 sm:px-8">
-            <div className="flex h-12 w-full items-center gap-3 rounded-lg border border-white/10 bg-[#1b1e22] px-4 shadow-lg">
+            <div className="flex h-12 w-full items-center gap-3 rounded-lg border border-[#282D33] bg-[#15181C] px-4 shadow-lg">
               <SidebarTrigger className="text-white/40 hover:text-white" />
               <div className="hidden h-4 w-px bg-white/5 sm:block" />
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
@@ -155,12 +155,12 @@ function AdminPage() {
               <div className="ml-auto flex items-center gap-2">
                 <button
                   onClick={() => setTab("settings")}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/20" : ""}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border border-[#282D33] bg-[#121519] text-[#A7ADB5] transition hover:border-[#3B82F6]/50 hover:bg-[#191D22] hover:text-[#F1F3F5] ${tab === "settings" ? "bg-[#191D22] text-[#F1F3F5] ring-1 ring-[#3B82F6]/30" : ""}`}
                   title="Configurações do sistema"
                 >
                   <Settings2 className="h-4 w-4" />
                 </button>
-                <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white">
+                <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg border border-[#282D33] bg-[#121519] px-3 py-1 text-[11px] font-medium text-[#A7ADB5] transition hover:border-[#3B82F6]/50 hover:bg-[#191D22] hover:text-[#F1F3F5]">
                   Loja <ArrowUpRight className="h-3 w-3" />
                 </Link>
                 <button
@@ -259,7 +259,7 @@ function AdminSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
+      className="border-r border-[#282D33] [&>[data-sidebar=sidebar]]:!bg-[#0D0F12] [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
     >
       <SidebarHeader className="border-b border-white/5 px-4 py-5">
         <div className="flex items-center gap-2.5">
