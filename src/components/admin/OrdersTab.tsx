@@ -599,6 +599,7 @@ function OrderFormDialog({
 }) {
   const { upsert: upsertClient } = useClientMutations();
   const [currentStep, setCurrentStep] = useState(0);
+  const [q, setQ] = useState("");
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -615,6 +616,7 @@ function OrderFormDialog({
   const [items, setItems] = useState<DraftItem[]>([]);
   const [dt, setDt] = useState<DiscountType>("none");
   const [dv, setDv] = useState(0);
+  const [deliveryType, setDeliveryType] = useState<"standard" | "motoboy">("standard");
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
