@@ -1156,7 +1156,7 @@ function OrderFormDialog({
               <Button 
                 variant="ghost" 
                 onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
-                className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]"
+                className="text-[#A7ADB5] hover:bg-[#121519] hover:text-[#f1f3f5] rounded-md"
               >
                 {currentStep === 0 ? "Cancelar" : "Voltar"}
               </Button>
@@ -1229,7 +1229,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
       {!selectedProduct ? (
         <div className="relative w-full max-w-xl mx-auto group">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8b9198] transition-colors group-focus-within:text-[#3B82F6]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#737A84] transition-colors group-focus-within:text-[#3B82F6]" />
             <Input 
               placeholder="Buscar produto por nome ou código..." 
               value={term} 
@@ -1242,7 +1242,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             {term && (
               <button 
                 onClick={() => setTerm("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8b9198] hover:text-[#f1f3f5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737A84] hover:text-[#f1f3f5]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1258,11 +1258,11 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     onClick={() => onSelect(p)}
                     className={cn(
                       "flex items-center justify-between px-4 py-3 cursor-pointer transition-colors rounded-md mx-1",
-                      i === activeIndex ? "bg-[#3B82F6]/10 text-white" : "hover:bg-white/5 text-[#f1f3f5]"
+                      i === activeIndex ? "bg-[#3B82F6]/10 text-white" : "hover:bg-[#20252B] text-[#f1f3f5]"
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white/5 text-[#8b9198]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#0D0F12] border border-[#282D33] text-[#A7ADB5]">
                         <Package className="h-5 w-5" />
                       </div>
                       <div>
@@ -1279,7 +1279,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="border-[#282D33] text-xs font-bold uppercase tracking-wider hover:bg-white/5 rounded-md"
+                      className="border-[#282D33] text-xs font-bold uppercase tracking-wider hover:bg-[#121519] rounded-md"
                       onClick={() => {
                         toast.info("Use o botão 'Novo Produto' na aba de Cadastro");
                       }}
@@ -1300,7 +1300,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                 <h3 className="font-display text-xl text-[#f1f3f5]">{selectedProduct.name}</h3>
                 <p className="text-[10px] text-[#8b9198] uppercase tracking-wider mt-1">{selectedProduct.brand}</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-md hover:bg-white/10 text-[#A7ADB5]">
+              <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-md hover:bg-[#121519] text-[#A7ADB5]">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -1308,7 +1308,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             <p className="text-xs font-bold text-[#8b9198] uppercase tracking-widest mb-4">Selecione a apresentação</p>
             
             <div className="space-y-3 mb-8">
-              <label className="relative flex cursor-pointer items-center justify-between rounded-md border border-[#282D33] bg-[#0D0F12] p-4 transition-all hover:bg-white/5 has-[:checked]:border-[#3B82F6] has-[:checked]:bg-[#3B82F6]/5">
+              <label className="relative flex cursor-pointer items-center justify-between rounded-md border border-[#282D33] bg-[#0D0F12] p-4 transition-all hover:bg-[#15181C] has-[:checked]:border-[#3B82F6] has-[:checked]:bg-[#3B82F6]/5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/5 text-[#8b9198]">
                     <Package className="h-5 w-5" />
@@ -1325,7 +1325,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               </label>
 
               {hasAmpouleVariant(selectedProduct) && (
-                <label className="relative flex cursor-pointer items-center justify-between rounded-md border border-[#282D33] bg-[#0D0F12] p-4 transition-all hover:bg-white/5 has-[:checked]:border-[#3B82F6] has-[:checked]:bg-[#3B82F6]/5">
+                <label className="relative flex cursor-pointer items-center justify-between rounded-md border border-[#282D33] bg-[#0D0F12] p-4 transition-all hover:bg-[#15181C] has-[:checked]:border-[#3B82F6] has-[:checked]:bg-[#3B82F6]/5">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-[#8b9198]">
                       <div className="h-5 w-5 rotate-45 border-2 border-current rounded-lg flex items-center justify-center">
