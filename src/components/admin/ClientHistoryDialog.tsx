@@ -36,14 +36,14 @@ export function ClientHistoryDialog({
 
   return (
     <Dialog open={!!client} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0 border-white/10">
+      <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-lg shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 ">
-            <DialogTitle className="text-xl font-bold text-[#f1f3f5]">{client?.name}</DialogTitle>
-            <div className="mt-1 text-xs text-[#8b9198]">WhatsApp {client?.whatsapp}</div>
+          <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#191D22] px-6 py-5 ">
+            <DialogTitle className="text-xl font-bold text-[#F1F3F5]">{client?.name}</DialogTitle>
+            <div className="mt-1 text-xs text-[#737A84]">WhatsApp {client?.whatsapp}</div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
             <div className="mx-auto max-w-xl space-y-8">
               <div className="grid grid-cols-3 gap-4">
                 <Stat label="Compras" value={String(stats.count)} />
@@ -53,38 +53,38 @@ export function ClientHistoryDialog({
 
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-white/10" />
-                  <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">Histórico de compras</h4>
-                  <div className="h-px flex-1 bg-white/10" />
+                  <div className="h-px flex-1 bg-[#282D33]" />
+                  <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">Histórico de compras</h4>
+                  <div className="h-px flex-1 bg-[#282D33]" />
                 </div>
 
                 {clientOrders.length === 0 ? (
-                  <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5 shadow-none">Nenhuma compra registrada.</div>
+                  <div className="surface p-12 text-center text-sm text-[#737A84] border-dashed border-[#282D33] shadow-none !bg-[#121519] rounded-md">Nenhuma compra registrada.</div>
                 ) : (
                   <ul className="space-y-3">
                     {clientOrders.map((o) => {
                       const fu = followUpStatus(o);
                       const fuAt = orderFollowUpAt(o);
                       return (
-                        <li key={o.id} className="surface surface-hover p-4 shadow-none">
+                        <li key={o.id} className="surface surface-hover p-4 shadow-none !bg-[#15181C] !border-[#282D33] !rounded-md">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <div className="num text-sm font-bold text-[#f1f3f5]">{formatDate(o.createdAt)}</div>
-                              <div className="text-[10px] text-[#8b9198] mt-0.5">
+                              <div className="num text-sm font-bold text-[#F1F3F5]">{formatDate(o.createdAt)}</div>
+                              <div className="text-[10px] text-[#737A84] mt-0.5">
                                 {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
-                              <span className="num text-sm font-bold text-[#f1f3f5]">{brl(o.total)}</span>
-                              <StatusBadge status={o.status} className="scale-90 origin-right" />
+                              <span className="num text-sm font-bold text-[#F1F3F5]">{brl(o.total)}</span>
+                              <StatusBadge status={o.status} className="scale-90 origin-right !rounded-md" />
                             </div>
                           </div>
                           
-                          <ul className="mt-4 space-y-1.5 border-t border-white/5 pt-4">
+                          <ul className="mt-4 space-y-1.5 border-t border-[#282D33] pt-4">
                             {o.items.map((it, idx) => (
                               <li key={it.id ?? idx} className="flex justify-between items-center text-[11px]">
-                                <span className="text-[#8b9198]">{it.quantity}× {it.name}</span>
-                                <span className="num text-[#f1f3f5]">{brl((it.lineTotal ?? it.price * it.quantity))}</span>
+                                <span className="text-[#A7ADB5]">{it.quantity}× {it.name}</span>
+                                <span className="num text-[#F1F3F5]">{brl((it.lineTotal ?? it.price * it.quantity))}</span>
                               </li>
                             ))}
                           </ul>
@@ -110,9 +110,9 @@ export function ClientHistoryDialog({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="surface p-4 text-center shadow-none">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{label}</div>
-      <div className="num mt-1.5 text-lg font-bold text-[#f1f3f5]">{value}</div>
+    <div className="surface p-4 text-center shadow-none !bg-[#121519] !border-[#282D33] !rounded-md">
+      <div className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">{label}</div>
+      <div className="num mt-1.5 text-lg font-bold text-[#F1F3F5]">{value}</div>
     </div>
   );
 }
