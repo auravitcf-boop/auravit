@@ -434,7 +434,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="bg-[#15171A] border-white/10" placeholder="22999..." />
             </div>
           </div>
-          <Button onClick={submit} className="w-full gradient-brand text-white font-bold" disabled={upsert.isPending}>
+          <Button onClick={submit} className="w-full bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg transition-all" disabled={upsert.isPending}>
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
             Cadastrar Entregador
           </Button>
@@ -443,7 +443,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Entregadores Ativos</Label>
             <div className="max-h-48 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
               {deliverers.map((d) => (
-                <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.04]">
+                <div key={d.id} className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.04]">
                   <div>
                     <div className="text-sm font-bold">{d.name}</div>
                     <div className="text-[10px] text-[#8b9198]">{d.phone}</div>
@@ -469,7 +469,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-white/10 rounded-xl">
+                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-white/10 rounded-lg">
                   Nenhum entregador cadastrado.
                 </div>
               )}
