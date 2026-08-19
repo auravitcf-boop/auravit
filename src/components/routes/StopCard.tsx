@@ -90,7 +90,7 @@ export function StopCard({
                     <DropdownMenuItem
                       key={m}
                       onClick={() => onUpdatePayment?.(m)}
-                      className="text-xs text-white/70 focus:bg-white/10 focus:text-white rounded-md py-2 cursor-pointer"
+                      className="text-xs text-white/70 focus:bg-white/10 focus:text-white rounded-lg py-2 cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
                         {m === 'pix' && <span className="text-emerald-400">📱</span>}

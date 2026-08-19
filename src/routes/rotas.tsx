@@ -144,7 +144,7 @@ function RotasPage() {
                     <div className="space-y-2">
                       <h2 className="font-display text-xl font-bold text-white">{r.name}</h2>
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/20 uppercase tracking-widest bg-white/[0.03] px-2 py-1 rounded-md">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/20 uppercase tracking-widest bg-white/[0.03] px-2 py-1 rounded-lg">
                           <CalendarDays className="h-3 w-3" />
                           {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                         </span>

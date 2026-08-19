@@ -583,7 +583,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-11 w-full items-center justify-between rounded-md border border-white/10 bg-[#1B1E22] px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20">
+          className="flex h-11 w-full items-center justify-between rounded-lg border border-white/10 bg-[#1B1E22] px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20">
 
           <span className={value ? "text-[#f1f3f5]" : "text-[#8b9198]"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#8b9198]" />
@@ -627,7 +627,7 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full appearance-none rounded-md border border-white/10 bg-[#1B1E22] pl-3 pr-8 text-sm text-[#f1f3f5] focus:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20"
+        className="h-9 w-full appearance-none rounded-lg border border-white/10 bg-[#1B1E22] pl-3 pr-8 text-sm text-[#f1f3f5] focus:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20"
       >
         <option value="" className="bg-[#15171A]">Todas as {label.toLowerCase()}</option>
         {options.map((o) => (
