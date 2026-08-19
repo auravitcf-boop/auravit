@@ -249,7 +249,7 @@ export function CategoriesTab() {
                                 </div>
                                 <div className="flex items-center gap-0.5">
                                   <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
-                                    className="rounded-md p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-white" aria-label="Renomear">
+                                    className="rounded-lg p-1.5 text-[#8b9198] hover:bg-white/10 hover:text-white" aria-label="Renomear">
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                   <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
@@ -272,7 +272,7 @@ export function CategoriesTab() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
@@ -282,7 +282,7 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
             <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
-            <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Criar</Button>
+            <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/5 font-bold px-8 shadow-lg rounded-lg transition-all">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
