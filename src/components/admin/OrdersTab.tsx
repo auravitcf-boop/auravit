@@ -946,44 +946,190 @@ function OrderFormDialog({
 
 function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id: string, v: "unit" | "box") => void }) {
   const [term, setTerm] = useState("");
-  const filtered = products.filter((p) => p.available && p.name.toLowerCase().includes(term.toLowerCase())).slice(0, 10);
-  
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const scrollRef = useRef<HTMLUListElement>(null);
+
+  const filtered = products.filter((p) => 
+    p.available && 
+    (p.name.toLowerCase().includes(term.toLowerCase()) || 
+     (p.brand && p.brand.toLowerCase().includes(term.toLowerCase())))
+  ).slice(0, 10);
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [term]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (selectedProduct) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex(prev => Math.min(prev + 1, filtered.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex(prev => Math.max(prev - 1, 0));
+    } else if (e.key === "Enter" && activeIndex >= 0) {
+      e.preventDefault();
+      const p = filtered[activeIndex];
+      if (p) onSelect(p);
+    }
+  };
+
+  const onSelect = (p: Product) => {
+    const variants = [];
+    variants.push({ id: "box", label: "Caixa", price: p.price });
+    if (hasAmpouleVariant(p)) {
+      variants.push({ id: "unit", label: "Ampola", price: p.ampoulePrice! });
+    }
+
+    if (variants.length === 1) {
+      onPick(p.id, variants[0].id as "box" | "unit");
+      setTerm("");
+      setSelectedProduct(null);
+    } else {
+      setSelectedProduct(p);
+    }
+  };
+
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#1683F7] hover:bg-[#1683F7]/10">
-          <Plus className="h-3 w-3" /> Adicionar
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
-        <div className="relative mb-2">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
-          <Input placeholder="Buscar produto..." value={term} onChange={(e) => setTerm(e.target.value)} className="h-8 border-white/10 bg-white/5 pl-8 text-xs text-[#f1f3f5]" autoFocus />
-        </div>
-        <ul className="max-h-64 space-y-1 overflow-y-auto">
-          {filtered.map((p) => (
-            <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
-              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
-              <div className="mt-1.5 flex gap-2">
-                <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-[#1683f7]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#1683f7] hover:bg-[#1683f7]/20">
-                  Caixa · {brl(p.price)}
-                </button>
-                {hasAmpouleVariant(p) && (
-                  <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
-                    Ampola · {brl(p.ampoulePrice!)}
-                  </button>
+    <div className="w-full">
+      {!selectedProduct ? (
+        <div className="relative w-full max-w-xl mx-auto group">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8b9198] transition-colors group-focus-within:text-[#1683F7]" />
+            <Input 
+              placeholder="Buscar produto por nome ou código..." 
+              value={term} 
+              onChange={(e) => setTerm(e.target.value)}
+              onKeyDown={handleKeyDown}
+              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:border-[#1683F7]/50 focus:ring-0 rounded-2xl transition-all shadow-lg"
+              autoFocus
+            />
+            {term && (
+              <button 
+                onClick={() => setTerm("")}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8b9198] hover:text-[#f1f3f5]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {term && (
+            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#1B1E22] shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2">
+              <ul ref={scrollRef} className="max-h-[300px] overflow-y-auto py-2">
+                {filtered.map((p, i) => (
+                  <li 
+                    key={p.id} 
+                    onClick={() => onSelect(p)}
+                    className={cn(
+                      "flex items-center justify-between px-4 py-3 cursor-pointer transition-colors",
+                      i === activeIndex ? "bg-[#1683F7]/10 text-white" : "hover:bg-white/5 text-[#f1f3f5]"
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 text-[#8b9198]">
+                        <Package className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-bold">{p.name}</div>
+                        <div className="text-[10px] text-[#8b9198] uppercase tracking-wider">{p.brand}</div>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[#8b9198]" />
+                  </li>
+                ))}
+                {filtered.length === 0 && (
+                  <li className="px-4 py-8 text-center">
+                    <div className="text-sm text-[#8b9198] mb-4">Nenhum produto encontrado</div>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="border-white/10 text-xs font-bold uppercase tracking-wider hover:bg-white/5"
+                      onClick={() => {
+                        toast.info("Use o botão 'Novo Produto' na aba de Cadastro");
+                      }}
+                    >
+                      Cadastrar novo produto
+                    </Button>
+                  </li>
                 )}
+              </ul>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#1B1E22] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className="font-display text-xl text-[#f1f3f5]">{selectedProduct.name}</h3>
+                <p className="text-[10px] text-[#8b9198] uppercase tracking-wider mt-1">{selectedProduct.brand}</p>
               </div>
-            </li>
-          ))}
-          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8b9198]">Nenhum produto encontrado.</li>}
-        </ul>
-      </PopoverContent>
-    </Popover>
+              <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-full hover:bg-white/10">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <p className="text-xs font-bold text-[#8b9198] uppercase tracking-widest mb-4">Selecione a apresentação</p>
+            
+            <div className="space-y-3 mb-8">
+              <label className="relative flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#1683F7]/5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-[#8b9198]">
+                    <Package className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-[#f1f3f5]">Caixa</div>
+                    <div className="text-[10px] text-[#8b9198]">1 unidade</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-bold text-[#1683F7]">{brl(selectedProduct.price)}</span>
+                  <input type="radio" name="presentation" value="box" defaultChecked className="h-4 w-4 accent-[#1683F7]" />
+                </div>
+              </label>
+
+              {hasAmpouleVariant(selectedProduct) && (
+                <label className="relative flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#1683F7]/5">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-[#8b9198]">
+                      <div className="h-5 w-5 rotate-45 border-2 border-current rounded-full flex items-center justify-center">
+                        <div className="h-2 w-2 bg-current rounded-full" />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#f1f3f5]">Ampola</div>
+                      <div className="text-[10px] text-[#8b9198]">1 unidade</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm font-bold text-[#1683F7]">{brl(selectedProduct.ampoulePrice!)}</span>
+                    <input type="radio" name="presentation" value="unit" className="h-4 w-4 accent-[#1683F7]" />
+                  </div>
+                </label>
+              )}
+            </div>
+
+            <Button 
+              className="w-full h-12 rounded-2xl bg-[#1683F7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683F7]/90"
+              onClick={() => {
+                const checked = document.querySelector('input[name="presentation"]:checked') as HTMLInputElement;
+                onPick(selectedProduct.id, checked.value as "box" | "unit");
+                setTerm("");
+                setSelectedProduct(null);
+              }}
+            >
+              Confirmar seleção
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+
   );
 }
+
 
 
 
