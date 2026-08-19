@@ -104,8 +104,8 @@ export function OrdersTab() {
   const [messageFor, setMessageFor] = useState<Order | null>(null);
   const [linkOrder, setLinkOrder] = useState<Order | null>(null);
   const [historyFor, setHistoryFor] = useState<Order | null>(null);
-  const [historyFor, setHistoryFor] = useState<Order | null>(null);
-  const [linkOrder, setLinkOrder] = useState<Order | null>(null);
+
+
 
 
 
