@@ -59,8 +59,13 @@ function AuthPage() {
 
   useEffect(() => {
     if (loading || !session) return;
+    // Entregadores vão para /rotas; demais usuários para a loja.
+    if (mode === "deliverer") {
+      window.location.href = "/rotas";
+      return;
+    }
     navigate({ to: "/", replace: true });
-  }, [session, loading, navigate]);
+  }, [session, loading, navigate, mode]);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
