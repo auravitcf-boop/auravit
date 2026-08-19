@@ -420,7 +420,7 @@ function OrderStatusHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/5 max-w-md rounded-lg shadow-2xl">
+      <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
         </DialogHeader>
@@ -557,18 +557,18 @@ function OrderExpanded({
           ))}
         </ul>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/5 mt-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#282D33] mt-2">
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#1B1E22] rounded-lg p-1 shadow-2xl">
-                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desc.</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor (R$)</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Perc. (%)</SelectItem>
+              <SelectTrigger className="h-8 w-24 border-[#282D33] bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-[#F1F3F5]"><SelectValue /></SelectTrigger>
+              <SelectContent className="border-[#282D33] bg-[#191D22] rounded-md p-1 shadow-2xl">
+                <SelectItem value="none" className="text-xs focus:bg-[#20252B] focus:text-white rounded-md">Sem desc.</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-[#20252B] focus:text-white rounded-md">Valor (R$)</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-[#20252B] focus:text-white rounded-md">Perc. (%)</SelectItem>
               </SelectContent>
             </Select>
             {dt !== "none" && (
-              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-white/10 bg-white/5 text-xs text-[#f1f3f5]" />
+              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-[#282D33] bg-[#121519] text-xs text-[#F1F3F5]" />
             )}
           </div>
           <div className="text-right">
@@ -578,7 +578,7 @@ function OrderExpanded({
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold transition-all">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-md bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold transition-all">
             Salvar alterações
           </Button>
         )}
