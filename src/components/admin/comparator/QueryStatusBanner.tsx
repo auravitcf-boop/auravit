@@ -37,7 +37,7 @@ export function QueryStatusBanner({ queries }: { queries: LabeledQuery[] }) {
         role="alert"
         className="bg-[#1B1E22] border border-white/5 rounded-lg flex items-start gap-3 border border-red-400/30 p-4 text-sm"
       >
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-500/15 text-red-400">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-red-500/15 text-red-400">
           <AlertCircle className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
