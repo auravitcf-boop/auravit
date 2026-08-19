@@ -773,7 +773,9 @@ function OrderFormDialog({
                 <X className="h-4 w-4" />
               </Button>
             </div>
+            <StepIndicator current={currentStep} />
           </DialogHeader>
+
 
           <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-12">
