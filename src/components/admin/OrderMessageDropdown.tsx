@@ -130,43 +130,48 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/5 rounded-lg shadow-2xl w-64">
-          <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 p-0 overflow-hidden">
+          <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-[#8b9198] border-b border-white/5">
             Modelos de Mensagem
           </div>
-          {templates.map((t) => (
-            <div key={t.id} className="group flex items-center pr-1">
-              <DropdownMenuItem 
-                className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5] rounded-lg"
-                onClick={() => handleSend(t.content)}
-              >
-                <MessageCircle className="mr-2 h-3.5 w-3.5 text-white/40" />
-                <span className="truncate">{t.name}</span>
-              </DropdownMenuItem>
-              <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
-                <button 
-                  onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
-                  className="p-1.5 text-[#8b9198] hover:text-white"
+          <div className="p-1.5">
+            {templates.map((t) => (
+              <div key={t.id} className="group relative mb-0.5 last:mb-0">
+                <DropdownMenuItem 
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium focus:bg-white/5 focus:text-[#f1f3f5] cursor-pointer"
+                  onClick={() => handleSend(t.content)}
                 >
-                  <Pencil size={12} />
-                </button>
-                <button 
-                  onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
-                  className="p-1.5 text-[#8b9198] hover:text-[#ff4d4d]"
-                >
-                  <Trash2 size={12} />
-                </button>
+                  <MessageCircle className="h-4 w-4 text-white/40" />
+                  <span className="truncate flex-1">{t.name}</span>
+                </DropdownMenuItem>
+                
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity bg-[#1B1E22]/80 backdrop-blur-sm rounded-md px-1">
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
+                    className="p-1.5 text-[#8b9198] hover:text-white transition-colors"
+                  >
+                    <Pencil size={12} />
+                  </button>
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
+                    className="p-1.5 text-[#8b9198] hover:text-[#ff4d4d] transition-colors"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-          <DropdownMenuSeparator className="bg-white/5" />
-          <DropdownMenuItem 
-            className="text-white/60 focus:bg-white/5 focus:text-white rounded-lg"
-            onClick={() => setIsAdding(true)}
-          >
-            <Plus className="mr-2 h-3.5 w-3.5" />
-            Adicionar Modelo
-          </DropdownMenuItem>
+            ))}
+          </div>
+
+          <div className="border-t border-white/5 p-1.5 bg-[#15171A]/30">
+            <DropdownMenuItem 
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/60 focus:bg-white/5 focus:text-white cursor-pointer"
+              onClick={() => setIsAdding(true)}
+            >
+              <Plus className="h-4 w-4" />
+              Adicionar Modelo
+            </DropdownMenuItem>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
 
