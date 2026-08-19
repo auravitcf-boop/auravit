@@ -110,7 +110,7 @@ export function CompareSection() {
         ]}
       />
 
-      <div className="bg-[#1B1E22] border border-white/10 rounded-lg rounded-lg p-5 sm:p-6">
+      <div className="bg-[#1B1E22] border border-white/5 rounded-lg p-5 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
           <div>
             <label className="eyebrow">Produto para comparar</label>
@@ -179,8 +179,8 @@ export function CompareSection() {
               <div key={r.key}
                 className={`grid gap-4 rounded-lg border p-5 transition sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center ${
                   isBest
-                    ? "bg-[#1B1E22] border border-white/5 rounded-lg border-white/20 ring-1 ring-white/10 shadow-lg"
-                    : "bg-[#1B1E22] border border-white/5 rounded-lg"
+                    ? "bg-[#1B1E22] border border-white/20 ring-1 ring-white/10 shadow-lg"
+                    : "bg-[#1B1E22] border border-white/5"
                 }`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-lg font-black ${
                   isBest ? "bg-white/10 text-white" : "bg-[#1B1E22] text-white/40"
