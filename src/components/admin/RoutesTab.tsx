@@ -66,6 +66,7 @@ export function RoutesTab() {
   const { data: routes = [], isLoading } = useRoutes();
   const { data: deliverers = [] } = useDeliverers();
   const { data: orders = [] } = useOrders();
+  const { data: clients = [] } = useClients();
   const { save, remove, release, stopDone, updateSecurity } = useRouteMutations();
 
   const [editing, setEditing] = useState<null | { id?: string }>(null);
