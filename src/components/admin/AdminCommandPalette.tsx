@@ -161,7 +161,7 @@ export function CommandKHint({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white sm:inline-flex"
+      className="hidden items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white sm:inline-flex"
       title="Abrir paleta de comandos"
     >
       <Search className="h-3 w-3" />
