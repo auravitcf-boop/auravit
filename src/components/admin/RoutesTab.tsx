@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#1B1E22] [&>option]:text-white";
+  "h-10 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-[#F1F3F5] outline-none focus:border-[#282D33]/50 transition-all duration-200 hover:bg-[#191D22] [&>option]:bg-[#191D22] [&>option]:text-white";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -171,13 +171,13 @@ export function RoutesTab() {
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6 shadow-lg rounded-lg transition-all">
+        <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6 shadow-lg rounded-md transition-all">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
       </div>
 
       {editing && (
-        <div className="bg-[#1B1E22] border border-white/5 rounded-lg space-y-5 rounded-lg p-5">
+        <div className="bg-[#15181C] border border-[#282D33] space-y-5 rounded-lg p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -196,7 +196,7 @@ export function RoutesTab() {
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs">
+          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-[#282D33] bg-[#121519] px-3 py-1.5 text-xs text-[#A7ADB5]">
             <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
             Liberar rota para o entregador
           </label>
@@ -204,14 +204,14 @@ export function RoutesTab() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold">Entregas da rota</h3>
-              <Button size="sm" className="bg-white/5 hover:bg-white/10 text-white border-white/10" variant="outline" onClick={addManualStop}>
+              <Button size="sm" className="bg-[#121519] hover:bg-[#191D22] text-[#F1F3F5] border-[#282D33] rounded-md" variant="outline" onClick={addManualStop}>
                 <Plus className="mr-1 h-3.5 w-3.5" /> Entrega manual
               </Button>
             </div>
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                <div key={i} className="rounded-md border border-[#282D33] bg-[#0D0F12] p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
@@ -247,7 +247,7 @@ export function RoutesTab() {
             <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {candidateOrders.map((o) => (
                 <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-xs transition hover:bg-white/[0.07]">
+                  className="flex w-full items-center justify-between gap-3 rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-left text-xs transition hover:bg-[#191D22] text-[#A7ADB5]">
                   <span className="truncate">{o.clientName} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
                   <span className="shrink-0 tabular-nums">{brl(o.total)}</span>
                 </button>
@@ -257,8 +257,8 @@ export function RoutesTab() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={submit} disabled={save.isPending} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">
+            <Button variant="ghost" className="rounded-md text-[#A7ADB5] hover:bg-[#20252B] hover:text-[#F1F3F5]" onClick={() => setEditing(null)}>Cancelar</Button>
+            <Button onClick={submit} disabled={save.isPending} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">
               {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
               Salvar rota
             </Button>
@@ -269,7 +269,7 @@ export function RoutesTab() {
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
       ) : routes.length === 0 ? (
-        <div className="bg-[#1B1E22] border border-white/5 rounded-lg rounded-lg p-10 text-center">
+        <div className="bg-[#15181C] border border-[#282D33] rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-display">Nenhuma rota criada</p>
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
@@ -280,12 +280,12 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="bg-[#1B1E22] border border-white/5 rounded-lg rounded-lg p-5">
+              <div key={r.id} className="bg-[#15181C] border border-[#282D33] rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-display text-base font-semibold">{r.name}</span>
-                      <span className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                         r.released ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
                         {r.released ? "Liberada" : "Bloqueada"}
                       </span>
@@ -298,8 +298,8 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1">
-                      <Button size="sm" variant="ghost" className="h-8 rounded-lg px-2.5 text-[11px]" onClick={() => {
+                    <div className="flex items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] p-1">
+                      <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-[11px] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);
                         toast.success("Link da rota copiado!");
@@ -309,11 +309,11 @@ export function RoutesTab() {
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-lg p-0">
+                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md p-0 text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]">
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-lg border-white/10 bg-[#1B1E22] ">
+                        <DropdownMenuContent align="end" className="w-56 rounded-md border border-[#282D33] bg-[#191D22] ">
                           <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Segurança do Link</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-white/10" />
                           <DropdownMenuItem 
@@ -326,7 +326,7 @@ export function RoutesTab() {
                           <div className="px-2 py-2">
                             <Label className="mb-1.5 block text-[10px] uppercase text-white/40">Expiração</Label>
                             <select 
-                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5  px-2 text-[11px] outline-none transition-all hover:bg-white/10"
+                              className="h-8 w-full rounded-md border border-[#282D33] bg-[#121519]  px-2 text-[11px] outline-none transition-all hover:bg-[#191D22] text-[#F1F3F5]"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -347,8 +347,8 @@ export function RoutesTab() {
 
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      disabled={release.isPending}
+                      variant="ghost" 
+                      className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"
                       onClick={() => {
                         release.mutate({ id: r.id, released: !r.released });
                       }}
@@ -361,8 +361,8 @@ export function RoutesTab() {
                         <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
                       )}
                     </Button>
-                    <Button size="sm" variant="outline" className="rounded-lg" onClick={() => openEdit(r.id)}>Editar</Button>
-                    <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setExpanded(open ? null : r.id)}>
+                    <Button size="sm" variant="ghost" className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]" onClick={() => openEdit(r.id)}>Editar</Button>
+                    <Button size="sm" variant="ghost" className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]" onClick={() => setExpanded(open ? null : r.id)}>
                       {open ? "Ocultar" : "Ver entregas"}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => {
@@ -415,11 +415,11 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg border-white/10 bg-white/5 text-[11px] font-bold uppercase tracking-wider text-[#A1A7AE] hover:bg-white/10 hover:text-white">
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 rounded-md border border-[#282D33] bg-[#121519] text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]">
           <UserCog className="h-3.5 w-3.5" /> Acesso dos Entregadores
         </Button>
       </DialogTrigger>
-      <DialogContent className="border-white/10 bg-[#1B1E22] text-[#F1F3F5] sm:max-w-md">
+      <DialogContent className="border-[#282D33] bg-[#191D22] text-[#F1F3F5] sm:max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-display">Gestão de Entregadores</DialogTitle>
         </DialogHeader>
@@ -427,14 +427,14 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#15171A] border-white/10" placeholder="Ex: João" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-[#282D33] rounded-md" placeholder="Ex: João" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Telefone/WhatsApp</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="bg-[#15171A] border-white/10" placeholder="22999..." />
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="bg-[#121519] border-[#282D33] rounded-md" placeholder="22999..." />
             </div>
           </div>
-          <Button onClick={submit} className="w-full bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg transition-all" disabled={upsert.isPending}>
+          <Button onClick={submit} className="w-full bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md transition-all" disabled={upsert.isPending}>
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
             Cadastrar Entregador
           </Button>
@@ -443,7 +443,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Entregadores Ativos</Label>
             <div className="max-h-48 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
               {deliverers.map((d) => (
-                <div key={d.id} className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.04]">
+                <div key={d.id} className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] p-3 transition-colors hover:bg-[#191D22]">
                   <div>
                     <div className="text-sm font-bold">{d.name}</div>
                     <div className="text-[10px] text-[#8b9198]">{d.phone}</div>
@@ -469,7 +469,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-white/10 rounded-lg">
+                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-[#282D33] rounded-md">
                   Nenhum entregador cadastrado.
                 </div>
               )}
@@ -477,7 +477,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#A1A7AE]">Fechar</Button>
+          <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#A7ADB5] hover:bg-[#20252B] hover:text-[#F1F3F5] rounded-md">Fechar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
