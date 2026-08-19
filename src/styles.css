@@ -442,21 +442,21 @@ div[role="menu"]:has(.rotas-shell),
 div[cmdk-root]:has(.admin-shell),
 div[cmdk-root]:has(.rotas-shell),
 [data-radix-popper-content-wrapper] {
-  --background: #0D0F12 !important;
+  --background: #15171A !important;
   --foreground: #F1F3F5 !important;
-  --muted: #111418 !important;
+  --muted: #1B1E22 !important;
   --muted-foreground: #737A84 !important;
-  --popover: #191D22 !important;
+  --popover: #22262B !important;
   --popover-foreground: #F1F3F5 !important;
-  --card: #15181C !important;
+  --card: #1B1E22 !important;
   --card-foreground: #F1F3F5 !important;
   --border: #282D33 !important;
   --input: #121519 !important;
   --primary: #3B82F6 !important;
   --primary-foreground: #ffffff !important;
-  --secondary: #15181C !important;
+  --secondary: #1B1E22 !important;
   --secondary-foreground: #F1F3F5 !important;
-  --accent: #20252B !important;
+  --accent: #22262B !important;
   --accent-foreground: #F1F3F5 !important;
   --ring: #3B82F6 !important;
 
