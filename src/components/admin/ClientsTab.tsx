@@ -190,13 +190,18 @@ export function ClientsTab() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 ">
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex items-center justify-between">
-                <div>
-                  <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-                  <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5">
+                    <User className="h-5 w-5 text-white/40" />
+                  </div>
+                  <div>
+                    <DialogTitle className="font-display text-xl text-[#f1f3f5]">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
+                    <p className="mt-0.5 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                  </div>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10">
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10 text-white/40 hover:text-white">
                   <X className="h-4 w-4" />
                 </Button>
               </div>
