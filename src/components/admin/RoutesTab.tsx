@@ -39,8 +39,23 @@ const selectCls =
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
-  const line = notes.split("\n").find((l) => l.toLowerCase().startsWith("endereço:"));
+  const line = notes
+    .split("\n")
+    .find((l) => l.toLowerCase().replace(/ç/g, "c").startsWith("endereco:"));
   return line ? line.slice(line.indexOf(":") + 1).trim() : "";
+}
+
+/** Monta o endereço a partir da ficha do cliente (fallback quando o pedido não tem nota). */
+function clientAddress(c?: { street?: string; number?: string; complement?: string; neighborhood?: string; city?: string; state?: string; cep?: string } | null) {
+  if (!c) return "";
+  const parts = [
+    [c.street, c.number].filter(Boolean).join(", "),
+    c.complement,
+    c.neighborhood,
+    [c.city, c.state].filter(Boolean).join("/"),
+    c.cep ? `CEP ${c.cep}` : "",
+  ].filter((p) => p && String(p).trim().length > 0);
+  return parts.join(" - ");
 }
 
 function today() {
