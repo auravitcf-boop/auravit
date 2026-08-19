@@ -124,7 +124,7 @@ export function OperationTab() {
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
-            <div key={r.id} className="rounded-lg border border-[#282D33] bg-[#15181C] p-3">
+            <div key={r.id} className="rounded-lg border border-white/5 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#f1f3f5]">{r.delivererName || "Sem entregador"}</span>
                 <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
@@ -210,7 +210,7 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-lg border border-[#282D33] bg-[#15181C] p-3 shadow-sm transition-all hover:bg-[#191D22]">
+    <li className="rounded-lg border border-white/5 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>
@@ -231,10 +231,10 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-[#282D33] bg-[#121519] text-xs text-[#f1f3f5] rounded-md transition-all hover:bg-[#191D22] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-8 border-white/10 bg-[#1B1E22] text-xs text-[#f1f3f5] rounded-lg transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
-            <SelectContent className="border-[#282D33] bg-[#191D22] rounded-md p-1 shadow-2xl">
+            <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
               <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white">Sem entregador</SelectItem>
               {activeDeliverers.map((d) => (
                 <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-white/10 focus:text-white">
@@ -258,10 +258,10 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-[#282D33] bg-[#121519] text-[11px] text-[#f1f3f5] rounded-md transition-all hover:bg-[#191D22] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-[#1B1E22] text-[11px] text-[#f1f3f5] rounded-lg transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
-            <SelectContent className="border-[#282D33] bg-[#191D22] rounded-md p-1 shadow-2xl">
+            <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
               <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">---</SelectItem>
               <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>

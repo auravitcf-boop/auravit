@@ -125,12 +125,12 @@ export function OrderMessageDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger || (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] rounded-md">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] rounded-md">
               <MoreVertical className="h-4 w-4" />
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-md shadow-2xl w-64 p-0 overflow-hidden !bg-none">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-md shadow-2xl w-64 p-0 overflow-hidden !bg-none !bg-[#22262B]">
           <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5] border-b border-[#282D33]">
             Modelos de Mensagem
           </div>
@@ -138,14 +138,14 @@ export function OrderMessageDropdown({
             {templates.map((t) => (
               <div key={t.id} className="group relative mb-0.5 last:mb-0">
                 <DropdownMenuItem 
-                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium focus:bg-[#20252B] focus:text-[#F1F3F5] cursor-pointer"
+                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium focus:bg-[#282D33] focus:text-[#F1F3F5] cursor-pointer"
                   onClick={() => handleSend(t.content)}
                 >
                   <MessageCircle className="h-4 w-4 text-white/40" />
                   <span className="truncate flex-1">{t.name}</span>
                 </DropdownMenuItem>
                 
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity !bg-[#191D22] rounded-md px-1">
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity !bg-[#22262B] rounded-md px-1">
                   <button 
                     onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
                     className="p-1.5 text-[#8b9198] hover:text-white transition-colors"
@@ -163,9 +163,9 @@ export function OrderMessageDropdown({
             ))}
           </div>
 
-          <div className="border-t border-[#282D33] p-1.5 !bg-[#191D22]">
+          <div className="border-t border-[#282D33] p-1.5 !bg-[#22262B]">
             <DropdownMenuItem 
-              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#A7ADB5] focus:bg-[#20252B] focus:text-[#F1F3F5] cursor-pointer"
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#A7ADB5] focus:bg-[#282D33] focus:text-[#F1F3F5] cursor-pointer"
               onClick={() => setIsAdding(true)}
             >
               <Plus className="h-4 w-4" />
@@ -185,21 +185,18 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-md">
-          <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
-            <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-[#3B82F6]" />
-              {isAdding ? "Novo Modelo" : "Editar Modelo"}
-            </DialogTitle>
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
           </DialogHeader>
-          <div className="p-6 space-y-5 bg-[#0D0F12]">
+          <div className="space-y-4 py-4">
             <div className="space-y-1.5">
               <label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome do Modelo</label>
               <Input 
                 value={editingTemplate ? editingTemplate.name : newName}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                 placeholder="Ex: Confirmação de Entrega"
-                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519]"
+                className="bg-[#121519] border-[#282D33] rounded-md text-[#F1F3F5]"
               />
             </div>
             <div className="space-y-1.5">
@@ -208,18 +205,17 @@ export function OrderMessageDropdown({
                 value={editingTemplate ? editingTemplate.content : newContent}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                 placeholder="Olá {cliente}..."
-                className="border-[#282D33] bg-[#121519] min-h-[150px] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]"
+                className="bg-[#121519] border-[#282D33] min-h-[150px] rounded-md text-[#F1F3F5]"
               />
-              <p className="text-[10px] text-[#737A84]">
+              <p className="text-[10px] text-[#8b9198]">
                 Variáveis: {"{cliente}, {itens}, {subtotal}, {frete}, {total}"}
               </p>
             </div>
           </div>
-          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
-            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">Cancelar</Button>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="rounded-md text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]">Cancelar</Button>
             <Button 
-              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20" 
-
+              className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md transition-all" 
 
 
               onClick={() => {

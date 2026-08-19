@@ -171,42 +171,37 @@ export function StoresSection() {
       </div>
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
-            <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
-              <StoreIcon className="h-5 w-5 text-[#3B82F6]" />
-              {form?.id ? "Editar loja" : "Nova loja"}
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
+          <DialogHeader><DialogTitle className="font-display text-xl">{form?.id ? "Editar loja" : "Nova loja"}</DialogTitle></DialogHeader>
           {form && (
-            <div className="p-6 space-y-5 bg-[#0D0F12]">
-              <div className="space-y-1.5"><Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519]" /></div>
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Cidade</Label>
+            <div className="space-y-4">
+              <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div>
+                <Label>Cidade</Label>
                 <Select value={form.city_id} onValueChange={(v) => setForm({ ...form, city_id: v })}>
-                  <SelectTrigger className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519]"><SelectValue placeholder="Selecione…" /></SelectTrigger>
-                  <SelectContent className="bg-[#191D22] border-[#282D33] rounded-md p-1 shadow-2xl">
+                  <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+                  <SelectContent>
                     {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5"><Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]" /></div>
-                <div className="space-y-1.5"><Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Site (opcional)</Label><Input placeholder="https://…" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]" /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
+                <div><Label>Site (opcional)</Label><Input placeholder="https://…" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></div>
               </div>
-              <div className="space-y-1.5"><Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]" /></div>
-              <div className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-4 py-3">
+              <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+              <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
                 <div>
-                  <div className="text-sm font-bold text-[#F1F3F5]">Ativa</div>
-                  <div className="text-[10px] text-[#737A84]">Só lojas ativas aparecem no comparador.</div>
+                  <div className="text-sm font-medium">Ativa</div>
+                  <div className="text-[11px] text-muted-foreground">Só lojas ativas aparecem no comparador.</div>
                 </div>
                 <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
               </div>
             </div>
           )}
-          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
-            <Button variant="ghost" onClick={() => setForm(null)} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">Cancelar</Button>
-            <Button onClick={doSave} className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20">Salvar loja</Button>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
+            <Button onClick={doSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -199,7 +199,7 @@ export function CategoriesTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-[#15181C] !border-[#282D33] !rounded-lg">
+      <div className="surface overflow-hidden !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
         {rows.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
         ) : (
@@ -209,7 +209,7 @@ export function CategoriesTab() {
               const subList = subsByCategory.get(r.name) ?? [];
               return (
                 <li key={r.name}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition hover:bg-[#191D22]">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition hover:bg-[#22262B]">
                     <button onClick={() => toggleExpand(r.name)}
                       className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
                       aria-label={isOpen ? "Recolher" : "Expandir"}>
@@ -234,7 +234,7 @@ export function CategoriesTab() {
                     </div>
                   </div>
                   {isOpen && (
-                    <div className="border-t border-[#282D33] bg-[#0D0F12] px-5 py-3">
+                    <div className="border-t border-[#282D33] bg-[#15171A] px-5 py-3">
                       {subList.length === 0 ? (
                         <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
                       ) : (
@@ -272,67 +272,67 @@ export function CategoriesTab() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
-          <div className="p-6 bg-[#0D0F12] space-y-4">
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#22262B]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md" />
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#0D0F12]">
-            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B] rounded-md">Cancelar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#15171A]">
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33] rounded-md">Cancelar</Button>
             <Button onClick={doCreate} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear categoria</DialogTitle></DialogHeader>
-          <div className="p-6 bg-[#0D0F12] space-y-4">
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#22262B]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear categoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md" />
               <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos e subcategorias serão atualizados.</p>
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#0D0F12]">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B] rounded-md">Cancelar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#15171A]">
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33] rounded-md">Cancelar</Button>
             <Button onClick={doRename} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!addSubFor} onOpenChange={(o) => !o && setAddSubFor(null)}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-sm">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
-          <div className="p-6 bg-[#0D0F12] space-y-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Adicionando em: {addSubFor}</p>
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Adicionando em: {addSubFor}</p>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
+              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#0D0F12]">
-            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B] rounded-md">Cancelar</Button>
-            <Button onClick={doCreateSub} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">Criar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doCreateSub} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editingSub} onOpenChange={(o) => !o && setEditingSub(null)}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-sm">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
-          <div className="p-6 bg-[#0D0F12] space-y-4">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
-              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
+              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#0D0F12]">
-            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B] rounded-md">Cancelar</Button>
-            <Button onClick={doRenameSub} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">Salvar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doRenameSub} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold px-8 shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -413,8 +413,8 @@ function BrandsPanel({
   };
 
   return (
-    <div className="surface overflow-hidden !bg-[#15181C] !border-[#282D33] !rounded-lg">
-      <div className="flex items-center justify-between gap-3 border-b border-[#282D33] px-5 py-3 bg-[#191D22]">
+    <div className="surface overflow-hidden !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
+      <div className="flex items-center justify-between gap-3 border-b border-[#282D33] px-5 py-3 bg-[#22262B]">
         <div className="flex items-center gap-2">
           <Tag className="h-4 w-4 text-white/40" />
           <span className="text-sm font-semibold text-[#F1F3F5]">Marcas</span>
@@ -429,7 +429,7 @@ function BrandsPanel({
       ) : (
         <ul className="flex flex-wrap gap-2 p-4">
           {rows.map((r) => (
-            <li key={r.name} className="group flex items-center gap-1 rounded-md border border-[#282D33] bg-[#121519] px-3 py-1.5 text-xs transition-colors hover:bg-[#191D22]">
+            <li key={r.name} className="group flex items-center gap-1 rounded-md border border-[#282D33] bg-[#121519] px-3 py-1.5 text-xs transition-colors hover:bg-[#22262B]">
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
@@ -446,34 +446,34 @@ function BrandsPanel({
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova marca</DialogTitle></DialogHeader>
-          <div className="p-6 bg-[#0D0F12] space-y-4">
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#22262B]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova marca</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md" />
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#0D0F12]">
-            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B] rounded-md">Cancelar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#15171A]">
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33] rounded-md">Cancelar</Button>
             <Button onClick={doCreate} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#0D0F12]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear marca</DialogTitle></DialogHeader>
-          <div className="p-6 bg-[#0D0F12] space-y-4">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear marca</DialogTitle></DialogHeader>
+          <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
-              <p className="mt-1 text-[10px] text-[#737A84]">Todos os produtos serão atualizados.</p>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />
+              <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos serão atualizados.</p>
             </div>
           </div>
-          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#0D0F12]">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B] rounded-md">Cancelar</Button>
-            <Button onClick={doRename} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">Salvar</Button>
+          <DialogFooter className="px-6 py-4 border-t border-white/5 bg-[#1B1E22]">
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button onClick={doRename} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

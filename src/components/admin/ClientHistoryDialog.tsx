@@ -36,14 +36,14 @@ export function ClientHistoryDialog({
 
   return (
     <Dialog open={!!client} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0">
+      <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#0D0F12] px-6 py-5 ">
+          <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#22262B] px-6 py-5 ">
             <DialogTitle className="text-xl font-bold text-[#F1F3F5]">{client?.name}</DialogTitle>
             <div className="mt-1 text-xs text-[#737A84]">WhatsApp {client?.whatsapp}</div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
             <div className="mx-auto max-w-xl space-y-8">
               <div className="grid grid-cols-3 gap-4">
                 <Stat label="Compras" value={String(stats.count)} />
@@ -66,7 +66,7 @@ export function ClientHistoryDialog({
                       const fu = followUpStatus(o);
                       const fuAt = orderFollowUpAt(o);
                       return (
-                        <li key={o.id} className="surface surface-hover p-4 shadow-none !bg-[#15181C] !border-[#282D33] !rounded-md">
+                        <li key={o.id} className="surface surface-hover p-4 shadow-none !bg-[#1B1E22] !border-[#282D33] !rounded-md">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <div className="num text-sm font-bold text-[#F1F3F5]">{formatDate(o.createdAt)}</div>

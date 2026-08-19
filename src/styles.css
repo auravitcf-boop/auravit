@@ -317,12 +317,12 @@
 
 /* Premium Dark SaaS Admin Shell — neutral charcoal dark with sophisticated graphite depth */
 @utility admin-shell {
-  background: #0D0F12;
+  background: #15171A;
   color: #F1F3F5;
-  --popover: #191D22;
+  --popover: #1B1E22;
   --popover-foreground: #F1F3F5;
   --border: #282D33;
-  --accent: #20252B;
+  --accent: #22262B;
   --accent-foreground: #F1F3F5;
   --radius: 0.375rem; /* 6px for UI components */
 }
@@ -442,21 +442,21 @@ div[role="menu"]:has(.rotas-shell),
 div[cmdk-root]:has(.admin-shell),
 div[cmdk-root]:has(.rotas-shell),
 [data-radix-popper-content-wrapper] {
-  --background: #0D0F12 !important;
+  --background: #15171A !important;
   --foreground: #F1F3F5 !important;
-  --muted: #111418 !important;
+  --muted: #1B1E22 !important;
   --muted-foreground: #737A84 !important;
-  --popover: #191D22 !important;
+  --popover: #1B1E22 !important;
   --popover-foreground: #F1F3F5 !important;
-  --card: #15181C !important;
+  --card: #1B1E22 !important;
   --card-foreground: #F1F3F5 !important;
   --border: #282D33 !important;
   --input: #121519 !important;
   --primary: #3B82F6 !important;
   --primary-foreground: #ffffff !important;
-  --secondary: #15181C !important;
+  --secondary: #1B1E22 !important;
   --secondary-foreground: #F1F3F5 !important;
-  --accent: #20252B !important;
+  --accent: #22262B !important;
   --accent-foreground: #F1F3F5 !important;
   --ring: #3B82F6 !important;
 
@@ -469,13 +469,12 @@ div[cmdk-root]:has(.rotas-shell),
 .admin-shell, .rotas-shell, .admin-shell-content {
   background-color: var(--background);
   color: var(--foreground);
-  --radius: 0.375rem !important;
 }
 .admin-shell .surface,
 .rotas-shell .surface,
 .admin-shell .surface-muted,
 .rotas-shell .surface-muted {
-  background: #15181C !important;
+  background: #1B1E22 !important;
   border: 1px solid #282D33 !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
@@ -484,8 +483,8 @@ div[cmdk-root]:has(.rotas-shell),
 }
 .admin-shell .surface-hover:hover,
 .rotas-shell .surface-hover:hover {
-  background: #191D22 !important;
-  border-color: #20252B !important;
+  background: #22262B !important;
+  border-color: #282D33 !important;
   box-shadow: none !important;
 }
 .admin-shell .surface .text-foreground,

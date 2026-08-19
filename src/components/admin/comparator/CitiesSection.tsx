@@ -132,43 +132,26 @@ export function CitiesSection() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-sm">
-          <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
-            <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-[#3B82F6]" />
-              Nova cidade
-            </DialogTitle>
-          </DialogHeader>
-          <div className="p-6 space-y-5 bg-[#0D0F12]">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Guaíra" className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]" />
-            </div>
-          </div>
-          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
-            <Button variant="ghost" onClick={() => setCreating(false)} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">Cancelar</Button>
-            <Button onClick={doCreate} className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20">Criar cidade</Button>
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
+          <DialogHeader><DialogTitle className="font-display text-xl">Nova cidade</DialogTitle></DialogHeader>
+          <div><Label>Nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Guaíra" /></div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreating(false)}>Cancelar</Button>
+            <Button onClick={doCreate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-sm">
-          <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
-            <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
-              <Pencil className="h-5 w-5 text-[#3B82F6]" />
-              Editar cidade
-            </DialogTitle>
-          </DialogHeader>
-          <div className="p-6 space-y-5 bg-[#0D0F12]">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome</Label>
-              <Input value={editing?.name ?? ""} onChange={(e) => setEditing(editing ? { ...editing, name: e.target.value } : null)} className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519]" />
-            </div>
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
+          <DialogHeader><DialogTitle className="font-display text-xl">Editar cidade</DialogTitle></DialogHeader>
+          <div>
+            <Label>Nome</Label>
+            <Input value={editing?.name ?? ""} onChange={(e) => setEditing(editing ? { ...editing, name: e.target.value } : null)} />
           </div>
-          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">Cancelar</Button>
-            <Button onClick={doUpdate} className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20">Salvar cidade</Button>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
+            <Button onClick={doUpdate} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

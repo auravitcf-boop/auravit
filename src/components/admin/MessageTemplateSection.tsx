@@ -49,7 +49,7 @@ export function MessageTemplateSection({
     <div className="flex flex-col gap-6">
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Modelo da Mensagem WhatsApp</label>
+          <label className="text-sm font-medium text-white/80">Modelo da Mensagem WhatsApp</label>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -68,7 +68,7 @@ export function MessageTemplateSection({
           value={template}
           onChange={(e) => setTemplate(e.target.value)}
           placeholder="Digite o modelo da mensagem..."
-          className="min-h-[200px] border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] font-mono text-sm focus:bg-[#121519] rounded-md"
+          className="min-h-[200px] bg-black/20 border-white/10 text-white/90 placeholder:text-white/20 focus:border-primary/50"
         />
 
         <div className="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ export function MessageTemplateSection({
             <button
               key={v.name}
               onClick={() => setTemplate((prev) => prev + v.name)}
-              className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-tight bg-[#15181C] border border-[#282D33] rounded-md text-[#A7ADB5] hover:bg-[#1B1E22] hover:text-[#F1F3F5] transition-colors shadow-sm"
+              className="px-2 py-1 text-[10px] font-medium bg-white/5 border border-white/10 rounded-md text-white/60 hover:bg-white/10 hover:text-white transition-colors"
               title={`Inserir ${v.label}`}
             >
               {v.name}
@@ -89,7 +89,7 @@ export function MessageTemplateSection({
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20"
+          className="rounded-full px-8 h-10 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
         >
           {isSaving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

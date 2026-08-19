@@ -21,7 +21,7 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   return (
-    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-[#15181C] !border-[#282D33] !rounded-lg">
+    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
@@ -37,7 +37,7 @@ function KpiCard({
             {hint && <span className="text-[11px] text-[#737A84]">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5] transition-colors group-hover:bg-[#191D22] group-hover:text-[#F1F3F5]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5] transition-colors group-hover:bg-[#22262B] group-hover:text-[#F1F3F5]" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -49,7 +49,7 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-[#191D22]">
+    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-[#22262B]">
       <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
       <div className="num mt-1 truncate text-base font-bold text-[#F1F3F5]">{value}</div>
     </div>
@@ -117,7 +117,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="surface flex flex-wrap divide-x divide-[#282D33] !bg-[#15181C] !border-[#282D33] !rounded-lg overflow-hidden">
+      <section className="surface flex flex-wrap divide-x divide-[#282D33] !bg-[#1B1E22] !border-[#282D33] !rounded-lg overflow-hidden">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
@@ -125,7 +125,7 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="surface p-8 !bg-[#15181C] !border-[#282D33] !rounded-lg">
+        <div className="surface p-8 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
           <header className="mb-6 flex items-end justify-between border-b border-[#282D33] pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">Atividade</p>
@@ -172,7 +172,7 @@ export function DashboardTab() {
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] transition-colors"
+                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] transition-colors"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
@@ -185,7 +185,7 @@ export function DashboardTab() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="surface p-6 !bg-[#15181C] !border-[#282D33] !rounded-lg">
+          <div className="surface p-6 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
             <header className="mb-6 flex items-end justify-between border-b border-[#282D33] pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">Catálogo</p>
@@ -196,7 +196,7 @@ export function DashboardTab() {
             <CategoryBars products={products} />
           </div>
 
-          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4 !bg-[#15181C] !border-[#282D33] !rounded-lg">
+          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
              <div className="num text-4xl font-bold text-[#F1F3F5]">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">Total de Clientes</p>
