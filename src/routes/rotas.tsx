@@ -77,7 +77,7 @@ function RotasPage() {
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
           <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>
-          <Button asChild variant="outline" className="mt-6 w-full"><Link to="/">Voltar ao início</Link></Button>
+          <Button asChild variant="outline" className="mt-6 w-full rounded-lg bg-[#3B82F6] text-white hover:bg-[#3B82F6]/90 border-0 font-bold transition-all"><Link to="/">Voltar ao início</Link></Button>
         </div>
       </div>
     );
@@ -87,7 +87,7 @@ function RotasPage() {
 
   return (
     <div className="min-h-screen rotas-shell admin-shell">
-      <header className="border-b border-white/5 bg-[#111316] sticky top-0 z-30">
+      <header className="border-b border-white/5 bg-[#1B1E22] sticky top-0 z-30 shadow-lg">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
           <div className="flex items-center gap-3">
@@ -118,7 +118,7 @@ function RotasPage() {
             </div>
             <h2 className="font-display text-xl font-bold text-white">Acesso Restrito</h2>
             <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">Sua conta ainda não possui um entregador vinculado. Solicite acesso ao administrador.</p>
-            <Button asChild variant="outline" className="mt-8 rounded-lg bg-white/5 border-white/5 text-white/80"><Link to="/">Voltar ao início</Link></Button>
+            <Button asChild variant="outline" className="mt-8 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"><Link to="/">Voltar ao início</Link></Button>
           </div>
         ) : isLoading ? (
           <div className="flex items-center gap-3 text-sm text-white/40 bg-white/[0.04] p-6 rounded-lg border border-white/5">
@@ -139,7 +139,7 @@ function RotasPage() {
               const total = r.stops.reduce((s, x) => s + x.amount, 0);
               const doneCount = r.stops.filter((s) => s.done).length;
               return (
-                <section key={r.id} className="surface rounded-lg p-6 overflow-hidden">
+                <section key={r.id} className="surface rounded-lg p-6 overflow-hidden border border-white/5">
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                     <div className="space-y-2">
                       <h2 className="font-display text-xl font-bold text-white">{r.name}</h2>
