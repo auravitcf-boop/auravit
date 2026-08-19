@@ -159,7 +159,7 @@ export function OrderForm({
               <details className="group/new-client">
                 <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors list-none">
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-lg bg-[#1683F7]/10 flex items-center justify-center">
                       <Plus className="h-4 w-4 text-[#1683F7]" />
                     </div>
                     <div>
@@ -224,7 +224,7 @@ export function OrderForm({
           ) : (
             <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-lg bg-white/5 flex items-center justify-center">
                   <User className="h-5 w-5 text-white/40" />
                 </div>
                 <div>

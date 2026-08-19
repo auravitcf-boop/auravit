@@ -360,7 +360,7 @@ export function ProductsTab() {
                   <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
                   <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações e custos do produto</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-full hover:bg-white/10">
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10">
                   <X className="h-4 w-4" />
                 </Button>
               </div>

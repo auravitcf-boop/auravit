@@ -254,7 +254,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-full bg-white/5 font-bold text-xs text-white/40">
+                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-lg bg-white/5 font-bold text-xs text-white/40">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -775,7 +775,7 @@ function OrderFormDialog({
                 <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
                 <p className="mt-1 text-xs text-[#8b9198]">Crie e registre um novo pedido com todos os detalhes</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full hover:bg-white/10">
+              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-white/10">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -862,7 +862,7 @@ function OrderFormDialog({
                         {clientId ? (
                           <div className="flex items-center justify-between rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/40">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-white/40">
                                 <User className="h-5 w-5" />
                               </div>
                               <div>
@@ -876,7 +876,7 @@ function OrderFormDialog({
                           <details className="group/new-client" open={!q.trim()}>
                             <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 list-none">
                               <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                                <div className="h-8 w-8 rounded-lg bg-[#1683F7]/10 flex items-center justify-center">
                                   <Plus className="h-4 w-4 text-[#1683F7]" />
                                 </div>
                                 <div>

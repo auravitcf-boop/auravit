@@ -161,7 +161,7 @@ export function ClientsTab() {
           <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
               <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/[0.03]">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/5 text-sm font-bold text-white/40">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/5 text-sm font-bold text-white/40">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -196,7 +196,7 @@ export function ClientsTab() {
                   <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
                   <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-full hover:bg-white/10">
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10">
                   <X className="h-4 w-4" />
                 </Button>
               </div>

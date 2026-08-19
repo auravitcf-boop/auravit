@@ -158,7 +158,7 @@ function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: strin
     <div className="surface surface-hover p-4 transition-all duration-300">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
-        <span className="icon-tile !h-7 !w-7 !rounded-full bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
+        <span className="icon-tile !h-7 !w-7 !rounded-lg bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
       </div>
       <div className="num mt-2 text-2xl font-bold tracking-tight text-[#f1f3f5]">{value}</div>
     </div>
@@ -178,7 +178,7 @@ function Column({
     <section className="surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-white/5 text-white/40">{icon}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-white/40">{icon}</span>
           <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
         </div>
         <span className="num text-xs text-[#8b9198]">{orders.length}</span>
@@ -365,7 +365,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-full border-white/10 px-2 text-[10.5px] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+          className="h-6 gap-1 rounded-lg border-white/10 px-2 text-[10.5px] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
