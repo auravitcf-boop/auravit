@@ -37,7 +37,7 @@ function KpiCard({
             {hint && <span className="text-[11px] text-[#737980]">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-xl bg-white/[0.03] text-white/40 transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-lg bg-white/[0.03] text-white/40 transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -140,14 +140,14 @@ export function DashboardTab() {
           </header>
           {orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <div className="mb-4 rounded-2xl bg-white/[0.02] p-4 text-white/10">
+              <div className="mb-4 rounded-lg bg-white/[0.02] p-4 text-white/10">
                 <ShoppingCart size={40} />
               </div>
               <p className="text-base font-medium text-white/80">Nenhum pedido registrado ainda</p>
               <p className="mt-1 text-sm text-white/30">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
@@ -245,7 +245,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.15em]", className)} style={{
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.15em]", className)} style={{
       color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#1683f7"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
