@@ -824,11 +824,11 @@ function OrderFormDialog({
                             placeholder="Buscar cliente por nome ou WhatsApp..." 
                             onChange={(e) => setQ(e.target.value)}
                             value={q}
-                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                            className="h-11 pl-9 border-[#282D33] bg-[#121519] text-[#f1f3f5] rounded-md focus:bg-[#121519]" 
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22] shadow-2xl animate-in fade-in slide-in-from-top-2">
+                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-md border border-[#282D33] bg-[#191D22] shadow-2xl animate-in fade-in slide-in-from-top-2">
                               <ul className="max-h-[200px] overflow-y-auto py-2">
                                 {clients
                                   .filter(c => 
@@ -843,7 +843,7 @@ function OrderFormDialog({
                                         pickClient(c.id);
                                         setQ("");
                                       }}
-                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-white/5 transition-colors"
+                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-[#20252B] transition-colors"
                                     >
                                       <div>
                                         <div className="text-sm font-bold text-[#f1f3f5]">{c.name}</div>
@@ -866,9 +866,9 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4 transition-all">
+                          <div className="flex items-center justify-between rounded-md bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4 transition-all">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-white/40">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#121519] border border-[#282D33] text-white/40">
                                 <User className="h-5 w-5" />
                               </div>
                               <div>
@@ -876,13 +876,13 @@ function OrderFormDialog({
                                 <div className="text-[10px] text-[#8b9198]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8b9198] hover:bg-white/5 hover:text-[#F1F3F5] rounded-lg">Alterar</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#A7ADB5] hover:bg-[#121519] hover:text-[#F1F3F5] rounded-md">Alterar</Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
-                            <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-lg cursor-pointer hover:bg-white/5 list-none">
+                            <summary className="flex items-center justify-between p-4 bg-[#15181C] border border-[#282D33] rounded-md cursor-pointer hover:bg-[#191D22] list-none transition-all">
                               <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
+                                <div className="h-8 w-8 rounded-md bg-[#3B82F6]/10 flex items-center justify-center">
                                   <Plus className="h-4 w-4 text-[#3B82F6]" />
                                 </div>
                                 <div>
@@ -895,22 +895,22 @@ function OrderFormDialog({
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
-                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-[#282D33] bg-[#121519] text-[#f1f3f5] rounded-md focus:bg-[#121519]" />
                                 </div>
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
-                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-[#282D33] bg-[#121519] text-[#f1f3f5] rounded-md focus:bg-[#121519]" />
                                 </div>
                               </div>
                               {!createViaLink && (
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
                                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
-                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-[#282D33] bg-[#121519] text-[#f1f3f5] rounded-md focus:bg-[#121519]" />
                                   </div>
                                   <div className="space-y-2">
                                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
-                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-[#282D33] bg-[#121519] text-[#f1f3f5] rounded-md focus:bg-[#121519]" />
                                   </div>
                                 </div>
                               )}
@@ -925,13 +925,13 @@ function OrderFormDialog({
                 {currentStep === 1 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Adicionar Produtos">
-                      <div className="rounded-lg border border-white/5 bg-white/[0.04] overflow-hidden">
+                      <div className="rounded-md border border-[#282D33] bg-[#15181C] overflow-hidden">
                         <table className="w-full text-left text-sm">
-                          <tbody className="divide-y divide-white/10">
+                          <tbody className="divide-y divide-[#282D33]">
                             {items.map((it) => (
                               <tr key={it._key}>
                                 <td className="px-4 py-3 font-bold text-[#f1f3f5]">{it.name}</td>
-                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1 w-fit"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button></div></td>
+                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-md bg-[#121519] p-1 w-fit border border-[#282D33]"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-[#191D22] text-[#A7ADB5] hover:text-[#F1F3F5] transition-all"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-[#191D22] text-[#A7ADB5] hover:text-[#F1F3F5] transition-all"><Plus className="h-3 w-3" /></button></div></td>
                                 <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-[#ff4d4d]"><Trash2 className="h-4 w-4" /></button></td>
                               </tr>
                             ))}
@@ -951,10 +951,10 @@ function OrderFormDialog({
                           <button
                             onClick={() => setDeliveryType("motoboy")}
                             className={cn(
-                              "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
+                               "flex flex-col items-center gap-2 rounded-md border p-4 transition-all",
                               deliveryType === "motoboy" 
-                                ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
-                                : "border-white/5 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#3B82F6] shadow-lg shadow-[#3B82F6]/5" 
+                                : "border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"
                             )}
                           >
                             <Truck className="h-6 w-6" />
@@ -965,8 +965,8 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "standard" 
-                                ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
-                                : "border-white/5 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                ? "border-[#3B82F6] bg-[#3B82F6]/10 text-[#3B82F6] shadow-lg shadow-[#3B82F6]/5" 
+                                : "border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"
                             )}
                           >
                             <Package className="h-6 w-6" />
@@ -974,7 +974,7 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-lg bg-white/[0.04] p-6 border border-white/5">
+                        <div className="space-y-4 rounded-md bg-[#15181C] p-6 border border-[#282D33]">
                           <div className="flex items-center justify-between mb-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
@@ -986,7 +986,7 @@ function OrderFormDialog({
                             value={deliveryFee || ""} 
                             onChange={(e) => setDeliveryFee(Number(e.target.value))}
                             placeholder="R$ 0,00"
-                            className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                            className="h-11 border-[#282D33] bg-[#121519] text-[#f1f3f5] rounded-md focus:bg-[#121519]" 
                           />
                         </div>
 
