@@ -127,16 +127,19 @@ export function OrderMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-lg shadow-2xl max-w-2xl p-0">
+      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl max-w-2xl p-0 overflow-hidden">
         <div className="flex max-h-[90vh] flex-col">
-          <DialogHeader className="border-b border-[#282D33] bg-[#191D22] px-6 py-5">
-            <DialogTitle className="font-display text-xl text-[#f1f3f5]">Mensagem do pedido</DialogTitle>
+          <DialogHeader className="border-b border-[#282D33] bg-[#0D0F12] px-6 py-5">
+            <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
+              <MessageCircle className="h-5 w-5 text-[#3B82F6]" />
+              Mensagem do pedido
+            </DialogTitle>
           </DialogHeader>
 
           <div className="flex-1 space-y-4 overflow-y-auto bg-[#0D0F12] p-6 text-[#F1F3F5]">
             {editing ? (
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-[#737A84]">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5]">
                   Editar modelo
                 </div>
                 <Textarea
@@ -159,12 +162,12 @@ export function OrderMessageDialog({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[11px] uppercase tracking-[0.14em] text-[#737A84]">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5]">
                     Pré-visualização
                   </div>
                   <button
                     onClick={() => { setDraft(template); setEditing(true); }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#737A84] hover:text-[#A7ADB5] hover:underline"
+                    className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] hover:text-[#3B82F6]/80"
                   >
                     <Pencil className="h-3 w-3" /> Editar modelo
                   </button>
@@ -181,7 +184,7 @@ export function OrderMessageDialog({
             )}
           </div>
 
-          <DialogFooter className="flex-row justify-end gap-2 border-t border-[#282D33] bg-[#191D22] px-6 py-4">
+          <DialogFooter className="flex-row justify-end gap-2 border-t border-[#282D33] bg-[#0D0F12] px-6 py-4">
             <Button variant="ghost" onClick={onClose} className="text-[#A7ADB5] hover:bg-[#20252B] hover:text-[#F1F3F5] rounded-md">
               <X className="mr-1 h-4 w-4" /> Fechar
             </Button>
