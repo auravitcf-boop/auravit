@@ -61,7 +61,7 @@ function OrderLinkPage() {
   if (!order) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F9FA] p-6 text-center">
-        <Logo className="h-10 mb-8" />
+        <Logo size={40} className="mb-8" />
         <h1 className="text-2xl font-bold text-[#15171A]">Pedido não encontrado</h1>
         <p className="text-[#A1A7AE] mt-2">O link pode ter expirado ou o código está incorreto.</p>
         <Button className="mt-6 bg-[#1683F7]" onClick={() => window.location.href = '/'}>
@@ -87,7 +87,7 @@ function OrderLinkPage() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] pb-20">
       <header className="bg-white border-b border-[#E9ECEF] py-4 px-6 flex justify-center sticky top-0 z-50">
-        <Logo className="h-8" />
+        <Logo size={32} />
       </header>
 
       <main className="max-w-2xl mx-auto p-6 space-y-6">
