@@ -339,7 +339,7 @@ function RowItem({
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
+                <DropdownMenuContent align="end" className="w-64 border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-lg p-1">
                   <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-white/40 px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-white/10 mx-1" />
                   {templates.map((t) => {
@@ -386,7 +386,7 @@ function RowItem({
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
+              <DropdownMenuContent align="end" className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-lg p-1">
                 <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>

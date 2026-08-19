@@ -35,7 +35,7 @@ export function QueryStatusBanner({ queries }: { queries: LabeledQuery[] }) {
     return (
       <div
         role="alert"
-        className="glass-panel flex items-start gap-3 rounded-2xl border border-red-400/30 p-4 text-sm"
+        className="bg-[#1B1E22] border border-white/5 rounded-lg flex items-start gap-3 rounded-lg border border-red-400/30 p-4 text-sm"
       >
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-500/15 text-red-400">
           <AlertCircle className="h-4 w-4" />
@@ -64,7 +64,7 @@ export function QueryStatusBanner({ queries }: { queries: LabeledQuery[] }) {
 
   if (loading.length > 0) {
     return (
-      <div className="glass-panel flex items-center gap-3 rounded-2xl p-4 text-sm text-muted-foreground">
+      <div className="bg-[#1B1E22] border border-white/5 rounded-lg flex items-center gap-3 rounded-lg p-4 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
         <span>Carregando {loading.map((q) => q.label.toLowerCase()).join(", ")}…</span>
       </div>
@@ -95,7 +95,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="glass-panel flex flex-col items-center rounded-2xl p-10 text-center">
+    <div className="bg-[#1B1E22] border border-white/5 rounded-lg flex flex-col items-center rounded-lg p-10 text-center">
       {icon ? <div className="mb-3 text-muted-foreground opacity-60">{icon}</div> : null}
       <div className="font-display text-base text-foreground">{title}</div>
       {description ? (

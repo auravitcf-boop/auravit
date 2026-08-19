@@ -28,7 +28,7 @@ export function ComparatorTab() {
   const [sub, setSub] = useState<SubTab>("dashboard");
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 backdrop-blur-xl">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 backdrop-blur-xl">
         {TABS.map((t) => {
           const active = sub === t.id;
           const Icon = t.icon;
@@ -95,7 +95,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
               className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/5 text-white/40">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/5 text-white/40">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">

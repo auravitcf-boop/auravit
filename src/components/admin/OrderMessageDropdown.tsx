@@ -130,7 +130,7 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content glass-strong w-64 border-white/10">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 border-white/10">
           <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
             Modelos de Mensagem
           </div>
@@ -180,7 +180,7 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content glass-strong max-w-md">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-w-md">
           <DialogHeader>
             <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
           </DialogHeader>

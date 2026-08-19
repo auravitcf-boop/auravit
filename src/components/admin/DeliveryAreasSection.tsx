@@ -68,7 +68,7 @@ export function DeliveryAreasSection() {
       title="Áreas de entrega — Motoboy"
       description="Cidades atendidas por motoboy e o valor cobrado (ou frete grátis)."
     >
-      <div className="grid gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 rounded-lg border border-white/5 bg-white/[0.02] p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2 lg:col-span-2">
           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
           <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Macaé" className={FIELD} />
@@ -110,7 +110,7 @@ export function DeliveryAreasSection() {
         {areas.map((area) => (
           <div
             key={area.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.02] p-4"
           >
             <div className="min-w-0">
               <div className="font-bold text-[#f1f3f5]">{area.cityName}</div>
@@ -187,7 +187,7 @@ export function DeliveryAreasSection() {
         ))}
 
         {!isLoading && areas.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
+          <div className="rounded-lg border border-dashed border-white/10 p-10 text-center">
             <p className="text-sm text-[#f1f3f5]/50">Nenhuma área cadastrada.</p>
             <p className="mt-1 text-xs text-[#f1f3f5]/35">
               Sem áreas ativas, o checkout mostra apenas o envio padrão.

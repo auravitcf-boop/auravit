@@ -157,7 +157,7 @@ export function OrderForm({
               </div>
               
               <details className="group/new-client">
-                <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors list-none">
+                <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-lg cursor-pointer hover:bg-white/5 transition-colors list-none">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-[#1683F7]/10 flex items-center justify-center">
                       <Plus className="h-4 w-4 text-[#1683F7]" />
@@ -427,7 +427,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </Button>
 
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl z-[9999]">
+      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-lg shadow-2xl z-[9999]">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
           <input 

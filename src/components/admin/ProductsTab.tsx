@@ -398,7 +398,7 @@ export function ProductsTab() {
               {/* BLOCO 2: COMERCIAL */}
               <FormSection index="02" title="Comercial & Preços">
                 <div className="space-y-6">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 space-y-6">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.02] p-5 space-y-6">
                     <div>
                       <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] mb-4 opacity-50">Venda por Caixa (Padrão)</h4>
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -449,7 +449,7 @@ export function ProductsTab() {
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
                         <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
+                        <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-lg p-1 shadow-2xl">
                           <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Pronta Entrega</SelectItem>
                           <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sob Encomenda</SelectItem>
                         </SelectContent>

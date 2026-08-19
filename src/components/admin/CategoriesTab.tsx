@@ -272,7 +272,7 @@ export function CategoriesTab() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova categoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
@@ -288,7 +288,7 @@ export function CategoriesTab() {
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear categoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
@@ -305,7 +305,7 @@ export function CategoriesTab() {
       </Dialog>
 
       <Dialog open={!!addSubFor} onOpenChange={(o) => !o && setAddSubFor(null)}>
-        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Adicionando em: {addSubFor}</p>
@@ -322,7 +322,7 @@ export function CategoriesTab() {
       </Dialog>
 
       <Dialog open={!!editingSub} onOpenChange={(o) => !o && setEditingSub(null)}>
-        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
@@ -446,7 +446,7 @@ function BrandsPanel({
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova marca</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
@@ -462,7 +462,7 @@ function BrandsPanel({
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="admin-shell-content glass-strong p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear marca</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">

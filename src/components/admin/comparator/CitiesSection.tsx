@@ -132,7 +132,7 @@ export function CitiesSection() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="glass-strong">
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
           <DialogHeader><DialogTitle className="font-display text-xl">Nova cidade</DialogTitle></DialogHeader>
           <div><Label>Nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Guaíra" /></div>
           <DialogFooter>
@@ -143,7 +143,7 @@ export function CitiesSection() {
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="glass-strong">
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
           <DialogHeader><DialogTitle className="font-display text-xl">Editar cidade</DialogTitle></DialogHeader>
           <div>
             <Label>Nome</Label>

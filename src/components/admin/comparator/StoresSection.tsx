@@ -171,7 +171,7 @@ export function StoresSection() {
       </div>
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="glass-strong">
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
           <DialogHeader><DialogTitle className="font-display text-xl">{form?.id ? "Editar loja" : "Nova loja"}</DialogTitle></DialogHeader>
           {form && (
             <div className="space-y-4">

@@ -177,7 +177,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="glass-panel space-y-5 rounded-3xl p-5">
+        <div className="bg-[#1B1E22] border border-white/5 rounded-lg space-y-5 rounded-lg p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -211,7 +211,7 @@ export function RoutesTab() {
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <div key={i} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
@@ -269,7 +269,7 @@ export function RoutesTab() {
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
       ) : routes.length === 0 ? (
-        <div className="glass-panel rounded-3xl p-10 text-center">
+        <div className="bg-[#1B1E22] border border-white/5 rounded-lg rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-display">Nenhuma rota criada</p>
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
@@ -280,7 +280,7 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="glass-panel rounded-3xl p-5">
+              <div key={r.id} className="bg-[#1B1E22] border border-white/5 rounded-lg rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1">
                       <Button size="sm" variant="ghost" className="h-8 rounded-xl px-2.5 text-[11px]" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);
@@ -313,7 +313,7 @@ export function RoutesTab() {
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-2xl border-white/10 bg-[#1B1E22] backdrop-blur-xl">
+                        <DropdownMenuContent align="end" className="w-56 rounded-lg border-white/10 bg-[#1B1E22] backdrop-blur-xl">
                           <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Segurança do Link</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-white/10" />
                           <DropdownMenuItem 
@@ -415,7 +415,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-full border-white/10 bg-white/5 text-[11px] font-bold uppercase tracking-wider text-[#A1A7AE] hover:bg-white/10 hover:text-white">
+        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg border-white/10 bg-white/5 text-[11px] font-bold uppercase tracking-wider text-[#A1A7AE] hover:bg-white/10 hover:text-white">
           <UserCog className="h-3.5 w-3.5" /> Acesso dos Entregadores
         </Button>
       </DialogTrigger>
