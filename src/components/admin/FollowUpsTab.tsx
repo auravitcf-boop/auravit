@@ -130,7 +130,7 @@ export function FollowUpsTab() {
           <Button variant="outline" size="sm" onClick={() => setManageOpen(true)} className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-lg shadow-lg shadow-blue-500/10 transition-all">
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>
@@ -285,7 +285,7 @@ function RowItem({
 
             <span className="truncate text-sm font-bold text-[#f1f3f5]">{name}</span>
             {!isOrder && (
-              <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#8b9198]">
+              <span className="rounded-lg bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#8b9198]">
                 manual
               </span>
             )}
@@ -323,10 +323,10 @@ function RowItem({
               <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
             </span>
           ) : (
-            <div className="flex overflow-hidden rounded-xl shadow-lg border border-white/10">
+            <div className="flex overflow-hidden rounded-lg shadow-lg border border-white/10">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-white/10 transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 bg-[#3B82F6] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#3B82F6]/90 transition-colors"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -346,7 +346,7 @@ function RowItem({
                     const href = waLink(phoneRaw, renderTemplate(t.message, vars));
                     if (!href) return null;
                     return (
-                      <DropdownMenuItem key={t.id} asChild className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
+                      <DropdownMenuItem key={t.id} asChild className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
                         <a href={href} target="_blank" rel="noopener noreferrer" className="w-full">
                           {t.name}
                         </a>
@@ -354,7 +354,7 @@ function RowItem({
                     );
                   })}
                   <DropdownMenuSeparator className="bg-white/10 mx-1" />
-                  <DropdownMenuItem asChild className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
+                  <DropdownMenuItem asChild className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
                     <a href={emptyHref!} target="_blank" rel="noopener noreferrer" className="w-full">
                       Sem modelo (vazia)
                     </a>
@@ -366,12 +366,12 @@ function RowItem({
 
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
-              className="h-9 rounded-xl border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198] transition hover:border-white/25 hover:bg-white/10 hover:text-[#f1f3f5]">
+              className="h-9 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198] transition hover:border-white/25 hover:bg-white/10 hover:text-[#f1f3f5]">
               Reabrir
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="h-9 flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 hover:bg-white/10 hover:text-white transition-colors">
+              className="h-9 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 hover:bg-white/10 hover:text-white transition-colors">
               <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
             </button>
           )}
@@ -381,17 +381,17 @@ function RowItem({
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="Mais opções"
-                  className="h-9 w-9 flex items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"
+                  className="h-9 w-9 flex items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="border-white/10 bg-[#1B1E22]  rounded-lg p-1">
-                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-white/10 focus:text-white rounded-xl text-xs cursor-pointer">
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-xl text-xs cursor-pointer"
+                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-lg text-xs cursor-pointer"
                   onClick={() => onDeleteCustom(row.c.id)}
                 >
                   <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir

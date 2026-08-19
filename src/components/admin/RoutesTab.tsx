@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03]  px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#1B1E22] [&>option]:text-white";
+  "h-10 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#1B1E22] [&>option]:text-white";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -171,7 +171,7 @@ export function RoutesTab() {
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+        <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6 shadow-lg rounded-lg transition-all">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
       </div>
@@ -196,7 +196,7 @@ export function RoutesTab() {
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs">
+          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs">
             <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
             Liberar rota para o entregador
           </label>
@@ -247,7 +247,7 @@ export function RoutesTab() {
             <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {candidateOrders.map((o) => (
                 <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-xs transition hover:bg-white/[0.07]">
+                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-xs transition hover:bg-white/[0.07]">
                   <span className="truncate">{o.clientName} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
                   <span className="shrink-0 tabular-nums">{brl(o.total)}</span>
                 </button>
@@ -258,7 +258,7 @@ export function RoutesTab() {
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={submit} disabled={save.isPending} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">
+            <Button onClick={submit} disabled={save.isPending} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">
               {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
               Salvar rota
             </Button>
@@ -285,7 +285,7 @@ export function RoutesTab() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-display text-base font-semibold">{r.name}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      <span className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                         r.released ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
                         {r.released ? "Liberada" : "Bloqueada"}
                       </span>
@@ -299,7 +299,7 @@ export function RoutesTab() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1">
-                      <Button size="sm" variant="ghost" className="h-8 rounded-xl px-2.5 text-[11px]" onClick={() => {
+                      <Button size="sm" variant="ghost" className="h-8 rounded-lg px-2.5 text-[11px]" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);
                         toast.success("Link da rota copiado!");
@@ -309,7 +309,7 @@ export function RoutesTab() {
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-xl p-0">
+                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-lg p-0">
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -361,8 +361,8 @@ export function RoutesTab() {
                         <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
                       )}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => openEdit(r.id)}>Editar</Button>
-                    <Button size="sm" variant="outline" onClick={() => setExpanded(open ? null : r.id)}>
+                    <Button size="sm" variant="outline" className="rounded-lg" onClick={() => openEdit(r.id)}>Editar</Button>
+                    <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setExpanded(open ? null : r.id)}>
                       {open ? "Ocultar" : "Ver entregas"}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => {
@@ -434,7 +434,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="bg-[#15171A] border-white/10" placeholder="22999..." />
             </div>
           </div>
-          <Button onClick={submit} className="w-full gradient-brand text-white font-bold" disabled={upsert.isPending}>
+          <Button onClick={submit} className="w-full bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg transition-all" disabled={upsert.isPending}>
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
             Cadastrar Entregador
           </Button>
@@ -443,7 +443,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Entregadores Ativos</Label>
             <div className="max-h-48 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
               {deliverers.map((d) => (
-                <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.04]">
+                <div key={d.id} className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.04]">
                   <div>
                     <div className="text-sm font-bold">{d.name}</div>
                     <div className="text-[10px] text-[#8b9198]">{d.phone}</div>
@@ -469,7 +469,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-white/10 rounded-xl">
+                <div className="py-8 text-center text-xs text-[#737980] border border-dashed border-white/10 rounded-lg">
                   Nenhum entregador cadastrado.
                 </div>
               )}

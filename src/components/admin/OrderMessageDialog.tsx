@@ -151,7 +151,7 @@ export function OrderMessageDialog({
                   <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="rounded-lg">
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold rounded-lg">
+                  <Button size="sm" onClick={persistTemplate} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white shadow-lg font-bold rounded-lg transition-all">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -191,7 +191,7 @@ export function OrderMessageDialog({
             <Button
               onClick={sendWhatsApp}
               disabled={editing || !number}
-              className="bg-white/10 text-white hover:bg-white/15 border border-white/10 shadow-lg font-bold rounded-lg"
+              className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white shadow-lg font-bold rounded-lg transition-all"
             >
               <MessageCircle className="mr-1 h-4 w-4" /> Enviar
             </Button>

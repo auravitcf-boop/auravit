@@ -155,7 +155,7 @@ const KPI_TONE: Record<string, string> = {
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
   return (
-    <div className="surface surface-hover p-4 transition-all duration-300">
+    <div className="surface surface-hover p-4 transition-all duration-300 rounded-lg">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
         <span className="icon-tile !h-7 !w-7 !rounded-lg bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
@@ -285,7 +285,7 @@ function OrderCard({
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px] bg-white/10 hover:bg-white/15 text-white border border-white/5 shadow-lg rounded-lg transition-all"
+          size="sm" className="h-7 text-[11px] bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white rounded-lg transition-all"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}

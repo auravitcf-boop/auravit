@@ -110,7 +110,7 @@ export function ExpensesTab() {
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
           <Button 
             onClick={openNew} 
-            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/10 transition-all px-4"
+            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-4 transition-all"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
@@ -137,7 +137,7 @@ export function ExpensesTab() {
               </thead>
               <tbody>
                 {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-border/40 last:border-b-0 hover:bg-secondary/40">
+                  <tr key={e.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.03] transition-colors">
                     <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
                     <td className="px-4 py-3 font-medium">{e.item}</td>
                     <td className="px-4 py-3 num text-right">{e.quantity}</td>
@@ -145,7 +145,7 @@ export function ExpensesTab() {
                     <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
                     <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
+                      <span className="rounded-lg bg-white/5 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
                     </td>
@@ -170,7 +170,7 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
           <DialogHeader className="p-6 pb-2">
             <DialogTitle className="font-display text-xl flex items-center gap-2 text-[#f1f3f5]">
               <Wallet className="h-5 w-5 text-white/40" />

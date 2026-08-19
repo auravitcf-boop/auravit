@@ -146,7 +146,7 @@ export function ClientsTab() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-lg">
+          <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-lg shadow-lg shadow-blue-500/10 transition-all">
             <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
           </Button>
         </div>

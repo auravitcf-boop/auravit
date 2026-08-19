@@ -1,9 +1,337 @@
 /**
- * Execute esta instrucao no projeto: Permitir editar regras de cobertura em Areas de entrega 
+ * Execute esta instrucao no projeto: # Auditoria e padronização completa — Charcoal Dark em `/admin` e `/rotas`
  * 
- * Oque seria prioridade?
+ * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
- * Na base de operação, ao colocar CEP já é o suficiente não precisa preencher as outras informações
+ * O objetivo é eliminar completamente qualquer componente que ainda esteja utilizando o **visual antigo** e fazer com que toda a interface siga **exatamente o Design System Charcoal Dark já aprovado e existente na aplicação**.
+ * 
+ * ## REGRA PRINCIPAL — NÃO CRIAR UMA NOVA INTERPRETAÇÃO
+ * 
+ * **Não redesenhe o Charcoal Dark.**
+ * 
+ * Não crie uma nova versão, uma variação mais arredondada ou uma interpretação diferente.
+ * 
+ * Os componentes do Charcoal Dark que **já estão corretos na aplicação são a fonte de verdade**.
+ * 
+ * Antes de alterar qualquer componente, identifique os componentes que já possuem o visual correto e **reutilize exatamente suas regras de aparência, espaçamento, tipografia, bordas, estados e proporções**.
+ * 
+ * A interface deve parecer que **todos os componentes foram criados pelo mesmo Design System**.
+ * 
+ * ---
+ * 
+ * # 1. AUDITORIA COMPLETA
+ * 
+ * Percorra TODAS as páginas, componentes e estados existentes em:
+ * 
+ * * `/admin`
+ * * `/rotas`
+ * 
+ * Procure especificamente por qualquer elemento que ainda tenha aparência do sistema antigo.
+ * 
+ * Audite:
+ * 
+ * * Dropdowns
+ * * Selects
+ * * Combobox
+ * * Popovers
+ * * Menus de contexto
+ * * Menus de ações
+ * * Menus de usuário
+ * * Menus de notificações
+ * * Filtros
+ * * Seletores
+ * * Menus de modelos
+ * * Modais
+ * * Dialogs
+ * * Command menus
+ * * Date pickers
+ * * Menus de status
+ * * Menus de ordenação
+ * * Menus de três pontos
+ * * Tooltips quando possuírem container visual
+ * * Campos de seleção
+ * * Listas suspensas
+ * * Componentes de busca
+ * * Elementos flutuantes
+ * * Menus dentro de tabelas
+ * * Menus dentro de cards
+ * * Menus dentro de formulários
+ * 
+ * Não corrija apenas o componente identificado inicialmente.
+ * 
+ * **Faça uma busca global por componentes equivalentes e corrija todos.**
+ * 
+ * ---
+ * 
+ * # 2. PADRÃO VISUAL OBRIGATÓRIO
+ * 
+ * Todos os componentes devem seguir a mesma linguagem visual do Charcoal Dark.
+ * 
+ * ### Aplicação
+ * 
+ * * Fundo principal: `#15171A`
+ * 
+ * ### Containers / menus / dropdowns
+ * 
+ * * Fundo: `#1B1E22`
+ * * Border: `1px solid rgba(255,255,255,0.05)`
+ * * Border-radius: `8px`
+ * * Usar `rounded-lg`
+ * * Nunca utilizar `rounded-full`
+ * * Nunca utilizar formato de pill/cápsula
+ * * Sombras inexistentes ou extremamente sutis
+ * * Sem glassmorphism
+ * * Sem blur excessivo
+ * * Sem gradientes
+ * * Sem efeitos 3D
+ * * Visual flat e profissional
+ * 
+ * ### Tipografia
+ * 
+ * Manter exatamente a mesma hierarquia tipográfica já utilizada pelos componentes corretos do Charcoal Dark.
+ * 
+ * Não criar tamanhos, pesos ou espaçamentos diferentes sem necessidade.
+ * 
+ * ### Espaçamento
+ * 
+ * O espaçamento deve ser:
+ * 
+ * * Compacto
+ * * Consistente
+ * * Profissional
+ * * Sem excesso de padding
+ * * Sem aparência de aplicativo mobile
+ * 
+ * ---
+ * 
+ * # 3. DROPDOWNS E MENUS
+ * 
+ * Todos os dropdowns devem possuir aparência de um **painel compacto e retangular**, seguindo o mesmo padrão do restante do sistema.
+ * 
+ * Não devem parecer:
+ * 
+ * * Cápsulas
+ * * Pills
+ * * Cards arredondados
+ * * Menus mobile
+ * * Componentes "bubbly"
+ * * Elementos excessivamente flutuantes
+ * 
+ * Estrutura padrão:
+ * 
+ * * Container `#1B1E22`
+ * * Border sutil
+ * * `rounded-lg`
+ * * Espaçamento interno compacto
+ * * Itens alinhados
+ * * Ícones pequenos
+ * * Texto consistente
+ * * Hover discreto
+ * * Altura dos itens consistente
+ * 
+ * Cada item deve possuir:
+ * 
+ * * Ícone pequeno
+ * * Texto
+ * * Área de clique confortável
+ * * Alinhamento vertical perfeito
+ * * Hover discreto
+ * 
+ * ---
+ * 
+ * # 4. ESTADOS
+ * 
+ * Padronize também todos os estados.
+ * 
+ * ### Hover
+ * 
+ * Deve ser discreto.
+ * 
+ * Não utilizar:
+ * 
+ * * Brilho
+ * * Glow
+ * * Azul intenso
+ * * Transformações
+ * * Escalas
+ * * Animações exageradas
+ * 
+ * ### Selected / Active
+ * 
+ * Utilizar o padrão já existente no Charcoal Dark.
+ * 
+ * ### Primary Action
+ * 
+ * O azul `#3B82F6` deve aparecer somente quando realmente representar:
+ * 
+ * * Ação primária
+ * * Estado ativo
+ * * Seleção
+ * * Ação de destaque
+ * 
+ * Não transformar todos os elementos em azul.
+ * 
+ * ### Destructive
+ * 
+ * Manter o padrão de vermelho já utilizado no Design System existente.
+ * 
+ * ---
+ * 
+ * # 5. ELIMINAR COMPLETAMENTE O VISUAL ANTIGO
+ * 
+ * Procure no código por classes e padrões que possam estar causando a aparência antiga.
+ * 
+ * Especialmente:
+ * 
+ * * `rounded-full`
+ * * `rounded-xl` excessivo
+ * * `rounded-2xl`
+ * * `rounded-3xl`
+ * * pills
+ * * badges excessivamente arredondados
+ * * sombras fortes
+ * * gradientes
+ * * glassmorphism
+ * * blur
+ * * containers com aparência de bolha
+ * * dropdowns com padding excessivo
+ * * estilos inline diferentes
+ * * componentes duplicados
+ * * estilos específicos criados apenas para uma página
+ * 
+ * Quando encontrar esses padrões em componentes que deveriam seguir o Charcoal Dark, substitua pelo padrão correto.
+ * 
+ * **Não faça apenas uma troca de cor.**
+ * 
+ * Corrija:
+ * 
+ * * Estrutura
+ * * Border radius
+ * * Padding
+ * * Margin
+ * * Gap
+ * * Altura
+ * * Tipografia
+ * * Border
+ * * Shadow
+ * * Hover
+ * * Active
+ * * Selected
+ * * Focus
+ * * Disabled
+ * 
+ * ---
+ * 
+ * # 6. COMPONENTES COMPARTILHADOS
+ * 
+ * Sempre que existir um componente compartilhado, faça a correção **no componente base**, e não individualmente em cada página.
+ * 
+ * Exemplo:
+ * 
+ * Se vários lugares utilizam o mesmo Dropdown, Select ou Popover:
+ * 
+ * **corrija o componente compartilhado uma única vez.**
+ * 
+ * A alteração deve refletir automaticamente em todos os lugares que utilizam esse componente.
+ * 
+ * Evite criar exceções específicas por página.
+ * 
+ * O objetivo é fortalecer o Design System e eliminar inconsistências.
+ * 
+ * ---
+ * 
+ * # 7. "NOVO PEDIDO", "NOVO CADASTRO" E FORMULÁRIOS
+ * 
+ * Faça uma atenção especial às telas:
+ * 
+ * * Novo Pedido
+ * * Novo Cadastro
+ * * Clientes
+ * * Produtos
+ * * Categorias
+ * * Pedidos
+ * * Rotas
+ * * Qualquer formulário administrativo
+ * 
+ * Verifique se:
+ * 
+ * * Inputs
+ * * Selects
+ * * Combobox
+ * * Dropdowns
+ * * Botões
+ * * Modais
+ * * Campos de busca
+ * * Seletores
+ * 
+ * estão utilizando exatamente o mesmo Charcoal Dark.
+ * 
+ * Não pode existir uma tela com o novo padrão e outra com componentes do sistema antigo.
+ * 
+ * ---
+ * 
+ * # 8. NÃO ALTERAR O QUE JÁ ESTÁ CORRETO
+ * 
+ * Não altere desnecessariamente componentes que já estão seguindo corretamente o Charcoal Dark.
+ * 
+ * A tarefa é:
+ * 
+ * **preservar o que já está aprovado + corrigir o que ainda está antigo.**
+ * 
+ * Não quero uma nova reformulação visual.
+ * 
+ * Quero **consistência absoluta**.
+ * 
+ * ---
+ * 
+ * # 9. CRITÉRIO VISUAL DE APROVAÇÃO
+ * 
+ * Depois das alterações, faça uma segunda auditoria visual completa.
+ * 
+ * Pergunte para cada componente:
+ * 
+ * > "Este componente parece ter sido criado pelo mesmo Design System Charcoal Dark dos componentes que já estão corretos?"
+ * 
+ * Se a resposta for não, corrija.
+ * 
+ * Não aceite:
+ * 
+ * * Um dropdown mais arredondado que outro
+ * * Um select com estilo diferente
+ * * Um modal com outro padrão
+ * * Um popover com outra borda
+ * * Um menu com sombra diferente
+ * * Um botão com outro raio
+ * * Um campo com aparência antiga
+ * * Um componente azul que deveria ser neutro
+ * * Um componente com aparência de pill
+ * * Componentes visualmente inconsistentes entre `/admin` e `/rotas`
+ * 
+ * ---
+ * 
+ * # 10. RESULTADO FINAL OBRIGATÓRIO
+ * 
+ * Ao finalizar, `/admin` e `/rotas` devem apresentar **uma única linguagem visual consistente**.
+ * 
+ * O usuário não deve conseguir identificar quais componentes foram criados recentemente e quais já existiam anteriormente.
+ * 
+ * Tudo deve parecer parte do mesmo sistema.
+ * 
+ * ### Resumo da regra:
+ * 
+ * **Charcoal Dark existente = fonte de verdade.**
+ * 
+ * **Não criar nova interpretação.**
+ * 
+ * **Não apenas trocar cores.**
+ * 
+ * **Corrigir estrutura + proporção + espaçamento + bordas + tipografia + estados.**
+ * 
+ * **Eliminar completamente o visual antigo.**
+ * 
+ * **Corrigir componentes compartilhados sempre que possível.**
+ * 
+ * **Auditar `/admin` e `/rotas` novamente após a implementação.**
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";

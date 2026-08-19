@@ -218,8 +218,8 @@ export function OrdersTab() {
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-white/10 text-white shadow-[0_4px_12px_rgba(255,255,255,0.05)]"
+              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
+                filter === s ? "bg-[#3B82F6] text-white"
                   : "border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
@@ -228,7 +228,7 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/10 transition-all px-4"
+            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg shadow-lg shadow-blue-500/10 transition-all px-6"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
@@ -257,7 +257,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-9 w-9 place-items-center rounded-lg bg-white/5 font-bold text-xs text-white/40">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-white/5 font-bold text-xs text-white/40">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -268,7 +268,7 @@ export function OrdersTab() {
                             </div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right" />
+                            <StatusBadge status={o.status} className="scale-90 origin-right !rounded-lg" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8b9198]">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
@@ -294,7 +294,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-lg border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -320,7 +320,7 @@ export function OrdersTab() {
                       </div>
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#1B1E22] border border-white/10 text-white rounded-lg" }))} />}
                     </li>
                   );
                 })}
@@ -431,7 +431,7 @@ function OrderStatusHistoryDialog({
             history.map((h, i) => (
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-3 w-3 rounded-lg border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
+                  <div className={`h-2.5 w-2.5 rounded-sm border border-white/20 mt-1.5 ${i === 0 ? 'bg-[#3B82F6]' : 'bg-transparent'}`} />
                   {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
                 </div>
                 <div className="pb-6">
@@ -561,7 +561,7 @@ function OrderExpanded({
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#1B1E22] rounded-lg p-1">
+              <SelectContent className="border-white/10 bg-[#1B1E22] rounded-lg p-1 shadow-2xl">
                 <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desc.</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor (R$)</SelectItem>
                 <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Perc. (%)</SelectItem>
@@ -578,7 +578,7 @@ function OrderExpanded({
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold shadow-lg">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold transition-all">
             Salvar alterações
           </Button>
         )}
@@ -1122,7 +1122,7 @@ function OrderFormDialog({
                               </SelectTrigger>
                               <SelectContent className="border-white/5 bg-[#1B1E22] ">
                                 {STATUSES.map(s => (
-                                  <SelectItem key={s} value={s} className="text-xs">{ORDER_STATUS_LABEL[s]}</SelectItem>
+                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-white/10 focus:text-white">{ORDER_STATUS_LABEL[s]}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
@@ -1159,7 +1159,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/10 hover:bg-[#3B82F6]/90 disabled:opacity-60 transition-all"
+                className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white hover:bg-[#3B82F6]/90 disabled:opacity-60 transition-all"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
@@ -1230,7 +1230,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               value={term} 
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:border-[#3B82F6]/50 focus:ring-0 rounded-lg transition-all"
+              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 focus:ring-0 rounded-lg transition-all"
 
               autoFocus
             />
@@ -1252,7 +1252,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     key={p.id} 
                     onClick={() => onSelect(p)}
                     className={cn(
-                      "flex items-center justify-between px-4 py-3 cursor-pointer transition-colors",
+                      "flex items-center justify-between px-4 py-3 cursor-pointer transition-colors rounded-lg mx-1",
                       i === activeIndex ? "bg-[#3B82F6]/10 text-white" : "hover:bg-white/5 text-[#f1f3f5]"
                     )}
                   >

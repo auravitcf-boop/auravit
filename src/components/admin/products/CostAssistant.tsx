@@ -210,7 +210,7 @@ export function CostAssistant(props: {
         onClick={() => setExpanded((v) => !v)}
         className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.04]"
       >
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/5 text-white border border-white/10">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/5 text-white/40 border border-white/5">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -232,7 +232,7 @@ export function CostAssistant(props: {
         <div className="space-y-4 border-t border-white/5 bg-[#15171A]/50 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1 text-xs">
+            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1 text-[10px] uppercase font-bold tracking-wider">
               <SourceTab
                 active={source === "manual"}
                 onClick={() => setSource("manual")}
@@ -373,9 +373,9 @@ export function CostAssistant(props: {
                       key={k}
                       type="button"
                       onClick={() => setFreightMode(k)}
-                      className={`rounded-md px-2 py-1.5 font-semibold transition ${
+                      className={`rounded-lg px-2 py-1.5 font-semibold transition ${
                         freightMode === k
-                      ? "bg-white/10 text-white shadow-sm"
+                      ? "bg-[#3B82F6] text-white shadow-sm"
                           : "text-[#8b9198] hover:text-white"
                       }`}
                     >
@@ -411,7 +411,7 @@ export function CostAssistant(props: {
                   type="button"
                   size="sm"
                   onClick={() => onApply(breakdown)}
-                  className="h-7 bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-lg"
+                  className="h-7 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-3 transition-all"
                 >
                   Aplicar aos campos
                 </Button>
@@ -456,9 +456,9 @@ function SourceTab({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition ${
+      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold transition ${
         active
-          ? "bg-white/10 text-white"
+          ? "bg-[#3B82F6] text-white"
           : "text-[#8b9198] hover:text-white"
       }`}
     >
@@ -485,7 +485,7 @@ function Card({
     <div
       className={`rounded-lg border p-3.5 ${
         tone === "primary"
-          ? "border-white/20 bg-white/5"
+          ? "border-[#3B82F6]/20 bg-[#3B82F6]/5"
           : "border-white/5 bg-white/[0.02]"
       }`}
     >
