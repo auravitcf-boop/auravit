@@ -76,6 +76,7 @@ export type OrderStatusHistory = {
 
 export type OrderStatus =
   | "pending"
+  | "waiting_client"
   | "confirmed"
   | "delivering"
   | "delivered"
@@ -84,6 +85,7 @@ export type OrderStatus =
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
+  waiting_client: "Aguardando cliente",
   confirmed: "Confirmado",
   delivering: "Saiu para entrega",
   delivered: "Entregue",
@@ -121,6 +123,8 @@ export type Order = {
   paymentMethod?: PaymentMethod | null;
   statusHistory?: OrderStatusHistory[];
   whatsapp_template?: string | null;
+  secureToken?: string;
+  origin?: 'site' | 'link';
 };
 
 export type Deliverer = {
