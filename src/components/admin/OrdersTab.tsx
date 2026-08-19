@@ -920,12 +920,24 @@ function OrderFormDialog({
 
           <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
             <div className="flex w-full items-center justify-between">
-              <Button variant="ghost" onClick={onClose} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-              <Button onClick={submit} disabled={saving} className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90 disabled:opacity-60">
-                {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Confirmar e criar pedido →"}
+              <Button 
+                variant="ghost" 
+                onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
+                className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]"
+              >
+                {currentStep === 0 ? "Cancelar" : "Voltar"}
+              </Button>
+              
+              <Button 
+                onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
+                disabled={saving} 
+                className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90 disabled:opacity-60"
+              >
+                {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
             </div>
           </DialogFooter>
+
         </div>
       </DialogContent>
     </Dialog>
