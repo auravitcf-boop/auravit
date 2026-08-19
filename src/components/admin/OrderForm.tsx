@@ -50,10 +50,27 @@ export function OrderForm({
   const totals = computeOrderTotals(items, discountType, discountValue, deliveryFee);
 
   const handleCreateOrder = async () => {
-    if (!selectedClient) {
+    if (!createViaLink && !selectedClient) {
       toast.error("Por favor, selecione ou cadastre um cliente.");
       return;
     }
+    
+    let clientName = selectedClient?.name || "";
+    let clientPhone = selectedClient?.whatsapp || "";
+    let clientId = selectedClient?.id || null;
+
+    if (createViaLink && !selectedClient) {
+      const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
+      const phoneInput = document.getElementById('new-client-phone') as HTMLInputElement;
+      clientName = nameInput?.value || "";
+      clientPhone = phoneInput?.value || "";
+
+      if (!clientName || !clientPhone) {
+        toast.error("Preencha nome e WhatsApp para o pedido por link.");
+        return;
+      }
+    }
+
     if (items.length === 0) {
       toast.error("Adicione pelo menos um produto ao pedido.");
       return;
@@ -61,15 +78,17 @@ export function OrderForm({
     
     try {
       await onSubmit({
-        clientId: selectedClient.id,
-        clientName: selectedClient.name,
-        clientPhone: selectedClient.whatsapp,
+        clientId: (clientId && clientId.startsWith('temp-')) ? null : clientId,
+        clientName,
+        clientPhone,
         items,
         discountType,
         discountValue,
         deliveryFee,
         paymentMethod,
         notes,
+        status: createViaLink ? "waiting_client" : (initial?.status || "pending"),
+        origin: createViaLink ? "link" : "site",
       });
     } catch (error) {
       console.error("Erro ao criar pedido:", error);
