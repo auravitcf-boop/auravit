@@ -1159,7 +1159,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/10 hover:bg-[#3B82F6]/90 disabled:opacity-60 transition-all"
+                className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white hover:bg-[#3B82F6]/90 disabled:opacity-60 transition-all"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
@@ -1230,7 +1230,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               value={term} 
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:border-[#3B82F6]/50 focus:ring-0 rounded-lg transition-all"
+              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 focus:ring-0 rounded-lg transition-all"
 
               autoFocus
             />

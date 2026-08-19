@@ -178,16 +178,16 @@ export function StopCard({
 
           <div className="mt-3 flex flex-wrap gap-2">
             <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/20">
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-500/5 px-3 py-1.5 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/10">
               <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
             </a>
             <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/20">
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/20 bg-sky-500/5 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/10">
               <ExternalLink className="h-3.5 w-3.5" /> Google Maps
             </a>
             {onToggleDone && (
               <button onClick={onToggleDone}
-                className={`ml-auto flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-xs font-semibold transition shadow-lg border-primary/40 bg-primary/20 text-white hover:bg-primary/30`}>
+                className={`ml-auto flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition bg-[#3B82F6] text-white hover:bg-[#3B82F6]/90`}>
                 Marcar como entregue
               </button>
             )}
