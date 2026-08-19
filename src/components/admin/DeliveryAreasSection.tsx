@@ -1,199 +1,269 @@
-import { useState } from "react";
-import { Bike, Loader2, Plus, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Bike, Loader2, Plus, Trash2, MapPin, Save, Route, ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { useAlert } from "@/components/ui/AlertProvider";
-import { useDeliveryConfigs, useDeliveryConfigMutations } from "@/hooks/useDb";
+import { 
+  useDeliveryRules, useDeliveryRuleMutations, 
+  useDeliveryBase, useDeliveryBaseMutation 
+} from "@/hooks/useDb";
 import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
-import type { DeliveryConfig } from "@/services/db";
-import { brl, normalizeText } from "@/utils/format";
+import { brl, normalizeText, maskCEP, digitsOnly } from "@/utils/format";
 
 const FIELD = "bg-white/5 border-white/10 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10";
 
 export function DeliveryAreasSection() {
   const { showAlert } = useAlert();
-  const { data: areas = [], isLoading } = useDeliveryConfigs();
-  const { upsert, remove } = useDeliveryConfigMutations();
+  const { data: rules = [], isLoading } = useDeliveryRules();
+  const { upsert: upsertRule, remove: removeRule } = useDeliveryRuleMutations();
+  const { data: base, isLoading: baseLoading } = useDeliveryBase();
+  const updateBase = useDeliveryBaseMutation();
 
+  // Rule Form State
   const [city, setCity] = useState("");
-  const [uf, setUf] = useState("");
+  const [region, setRegion] = useState("");
+  const [ruleType, setRuleType] = useState<'distance' | 'fixed'>('fixed');
+  const [maxDistance, setMaxDistance] = useState("");
   const [fee, setFee] = useState("");
-  const [isFree, setIsFree] = useState(false);
+  const [priority, setPriority] = useState("0");
 
-  const add = async () => {
+  // Base Form State
+  const [baseAddress, setBaseAddress] = useState("");
+  const [baseCEP, setBaseCEP] = useState("");
+  const [baseNumber, setBaseNumber] = useState("");
+  const [baseComplement, setBaseComplement] = useState("");
+  const [baseCity, setBaseCity] = useState("");
+  const [baseState, setBaseState] = useState("");
+  const [lat, setLat] = useState("");
+  const [lng, setLng] = useState("");
+
+  useEffect(() => {
+    if (base) {
+      setBaseAddress(base.address || "");
+      setBaseCEP(base.cep || "");
+      setBaseNumber(base.number || "");
+      setBaseComplement(base.complement || "");
+      setBaseCity(base.city || "");
+      setBaseState(base.state || "");
+      setLat(base.latitude ? String(base.latitude) : "");
+      setLng(base.longitude ? String(base.longitude) : "");
+    }
+  }, [base]);
+
+  const addRule = async () => {
     const c = city.trim();
-    const u = uf.trim().toUpperCase();
     const value = Number(String(fee).replace(",", ".")) || 0;
+    const dist = ruleType === 'distance' ? Number(maxDistance) : null;
 
     if (c.length < 2) {
       showAlert({ title: "Dados incompletos", description: "Informe a cidade.", type: "warning" });
       return;
     }
-    if (u.length !== 2) {
-      showAlert({ title: "UF inválida", description: "Use a sigla do estado com 2 letras. Ex.: RJ", type: "warning" });
-      return;
-    }
-    if (!isFree && value < 0) {
-      showAlert({ title: "Taxa inválida", description: "A taxa não pode ser negativa.", type: "warning" });
-      return;
-    }
-    const duplicated = areas.some(
-      (a) => normalizeText(a.cityName) === normalizeText(c) && (a.state || "").toUpperCase() === u,
-    );
-    if (duplicated) {
-      showAlert({ title: "Cidade já cadastrada", description: `${c}/${u} já está na lista.`, type: "warning" });
-      return;
-    }
 
     try {
-      await upsert.mutateAsync({ cityName: c, state: u, fee: value, isFree, isActive: true });
+      await upsertRule.mutateAsync({
+        city: c,
+        region: region.trim() || null,
+        ruleType,
+        maxDistanceKm: dist,
+        fee: value,
+        priority: Number(priority),
+        isActive: true
+      });
       setCity("");
+      setRegion("");
+      setMaxDistance("");
       setFee("");
-      setIsFree(false);
+      setPriority("0");
     } catch {
-      showAlert({ title: "Não foi possível salvar", description: "Tente novamente em instantes.", type: "error" });
+      showAlert({ title: "Erro", description: "Não foi possível salvar a regra.", type: "error" });
+    }
+  };
+
+  const handleSaveBase = async () => {
+    try {
+      await updateBase.mutateAsync({
+        address: baseAddress,
+        cep: baseCEP,
+        number: baseNumber,
+        complement: baseComplement,
+        city: baseCity,
+        state: baseState,
+        latitude: lat ? Number(lat) : null,
+        longitude: lng ? Number(lng) : null,
+      });
+      showAlert({ title: "Sucesso", description: "Base de operação atualizada.", type: "success" });
+    } catch {
+      showAlert({ title: "Erro", description: "Falha ao atualizar base.", type: "error" });
     }
   };
 
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
-
   return (
     <CollapsibleSection
       icon={<Bike className="h-5 w-5 text-[#f1f3f5]/80" />}
       title="Áreas de entrega — Motoboy"
-      description="Cidades atendidas por motoboy e o valor cobrado (ou frete grátis)."
+      description="Configuração da base de operação e regras de cobrança por região ou distância."
     >
-      <div className="grid gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-2 lg:col-span-2">
-          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
-          <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Macaé" className={FIELD} />
+      {/* Base de Operação */}
+      <div className="mb-8 space-y-4">
+        <div className="flex items-center gap-2 mb-2">
+          <MapPin className="h-4 w-4 text-[#3B82F6]" />
+          <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Base de Operação</h4>
         </div>
-        <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">UF</Label>
-          <Input value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} placeholder="RJ" className={FIELD} />
-        </div>
-        <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
-          <Input
-            type="number"
-            min={0}
-            step="0.01"
-            value={isFree ? "" : fee}
-            disabled={isFree}
-            onChange={(e) => setFee(e.target.value)}
-            placeholder={isFree ? "Grátis" : "0,00"}
-            className={`${FIELD} disabled:opacity-50`}
-          />
-        </div>
-
-        <label className="flex cursor-pointer items-center gap-2.5 sm:col-span-2 lg:col-span-3">
-          <Checkbox checked={isFree} onCheckedChange={(v) => setIsFree(!!v)} />
-          <span className="text-sm text-[#f1f3f5]/70">Frete grátis nesta área</span>
-        </label>
-
-        <div className="flex items-end sm:col-span-2">
-          <Button onClick={add} disabled={upsert.isPending} className="w-full gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
-            {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-            Adicionar área
-          </Button>
+        <div className="grid gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-2 lg:col-span-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Endereço</Label>
+              <Input value={baseAddress} onChange={(e) => setBaseAddress(e.target.value)} placeholder="Rua, Avenida..." className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
+              <Input value={baseCEP} onChange={(e) => setBaseCEP(maskCEP(e.target.value))} placeholder="00000-000" className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
+              <Input value={baseNumber} onChange={(e) => setBaseNumber(e.target.value)} placeholder="123" className={FIELD} />
+            </div>
+            <div className="space-y-2 lg:col-span-1">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
+              <Input value={baseCity} onChange={(e) => setBaseCity(e.target.value)} placeholder="Ex: Cabo Frio" className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Estado (UF)</Label>
+              <Input value={baseState} maxLength={2} onChange={(e) => setBaseState(e.target.value.toUpperCase())} placeholder="RJ" className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Latitude</Label>
+              <Input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="-22.88..." className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Longitude</Label>
+              <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="-42.02..." className={FIELD} />
+            </div>
+          </div>
+          <div className="flex justify-end pt-2">
+            <Button onClick={handleSaveBase} disabled={updateBase.isPending} className="gap-2 bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20 hover:bg-[#3B82F6]/20">
+              {updateBase.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              Salvar Base
+            </Button>
+          </div>
         </div>
       </div>
 
-      <div className="mt-6 space-y-3">
-        {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando áreas...</div>}
+      {/* Regras de Cobertura */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Route className="h-4 w-4 text-[#3B82F6]" />
+          <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Regras de Cobertura</h4>
+        </div>
+        
+        <div className="grid gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-2 lg:col-span-1">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
+            <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex: Macaé" className={FIELD} />
+          </div>
+          <div className="space-y-2 lg:col-span-1">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Região/Bairro</Label>
+            <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Opcional" className={FIELD} />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Tipo de Regra</Label>
+            <Select value={ruleType} onValueChange={(v: any) => setRuleType(v)}>
+              <SelectTrigger className={FIELD}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
+                <SelectItem value="fixed">Valor Fixo</SelectItem>
+                <SelectItem value="distance">Por Distância</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
+              {ruleType === 'distance' ? "Até (km)" : "—"}
+            </Label>
+            <Input 
+              type="number" 
+              value={maxDistance} 
+              disabled={ruleType === 'fixed'} 
+              onChange={(e) => setMaxDistance(e.target.value)} 
+              placeholder="Ex: 33" 
+              className={FIELD} 
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
+            <Input type="number" value={fee} onChange={(e) => setFee(e.target.value)} placeholder="0,00" className={FIELD} />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Prioridade</Label>
+            <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} placeholder="0" className={FIELD} />
+          </div>
+          <div className="flex items-end lg:col-span-2">
+            <Button onClick={addRule} disabled={upsertRule.isPending} className="w-full gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10">
+              {upsertRule.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              Adicionar Regra
+            </Button>
+          </div>
+        </div>
 
-        {areas.map((area) => (
-          <div
-            key={area.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4"
-          >
-            <div className="min-w-0">
-              <div className="font-bold text-[#f1f3f5]">{area.cityName}</div>
-              <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198]">{area.state || "—"}</div>
-            </div>
+        <div className="mt-6 space-y-3">
+          {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando regras...</div>}
 
-            <div className="flex flex-wrap items-center gap-5">
-              <div className="flex items-center gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa</Label>
-                {area.isFree ? (
-                  <span className="rounded-full border border-[#19c987]/25 bg-[#19c987]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#19c987]">
-                    Grátis
-                  </span>
-                ) : (
-                  <Input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    defaultValue={area.fee}
-                    onBlur={(e) => {
-                      const v = Math.max(0, Number(e.target.value) || 0);
-                      if (v !== area.fee) upsert.mutate({ id: area.id, fee: v, isFree: false });
-                    }}
-                    className={`h-9 w-28 ${FIELD} tabular-nums`}
+          {rules.map((rule) => (
+            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-[#f1f3f5]">{rule.city}</span>
+                  {rule.region && <span className="text-xs text-[#3B82F6]">({rule.region})</span>}
+                </div>
+                <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198]">
+                  {rule.ruleType === 'distance' ? `Até ${rule.maxDistanceKm}km` : 'Valor Fixo'} • Prioridade: {rule.priority}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={rule.isActive}
+                    onCheckedChange={(v) => upsertRule.mutate({ id: rule.id, isActive: v })}
                   />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
+                    {rule.isActive ? "Ativa" : "Inativa"}
+                  </span>
+                </div>
+
+                <div className="w-20 text-right num text-sm font-bold text-white">
+                  {brl(rule.fee)}
+                </div>
+
+                {confirmId === rule.id ? (
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" onClick={() => { removeRule.mutate(rule.id); setConfirmId(null); }} className="h-8 bg-rose-500 text-white">
+                      Remover
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-white/60">
+                      Cancelar
+                    </Button>
+                  </div>
+                ) : (
+                  <Button variant="ghost" size="icon" onClick={() => setConfirmId(rule.id)} className="h-8 w-8 text-rose-400">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 )}
               </div>
-
-              <label className="flex cursor-pointer items-center gap-2">
-                <Checkbox
-                  checked={area.isFree}
-                  onCheckedChange={(v) => upsert.mutate({ id: area.id, isFree: !!v, fee: v ? 0 : area.fee })}
-                />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Grátis</span>
-              </label>
-
-              <div className="flex items-center gap-2">
-                <Switch
-                  checked={area.isActive}
-                  onCheckedChange={(v) => upsert.mutate({ id: area.id, isActive: v })}
-                />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{area.isActive ? "Ativa" : "Inativa"}</span>
-              </div>
-
-              <div className="w-24 text-right num text-sm font-bold text-white">
-                {area.isFree ? "Grátis" : brl(area.fee)}
-              </div>
-
-              {confirmId === area.id ? (
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => { remove.mutate(area.id); setConfirmId(null); }}
-                    className="h-8 bg-rose-500 text-white hover:bg-rose-600"
-                  >
-                    Remover
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-white/60">
-                    Cancelar
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setConfirmId(area.id)}
-                  className="h-8 w-8 text-rose-400 hover:bg-rose-400/10 hover:text-rose-400"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
             </div>
-          </div>
-        ))}
-
-        {!isLoading && areas.length === 0 && (
-          <div className="rounded-lg border border-dashed border-white/10 p-10 text-center">
-            <p className="text-sm text-[#f1f3f5]/50">Nenhuma área cadastrada.</p>
-            <p className="mt-1 text-xs text-[#f1f3f5]/35">
-              Sem áreas ativas, o checkout mostra apenas o envio padrão.
-            </p>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
     </CollapsibleSection>
   );
