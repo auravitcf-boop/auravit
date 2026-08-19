@@ -130,7 +130,7 @@ export function FollowUpsTab() {
           <Button variant="outline" size="sm" onClick={() => setManageOpen(true)} className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-lg shadow-lg shadow-blue-500/10 transition-all">
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>

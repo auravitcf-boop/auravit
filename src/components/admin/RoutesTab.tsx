@@ -171,7 +171,7 @@ export function RoutesTab() {
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+        <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6 shadow-lg rounded-lg transition-all">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
       </div>
@@ -258,7 +258,7 @@ export function RoutesTab() {
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={submit} disabled={save.isPending} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">
+            <Button onClick={submit} disabled={save.isPending} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">
               {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
               Salvar rota
             </Button>
