@@ -473,7 +473,7 @@ export function ProductsTab() {
             <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex w-full items-center justify-between">
                 <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15">
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">
                   {editing ? <><Pencil className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar produto</>}
                 </Button>
               </div>
@@ -501,7 +501,7 @@ export function ProductsTab() {
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+    <section className="rounded-lg border border-white/10 bg-white/[0.02] p-5">
       <header className="mb-4 flex items-center gap-2">
         <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/10 text-[10px] font-bold text-white">{index}</span>
         <h3 className="text-xs font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">{title}</h3>
@@ -531,7 +531,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/10">
+    <label className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/10">
       <span className="font-medium text-[#f1f3f5]">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
@@ -556,7 +556,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-2xl border border-dashed border-white/20 bg-white/5 transition-all hover:border-white/50 hover:bg-white/10">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-white/20 bg-white/5 transition-all hover:border-white/50 hover:bg-white/10">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
@@ -589,7 +589,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           <ChevronDown className="h-4 w-4 text-[#8b9198]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl">
+      <PopoverContent align="start" className="w-64 border-white/10 bg-[#1B1E22] p-2 rounded-lg shadow-2xl">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
@@ -601,7 +601,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-white/10 font-bold text-white" : "text-[#8b9198]"}`}>
+                className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-white/10 font-bold text-white" : "text-[#8b9198]"}`}>
                 {o}
               </button>
             </li>
@@ -609,7 +609,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-xl bg-white/10 px-3 py-2 text-left text-xs font-bold text-white hover:bg-white/20">
+                className="w-full rounded-lg bg-white/10 px-3 py-2 text-left text-xs font-bold text-white hover:bg-white/20">
                 Criar "{term.trim()}"
               </button>
             </li>
