@@ -94,6 +94,16 @@ export function OrdersTab() {
   const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
 
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<"all" | OrderStatus>("all");
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<Order | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Order | null>(null);
+  const [messageFor, setMessageFor] = useState<Order | null>(null);
+  const [linkOrder, setLinkOrder] = useState<Order | null>(null);
+  const [historyFor, setHistoryFor] = useState<Order | null>(null);
+
   const handleCreateSubmit = useCallback(async (input: OrderInput) => {
     try {
       console.log("[OrdersTab] Mutating createOrder...");
@@ -121,17 +131,6 @@ export function OrdersTab() {
     }
   }, [create, setCreating, setLinkOrder, setMessageFor]);
 
-
-
-  const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | OrderStatus>("all");
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [toDelete, setToDelete] = useState<Order | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<Order | null>(null);
-  const [messageFor, setMessageFor] = useState<Order | null>(null);
-  const [linkOrder, setLinkOrder] = useState<Order | null>(null);
-  const [historyFor, setHistoryFor] = useState<Order | null>(null);
 
 
 
