@@ -628,6 +628,7 @@ function OrderFormDialog({
   const totals = computeOrderTotals(items, dt, dv, deliveryFee);
 
   const reset = () => {
+    setCurrentStep(0);
     setClientId(null); setClientName(""); setClientPhone("");
     setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber("");
     setComplement(""); setNeighborhood(""); setCity(""); setState("");
@@ -637,6 +638,7 @@ function OrderFormDialog({
     setDeliveryDate("");
     setCreateViaLink(false);
   };
+
 
 
 
