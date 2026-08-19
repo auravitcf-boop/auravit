@@ -17,7 +17,7 @@ import {
 import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import { brl, normalizeText, maskCEP, digitsOnly } from "@/utils/format";
 
-const FIELD = "bg-white/5 border-white/10 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10";
+const FIELD = "h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] rounded-md transition-all";
 
 export function DeliveryAreasSection() {
   const { showAlert } = useAlert();
@@ -124,7 +124,7 @@ export function DeliveryAreasSection() {
           <MapPin className="h-4 w-4 text-[#3B82F6]" />
           <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Base de Operação</h4>
         </div>
-        <div className="grid gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-5">
+        <div className="grid gap-4 rounded-lg border border-[#282D33] bg-[#15181C] p-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-2 lg:col-span-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Endereço</Label>
@@ -192,7 +192,7 @@ export function DeliveryAreasSection() {
           <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Regras de Cobertura</h4>
         </div>
         
-        <div className="grid gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 rounded-lg border border-[#282D33] bg-[#15181C] p-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2 lg:col-span-1">
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
             <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex: Macaé" className={FIELD} />
@@ -207,7 +207,7 @@ export function DeliveryAreasSection() {
               <SelectTrigger className={FIELD}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
+              <SelectContent className="bg-[#191D22] border-[#282D33] text-white">
                 <SelectItem value="fixed">Região/Valor Fixo</SelectItem>
                 <SelectItem value="distance">Faixa de Distância</SelectItem>
               </SelectContent>
@@ -249,7 +249,7 @@ export function DeliveryAreasSection() {
           {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando regras...</div>}
 
           {rules.sort((a, b) => a.city.localeCompare(b.city) || (b.priority - a.priority)).map((rule) => (
-            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4 group">
+            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#282D33] bg-[#15181C] p-4 group">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-[#f1f3f5]">{rule.city}</span>
@@ -285,7 +285,7 @@ export function DeliveryAreasSection() {
                         upsertRule.mutate({ id: rule.id, fee: val });
                       }
                     }}
-                    className="h-8 pl-8 pr-2 bg-white/5 border-white/10 text-right num text-sm font-bold text-white focus:bg-white/10"
+                    className="h-8 pl-8 pr-2 bg-[#121519] border-[#282D33] text-right num text-sm font-bold text-white focus:bg-[#121519]"
                   />
                 </div>
 

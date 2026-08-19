@@ -241,11 +241,11 @@ export function ProductsTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar produtos, categorias, marcas..."
-            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-lg">
+          <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-4 transition-all">
             <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         </div>
@@ -302,7 +302,7 @@ export function ProductsTab() {
                     <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="rounded-lg bg-[#15171A]/50 border border-white/5 grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
+                  <dl className="rounded-lg bg-[#0D0F12] border border-[#282D33] grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
                     <div className="col-span-2 mb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.costPrice)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.shippingCost)}</dd></div>

@@ -149,25 +149,28 @@ function PricesDialog({
 
   return (
     <Dialog open={!!product} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-w-xl">
-        <DialogHeader>
-          <DialogTitle className="font-display text-xl">Preços — {product?.name}</DialogTitle>
+      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-xl">
+        <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
+          <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
+            <Package className="h-5 w-5 text-[#3B82F6]" />
+            Preços — {product?.name}
+          </DialogTitle>
         </DialogHeader>
         {activeStores.length === 0 ? (
-          <div className="rounded-xl border border-border/60 bg-muted/40 p-6 text-center text-sm text-muted-foreground">
+          <div className="m-6 rounded-md border border-[#282D33] bg-[#121519] p-8 text-center text-sm text-[#737A84]">
             Nenhuma loja ativa. Cadastre lojas primeiro.
           </div>
         ) : (
-          <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">
+          <div className="max-h-[55vh] space-y-2 overflow-y-auto px-6 py-4">
             {activeStores.map((st) => (
-              <div key={st.id} className="grid grid-cols-[minmax(0,1fr)_140px] items-center gap-3 rounded-xl border border-border/50 bg-white/70 px-3.5 py-2.5">
+              <div key={st.id} className="grid grid-cols-[minmax(0,1fr)_140px] items-center gap-3 rounded-md border border-[#282D33] bg-[#15181C] px-3.5 py-2.5">
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium">{st.name}</div>
-                  <div className="text-[11px] text-muted-foreground">{cityMap.get(st.city_id) ?? "—"}</div>
+                  <div className="truncate text-sm font-bold text-[#F1F3F5]">{st.name}</div>
+                  <div className="text-[10px] text-[#737A84]">{cityMap.get(st.city_id) ?? "—"}</div>
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
-                  <Input inputMode="decimal" placeholder="0,00" className="pl-9 text-right"
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#737A84]">R$</span>
+                  <Input inputMode="decimal" placeholder="0,00" className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] text-right pl-9 rounded-md focus:bg-[#121519]"
                     value={values[st.id] ?? ""}
                     onChange={(e) => setValues((v) => ({ ...v, [st.id]: e.target.value }))} />
                 </div>
@@ -175,12 +178,12 @@ function PricesDialog({
             ))}
           </div>
         )}
-        <div className="rounded-xl bg-secondary/40 px-3 py-2 text-[11px] text-muted-foreground">
+        <div className="mx-6 mb-6 rounded-md bg-[#121519] px-3 py-2 text-[10px] text-[#737A84]">
           Preview de exemplo: {formatBRL(530)} · deixe vazio para remover um preço.
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={doSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg" disabled={activeStores.length === 0}>
+        <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
+          <Button variant="ghost" onClick={onClose} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">Cancelar</Button>
+          <Button onClick={doSave} className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20" disabled={activeStores.length === 0}>
             <Save className="mr-1.5 h-4 w-4" /> Salvar preços
           </Button>
         </DialogFooter>
