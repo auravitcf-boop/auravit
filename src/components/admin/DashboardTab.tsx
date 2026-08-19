@@ -34,7 +34,7 @@ function KpiCard({
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-[#737980]">{hint}</span>}
+            {hint && <span className="text-[11px] text-[#737A84]">{hint}</span>}
           </div>
         </div>
         <div className="icon-tile !h-10 !w-10 !rounded-lg bg-white/[0.03] text-white/40 transition-colors group-hover:bg-white/[0.05]" data-tone={tone}>
