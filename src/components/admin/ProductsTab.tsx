@@ -36,9 +36,9 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
-        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
-        <div className="mt-4 h-px bg-white/10" />
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#A7ADB5]">{title}</h3>
+        {description && <p className="mt-1 text-[10px] text-[#737A84]">{description}</p>}
+        <div className="mt-4 h-px bg-[#282D33]" />
       </div>
       <div className="space-y-4">
         {children}
@@ -399,23 +399,23 @@ export function ProductsTab() {
                 <div className="space-y-6">
                   <div className="rounded-md border border-[#282D33] bg-[#121519] p-5 space-y-6">
                     <div>
-                      <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] mb-4 opacity-50">Venda por Caixa (Padrão)</h4>
+                      <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5] mb-4">Venda por Caixa (Padrão)</h4>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
                         <MoneyField label="Preço de Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-3 py-2 border-t border-white/5 pt-4">
+                    <div className="flex items-center gap-3 py-2 border-t border-[#282D33] pt-4">
                       <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
-                      <span className="text-sm font-medium text-[#f1f3f5]">Vender por Ampola também?</span>
+                      <span className="text-sm font-medium text-[#F1F3F5]">Vender por Ampola também?</span>
                     </div>
 
                     {form.hasAmpoule && (
                       <div className="animate-in fade-in slide-in-from-top-2 pt-4 space-y-4">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">Venda Fracionada</h4>
-                          <div className="h-px flex-1 bg-white/5" />
+                          <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5]">Venda Fracionada</h4>
+                          <div className="h-px flex-1 bg-[#282D33]" />
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
                           <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
@@ -514,11 +514,11 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-white/20 bg-white/5 transition-all hover:border-white/50 hover:bg-white/10">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#191D22]">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
-            <ImagePlus className="h-6 w-6 text-[#8b9198] transition-colors group-hover:text-white" />
+            <ImagePlus className="h-6 w-6 text-[#737A84] transition-colors group-hover:text-[#F1F3F5]" />
           )}
           <input type="file" accept="image/*" className="hidden" onChange={onFile} />
         </label>
@@ -526,7 +526,8 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" 
+          className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
+
         />
       </div>
     </div>
@@ -541,25 +542,25 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-11 w-full items-center justify-between rounded-lg border border-white/10 bg-[#1B1E22] px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20">
+          className="flex h-10 w-full items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-sm transition-colors hover:bg-[#191D22] focus:outline-none">
 
-          <span className={value ? "text-[#f1f3f5]" : "text-[#8b9198]"}>{value || placeholder}</span>
-          <ChevronDown className="h-4 w-4 text-[#8b9198]" />
+          <span className={value ? "text-[#F1F3F5]" : "text-[#737A84]"}>{value || placeholder}</span>
+          <ChevronDown className="h-4 w-4 text-[#737A84]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-white/10 bg-[#1B1E22] p-2 rounded-lg shadow-2xl">
+      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#191D22] p-2 rounded-md shadow-2xl">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-9 border-white/10 bg-[#15171A] text-xs text-[#f1f3f5] focus:ring-1 focus:ring-white/20" 
+          className="h-9 border-[#282D33] bg-[#0D0F12] text-xs text-[#F1F3F5] focus:bg-[#0D0F12]" 
         />
 
         <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-white/10 font-bold text-white" : "text-[#8b9198]"}`}>
+                className={`w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-[#3B82F6]/10 ${value === o ? "bg-[#3B82F6] font-bold text-white" : "text-[#A7ADB5]"}`}>
                 {o}
               </button>
             </li>
@@ -567,7 +568,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-lg bg-white/10 px-3 py-2 text-left text-xs font-bold text-white hover:bg-white/20">
+                className="w-full rounded-md bg-[#3B82F6] px-3 py-2 text-left text-xs font-bold text-white hover:bg-[#3B82F6]/90">
                 Criar "{term.trim()}"
               </button>
             </li>
@@ -580,10 +581,10 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-white/5 bg-[#1B1E22] p-5">
+    <section className="rounded-md border border-[#282D33] bg-[#121519] p-5">
       <header className="mb-4 flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/10 text-[10px] font-bold text-white">{index}</span>
-        <h3 className="text-xs font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">{title}</h3>
+        <span className="grid h-6 w-6 place-items-center rounded-sm bg-[#191D22] text-[10px] font-bold text-[#F1F3F5] border border-[#282D33]">{index}</span>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-[#A7ADB5]">{title}</h3>
       </header>
       {children}
     </section>
@@ -595,13 +596,13 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">{label}</Label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#8b9198]">R$</span>
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#737A84]">R$</span>
         <Input 
           value={value} 
           onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
           inputMode="decimal" 
           placeholder="0,00" 
-          className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" 
+          className="h-10 pl-9 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
         />
       </div>
     </div>
@@ -610,8 +611,8 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between rounded-lg border border-white/5 bg-[#15171A]/50 px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/5">
-      <span className="font-medium text-[#f1f3f5]">{label}</span>
+    <label className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-[#191D22]">
+      <span className="font-medium text-[#F1F3F5]">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
   );
@@ -635,11 +636,11 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-white/20 bg-white/5 transition-all hover:border-white/50 hover:bg-white/10">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#191D22]">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
-            <ImagePlus className="h-6 w-6 text-[#8b9198] transition-colors group-hover:text-white" />
+            <ImagePlus className="h-6 w-6 text-[#737A84] transition-colors group-hover:text-[#F1F3F5]" />
           )}
           <input type="file" accept="image/*" className="hidden" onChange={onFile} />
         </label>
@@ -647,7 +648,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10" 
+          className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
         />
       </div>
     </div>
