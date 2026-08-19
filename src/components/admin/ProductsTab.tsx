@@ -498,6 +498,12 @@ export function ProductsTab() {
 }
 
 function ProductImage({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const fileToDataUrl = (file: File) => new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
