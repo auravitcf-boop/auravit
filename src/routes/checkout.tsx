@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
-import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs, useAppSettings } from "@/hooks/useDb";
+import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useDeliveryBase, useAppSettings } from "@/hooks/useDb";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
