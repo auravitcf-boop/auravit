@@ -117,7 +117,7 @@ function AdminPage() {
           <p className="mt-2 text-sm text-muted-foreground">Sua conta ({user?.email}) ainda não tem permissão de admin. Peça a um admin existente para promover.</p>
           <button
             onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}
-            className="mt-6 rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="mt-6 rounded-lg bg-[#3B82F6] px-5 py-2 text-sm font-medium text-white hover:bg-[#3B82F6]/90 transition-all shadow-lg shadow-blue-500/10"
           >Sair</button>
         </div>
       </div>
