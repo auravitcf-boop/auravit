@@ -269,7 +269,7 @@ export function ProductsTab() {
             const profit = productProfit(p);
             const ampouleProfit = productAmpouleProfit(p);
             return (
-              <div key={p.id} className="surface surface-hover overflow-hidden animate-fade-in">
+              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in">
                 <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
@@ -302,8 +302,8 @@ export function ProductsTab() {
                     <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="surface-muted grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
-                    <div className="col-span-2 mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</div>
+                  <dl className="rounded-lg bg-[#15171A]/50 border border-white/5 grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
+                    <div className="col-span-2 mb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.costPrice)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.shippingCost)}</dd></div>
                     <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.price)}</dd></div>
@@ -313,7 +313,7 @@ export function ProductsTab() {
                     </div>
                     {p.ampoulePrice != null && (
                       <>
-                        <div className="col-span-2 mt-2 border-t border-border/50 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Ampola (fracionada)</div>
+                        <div className="col-span-2 mt-2 border-t border-white/5 pt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ampola (fracionada)</div>
                         <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
                         <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.ampouleShippingCost ?? 0)}</dd></div>
                         <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.ampoulePrice)}</dd></div>
@@ -325,7 +325,7 @@ export function ProductsTab() {
                     )}
                   </dl>
 
-                  <div className="flex items-center justify-between border-t border-border/50 pt-3">
+                  <div className="flex items-center justify-between border-t border-white/5 pt-3">
                     <span className="num text-[11px] text-muted-foreground">
                       {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola</>}
                       {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
@@ -355,7 +355,7 @@ export function ProductsTab() {
           <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22] shrink-0">
             <div className="flex items-center justify-between">
               <div>
-                <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
+                  <DialogTitle className="font-display text-xl">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
                 <p className="mt-1 text-xs text-[#8b9198]">Configure os dados, estoque e custos fracionados</p>
               </div>
             </div>
@@ -618,8 +618,8 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
 
             <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex w-full items-center justify-between">
-                <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white border border-white/10 hover:bg-[#3B82F6]/90 transition-all">
                   {editing ? <><Pencil className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar produto</>}
                 </Button>
               </div>
@@ -647,7 +647,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-white/10 bg-white/[0.04] p-5">
+    <section className="rounded-lg border border-white/5 bg-[#1B1E22] p-5">
       <header className="mb-4 flex items-center gap-2">
         <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/10 text-[10px] font-bold text-white">{index}</span>
         <h3 className="text-xs font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">{title}</h3>
@@ -677,7 +677,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/10">
+    <label className="flex items-center justify-between rounded-lg border border-white/5 bg-[#15171A]/50 px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/5">
       <span className="font-medium text-[#f1f3f5]">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
