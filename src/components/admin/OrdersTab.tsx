@@ -598,6 +598,7 @@ function OrderFormDialog({
   clients: Client[];
 }) {
   const { upsert: upsertClient } = useClientMutations();
+  const [currentStep, setCurrentStep] = useState(0);
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -620,6 +621,7 @@ function OrderFormDialog({
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
   const [deliveryDate, setDeliveryDate] = useState<string>("");
   const [createViaLink, setCreateViaLink] = useState(false);
+
 
 
 
