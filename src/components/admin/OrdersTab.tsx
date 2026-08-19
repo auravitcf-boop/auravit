@@ -743,7 +743,10 @@ function OrderFormDialog({
         deliveryFee,
         status: createViaLink ? "waiting_client" : status,
         origin: createViaLink ? "link" : "site",
-        notes: notes?.trim() || "",
+        notes: [
+          deliveryType === "motoboy" ? "Entrega: 🏍️ Motoboy" : "Entrega: 📦 Transportadora",
+          notes?.trim()
+        ].filter(Boolean).join("\n"),
         createdAt: parseDateInput(orderDate, new Date()),
         deliveryDate: deliveryDate || null,
       };
