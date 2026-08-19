@@ -916,6 +916,8 @@ function OrderFormDialog({
                 )}
               </div>
             </Section>
+            </div>
+          </div>
 
               {/* ITENS DO PEDIDO */}
               <Section title="Itens do Pedido">
