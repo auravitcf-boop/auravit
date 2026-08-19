@@ -155,10 +155,22 @@ function CheckoutPage() {
       setDistrict(j.bairro || "");
       setCity(j.localidade || "");
       setUf((j.uf || "").toUpperCase());
+
+      // Attempt to get coordinates for better delivery calculation
+      const address = `${j.logradouro}, ${j.localidade}, ${j.uf}`;
+      const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
+      if (geoRes.ok) {
+        const geoData = await geoRes.json();
+        if (geoData && geoData[0]) {
+          setCustomerLat(Number(geoData[0].lat));
+          setCustomerLng(Number(geoData[0].lon));
+        }
+      }
     } catch {
-      // Silence CEP error
+      // Silence errors
     } finally { setCepLoading(false); }
   };
+
 
   const onCepChange = (raw: string) => {
     const masked = maskCEP(raw);
