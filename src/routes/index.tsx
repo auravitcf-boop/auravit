@@ -1,4 +1,285 @@
-// Execute esta instrucao no projeto: Analise os anexos enviados. 
+// Execute esta instrucao no projeto: Faça uma **auditoria visual completa** em toda a aplicação e padronize **100% das interfaces das rotas `/admin` e `/rotas`** seguindo EXATAMENTE o novo padrão visual **Charcoal Dark minimalista** que já foi aplicado.
+
+### OBJETIVO PRINCIPAL
+
+O objetivo NÃO é criar um novo design.
+
+O objetivo é **identificar todos os componentes, telas, formulários, modais, cards, botões, inputs, seletores, tabelas e elementos que ainda estejam utilizando o visual antigo e substituí-los pelo padrão visual atual**.
+
+Use como referência visual os componentes que já estão corretos no novo design.
+
+**Não altere a identidade visual atual para outro estilo. Não introduza novos padrões visuais.**
+
+---
+
+## 1. PADRÃO VISUAL OBRIGATÓRIO
+
+Toda a área `/admin` e `/rotas` deve seguir rigorosamente estas regras:
+
+### Cores
+
+* Fundo principal: `#15171A`
+* Superfícies / cards: `#1B1E22`
+* Cor primária / ações: `#3B82F6`
+* Bordas: `border-white/5`
+* Textos principais: branco / alto contraste
+* Textos secundários: tons suaves de cinza
+
+### Bordas e cantos
+
+* Usar **8px de border-radius (`rounded-lg`)**
+* Evitar elementos excessivamente arredondados
+* NÃO utilizar `rounded-full` em botões, inputs, cards ou componentes que não sejam realmente circulares
+* Remover visual de "pill"
+* Utilizar bordas finas e discretas de aproximadamente `1px`
+
+### Estilo geral
+
+O visual deve ser:
+
+* Minimalista
+* Flat
+* Profissional
+* Premium
+* Organizado
+* Moderno
+* Consistente
+* Sem excesso de sombras
+* Sem glassmorphism
+* Sem gradientes desnecessários
+* Sem elementos "bubbly"
+* Sem excesso de arredondamento
+
+---
+
+# 2. AUDITORIA COMPLETA
+
+Percorra TODAS as telas existentes dentro de:
+
+`/admin/*`
+
+e
+
+`/rotas/*`
+
+Verifique individualmente:
+
+* Páginas
+* Subpáginas
+* Modais
+* Drawers
+* Formulários
+* Wizards
+* Cards
+* Tabelas
+* Inputs
+* Selects
+* Combobox
+* Dropdowns
+* Checkboxes
+* Radio buttons
+* Switches
+* Botões
+* Tabs
+* Badges
+* Alertas
+* Tooltips
+* Paginação
+* Filtros
+* Cabeçalhos
+* Rodapés
+* Estados vazios
+* Estados de carregamento
+* Mensagens de erro
+* Confirmações
+* Componentes de criação/edição
+
+Identifique qualquer componente que ainda esteja utilizando o design antigo.
+
+---
+
+# 3. CORREÇÃO ESPECÍFICA — "NOVO PEDIDO"
+
+Existe um problema conhecido na tela **Novo Pedido**.
+
+Dentro de **Novo Pedido**, o componente **"Novo Cadastro"** ainda está utilizando o visual antigo.
+
+Esse componente deve ser completamente atualizado.
+
+O "Novo Cadastro" deve seguir exatamente o mesmo padrão visual dos componentes atuais:
+
+* Fundo `#1B1E22`
+* Bordas `border-white/5`
+* Border-radius de `8px`
+* Inputs flat
+* Botões com aparência minimalista
+* Azul `#3B82F6` para ações primárias
+* Tipografia consistente
+* Espaçamento consistente
+* Sem pills
+* Sem elementos excessivamente arredondados
+* Sem glassmorphism
+* Sem sombras exageradas
+
+Além disso, verifique se existem outros componentes dentro do fluxo de **Novo Pedido** que ainda estejam utilizando o visual antigo e corrija todos.
+
+---
+
+# 4. NOVO CADASTRO
+
+Faça uma auditoria específica no fluxo de **Novo Cadastro**.
+
+Todos os campos devem utilizar o mesmo padrão visual atual.
+
+Isso inclui:
+
+* Nome
+* Telefone
+* CPF, caso exista
+* Endereço
+* Número
+* Complemento
+* Bairro
+* Cidade
+* CEP
+* Campos adicionais
+* Selects
+* Botões
+* Mensagens de validação
+* Estados de erro
+* Estados de carregamento
+
+Nenhum campo deve manter o estilo antigo.
+
+---
+
+# 5. ADMINISTRAÇÃO
+
+Faça a mesma auditoria em toda a área administrativa.
+
+Verifique principalmente:
+
+* Dashboard
+* Operação do Dia
+* Pedidos
+* Clientes
+* Produtos
+* Categorias
+* Despesas
+* Comparador
+* Follow-ups
+* Configurações
+* Áreas de Entrega
+* Qualquer outra página existente dentro de `/admin`
+
+Todos devem parecer parte do **mesmo sistema**, utilizando exatamente o mesmo sistema visual.
+
+---
+
+# 6. ROTAS / LOGÍSTICA
+
+Faça também uma auditoria completa em `/rotas`.
+
+Todos os elementos devem seguir o mesmo padrão:
+
+* Lista de rotas
+* Criação de rota
+* Edição de rota
+* Stop Cards
+* Informações dos clientes
+* Status de entrega
+* Ações
+* Filtros
+* Botões
+* Modais
+* Formulários
+* Links de acesso dos entregadores
+* Estados de carregamento
+* Estados vazios
+* Confirmações
+
+O `/rotas` não deve parecer uma aplicação separada.
+
+Ele deve ter exatamente a mesma linguagem visual do `/admin`.
+
+---
+
+# 7. COMPONENTES COMPARTILHADOS
+
+Se existirem componentes reutilizados entre `/admin` e `/rotas`, padronize-os para que o mesmo componente tenha exatamente o mesmo visual em todos os lugares.
+
+Priorize a reutilização de componentes e tokens existentes em vez de criar estilos diferentes para cada página.
+
+Se necessário, crie ou ajuste componentes compartilhados para garantir consistência.
+
+---
+
+# 8. IMPORTANTE — NÃO ALTERAR FUNCIONALIDADES
+
+Esta tarefa é principalmente uma **auditoria e correção visual**.
+
+NÃO altere:
+
+* Regras de negócio
+* Banco de dados
+* Estrutura de pedidos
+* Cálculos
+* Fluxos funcionais
+* Permissões
+* Autenticação
+* Integrações
+* APIs
+* Dados existentes
+
+Não remova funcionalidades existentes.
+
+Apenas ajuste a interface para que ela siga o padrão visual atual.
+
+---
+
+# 9. REGRA DE CONSISTÊNCIA
+
+Use esta regra durante toda a implementação:
+
+> **Se um componente já possui o novo visual correto, use-o como referência. Se outro componente estiver diferente, adapte-o ao componente correto em vez de criar um terceiro estilo.**
+
+Não quero que cada tela tenha uma interpretação diferente do design.
+
+Quero que `/admin` e `/rotas` pareçam ter sido construídos pelo mesmo designer, utilizando o mesmo Design System.
+
+---
+
+# 10. VERIFICAÇÃO FINAL
+
+Depois de realizar as alterações, faça uma segunda auditoria visual completa.
+
+Procure especificamente por:
+
+* `rounded-full`
+* cantos excessivamente arredondados
+* cards com aparência antiga
+* inputs antigos
+* botões antigos
+* cores antigas
+* azul diferente de `#3B82F6`
+* bordas muito fortes
+* sombras excessivas
+* glassmorphism
+* gradientes desnecessários
+* componentes "pill"
+* componentes inconsistentes entre páginas
+
+Corrija tudo que encontrar.
+
+### Resultado esperado
+
+Ao final, **todas as telas de `/admin` e `/rotas` devem seguir o mesmo padrão Charcoal Dark minimalista**, sem exceções.
+
+O usuário não deve conseguir identificar qual tela foi criada anteriormente e qual foi atualizada posteriormente.
+
+Tudo deve parecer parte de **um único Design System SaaS premium, consistente e profissional**.
+
+**Não redesenhe o sistema. Apenas leve todo o `/admin` e `/rotas` para o padrão visual atual já aprovado.**
 
 // Exemplo: 
 // >> Confirmação de Pedido 
