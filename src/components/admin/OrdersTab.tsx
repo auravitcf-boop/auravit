@@ -1156,7 +1156,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-xl bg-[#1683f7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683f7]/90 disabled:opacity-60"
+                className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/10 hover:bg-[#3B82F6]/90 disabled:opacity-60 transition-all"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
@@ -1227,7 +1227,8 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               value={term} 
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:border-[#1683F7]/50 focus:ring-0 rounded-lg transition-all shadow-lg"
+              className="h-14 w-full border-white/5 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:border-[#3B82F6]/50 focus:ring-0 rounded-lg transition-all"
+
               autoFocus
             />
             {term && (
@@ -1241,7 +1242,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           </div>
 
           {term && (
-            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-lg border border-white/10 bg-[#1B1E22] shadow-2xl  animate-in fade-in slide-in-from-top-2">
+            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22] shadow-2xl animate-in fade-in slide-in-from-top-2">
               <ul ref={scrollRef} className="max-h-[300px] overflow-y-auto py-2">
                 {filtered.map((p, i) => (
                   <li 
@@ -1284,8 +1285,8 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           )}
         </div>
       ) : (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 -sm animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-lg border border-white/10 bg-[#1B1E22] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-lg border border-white/5 bg-[#1B1E22] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-[#f1f3f5]">{selectedProduct.name}</h3>
@@ -1337,7 +1338,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             </div>
 
             <Button 
-              className="w-full h-12 rounded-lg bg-[#3B82F6] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#3B82F6]/90"
+              className="w-full h-12 rounded-lg bg-[#3B82F6] font-bold text-white shadow-lg border border-white/10 hover:bg-[#3B82F6]/90 transition-all"
               onClick={() => {
                 const checked = document.querySelector('input[name="presentation"]:checked') as HTMLInputElement;
                 onPick(selectedProduct.id, checked.value as "box" | "unit");
