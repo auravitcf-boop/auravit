@@ -226,7 +226,10 @@ export function OrdersTab() {
           ))}
         </div>
         <div className="ml-auto">
-          <Button onClick={() => setCreating(true)} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg -sm">
+          <Button 
+            onClick={() => setCreating(true)} 
+            className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/10 transition-all px-4"
+          >
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
 
