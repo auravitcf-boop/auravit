@@ -21,10 +21,10 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   return (
-    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300">
+    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-[#15181C] !border-[#282D33] !rounded-lg">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8b9198]">{label}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
           <div className="num mt-2 text-3xl font-bold tracking-tight text-[#f1f3f5]">
             {value}
           </div>
@@ -117,7 +117,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="surface flex flex-wrap divide-x divide-white/5">
+      <section className="surface flex flex-wrap divide-x divide-[#282D33] !bg-[#15181C] !border-[#282D33] !rounded-lg overflow-hidden">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
@@ -125,8 +125,8 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="surface p-8">
-          <header className="mb-6 flex items-end justify-between border-b border-white/5 pb-4">
+        <div className="surface p-8 !bg-[#15181C] !border-[#282D33] !rounded-lg">
+          <header className="mb-6 flex items-end justify-between border-b border-[#282D33] pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Atividade</p>
               <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-white">Últimos pedidos</h3>
@@ -153,7 +153,7 @@ export function DashboardTab() {
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-[#282D33]">
               {orders.slice(0, 10).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
@@ -162,7 +162,7 @@ export function DashboardTab() {
                     </div>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-[#8b9198]">
+                      <div className="num mt-0.5 text-[11px] text-[#737A84]">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
@@ -185,8 +185,8 @@ export function DashboardTab() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="surface p-6">
-            <header className="mb-6 flex items-end justify-between border-b border-white/5 pb-4">
+          <div className="surface p-6 !bg-[#15181C] !border-[#282D33] !rounded-lg">
+            <header className="mb-6 flex items-end justify-between border-b border-[#282D33] pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
                 <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
@@ -196,11 +196,11 @@ export function DashboardTab() {
             <CategoryBars products={products} />
           </div>
 
-          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4">
+          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4 !bg-[#15181C] !border-[#282D33] !rounded-lg">
              <div className="num text-4xl font-bold text-white/90">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Total de Clientes</p>
-                <p className="mt-1 text-sm text-[#8b9198]">Base de clientes cadastrados</p>
+                <p className="mt-1 text-sm text-[#737A84]">Base de clientes cadastrados</p>
              </div>
              <Link to="/admin" search={{ tab: "clients" }} className="chip">Gerenciar Clientes</Link>
           </div>
@@ -225,8 +225,8 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-white/60">{cat}</span>
             <span className="num text-white/40">{n}</span>
           </div>
-          <div className="h-1 rounded-lg bg-white/10">
-            <div className="h-full rounded-lg bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
+          <div className="h-1 rounded-md bg-[#121519]">
+            <div className="h-full rounded-md bg-[#3B82F6]/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -245,7 +245,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
       color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#3B82F6"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
