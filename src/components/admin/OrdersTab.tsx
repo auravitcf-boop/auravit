@@ -35,8 +35,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 
 import {
-  useOrders, useOrderMutations, useProducts, useClients, useClientMutations, useAppSettings
+  useOrders, useOrderMutations, useProducts, useClients, useClientMutations, useAppSettings, useDeliveryBase, useDeliveryRules
 } from "@/hooks/useDb";
+
 import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderForm } from "./OrderForm";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
@@ -601,7 +602,10 @@ function OrderFormDialog({
   clients: Client[];
 }) {
   const { upsert: upsertClient } = useClientMutations();
+  const { data: deliveryBase } = useDeliveryBase();
+  const { data: deliveryRules = [] } = useDeliveryRules();
   const [currentStep, setCurrentStep] = useState(0);
+
   const [q, setQ] = useState("");
   const [clientId, setClientId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
@@ -689,6 +693,63 @@ function OrderFormDialog({
       setState(c.state || "");
     }
   };
+  
+  // Refined Haversine for motoboy calculation in admin
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const normalizeText = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+  const calculateMotoboyFee = useCallback((cLat: number, cLng: number) => {
+    if (!deliveryBase?.latitude || !deliveryBase?.longitude) return 0;
+    
+    const normalizedCity = normalizeText(city);
+    const normalizedNeighborhood = normalizeText(neighborhood);
+    const fullAddressText = normalizeText(`${street} ${neighborhood} ${city}`);
+    
+    // 1. Regional Overrides
+    const regionalOverride = deliveryRules.filter(r => r.isActive && r.region).find(r => {
+      const reg = normalizeText(r.region!);
+      if (normalizeText(r.city) !== normalizedCity) return false;
+      return fullAddressText.includes(reg) || normalizedNeighborhood.includes(reg);
+    });
+    
+    if (regionalOverride) return regionalOverride.fee;
+
+    // 2. Distance-based
+    const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, cLat, cLng);
+    const estimatedRoadDistance = distance * 1.3;
+    const calcFee = (deliveryBase.baseFee || 0) + (estimatedRoadDistance * (deliveryBase.kmRate || 0));
+    const fee = Math.max(calcFee, deliveryBase.minFee || 0);
+    
+    // 3. Fallback City Rule check if fee is 0
+    if (fee === 0) {
+      const cityRule = deliveryRules.find(r => r.isActive && !r.region && normalizeText(r.city) === normalizedCity);
+      if (cityRule) return cityRule.fee;
+    }
+
+    return Math.round(fee);
+  }, [deliveryBase, deliveryRules, city, neighborhood, street]);
+
+  useEffect(() => {
+    const handler = (e: any) => {
+      const { lat, lng } = e.detail;
+      const fee = calculateMotoboyFee(lat, lng);
+      setDeliveryFee(fee);
+      toast.success(`Taxa calculada: ${brl(fee)}`);
+    };
+    window.addEventListener('auravit:calculate-delivery', handler);
+    return () => window.removeEventListener('auravit:calculate-delivery', handler);
+  }, [calculateMotoboyFee]);
+
 
 
   const addProduct = (productId: string, variant: "unit" | "box") => {
@@ -978,14 +1039,49 @@ function OrderFormDialog({
                             </Label>
                             <span className="num text-xs font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
                           </div>
-                          <Input 
-                            type="number" 
-                            value={deliveryFee || ""} 
-                            onChange={(e) => setDeliveryFee(Number(e.target.value))}
-                            placeholder="R$ 0,00"
-                            className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
-                          />
+                          <div className="flex gap-2">
+                            <Input 
+                              type="number" 
+                              value={deliveryFee || ""} 
+                              onChange={(e) => setDeliveryFee(Number(e.target.value))}
+                              placeholder="R$ 0,00"
+                              className="h-11 flex-1 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                            />
+                            {deliveryType === "motoboy" && (
+                              <Button 
+                                type="button"
+                                variant="outline"
+                                className="h-11 border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                onClick={async () => {
+                                  if (!street || !city || !state) return toast.error("Preencha o endereço para calcular");
+                                  const address = `${street}, ${number}, ${neighborhood}, ${city}, ${state}`;
+                                  try {
+                                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
+                                    const data = await res.json();
+                                    if (data && data[0]) {
+                                      const cLat = Number(data[0].lat);
+                                      const cLng = Number(data[0].lon);
+                                      
+                                      // Get base settings from context if possible or just use current hook
+                                      // Since we don't have deliveryBase in this component yet, we should fetch it or pass it.
+                                      // I will add the useDeliveryBase hook call to OrdersTab.
+                                      // For now, let's assume we'll trigger a re-render by calling a function that exists.
+                                      toast.info("Geolocalizando endereço...");
+                                      window.dispatchEvent(new CustomEvent('auravit:calculate-delivery', { detail: { lat: cLat, lng: cLng } }));
+                                    } else {
+                                      toast.error("Não foi possível encontrar as coordenadas deste endereço.");
+                                    }
+                                  } catch (e) {
+                                    toast.error("Erro ao geolocalizar endereço.");
+                                  }
+                                }}
+                              >
+                                <MapPin className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
+
 
                         {!createViaLink && (
                           <Section title="Endereço de Entrega" className="pt-4">
