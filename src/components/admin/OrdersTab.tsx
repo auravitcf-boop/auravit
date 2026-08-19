@@ -450,7 +450,7 @@ function OrderLinkDialog({
           <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-3">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Link de acesso exclusivo</div>
             <div className="flex gap-2">
-              <div className="flex-1 bg-[#15171A] border border-white/5 rounded-lg px-3 py-2 text-xs text-[#F1F3F5] truncate select-all">
+              <div className="flex-1 bg-[#15171A] border border-white/5 rounded-lg px-3 py-2 text-[10px] text-[#F1F3F5] truncate select-all">
                 {orderLink}
               </div>
               <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#1683F7] hover:bg-[#1683F7]/10">
