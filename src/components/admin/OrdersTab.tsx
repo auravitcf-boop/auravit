@@ -855,8 +855,12 @@ function OrderFormDialog({
                         </div>
                       </div>
 
-                      <div className="h-px bg-white/5 my-2" />
-                      <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Endereço de Entrega</h4>
+                      {!createViaLink && (
+                        <>
+                          <div className="h-px bg-white/5 my-2" />
+                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Endereço de Entrega</h4>
+                        </>
+                      )}
 
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1">
