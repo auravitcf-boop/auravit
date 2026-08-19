@@ -290,21 +290,21 @@ export function ClientsTab() {
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className="sm:col-span-2 space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua / Logradouro</Label>
-                        <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-                        <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
-                        <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Complemento</Label>
-                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                     </div>
                   </div>
