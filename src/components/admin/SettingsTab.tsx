@@ -124,30 +124,30 @@ export function SettingsTab() {
         description="Defina as taxas para pagamentos via Cartão."
       >
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.04] border border-white/5">
-              <Label className="text-[14px] text-white/80 font-medium">Débito</Label>
+            <div className="flex items-center justify-between gap-4 p-4 rounded-md bg-[#121519] border border-[#282D33]">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Débito</Label>
               <div className="relative w-32">
                 <Input
                   type="number" step="0.01"
                   value={fees.feeDebit}
                   onChange={(e) => setFees(f => ({ ...f, feeDebit: Number(e.target.value) }))}
-                  className="bg-black/20 border-white/10 pr-8 text-right"
+                  className="h-9 border-[#282D33] bg-[#0D0F12] text-[#F1F3F5] pr-8 text-right rounded-md focus:bg-[#0D0F12]"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-white/30">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#737A84]">%</span>
               </div>
             </div>
             
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.04] border border-white/5">
-                <Label className="text-[14px] text-white/80 font-medium">Crédito {n}x</Label>
+              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-md bg-[#121519] border border-[#282D33]">
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Crédito {n}x</Label>
                 <div className="relative w-32">
                   <Input
                     type="number" step="0.01"
                     value={(fees as any)[`feeCredit${n}x`]}
                     onChange={(e) => setFees(f => ({ ...f, [`feeCredit${n}x`]: Number(e.target.value) }))}
-                    className="bg-black/20 border-white/10 pr-8 text-right"
+                    className="h-9 border-[#282D33] bg-[#0D0F12] text-[#F1F3F5] pr-8 text-right rounded-md focus:bg-[#0D0F12]"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-white/30">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#737A84]">%</span>
                 </div>
               </div>
             ))}
@@ -155,7 +155,7 @@ export function SettingsTab() {
 
           <div className="mt-8 flex justify-end">
             <Button
-              className="rounded-lg px-8 h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold shadow-lg transition-all"
+              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20"
               onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
               disabled={updateFees.isPending}
             >
