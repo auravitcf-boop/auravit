@@ -571,79 +571,6 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     </Popover>
   );
 }
-                  
-                  <CostAssistant
-                    productId={editing?.id}
-                    hasBox={form.hasAmpoule}
-                    unitsPerBox={form.unitsPerBox}
-                    onApply={(b: CostBreakdown) => setForm((f) => ({
-                      ...f,
-                      costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
-                      shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
-                      ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
-                      ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
-                    }))}
-                  />
-                </div>
-              </FormSection>
-
-              {/* BLOCO 3: ESTOQUE */}
-              <FormSection index="03" title="Logística & Estoque">
-                <div className="space-y-6">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
-                      <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
-                          <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Pronta Entrega</SelectItem>
-                          <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sob Encomenda</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd. Estoque (Caixas)</Label>
-                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} />
-                    <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} />
-                    <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
-                  </div>
-                </div>
-              </FormSection>
-            </div>
-
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
-              <div className="flex w-full items-center justify-between">
-                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white border border-white/10 hover:bg-[#3B82F6]/90 transition-all">
-                  {editing ? <><Pencil className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar produto</>}
-                </Button>
-              </div>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-
-      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir produto?</AlertDialogTitle>
-            <AlertDialogDescription>Ação permanente.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Excluir</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
-}
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
@@ -721,50 +648,6 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou digite..." }: { value: string; options: string[]; onChange: (v: string) => void; placeholder?: string }) {
-  const [open, setOpen] = useState(false);
-  const [term, setTerm] = useState("");
-  const filtered = options.filter((o) => o.toLowerCase().includes(term.toLowerCase()));
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button"
-          className="flex h-11 w-full items-center justify-between rounded-lg border border-white/10 bg-[#1B1E22] px-3 py-2 text-sm transition-colors hover:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20">
-
-          <span className={value ? "text-[#f1f3f5]" : "text-[#8b9198]"}>{value || placeholder}</span>
-          <ChevronDown className="h-4 w-4 text-[#8b9198]" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-white/10 bg-[#1B1E22] p-2 rounded-lg shadow-2xl">
-        <Input 
-          placeholder="Buscar ou criar..." 
-          value={term} 
-          onChange={(e) => setTerm(e.target.value)} 
-          className="h-9 border-white/10 bg-[#15171A] text-xs text-[#f1f3f5] focus:ring-1 focus:ring-white/20" 
-        />
-
-        <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-          {filtered.map((o) => (
-            <li key={o}>
-              <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-white/10 font-bold text-white" : "text-[#8b9198]"}`}>
-                {o}
-              </button>
-            </li>
-          ))}
-          {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
-            <li>
-              <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-lg bg-white/10 px-3 py-2 text-left text-xs font-bold text-white hover:bg-white/20">
-                Criar "{term.trim()}"
-              </button>
-            </li>
-          )}
-        </ul>
-      </PopoverContent>
-    </Popover>
-  );
-}
 
 
 function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void; disabled?: boolean }) {
