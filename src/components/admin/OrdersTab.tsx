@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client } from "@/types";
 import type { OrderInput } from "@/services/db";
 import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
-import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
