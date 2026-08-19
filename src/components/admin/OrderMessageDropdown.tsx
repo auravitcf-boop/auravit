@@ -130,7 +130,7 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 p-0 overflow-hidden">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 p-0 overflow-hidden !bg-[#1B1E22]">
           <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-[#8b9198] border-b border-white/5">
             Modelos de Mensagem
           </div>

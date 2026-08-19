@@ -129,11 +129,7 @@
 
   html, body {
     font-family: var(--font-sans);
-    background:
-      radial-gradient(1200px 640px at 6% -12%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 62%),
-      radial-gradient(900px 500px at 108% 6%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 58%),
-      radial-gradient(720px 420px at 50% 118%, color-mix(in oklab, var(--leaf) 8%, transparent), transparent 60%),
-      var(--background);
+    background: var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
