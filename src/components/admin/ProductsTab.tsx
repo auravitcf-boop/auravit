@@ -450,8 +450,8 @@ export function ProductsTab() {
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
                         <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
                         <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
-                          <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Pronta Entrega</SelectItem>
-                          <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sob Encomenda</SelectItem>
+                          <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Pronta Entrega</SelectItem>
+                          <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sob Encomenda</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
