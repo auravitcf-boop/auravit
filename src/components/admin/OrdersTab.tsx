@@ -1113,6 +1113,7 @@ function OrderFormDialog({
                             onChange={(e) => setNotes(e.target.value)} 
                             placeholder="Adicione observações importantes sobre o pedido ou entrega..." 
                             className="h-24 bg-[#121519] border-[#282D33] text-[#F1F3F5] resize-none rounded-md focus:bg-[#121519]" 
+
                           />
                         </div>
 
