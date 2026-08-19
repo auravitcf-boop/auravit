@@ -1058,9 +1058,9 @@ function OrderFormDialog({
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent className="border-white/10 bg-[#1B1E22] ">
-                                  <SelectItem value="none" className="text-xs">Sem desconto</SelectItem>
-                                  <SelectItem value="amount" className="text-xs">Valor Fixo (R$)</SelectItem>
-                                  <SelectItem value="percent" className="text-xs">Percentual (%)</SelectItem>
+                                  <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desconto</SelectItem>
+                                  <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor Fixo (R$)</SelectItem>
+                                  <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Percentual (%)</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
