@@ -527,6 +527,7 @@ function CheckoutPage() {
                             const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
                             const feeRate = (appSettings as any)?.[feeKey] ?? 0;
                             const totalComTaxa = total / (1 - (feeRate / 100));
+                            const valorParcela = totalComTaxa / n;
                             const isSelected = installments === n;
                             
                             return (
@@ -544,7 +545,7 @@ function CheckoutPage() {
                                   : "text-white/60 hover:bg-white/5"
                               }`}
                               >
-                                <span>{n}x de {brl(totalComTaxa)}</span>
+                                <span>{n}x de {brl(valorParcela)}</span>
                                 {isSelected && <ShieldCheck className="h-4 w-4 text-white/40" />}
                               </button>
                             );
