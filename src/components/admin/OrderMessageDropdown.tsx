@@ -137,7 +137,7 @@ export function OrderMessageDropdown({
           {templates.map((t) => (
             <div key={t.id} className="group flex items-center pr-1">
               <DropdownMenuItem 
-                className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5]"
+                className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5] rounded-lg"
                 onClick={() => handleSend(t.content)}
               >
                 <MessageCircle className="mr-2 h-3.5 w-3.5 text-white/40" />
@@ -161,7 +161,7 @@ export function OrderMessageDropdown({
           ))}
           <DropdownMenuSeparator className="bg-white/5" />
           <DropdownMenuItem 
-            className="text-white/60 focus:bg-white/5 focus:text-white"
+            className="text-white/60 focus:bg-white/5 focus:text-white rounded-lg"
             onClick={() => setIsAdding(true)}
           >
             <Plus className="mr-2 h-3.5 w-3.5" />
