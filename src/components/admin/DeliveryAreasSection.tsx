@@ -220,8 +220,8 @@ export function DeliveryAreasSection() {
           {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando regras...</div>}
 
           {rules.map((rule) => (
-            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4">
-              <div className="min-w-0">
+            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4 group">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-[#f1f3f5]">{rule.city}</span>
                   {rule.region && <span className="text-xs text-[#3B82F6]">({rule.region})</span>}
@@ -242,13 +242,24 @@ export function DeliveryAreasSection() {
                   </span>
                 </div>
 
-                <div className="w-20 text-right num text-sm font-bold text-white">
-                  {brl(rule.fee)}
+                <div className="relative w-32">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-white/40">R$</span>
+                  <Input 
+                    type="number" 
+                    defaultValue={rule.fee} 
+                    onBlur={(e) => {
+                      const val = Number(e.target.value);
+                      if (val !== rule.fee) {
+                        upsertRule.mutate({ id: rule.id, fee: val });
+                      }
+                    }}
+                    className="h-8 pl-8 pr-2 bg-white/5 border-white/10 text-right num text-sm font-bold text-white focus:bg-white/10"
+                  />
                 </div>
 
                 {confirmId === rule.id ? (
                   <div className="flex items-center gap-2">
-                    <Button size="sm" onClick={() => { removeRule.mutate(rule.id); setConfirmId(null); }} className="h-8 bg-rose-500 text-white">
+                    <Button size="sm" onClick={() => { removeRule.mutate(rule.id); setConfirmId(null); }} className="h-8 bg-rose-500 text-white px-3 rounded-lg">
                       Remover
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-white/60">
@@ -256,7 +267,7 @@ export function DeliveryAreasSection() {
                     </Button>
                   </div>
                 ) : (
-                  <Button variant="ghost" size="icon" onClick={() => setConfirmId(rule.id)} className="h-8 w-8 text-rose-400">
+                  <Button variant="ghost" size="icon" onClick={() => setConfirmId(rule.id)} className="h-8 w-8 text-rose-400 hover:bg-rose-500/10 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 )}
