@@ -203,31 +203,30 @@ export function DeliveryAreasSection() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-[#1B1E22] border-white/10 text-white">
-                <SelectItem value="fixed">Valor Fixo</SelectItem>
-                <SelectItem value="distance">Por Distância</SelectItem>
+                <SelectItem value="fixed">Região/Valor Fixo</SelectItem>
+                <SelectItem value="distance">Faixa de Distância</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
-              {ruleType === 'distance' ? "Até (km)" : "—"}
+              {ruleType === 'distance' ? "Distância (km)" : "—"}
             </Label>
-            <Input 
-              type="number" 
-              value={maxDistance} 
-              disabled={ruleType === 'fixed'} 
-              onChange={(e) => setMaxDistance(e.target.value)} 
-              placeholder="Ex: 33" 
-              className={FIELD} 
-            />
+            <div className="flex items-center gap-2">
+              <Input 
+                type="number" 
+                value={maxDistance} 
+                disabled={ruleType === 'fixed'} 
+                onChange={(e) => setMaxDistance(e.target.value)} 
+                placeholder={ruleType === 'distance' ? "Ex: 33" : "Sem limite"} 
+                className={FIELD} 
+              />
+              {ruleType === 'distance' && <span className="text-[10px] text-white/40 font-bold uppercase">km</span>}
+            </div>
           </div>
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
             <Input type="number" value={fee} onChange={(e) => setFee(e.target.value)} placeholder="0,00" className={FIELD} />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Prioridade</Label>
-            <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} placeholder="0" className={FIELD} />
           </div>
           <div className="flex items-end lg:col-span-2">
             <Button 
@@ -244,7 +243,7 @@ export function DeliveryAreasSection() {
         <div className="mt-6 space-y-3">
           {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando regras...</div>}
 
-          {rules.map((rule) => (
+          {rules.sort((a, b) => a.city.localeCompare(b.city) || (b.priority - a.priority)).map((rule) => (
             <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4 group">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -252,7 +251,9 @@ export function DeliveryAreasSection() {
                   {rule.region && <span className="text-xs text-[#3B82F6]">({rule.region})</span>}
                 </div>
                 <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198]">
-                  {rule.ruleType === 'distance' ? `Até ${rule.maxDistanceKm}km` : 'Valor Fixo'} • Prioridade: {rule.priority}
+                  {rule.ruleType === 'distance' 
+                    ? (rule.maxDistanceKm ? `Até ${rule.maxDistanceKm} km` : 'Acima do limite anterior') 
+                    : (rule.region ? 'Região específica' : 'Toda a cidade')}
                 </div>
               </div>
 

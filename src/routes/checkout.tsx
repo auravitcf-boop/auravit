@@ -221,28 +221,58 @@ function CheckoutPage() {
   const motoboyRule = useMemo(() => {
     const normalizedCity = normalizeText(city);
     const normalizedDistrict = normalizeText(district);
+    const fullAddressText = normalizeText(`${street} ${district} ${city}`);
+    
     if (!normalizedCity) return null;
 
-    // Filter active rules for this city
-    const cityRules = deliveryRules.filter(r => r.isActive && normalizeText(r.city) === normalizedCity);
+    // Filter active rules
+    const activeRules = deliveryRules.filter(r => r.isActive);
     
-    // Sort by priority (higher first)
-    cityRules.sort((a, b) => b.priority - a.priority);
+    // 1. Prioridade Máxima: Regiões Específicas (Unamar, Hospital, etc.)
+    // Verificamos se o nome da região está presente em qualquer parte do endereço
+    const specificRegionMatch = activeRules
+      .filter(r => r.region)
+      .find(r => {
+        const reg = normalizeText(r.region!);
+        // Se a cidade da regra for Rio das Ostras, exigimos que a cidade do endereço também seja
+        if (normalizeText(r.city) === 'rio das ostras' && normalizedCity !== 'rio das ostras') return false;
+        
+        return fullAddressText.includes(reg) || normalizedDistrict.includes(reg);
+      });
 
-    // 1. Try region/district match first
-    const regionMatch = cityRules.find(r => r.region && normalizeText(r.region) === normalizedDistrict);
-    if (regionMatch) return regionMatch;
+    if (specificRegionMatch) return specificRegionMatch;
 
-    // 2. Try distance rule if coordinates are available
-    if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
-      const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
-      const distanceMatch = cityRules.find(r => r.ruleType === 'distance' && r.maxDistanceKm && distance <= r.maxDistanceKm);
-      if (distanceMatch) return distanceMatch;
+    // 2. Prioridade Média: Faixas de distância por cidade
+    const cityRules = activeRules.filter(r => normalizeText(r.city) === normalizedCity);
+    
+    // Rio das Ostras não tem regra de cidade, apenas regiões específicas
+    if (normalizedCity === 'rio das ostras') return null;
+
+    if (cityRules.length > 0) {
+      // Calculamos a distância se tivermos coordenadas
+      if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
+        const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
+        
+        // Procura a menor faixa que atenda a distância
+        const distanceMatches = cityRules
+          .filter(r => r.ruleType === 'distance' && r.maxDistanceKm !== null)
+          .sort((a, b) => (a.maxDistanceKm || 0) - (b.maxDistanceKm || 0));
+        
+        const bestMatch = distanceMatches.find(r => distance <= (r.maxDistanceKm || 0));
+        if (bestMatch) return bestMatch;
+
+        // Se passou de todas as faixas, procura a regra "sem limite" daquela cidade
+        const fallbackRule = cityRules.find(r => r.ruleType === 'distance' && r.maxDistanceKm === null);
+        if (fallbackRule) return fallbackRule;
+      }
+
+      // Se não temos coordenadas, mas temos uma regra "toda a cidade" (fixed sem region)
+      const fixedCityRule = cityRules.find(r => r.ruleType === 'fixed' && !r.region);
+      if (fixedCityRule) return fixedCityRule;
     }
 
-    // 3. Fallback to general city rule (fixed type with no region)
-    return cityRules.find(r => r.ruleType === 'fixed' && !r.region) || null;
-  }, [deliveryRules, deliveryBase, city, district, customerLat, customerLng]);
+    return null;
+  }, [deliveryRules, deliveryBase, city, district, street, customerLat, customerLng]);
 
   const motoboyFee = motoboyRule ? motoboyRule.fee : 0;
 
