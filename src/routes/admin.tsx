@@ -88,7 +88,7 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos programados para reengajar clientes no momento certo." },
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento do mês." },
   comparator:{ eyebrow: "Financeiro",  title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros para achar a melhor combinação." },
-  settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Taxas de parcelamento e áreas de entrega do motoboy." },
+  settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Taxas de parcelamento e cálculo de entrega por KM ou região." },
 };
 
 function AdminPage() {
