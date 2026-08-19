@@ -809,21 +809,51 @@ function OrderFormDialog({
                         <div className="relative">
                           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
                           <Input 
-                            placeholder="Buscar cliente cadastrado..." 
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              const search = val.toLowerCase();
-                              const searchDigits = val.replace(/\D/g, "");
-                              const c = clients.find((x) => 
-                                x.name.toLowerCase().includes(search) || 
-                                (searchDigits && x.whatsapp.replace(/\D/g, "").includes(searchDigits))
-                              );
-                              if (c) pickClient(c.id);
-                            }}
+                            placeholder="Buscar cliente por nome ou WhatsApp..." 
+                            onChange={(e) => setQ(e.target.value)}
+                            value={q}
                             className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" 
                           />
+                          
+                          {q.trim().length > 0 && !clientId && (
+                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-xl border border-white/10 bg-[#1B1E22] shadow-2xl backdrop-blur-xl">
+                              <ul className="max-h-[200px] overflow-y-auto py-2">
+                                {clients
+                                  .filter(c => 
+                                    c.name.toLowerCase().includes(q.toLowerCase()) || 
+                                    c.whatsapp.replace(/\D/g, "").includes(q.replace(/\D/g, ""))
+                                  )
+                                  .slice(0, 5)
+                                  .map(c => (
+                                    <li 
+                                      key={c.id} 
+                                      onClick={() => {
+                                        pickClient(c.id);
+                                        setQ("");
+                                      }}
+                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-white/5 transition-colors"
+                                    >
+                                      <div>
+                                        <div className="text-sm font-bold text-[#f1f3f5]">{c.name}</div>
+                                        <div className="text-[10px] text-[#8b9198]">{maskPhone(c.whatsapp)}</div>
+                                      </div>
+                                      <ChevronRight className="h-3 w-3 text-[#8b9198]" />
+                                    </li>
+                                  ))}
+                                {clients.filter(c => 
+                                  c.name.toLowerCase().includes(q.toLowerCase()) || 
+                                  c.whatsapp.replace(/\D/g, "").includes(q.replace(/\D/g, ""))
+                                ).length === 0 && (
+                                  <li className="px-4 py-3 text-center text-xs text-[#8b9198]">
+                                    Nenhum cliente encontrado
+                                  </li>
+                                )}
+                              </ul>
+                            </div>
+                          )}
                         </div>
-                        {clientId && (
+
+                        {clientId ? (
                           <div className="flex items-center justify-between rounded-xl bg-[#1683F7]/5 border border-[#1683F7]/20 p-4">
                             <div className="flex items-center gap-3">
                               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/40">
@@ -831,34 +861,45 @@ function OrderFormDialog({
                               </div>
                               <div>
                                 <div className="text-sm font-bold text-[#F1F3F5]">{clientName}</div>
-                                <div className="text-[10px] text-[#8b9198]">{clientPhone}</div>
+                                <div className="text-[10px] text-[#8b9198]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); }} className="text-[#8b9198] hover:text-[#F1F3F5]">Alterar</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8b9198] hover:text-[#F1F3F5]">Alterar</Button>
                           </div>
-                        )}
-                        {!clientId && (
-                          <details className="group/new-client">
+                        ) : (
+                          <details className="group/new-client" open={!q.trim()}>
                             <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 list-none">
                               <div className="flex items-center gap-3">
                                 <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
                                   <Plus className="h-4 w-4 text-[#1683F7]" />
                                 </div>
                                 <div>
-                                  <div className="text-sm font-bold text-[#f1f3f5]">Cadastrar Novo Cliente</div>
+                                  <div className="text-sm font-bold text-[#f1f3f5]">Novo Cadastro</div>
                                 </div>
                               </div>
                               <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
                             </summary>
                             <div className="p-6 pt-4 space-y-4 animate-in fade-in">
                               <div className="grid gap-4 sm:grid-cols-2">
-                                <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nome Completo" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                                <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="Telefone" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
+                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
+                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                </div>
                               </div>
                               {!createViaLink && (
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                  <Input value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="CPF" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                                  <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
+                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
+                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  </div>
                                 </div>
                               )}
                             </div>
