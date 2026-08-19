@@ -69,10 +69,10 @@ function StepIndicator({ current }: { current: number }) {
         <div key={step} className="flex flex-1 items-center">
           <div className="flex flex-col items-center gap-2 relative z-10">
             <div className={cn(
-              "h-9 w-9 rounded-lg flex items-center justify-center text-xs font-bold transition-all duration-300",
+              "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
               i < current ? "bg-[#3B82F6] text-white" : 
               i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
-              "bg-white/5 text-[#8b9198] border border-white/10"
+              "bg-[#121519] text-[#A7ADB5] border border-[#282D33]"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
@@ -84,7 +84,7 @@ function StepIndicator({ current }: { current: number }) {
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className="flex-1 h-[2px] mx-2 bg-white/5 relative top-[-10px]">
+            <div className="flex-1 h-[2px] mx-2 bg-[#282D33] relative top-[-10px]">
               <div className={cn(
                 "h-full bg-[#3B82F6] transition-all duration-500",
                 i < current ? "w-full" : "w-0"
@@ -103,9 +103,9 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-white/40">{title}</h3>
+        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#A7ADB5]">{title}</h3>
         {description && <p className="mt-1 text-[11px] text-[#8b9198]/80">{description}</p>}
-        <div className="mt-3 h-px bg-white/5" />
+        <div className="mt-3 h-px bg-[#282D33]" />
       </div>
       <div className="space-y-4">
         {children}
@@ -207,7 +207,7 @@ export function OrdersTab() {
   };
 
   return (
-    <div className="space-y-6 text-[#a1a7ae]">
+    <div className="space-y-6 text-[#A7ADB5]">
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -237,15 +237,15 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-[#A7ADB5] border border-dashed border-[#282D33] !bg-[#121519] !rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
             <div key={week} className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{week}</h3>
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-[#282D33]" />
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">{week}</h3>
+                <div className="h-px flex-1 bg-[#282D33]" />
               </div>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {weekOrders.map((o) => {
@@ -257,7 +257,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-white/5 font-bold text-xs text-white/40">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-[#282D33] font-bold text-xs text-[#A7ADB5]">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -268,14 +268,14 @@ export function OrdersTab() {
                             </div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right !rounded-lg" />
+                            <StatusBadge status={o.status} className="scale-90 origin-right !rounded-md" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8b9198]">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3">
+                        <div className="mt-4 flex items-center justify-between border-t border-[#282D33] pt-3">
                           <div className="num text-xs font-bold text-[#f1f3f5]">
                             {brl(o.total)}
                             {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-white/40">−{brl(o.discountAmount)}</span>}
@@ -294,7 +294,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-lg border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
