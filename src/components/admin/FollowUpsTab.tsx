@@ -114,7 +114,7 @@ export function FollowUpsTab() {
   };
 
   return (
-    <div className="space-y-6 text-[#a1a7ae]">
+    <div className="space-y-6 text-[#A7ADB5]">
       <div className="toolbar-rail">
         <div className="grid flex-1 gap-3 sm:grid-cols-4">
           <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
@@ -125,12 +125,12 @@ export function FollowUpsTab() {
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-white/40">Gestão de Contatos</h2>
+        <h2 className="text-sm font-bold uppercase tracking-widest text-[#F1F3F5]">Gestão de Contatos</h2>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setManageOpen(true)} className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10">
+          <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-[#282D33] bg-[#0D0F12] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] rounded-md">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-lg shadow-lg shadow-blue-500/10 transition-all">
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-md shadow-lg shadow-blue-500/10 transition-all">
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>
@@ -212,9 +212,9 @@ function Section({
 }) {
   return (
     <div className="space-y-3">
-      <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">{title}</h3>
+      <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">{title}</h3>
       {items.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-[#8b9198] border-dashed border-white/5">{emptyLabel}</div>
+        <div className="surface p-12 text-center text-sm text-[#A7ADB5] border border-dashed border-[#282D33] !bg-[#121519] rounded-lg">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
           {items.map((r) => (
@@ -270,22 +270,22 @@ function RowItem({
 
 
   return (
-    <li className={`surface surface-hover p-4 ${muted ? "opacity-60" : ""}`}>
+    <li className={`surface surface-hover !bg-[#15181C] !border-[#282D33] p-4 ${muted ? "opacity-60" : ""}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`status-pill h-6 px-2 text-[10px] font-bold uppercase tracking-wider ${
-              status === 'overdue' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
-              status === 'due' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' :
-              status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-              'bg-white/10 text-white border-white/10'
+              <span className={`status-pill h-6 px-2 text-[10px] font-bold uppercase tracking-wider ${
+              status === 'overdue' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
+              status === 'due' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
+              status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' :
+              'bg-[#121519] text-[#A7ADB5] border border-[#282D33]'
             }`}>
               <AlarmClock className="h-3 w-3" /> {label}
             </span>
 
             <span className="truncate text-sm font-bold text-[#f1f3f5]">{name}</span>
             {!isOrder && (
-              <span className="rounded-lg bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#8b9198]">
+              <span className="rounded-md bg-[#121519] border border-[#282D33] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#A7ADB5]">
                 manual
               </span>
             )}
@@ -297,7 +297,7 @@ function RowItem({
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {row.o.items.map((it, idx) => (
-                  <li key={it.id ?? idx} className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-[#8b9198]">
+                  <li key={it.id ?? idx} className="rounded-md border border-[#282D33] bg-[#121519] px-2 py-0.5 text-[10px] text-[#A7ADB5]">
                     <span className="num font-bold text-[#f1f3f5]">{it.quantity}×</span> {it.name}
                   </li>
                 ))}
@@ -323,7 +323,7 @@ function RowItem({
               <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
             </span>
           ) : (
-            <div className="flex overflow-hidden rounded-lg shadow-lg border border-white/10">
+            <div className="flex overflow-hidden rounded-md shadow-lg border border-[#282D33]">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-1.5 bg-[#3B82F6] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#3B82F6]/90 transition-colors"
@@ -339,7 +339,7 @@ function RowItem({
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 border-white/10 bg-[#1B1E22]  rounded-lg p-1">
+                <DropdownMenuContent align="end" className="w-64 border border-[#282D33] bg-[#191D22] rounded-md p-1">
                   <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-white/40 px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-white/10 mx-1" />
                   {templates.map((t) => {
@@ -381,7 +381,7 @@ function RowItem({
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="Mais opções"
-                  className="h-9 w-9 flex items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]"
+                  className="h-9 w-9 flex items-center justify-center rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5]"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
