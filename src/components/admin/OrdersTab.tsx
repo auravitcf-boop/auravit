@@ -420,11 +420,14 @@ function OrderStatusHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] max-w-md rounded-lg shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
+      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] max-w-md rounded-lg shadow-2xl p-0 overflow-hidden">
+        <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
+          <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
+            <History className="h-5 w-5 text-[#3B82F6]" />
+            Histórico do Pedido
+          </DialogTitle>
         </DialogHeader>
-        <div className="mt-4 space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+        <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar bg-[#0D0F12]">
           {history.length === 0 ? (
             <div className="text-center py-8 text-sm text-muted-foreground">Nenhum histórico registrado.</div>
           ) : (
@@ -435,8 +438,8 @@ function OrderStatusHistoryDialog({
                   {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
                 </div>
                 <div className="pb-6">
-                  <div className="text-xs font-bold text-foreground uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">
+                  <div className="text-xs font-bold text-[#F1F3F5] uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
+                  <div className="text-[10px] text-[#737A84] mt-0.5">
                     {formatDate(h.createdAt)} às {new Date(h.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   {h.changedByName && (
@@ -478,32 +481,32 @@ function OrderLinkDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/5 max-w-md rounded-lg shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="font-display flex items-center gap-2">
+      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] max-w-md rounded-lg shadow-2xl p-0 overflow-hidden">
+        <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
+          <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
             <Link className="h-5 w-5 text-[#3B82F6]" />
             Link do Pedido
           </DialogTitle>
         </DialogHeader>
         
-        <div className="mt-6 space-y-6">
-          <div className="bg-white/5 border border-white/5 p-4 rounded-lg space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Link de acesso exclusivo</div>
+        <div className="p-6 space-y-6 bg-[#0D0F12]">
+          <div className="bg-[#121519] border border-[#282D33] p-4 rounded-md space-y-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Link de acesso exclusivo</div>
             <div className="flex gap-2">
-              <div className="flex-1 bg-[#15171A] border border-white/5 rounded-lg px-3 py-2 text-[10px] text-[#F1F3F5] truncate select-all">
+              <div className="flex-1 bg-[#0D0F12] border border-[#282D33] rounded-md px-3 py-2 text-[10px] text-[#F1F3F5] truncate select-all">
                 {orderLink}
               </div>
-              <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#3B82F6] hover:bg-[#3B82F6]/10">
+              <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#3B82F6] hover:bg-[#3B82F6]/10 rounded-md">
                 {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
           </div>
 
           <div className="space-y-3">
-            <Button onClick={shareViaWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90 text-white font-bold h-11 rounded-lg shadow-lg border-none transition-all">
+            <Button onClick={shareViaWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90 text-white font-bold h-11 rounded-md shadow-lg border-none transition-all">
               Enviar via WhatsApp
             </Button>
-            <Button variant="ghost" onClick={onClose} className="w-full text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5 rounded-lg">
+            <Button variant="ghost" onClick={onClose} className="w-full text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#121519] rounded-md h-11">
               Fechar
             </Button>
           </div>
@@ -538,7 +541,7 @@ function OrderExpanded({
       <div className="space-y-4">
         <ul className="space-y-2">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center justify-between rounded-lg bg-white/[0.03] p-3 border border-white/5">
+            <li key={it.id} className="flex items-center justify-between rounded-md bg-[#121519] p-3 border border-[#282D33]">
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#f1f3f5]">{it.name}</div>
                 <div className="num text-[10px] text-[#8b9198]">
@@ -546,10 +549,10 @@ function OrderExpanded({
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1">
-                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button>
+                <div className="flex items-center gap-1.5 rounded-md bg-[#0D0F12] p-1 border border-[#282D33]">
+                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button>
                   <span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span>
-                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button>
+                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button>
                 </div>
                 <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
               </div>
