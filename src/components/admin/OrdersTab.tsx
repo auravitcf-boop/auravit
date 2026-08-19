@@ -58,56 +58,8 @@ function parseDateInput(s: string, fallback: Date): number {
   return isNaN(d.getTime()) ? fallback.getTime() : d.getTime();
 }
 
-function OrderLinkDialog({
-  order,
-  open,
-  onClose,
-}: {
-  order: Order;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const link = `${window.location.origin}/pedido/${order.secure_token}`;
+// Helper for link dialog is defined below
 
-  const copy = () => {
-    navigator.clipboard.writeText(link);
-    toast.success("Link copiado!");
-  };
-
-  const share = () => {
-    const text = encodeURIComponent(
-      `Olá! Aqui está o link para você confirmar seu pedido: ${link}`
-    );
-    window.open(`https://wa.me/55${digitsOnly(order.clientPhone)}?text=${text}`, "_blank");
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content glass-strong max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Link className="h-5 w-5 text-[#1683F7]" />
-            Link do Pedido
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-6 py-4">
-          <div className="space-y-2">
-            <p className="text-xs text-[#A1A7AE]">Envie este link para o cliente confirmar os detalhes e o pagamento:</p>
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl p-3">
-              <code className="text-[10px] text-[#F1F3F5] break-all flex-1">{link}</code>
-              <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={copy}>
-                <Copy className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-          <Button className="w-full bg-[#1683F7] hover:bg-[#1683F7]/90 text-white font-bold" onClick={share}>
-            Enviar via WhatsApp
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
 
