@@ -24,31 +24,31 @@ export function CollapsibleSection({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22] transition-all",
+        "relative overflow-hidden rounded-md border border-[#282D33] bg-[#15181C] transition-all",
         className
       )}
     >
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-white/[0.02]"
+        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-[#191D22]"
       >
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/40 border border-white/5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#121519] text-[#A7ADB5] border border-[#282D33]">
               {icon}
             </div>
           )}
           <div>
-            <h3 className="font-display text-base font-bold text-white">{title}</h3>
+            <h3 className="font-display text-base font-bold text-[#F1F3F5]">{title}</h3>
             {description && (
-              <p className="mt-0.5 text-xs text-white/40">{description}</p>
+              <p className="mt-0.5 text-xs text-[#737A84]">{description}</p>
             )}
           </div>
         </div>
         <div
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/40 transition-transform duration-300",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] transition-transform duration-300",
             isOpen && "rotate-180"
           )}
         >
@@ -63,7 +63,7 @@ export function CollapsibleSection({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-white/5 p-6">{children}</div>
+          <div className="border-t border-[#282D33] p-6 bg-[#0D0F12]">{children}</div>
         </div>
       </div>
     </div>
