@@ -15,8 +15,9 @@
 // Todos os modelos podem ser editados, excluidos e adicionados
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
-import { ShoppingBag, User } from "lucide-react";
+import { ShoppingBag, User, ShieldCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import { cartStorage } from "@/services/storage";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -55,6 +56,8 @@ export const Route = createFileRoute("/")({
 
 function HeaderComponent() {
   const [cartCount, setCartCount] = useState(0);
+  const { isAdmin, loading: authLoading } = useAuth();
+
   useEffect(() => {
     const refresh = () => {
       const c = cartStorage.get();
@@ -70,6 +73,11 @@ function HeaderComponent() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link to="/"><Logo /></Link>
         <div className="flex items-center gap-3">
+           {!authLoading && isAdmin && (
+             <Link to="/admin" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors" title="Painel Administrativo">
+               <ShieldCheck className="h-5 w-5" />
+             </Link>
+           )}
            <Link to="/minha-conta" className="flex h-9 w-9 items-center justify-center rounded-full glass text-muted-foreground hover:text-foreground transition-colors" title="Minha Conta">
              <User className="h-5 w-5" />
            </Link>
