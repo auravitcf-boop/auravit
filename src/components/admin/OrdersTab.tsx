@@ -755,7 +755,7 @@ function OrderFormDialog({
                     />
                   </div>
                   {createViaLink && (
-                    <div className="rounded-lg bg-emerald-500/5 p-3 text-[10px] leading-relaxed text-emerald-400/80 border border-emerald-500/10">
+                    <div className="rounded-xl bg-blue-500/5 p-3 text-[10px] leading-relaxed text-[#1683F7] border border-[#1683F7]/10">
                       O pedido será criado como <strong>Aguardando Cliente</strong>. Você receberá um link exclusivo para compartilhar.
                     </div>
                   )}
