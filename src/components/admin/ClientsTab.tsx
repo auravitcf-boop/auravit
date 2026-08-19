@@ -7,9 +7,9 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
-        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
-        <div className="mt-4 h-px bg-white/10" />
+        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-white/40">{title}</h3>
+        {description && <p className="mt-1 text-[11px] text-[#8b9198]/80">{description}</p>}
+        <div className="mt-3 h-px bg-white/5" />
       </div>
       <div className="space-y-4">
         {children}
