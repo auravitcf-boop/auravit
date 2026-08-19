@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
+import { useDeliveryRules, useDeliveryBase } from "@/hooks/useDb";
+import { normalizeText } from "@/utils/format";
 import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent, Link } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -31,6 +33,8 @@ export function OrderForm({
   const [discountType, setDiscountType] = useState<DiscountType>(initial?.discountType || "none");
   const [discountValue, setDiscountValue] = useState(initial?.discountValue || 0);
   const [deliveryFee, setDeliveryFee] = useState(initial?.deliveryFee || 0);
+  const { data: deliveryRules = [] } = useDeliveryRules();
+  const { data: deliveryBase } = useDeliveryBase();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>((initial?.paymentMethod as any) || "pix");
   const [notes, setNotes] = useState(initial?.notes || "");
   const [clientSearch, setClientSearch] = useState("");
@@ -38,6 +42,41 @@ export function OrderForm({
     clients.find((c) => c.id === initial?.clientId) || null
   );
   const [createViaLink, setCreateViaLink] = useState(false);
+  const [shippingMethod, setShippingMethod] = useState<"motoboy" | "standard">("motoboy");
+
+  // Effect to auto-calculate delivery fee when client is selected
+  useEffect(() => {
+    if (!selectedClient || initial) return;
+    
+    const city = normalizeText(selectedClient.city || "");
+    const district = normalizeText(selectedClient.neighborhood || "");
+    
+    if (!city) {
+      setDeliveryFee(50); // Fallback standard
+      setShippingMethod("standard");
+      return;
+    }
+
+    const cityRules = deliveryRules.filter(r => r.isActive && normalizeText(r.city) === city);
+    cityRules.sort((a, b) => b.priority - a.priority);
+
+    const regionMatch = cityRules.find(r => r.region && normalizeText(r.region) === district);
+    if (regionMatch) {
+      setDeliveryFee(regionMatch.fee);
+      setShippingMethod("motoboy");
+      return;
+    }
+
+    const cityMatch = cityRules.find(r => r.ruleType === 'fixed' && !r.region);
+    if (cityMatch) {
+      setDeliveryFee(cityMatch.fee);
+      setShippingMethod("motoboy");
+    } else {
+      setDeliveryFee(50);
+      setShippingMethod("standard");
+    }
+  }, [selectedClient, deliveryRules, initial]);
+
 
   const filteredClients = useMemo(() => {
     if (!clientSearch.trim()) return [];
@@ -299,7 +338,19 @@ export function OrderForm({
               </Button>
             </div>
           ))}
+          {items.length > 0 && selectedClient && !initial && (
+            <div className="flex items-center gap-2 mt-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Método Sugerido:</span>
+              <span className={cn(
+                "px-2 py-0.5 rounded text-[10px] font-bold uppercase",
+                shippingMethod === "motoboy" ? "bg-[#3B82F6]/20 text-[#3B82F6]" : "bg-white/10 text-white/60"
+              )}>
+                {shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Transportadora"}
+              </span>
+            </div>
+          )}
         </div>
+
 
         {/* RESUMO */}
         <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">

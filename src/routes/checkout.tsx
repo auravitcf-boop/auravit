@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
-import { useProducts, useMyClient, useMyClientMutations, useDeliveryConfigs, useAppSettings } from "@/hooks/useDb";
+import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useDeliveryBase, useAppSettings } from "@/hooks/useDb";
 import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -59,7 +59,8 @@ function CheckoutPage() {
   const { data: products = [] } = useProducts(true);
   const { data: myClient } = useMyClient();
   const { update: updateMyClient } = useMyClientMutations();
-  const { data: deliveryConfigs = [] } = useDeliveryConfigs();
+  const { data: deliveryRules = [] } = useDeliveryRules();
+  const { data: deliveryBase } = useDeliveryBase();
   const { data: appSettings } = useAppSettings();
 
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -154,10 +155,22 @@ function CheckoutPage() {
       setDistrict(j.bairro || "");
       setCity(j.localidade || "");
       setUf((j.uf || "").toUpperCase());
+
+      // Attempt to get coordinates for better delivery calculation
+      const address = `${j.logradouro}, ${j.localidade}, ${j.uf}`;
+      const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
+      if (geoRes.ok) {
+        const geoData = await geoRes.json();
+        if (geoData && geoData[0]) {
+          setCustomerLat(Number(geoData[0].lat));
+          setCustomerLng(Number(geoData[0].lon));
+        }
+      }
     } catch {
-      // Silence CEP error
+      // Silence errors
     } finally { setCepLoading(false); }
   };
+
 
   const onCepChange = (raw: string) => {
     const masked = maskCEP(raw);
@@ -181,25 +194,66 @@ function CheckoutPage() {
 
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   
-  const motoboyConfig = useMemo(() => {
-    const c = normalizeText(city);
-    if (!c) return null;
-    return (
-      (deliveryConfigs as DeliveryConfig[]).find(
-        (cfg) => cfg.isActive && normalizeText(cfg.cityName) === c,
-      ) ?? null
-    );
-  }, [deliveryConfigs, city]);
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
 
-  const motoboyFee = motoboyConfig ? (motoboyConfig.isFree ? 0 : motoboyConfig.fee) : 0;
+  const [customerLat, setCustomerLat] = useState<number | null>(null);
+  const [customerLng, setCustomerLng] = useState<number | null>(null);
+
+  // Update customer coordinates when address changes
+  useEffect(() => {
+    if (!street || !city || !uf) return;
+    const address = `${street}, ${number}, ${city}, ${uf}`;
+    // In a real scenario, we'd use a geocoding service here. 
+    // For now, we rely on the backend provided lat/lng if we had it, 
+    // or simulate/calculate if possible. 
+    // Since we don't have a geocoding key, we'll focus on the rule-based logic.
+  }, [street, number, city, uf]);
+
+  const motoboyRule = useMemo(() => {
+    const normalizedCity = normalizeText(city);
+    const normalizedDistrict = normalizeText(district);
+    if (!normalizedCity) return null;
+
+    // Filter active rules for this city
+    const cityRules = deliveryRules.filter(r => r.isActive && normalizeText(r.city) === normalizedCity);
+    
+    // Sort by priority (higher first)
+    cityRules.sort((a, b) => b.priority - a.priority);
+
+    // 1. Try region/district match first
+    const regionMatch = cityRules.find(r => r.region && normalizeText(r.region) === normalizedDistrict);
+    if (regionMatch) return regionMatch;
+
+    // 2. Try distance rule if coordinates are available
+    if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
+      const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
+      const distanceMatch = cityRules.find(r => r.ruleType === 'distance' && r.maxDistanceKm && distance <= r.maxDistanceKm);
+      if (distanceMatch) return distanceMatch;
+    }
+
+    // 3. Fallback to general city rule (fixed type with no region)
+    return cityRules.find(r => r.ruleType === 'fixed' && !r.region) || null;
+  }, [deliveryRules, deliveryBase, city, district, customerLat, customerLng]);
+
+  const motoboyFee = motoboyRule ? motoboyRule.fee : 0;
 
   useEffect(() => {
-    if (!motoboyConfig && shippingMethod === "motoboy") {
+    if (!motoboyRule && shippingMethod === "motoboy") {
       setShippingMethod("standard");
     }
-  }, [motoboyConfig, shippingMethod]);
+  }, [motoboyRule, shippingMethod]);
 
-  const shipping = shippingMethod === "motoboy" && motoboyConfig ? motoboyFee : SHIPPING_STANDARD;
+  const shipping = shippingMethod === "motoboy" && motoboyRule ? motoboyFee : SHIPPING_STANDARD;
+
   const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
   const total = subtotal + shipping + insuranceFee;
 
@@ -452,7 +506,7 @@ function CheckoutPage() {
                       <div className="font-display text-sm font-semibold tabular-nums text-white/80">{brl(SHIPPING_STANDARD)}</div>
                     </button>
 
-                    {motoboyConfig && (
+                    {motoboyRule && (
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}

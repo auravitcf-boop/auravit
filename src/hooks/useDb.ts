@@ -314,4 +314,46 @@ export function useDeliveryConfigMutations() {
   };
 }
 
+// -------- New Delivery Rules --------
+import { 
+  listDeliveryRules, upsertDeliveryRule, deleteDeliveryRule,
+  getDeliveryBase, updateDeliveryBase 
+} from "@/services/db";
+import type { DeliveryRule, DeliveryBase } from "@/services/db";
+
+export function useDeliveryRules() {
+  return useQuery({
+    queryKey: ["delivery-rules"],
+    queryFn: listDeliveryRules,
+    staleTime: 60_000,
+  });
+}
+
+export function useDeliveryRuleMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-rules"] });
+  return {
+    upsert: useMutation({ mutationFn: (r: Partial<DeliveryRule>) => upsertDeliveryRule(r), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => deleteDeliveryRule(id), onSuccess: invalidate }),
+  };
+}
+
+export function useDeliveryBase() {
+  return useQuery({
+    queryKey: ["delivery-base"],
+    queryFn: getDeliveryBase,
+    staleTime: 60_000,
+  });
+}
+
+export function useDeliveryBaseMutation() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-base"] });
+  return useMutation({
+    mutationFn: (base: Partial<DeliveryBase>) => updateDeliveryBase(base),
+    onSuccess: invalidate,
+  });
+}
+
+
 

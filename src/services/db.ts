@@ -792,3 +792,109 @@ export async function deleteDeliveryConfig(id: string) {
 }
 
 
+
+// ---------- New Delivery System ----------
+
+export type DeliveryRule = {
+  id: string;
+  city: string;
+  region: string | null;
+  ruleType: 'distance' | 'fixed';
+  maxDistanceKm: number | null;
+  fee: number;
+  priority: number;
+  isActive: boolean;
+};
+
+export type DeliveryBase = {
+  id: number;
+  address: string | null;
+  cep: string | null;
+  number: string | null;
+  complement: string | null;
+  city: string | null;
+  state: string | null;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+function mapDeliveryRule(r: any): DeliveryRule {
+  return {
+    id: r.id,
+    city: r.city,
+    region: r.region,
+    ruleType: r.rule_type,
+    maxDistanceKm: r.max_distance_km ? Number(r.max_distance_km) : null,
+    fee: Number(r.fee),
+    priority: Number(r.priority),
+    isActive: !!r.is_active,
+  };
+}
+
+function mapDeliveryBase(r: any): DeliveryBase {
+  return {
+    id: r.id,
+    address: r.address,
+    cep: r.cep,
+    number: r.number,
+    complement: r.complement,
+    city: r.city,
+    state: r.state,
+    latitude: r.latitude ? Number(r.latitude) : null,
+    longitude: r.longitude ? Number(r.longitude) : null,
+  };
+}
+
+export async function listDeliveryRules(): Promise<DeliveryRule[]> {
+  const { data, error } = await supabase.from("delivery_rules").select("*").order("priority", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(mapDeliveryRule);
+}
+
+export async function upsertDeliveryRule(rule: Partial<DeliveryRule>): Promise<DeliveryRule> {
+  const row = {
+    city: rule.city,
+    region: rule.region,
+    rule_type: rule.ruleType,
+    max_distance_km: rule.maxDistanceKm,
+    fee: rule.fee,
+    priority: rule.priority,
+    is_active: rule.isActive,
+  };
+  if (rule.id) {
+    const { data, error } = await supabase.from("delivery_rules").update(row).eq("id", rule.id).select().single();
+    if (error) throw error;
+    return mapDeliveryRule(data);
+  }
+  const { data, error } = await supabase.from("delivery_rules").insert(row).select().single();
+  if (error) throw error;
+  return mapDeliveryRule(data);
+}
+
+export async function deleteDeliveryRule(id: string) {
+  const { error } = await supabase.from("delivery_rules").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getDeliveryBase(): Promise<DeliveryBase> {
+  const { data, error } = await supabase.from("delivery_base").select("*").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  if (!data) return { id: 1, address: null, cep: null, number: null, complement: null, city: null, state: null, latitude: null, longitude: null };
+  return mapDeliveryBase(data);
+}
+
+export async function updateDeliveryBase(base: Partial<DeliveryBase>): Promise<DeliveryBase> {
+  const row = {
+    address: base.address,
+    cep: base.cep,
+    number: base.number,
+    complement: base.complement,
+    city: base.city,
+    state: base.state,
+    latitude: base.latitude,
+    longitude: base.longitude,
+  };
+  const { data, error } = await supabase.from("delivery_base").update(row).eq("id", 1).select().single();
+  if (error) throw error;
+  return mapDeliveryBase(data);
+}
