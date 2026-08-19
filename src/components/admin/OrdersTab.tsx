@@ -773,9 +773,9 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-3xl overflow-hidden p-0 rounded-lg shadow-2xl">
+      <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] max-h-[92vh] max-w-3xl overflow-hidden p-0 rounded-lg shadow-2xl">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5">
+          <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#0D0F12] px-6 py-5">
             <div className="flex items-center justify-between">
               <div>
                 <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
@@ -789,14 +789,14 @@ function OrderFormDialog({
           </DialogHeader>
 
 
-          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-[#0D0F12] px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-12">
               {/* ETAPAS */}
               <div className="min-h-[400px]">
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-lg border border-white/10 bg-[#1B1E22] p-4 space-y-3 shadow-lg">
+                      <div className="rounded-lg border border-[#282D33] bg-[#15181C] p-4 space-y-3 shadow-lg">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3B82F6]/10 text-[#3B82F6]">
