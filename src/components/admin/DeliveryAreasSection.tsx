@@ -230,7 +230,11 @@ export function DeliveryAreasSection() {
             <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} placeholder="0" className={FIELD} />
           </div>
           <div className="flex items-end lg:col-span-2">
-            <Button onClick={addRule} disabled={upsertRule.isPending} className="w-full gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10">
+            <Button 
+              onClick={addRule} 
+              disabled={upsertRule.isPending} 
+              className="w-full h-10 gap-2 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/10 transition-all"
+            >
               {upsertRule.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Adicionar Regra
             </Button>
