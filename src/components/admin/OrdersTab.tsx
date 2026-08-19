@@ -764,40 +764,66 @@ function OrderFormDialog({
 
               {/* CLIENTE */}
               <Section title="Cliente">
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-1">
+                <div className="space-y-4">
+                  <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                    <Select value={clientId ?? "__none"} onValueChange={(v) => v === "__none" ? (setClientId(null), setClientName(""), setClientPhone("")) : pickClient(v)}>
-                      <SelectTrigger className="h-11 border-white/10 bg-white/5 pl-9 text-[#f1f3f5] focus:bg-white/10">
-                        <SelectValue placeholder="Buscar cliente existente..." />
-                      </SelectTrigger>
-                      <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
-                        <SelectItem value="__none" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Novo Cliente (Preencher abaixo)</SelectItem>
-                        {clients.map((c) => (<SelectItem key={c.id} value={c.id} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{c.name} — {c.whatsapp}</SelectItem>))}
-                      </SelectContent>
-                    </Select>
+                    <Input 
+                      placeholder="Buscar cliente cadastrado por nome ou WhatsApp..." 
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const search = val.toLowerCase();
+                        const searchDigits = val.replace(/\D/g, "");
+                        const c = clients.find((x) => 
+                          x.name.toLowerCase().includes(search) || 
+                          (searchDigits && x.whatsapp.replace(/\D/g, "").includes(searchDigits))
+                        );
+                        if (c) pickClient(c.id);
+                      }}
+                      className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198]" 
+                    />
                   </div>
-                  <Button
-                    variant="outline"
-                    onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber(""); setComplement(""); setNeighborhood(""); setCity(""); setState(""); }}
-                    className="h-11 gap-2 rounded-xl border-white/10 bg-white/5 text-[#f1f3f5] hover:bg-white/10"
-                  >
-                    <UserPlus className="h-4 w-4" /> Novo
-                  </Button>
-                </div>
+                  
+                  {clientId && (
+                    <div className="flex items-center justify-between rounded-xl bg-[#1683F7]/5 border border-[#1683F7]/20 p-4 animate-in fade-in zoom-in-95">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/40">
+                          <User className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold text-[#F1F3F5]">{clientName}</div>
+                          <div className="text-[10px] text-[#8b9198]">{clientPhone}</div>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); }} className="text-[#8b9198] hover:text-[#F1F3F5]">
+                        Alterar
+                      </Button>
+                    </div>
+                  )}
 
-                {(
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 animate-in fade-in slide-in-from-top-2">
-
-                    <div className="space-y-4">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
-                          <div className="relative">
-                            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                            <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                  {!clientId && (
+                    <details className="group/new-client">
+                      <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors list-none">
+                        <div className="flex items-center gap-3">
+                          <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                            <Plus className="h-4 w-4 text-[#1683F7]" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-bold text-[#f1f3f5]">Cadastrar Novo Cliente</div>
+                            <div className="text-[10px] text-[#8b9198]">Se o cliente não existir, clique aqui</div>
                           </div>
                         </div>
+                        <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
+                      </summary>
+                      
+                      <div className="p-6 pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div className="space-y-1">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
+                            <div className="relative">
+                              <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                              <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                            </div>
+                          </div>
                         <div className="space-y-1">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Telefone</Label>
                           <div className="relative">
