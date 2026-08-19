@@ -338,7 +338,19 @@ export function OrderForm({
               </Button>
             </div>
           ))}
+          {items.length > 0 && selectedClient && !initial && (
+            <div className="flex items-center gap-2 mt-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Método Sugerido:</span>
+              <span className={cn(
+                "px-2 py-0.5 rounded text-[10px] font-bold uppercase",
+                shippingMethod === "motoboy" ? "bg-[#3B82F6]/20 text-[#3B82F6]" : "bg-white/10 text-white/60"
+              )}>
+                {shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Transportadora"}
+              </span>
+            </div>
+          )}
         </div>
+
 
         {/* RESUMO */}
         <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">
