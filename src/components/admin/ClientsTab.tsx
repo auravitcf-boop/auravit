@@ -210,7 +210,7 @@ export function ClientsTab() {
             <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
-                <Section title="Dados Pessoais">
+                <Section title="Dados Pessoais" description="Informações de identificação básica">
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
