@@ -446,6 +446,8 @@ function OrderLinkDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
 
 // ---------- Expanded order (edit discounts) ----------
 function OrderExpanded({
