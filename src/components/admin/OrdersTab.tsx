@@ -855,6 +855,7 @@ function OrderFormDialog({
                           </div>
                         </div>
                       </div>
+                      )}
 
                       {!createViaLink && (
                         <>
