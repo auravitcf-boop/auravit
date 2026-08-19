@@ -112,12 +112,12 @@ function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="grid min-h-screen place-items-center p-6">
-        <div className="glass max-w-md rounded-3xl p-10 text-center">
+        <div className="bg-[#1B1E22] border border-white/10 max-w-md rounded-lg p-10 text-center shadow-2xl">
           <h1 className="font-display text-2xl">Acesso restrito</h1>
           <p className="mt-2 text-sm text-muted-foreground">Sua conta ({user?.email}) ainda não tem permissão de admin. Peça a um admin existente para promover.</p>
           <button
             onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}
-            className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground"
+            className="mt-6 rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >Sair</button>
         </div>
       </div>
@@ -160,7 +160,7 @@ function AdminPage() {
                 >
                   <Settings2 className="h-4 w-4" />
                 </button>
-                <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white">
+                <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white">
                   Loja <ArrowUpRight className="h-3 w-3" />
                 </Link>
                 <button
@@ -193,7 +193,7 @@ function AdminPage() {
                 </div>
                 <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-white/50">{meta.subtitle}</p>
               </div>
-              <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />

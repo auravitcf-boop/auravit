@@ -104,7 +104,7 @@ export function SettingsTab() {
 
   if (error) {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-7">
+      <div className="relative overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)]  sm:p-7">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-300" />
           <div>
@@ -124,7 +124,7 @@ export function SettingsTab() {
         description="Defina as taxas para pagamentos via Cartão."
       >
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.04] border border-white/5">
               <Label className="text-[14px] text-white/80 font-medium">Débito</Label>
               <div className="relative w-32">
                 <Input
@@ -138,7 +138,7 @@ export function SettingsTab() {
             </div>
             
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
+              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.04] border border-white/5">
                 <Label className="text-[14px] text-white/80 font-medium">Crédito {n}x</Label>
                 <div className="relative w-32">
                   <Input
@@ -155,7 +155,7 @@ export function SettingsTab() {
 
           <div className="mt-8 flex justify-end">
             <Button
-              className="rounded-full px-8 h-10 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
+              className="rounded-lg px-8 h-10 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
               onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
               disabled={updateFees.isPending}
             >

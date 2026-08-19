@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 const CARD =
-  "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:p-7";
+  "relative overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)]  sm:p-7";
 
 interface CollapsibleSectionProps {
   icon: ReactNode;
@@ -29,7 +29,7 @@ export function CollapsibleSection({
         className="flex w-full items-center justify-between gap-4 text-left"
       >
         <div className="flex items-center gap-3">
-          <span className="icon-tile grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
+          <span className="icon-tile grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/[0.05]">
             {icon}
           </span>
           <div>

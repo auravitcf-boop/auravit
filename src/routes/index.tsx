@@ -1,18 +1,76 @@
-// Execute esta instrucao no projeto: Analise os anexos enviados. 
-
-// Exemplo: 
-// >> Confirmação de Pedido 
-// Ao clicar, enviar/copiar modelo de mensagem:
-// Olá Gabriele! 👋
-// Recebemos seu pedido na Auravit. Segue o resumo:
-// * 1x Tirzec 15mg · Caixa — R$ 990,00
-// Subtotal: R$ 990,00
-// Frete: R$ 100,00
-// Total: R$ 1.090,00
-// Aguardamos a confirmação para prosseguir com o seu pedido! 💚
-// >> Saiu para entrega 
-// Mensagem avisando que já saiu para entrega 
-// Todos os modelos podem ser editados, excluidos e adicionados
+/**
+ * Execute esta instrucao no projeto: Faça uma **auditoria visual completa** em toda a aplicação e padronize **100% das interfaces das rotas `/admin` e `/rotas`** seguindo EXATAMENTE o novo padrão visual **Charcoal Dark minimalista** que já foi aplicado.
+ *
+ * ### OBJETIVO PRINCIPAL
+ * O objetivo NÃO é criar um novo design.
+ * O objetivo é **identificar todos os componentes, telas, formulários, modais, cards, botões, inputs, seletores, tabelas e elementos que ainda estejam utilizando o visual antigo e substituí-los pelo padrão visual atual**.
+ * Use como referência visual os componentes que já estão corretos no novo design.
+ * **Não altere a identidade visual atual para outro estilo. Não introduza novos padrões visuais.**
+ *
+ * ---
+ *
+ * ## 1. PADRÃO VISUAL OBRIGATÓRIO
+ * Toda a área `/admin` e `/rotas` deve seguir rigorosamente estas regras:
+ * ### Cores
+ * * Fundo principal: `#15171A`
+ * * Superfícies / cards: `#1B1E22`
+ * * Cor primária / ações: `#3B82F6`
+ * * Bordas: `border-white/5`
+ * * Textos principais: branco / alto contraste
+ * * Textos secundários: tons suaves de cinza
+ * ### Bordas e cantos
+ * * Usar **8px de border-radius (`rounded-lg`)**
+ * * Evitar elementos excessivamente arredondados
+ * * NÃO utilizar `rounded-full` em botões, inputs, cards ou componentes que não sejam realmente circulares
+ * * Remover visual de "pill"
+ * * Utilizar bordas finas e discretas de aproximadamente `1px`
+ * ### Estilo geral
+ * O visual deve ser: Minimalista, Flat, Profissional, Premium, Organizado, Moderno, Consistente.
+ * Sem excesso de sombras, glassmorphism, gradientes desnecessários, elementos "bubbly".
+ *
+ * ---
+ *
+ * # 2. AUDITORIA COMPLETA
+ * Percorra TODAS as telas em `/admin/*` e `/rotas/*`.
+ * Verifique individualmente: Páginas, Modais, Formulários, Cards, Tabelas, Inputs, etc.
+ *
+ * ---
+ *
+ * # 3. CORREÇÃO ESPECÍFICA — "NOVO PEDIDO"
+ * O componente **"Novo Cadastro"** deve ser completamente atualizado para o novo padrão.
+ *
+ * ---
+ * # 4. NOVO CADASTRO
+ * Todos os campos (Nome, Telefone, CEP, etc.) devem usar o padrão visual atual.
+ *
+ * ---
+ * # 5. ADMINISTRAÇÃO
+ * Dashboard, Operação, Pedidos, Clientes, Produtos, Configurações. Todos devem ser consistentes.
+ *
+ * ---
+ * # 6. ROTAS / LOGÍSTICA
+ * O `/rotas` deve ter exatamente a mesma linguagem visual do `/admin`.
+ *
+ * ---
+ * # 7. COMPONENTES COMPARTILHADOS
+ * Padronize componentes reutilizados.
+ *
+ * ---
+ * # 8. IMPORTANTE — NÃO ALTERAR FUNCIONALIDADES
+ * Apenas ajustes de interface.
+ *
+ * ---
+ * # 9. REGRA DE CONSISTÊNCIA
+ * Se um componente já possui o novo visual correto, use-o como referência.
+ *
+ * ---
+ * # 10. VERIFICAÇÃO FINAL
+ * Garantir que tudo segue o padrão Charcoal Dark minimalista.
+ *
+ * // Exemplo: 
+ * // >> Confirmação de Pedido 
+ * // Olá Gabriele! 👋 ...
+ */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { ShoppingBag, User, ShieldCheck } from "lucide-react";
@@ -102,7 +160,7 @@ function CatalogHero() {
       <div className="container mx-auto px-4">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#1683F7] via-[#0060c0] to-[#00c0a0] p-8 sm:p-12 md:p-16 shadow-[0_20px_50px_-20px_rgba(22,131,247,0.5)]">
           <div className="relative z-10 max-w-2xl">
-            <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase backdrop-blur-md mb-6">
+            <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase  mb-6">
               Catálogo Oficial
             </span>
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl mb-6">
@@ -161,7 +219,7 @@ function ProductGridComponent() {
       <div className="flex flex-col gap-8 md:flex-row">
         {/* Filters Sidebar */}
         <aside className="w-full md:w-64 shrink-0 space-y-6">
-          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl">
+          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm ">
             <div className="flex items-center gap-2 mb-6">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -209,7 +267,7 @@ function ProductGridComponent() {
             </div>
             
             <div className="flex flex-wrap items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-white/60 bg-white/70 px-4 py-2 text-xs backdrop-blur-xl">
+              <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-white/60 bg-white/70 px-4 py-2 text-xs ">
                 <span className="text-muted-foreground">Exibindo {filteredProducts.length} de {products.length}</span>
               </div>
               <div className="flex items-center gap-2">

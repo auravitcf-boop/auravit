@@ -161,7 +161,7 @@ export function ClientsTab() {
           <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
               <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/[0.03]">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/5 text-sm font-bold text-white/40">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/5 text-sm font-bold text-white/40">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -188,15 +188,15 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 ">
               <div className="flex items-center justify-between">
                 <div>
                   <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
                   <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-full hover:bg-white/10">
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10">
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -307,10 +307,10 @@ export function ClientsTab() {
               </div>
             </div>
 
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex w-full items-center justify-between">
                 <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-xl bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">
+                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white shadow-lg border border-white/10 hover:bg-white/15 transition-all">
                   {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
                 </Button>
               </div>

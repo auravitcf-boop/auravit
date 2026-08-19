@@ -335,7 +335,7 @@ function CheckoutPage() {
 
   return (
     <div className="min-h-screen admin-shell">
-      <header className="border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl sticky top-0 z-30">
+      <header className="border-b border-white/5 bg-[#111316]/80  sticky top-0 z-30">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao catálogo"><Logo /></Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
@@ -587,7 +587,7 @@ function CheckoutPage() {
                     Entrar / criar conta
                   </Button>
                 ) : (
-                  <Button onClick={submit} disabled={busy} className="mt-4 w-full bg-white/10 text-white border border-white/10 hover:bg-white/15 shadow-lg backdrop-blur-sm">
+                  <Button onClick={submit} disabled={busy} className="mt-4 w-full bg-white/10 text-white border border-white/10 hover:bg-white/15 shadow-lg -sm">
                     {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
                     Finalizar via WhatsApp
                   </Button>

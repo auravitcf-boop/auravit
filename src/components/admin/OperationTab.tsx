@@ -96,7 +96,7 @@ export function OperationTab() {
       </div>
 
       {aguardandoContato.length > 0 && (
-        <section className="glass rounded-2xl p-5 border border-orange-500/20 bg-orange-500/5">
+        <section className="rounded-lg p-5 border border-orange-500/20 bg-orange-500/5">
           <div className="mb-3 flex items-center gap-2">
             <MessageCircle className="h-4 w-4 text-orange-400" />
             <h3 className="font-display text-sm font-semibold text-orange-200">Atenção: Clientes sem contato (+30min)</h3>
@@ -124,12 +124,12 @@ export function OperationTab() {
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
-            <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <div key={r.id} className="rounded-lg border border-white/10 bg-white/[0.04] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#f1f3f5]">{r.delivererName || "Sem entregador"}</span>
                 <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-1 overflow-hidden rounded-lg bg-white/10">
                 <div className="h-full bg-white/40" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
               </div>
             </div>
@@ -158,7 +158,7 @@ function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: strin
     <div className="surface surface-hover p-4 transition-all duration-300">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
-        <span className="icon-tile !h-7 !w-7 !rounded-full bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
+        <span className="icon-tile !h-7 !w-7 !rounded-lg bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
       </div>
       <div className="num mt-2 text-2xl font-bold tracking-tight text-[#f1f3f5]">{value}</div>
     </div>
@@ -178,7 +178,7 @@ function Column({
     <section className="surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-white/5 text-white/40">{icon}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-white/40">{icon}</span>
           <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
         </div>
         <span className="num text-xs text-[#8b9198]">{orders.length}</span>
@@ -210,7 +210,7 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-xl border border-white/10 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
+    <li className="rounded-lg border border-white/10 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>
@@ -231,10 +231,10 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-white/10 bg-[#1B1E22] text-xs text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-8 border-white/10 bg-[#1B1E22] text-xs text-[#f1f3f5] rounded-lg transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
+            <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
               <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white">Sem entregador</SelectItem>
               {activeDeliverers.map((d) => (
                 <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-white/10 focus:text-white">
@@ -258,21 +258,21 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-[#1B1E22] text-[11px] text-[#f1f3f5] backdrop-blur-md transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
+            <SelectTrigger className="h-7 w-[110px] border-white/10 bg-[#1B1E22] text-[11px] text-[#f1f3f5] rounded-lg transition-all hover:bg-white/[0.06] focus:ring-1 focus:ring-white/20">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
-              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">---</SelectItem>
-              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+            <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
+              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">---</SelectItem>
+              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
-              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
-              <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
               </SelectItem>
-              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-xl">
+              <SelectItem value="dinheiro" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
                 <div className="flex items-center gap-2"><Banknote className="h-3 w-3 text-amber-400" /> {PAYMENT_LABELS.dinheiro}</div>
               </SelectItem>
             </SelectContent>
@@ -285,7 +285,7 @@ function OrderCard({
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px] bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg"
+          size="sm" className="h-7 text-[11px] bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg rounded-lg"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}
@@ -365,16 +365,16 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-full border-white/10 px-2 text-[10.5px] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+          className="h-6 gap-1 rounded-lg border-white/10 px-2 text-[10.5px] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1 shadow-2xl">
+      <DropdownMenuContent align="end" className="w-60 border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
         <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-white/10" />
         {MSG_TEMPLATES.map((tpl) => (
-          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-xl">
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-lg">
             {tpl.label}
           </DropdownMenuItem>
         ))}

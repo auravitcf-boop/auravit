@@ -130,14 +130,14 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content glass-strong w-64 border-white/10">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 border-white/10">
           <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
             Modelos de Mensagem
           </div>
           {templates.map((t) => (
             <div key={t.id} className="group flex items-center pr-1">
               <DropdownMenuItem 
-                className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5]"
+                className="flex-1 focus:bg-white/5 focus:text-[#f1f3f5] rounded-lg"
                 onClick={() => handleSend(t.content)}
               >
                 <MessageCircle className="mr-2 h-3.5 w-3.5 text-white/40" />
@@ -161,7 +161,7 @@ export function OrderMessageDropdown({
           ))}
           <DropdownMenuSeparator className="bg-white/5" />
           <DropdownMenuItem 
-            className="text-white/60 focus:bg-white/5 focus:text-white"
+            className="text-white/60 focus:bg-white/5 focus:text-white rounded-lg"
             onClick={() => setIsAdding(true)}
           >
             <Plus className="mr-2 h-3.5 w-3.5" />
@@ -180,7 +180,7 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content glass-strong max-w-md">
+        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-w-md">
           <DialogHeader>
             <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
           </DialogHeader>

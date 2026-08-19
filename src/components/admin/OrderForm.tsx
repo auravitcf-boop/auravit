@@ -103,17 +103,17 @@ export function OrderForm({
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-[#1B1E22] border border-[#1683F7]/20 p-4 rounded-xl space-y-3">
+          <div className="bg-[#1B1E22] border border-[#3B82F6]/20 p-4 rounded-xl space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Link className="h-4 w-4 text-[#1683F7]" />
+                <Link className="h-4 w-4 text-[#3B82F6]" />
                 <span className="text-sm font-bold">Pedido por Link</span>
               </div>
               <button 
                 onClick={() => setCreateViaLink(!createViaLink)}
                 className={cn(
                   "w-10 h-5 rounded-full transition-colors relative",
-                  createViaLink ? "bg-[#1683F7]" : "bg-white/10"
+                  createViaLink ? "bg-[#3B82F6]" : "bg-white/10"
                 )}
               >
                 <div className={cn(
@@ -157,10 +157,10 @@ export function OrderForm({
               </div>
               
               <details className="group/new-client">
-                <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors list-none">
+                <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-lg cursor-pointer hover:bg-white/5 transition-colors list-none">
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
-                      <Plus className="h-4 w-4 text-[#1683F7]" />
+                    <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
+                      <Plus className="h-4 w-4 text-[#3B82F6]" />
                     </div>
                     <div>
                       <div className="text-sm font-bold">Cadastrar Novo Cliente</div>
@@ -224,7 +224,7 @@ export function OrderForm({
           ) : (
             <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center">
+                <div className="h-10 w-10 rounded-lg bg-white/5 flex items-center justify-center">
                   <User className="h-5 w-5 text-white/40" />
                 </div>
                 <div>
@@ -401,7 +401,7 @@ export function OrderForm({
             className={cn(
               "font-bold px-8 shadow-lg border",
               createViaLink 
-                ? "bg-[#1683F7] hover:bg-[#1683F7]/90 text-white border-[#1683F7]/20"
+                ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white border-[#3B82F6]/20"
                 : "bg-white/10 hover:bg-white/15 text-white border-white/10"
             )}
             onClick={handleCreateOrder}
@@ -427,7 +427,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </Button>
 
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2 backdrop-blur-xl rounded-2xl shadow-2xl z-[9999]">
+      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2  rounded-lg shadow-2xl z-[9999]">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
           <input 

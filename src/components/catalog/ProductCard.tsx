@@ -68,7 +68,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.03] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-white/85 hover:shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.03]  transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-white/85 hover:shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
     >
       {/* Media */}
       <div className="relative aspect-square overflow-hidden bg-secondary/30">
@@ -95,7 +95,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           onClick={toggleFav}
           aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           aria-pressed={isFav}
-          className={`absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm backdrop-blur transition hover:bg-white ${
+          className={`absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm  transition hover:bg-white ${
             isFav ? "text-rose-500" : "text-muted-foreground"
           }`}
         >
@@ -115,7 +115,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         />
 
         {!product.available && (
-          <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 backdrop-blur-[1px]">
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 -[1px]">
             <span className="rounded-md bg-white/95 px-3 py-1 text-[11px] font-semibold text-foreground">
               Indisponível no momento
             </span>

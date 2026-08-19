@@ -52,7 +52,7 @@ export function LgpdBanner() {
       aria-label="Aviso de privacidade e uso de dados (LGPD)"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-center px-3 pb-3 sm:px-6 sm:pb-6"
     >
-      <div className="pointer-events-auto flex w-full max-w-3xl items-start gap-3 rounded-2xl border border-white/60 bg-white/85 p-4 shadow-[0_20px_60px_-20px_rgba(0,96,192,0.35)] backdrop-blur-xl sm:items-center sm:gap-4 sm:p-5 animate-fade-in">
+      <div className="pointer-events-auto flex w-full max-w-3xl items-start gap-3 rounded-2xl border border-white/60 bg-white/85 p-4 shadow-[0_20px_60px_-20px_rgba(0,96,192,0.35)]  sm:items-center sm:gap-4 sm:p-5 animate-fade-in">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full gradient-brand text-primary-foreground shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.55)]">
           <ShieldCheck className="h-5 w-5" />
         </span>

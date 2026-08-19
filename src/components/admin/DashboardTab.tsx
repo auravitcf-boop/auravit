@@ -49,7 +49,7 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-white/[0.02]">
+    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-white/[0.04]">
       <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/20">{label}</p>
       <div className="num mt-1 truncate text-base font-bold text-white/90">{value}</div>
     </div>
@@ -140,14 +140,14 @@ export function DashboardTab() {
           </header>
           {orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <div className="mb-4 rounded-lg bg-white/[0.02] p-4 text-white/10">
+              <div className="mb-4 rounded-lg bg-white/[0.04] p-4 text-white/10">
                 <ShoppingCart size={40} />
               </div>
               <p className="text-base font-medium text-white/80">Nenhum pedido registrado ainda</p>
               <p className="mt-1 text-sm text-white/30">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg -sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
@@ -157,7 +157,7 @@ export function DashboardTab() {
               {orders.slice(0, 10).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-xs font-semibold text-white/40">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/5 text-xs font-semibold text-white/40">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -191,7 +191,7 @@ export function DashboardTab() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Catálogo</p>
                 <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-white">Categorias</h3>
               </div>
-              <span className="rounded-full bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
+              <span className="rounded-lg bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-white/40">{products.length} itens</span>
             </header>
             <CategoryBars products={products} />
           </div>
@@ -225,8 +225,8 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-white/60">{cat}</span>
             <span className="num text-white/40">{n}</span>
           </div>
-          <div className="h-1 rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
+          <div className="h-1 rounded-lg bg-white/10">
+            <div className="h-full rounded-lg bg-white/20 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}

@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#1B1E22] [&>option]:text-white";
+  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03]  px-3 text-sm text-foreground outline-none focus:border-white/25 transition-all duration-200 hover:bg-white/[0.05] [&>option]:bg-[#1B1E22] [&>option]:text-white";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -177,7 +177,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="glass-panel space-y-5 rounded-3xl p-5">
+        <div className="bg-[#1B1E22] border border-white/5 rounded-lg space-y-5 rounded-lg p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -211,7 +211,7 @@ export function RoutesTab() {
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <div key={i} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
@@ -269,7 +269,7 @@ export function RoutesTab() {
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
       ) : routes.length === 0 ? (
-        <div className="glass-panel rounded-3xl p-10 text-center">
+        <div className="bg-[#1B1E22] border border-white/5 rounded-lg rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-display">Nenhuma rota criada</p>
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
@@ -280,7 +280,7 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="glass-panel rounded-3xl p-5">
+              <div key={r.id} className="bg-[#1B1E22] border border-white/5 rounded-lg rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1">
                       <Button size="sm" variant="ghost" className="h-8 rounded-xl px-2.5 text-[11px]" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);
@@ -313,7 +313,7 @@ export function RoutesTab() {
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-2xl border-white/10 bg-[#1B1E22] backdrop-blur-xl">
+                        <DropdownMenuContent align="end" className="w-56 rounded-lg border-white/10 bg-[#1B1E22] ">
                           <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Segurança do Link</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-white/10" />
                           <DropdownMenuItem 
@@ -326,7 +326,7 @@ export function RoutesTab() {
                           <div className="px-2 py-2">
                             <Label className="mb-1.5 block text-[10px] uppercase text-white/40">Expiração</Label>
                             <select 
-                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5 backdrop-blur-md px-2 text-[11px] outline-none transition-all hover:bg-white/10"
+                              className="h-8 w-full rounded-lg border border-white/10 bg-white/5  px-2 text-[11px] outline-none transition-all hover:bg-white/10"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -415,7 +415,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-full border-white/10 bg-white/5 text-[11px] font-bold uppercase tracking-wider text-[#A1A7AE] hover:bg-white/10 hover:text-white">
+        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg border-white/10 bg-white/5 text-[11px] font-bold uppercase tracking-wider text-[#A1A7AE] hover:bg-white/10 hover:text-white">
           <UserCog className="h-3.5 w-3.5" /> Acesso dos Entregadores
         </Button>
       </DialogTrigger>
@@ -443,7 +443,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Entregadores Ativos</Label>
             <div className="max-h-48 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
               {deliverers.map((d) => (
-                <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.04]">
+                <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.04]">
                   <div>
                     <div className="text-sm font-bold">{d.name}</div>
                     <div className="text-[10px] text-[#8b9198]">{d.phone}</div>

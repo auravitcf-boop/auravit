@@ -59,7 +59,7 @@ export function ProductsSection() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white/5 border border-white/10 px-4 py-3 text-[12px] text-white/40">
+      <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3 text-[12px] text-white/40">
         Os produtos vêm do <span className="font-semibold text-foreground">Catálogo</span>. Para adicionar, editar ou remover produtos, use a aba <span className="font-semibold text-foreground">Produtos</span> do painel.
       </div>
 
@@ -149,7 +149,7 @@ function PricesDialog({
 
   return (
     <Dialog open={!!product} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="glass-strong max-w-xl">
+      <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-w-xl">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Preços — {product?.name}</DialogTitle>
         </DialogHeader>

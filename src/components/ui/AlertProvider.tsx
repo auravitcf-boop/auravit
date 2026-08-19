@@ -141,7 +141,7 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className={cn(
-          "max-w-[400px] overflow-hidden rounded-[2.5rem] border-white/10 bg-[#1B1E22] p-0 backdrop-blur-[32px] transition-all duration-300",
+          "max-w-[400px] overflow-hidden rounded-[2.5rem] border-white/10 bg-[#1B1E22] p-0 -[32px] transition-all duration-300",
           currentStyle.glow
         )}>
           <div className={cn(

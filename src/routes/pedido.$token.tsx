@@ -53,7 +53,7 @@ function OrderLinkPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F8F9FA]">
-        <div className="animate-pulse text-[#1683F7] font-bold">Carregando pedido...</div>
+        <div className="animate-pulse text-[#3B82F6] font-bold">Carregando pedido...</div>
       </div>
     );
   }
@@ -64,7 +64,7 @@ function OrderLinkPage() {
         <Logo size={40} className="mb-8" />
         <h1 className="text-2xl font-bold text-[#15171A]">Pedido não encontrado</h1>
         <p className="text-[#A1A7AE] mt-2">O link pode ter expirado ou o código está incorreto.</p>
-        <Button className="mt-6 bg-[#1683F7]" onClick={() => window.location.href = '/'}>
+        <Button className="mt-6 bg-[#3B82F6]" onClick={() => window.location.href = '/'}>
           Ir para o início
         </Button>
       </div>
@@ -94,17 +94,17 @@ function OrderLinkPage() {
         {step !== 'success' && (
           <div className="flex items-center justify-between mb-8">
             <div className="flex flex-col items-center gap-1">
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'summary' ? 'bg-[#1683F7] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>1</div>
+              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'summary' ? 'bg-[#3B82F6] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>1</div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A7AE]">Resumo</span>
             </div>
             <div className="h-px flex-1 bg-[#E9ECEF] mx-4 mb-4" />
             <div className="flex flex-col items-center gap-1">
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'data' ? 'bg-[#1683F7] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>2</div>
+              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'data' ? 'bg-[#3B82F6] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>2</div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A7AE]">Dados</span>
             </div>
             <div className="h-px flex-1 bg-[#E9ECEF] mx-4 mb-4" />
             <div className="flex flex-col items-center gap-1">
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'payment' ? 'bg-[#1683F7] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>3</div>
+              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'payment' ? 'bg-[#3B82F6] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>3</div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A7AE]">Pagamento</span>
             </div>
           </div>
@@ -114,7 +114,7 @@ function OrderLinkPage() {
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-4">
               <div className="flex items-center gap-2 text-[#15171A]">
-                <Package className="h-5 w-5 text-[#1683F7]" />
+                <Package className="h-5 w-5 text-[#3B82F6]" />
                 <h2 className="text-lg font-bold">Itens do Pedido</h2>
               </div>
               <div className="space-y-3">
@@ -150,11 +150,11 @@ function OrderLinkPage() {
               <div className="h-px bg-[#F1F3F5]" />
               <div className="flex justify-between items-center pt-2">
                 <span className="text-base font-bold text-[#15171A]">Total</span>
-                <span className="text-2xl font-bold text-[#1683F7]">{brl(order.total)}</span>
+                <span className="text-2xl font-bold text-[#3B82F6]">{brl(order.total)}</span>
               </div>
             </div>
 
-            <Button className="w-full h-14 rounded-2xl bg-[#1683F7] text-white font-bold text-lg shadow-lg" onClick={() => setStep('data')}>
+            <Button className="w-full h-14 rounded-2xl bg-[#3B82F6] text-white font-bold text-lg shadow-lg" onClick={() => setStep('data')}>
               Confirmar Itens e Continuar
             </Button>
           </div>
@@ -164,7 +164,7 @@ function OrderLinkPage() {
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-6">
               <div className="flex items-center gap-2 text-[#15171A]">
-                <User className="h-5 w-5 text-[#1683F7]" />
+                <User className="h-5 w-5 text-[#3B82F6]" />
                 <h2 className="text-lg font-bold">Dados do Comprador</h2>
               </div>
               <div className="grid gap-4">
@@ -191,7 +191,7 @@ function OrderLinkPage() {
 
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-6">
               <div className="flex items-center gap-2 text-[#15171A]">
-                <MapPin className="h-5 w-5 text-[#1683F7]" />
+                <MapPin className="h-5 w-5 text-[#3B82F6]" />
                 <h2 className="text-lg font-bold">Endereço de Entrega</h2>
               </div>
               <div className="grid gap-4">
@@ -220,7 +220,7 @@ function OrderLinkPage() {
 
             <div className="flex gap-4">
               <Button variant="outline" className="flex-1 h-14 rounded-2xl border-[#E9ECEF]" onClick={() => setStep('summary')}>Voltar</Button>
-              <Button className="flex-2 h-14 rounded-2xl bg-[#1683F7] text-white font-bold px-10 shadow-lg" onClick={() => setStep('payment')}>Ir para Pagamento</Button>
+              <Button className="flex-2 h-14 rounded-2xl bg-[#3B82F6] text-white font-bold px-10 shadow-lg" onClick={() => setStep('payment')}>Ir para Pagamento</Button>
             </div>
           </div>
         )}
@@ -229,21 +229,21 @@ function OrderLinkPage() {
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-6">
               <div className="flex items-center gap-2 text-[#15171A]">
-                <CreditCard className="h-5 w-5 text-[#1683F7]" />
+                <CreditCard className="h-5 w-5 text-[#3B82F6]" />
                 <h2 className="text-lg font-bold">Forma de Pagamento</h2>
               </div>
               <RadioGroup value={paymentMethod} onValueChange={(v: any) => setPaymentMethod(v)} className="grid grid-cols-2 gap-4">
-                <div className={`border-2 rounded-2xl p-4 cursor-pointer transition-all ${paymentMethod === 'pix' ? 'border-[#1683F7] bg-[#1683F7]/5' : 'border-[#E9ECEF]'}`} onClick={() => setPaymentMethod('pix')}>
+                <div className={`border-2 rounded-2xl p-4 cursor-pointer transition-all ${paymentMethod === 'pix' ? 'border-[#1683F7] bg-[#3B82F6]/5' : 'border-[#E9ECEF]'}`} onClick={() => setPaymentMethod('pix')}>
                   <RadioGroupItem value="pix" id="pix" className="sr-only" />
                   <Label htmlFor="pix" className="cursor-pointer font-bold flex flex-col items-center gap-2">
-                    <span className="text-[#1683F7]">Pix</span>
+                    <span className="text-[#3B82F6]">Pix</span>
                     <span className="text-[10px] text-[#A1A7AE]">Pagamento instantâneo</span>
                   </Label>
                 </div>
-                <div className={`border-2 rounded-2xl p-4 cursor-pointer transition-all ${paymentMethod === 'cartao' ? 'border-[#1683F7] bg-[#1683F7]/5' : 'border-[#E9ECEF]'}`} onClick={() => setPaymentMethod('cartao')}>
+                <div className={`border-2 rounded-2xl p-4 cursor-pointer transition-all ${paymentMethod === 'cartao' ? 'border-[#1683F7] bg-[#3B82F6]/5' : 'border-[#E9ECEF]'}`} onClick={() => setPaymentMethod('cartao')}>
                   <RadioGroupItem value="cartao" id="cartao" className="sr-only" />
                   <Label htmlFor="cartao" className="cursor-pointer font-bold flex flex-col items-center gap-2">
-                    <span className="text-[#1683F7]">Cartão de Crédito</span>
+                    <span className="text-[#3B82F6]">Cartão de Crédito</span>
                     <span className="text-[10px] text-[#A1A7AE]">Até 12x com taxas</span>
                   </Label>
                 </div>
@@ -261,7 +261,7 @@ function OrderLinkPage() {
                         <button
                           key={n}
                           onClick={() => setInstallments(n)}
-                          className={`p-2 rounded-xl text-center border transition-all ${installments === n ? 'bg-[#1683F7] text-white border-transparent' : 'bg-white text-[#15171A] border-[#E9ECEF]'}`}
+                          className={`p-2 rounded-xl text-center border transition-all ${installments === n ? 'bg-[#3B82F6] text-white border-transparent' : 'bg-white text-[#15171A] border-[#E9ECEF]'}`}
                         >
                           <div className="text-[10px] font-bold">{n}x</div>
                           <div className="text-[9px]">{brl(parcelTotal)}</div>
@@ -275,7 +275,7 @@ function OrderLinkPage() {
 
             <div className="flex gap-4">
               <Button variant="outline" className="flex-1 h-14 rounded-2xl border-[#E9ECEF]" onClick={() => setStep('data')}>Voltar</Button>
-              <Button className="flex-2 h-14 rounded-2xl bg-[#1683F7] text-white font-bold px-10 shadow-lg" onClick={handleConfirm}>Finalizar Pedido</Button>
+              <Button className="flex-2 h-14 rounded-2xl bg-[#3B82F6] text-white font-bold px-10 shadow-lg" onClick={handleConfirm}>Finalizar Pedido</Button>
             </div>
           </div>
         )}
@@ -291,9 +291,9 @@ function OrderLinkPage() {
             </div>
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] w-full max-w-sm text-center">
               <div className="text-xs text-[#A1A7AE] uppercase font-bold tracking-widest mb-1">CÓDIGO DO PEDIDO</div>
-              <div className="text-xl font-bold text-[#1683F7]">#{order.id.slice(0, 8).toUpperCase()}</div>
+              <div className="text-xl font-bold text-[#3B82F6]">#{order.id.slice(0, 8).toUpperCase()}</div>
             </div>
-            <Button className="bg-[#1683F7] text-white font-bold px-8 h-12 rounded-xl" onClick={() => window.location.href = '/'}>
+            <Button className="bg-[#3B82F6] text-white font-bold px-8 h-12 rounded-xl" onClick={() => window.location.href = '/'}>
               Voltar para a Loja
             </Button>
           </div>

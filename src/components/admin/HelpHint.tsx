@@ -15,7 +15,7 @@ export function HelpHint({ text, className = "" }: { text: string; className?: s
           <button
             type="button"
             aria-label="Ajuda"
-            className={`inline-grid h-4 w-4 place-items-center rounded-full text-muted-foreground/70 transition hover:text-foreground ${className}`}
+            className={`inline-grid h-4 w-4 place-items-center rounded-lg text-muted-foreground/70 transition hover:text-foreground ${className}`}
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>

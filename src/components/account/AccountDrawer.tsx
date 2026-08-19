@@ -63,7 +63,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <>
       <div
-        className={`fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-40 bg-foreground/30 -sm transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
         onClick={onClose}
       />
       <aside

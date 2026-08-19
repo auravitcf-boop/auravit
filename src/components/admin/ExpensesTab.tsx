@@ -167,7 +167,7 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="glass-strong sm:max-w-lg">
+        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-xl flex items-center gap-2">
               <Wallet className="h-5 w-5 text-white/40" />

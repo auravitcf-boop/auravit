@@ -36,9 +36,9 @@ export function ClientHistoryDialog({
 
   return (
     <Dialog open={!!client} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content glass-strong max-h-[92vh] max-w-2xl overflow-hidden p-0 border-white/10">
+      <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0 border-white/10">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
+          <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 ">
             <DialogTitle className="text-xl font-bold text-[#f1f3f5]">{client?.name}</DialogTitle>
             <div className="mt-1 text-xs text-[#8b9198]">WhatsApp {client?.whatsapp}</div>
           </DialogHeader>
