@@ -366,12 +366,12 @@ function RowItem({
 
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
-              className="h-9 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198] transition hover:border-white/25 hover:bg-white/10 hover:text-[#f1f3f5]">
+              className="h-9 rounded-md border border-[#282D33] bg-[#121519] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] transition hover:border-[#3B82F6]/50 hover:bg-[#191D22] hover:text-[#F1F3F5]">
               Reabrir
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="h-9 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 hover:bg-white/10 hover:text-white transition-colors">
+              className="h-9 flex items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] hover:bg-[#191D22] hover:text-[#F1F3F5] transition-colors">
               <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
             </button>
           )}
@@ -386,12 +386,12 @@ function RowItem({
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="border-white/10 bg-[#1B1E22]  rounded-lg p-1">
-                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
+              <DropdownMenuContent align="end" className="border border-[#282D33] bg-[#191D22] rounded-md p-1 shadow-2xl">
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-[#20252B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer text-[#A7ADB5]">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-lg text-xs cursor-pointer"
+                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-md text-xs cursor-pointer"
                   onClick={() => onDeleteCustom(row.c.id)}
                 >
                   <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
