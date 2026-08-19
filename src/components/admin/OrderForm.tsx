@@ -41,9 +41,12 @@ export function OrderForm({
 
   const filteredClients = useMemo(() => {
     if (!clientSearch.trim()) return [];
+    const search = clientSearch.toLowerCase();
+    const searchDigits = clientSearch.replace(/\D/g, "");
+    
     return clients.filter((c) => 
-      c.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
-      c.whatsapp.toLowerCase().includes(clientSearch.replace(/\D/g, ""))
+      c.name.toLowerCase().includes(search) ||
+      (searchDigits && c.whatsapp.replace(/\D/g, "").includes(searchDigits))
     );
   }, [clientSearch, clients]);
 
@@ -153,64 +156,54 @@ export function OrderForm({
                 )}
               </div>
               
-              <div className="bg-[#1B1E22]/50 border border-white/5 p-6 rounded-2xl space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
-                    <User className="h-4 w-4 text-[#1683F7]" />
+              <details className="group/new-client">
+                <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors list-none">
+                  <div className="flex items-center gap-3">
+                    <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                      <Plus className="h-4 w-4 text-[#1683F7]" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold">Cadastrar Novo Cliente</div>
+                      <div className="text-[10px] text-[#8b9198]">Se o cliente não existir, clique aqui</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-sm font-bold">Novo Cliente</div>
-                    <div className="text-[10px] text-[#8b9198]">Cadastre um cliente rapidamente</div>
-                  </div>
-                </div>
+                  <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
+                </summary>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
-                    <Input 
-                      className="bg-[#15171A] border-white/10 text-sm h-10" 
-                      placeholder="Ex: João Silva" 
-                      id="new-client-name"
-                    />
+                <div className="p-6 pt-2 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
+                      <Input 
+                        className="bg-[#15171A] border-white/10 text-sm h-10" 
+                        placeholder="Ex: João Silva" 
+                        id="new-client-name"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
+                      <Input 
+                        className="bg-[#15171A] border-white/10 text-sm h-10" 
+                        placeholder="Ex: 22988367127" 
+                        id="new-client-phone"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
-                    <Input 
-                      className="bg-[#15171A] border-white/10 text-sm h-10" 
-                      placeholder="Ex: 22988367127" 
-                      id="new-client-phone"
-                    />
-                  </div>
-                </div>
 
-                <Button 
-                  variant="outline" 
-                  className="w-full border-dashed border-white/10 hover:border-[#F1F3F5]/30 hover:bg-white/5 text-xs h-10 font-bold"
-
-                  onClick={async () => {
-                    const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
-                    const phoneInput = document.getElementById('new-client-phone') as HTMLInputElement;
-                    const name = nameInput?.value;
-                    const phone = phoneInput?.value;
-                    
-                    if (!name || !phone) {
-                      toast.error("Preencha nome e WhatsApp do novo cliente.");
-                      return;
-                    }
-                    
-                    try {
-                      // Call the upsert mutation directly here to persist the client
-                      // We need to access the mutation from props or a hook.
-                      // Since we are inside OrderForm, let's use the hook here.
-                      // Wait, I can't call hooks inside a click handler. 
-                      // I should move this logic up or pass the mutation.
+                  <Button 
+                    variant="outline" 
+                    className="w-full border-dashed border-white/10 hover:border-[#F1F3F5]/30 hover:bg-white/5 text-xs h-10 font-bold"
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
+                      const phoneInput = document.getElementById('new-client-phone') as HTMLInputElement;
+                      const name = nameInput?.value;
+                      const phone = phoneInput?.value;
                       
-                      // For now, let's at least show that we are working on it.
-                      toast.info("Cadastrando cliente...");
-                      
-                      // In a real fix, we'd ensure selectedClient is a REAL client from the DB.
-                      // Let's rely on the fact that if it's a temp ID, the createOrder function 
-                      // should handle it or fail gracefully.
+                      if (!name || !phone) {
+                        toast.error("Preencha nome e WhatsApp do novo cliente.");
+                        return;
+                      }
                       
                       setSelectedClient({
                         id: `temp-${Date.now()}`,
@@ -221,16 +214,12 @@ export function OrderForm({
                       
                       if (nameInput) nameInput.value = "";
                       if (phoneInput) phoneInput.value = "";
-                    } catch (e) {
-                      console.error("Erro ao cadastrar cliente:", e);
-                      toast.error("Erro ao cadastrar cliente");
-                    }
-                  }}
-                >
-                  <Plus className="h-3.5 w-3.5 mr-2" />
-                  Confirmar e Selecionar
-                </Button>
-              </div>
+                    }}
+                  >
+                    Confirmar e Selecionar
+                  </Button>
+                </div>
+              </details>
             </div>
           ) : (
             <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
