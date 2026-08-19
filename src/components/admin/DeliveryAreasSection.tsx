@@ -44,6 +44,10 @@ export function DeliveryAreasSection() {
   const [baseState, setBaseState] = useState("");
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
+  const [baseFee, setBaseFee] = useState("");
+  const [kmRate, setKmRate] = useState("");
+  const [minFee, setMinFee] = useState("");
+
 
   useEffect(() => {
     if (base) {
@@ -55,8 +59,12 @@ export function DeliveryAreasSection() {
       setBaseState(base.state || "");
       setLat(base.latitude ? String(base.latitude) : "");
       setLng(base.longitude ? String(base.longitude) : "");
+      setBaseFee(String(base.baseFee || 0));
+      setKmRate(String(base.kmRate || 0));
+      setMinFee(String(base.minFee || 0));
     }
   }, [base]);
+
 
   const addRule = async () => {
     const c = city.trim();
@@ -103,12 +111,16 @@ export function DeliveryAreasSection() {
         state: baseState,
         latitude: lat ? Number(lat) : null,
         longitude: lng ? Number(lng) : null,
+        baseFee: Number(baseFee) || 0,
+        kmRate: Number(kmRate) || 0,
+        minFee: Number(minFee) || 0,
       });
       showAlert({ title: "Sucesso", description: "Base de operação atualizada.", type: "success" });
     } catch {
       showAlert({ title: "Erro", description: "Falha ao atualizar base.", type: "error" });
     }
   };
+
 
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
@@ -175,7 +187,20 @@ export function DeliveryAreasSection() {
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Longitude</Label>
               <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="-42.02..." className={FIELD} />
             </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa Base (R$)</Label>
+              <Input type="number" value={baseFee} onChange={(e) => setBaseFee(e.target.value)} placeholder="0,00" className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Valor p/ KM (R$)</Label>
+              <Input type="number" value={kmRate} onChange={(e) => setKmRate(e.target.value)} placeholder="0,00" className={FIELD} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa Mínima (R$)</Label>
+              <Input type="number" value={minFee} onChange={(e) => setMinFee(e.target.value)} placeholder="0,00" className={FIELD} />
+            </div>
           </div>
+
           <div className="flex justify-end pt-2">
             <Button onClick={handleSaveBase} disabled={updateBase.isPending} className="h-9 gap-2 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-6 shadow-lg shadow-blue-500/10 transition-all">
               {updateBase.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
