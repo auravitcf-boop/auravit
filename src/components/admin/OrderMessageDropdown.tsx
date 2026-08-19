@@ -130,7 +130,7 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-md shadow-2xl w-64 p-0 overflow-hidden !bg-none !bg-[#191D22]">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-md shadow-2xl w-64 p-0 overflow-hidden !bg-none">
           <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5] border-b border-[#282D33]">
             Modelos de Mensagem
           </div>
@@ -185,18 +185,21 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-lg shadow-2xl max-w-md">
-          <DialogHeader>
-            <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
+        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden max-w-md">
+          <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
+            <DialogTitle className="text-xl font-bold text-[#F1F3F5] flex items-center gap-2">
+              <MessageCircle className="h-5 w-5 text-[#3B82F6]" />
+              {isAdding ? "Novo Modelo" : "Editar Modelo"}
+            </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
+          <div className="p-6 space-y-5 bg-[#0D0F12]">
             <div className="space-y-1.5">
               <label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome do Modelo</label>
               <Input 
                 value={editingTemplate ? editingTemplate.name : newName}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                 placeholder="Ex: Confirmação de Entrega"
-                className="bg-[#121519] border-[#282D33] rounded-md text-[#F1F3F5]"
+                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519]"
               />
             </div>
             <div className="space-y-1.5">
@@ -205,17 +208,18 @@ export function OrderMessageDropdown({
                 value={editingTemplate ? editingTemplate.content : newContent}
                 onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                 placeholder="Olá {cliente}..."
-                className="bg-[#121519] border-[#282D33] min-h-[150px] rounded-md text-[#F1F3F5]"
+                className="border-[#282D33] bg-[#121519] min-h-[150px] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519]"
               />
-              <p className="text-[10px] text-[#8b9198]">
+              <p className="text-[10px] text-[#737A84]">
                 Variáveis: {"{cliente}, {itens}, {subtotal}, {frete}, {total}"}
               </p>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="rounded-md text-[#A7ADB5] hover:bg-[#20252B] hover:text-[#F1F3F5]">Cancelar</Button>
+          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
+            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]">Cancelar</Button>
             <Button 
-              className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md transition-all" 
+              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20" 
+
 
 
               onClick={() => {
