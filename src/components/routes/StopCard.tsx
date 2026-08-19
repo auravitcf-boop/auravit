@@ -148,7 +148,7 @@ export function StopCard({
                                 <span className={isSelected ? "text-white" : "text-white/50"}>{parcela}x</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="font-semibold tabular-nums">{brl(valorParcela)}</span>
+                                <span className="font-semibold tabular-nums">{brl(totalComTaxa)}</span>
                                 {parcela === 1 && <span className={`text-[9px] uppercase font-bold ml-1 ${isSelected ? "text-white/80" : "text-brand/60"}`}>À vista</span>}
                               </div>
                             </div>
