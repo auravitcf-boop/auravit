@@ -8,7 +8,7 @@ export const Route = createFileRoute('/api/public/test-route')({
 function TestRouteComponent() {
   return (
     <div className="min-h-screen bg-[#050505] text-white flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+      <div className="max-w-md w-full rounded-3xl border border-white/10 bg-white/[0.03] p-8  shadow-2xl relative overflow-hidden">
         <div className="absolute -top-24 -right-24 h-48 w-48 bg-blue-500/10 blur-[100px]" />
         
         <div className="relative space-y-6 text-center">

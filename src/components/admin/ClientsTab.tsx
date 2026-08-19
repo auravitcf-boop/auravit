@@ -190,7 +190,7 @@ export function ClientsTab() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 backdrop-blur-xl">
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 ">
               <div className="flex items-center justify-between">
                 <div>
                   <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>

@@ -49,7 +49,7 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-white/[0.02]">
+    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-white/[0.04]">
       <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/20">{label}</p>
       <div className="num mt-1 truncate text-base font-bold text-white/90">{value}</div>
     </div>
@@ -140,14 +140,14 @@ export function DashboardTab() {
           </header>
           {orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <div className="mb-4 rounded-lg bg-white/[0.02] p-4 text-white/10">
+              <div className="mb-4 rounded-lg bg-white/[0.04] p-4 text-white/10">
                 <ShoppingCart size={40} />
               </div>
               <p className="text-base font-medium text-white/80">Nenhum pedido registrado ainda</p>
               <p className="mt-1 text-sm text-white/30">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white/10 px-6 py-2.5 text-xs font-bold text-white shadow-lg -sm transition-all hover:scale-[1.02] hover:bg-white/15 border border-white/10"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>

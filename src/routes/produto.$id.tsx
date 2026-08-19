@@ -150,7 +150,7 @@ function ProductPage() {
               <img src={product.image} alt={product.name} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
             </div>
             {!product.available && (
-              <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 backdrop-blur-[2px]">
+              <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 -[2px]">
                 <span className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-medium">Indisponível</span>
               </div>
             )}

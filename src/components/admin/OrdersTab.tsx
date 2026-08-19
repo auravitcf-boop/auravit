@@ -226,7 +226,7 @@ export function OrdersTab() {
           ))}
         </div>
         <div className="ml-auto">
-          <Button onClick={() => setCreating(true)} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg backdrop-blur-sm">
+          <Button onClick={() => setCreating(true)} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg -sm">
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
 
@@ -295,7 +295,7 @@ export function OrdersTab() {
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
-                              <button onClick={() => setLinkOrder(o)} className="rounded-lg p-1.5 text-[#1683F7] transition hover:bg-[#1683F7]/10" title="Link do Pedido">
+                              <button onClick={() => setLinkOrder(o)} className="rounded-lg p-1.5 text-[#3B82F6] transition hover:bg-[#3B82F6]/10" title="Link do Pedido">
                                 <Link className="h-4 w-4" />
                               </button>
                             )}
@@ -478,7 +478,7 @@ function OrderLinkDialog({
       <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
-            <Link className="h-5 w-5 text-[#1683F7]" />
+            <Link className="h-5 w-5 text-[#3B82F6]" />
             Link do Pedido
           </DialogTitle>
         </DialogHeader>
@@ -490,7 +490,7 @@ function OrderLinkDialog({
               <div className="flex-1 bg-[#15171A] border border-white/5 rounded-lg px-3 py-2 text-[10px] text-[#F1F3F5] truncate select-all">
                 {orderLink}
               </div>
-              <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#1683F7] hover:bg-[#1683F7]/10">
+              <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#3B82F6] hover:bg-[#3B82F6]/10">
                 {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
@@ -876,8 +876,8 @@ function OrderFormDialog({
                           <details className="group/new-client" open={!q.trim()}>
                             <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-lg cursor-pointer hover:bg-white/5 list-none">
                               <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-lg bg-[#1683F7]/10 flex items-center justify-center">
-                                  <Plus className="h-4 w-4 text-[#1683F7]" />
+                                <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
+                                  <Plus className="h-4 w-4 text-[#3B82F6]" />
                                 </div>
                                 <div>
                                   <div className="text-sm font-bold text-[#f1f3f5]">Novo Cadastro</div>
@@ -919,7 +919,7 @@ function OrderFormDialog({
                 {currentStep === 1 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Adicionar Produtos">
-                      <div className="rounded-lg border border-white/10 bg-white/[0.02] overflow-hidden">
+                      <div className="rounded-lg border border-white/10 bg-white/[0.04] overflow-hidden">
                         <table className="w-full text-left text-sm">
                           <tbody className="divide-y divide-white/10">
                             {items.map((it) => (
@@ -947,7 +947,7 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "motoboy" 
-                                ? "border-[#1683F7] bg-[#1683F7]/5 text-[#1683F7]" 
+                                ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
                                 : "border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
                             )}
                           >
@@ -959,7 +959,7 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "standard" 
-                                ? "border-[#1683F7] bg-[#1683F7]/5 text-[#1683F7]" 
+                                ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
                                 : "border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
                             )}
                           >
@@ -968,7 +968,7 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-lg bg-white/[0.02] p-6 border border-white/5">
+                        <div className="space-y-4 rounded-lg bg-white/[0.04] p-6 border border-white/5">
                           <div className="flex items-center justify-between mb-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
@@ -1057,7 +1057,7 @@ function OrderFormDialog({
                                 <SelectTrigger className="h-8 w-32 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]">
                                   <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl">
+                                <SelectContent className="border-white/10 bg-[#1B1E22] ">
                                   <SelectItem value="none" className="text-xs">Sem desconto</SelectItem>
                                   <SelectItem value="amount" className="text-xs">Valor Fixo (R$)</SelectItem>
                                   <SelectItem value="percent" className="text-xs">Percentual (%)</SelectItem>
@@ -1094,9 +1094,9 @@ function OrderFormDialog({
                             )}
                           </div>
 
-                          <div className="pt-4 border-t border-[#1683F7]/20 flex items-center justify-between">
+                          <div className="pt-4 border-t border-[#3B82F6]/20 flex items-center justify-between">
                             <span className="text-base font-bold text-[#f1f3f5]">Total Final</span>
-                            <span className="num text-2xl font-bold text-[#1683F7]">{brl(totals.total)}</span>
+                            <span className="num text-2xl font-bold text-[#3B82F6]">{brl(totals.total)}</span>
                           </div>
                         </div>
 
@@ -1117,7 +1117,7 @@ function OrderFormDialog({
                               <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl">
+                              <SelectContent className="border-white/10 bg-[#1B1E22] ">
                                 {STATUSES.map(s => (
                                   <SelectItem key={s} value={s} className="text-xs">{ORDER_STATUS_LABEL[s]}</SelectItem>
                                 ))}
@@ -1143,7 +1143,7 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#15171a]/80 px-6 py-5 backdrop-blur-xl">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5 ">
             <div className="flex w-full items-center justify-between">
               <Button 
                 variant="ghost" 
@@ -1221,7 +1221,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
       {!selectedProduct ? (
         <div className="relative w-full max-w-xl mx-auto group">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8b9198] transition-colors group-focus-within:text-[#1683F7]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8b9198] transition-colors group-focus-within:text-[#3B82F6]" />
             <Input 
               placeholder="Buscar produto por nome ou código..." 
               value={term} 
@@ -1241,7 +1241,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           </div>
 
           {term && (
-            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-lg border border-white/10 bg-[#1B1E22] shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2">
+            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-lg border border-white/10 bg-[#1B1E22] shadow-2xl  animate-in fade-in slide-in-from-top-2">
               <ul ref={scrollRef} className="max-h-[300px] overflow-y-auto py-2">
                 {filtered.map((p, i) => (
                   <li 
@@ -1249,7 +1249,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     onClick={() => onSelect(p)}
                     className={cn(
                       "flex items-center justify-between px-4 py-3 cursor-pointer transition-colors",
-                      i === activeIndex ? "bg-[#1683F7]/10 text-white" : "hover:bg-white/5 text-[#f1f3f5]"
+                      i === activeIndex ? "bg-[#3B82F6]/10 text-white" : "hover:bg-white/5 text-[#f1f3f5]"
                     )}
                   >
                     <div className="flex items-center gap-3">
@@ -1284,7 +1284,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           )}
         </div>
       ) : (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 -sm animate-in fade-in duration-200">
           <div className="w-full max-w-sm rounded-lg border border-white/10 bg-[#1B1E22] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -1299,7 +1299,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             <p className="text-xs font-bold text-[#8b9198] uppercase tracking-widest mb-4">Selecione a apresentação</p>
             
             <div className="space-y-3 mb-8">
-              <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#1683F7]/5">
+              <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#3B82F6]/5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-[#8b9198]">
                     <Package className="h-5 w-5" />
@@ -1310,13 +1310,13 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-bold text-[#1683F7]">{brl(selectedProduct.price)}</span>
+                  <span className="text-sm font-bold text-[#3B82F6]">{brl(selectedProduct.price)}</span>
                   <input type="radio" name="presentation" value="box" defaultChecked className="h-4 w-4 accent-[#1683F7]" />
                 </div>
               </label>
 
               {hasAmpouleVariant(selectedProduct) && (
-                <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#1683F7]/5">
+                <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#3B82F6]/5">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-[#8b9198]">
                       <div className="h-5 w-5 rotate-45 border-2 border-current rounded-full flex items-center justify-center">
@@ -1329,7 +1329,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-bold text-[#1683F7]">{brl(selectedProduct.ampoulePrice!)}</span>
+                    <span className="text-sm font-bold text-[#3B82F6]">{brl(selectedProduct.ampoulePrice!)}</span>
                     <input type="radio" name="presentation" value="unit" className="h-4 w-4 accent-[#1683F7]" />
                   </div>
                 </label>
@@ -1337,7 +1337,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             </div>
 
             <Button 
-              className="w-full h-12 rounded-lg bg-[#1683F7] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#1683F7]/90"
+              className="w-full h-12 rounded-lg bg-[#3B82F6] font-bold text-white shadow-[0_8px_20px_-8px_rgba(22,131,247,0.5)] hover:bg-[#3B82F6]/90"
               onClick={() => {
                 const checked = document.querySelector('input[name="presentation"]:checked') as HTMLInputElement;
                 onPick(selectedProduct.id, checked.value as "box" | "unit");

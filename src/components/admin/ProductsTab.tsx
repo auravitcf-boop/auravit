@@ -274,12 +274,12 @@ export function ProductsTab() {
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                     {p.stock === "preorder" ? (
-                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 backdrop-blur">Encomenda</span>
+                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 ">Encomenda</span>
                     ) : (
-                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf backdrop-blur">Pronta entrega</span>
+                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf ">Pronta entrega</span>
                     )}
                     {p.stockQuantity != null && (
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur ${
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider  ${
                         p.stockQuantity <= 0 ? "bg-red-500/90 text-white"
                           : p.stockQuantity <= 3 ? "bg-amber-500/90 text-white"
                           : "bg-white/95 text-foreground"}`}>
@@ -287,7 +287,7 @@ export function ProductsTab() {
                       </span>
                     )}
                     {!p.publicVisible && (
-                      <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur">Oculto</span>
+                      <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white ">Oculto</span>
                     )}
                   </div>
                 </div>
@@ -398,7 +398,7 @@ export function ProductsTab() {
               {/* BLOCO 2: COMERCIAL */}
               <FormSection index="02" title="Comercial & Preços">
                 <div className="space-y-6">
-                  <div className="rounded-lg border border-white/10 bg-white/[0.02] p-5 space-y-6">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.04] p-5 space-y-6">
                     <div>
                       <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] mb-4 opacity-50">Venda por Caixa (Padrão)</h4>
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -449,7 +449,7 @@ export function ProductsTab() {
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
                         <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-lg p-1 shadow-2xl">
+                        <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
                           <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Pronta Entrega</SelectItem>
                           <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-xl">Sob Encomenda</SelectItem>
                         </SelectContent>
@@ -501,7 +501,7 @@ export function ProductsTab() {
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-white/10 bg-white/[0.02] p-5">
+    <section className="rounded-lg border border-white/10 bg-white/[0.04] p-5">
       <header className="mb-4 flex items-center gap-2">
         <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/10 text-[10px] font-bold text-white">{index}</span>
         <h3 className="text-xs font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">{title}</h3>

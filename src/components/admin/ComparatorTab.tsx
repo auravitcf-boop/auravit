@@ -28,7 +28,7 @@ export function ComparatorTab() {
   const [sub, setSub] = useState<SubTab>("dashboard");
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 backdrop-blur-xl">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 ">
         {TABS.map((t) => {
           const active = sub === t.id;
           const Icon = t.icon;

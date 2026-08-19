@@ -95,7 +95,7 @@ function MyAccountPage() {
   return (
     <div className="min-h-screen minha-conta-shell">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-white/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-border bg-white/80 ">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
           <Link to="/"><Logo tagline={false} /></Link>
           <nav className="ml-auto flex items-center gap-3 text-[13px] font-medium">

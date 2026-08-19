@@ -208,7 +208,7 @@ export function CostAssistant(props: {
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.02]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/[0.04]"
       >
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white ring-1 ring-white/20">
           <Sparkles className="h-4 w-4" />
@@ -486,7 +486,7 @@ function Card({
       className={`rounded-xl border p-3.5 ${
         tone === "primary"
           ? "border-white/20 bg-white/10"
-          : "border-white/[0.08] bg-white/[0.02]"
+          : "border-white/[0.08] bg-white/[0.04]"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">

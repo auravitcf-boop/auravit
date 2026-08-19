@@ -102,7 +102,7 @@ function CatalogHero() {
       <div className="container mx-auto px-4">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#1683F7] via-[#0060c0] to-[#00c0a0] p-8 sm:p-12 md:p-16 shadow-[0_20px_50px_-20px_rgba(22,131,247,0.5)]">
           <div className="relative z-10 max-w-2xl">
-            <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase backdrop-blur-md mb-6">
+            <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[10px] font-bold tracking-widest text-white uppercase  mb-6">
               Catálogo Oficial
             </span>
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl mb-6">
@@ -161,7 +161,7 @@ function ProductGridComponent() {
       <div className="flex flex-col gap-8 md:flex-row">
         {/* Filters Sidebar */}
         <aside className="w-full md:w-64 shrink-0 space-y-6">
-          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm backdrop-blur-xl">
+          <div className="rounded-3xl border border-white/60 bg-white/70 p-6 shadow-sm ">
             <div className="flex items-center gap-2 mb-6">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -209,7 +209,7 @@ function ProductGridComponent() {
             </div>
             
             <div className="flex flex-wrap items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-white/60 bg-white/70 px-4 py-2 text-xs backdrop-blur-xl">
+              <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-white/60 bg-white/70 px-4 py-2 text-xs ">
                 <span className="text-muted-foreground">Exibindo {filteredProducts.length} de {products.length}</span>
               </div>
               <div className="flex items-center gap-2">

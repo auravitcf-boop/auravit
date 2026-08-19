@@ -107,7 +107,7 @@ export function StopCard({
           </div>
 
           {(paymentMethod === "cartao" || paymentMethod === "debito") && (
-            <div className="mt-3 overflow-hidden rounded-lg border border-white/5 bg-white/[0.02]">
+            <div className="mt-3 overflow-hidden rounded-lg border border-white/5 bg-white/[0.04]">
               {paymentMethod === "cartao" ? (
                 <div className="p-3">
                   <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
@@ -140,7 +140,7 @@ export function StopCard({
                             className={`flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
                               isSelected 
                                 ? "border-white/20 bg-white/10 text-white font-semibold shadow-lg" 
-                                : "border-white/5 bg-white/[0.02] text-white/90 hover:bg-white/10"
+                                : "border-white/5 bg-white/[0.04] text-white/90 hover:bg-white/10"
                             }`}
                           >
                             <div className="flex items-center gap-4">
