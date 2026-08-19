@@ -738,7 +738,7 @@ function OrderFormDialog({
             <div className="mx-auto max-w-2xl space-y-12">
               {/* CONFIGURAÇÃO DE LINK */}
               {!isEdit && (
-                <div className="rounded-2xl border border-[#1683F7]/20 bg-[#1B1E22] p-6 space-y-3 shadow-xl">
+                <div className="rounded-2xl border border-white/10 bg-[#1B1E22] p-5 space-y-3 shadow-xl mb-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1683F7]/10 text-[#1683F7]">
