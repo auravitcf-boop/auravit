@@ -163,7 +163,7 @@ export function OrderMessageDropdown({
             ))}
           </div>
 
-          <div className="border-t border-white/5 p-1.5 bg-[#15171A]/30">
+          <div className="border-t border-white/5 p-1.5 !bg-transparent">
             <DropdownMenuItem 
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/60 focus:bg-white/5 focus:text-white cursor-pointer"
               onClick={() => setIsAdding(true)}
