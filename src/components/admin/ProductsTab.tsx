@@ -377,7 +377,7 @@ export function ProductsTab() {
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Marca</Label>
-                        <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm({ ...form, brand: v })} placeholder="Selecione..." />
+                        <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} placeholder="Selecione..." />
                       </div>
                     </div>
                   </div>
@@ -386,11 +386,83 @@ export function ProductsTab() {
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Subcategoria</Label>
                       <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
                     </div>
-                    <ProductImage value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
+                    <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
                   </div>
                   <div className="md:col-span-2 space-y-1">
                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
                     <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] border-white/10 bg-white/5 text-[#f1f3f5]" />
+                  </div>
+                </div>
+              </Section>
+
+              <Section title="Comercial & Preços">
+                <div className="space-y-6">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.04] p-5 space-y-6">
+                    <div>
+                      <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] mb-4 opacity-50">Venda por Caixa (Padrão)</h4>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
+                        <MoneyField label="Preço de Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3 py-2 border-t border-white/5 pt-4">
+                      <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
+                      <span className="text-sm font-medium text-[#f1f3f5]">Vender por Ampola também?</span>
+                    </div>
+
+                    {form.hasAmpoule && (
+                      <div className="animate-in fade-in slide-in-from-top-2 pt-4 space-y-4">
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">Venda Fracionada</h4>
+                          <div className="h-px flex-1 bg-white/5" />
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
+                          <MoneyField label="Preço da Ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <CostAssistant
+                    productId={editing?.id}
+                    hasBox={form.hasAmpoule}
+                    unitsPerBox={form.unitsPerBox}
+                    onApply={(b: CostBreakdown) => setForm((f) => ({
+                      ...f,
+                      costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
+                      shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
+                      ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
+                      ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
+                    }))}
+                  />
+                </div>
+              </Section>
+
+              <Section title="Logística & Estoque">
+                <div className="space-y-6">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Disponibilidade</Label>
+                      <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
+                        <SelectTrigger className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
+                          <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Pronta Entrega</SelectItem>
+                          <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sob Encomenda</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd. Estoque (Caixas)</Label>
+                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-11 border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-[#1683f7]" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} />
+                    <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} />
+                    <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
                   </div>
                 </div>
               </Section>
@@ -469,7 +541,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           <ChevronDown className="h-4 w-4 text-[#8b9198]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-white/5 bg-[#1B1E22] p-2 rounded-lg shadow-2xl">
+      <PopoverContent align="start" className="w-64 border-white/10 bg-[#1B1E22] p-2 rounded-lg shadow-2xl">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
@@ -477,55 +549,28 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           className="h-9 border-white/10 bg-[#15171A] text-xs text-[#f1f3f5] focus:ring-1 focus:ring-white/20" 
         />
 
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Categoria</Label>
-                      <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} />
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Marca</Label>
-                      <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Descrição</Label>
-                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="Descrição curta do produto..." className="border-white/10 bg-[#1B1E22] text-[#f1f3f5] focus:ring-1 focus:ring-white/20" />
-                  </div>
-
-                  <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
-                </div>
-              </FormSection>
-
-              {/* BLOCO 2: COMERCIAL */}
-              <FormSection index="02" title="Comercial & Preços">
-                <div className="space-y-6">
-                  <div className="rounded-lg border border-white/10 bg-white/[0.04] p-5 space-y-6">
-                    <div>
-                      <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] mb-4 opacity-50">Venda por Caixa (Padrão)</h4>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
-                        <MoneyField label="Preço de Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 py-2 border-t border-white/5 pt-4">
-                      <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
-                      <span className="text-sm font-medium text-[#f1f3f5]">Vender por Ampola também?</span>
-                    </div>
-
-                    {form.hasAmpoule && (
-                      <div className="animate-in fade-in slide-in-from-top-2 pt-4 space-y-4">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#f1f3f5] opacity-50">Venda Fracionada</h4>
-                          <div className="h-px flex-1 bg-white/5" />
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
-                          <MoneyField label="Preço da Ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
-                        </div>
-                      </div>
-                    )}
-                  </div>
+        <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+          {filtered.map((o) => (
+            <li key={o}>
+              <button type="button" onClick={() => { onChange(o); setOpen(false); }}
+                className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${value === o ? "bg-white/10 font-bold text-white" : "text-[#8b9198]"}`}>
+                {o}
+              </button>
+            </li>
+          ))}
+          {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
+            <li>
+              <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
+                className="w-full rounded-lg bg-white/10 px-3 py-2 text-left text-xs font-bold text-white hover:bg-white/20">
+                Criar "{term.trim()}"
+              </button>
+            </li>
+          )}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
                   
                   <CostAssistant
                     productId={editing?.id}
