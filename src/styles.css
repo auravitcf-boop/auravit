@@ -483,8 +483,8 @@ div[cmdk-root]:has(.rotas-shell),
 }
 .admin-shell .surface-hover:hover,
 .rotas-shell .surface-hover:hover {
-  background: #191D22 !important;
-  border-color: #20252B !important;
+  background: #22262B !important;
+  border-color: #282D33 !important;
   box-shadow: none !important;
 }
 .admin-shell .surface .text-foreground,
