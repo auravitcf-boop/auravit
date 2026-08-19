@@ -317,12 +317,12 @@
 
 /* Premium Dark SaaS Admin Shell — neutral charcoal dark with sophisticated graphite depth */
 @utility admin-shell {
-  background: #0D0F12;
+  background: #15171A;
   color: #F1F3F5;
-  --popover: #191D22;
+  --popover: #22262B;
   --popover-foreground: #F1F3F5;
   --border: #282D33;
-  --accent: #20252B;
+  --accent: #1B1E22;
   --accent-foreground: #F1F3F5;
   --radius: 0.375rem; /* 6px for UI components */
 }
