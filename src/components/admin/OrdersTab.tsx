@@ -862,6 +862,8 @@ function OrderFormDialog({
                         </>
                       )}
 
+                      {!createViaLink && (
+                        <>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
