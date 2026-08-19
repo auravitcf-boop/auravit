@@ -134,7 +134,7 @@ function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []
     deliveryFee: Number(r.delivery_fee ?? 0),
     total: Number(r.total ?? 0),
     notes: r.notes ?? "",
-    status: r.status,
+    status: r.status as any,
     createdAt: new Date(r.created_at).getTime(),
     deliveryDate: r.delivery_date ?? null,
     followUpDone: !!r.follow_up_done,
@@ -144,6 +144,8 @@ function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     statusHistory: history,
     whatsapp_template: r.whatsapp_template ?? null,
+    secureToken: r.secure_token,
+    origin: r.origin,
   };
 }
 
@@ -388,6 +390,7 @@ export type OrderInput = {
   createdAt?: number | null;
   deliveryDate?: string | null;
   whatsapp_template?: string | null;
+  origin?: 'site' | 'link';
 };
 
 
@@ -406,7 +409,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     client_id: input.clientId ?? null,
     client_name: input.clientName,
     client_phone: input.clientPhone,
-    status: input.status ?? "pending",
+    status: (input.status ?? "pending") as any,
     subtotal, 
     total,
     discount_type: input.discountType,
@@ -417,6 +420,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     payment_method: input.paymentMethod ?? null,
     delivery_date: input.deliveryDate ?? null,
     whatsapp_template: (await getAppSettings()).whatsappTemplate,
+    origin: input.origin ?? 'site',
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
 
@@ -473,7 +477,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     client_id: input.clientId ?? null,
     client_name: input.clientName,
     client_phone: input.clientPhone,
-    status: input.status ?? "pending",
+    status: (input.status ?? "pending") as any,
     subtotal, total,
     discount_type: input.discountType,
     discount_value: input.discountValue,
@@ -482,6 +486,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
     delivery_date: input.deliveryDate ?? null,
+    origin: input.origin ?? 'site',
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   }).eq("id", id);
 
