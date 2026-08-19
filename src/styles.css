@@ -474,7 +474,7 @@ div[cmdk-root]:has(.rotas-shell),
 .rotas-shell .surface,
 .admin-shell .surface-muted,
 .rotas-shell .surface-muted {
-  background: #15181C !important;
+  background: #1B1E22 !important;
   border: 1px solid #282D33 !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
