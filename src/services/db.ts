@@ -120,7 +120,7 @@ function mapClient(r: any): Client {
 
 
 
-function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []): Order {
+export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []): Order {
   return {
     id: r.id,
     clientId: r.client_id,
@@ -172,7 +172,7 @@ function mapDeliverer(r: any): Deliverer {
 }
 
 
-function mapOrderItem(r: any): OrderItem {
+export function mapOrderItem(r: any): OrderItem {
   return {
     id: r.id,
     productId: r.product_id ?? undefined,
