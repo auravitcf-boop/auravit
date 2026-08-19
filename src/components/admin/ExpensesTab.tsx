@@ -170,17 +170,17 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#191D22] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="font-display text-xl flex items-center gap-2 text-[#f1f3f5]">
-              <Wallet className="h-5 w-5 text-[#737A84]" />
+        <DialogContent className="admin-shell-content bg-[#0D0F12] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
+          <DialogHeader className="p-6 border-b border-[#282D33] bg-[#0D0F12]">
+            <DialogTitle className="text-xl font-bold flex items-center gap-2 text-[#F1F3F5]">
+              <Wallet className="h-5 w-5 text-[#3B82F6]" />
               {editing ? "Editar despesa" : "Nova despesa"}
             </DialogTitle>
           </DialogHeader>
           
-          <div className="p-6 pt-2 space-y-4">
+          <div className="p-6 space-y-5 bg-[#0D0F12]">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#A7ADB5]">Item</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Item</Label>
               <Input 
                 value={form.item} 
                 onChange={(e) => setForm({ ...form, item: e.target.value })} 
@@ -191,7 +191,7 @@ export function ExpensesTab() {
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Quantidade</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Quantidade</Label>
                 <Input 
                   value={form.quantity} 
                   onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
@@ -200,7 +200,7 @@ export function ExpensesTab() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Valor unitário (R$)</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Valor unitário (R$)</Label>
                 <Input 
                   value={form.unitValue} 
                   onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
@@ -211,13 +211,13 @@ export function ExpensesTab() {
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#121519] p-4 flex justify-between items-center border border-[#282D33]">
-              <span className="text-xs font-medium text-[#737A84] uppercase tracking-wider">Valor total</span>
-              <span className="num text-lg font-semibold text-[#f1f3f5]">{brl(totalPreview)}</span>
+            <div className="rounded-md bg-[#121519] p-4 flex justify-between items-center border border-[#282D33] shadow-sm">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#737A84]">Valor total</span>
+              <span className="num text-xl font-bold text-[#3B82F6]">{brl(totalPreview)}</span>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#A7ADB5]">Fornecedor</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Fornecedor</Label>
               <Input 
                 value={form.supplier} 
                 onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
@@ -227,7 +227,7 @@ export function ExpensesTab() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Forma de pagamento</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Forma de pagamento</Label>
                 <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
                   <SelectTrigger className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all">
                     <SelectValue />
@@ -238,7 +238,7 @@ export function ExpensesTab() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Data</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Data</Label>
                 <Input 
                   type="date" 
                   value={form.purchasedAt} 
@@ -249,7 +249,7 @@ export function ExpensesTab() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#A7ADB5]">Observações</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Observações</Label>
               <Input 
                 value={form.notes} 
                 onChange={(e) => setForm({ ...form, notes: e.target.value })} 
@@ -258,15 +258,15 @@ export function ExpensesTab() {
             </div>
           </div>
 
-          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-4 flex gap-3 sm:gap-0">
-            <Button variant="ghost" className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#20252B]" onClick={() => setOpen(false)}>
+          <DialogFooter className="bg-[#0D0F12] border-t border-[#282D33] p-6 flex justify-between items-center gap-3">
+            <Button variant="ghost" className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#191D22]" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-8 transition-all"
+              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md px-10 transition-all shadow-lg shadow-blue-500/10 border border-blue-400/20"
             >
-              Salvar
+              Salvar despesa
             </Button>
           </DialogFooter>
         </DialogContent>
