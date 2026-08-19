@@ -33,6 +33,8 @@ export function OrderForm({
   const [discountType, setDiscountType] = useState<DiscountType>(initial?.discountType || "none");
   const [discountValue, setDiscountValue] = useState(initial?.discountValue || 0);
   const [deliveryFee, setDeliveryFee] = useState(initial?.deliveryFee || 0);
+  const { data: deliveryRules = [] } = useDeliveryRules();
+  const { data: deliveryBase } = useDeliveryBase();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>((initial?.paymentMethod as any) || "pix");
   const [notes, setNotes] = useState(initial?.notes || "");
   const [clientSearch, setClientSearch] = useState("");
