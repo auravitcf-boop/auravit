@@ -69,7 +69,7 @@ function StepIndicator({ current }: { current: number }) {
         <div key={step} className="flex flex-1 items-center">
           <div className="flex flex-col items-center gap-2 relative z-10">
             <div className={cn(
-              "h-9 w-9 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300",
+              "h-9 w-9 rounded-lg flex items-center justify-center text-xs font-bold transition-all duration-300",
               i < current ? "bg-[#3B82F6] text-white" : 
               i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
               "bg-white/5 text-[#8b9198] border border-white/10"
@@ -428,7 +428,7 @@ function OrderStatusHistoryDialog({
             history.map((h, i) => (
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-3 w-3 rounded-full border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
+                  <div className={`h-3 w-3 rounded-lg border-2 border-white/20 mt-1.5 ${i === 0 ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'bg-transparent'}`} />
                   {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
                 </div>
                 <div className="pb-6">
@@ -559,9 +559,9 @@ function OrderExpanded({
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
               <SelectTrigger className="h-8 w-24 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]"><SelectValue /></SelectTrigger>
               <SelectContent className="border-white/10 bg-[#1B1E22] rounded-lg p-1">
-                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-md">Sem desc.</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-md">Valor (R$)</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-md">Perc. (%)</SelectItem>
+                <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desc.</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor (R$)</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Perc. (%)</SelectItem>
               </SelectContent>
             </Select>
             {dt !== "none" && (
