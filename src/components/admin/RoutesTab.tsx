@@ -25,7 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brl } from "@/utils/format";
+import { brl, digitsOnly } from "@/utils/format";
 import { PAYMENT_LABELS, type Order, type PaymentMethod } from "@/types";
 import { useDeliverers, useDelivererMutations, useOrders, useClients } from "@/hooks/useDb";
 import { useRoutes, useRouteMutations } from "@/hooks/useRoutes";
