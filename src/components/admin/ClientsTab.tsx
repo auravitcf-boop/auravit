@@ -257,7 +257,7 @@ export function ClientsTab() {
                             value={form.cep} 
                             onChange={(e) => setForm({ ...form, cep: e.target.value })} 
                             placeholder="00000-000" 
-                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]"
+                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg"
                             onBlur={async () => {
                               const cep = form.cep.replace(/\D/g, "");
                               if (cep.length === 8) {
