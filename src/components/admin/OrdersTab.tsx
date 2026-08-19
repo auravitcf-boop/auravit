@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { 
   ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package, 
   UserPlus, Minus, User, Phone, CreditCard, Mail, MapPin, Building, ChevronRight, Check,
-  AlertCircle, ArrowRight, LayoutList
+  AlertCircle, ArrowRight, LayoutList, Link, Copy, CheckCircle2
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -99,6 +99,7 @@ export function OrdersTab() {
   const [editing, setEditing] = useState<Order | null>(null);
   const [messageFor, setMessageFor] = useState<Order | null>(null);
   const [historyFor, setHistoryFor] = useState<Order | null>(null);
+  const [linkOrder, setLinkOrder] = useState<Order | null>(null);
 
 
 
@@ -217,6 +218,11 @@ export function OrdersTab() {
                             className="h-9 w-9 shrink-0 rounded-xl shadow-none border border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
+                            {o.origin === 'link' && o.status === 'waiting_client' && (
+                              <button onClick={() => setLinkOrder(o)} className="rounded-lg p-1.5 text-[#1683F7] transition hover:bg-[#1683F7]/10" title="Link do Pedido">
+                                <Link className="h-4 w-4" />
+                              </button>
+                            )}
                             <OrderMessageDropdown order={o} />
                             <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Histórico">
                               <History className="h-4 w-4" />
@@ -262,10 +268,16 @@ export function OrdersTab() {
             }
             toast.success("Pedido criado");
             setCreating(false);
-            // Trigger the message dialog for the newly created order
-            setTimeout(() => {
-              setMessageFor(created);
-            }, 500);
+            
+            // If it's a link order, show the link dialog
+            if (input.origin === 'link') {
+              setLinkOrder(created);
+            } else {
+              // Trigger the message dialog for the newly created order
+              setTimeout(() => {
+                setMessageFor(created);
+              }, 500);
+            }
           } catch (e: any) { 
             console.error("Erro ao criar pedido:", e);
             toast.error(e?.message ?? "Falha ao criar"); 
@@ -322,6 +334,12 @@ export function OrdersTab() {
         order={historyFor}
         onClose={() => setHistoryFor(null)}
       />
+
+      <OrderLinkDialog
+        open={!!linkOrder}
+        order={linkOrder}
+        onClose={() => setLinkOrder(null)}
+      />
     </div>
   );
 }
@@ -369,6 +387,65 @@ function OrderStatusHistoryDialog({
     </Dialog>
   );
 }
+
+function OrderLinkDialog({
+  open, order, onClose
+}: {
+  open: boolean;
+  order: Order | null;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  if (!order) return null;
+
+  const orderLink = `${window.location.origin}/pedido/${order.secureToken}`;
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(orderLink);
+    setCopied(true);
+    toast.success("Link copiado!");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const shareViaWhatsApp = () => {
+    const text = encodeURIComponent(`Olá ${order.clientName}, criei um pedido para você! 🛍️\n\nPor favor, acesse o link abaixo para conferir os itens, preencher seus dados de entrega e escolher a forma de pagamento:\n\n${orderLink}\n\nAguardamos sua confirmação! 🙏`);
+    window.open(`https://wa.me/${digitsOnly(order.clientPhone)}?text=${text}`, "_blank");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="admin-shell-content glass-strong max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display flex items-center gap-2">
+            <Link className="h-5 w-5 text-[#1683F7]" />
+            Link do Pedido
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="mt-6 space-y-6">
+          <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Link de acesso exclusivo</div>
+            <div className="flex gap-2">
+              <div className="flex-1 bg-[#15171A] border border-white/5 rounded-lg px-3 py-2 text-xs text-[#F1F3F5] truncate select-all">
+                {orderLink}
+              </div>
+              <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#1683F7] hover:bg-[#1683F7]/10">
+                {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <Button onClick={shareViaWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90 text-white font-bold h-11 rounded-xl shadow-lg border-none">
+              Enviar via WhatsApp
+            </Button>
+            <Button variant="ghost" onClick={onClose} className="w-full text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">
+              Fechar
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
 // ---------- Expanded order (edit discounts) ----------
 function OrderExpanded({
