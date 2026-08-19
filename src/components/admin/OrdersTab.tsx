@@ -1319,8 +1319,8 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                 <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 has-[:checked]:border-[#1683F7] has-[:checked]:bg-[#3B82F6]/5">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-[#8b9198]">
-                      <div className="h-5 w-5 rotate-45 border-2 border-current rounded-full flex items-center justify-center">
-                        <div className="h-2 w-2 bg-current rounded-full" />
+                      <div className="h-5 w-5 rotate-45 border-2 border-current rounded-lg flex items-center justify-center">
+                        <div className="h-2 w-2 bg-current rounded-lg" />
                       </div>
                     </div>
                     <div>
