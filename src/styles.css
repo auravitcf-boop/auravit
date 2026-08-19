@@ -319,10 +319,10 @@
 @utility admin-shell {
   background: #15171A;
   color: #F1F3F5;
-  --popover: #22262B;
+  --popover: #1B1E22;
   --popover-foreground: #F1F3F5;
   --border: #282D33;
-  --accent: #1B1E22;
+  --accent: #22262B;
   --accent-foreground: #F1F3F5;
   --radius: 0.375rem; /* 6px for UI components */
 }
@@ -446,7 +446,7 @@ div[cmdk-root]:has(.rotas-shell),
   --foreground: #F1F3F5 !important;
   --muted: #1B1E22 !important;
   --muted-foreground: #737A84 !important;
-  --popover: #22262B !important;
+  --popover: #1B1E22 !important;
   --popover-foreground: #F1F3F5 !important;
   --card: #1B1E22 !important;
   --card-foreground: #F1F3F5 !important;
