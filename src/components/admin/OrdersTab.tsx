@@ -779,355 +779,142 @@ function OrderFormDialog({
 
           <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-12">
-              {/* CONFIGURAÇÃO DE LINK */}
-              {!isEdit && (
-                <div className="rounded-2xl border border-white/10 bg-[#1B1E22] p-5 space-y-3 shadow-xl mb-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1683F7]/10 text-[#1683F7]">
-                        <Link className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-[#F1F3F5]">Pedido por Link</div>
-                        <div className="text-[10px] text-[#8b9198]">Enviar para o cliente preencher dados e pagar</div>
-                      </div>
-                    </div>
-                    <Switch
-                      checked={createViaLink}
-                      onCheckedChange={setCreateViaLink}
-                    />
-                  </div>
-                  {createViaLink && (
-                    <div className="rounded-xl bg-blue-500/5 p-3 text-[10px] leading-relaxed text-[#1683F7] border border-[#1683F7]/10">
-                      O pedido será criado como <strong>Aguardando Cliente</strong>. Você receberá um link exclusivo para compartilhar.
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* CLIENTE */}
-              <Section title="Cliente">
-                {createViaLink && (
-                  <div className="rounded-xl bg-blue-500/5 p-4 text-[11px] leading-relaxed text-[#1683F7] border border-[#1683F7]/10 mb-2">
-                    <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
-                  </div>
-                )}
-                <div className="space-y-4">
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                    <Input 
-                      placeholder="Buscar cliente cadastrado por nome ou WhatsApp..." 
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        const search = val.toLowerCase();
-                        const searchDigits = val.replace(/\D/g, "");
-                        const c = clients.find((x) => 
-                          x.name.toLowerCase().includes(search) || 
-                          (searchDigits && x.whatsapp.replace(/\D/g, "").includes(searchDigits))
-                        );
-                        if (c) pickClient(c.id);
-                      }}
-                      className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198]" 
-                    />
-                  </div>
-                  
-                  {clientId && (
-                    <div className="flex items-center justify-between rounded-xl bg-[#1683F7]/5 border border-[#1683F7]/20 p-4 animate-in fade-in zoom-in-95">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/40">
-                          <User className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-bold text-[#F1F3F5]">{clientName}</div>
-                          <div className="text-[10px] text-[#8b9198]">{clientPhone}</div>
-                        </div>
-                      </div>
-                      <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); }} className="text-[#8b9198] hover:text-[#F1F3F5]">
-                        Alterar
-                      </Button>
-                    </div>
-                  )}
-
-                  {!clientId && (
-                    <details className="group/new-client">
-                      <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 transition-colors list-none">
-                        <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
-                            <Plus className="h-4 w-4 text-[#1683F7]" />
-                          </div>
-                          <div>
-                            <div className="text-sm font-bold text-[#f1f3f5]">Cadastrar Novo Cliente</div>
-                            <div className="text-[10px] text-[#8b9198]">Se o cliente não existir, clique aqui</div>
-                          </div>
-                        </div>
-                        <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
-                      </summary>
-                      
-                      <div className="p-6 pt-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <div className="space-y-1">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
-                            <div className="relative">
-                              <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                              <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+              {/* ETAPAS */}
+              <div className="min-h-[400px]">
+                {currentStep === 0 && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                    {!isEdit && (
+                      <div className="rounded-2xl border border-white/10 bg-[#1B1E22] p-5 space-y-3 shadow-xl">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1683F7]/10 text-[#1683F7]">
+                              <Link className="h-5 w-5" />
+                            </div>
+                            <div>
+                              <div className="text-sm font-bold text-[#F1F3F5]">Pedido por Link</div>
+                              <div className="text-[10px] text-[#8b9198]">Enviar para o cliente preencher dados e pagar</div>
                             </div>
                           </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Telefone</Label>
-                          <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                            <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} inputMode="tel" placeholder="(00) 00000-0000" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                          </div>
+                          <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
                         </div>
                       </div>
+                    )}
+                    <Section title="Dados do Cliente">
+                      {createViaLink && (
+                        <div className="rounded-xl bg-blue-500/5 p-4 text-[11px] leading-relaxed text-[#1683F7] border border-[#1683F7]/10 mb-2">
+                          <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
+                        </div>
+                      )}
+                      <div className="space-y-4">
+                        <div className="relative">
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Input 
+                            placeholder="Buscar cliente cadastrado..." 
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              const search = val.toLowerCase();
+                              const searchDigits = val.replace(/\D/g, "");
+                              const c = clients.find((x) => 
+                                x.name.toLowerCase().includes(search) || 
+                                (searchDigits && x.whatsapp.replace(/\D/g, "").includes(searchDigits))
+                              );
+                              if (c) pickClient(c.id);
+                            }}
+                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                          />
+                        </div>
+                        {clientId && (
+                          <div className="flex items-center justify-between rounded-xl bg-[#1683F7]/5 border border-[#1683F7]/20 p-4">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white/40">
+                                <User className="h-5 w-5" />
+                              </div>
+                              <div>
+                                <div className="text-sm font-bold text-[#F1F3F5]">{clientName}</div>
+                                <div className="text-[10px] text-[#8b9198]">{clientPhone}</div>
+                              </div>
+                            </div>
+                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); }} className="text-[#8b9198] hover:text-[#F1F3F5]">Alterar</Button>
+                          </div>
+                        )}
+                        {!clientId && (
+                          <details className="group/new-client">
+                            <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-2xl cursor-pointer hover:bg-white/5 list-none">
+                              <div className="flex items-center gap-3">
+                                <div className="h-8 w-8 rounded-full bg-[#1683F7]/10 flex items-center justify-center">
+                                  <Plus className="h-4 w-4 text-[#1683F7]" />
+                                </div>
+                                <div>
+                                  <div className="text-sm font-bold text-[#f1f3f5]">Cadastrar Novo Cliente</div>
+                                </div>
+                              </div>
+                              <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
+                            </summary>
+                            <div className="p-6 pt-4 space-y-4 animate-in fade-in">
+                              <div className="grid gap-4 sm:grid-cols-2">
+                                <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nome Completo" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="Telefone" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                              </div>
+                              {!createViaLink && (
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <Input value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="CPF" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                </div>
+                              )}
+                            </div>
+                          </details>
+                        )}
+                      </div>
+                    </Section>
+                  </div>
+                )}
 
-                      {!createViaLink && (
+                {currentStep === 1 && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <Section title="Adicionar Produtos">
+                      <div className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
+                        <table className="w-full text-left text-sm">
+                          <tbody className="divide-y divide-white/10">
+                            {items.map((it) => (
+                              <tr key={it._key}>
+                                <td className="px-4 py-3 font-bold text-[#f1f3f5]">{it.name}</td>
+                                <td className="px-4 py-3"><div className="flex items-center gap-2"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="p-1"><Minus className="h-3 w-3" /></button><span>{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="p-1"><Plus className="h-3 w-3" /></button></div></td>
+                                <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-[#ff4d4d]"><Trash2 className="h-4 w-4" /></button></td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="flex justify-center"><ProductPicker products={products} onPick={addProduct} /></div>
+                    </Section>
+                  </div>
+                )}
+
+                {currentStep === 2 && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <Section title="Entrega e Pagamento">
+                      <div className="space-y-4">
+                        <Input value={cep} onChange={(e) => setCep(e.target.value)} onBlur={async () => { /* ... */ }} placeholder="CEP" className="h-11 border-white/10 bg-white/5" />
+                        <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Rua" className="h-11 border-white/10 bg-white/5" />
                         <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
-                          <div className="relative">
-                            <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                            <Input value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
-                          <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                            <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="joao@exemplo.com" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                          </div>
+                           <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="Número" className="h-11 border-white/10 bg-white/5" />
+                           <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-white/10 bg-white/5" />
                         </div>
                       </div>
-                      )}
+                    </Section>
+                  </div>
+                )}
 
-                      {!createViaLink && (
-                        <>
-                          <div className="h-px bg-white/5 my-2" />
-                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Endereço de Entrega</h4>
-                        </>
-                      )}
-
-                      {!createViaLink && (
-                        <>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
-                          <div className="relative">
-                            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                            <Input 
-                              value={cep} 
-                              onChange={(e) => setCep(e.target.value)} 
-                              placeholder="00000-000" 
-                              className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]"
-                              onBlur={async () => {
-                                const digits = cep.replace(/\D/g, "");
-                                if (digits.length === 8) {
-                                  try {
-                                    const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
-                                    const data = await res.json();
-                                    if (!data.erro) {
-                                      setStreet(data.logradouro);
-                                      setNeighborhood(data.bairro);
-                                      setCity(data.localidade);
-                                      setState(data.uf);
-                                    }
-                                  } catch (e) {}
-                                }
-                              }}
-                            />
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade / UF</Label>
-                          <div className="relative">
-                            <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                            <Input value={`${city}${state ? ` / ${state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-white/10 bg-white/5 text-[#8b9198] focus:outline-none" />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="sm:col-span-2 space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua</Label>
-                          <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-                          <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                        </div>
-                      </div>
-
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
-                          <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Complemento</Label>
-                          <Input value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                        </div>
-                      </div>
-                        </>
-                      )}
-                    </div>
-                  </details>
+                {currentStep === 3 && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <Section title="Resumo do Pedido">
+                      <div className="text-2xl font-bold text-[#1683f7]">{brl(totals.total)}</div>
+                      <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Observações..." className="h-24 bg-white/5" />
+                    </Section>
+                  </div>
                 )}
               </div>
-            </Section>
 
-              {/* ITENS DO PEDIDO */}
-              <Section title="Itens do Pedido">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-white/10 bg-white/[0.02]">
-                      <tr>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Produto</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Qtd</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Preço Unit.</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total</th>
-                        <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Ação</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/10">
-                      {items.length === 0 ? (
-                        <tr>
-                          <td colSpan={5} className="px-4 py-12 text-center text-[#8b9198]">
-                            Nenhum produto adicionado ainda.
-                          </td>
-                        </tr>
-                      ) : (
-                        items.map((it) => (
-                          <tr key={it._key} className="group hover:bg-white/[0.02]">
-                            <td className="px-4 py-3">
-                              <div className="font-bold text-[#f1f3f5]">{it.name}</div>
-                              <div className="text-[10px] text-[#8b9198]">
-                                {it.variant === "box" ? "Caixa" : "Ampola"}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                <button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
-                                  <Minus className="h-3 w-3" />
-                                </button>
-                                <span className="num w-6 text-center font-bold text-[#f1f3f5]">{it.quantity}</span>
-                                <button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
-                                  <Plus className="h-3 w-3" />
-                                </button>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <Input type="number" min={0} step="0.01" value={it.price} onChange={(e) => patch(it._key, { price: Number(e.target.value) })} className="h-8 w-24 border-white/10 bg-white/5 text-[13px] text-[#f1f3f5]" />
-                            </td>
-                            <td className="px-4 py-3 num font-bold text-[#f1f3f5]">
-                              {brl(computeLineTotal(it))}
-                            </td>
-                            <td className="px-4 py-3 text-right">
-                              <button onClick={() => removeItem(it._key)} className="rounded-lg p-1.5 text-[#8b9198] hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]">
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="flex justify-center pt-2">
-                  <ProductPicker products={products} onPick={addProduct} />
-                </div>
-              </Section>
-
-              {/* DESCONTO E RESUMO */}
-              <div className="grid gap-6 sm:grid-cols-2">
-                <Section title="Desconto">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex gap-2">
-                      <button onClick={() => setDt("amount")} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "amount" ? "border-[#1683f7] bg-[#1683f7]/10 text-[#1683f7]" : "border-white/10 bg-white/5 text-[#8b9198]"}`}>R$</button>
-                      <button onClick={() => setDt("percent")} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "percent" ? "border-[#1683f7] bg-[#1683f7]/10 text-[#1683f7]" : "border-white/10 bg-white/5 text-[#8b9198]"}`}>%</button>
-                      <button onClick={() => { setDt("none"); setDv(0); }} className={`flex-1 rounded-xl border py-2 text-xs font-bold transition ${dt === "none" ? "border-white/30 bg-white/10 text-[#f1f3f5]" : "border-white/10 bg-white/5 text-[#8b9198]"}`}>Nenhum</button>
-                    </div>
-                    {dt !== "none" && (
-                      <Input 
-                        type="number" 
-                        min={0} 
-                        max={dt === "percent" ? 100 : totals.subtotal}
-                        step="0.01" 
-                        value={dv} 
-                        onChange={(e) => setDv(Math.max(0, Number(e.target.value)))} 
-                        placeholder={dt === "amount" ? "0,00" : "0"} 
-                        className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
-                      />
-                    )}
-                  </div>
-                </Section>
-
-                <Section title="Resumo">
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md">
-                    <div className="space-y-3">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-[#8b9198]">Subtotal</span>
-                        <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
-                      </div>
-                      {totals.discountAmount > 0 && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-[#8b9198]">Desconto</span>
-                          <span className="num font-bold text-[#19c987]">- {brl(totals.discountAmount)}</span>
-                        </div>
-                      )}
-                      {deliveryFee > 0 && (
-                        <div className="flex justify-between text-sm">
-                          <span className="text-[#8b9198]">Frete</span>
-                          <span className="num font-bold text-[#f1f3f5]">+ {brl(deliveryFee)}</span>
-                        </div>
-                      )}
-                      <div className="my-2 h-px bg-white/10" />
-                      <div className="flex justify-between items-end">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#8b9198]">Total</span>
-                        <span className="num text-2xl font-bold text-[#1683f7]">{brl(totals.total)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </Section>
-              </div>
-
-              {/* INFORMAÇÕES ADICIONAIS */}
-              <Section title="Informações Adicionais">
-                <div className="grid gap-6 sm:grid-cols-2">
-                  {!createViaLink && (
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status</Label>
-                      <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                        <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="border-white/10 bg-[#1B1E22] backdrop-blur-xl rounded-2xl p-1">
-                          {STATUSES.map((s) => (<SelectItem key={s} value={s} className="text-xs focus:bg-white/10 focus:text-white rounded-xl">{LABEL[s]}</SelectItem>))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-                  {!createViaLink && (
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</Label>
-                      <Input type="number" min={0} step="0.01" value={deliveryFee} onChange={(e) => setDeliveryFee(Math.max(0, Number(e.target.value) || 0))} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
-                    </div>
-                  )}
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Data do Pedido</Label>
-                    <Input type="datetime-local" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] [color-scheme:dark]" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Previsão de Entrega</Label>
-                    <Input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] [color-scheme:dark]" />
-                  </div>
-
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Observações</Label>
-                  <Textarea value={notes} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)} placeholder="Instruções de entrega, referências, horários..." className="min-h-[100px] border-white/10 bg-white/5 text-[#f1f3f5]" />
-                </div>
-              </Section>
             </div>
           </div>
 
