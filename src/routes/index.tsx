@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: # Auditoria e padronização completa — Charcoal Dark em `/admin` e `/rotas`
+ * Execute esta instrucao no projeto: O Checkout ele é em modo claro
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
