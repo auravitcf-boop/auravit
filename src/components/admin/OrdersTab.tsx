@@ -911,11 +911,11 @@ function OrderFormDialog({
                           <Input value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
                         </div>
                       </div>
-                      </div>
-                    </details>
-                  )}
-                </div>
-              </Section>
+                    </div>
+                  </details>
+                )}
+              </div>
+            </Section>
 
               {/* ITENS DO PEDIDO */}
               <Section title="Itens do Pedido">
