@@ -398,7 +398,7 @@
   gap: 0.375rem;
   height: 22px;
   padding: 0 0.5rem;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
   background: color-mix(in oklab, white 70%, var(--secondary));
   font-size: 11px;
