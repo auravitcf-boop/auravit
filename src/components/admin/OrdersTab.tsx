@@ -917,7 +917,6 @@ function OrderFormDialog({
               </div>
             </Section>
 
-
               {/* ITENS DO PEDIDO */}
               <Section title="Itens do Pedido">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
