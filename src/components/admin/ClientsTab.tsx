@@ -7,9 +7,9 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
-        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
-        <div className="mt-4 h-px bg-white/10" />
+        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-white/40">{title}</h3>
+        {description && <p className="mt-1 text-[11px] text-[#8b9198]/80">{description}</p>}
+        <div className="mt-3 h-px bg-white/5" />
       </div>
       <div className="space-y-4">
         {children}
@@ -190,13 +190,18 @@ export function ClientsTab() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
           <div className="flex max-h-[92vh] flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-white/5 bg-[#1B1E22] px-6 py-5 ">
+            <DialogHeader className="sticky top-0 z-10 border-b border-white/10 bg-[#1B1E22] px-6 py-5">
               <div className="flex items-center justify-between">
-                <div>
-                  <DialogTitle className="font-display text-xl">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-                  <p className="mt-1 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5">
+                    <User className="h-5 w-5 text-white/40" />
+                  </div>
+                  <div>
+                    <DialogTitle className="font-display text-xl text-[#f1f3f5]">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
+                    <p className="mt-0.5 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                  </div>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10">
+                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-white/10 text-white/40 hover:text-white">
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -205,13 +210,13 @@ export function ClientsTab() {
             <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
-                <Section title="Dados Pessoais">
+                <Section title="Dados Pessoais" description="Informações de identificação básica">
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -219,14 +224,14 @@ export function ClientsTab() {
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                          <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                         </div>
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
                         <div className="relative">
                           <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                         </div>
                       </div>
                     </div>
@@ -234,7 +239,7 @@ export function ClientsTab() {
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                        <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                     </div>
                   </div>
@@ -252,7 +257,7 @@ export function ClientsTab() {
                             value={form.cep} 
                             onChange={(e) => setForm({ ...form, cep: e.target.value })} 
                             placeholder="00000-000" 
-                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]"
+                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg"
                             onBlur={async () => {
                               const cep = form.cep.replace(/\D/g, "");
                               if (cep.length === 8) {
@@ -278,28 +283,28 @@ export function ClientsTab() {
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade / UF</Label>
                         <div className="relative">
                           <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
-                          <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-white/10 bg-white/5 text-[#8b9198] focus:outline-none" />
+                          <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-white/10 bg-white/5 text-[#8b9198] focus:outline-none rounded-lg" />
                         </div>
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className="sm:col-span-2 space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua / Logradouro</Label>
-                        <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-                        <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
-                        <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Complemento</Label>
-                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5] focus:bg-white/10 transition-all rounded-lg" />
                       </div>
                     </div>
                   </div>
@@ -307,10 +312,15 @@ export function ClientsTab() {
               </div>
             </div>
 
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5">
+            <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-white/[0.02] px-6 py-5">
               <div className="flex w-full items-center justify-between">
-                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">Cancelar</Button>
-                <Button onClick={save} className="h-11 min-w-[180px] rounded-lg bg-white/10 font-bold text-white border border-white/10 hover:bg-white/15 transition-all">
+                <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-lg text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]">
+                  Cancelar
+                </Button>
+                <Button 
+                  onClick={save} 
+                  className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] hover:bg-[#3B82F6]/90 font-bold text-white transition-all shadow-lg shadow-blue-500/10"
+                >
                   {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
                 </Button>
               </div>

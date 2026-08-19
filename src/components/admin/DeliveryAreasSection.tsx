@@ -127,11 +127,32 @@ export function DeliveryAreasSection() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
-              <Input value={baseCEP} onChange={(e) => setBaseCEP(maskCEP(e.target.value))} placeholder="00000-000" className={FIELD} />
+              <div className="relative">
+                <Input 
+                  value={baseCEP} 
+                  onChange={(e) => setBaseCEP(maskCEP(e.target.value))} 
+                  onBlur={async () => {
+                    const cep = digitsOnly(baseCEP);
+                    if (cep.length === 8) {
+                      try {
+                        const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                        const data = await res.json();
+                        if (!data.erro) {
+                          setBaseAddress(data.logradouro || "");
+                          setBaseCity(data.localidade || "");
+                          setBaseState(data.uf || "");
+                        }
+                      } catch (e) {}
+                    }
+                  }}
+                  placeholder="00000-000" 
+                  className={FIELD} 
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-              <Input value={baseNumber} onChange={(e) => setBaseNumber(e.target.value)} placeholder="123" className={FIELD} />
+              <Input value={baseNumber} onChange={(e) => setBaseNumber(e.target.value)} placeholder="Opcional" className={FIELD} />
             </div>
             <div className="space-y-2 lg:col-span-1">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
@@ -151,7 +172,7 @@ export function DeliveryAreasSection() {
             </div>
           </div>
           <div className="flex justify-end pt-2">
-            <Button onClick={handleSaveBase} disabled={updateBase.isPending} className="gap-2 bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20 hover:bg-[#3B82F6]/20">
+            <Button onClick={handleSaveBase} disabled={updateBase.isPending} className="h-9 gap-2 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg px-6 shadow-lg shadow-blue-500/10 transition-all">
               {updateBase.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Salvar Base
             </Button>
@@ -209,7 +230,11 @@ export function DeliveryAreasSection() {
             <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} placeholder="0" className={FIELD} />
           </div>
           <div className="flex items-end lg:col-span-2">
-            <Button onClick={addRule} disabled={upsertRule.isPending} className="w-full gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10">
+            <Button 
+              onClick={addRule} 
+              disabled={upsertRule.isPending} 
+              className="w-full h-10 gap-2 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/10 transition-all"
+            >
               {upsertRule.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Adicionar Regra
             </Button>
@@ -220,8 +245,8 @@ export function DeliveryAreasSection() {
           {isLoading && <div className="text-sm text-[#f1f3f5]/40">Carregando regras...</div>}
 
           {rules.map((rule) => (
-            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4">
-              <div className="min-w-0">
+            <div key={rule.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-white/[0.04] p-4 group">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-[#f1f3f5]">{rule.city}</span>
                   {rule.region && <span className="text-xs text-[#3B82F6]">({rule.region})</span>}
@@ -242,13 +267,24 @@ export function DeliveryAreasSection() {
                   </span>
                 </div>
 
-                <div className="w-20 text-right num text-sm font-bold text-white">
-                  {brl(rule.fee)}
+                <div className="relative w-32">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-white/40">R$</span>
+                  <Input 
+                    type="number" 
+                    defaultValue={rule.fee} 
+                    onBlur={(e) => {
+                      const val = Number(e.target.value);
+                      if (val !== rule.fee) {
+                        upsertRule.mutate({ id: rule.id, fee: val });
+                      }
+                    }}
+                    className="h-8 pl-8 pr-2 bg-white/5 border-white/10 text-right num text-sm font-bold text-white focus:bg-white/10"
+                  />
                 </div>
 
                 {confirmId === rule.id ? (
                   <div className="flex items-center gap-2">
-                    <Button size="sm" onClick={() => { removeRule.mutate(rule.id); setConfirmId(null); }} className="h-8 bg-rose-500 text-white">
+                    <Button size="sm" onClick={() => { removeRule.mutate(rule.id); setConfirmId(null); }} className="h-8 bg-rose-500 text-white px-3 rounded-lg">
                       Remover
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-white/60">
@@ -256,7 +292,7 @@ export function DeliveryAreasSection() {
                     </Button>
                   </div>
                 ) : (
-                  <Button variant="ghost" size="icon" onClick={() => setConfirmId(rule.id)} className="h-8 w-8 text-rose-400">
+                  <Button variant="ghost" size="icon" onClick={() => setConfirmId(rule.id)} className="h-8 w-8 text-rose-400 hover:bg-rose-500/10 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 )}
