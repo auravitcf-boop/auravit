@@ -130,7 +130,7 @@ export function OrderMessageDropdown({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 p-0 overflow-hidden !bg-[#1B1E22]">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl w-64 p-0 overflow-hidden !bg-none !bg-[#1B1E22]">
           <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-[#8b9198] border-b border-white/5">
             Modelos de Mensagem
           </div>
@@ -145,7 +145,7 @@ export function OrderMessageDropdown({
                   <span className="truncate flex-1">{t.name}</span>
                 </DropdownMenuItem>
                 
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity bg-[#1B1E22]/80 backdrop-blur-sm rounded-md px-1">
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity !bg-transparent backdrop-blur-sm rounded-md px-1">
                   <button 
                     onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
                     className="p-1.5 text-[#8b9198] hover:text-white transition-colors"
@@ -163,7 +163,7 @@ export function OrderMessageDropdown({
             ))}
           </div>
 
-          <div className="border-t border-white/5 p-1.5 bg-[#15171A]/30">
+          <div className="border-t border-white/5 p-1.5 !bg-transparent">
             <DropdownMenuItem 
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/60 focus:bg-white/5 focus:text-white cursor-pointer"
               onClick={() => setIsAdding(true)}
