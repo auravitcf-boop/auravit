@@ -138,11 +138,11 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#15171A] text-[#F1F3F5] overflow-hidden">
+    <div className="flex flex-col h-full bg-[#0D0F12] text-[#F1F3F5] overflow-hidden">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-[#1B1E22] border border-[#3B82F6]/20 p-4 rounded-xl space-y-3">
+          <div className="bg-[#111418] border border-[#282D33] p-4 rounded-xl space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Link className="h-4 w-4 text-[#3B82F6]" />
@@ -181,10 +181,10 @@ export function OrderForm({
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder="Buscar por nome ou telefone..."
-                  className="pl-9 bg-[#1B1E22] border-white/10"
+                  className="pl-9 bg-[#121519] border-[#282D33]"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-20 w-full mt-1 bg-[#1B1E22] border border-white/10 rounded-xl overflow-hidden shadow-xl max-h-60 overflow-y-auto">
+                  <div className="absolute top-full z-20 w-full mt-1 bg-[#191D22] border border-[#282D33] rounded-lg overflow-hidden shadow-xl max-h-60 overflow-y-auto">
                     {filteredClients.map(c => (
                       <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
                         <div className="font-bold text-[#F1F3F5]">{c.name}</div>
@@ -214,7 +214,7 @@ export function OrderForm({
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
                       <Input 
-                        className="bg-[#15171A] border-white/10 text-sm h-10" 
+                        className="bg-[#121519] border-[#282D33] text-sm h-10" 
                         placeholder="Ex: João Silva" 
                         id="new-client-name"
                       />
@@ -222,7 +222,7 @@ export function OrderForm({
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
                       <Input 
-                        className="bg-[#15171A] border-white/10 text-sm h-10" 
+                        className="bg-[#121519] border-[#282D33] text-sm h-10" 
                         placeholder="Ex: 22988367127" 
                         id="new-client-phone"
                       />
@@ -261,7 +261,7 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl flex items-center justify-between group">
+            <div className="bg-[#111418] border border-[#282D33] p-4 rounded-lg flex items-center justify-between group">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-white/5 flex items-center justify-center">
                   <User className="h-5 w-5 text-white/40" />
@@ -308,14 +308,14 @@ export function OrderForm({
             }} />
           </div>
           {items.map((item, idx) => (
-            <div key={idx} className="bg-[#1B1E22] p-3 rounded-lg border border-white/5 flex items-center gap-3 group">
+            <div key={idx} className="bg-[#111418] p-3 rounded-lg border border-[#282D33] flex items-center gap-3 group">
               <Package className="h-4 w-4 text-white/40" />
               <div className="flex-1">
                 <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
                 <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
               </div>
               
-              <div className="flex items-center gap-2 bg-[#15171A] rounded-lg border border-white/5 p-1">
+              <div className="flex items-center gap-2 bg-[#121519] rounded-lg border border-[#282D33] p-1">
                 <button 
                   onClick={() => {
                     setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
@@ -353,7 +353,7 @@ export function OrderForm({
 
 
         {/* RESUMO */}
-        <div className="bg-[#1B1E22] border border-white/10 p-4 rounded-xl space-y-4">
+        <div className="bg-[#111418] border border-[#282D33] p-4 rounded-lg space-y-4">
           <div className="flex justify-between text-xs text-[#A1A7AE]">
             <span>Subtotal</span>
             <span>{brl(totals.subtotal)}</span>
@@ -366,7 +366,7 @@ export function OrderForm({
                 <div className="flex-1 relative">
                   <Input 
                     type="number"
-                    className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                    className="h-9 bg-[#121519] border-[#282D33] text-sm pl-7" 
                     value={discountValue} 
                     onChange={(e) => setDiscountValue(Number(e.target.value))} 
                   />
@@ -375,10 +375,10 @@ export function OrderForm({
                   </div>
                 </div>
                 <Select value={discountType} onValueChange={(v: any) => setDiscountType(v)}>
-                  <SelectTrigger className="h-9 w-20 bg-[#15171A] border-white/10 text-[10px] focus:ring-white/20">
+                  <SelectTrigger className="h-9 w-20 bg-[#121519] border-[#282D33] text-[10px] focus:ring-white/20">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
+                  <SelectContent className="bg-[#191D22] border-[#282D33] text-[#F1F3F5]">
                     <SelectItem value="none" className="focus:bg-white/10 focus:text-[#F1F3F5]">Nenhum</SelectItem>
                     <SelectItem value="amount" className="focus:bg-white/10 focus:text-[#F1F3F5]">Fixo (R$)</SelectItem>
                     <SelectItem value="percent" className="focus:bg-white/10 focus:text-[#F1F3F5]">Porcentagem (%)</SelectItem>
