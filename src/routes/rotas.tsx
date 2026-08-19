@@ -73,7 +73,7 @@ function RotasPage() {
   if (routeId && hasExpired) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
-        <div className="glass max-w-sm rounded-3xl p-10">
+        <div className="glass max-w-sm rounded-lg p-10 border-white/10">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
           <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>
@@ -87,7 +87,7 @@ function RotasPage() {
 
   return (
     <div className="min-h-screen rotas-shell admin-shell">
-      <header className="border-b border-white/5 bg-[#111316]/80 backdrop-blur-xl sticky top-0 z-30">
+      <header className="border-b border-white/5 bg-[#111316] sticky top-0 z-30">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
           <div className="flex items-center gap-3">
@@ -95,7 +95,7 @@ function RotasPage() {
               <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Entregador</span>
               <span className="text-xs font-medium text-white/80">{me?.name ?? (session?.user?.email || "Acesso via Link")}</span>
             </div>
-            <div className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40">
+            <div className="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/40">
               <UserRound className="h-4 w-4" />
             </div>
           </div>
@@ -112,22 +112,22 @@ function RotasPage() {
         </div>
 
         {!me && !isPublicView && !isAdmin ? (
-          <div className="surface rounded-3xl p-12 text-center border-dashed border-white/5">
-            <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <div className="surface rounded-lg p-12 text-center border-dashed border-white/5">
+            <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-lg flex items-center justify-center mx-auto mb-6">
               <Lock className="h-8 w-8 text-white/20" />
             </div>
             <h2 className="font-display text-xl font-bold text-white">Acesso Restrito</h2>
             <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">Sua conta ainda não possui um entregador vinculado. Solicite acesso ao administrador.</p>
-            <Button asChild variant="outline" className="mt-8 rounded-xl bg-white/5 border-white/5 text-white/80"><Link to="/">Voltar ao início</Link></Button>
+            <Button asChild variant="outline" className="mt-8 rounded-lg bg-white/5 border-white/5 text-white/80"><Link to="/">Voltar ao início</Link></Button>
           </div>
         ) : isLoading ? (
-          <div className="flex items-center gap-3 text-sm text-white/40 bg-white/[0.02] p-6 rounded-2xl border border-white/5">
+          <div className="flex items-center gap-3 text-sm text-white/40 bg-white/[0.02] p-6 rounded-lg border border-white/5">
             <RefreshCw className="h-4 w-4 animate-spin text-white/40" />
             Sincronizando rotas...
           </div>
         ) : routes.length === 0 ? (
-          <div className="surface rounded-3xl p-12 text-center border-dashed border-white/5">
-            <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <div className="surface rounded-lg p-12 text-center border-dashed border-white/5">
+            <div className="h-16 w-16 bg-white/[0.02] border border-white/5 rounded-lg flex items-center justify-center mx-auto mb-6">
               <Truck className="h-8 w-8 text-white/20" />
             </div>
             <h2 className="font-display text-xl font-bold text-white">Nenhuma rota ativa</h2>
@@ -139,12 +139,12 @@ function RotasPage() {
               const total = r.stops.reduce((s, x) => s + x.amount, 0);
               const doneCount = r.stops.filter((s) => s.done).length;
               return (
-                <section key={r.id} className="surface rounded-3xl p-6 overflow-hidden">
+                <section key={r.id} className="surface rounded-lg p-6 overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                     <div className="space-y-2">
                       <h2 className="font-display text-xl font-bold text-white">{r.name}</h2>
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/20 uppercase tracking-widest bg-white/[0.03] px-2 py-1 rounded-lg">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/20 uppercase tracking-widest bg-white/[0.03] px-2 py-1 rounded-md">
                           <CalendarDays className="h-3 w-3" />
                           {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                         </span>

@@ -139,7 +139,7 @@ function AdminPage() {
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center px-4 sm:px-8">
-            <div className="flex h-12 w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#1b1e22]/60 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
+            <div className="flex h-12 w-full items-center gap-3 rounded-lg border border-white/10 bg-[#1b1e22] px-4 shadow-lg">
               <SidebarTrigger className="text-white/40 hover:text-white" />
               <div className="hidden h-4 w-px bg-white/5 sm:block" />
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
@@ -155,7 +155,7 @@ function AdminPage() {
               <div className="ml-auto flex items-center gap-2">
                 <button
                   onClick={() => setTab("settings")}
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/20" : ""}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/25 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/20" : ""}`}
                   title="Configurações do sistema"
                 >
                   <Settings2 className="h-4 w-4" />
@@ -165,7 +165,7 @@ function AdminPage() {
                 </Link>
                 <button
                   onClick={logout}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/5 text-red-400/70 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/5 text-red-400/70 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
                   title="Sair do sistema"
                 >
                   <LogOut className="h-4 w-4" />
@@ -244,7 +244,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const n = map[tab];
   if (n == null) return null;
   return (
-    <span className="num rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[11px] font-semibold text-white/60">
+    <span className="num rounded-lg border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[11px] font-semibold text-white/60">
       {n.toLocaleString("pt-BR")}
     </span>
   );
@@ -263,7 +263,7 @@ function AdminSidebar({
     >
       <SidebarHeader className="border-b border-white/5 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.4)]">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/[0.05] border border-white/10">
             <span className="font-display text-[13px] font-bold text-white">A</span>
           </div>
           {!collapsed && (
@@ -294,9 +294,9 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative h-10 rounded-xl px-3 text-[13px] font-medium transition-all duration-200 ${
+                        className={`relative h-10 rounded-lg px-3 text-[13px] font-medium transition-all duration-200 ${
                           active
-                            ? "!bg-white/[0.05] !text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ring-1 ring-white/5 data-[active=true]:!bg-white/[0.05] data-[active=true]:!text-white"
+                            ? "!bg-white/[0.05] !text-white border border-white/10 data-[active=true]:!bg-white/[0.05] data-[active=true]:!text-white"
                             : "!text-white/40 hover:!bg-white/[0.03] hover:!text-white"
                         }`}
                       >
