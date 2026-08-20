@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ElementType, ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 
@@ -21,6 +21,38 @@ export function AuthCard({ children }: { children: ReactNode }) {
   );
 }
 
+export function BrandMark() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative">
+        <div className="absolute inset-0 rounded-full bg-primary/25 blur-lg" />
+        <img
+          src={logoAsset.url}
+          alt="Auravit"
+          width={56}
+          height={56}
+          className="relative h-14 w-14 rounded-full"
+        />
+      </div>
+      <div className="text-left">
+        <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
+        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
+          Saúde &amp; Performance
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BrandBadge({ children, icon: Icon = ShieldCheck }: { children: ReactNode; icon?: ElementType }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-[11px] font-semibold text-primary">
+      <Icon className="h-3.5 w-3.5" />
+      {children}
+    </span>
+  );
+}
+
 export function AuthHeader({
   title,
   subtitle,
@@ -30,29 +62,11 @@ export function AuthHeader({
 }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <div className="flex items-center gap-3">
-        <div className="relative">
-          <div className="absolute inset-0 rounded-full bg-primary/25 blur-lg" />
-          <img
-            src={logoAsset.url}
-            alt="Auravit"
-            width={56}
-            height={56}
-            className="relative h-14 w-14 rounded-full"
-          />
-        </div>
-        <div className="text-left">
-          <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
-          <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
-            Saúde &amp; Performance
-          </div>
-        </div>
-      </div>
+      <BrandMark />
 
-      <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-[11px] font-semibold text-primary">
-        <ShieldCheck className="h-3.5 w-3.5" />
-        Área exclusiva para clientes
-      </span>
+      <div className="mt-5">
+        <BrandBadge>Área exclusiva para clientes</BrandBadge>
+      </div>
 
       <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
         {title}
