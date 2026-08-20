@@ -295,7 +295,7 @@ function AdminSidebar({
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 py-6">
+      <SidebarContent className="custom-scrollbar px-3 py-6 overflow-y-auto">
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className="mb-6">
             {!collapsed && (
