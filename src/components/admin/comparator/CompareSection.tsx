@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
 import { Trophy } from "lucide-react";
-import { formatBRL } from "@/utils/format";
+import { brl } from "@/utils/format";
 
 const FREIGHT_LABEL: Record<string, string> = {
   per_product: "Por un.",
@@ -68,17 +67,17 @@ export function CompareSection({ rows, qty }: { rows: CompareRow[]; qty: number 
                     {r.freightType !== "none" && (
                       <> {" "}<span className="chip text-[10px]">{FREIGHT_LABEL[r.freightType]}</span></>
                     )}
-                    {" · "}Produto: {formatBRL(r.productPrice)} × {safeQty} = {formatBRL(r.productTotal)}
-                    {" · "}Frete: {formatBRL(r.freightTotal)}
+                    {" · "}Produto: {brl(r.productPrice)} × {safeQty} = {brl(r.productTotal)}
+                    {" · "}Frete: {brl(r.freightTotal)}
                     {r.freightType === "per_product" && safeQty > 1 && (
-                      <span className="opacity-70"> ({formatBRL(r.freightUnit)}/un)</span>
+                      <span className="opacity-70"> ({brl(r.freightUnit)}/un)</span>
                     )}
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="eyebrow">Total</div>
                   <div className={`num text-2xl font-bold ${isBest ? "text-foreground" : "text-muted-foreground"}`}>
-                    {formatBRL(r.total)}
+                    {brl(r.total)}
                   </div>
                 </div>
               </div>
