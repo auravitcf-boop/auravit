@@ -35,7 +35,7 @@ export function CollapsibleSection({
       >
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#121519] text-muted-foreground border border-border">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground border border-border shadow-inner">
               {icon}
             </div>
           )}
@@ -48,7 +48,7 @@ export function CollapsibleSection({
         </div>
         <div
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-[#121519] text-muted-foreground transition-transform duration-300",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-transform duration-300 shadow-sm",
             isOpen && "rotate-180"
           )}
         >
@@ -63,7 +63,7 @@ export function CollapsibleSection({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-border p-6 bg-[#15171A]/30">{children}</div>
+          <div className="border-t border-border p-6 bg-card/20">{children}</div>
         </div>
       </div>
     </div>
