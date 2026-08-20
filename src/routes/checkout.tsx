@@ -329,7 +329,7 @@ function CheckoutPage() {
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
         `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingPriceLabel})`,
-        ...(isCredit && creditSurcharge > 0 ? [`Acréscimo cartão: ${brl(creditSurcharge)}`, `Total no crédito: ${brl(payableTotal)}`] : []),
+        ...(isCredit && creditSurcharge > 0 ? [`Acréscimo cartão (${installments}x): ${brl(creditSurcharge)}`, `Total no crédito: ${brl(payableTotal)}`] : []),
       ].join("\n");
 
       const created = await createOrder({
@@ -367,7 +367,7 @@ function CheckoutPage() {
         },
       }).catch(console.error);
 
-      const paymentLabel = paymentMethod === "pix" ? "Pix" : "Cartão de crédito";
+      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installments}x de ${brl(installmentValue)})`;
 
       let message = "";
       const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
@@ -702,14 +702,14 @@ function CheckoutPage() {
                     </ReviewBlock>
 
                     <ReviewBlock title="Pagamento" onEdit={() => goTo(3)}>
-                      <p className="text-sm text-muted-foreground">{isCredit ? "Cartão de crédito" : "Pix"}</p>
+                      <p className="text-sm text-muted-foreground">{isCredit ? `Cartão de crédito · ${installments}x de ${brl(installmentValue)}` : "Pix"}</p>
                     </ReviewBlock>
 
                     <div className="rounded-xl border border-border bg-muted/50 p-5">
                       <div className="space-y-2 text-sm">
                         <Row label="Subtotal" value={brl(subtotal)} />
                         <Row label="Frete" value={shippingPriceLabel} />
-                        {isCredit && creditSurcharge > 0 && <Row label="Taxa do cartão" value={`+ ${brl(creditSurcharge)}`} />}
+                        {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                       </div>
                       <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
                         <span className="text-sm font-medium text-muted-foreground">Total</span>
@@ -759,7 +759,7 @@ function CheckoutPage() {
                 <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
-                  {isCredit && creditSurcharge > 0 && <Row label="Taxa do cartão" value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                 </div>
 
                 <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
@@ -794,7 +794,7 @@ function CheckoutPage() {
                 <div className="mt-3 space-y-1.5 border-t border-border pt-3">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
-                  {isCredit && creditSurcharge > 0 && <Row label="Taxa do cartão" value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                 </div>
               </div>
             )}
