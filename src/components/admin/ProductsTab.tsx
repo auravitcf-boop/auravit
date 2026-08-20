@@ -21,6 +21,20 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div className="border-b border-[#282D33] pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
+        {description && <p className="mt-1 text-xs text-[#A7ADB5]">{description}</p>}
+      </div>
+      <div className="grid gap-4">
+        {children}
+      </div>
+    </div>
+  );
+}
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
