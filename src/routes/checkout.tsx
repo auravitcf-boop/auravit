@@ -208,16 +208,43 @@ function CheckoutPage() {
 
   const [customerLat, setCustomerLat] = useState<number | null>(null);
   const [customerLng, setCustomerLng] = useState<number | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState(false);
 
   // Update customer coordinates when address changes
   useEffect(() => {
-    if (!street || !city || !uf) return;
-    const address = `${street}, ${number}, ${city}, ${uf}`;
-    // In a real scenario, we'd use a geocoding service here. 
-    // For now, we rely on the backend provided lat/lng if we had it, 
-    // or simulate/calculate if possible. 
-    // Since we don't have a geocoding key, we'll focus on the rule-based logic.
-  }, [street, number, city, uf]);
+    const d = digitsOnly(cep);
+    if (d.length !== 8) return;
+    
+    const lookupCoords = async () => {
+      if (!street || !city || !uf) return;
+      setIsGeocoding(true);
+      try {
+        const address = `${street}, ${number || ""}, ${district}, ${city}, ${uf}, Brasil`;
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
+        const data = await res.json();
+        
+        if (data && data[0]) {
+          setCustomerLat(Number(data[0].lat));
+          setCustomerLng(Number(data[0].lon));
+        } else {
+          // Try without number if specific fails
+          const res2 = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(`${street}, ${city}, ${uf}, Brasil`)}&limit=1`);
+          const data2 = await res2.json();
+          if (data2 && data2[0]) {
+            setCustomerLat(Number(data2[0].lat));
+            setCustomerLng(Number(data2[0].lon));
+          }
+        }
+      } catch (e) {
+        console.error("Geocoding error:", e);
+      } finally {
+        setIsGeocoding(false);
+      }
+    };
+
+    const timer = setTimeout(lookupCoords, 1000);
+    return () => clearTimeout(timer);
+  }, [cep, street, number, district, city, uf]);
 
   const motoboyFee = useMemo(() => {
     const normalizedCity = normalizeText(city);
@@ -233,7 +260,6 @@ function CheckoutPage() {
       .filter(r => r.region)
       .find(r => {
         const reg = normalizeText(r.region!);
-        // Ensure city matches if specified in rule
         if (normalizeText(r.city) !== normalizedCity) return false;
         return fullAddressText.includes(reg) || normalizedDistrict.includes(reg);
       });
@@ -243,9 +269,7 @@ function CheckoutPage() {
     // 2. Distance-based Calculation (Base + KM * Distance)
     if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
       const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
-      // We apply a 1.3x multiplier to estimate real road distance from straight-line Haversine
       const estimatedRoadDistance = distance * 1.3;
-      
       const calcFee = (deliveryBase.baseFee || 0) + (estimatedRoadDistance * (deliveryBase.kmRate || 0));
       return Math.max(calcFee, deliveryBase.minFee || 0);
     }
@@ -258,12 +282,11 @@ function CheckoutPage() {
   }, [deliveryRules, deliveryBase, city, district, street, customerLat, customerLng]);
 
   const motoboyAvailable = useMemo(() => {
-    // Motoboy is available if we have a fee (meaning a rule or distance calculation applied)
-    // or if the city is explicitly supported in rules.
     const normalizedCity = normalizeText(city);
     const hasCityRule = deliveryRules.some(r => r.isActive && normalizeText(r.city) === normalizedCity);
-    return motoboyFee > 0 || hasCityRule;
-  }, [motoboyFee, deliveryRules, city]);
+    const hasDistanceConfig = !!(deliveryBase?.latitude && deliveryBase?.longitude && deliveryBase.kmRate > 0);
+    return motoboyFee > 0 || hasCityRule || (hasDistanceConfig && isGeocoding);
+  }, [motoboyFee, deliveryRules, city, deliveryBase, isGeocoding]);
 
 
   useEffect(() => {
