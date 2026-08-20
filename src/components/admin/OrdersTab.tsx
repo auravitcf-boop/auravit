@@ -401,11 +401,6 @@ export function OrdersTab() {
         onClose={() => setHistoryFor(null)}
       />
 
-      <OrderLinkDialog
-        open={!!linkOrder}
-        order={linkOrder}
-        onClose={() => setLinkOrder(null)}
-      />
     </div>
   );
 }
