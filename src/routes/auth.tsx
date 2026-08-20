@@ -204,16 +204,15 @@ function AuthPage() {
 
         {/* Title & Description */}
         <h1 className="font-display text-[28px] leading-tight font-bold text-[#0f172a] tracking-tight">
-          {mode === "signup" ? "Crie sua conta para acessar" : mode === "login" ? "Acesse sua conta" : "Acesso Entregador"}
+          {mode === "signup" ? "Crie sua conta para acessar" : "Acesse sua conta"}
         </h1>
         
         <p className="mt-4 text-[15px] leading-relaxed text-[#64748b] max-w-[360px]">
           {mode === "signup"
             ? "Para explorar o catálogo, favoritar produtos e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
-            : mode === "login"
-              ? "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."
-              : "Entre com seu telefone para acessar suas rotas de entrega e pedidos."}
+            : "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."}
         </p>
+
 
         {/* Auth Form */}
         <form onSubmit={submit} className="mt-10 w-full space-y-5">
