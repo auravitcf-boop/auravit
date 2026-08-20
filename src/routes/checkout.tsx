@@ -3,32 +3,22 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Bike,
-  Building2,
   Check,
   ChevronDown,
   CreditCard,
-  Flag,
-  Hash,
-  Home,
-  IdCard,
   Loader2,
   Lock,
-  Mail,
-  MapPin,
   MessageCircle,
   Pencil,
-  Phone,
   QrCode,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Truck,
-  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { BrandBadge, BrandMark } from "@/components/auth/AuthCard";
+import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
