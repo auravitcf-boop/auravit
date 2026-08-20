@@ -284,10 +284,9 @@ export function OrderForm({
           )}
         </div>
 
-        {/* PRODUTOS */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Produtos</h3>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between border-b border-border/40 pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Itens do Pedido</h3>
             <ProductPicker products={products} onPick={(id: string, v: "unit" | "box") => {
               const p = products.find(p => p.id === id);
               if (!p) return;
@@ -305,37 +304,58 @@ export function OrderForm({
               setItems(prev => [...prev, newItem]);
             }} />
           </div>
-          {items.map((item, idx) => (
-            <div key={idx} className="bg-muted/5 p-3 rounded-xl border border-border/50 flex items-center gap-3 group transition-all hover:border-primary/10 shadow-sm">
-              <Package className="h-4 w-4 text-muted-foreground/30" />
-              <div className="flex-1">
-                <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-muted-foreground/60 ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
-                <div className="text-[10px] text-muted-foreground/60 mt-0.5">{brl(item.price)} cada</div>
-              </div>
-              
-              <div className="flex items-center gap-2 bg-muted/50 rounded-lg border border-border p-1">
-                <button 
-                  onClick={() => {
-                    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
-                  }}
-                  className="w-6 h-6 flex items-center justify-center hover:bg-muted/20 rounded text-muted-foreground/60"
-                >-</button>
-                <span className="w-6 text-center text-xs font-bold">{item.quantity}</span>
-                <button 
-                  onClick={() => {
-                    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))
-                  }}
-                  className="w-6 h-6 flex items-center justify-center hover:bg-muted/20 rounded text-muted-foreground/60"
-                >+</button>
-              </div>
+          
+          <div className="space-y-4">
+            {items.map((item, idx) => (
+              <div key={idx} className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 transition-all hover:border-border hover:shadow-md animate-in fade-in slide-in-from-right-4 duration-300">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted/30 border border-border/40 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20 transition-all">
+                      <Package className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-foreground truncate">{item.name}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">
+                        {item.variant === "box" ? "Caixa" : "Ampola"} · <span className="num text-foreground/80">{brl(item.price)} cada</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-6">
+                    <div className="flex items-center bg-muted/20 rounded-lg border border-border/40 p-1">
+                      <button 
+                        onClick={() => setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))}
+                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-muted text-muted-foreground transition-colors"
+                      >-</button>
+                      <span className="num w-8 text-center text-xs font-bold">{item.quantity}</span>
+                      <button 
+                        onClick={() => setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))}
+                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-muted text-muted-foreground transition-colors"
+                      >+</button>
+                    </div>
 
-              <div className="font-bold text-sm min-w-[70px] text-right">{brl(item.lineTotal || 0)}</div>
-              
-              <Button size="icon" variant="ghost" className="h-8 w-8 text-red-400 hover:bg-red-400/10 hover:text-red-400" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          ))}
+                    <div className="font-display font-bold text-sm min-w-[80px] text-right num">{brl(item.lineTotal || 0)}</div>
+                    
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setItems(prev => prev.filter((_, i) => i !== idx))}
+                      className="h-9 w-9 p-0 text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            
+            {items.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-border/40 bg-muted/5">
+                <Package className="h-10 w-10 text-muted-foreground/20 mb-3" />
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Nenhum item selecionado</p>
+              </div>
+            )}
+          </div>
           {items.length > 0 && selectedClient && !initial && (
             <div className="flex items-center gap-2 mt-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Método Sugerido:</span>
@@ -426,12 +446,13 @@ export function OrderForm({
           </div>
         </div>
 
-        {/* NOTAS */}
-        <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Notas do Pedido</label>
+        <div className="space-y-4">
+          <div className="border-b border-border/40 pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Notas Internas</h3>
+          </div>
           <Textarea 
-            placeholder="Informações adicionais..."
-            className="bg-muted/30 border-border min-h-[80px] text-sm rounded-md"
+            placeholder="Observações importantes, detalhes de entrega ou restrições..."
+            className="h-32 bg-card border-border/60 text-sm p-4 rounded-xl focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/30 resize-none shadow-inner"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
