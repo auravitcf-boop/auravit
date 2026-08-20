@@ -787,15 +787,15 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-card border-border max-h-[92vh] max-w-3xl overflow-hidden p-0 rounded-lg shadow-2xl">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[95vw] h-[92vh] max-h-[900px]">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-border bg-card px-6 py-5">
+          <DialogHeader className="sticky top-0 z-10 border-b border-border bg-background px-6 py-5">
             <div className="flex items-center justify-between">
               <div>
                 <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
                 <p className="mt-1 text-xs text-[#8b9198]">Crie e registre um novo pedido com todos os detalhes</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-white/10">
+              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-accent text-muted-foreground">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -1199,7 +1199,7 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-card px-6 py-5 ">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-background px-6 py-5">
             <div className="flex w-full items-center justify-between">
               <Button 
                 variant="ghost" 
@@ -1212,7 +1212,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg"
+                className="h-11 min-w-[180px] rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-primary/10"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
@@ -1341,8 +1341,8 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           )}
         </div>
       ) : (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-lg border border-border bg-popover p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-foreground">{selectedProduct.name}</h3>
@@ -1394,7 +1394,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             </div>
 
             <Button 
-              className="w-full h-12 rounded-lg bg-primary font-bold text-primary-foreground shadow-lg border border-primary/20 hover:bg-primary/90 transition-all"
+              className="w-full h-12 rounded-lg bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/10 border border-primary/20 hover:bg-primary/90 transition-all"
               onClick={() => {
                 const checked = document.querySelector('input[name="presentation"]:checked') as HTMLInputElement;
                 onPick(selectedProduct.id, checked.value as "box" | "unit");
