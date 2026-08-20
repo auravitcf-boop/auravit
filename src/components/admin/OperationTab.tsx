@@ -101,7 +101,7 @@ export function OperationTab() {
             <MessageCircle className="h-4 w-4 text-orange-400" />
             <h3 className="font-display text-sm font-semibold text-orange-200">Atenção: Clientes sem contato (+30min)</h3>
           </div>
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-border">
             {aguardandoContato.map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm text-orange-100/80">
                 <span className="truncate">{o.clientName} ({timeAgo(o.createdAt)})</span>
