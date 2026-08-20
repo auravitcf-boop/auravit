@@ -175,7 +175,11 @@ function MyAccountPage() {
             <div className="rounded-3xl bg-primary/5 p-6 border border-primary/10">
               <h3 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Suporte Prioritário</h3>
               <p className="text-xs text-primary/70 mb-4 leading-relaxed">Dúvidas sobre seus pedidos ou produtos? Estamos aqui para ajudar.</p>
-              <Button size="sm" className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white shadow-md">
+              <Button 
+                size="sm" 
+                className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white shadow-md"
+                onClick={() => window.open('https://wa.me/5522988367127', '_blank')}
+              >
                 Falar no WhatsApp
               </Button>
             </div>
