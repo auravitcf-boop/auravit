@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   AlarmClock, CheckCircle2, ChevronDown, MessageCircle, Pencil,
-  Plus, Settings2, Trash2,
+  Plus, Settings2, Trash2, UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -645,80 +645,121 @@ function CustomFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="admin-shell-content max-w-lg border border-[#282D33] bg-[#15171A]">
-        <DialogHeader className="border-b border-[#282D33] p-6">
-          <DialogTitle className="text-white">{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
+      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Plus className="h-5 w-5" />
+            </div>
+            {initial ? "Editar follow-up" : "Novo follow-up"}
+          </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 p-6">
-          <div className="space-y-1.5">
-            <Label className="text-[#A7ADB5]">Cliente existente</Label>
-            <select
-              value={clientId}
-              onChange={(e) => pickClient(e.target.value)}
-              className="h-9 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] outline-none transition-colors"
-            >
-              <option value="" className="bg-[#15171A]">— Novo contato —</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#15171A]">{c.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label className="text-[#A7ADB5]">Nome</Label>
-              <Input 
-                value={name} 
-                onChange={(e) => setName(e.target.value)} 
-                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6]"
-              />
+
+        <div className="max-h-[70vh] overflow-y-auto px-6 py-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+          <div className="space-y-6">
+            {/* Cliente Section */}
+            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#737A84]">
+                <UserRound className="h-3 w-3" /> Identificação do Cliente
+              </div>
+              
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold text-[#A7ADB5]">Selecionar Cliente Existente</Label>
+                  <select
+                    value={clientId}
+                    onChange={(e) => pickClient(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6] outline-none transition-all"
+                  >
+                    <option value="" className="bg-[#15171A]">— Novo contato manual —</option>
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id} className="bg-[#15171A]">{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-[#A7ADB5]">Nome do Contato</Label>
+                    <Input 
+                      value={name} 
+                      onChange={(e) => setName(e.target.value)} 
+                      placeholder="Nome completo"
+                      className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-[#A7ADB5]">WhatsApp</Label>
+                    <Input 
+                      value={phone} 
+                      onChange={(e) => setPhone(maskPhone(e.target.value))} 
+                      placeholder="(00) 00000-0000" 
+                      className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-[#A7ADB5]">WhatsApp</Label>
-              <Input 
-                value={phone} 
-                onChange={(e) => setPhone(maskPhone(e.target.value))} 
-                placeholder="(11) 90000-0000" 
-                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6]"
-              />
+
+            {/* Agendamento Section */}
+            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#737A84]">
+                <AlarmClock className="h-3 w-3" /> Agendamento e Mensagem
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold text-[#A7ADB5]">Data do Follow-up</Label>
+                  <Input 
+                    type="date" 
+                    value={dueAt} 
+                    onChange={(e) => setDueAt(e.target.value)} 
+                    className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg [color-scheme:dark]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold text-[#A7ADB5]">Modelo de Mensagem</Label>
+                  <select
+                    value={templateId}
+                    onChange={(e) => setTemplateId(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6] outline-none transition-all"
+                  >
+                    <option value="" className="bg-[#15171A]">— Sem modelo padrão —</option>
+                    {templates.map((t) => (
+                      <option key={t.id} value={t.id} className="bg-[#15171A]">{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-[#A7ADB5]">Observações Internas</Label>
+                <Textarea 
+                  rows={3} 
+                  value={note} 
+                  onChange={(e) => setNote(e.target.value)} 
+                  placeholder="Detalhes sobre este contato..."
+                  className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none min-h-[80px]"
+                />
+              </div>
             </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label className="text-[#A7ADB5]">Data do contato</Label>
-              <Input 
-                type="date" 
-                value={dueAt} 
-                onChange={(e) => setDueAt(e.target.value)} 
-                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] [color-scheme:dark]"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-[#A7ADB5]">Modelo padrão</Label>
-              <select
-                value={templateId}
-                onChange={(e) => setTemplateId(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] outline-none transition-colors"
-              >
-                <option value="" className="bg-[#15171A]">— Primeiro modelo —</option>
-                {templates.map((t) => (
-                  <option key={t.id} value={t.id} className="bg-[#15171A]">{t.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-[#A7ADB5]">Observação</Label>
-            <Textarea 
-              rows={3} 
-              value={note} 
-              onChange={(e) => setNote(e.target.value)} 
-              className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] resize-none"
-            />
           </div>
         </div>
-        <DialogFooter className="border-t border-[#282D33] p-6">
-          <Button variant="ghost" className="text-[#A7ADB5] hover:text-white" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6" onClick={handleSave}>Salvar</Button>
+
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <Button 
+            variant="ghost" 
+            className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]" 
+            onClick={() => onOpenChange(false)}
+          >
+            Cancelar
+          </Button>
+          <Button 
+            className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+            onClick={handleSave}
+          >
+            {initial ? "Atualizar Agendamento" : "Criar Follow-up"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
