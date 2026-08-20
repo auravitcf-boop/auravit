@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Refaça a pagina /minha-conta por completo, mantendo o tema claro, profissionalismo e cativante
+ * Execute esta instrucao no projeto: O botão falar no WhatsApp deve direcionar para wa.me/5522988367127
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 

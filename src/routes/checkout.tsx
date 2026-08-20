@@ -217,8 +217,8 @@ function CheckoutPage() {
     
     // Usamos api.whatsapp.com/send para maior compatibilidade com caracteres especiais e emojis
     const url = phone 
-      ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}`
-      : `https://api.whatsapp.com/send?text=${text}`;
+      ? `https://wa.me/${phone}?text=${text}`
+      : `https://wa.me/?text=${text}`;
     
     window.open(url, "_blank");
   };
