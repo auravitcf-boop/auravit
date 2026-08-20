@@ -106,13 +106,13 @@ export function ExpensesTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por item ou fornecedor..."
-            className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
+            className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:bg-muted/50 pl-9 text-sm rounded-md" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
           <Button 
             onClick={openNew} 
-            className="h-9 bg-primary hover:bg-primary/90 text-white font-semibold rounded-md px-4 transition-all border-none"
+            className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-md px-4 transition-all border-none"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
           </Button>
@@ -147,7 +147,7 @@ export function ExpensesTab() {
                     <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
                     <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-md bg-input border border-border px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                      <span className="rounded-md bg-muted/30 border border-border px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
                     </td>
@@ -184,7 +184,7 @@ export function ExpensesTab() {
           
           <div className="max-h-[70vh] overflow-y-auto px-6 py-6 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
             {/* Seção Principal: Item e Valores */}
-            <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-inner">
+            <div className="space-y-4 rounded-md border border-border bg-card p-4 shadow-sm">
 
 
               <div className="space-y-1.5">
@@ -193,7 +193,8 @@ export function ExpensesTab() {
                   value={form.item} 
                   onChange={(e) => setForm({ ...form, item: e.target.value })} 
                   placeholder="Ex.: Tirzepatida 15mg"
-                  className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                  className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-md transition-all" 
+
 
                 />
               </div>
@@ -205,7 +206,8 @@ export function ExpensesTab() {
                     value={form.quantity} 
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
                     inputMode="decimal"
-                    className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                    className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-md transition-all" 
+
 
                   />
                 </div>
@@ -216,27 +218,29 @@ export function ExpensesTab() {
                     onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
                     inputMode="decimal" 
                     placeholder="0,00"
-                    className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                    className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-md transition-all" 
+
 
                   />
                 </div>
               </div>
 
-              <div className="mt-2 rounded-lg bg-[#121519]/50 p-4 flex justify-between items-center border border-border">
+              <div className="mt-2 rounded-md bg-muted/30 p-4 flex justify-between items-center border border-border">
                 <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Total da Despesa</span>
                 <span className="num text-xl font-bold text-foreground tracking-tight">{brl(totalPreview)}</span>
               </div>
             </div>
 
             {/* Seção de Fornecedor e Pagamento */}
-            <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-inner">
+            <div className="space-y-4 rounded-md border border-border bg-card p-4 shadow-sm">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Fornecedor</Label>
                 <Input 
                   value={form.supplier} 
                   onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
                   placeholder="Nome do fornecedor ou loja"
-                  className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                  className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-md transition-all" 
+
 
                 />
               </div>
@@ -245,7 +249,7 @@ export function ExpensesTab() {
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Pagamento</Label>
                   <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                    <SelectTrigger className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all">
+                    <SelectTrigger className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-md transition-all">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-popover border-border text-foreground">
@@ -259,20 +263,20 @@ export function ExpensesTab() {
                     type="date" 
                     value={form.purchasedAt} 
                     onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} 
-                    className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all [color-scheme:dark]" 
+                    className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-md transition-all [color-scheme:dark]" 
                   />
                 </div>
               </div>
             </div>
 
             {/* Observações */}
-            <div className="space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-inner">
+            <div className="space-y-1.5 rounded-md border border-border bg-card p-4 shadow-sm">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Observações Adicionais</Label>
               <Textarea 
                 value={form.notes} 
                 onChange={(e) => setForm({ ...form, notes: e.target.value })} 
                 placeholder="Detalhes opcionais sobre a despesa..."
-                className="bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none min-h-[80px] leading-relaxed transition-all" 
+                className="bg-muted/30 border-border text-foreground focus:border-primary rounded-md resize-none min-h-[80px] leading-relaxed transition-all" 
               />
             </div>
           </div>
@@ -280,14 +284,14 @@ export function ExpensesTab() {
           <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
             <Button 
               variant="ghost" 
-              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border" 
+              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-md border border-border" 
               onClick={() => setOpen(false)}
             >
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-md shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
             >
               Salvar Lançamento
             </Button>
