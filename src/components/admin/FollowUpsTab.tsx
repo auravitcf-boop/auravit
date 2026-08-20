@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   AlarmClock, CheckCircle2, ChevronDown, MessageCircle, Pencil,
-  Plus, Settings2, Trash2,
+  Plus, Settings2, Trash2, UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 
