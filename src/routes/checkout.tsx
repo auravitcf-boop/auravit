@@ -464,12 +464,6 @@ function CheckoutPage() {
                 <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o tipo de envio e a forma de pagamento." />
 
 
-                <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground/80"><Truck className="h-4 w-4 text-muted-foreground" /> Prazo para rastreio</div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Enviamos o código de rastreio em até 48 horas após a confirmação do pagamento. Acompanhe seu pedido em tempo real!
-                  </p>
-                </div>
 
                 <div className="space-y-2.5">
                   <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tipo de frete</Label>
@@ -654,7 +648,6 @@ function CheckoutPage() {
 
                     <div className="mt-4 grid gap-2 border-t border-white/60 pt-4 text-[11px] font-medium text-muted-foreground">
                       <span className="inline-flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-primary/70" /> Dados protegidos e criptografados</span>
-                      <span className="inline-flex items-center gap-2"><Truck className="h-3.5 w-3.5 text-primary/70" /> Código de rastreio em até 48h</span>
                       <span className="inline-flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-primary/70" /> Atendimento humano no WhatsApp</span>
                     </div>
                   </div>
