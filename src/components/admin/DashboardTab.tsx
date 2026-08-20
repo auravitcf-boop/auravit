@@ -118,12 +118,12 @@ export function DashboardTab() {
       <section className="flex flex-wrap divide-x divide-border rounded-lg border border-border bg-card overflow-hidden">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
-        <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
-        <MiniStat label="Resultado do mês" value={brl(netMonth)} />
+        <MiniStat label="Despesas" value={brl(expensesMonth)} />
+        <MiniStat label="Resultado" value={brl(netMonth)} />
       </section>
 
       <section className="grid gap-5">
-        <div className="rounded-lg border border-border bg-card p-8">
+        <div className="rounded-lg border border-border bg-card p-8 shadow-sm transition-all hover:shadow-md">
           <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Atividade</p>
@@ -183,7 +183,7 @@ export function DashboardTab() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-lg border border-border bg-card p-6">
+          <div className="rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
             <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Catálogo</p>
@@ -194,7 +194,7 @@ export function DashboardTab() {
             <CategoryBars products={products} />
           </div>
 
-          <div className="flex flex-col justify-center items-center text-center space-y-4 rounded-lg border border-border bg-card p-6">
+          <div className="flex flex-col justify-center items-center text-center space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
              <div className="num text-4xl font-bold text-foreground">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total de Clientes</p>
@@ -223,7 +223,7 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-muted-foreground">{cat}</span>
             <span className="num text-muted-foreground/60">{n}</span>
           </div>
-          <div className="h-1 rounded-md bg-input">
+          <div className="h-1 rounded-md bg-muted/20">
             <div className="h-full rounded-md bg-primary/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
@@ -243,7 +243,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} 
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border/50 bg-muted/10 px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} 
       style={{
         color: it.tone === "success" ? "hsl(var(--success))" : 
                it.tone === "warn" ? "hsl(var(--warning))" : 
