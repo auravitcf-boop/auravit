@@ -253,16 +253,20 @@ function TabCount({ tab }: { tab: Tab }) {
 }
 
 function AdminSidebar({
-  tab, setTab, email,
-}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string }) {
+  tab, setTab, email, mobileOpen, setMobileOpen,
+}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const handleSelect = (id: Tab) => {
     setTab(id);
-    if (isMobile) setOpenMobile(false);
+    if (isMobile) {
+      setOpenMobile(false);
+      setMobileOpen(false);
+    }
   };
 
   if (isMobile) {
+    if (!mobileOpen) return null;
     return (
       <aside className="sticky top-0 z-40 flex h-screen w-16 shrink-0 flex-col border-r border-[#292e33] bg-[#14171a]">
         <div className="flex h-16 shrink-0 items-center justify-center border-b border-[#292e33]">
