@@ -461,12 +461,12 @@ export function OrderForm({
         </div>
 
         <div className="space-y-4">
-          <div className="border-b border-border/40 pb-4">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Notas Internas</h3>
+          <div className="border-b border-[#292e33] pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#f5f7f8]">Notas Internas</h3>
           </div>
           <Textarea 
             placeholder="Observações importantes, detalhes de entrega ou restrições..."
-            className="h-32 bg-card border-border/60 text-sm p-4 rounded-xl focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/30 resize-none shadow-inner"
+            className="h-32 bg-[#171a1d] border-[#292e33] text-sm text-[#f5f7f8] p-4 rounded-xl focus:ring-2 focus:ring-[#2f806f]/20 transition-all placeholder:text-[#8d99a6]/30 resize-none shadow-inner"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -480,13 +480,13 @@ export function OrderForm({
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-10 w-48 bg-card border-border/60 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/20 rounded-xl shadow-sm transition-all">
+            <SelectTrigger className="h-10 w-48 bg-[#171a1d] border-[#292e33] text-xs font-bold text-[#f5f7f8] focus:ring-2 focus:ring-[#2f806f]/20 rounded-xl shadow-sm transition-all">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-popover border-border rounded-xl p-1 shadow-2xl">
-              <SelectItem value="pix" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Pix</SelectItem>
-              <SelectItem value="cartao" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Cartão de Crédito</SelectItem>
-              <SelectItem value="debito" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Cartão de Débito</SelectItem>
+            <SelectContent className="bg-[#171a1d] border-[#292e33] rounded-xl p-1 shadow-2xl">
+              <SelectItem value="pix" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Pix</SelectItem>
+              <SelectItem value="cartao" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Cartão de Crédito</SelectItem>
+              <SelectItem value="debito" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Cartão de Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>
