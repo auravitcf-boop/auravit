@@ -163,6 +163,64 @@
   background-attachment: fixed;
 }
 
+/* Brand vibrance — azul Auravit → verde/teal */
+:root {
+  --brand-gradient: linear-gradient(120deg, #0870C9 0%, #0ea5e9 45%, #2dd4bf 100%);
+  --brand-gradient-soft: linear-gradient(120deg, rgba(8, 112, 201, 0.14) 0%, rgba(14, 165, 233, 0.12) 45%, rgba(45, 212, 191, 0.16) 100%);
+  --brand-glow: 0 20px 45px -20px rgba(8, 112, 201, 0.65);
+}
+
+@utility brand-gradient {
+  background-image: var(--brand-gradient);
+}
+
+@utility brand-gradient-soft {
+  background-image: var(--brand-gradient-soft);
+}
+
+@utility brand-text {
+  background-image: var(--brand-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility brand-cta {
+  background-image: var(--brand-gradient);
+  background-size: 180% 180%;
+  color: #fff;
+  border: none;
+  box-shadow: var(--brand-glow);
+  transition: background-position 500ms ease, transform 200ms ease, box-shadow 300ms ease;
+  &:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 26px 55px -20px rgba(14, 165, 233, 0.7);
+  }
+}
+
+@utility tile-选 {
+  display: none;
+}
+
+@utility option-tile {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.55);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, background 220ms ease, border-color 220ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 18px 36px -26px rgba(8, 60, 110, 0.6);
+  }
+}
+
+@utility option-tile-active {
+  border-color: rgba(14, 165, 233, 0.55);
+  background-image: var(--brand-gradient-soft);
+  box-shadow: 0 20px 40px -24px rgba(8, 112, 201, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
 @layer utilities {
 
   .custom-scrollbar::-webkit-scrollbar {
