@@ -136,25 +136,26 @@ function AdminPage() {
 
   return (
     <SidebarProvider>
-      <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
+      <div className="admin-shell flex min-h-screen w-full bg-[#0f1113] font-sans text-[#f5f7f8]">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <main className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border/40 bg-background/80 px-6 backdrop-blur-md sm:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-6 backdrop-blur-md sm:px-8">
             <div className="flex w-full items-center gap-4">
-              <SidebarTrigger className="text-muted-foreground transition-colors hover:text-foreground" />
-              <div className="h-4 w-px bg-border/40" />
+              <SidebarTrigger className="text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
+              <div className="h-4 w-px bg-[#292e33]" />
               
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <button
                   onClick={() => setTab("dashboard")}
-                  className="text-muted-foreground transition hover:text-foreground"
+                  className="text-[#8d99a6] transition hover:text-[#f5f7f8]"
                 >
-                  Admin
+                  Painel Administrativo
                 </button>
-                <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
-                <span className="text-foreground">{meta.title}</span>
+                <ChevronRight className="h-3 w-3 text-[#8d99a6]/30" />
+                <span className="text-[#f5f7f8]">{meta.title}</span>
               </nav>
+
 
               <div className="ml-auto flex items-center gap-3">
                 <CommandKHint onClick={() => setPaletteOpen(true)} />
