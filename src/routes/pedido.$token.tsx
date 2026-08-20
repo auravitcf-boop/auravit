@@ -52,6 +52,7 @@ function OrderLinkPage() {
   const [street, setStreet] = useState('');
   const [number, setNumber] = useState('');
   const [complement, setComplement] = useState('');
+  const [reference, setReference] = useState('');
   const [neighborhood, setNeighborhood] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
@@ -117,7 +118,7 @@ function OrderLinkPage() {
   const handleConfirm = async () => {
     try {
       await confirmOrderLink(token, {
-        name, whatsapp, email, cpf, cep, street, number, complement, neighborhood, city, state,
+        name, whatsapp, email, cpf, cep, street, number, complement, reference, neighborhood, city, state,
         paymentMethod, installments
       });
       const refreshed = await getOrderByToken(token);
@@ -363,6 +364,9 @@ function OrderLinkPage() {
                       <Input id="pl-district" value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className={inputCls} />
                     </Field>
                   </div>
+                  <Field id="pl-ref" label="Ponto de referência" hint="Opcional">
+                    <Input id="pl-ref" value={reference} onChange={e => setReference(e.target.value)} placeholder="Próximo à praça, portão azul..." className={inputCls} />
+                  </Field>
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
                     <Field id="pl-city" label="Cidade">
                       <Input id="pl-city" value={city} onChange={e => setCity(e.target.value)} className={inputCls} />
