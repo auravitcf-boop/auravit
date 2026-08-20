@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { 
-  CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
+  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
   CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
@@ -70,7 +70,11 @@ export function RoutesTab() {
   const { data: deliverers = [] } = useDeliverers();
   const { data: orders = [] } = useOrders();
   const { data: clients = [] } = useClients();
-  const { save, remove, release, stopDone, updateSecurity } = useRouteMutations();
+  const { save, remove, release, stopDone, updateSecurity, archive } = useRouteMutations();
+
+  const [showArchived, setShowArchived] = useState(false);
+  const activeRoutes = useMemo(() => routes.filter((r) => r.status !== "archived"), [routes]);
+  const archivedRoutes = useMemo(() => routes.filter((r) => r.status === "archived"), [routes]);
 
   const [editing, setEditing] = useState<null | { id?: string }>(null);
   const [delivererId, setDelivererId] = useState("");
@@ -322,7 +326,7 @@ export function RoutesTab() {
 
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
-      ) : routes.length === 0 ? (
+      ) : activeRoutes.length === 0 && archivedRoutes.length === 0 ? (
         <div className="bg-card border border-border rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
@@ -330,9 +334,10 @@ export function RoutesTab() {
         </div>
       ) : (
         <div className="space-y-3">
-          {routes.map((r) => {
+          {activeRoutes.map((r) => {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
+            const finished = r.status === "completed";
             return (
               <div key={r.id} className="bg-card border border-border/50 rounded-lg p-5 shadow-sm transition-all hover:border-primary/20">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -340,8 +345,12 @@ export function RoutesTab() {
                     <div className="flex items-center gap-2">
                       <span className="font-display text-base font-semibold text-foreground">{r.name}</span>
                       <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        r.released ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`}>
-                        {r.released ? "Liberada" : "Bloqueada"}
+                        finished
+                          ? "bg-emerald-500/15 text-emerald-400"
+                          : r.released
+                            ? "bg-primary/10 text-primary"
+                            : "bg-amber-500/10 text-amber-400"}`}>
+                        {finished ? "Finalizada" : r.released ? "Liberada" : "Bloqueada"}
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -410,7 +419,9 @@ export function RoutesTab() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                      disabled={finished}
+                      title={finished ? "Rota finalizada" : undefined}
+                      className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
                       onClick={() => {
                         release.mutate({ id: r.id, released: !r.released });
                       }}
@@ -423,6 +434,16 @@ export function RoutesTab() {
                         <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
                       )}
                     </Button>
+                    {finished && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300"
+                        onClick={() => archive.mutate({ id: r.id, archived: true })}
+                      >
+                        <Archive className="mr-1.5 h-3.5 w-3.5" /> Arquivar
+                      </Button>
+                    )}
                     <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
                     <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>
                       {open ? "Ocultar" : "Ver entregas"}
@@ -456,7 +477,62 @@ export function RoutesTab() {
         </div>
       )}
 
-      
+      {archivedRoutes.length > 0 && (
+        <div className="rounded-lg border border-border/50 bg-card/60">
+          <button
+            type="button"
+            onClick={() => setShowArchived((v) => !v)}
+            className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left"
+          >
+            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+              <Archive className="h-3.5 w-3.5" /> Arquivadas ({archivedRoutes.length})
+            </span>
+            <span className="text-[11px] text-muted-foreground">{showArchived ? "Ocultar" : "Mostrar"}</span>
+          </button>
+          {showArchived && (
+            <div className="space-y-2 border-t border-border/50 p-4">
+              {archivedRoutes.map((r) => {
+                const total = r.stops.reduce((s, x) => s + x.amount, 0);
+                return (
+                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border/40 bg-muted/10 px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium text-foreground">{r.name}</span>
+                        <span className="rounded-md bg-muted/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Arquivada</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1"><Truck className="h-3.5 w-3.5" /> {r.delivererName ?? "—"}</span>
+                        <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}</span>
+                        <span>{r.stops.length} entrega(s)</span>
+                        <span className="tabular-nums">Total: {brl(total)}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                        onClick={() => archive.mutate({ id: r.id, archived: false })}
+                      >
+                        <ArchiveRestore className="mr-1.5 h-3.5 w-3.5" /> Desarquivar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
+                        onClick={() => { if (confirm("Excluir esta rota?")) remove.mutate(r.id); }}
+                        aria-label="Excluir rota"
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
