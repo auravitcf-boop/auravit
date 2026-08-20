@@ -209,6 +209,8 @@ function CheckoutPage() {
   const shipping = shippingMethod === "motoboy" ? motoboyFee : SHIPPING_STANDARD;
 
   const total = subtotal + shipping;
+  const itemCount = lines.reduce((s, l) => s + l.qty, 0);
+
 
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
