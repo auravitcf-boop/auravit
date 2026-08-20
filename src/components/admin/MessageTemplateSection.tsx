@@ -44,6 +44,9 @@ export function MessageTemplateSection({
     { name: "{frete}", label: "Valor do frete" },
     { name: "{total}", label: "Valor total" },
     { name: "{forma_de_pagamento}", label: "Pagamento" },
+    { name: "{parcelas}", label: "Parcelamento (ex: 5x de R$ 200,00)" },
+    { name: "{valor_parcela}", label: "Valor da parcela" },
+    { name: "{taxa_cartao}", label: "Acréscimo do cartão" },
   ];
 
   return (
