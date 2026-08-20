@@ -264,26 +264,6 @@ function AuthPage() {
             </p>
             
             <div className="mt-8 pt-6 border-t border-[#f1f5f9] flex flex-col items-center gap-4">
-              {(mode === "login" || mode === "signup") && (
-                <button
-                  type="button"
-                  onClick={() => setMode("deliverer")}
-                  className="group inline-flex items-center gap-2 text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-all duration-300 uppercase tracking-[0.2em]"
-                >
-                  <Truck className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 transition-opacity" />
-                  Acesso Entregador
-                </button>
-              )}
-              
-              {mode === "deliverer" && (
-                <button
-                  type="button"
-                  onClick={() => setMode("login")}
-                  className="inline-flex items-center gap-2 text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-all duration-300 uppercase tracking-[0.2em]"
-                >
-                  Voltar para o Login
-                </button>
-              )}
             </div>
           </div>
         </form>
