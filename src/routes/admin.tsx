@@ -354,7 +354,7 @@ function AdminSidebar({
                         {active && (
                           <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />
                         )}
-                        <span className={cn(NAV_ICON_SLOT)}>
+                        <span className={cn(NAV_ICON_SLOT, !collapsed && "ml-2")}>
                           <Icon className={cn(NAV_ICON, active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
                         </span>
                         {!collapsed && <span className="truncate">{item.label}</span>}
