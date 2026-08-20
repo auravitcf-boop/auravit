@@ -1179,12 +1179,12 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-background px-6 py-5">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-6 py-5">
             <div className="flex w-full items-center justify-between">
               <Button 
                 variant="ghost" 
                 onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
-                className="text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+                className="text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] transition-all"
               >
                 {currentStep === 0 ? "Cancelar" : "Voltar"}
               </Button>
@@ -1192,7 +1192,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-primary/10"
+                className="h-11 min-w-[180px] rounded-lg bg-[#2f806f] font-bold text-white hover:bg-[#2f806f]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#2f806f]/10"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
