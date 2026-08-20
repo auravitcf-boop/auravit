@@ -1081,7 +1081,7 @@ function OrderFormDialog({
                                 </div>
                                 <div className="space-y-2 sm:col-span-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
-                                  <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                               </div>
                             </div>
@@ -1096,7 +1096,7 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-lg border border-white/5 bg-[#1B1E22] p-6 shadow-2xl space-y-4">
+                        <div className="rounded-lg border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[#8b9198]">Subtotal</span>
                             <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
