@@ -145,7 +145,7 @@ function AdminLayout() {
         <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
-              <SidebarTrigger className="shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
+              <SidebarTrigger className="hidden shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:flex" />
               <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
 
               <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
