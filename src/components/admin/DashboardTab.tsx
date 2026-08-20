@@ -245,23 +245,21 @@ function CategoryBars({ products }: { products: Product[] }) {
 }
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
-  const map: Record<string, { label: string; tone: string; icon?: any }> = {
-    pending:    { label: "Pendente",          tone: "warn",    icon: Clock },
-    confirmed:  { label: "Confirmado",        tone: "brand" },
-    delivering: { label: "Saiu para entrega", tone: "violet" },
-    delivered:  { label: "Entregue",          tone: "success", icon: CheckCircle2 },
-    cancelled:  { label: "Cancelado",         tone: "danger" },
+  const map: Record<string, { label: string; tone: string; icon?: any; color: string; bg: string; border: string }> = {
+    pending:    { label: "Pendente",          tone: "warn",    icon: Clock, color: "#f5b800", bg: "#f5b800/10", border: "#f5b800/20" },
+    confirmed:  { label: "Confirmado",        tone: "brand",   color: "#4c9aff", bg: "#4c9aff/10", border: "#4c9aff/20" },
+    delivering: { label: "Saiu para entrega", tone: "violet",  color: "#a78bfa", bg: "#a78bfa/10", border: "#a78bfa/20" },
+    delivered:  { label: "Entregue",          tone: "success", icon: CheckCircle2, color: "#36d98b", bg: "#36d98b/10", border: "#36d98b/20" },
+    cancelled:  { label: "Cancelado",         tone: "danger",  color: "#ff6464", bg: "#ff6464/10", border: "#ff6464/20" },
   };
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border/50 bg-muted/10 px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} 
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-widest", className)} 
       style={{
-        color: it.tone === "success" ? "var(--success)" : 
-               it.tone === "warn" ? "var(--warning)" : 
-               it.tone === "danger" ? "var(--destructive)" : 
-               it.tone === "violet" ? "#a78bfa" : 
-               "var(--primary)"
+        color: it.color,
+        backgroundColor: it.bg.replace('/10', '1a'), // Convert hex alpha
+        borderColor: it.border.replace('/20', '33')
       }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
