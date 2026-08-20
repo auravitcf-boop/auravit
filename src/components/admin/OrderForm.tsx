@@ -524,41 +524,40 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground border border-border">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] border border-[#292e33] rounded-lg">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
-
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-border bg-popover p-2 rounded-lg shadow-2xl z-[9999]">
+      <PopoverContent align="end" className="w-80 border-[#292e33] bg-[#171a1d] p-2 rounded-xl shadow-2xl z-[9999]">
         <div className="relative mb-2">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8d99a6]/60" />
           <input 
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-border bg-muted/30 pl-10 pr-4 text-xs text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-ring transition-all" 
+            className="h-10 w-full border border-[#292e33] bg-[#202428] pl-10 pr-4 text-xs text-[#f5f7f8] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#2f806f] transition-all" 
             autoFocus 
           />
         </div>
-        <ul className="max-h-64 space-y-1 overflow-y-auto">
+        <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar">
           {filtered.map((p) => (
-            <li key={p.id} className="rounded-lg p-2 transition hover:bg-accent">
-              <div className="text-[11px] font-bold text-foreground">{p.name}</div>
-              <div className="mt-1.5 flex gap-2">
+            <li key={p.id} className="rounded-lg p-3 transition hover:bg-[#202428]">
+              <div className="text-[11px] font-bold text-[#f5f7f8]">{p.name}</div>
+              <div className="mt-2 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-md bg-muted/30 border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-foreground hover:bg-muted">
+                  className="flex-1 rounded-lg bg-[#171a1d] border border-[#292e33] px-2 py-2 text-[9px] font-bold uppercase tracking-widest text-[#f5f7f8] hover:bg-[#2f806f] hover:border-[#2f806f] transition-all">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-md bg-muted/30 border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground">
+                    className="flex-1 rounded-lg bg-[#171a1d] border border-[#292e33] px-2 py-2 text-[9px] font-bold uppercase tracking-widest text-[#8d99a6] hover:bg-[#2f806f] hover:text-[#f5f7f8] hover:border-[#2f806f] transition-all">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}
               </div>
             </li>
           ))}
-          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-muted-foreground/60">Nenhum produto encontrado.</li>}
+          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8d99a6]/60">Nenhum produto encontrado.</li>}
         </ul>
       </PopoverContent>
     </Popover>
