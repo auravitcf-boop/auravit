@@ -1,15 +1,22 @@
-import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink, ShieldCheck } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink } from "lucide-react";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function waLink(phone: string, text?: string) {
   const d = (phone ?? "").replace(/\D/g, "");
@@ -40,7 +47,6 @@ export function StopCard({
   onUpdateInstallments?: (n: number) => void;
 }) {
   const { data: fees } = useAppSettings();
-  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const payLabel = paymentMethod
     ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
@@ -113,54 +119,34 @@ export function StopCard({
 
           {paymentMethod === "cartao" && (
             <div className="mt-5 overflow-hidden rounded-xl border border-[#292e33] bg-[#202428]/20 p-4">
-                <div>
-                  <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
-                    <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
-                      <div className="flex items-center gap-2">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
-                          {installments ? `Parcelas: ${installments}x` : "Configurar Parcelamento"}
-                        </p>
-                      </div>
-                      <ChevronDown className="h-3 w-3 text-[#8d99a6]/40 transition-transform group-open:rotate-180" />
-                    </summary>
-                    
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
-                        const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
-                        const feeRate = (fees as any)?.[feeKey] ?? 0;
-                        
-                        const totalComTaxa = amount / (1 - (feeRate / 100));
-                        const isSelected = installments === parcela;
-                        
-                        return (
-                          <button 
-                            key={parcela} 
-                            type="button"
-                            onClick={() => {
-                              onUpdateInstallments?.(parcela);
-                              setDetailsOpen(false);
-                            }}
-                            className={cn(
-                              "flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-xs transition-all active:scale-95",
-                              isSelected 
-                                ? "border-[#0870C9]/30 bg-[#0870C9]/10 text-[#0870C9] font-bold shadow-sm" 
-                                : "border-[#292e33] bg-[#171a1d] text-[#8d99a6] hover:border-[#0870C9]/20 hover:bg-[#202428]"
-                            )}
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className={cn("num font-bold", isSelected ? "text-[#0870C9]" : "text-[#8d99a6]/40")}>{parcela}x</span>
-                              <div className="flex flex-col items-start">
-                                <span className="num font-bold">{brl(totalComTaxa)}</span>
-                                {parcela === 1 && <span className="text-[8px] font-black uppercase tracking-tighter text-[#8d99a6]/40">À vista</span>}
-                              </div>
-                            </div>
-                            {isSelected && <ShieldCheck className="h-3.5 w-3.5 text-[#0870C9]" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </details>
-                </div>
+              <Label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
+                {installments ? `Parcelas: ${installments}x` : "Configurar Parcelamento"}
+              </Label>
+              <Select
+                value={installments ? String(installments) : undefined}
+                onValueChange={(v) => onUpdateInstallments?.(Number(v))}
+              >
+                <SelectTrigger className="mt-3 h-11 rounded-lg border-[#292e33] bg-[#171a1d] text-[#8d99a6] focus:ring-[#0870C9]/30">
+                  <SelectValue placeholder="Selecione o número de parcelas" />
+                </SelectTrigger>
+                <SelectContent className="rounded-lg border-[#292e33] bg-[#171a1d] text-[#8d99a6]">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
+                    const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
+                    const feeRate = (fees as any)?.[feeKey] ?? 0;
+                    const totalComTaxa = amount / (1 - (feeRate / 100));
+                    const label = parcela === 1 ? "À vista" : `${parcela}x`;
+                    return (
+                      <SelectItem
+                        key={parcela}
+                        value={String(parcela)}
+                        className="text-xs focus:bg-[#0870C9]/10 focus:text-[#0870C9]"
+                      >
+                        {label} de {brl(totalComTaxa)}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
             </div>
           )}
 

@@ -22,6 +22,13 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
@@ -701,28 +708,23 @@ function CheckoutPage() {
 
                 {isCredit && (
                   <div className="mt-3 animate-in fade-in duration-200">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Parcelas</p>
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
-                        const { perInstallment } = priceFor(n);
-                        const selected = installments === n;
-                        return (
-                          <button
-                            key={n}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => setInstallments(n)}
-                            className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
-                              selected ? "border-primary bg-primary/6" : "border-slate-200 hover:border-slate-300"
-                            }`}
-                          >
-                            <span className={`block text-[11px] font-semibold ${selected ? "text-primary" : "text-muted-foreground"}`}>{n}x</span>
-                            <span className="block truncate text-[13px] font-bold tabular-nums text-foreground">{brl(perInstallment)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <Label className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Parcelas</Label>
+                    <Select value={String(installments)} onValueChange={(v) => setInstallments(Number(v))}>
+                      <SelectTrigger className="mt-3 h-12 rounded-xl border-slate-200 bg-white/70 text-foreground backdrop-blur-sm">
+                        <SelectValue placeholder="Selecione o número de parcelas" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-slate-200 bg-white">
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
+                          const { perInstallment } = priceFor(n);
+                          const label = n === 1 ? "À vista" : `${n}x`;
+                          return (
+                            <SelectItem key={n} value={String(n)} className="text-sm">
+                              {label} de {brl(perInstallment)}
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
                   </div>
                 )}
 
