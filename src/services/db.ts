@@ -3,7 +3,6 @@ import type {
   Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
-import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 import { digitsOnly } from "@/utils/format";
 
 
