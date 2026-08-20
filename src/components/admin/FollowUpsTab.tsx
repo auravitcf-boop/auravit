@@ -365,10 +365,12 @@ function RowItem({
             </div>
           )}
 
+          {status === "done" ? (
             <button onClick={() => onReopen(row)}
               className="h-9 rounded-md border border-border bg-muted/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition hover:bg-muted/50 hover:text-foreground">
               Reabrir
             </button>
+          ) : (
             <button onClick={() => onDone(row)}
               className="h-9 flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors">
               <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
