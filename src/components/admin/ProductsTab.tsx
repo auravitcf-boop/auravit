@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
 import {
-  Check, ChevronDown, ImagePlus, Package, Pencil, Plus,
+  Check, ChevronDown, ImagePlus, Package, Pencil, Plus, PackagePlus,
   Search, Trash2, X, AlertCircle, LayoutList, FileText, Info,
   Calculator, ArrowRight, CheckCircle2, ShoppingBag, Truck, DollarSign, Tag, Globe, Star
 } from "lucide-react";
