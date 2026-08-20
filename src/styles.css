@@ -13,7 +13,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
@@ -35,29 +35,63 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Shared Shadows */
+  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
+/* 
+  LIGHT THEME (Default)
+  Used for: /auth, /checkout, /minha-conta, /privacidade, /obrigado, /homepage
+*/
 :root {
   --background: #ffffff;
-  --foreground: #000000;
+  --foreground: #09090b;
   --card: #ffffff;
-  --card-foreground: #000000;
+  --card-foreground: #09090b;
   --popover: #ffffff;
-  --popover-foreground: #000000;
-  --primary: #000000;
-  --primary-foreground: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
   --secondary: #f4f4f5;
-  --secondary-foreground: #000000;
+  --secondary-foreground: #18181b;
   --muted: #f4f4f5;
   --muted-foreground: #71717a;
   --accent: #f4f4f5;
-  --accent-foreground: #000000;
+  --accent-foreground: #18181b;
   --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: #fafafa;
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #000000;
+  --ring: #18181b;
   --radius: 0.5rem;
+}
+
+/* 
+  CHARCOAL DARK THEME
+  Used for: /admin, /rotas
+*/
+.dark {
+  --background: #15171a;
+  --foreground: #f1f3f5;
+  --card: #1b1e22;
+  --card-foreground: #f1f3f5;
+  --popover: #1b1e22;
+  --popover-foreground: #f1f3f5;
+  --primary: #3b82f6; /* Modern Blue for Admin Actions */
+  --primary-foreground: #ffffff;
+  --secondary: #282d33;
+  --secondary-foreground: #f1f3f5;
+  --muted: #282d33;
+  --muted-foreground: #adb5bd;
+  --accent: #282d33;
+  --accent-foreground: #f1f3f5;
+  --destructive: #fa5252;
+  --destructive-foreground: #ffffff;
+  --border: #282d33;
+  --input: #282d33;
+  --ring: #3b82f6;
 }
 
 @layer base {
@@ -68,5 +102,7 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
