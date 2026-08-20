@@ -1,6 +1,7 @@
 import { type Order, type OrderStatus, type PaymentMethod, ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 
 import {
   Bike, CheckCircle2, Clock, DollarSign,
