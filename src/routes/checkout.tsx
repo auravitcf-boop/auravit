@@ -208,7 +208,9 @@ function CheckoutPage() {
   }, [motoboyAvailable, shippingMethod]);
 
 
-  const shipping = shippingMethod === "motoboy" ? motoboyFee : SHIPPING_STANDARD;
+  // Cidades cadastradas: transportadora com frete grátis. Demais cidades: frete padrão.
+  const standardShipping = motoboyAvailable ? 0 : SHIPPING_STANDARD;
+  const shipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
 
   const total = subtotal + shipping;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
@@ -515,10 +517,12 @@ function CheckoutPage() {
                         </span>
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold text-foreground/90">Envio por transportadora</span>
-                          <span className="block text-xs text-muted-foreground">Rastreio em até 48h após a confirmação</span>
+                          <span className="block text-xs text-muted-foreground">
+                            {standardShipping === 0 ? `Frete grátis para ${city}` : "Rastreio em até 48h após a confirmação"}
+                          </span>
                         </span>
                       </span>
-                      <span className="shrink-0 font-display text-sm font-bold tabular-nums text-foreground">{brl(SHIPPING_STANDARD)}</span>
+                      <span className="shrink-0 font-display text-sm font-bold tabular-nums text-foreground">{standardShipping === 0 ? "Grátis" : brl(standardShipping)}</span>
                     </button>
 
                     {motoboyAvailable && (
