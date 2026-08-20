@@ -246,7 +246,7 @@ export function RoutesTab() {
             <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {candidateOrders.map((o) => (
                 <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-input px-3 py-2 text-left text-xs transition hover:bg-accent text-muted-foreground">
+                  className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-[#121519] px-3 py-2 text-left text-xs transition hover:bg-accent text-muted-foreground">
                   <span className="truncate">{o.clientName} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
                   <span className="shrink-0 tabular-nums">{brl(o.total)}</span>
                 </button>
