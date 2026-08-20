@@ -67,7 +67,7 @@ function parseDateInput(s: string, fallback: Date): number {
 function StepIndicator({ current }: { current: number }) {
   const steps = ["Cliente", "Produtos", "Logística", "Resumo"];
   return (
-    <div className="flex items-center justify-between px-2 mb-12">
+    <div className="mb-10 flex items-center justify-between px-1 sm:mb-12 sm:px-2">
       {steps.map((step, i) => (
         <div key={step} className="flex flex-1 items-center">
           <div className="flex flex-col items-center gap-2 relative z-10">
