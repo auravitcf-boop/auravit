@@ -165,13 +165,26 @@
 
 /* Brand vibrance — azul Auravit → verde/teal */
 :root {
-  --brand-gradient: linear-gradient(120deg, #0870C9 0%, #0ea5e9 45%, #2dd4bf 100%);
-  --brand-gradient-soft: linear-gradient(120deg, rgba(8, 112, 201, 0.14) 0%, rgba(14, 165, 233, 0.12) 45%, rgba(45, 212, 191, 0.16) 100%);
-  --brand-glow: 0 20px 45px -20px rgba(8, 112, 201, 0.65);
+  --brand-gradient: linear-gradient(120deg, #2563EB 0%, #0870C9 18%, #0ea5e9 40%, #06b6d4 62%, #2dd4bf 82%, #34d399 100%);
+  --brand-gradient-soft: linear-gradient(120deg, rgba(37, 99, 235, 0.16) 0%, rgba(8, 112, 201, 0.14) 20%, rgba(14, 165, 233, 0.14) 42%, rgba(6, 182, 212, 0.16) 65%, rgba(45, 212, 191, 0.18) 85%, rgba(52, 211, 153, 0.14) 100%);
+  --brand-glow: 0 22px 50px -18px rgba(8, 112, 201, 0.72), 0 0 30px -8px rgba(45, 212, 191, 0.35);
+  --brand-gradient-animated: linear-gradient(135deg, #2563EB 0%, #0870C9 15%, #0ea5e9 30%, #06b6d4 45%, #2dd4bf 60%, #34d399 75%, #2563EB 100%);
+}
+
+@keyframes brand-gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 @utility brand-gradient {
   background-image: var(--brand-gradient);
+}
+
+@utility brand-gradient-animated {
+  background-image: var(--brand-gradient-animated);
+  background-size: 250% 250%;
+  animation: brand-gradient-flow 5s ease infinite;
 }
 
 @utility brand-gradient-soft {
@@ -185,16 +198,25 @@
   color: transparent;
 }
 
+@utility brand-text-animated {
+  background-image: var(--brand-gradient-animated);
+  background-size: 250% 250%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: brand-gradient-flow 5s ease infinite;
+}
+
 @utility brand-cta {
   background-image: var(--brand-gradient);
-  background-size: 180% 180%;
+  background-size: 200% 200%;
   color: #fff;
   border: none;
   box-shadow: var(--brand-glow);
   transition: background-position 500ms ease, transform 200ms ease, box-shadow 300ms ease;
   &:hover {
     background-position: 100% 50%;
-    box-shadow: 0 26px 55px -20px rgba(14, 165, 233, 0.7);
+    box-shadow: 0 30px 65px -22px rgba(14, 165, 233, 0.78), 0 0 40px -6px rgba(45, 212, 191, 0.45);
   }
 }
 
