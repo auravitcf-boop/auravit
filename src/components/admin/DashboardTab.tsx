@@ -151,11 +151,11 @@ export function DashboardTab() {
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-border/50">
+            <ul className="divide-y divide-border/20">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-accent/30">
+                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-all hover:bg-accent/20">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-input border border-border text-xs font-semibold text-muted-foreground">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/20 border border-border/50 text-xs font-semibold text-muted-foreground">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -170,7 +170,7 @@ export function DashboardTab() {
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
