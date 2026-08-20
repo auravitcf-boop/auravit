@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User, MoreVertical, Contact } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
@@ -30,13 +30,20 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations } from "@/hooks/useDb";
-import { GoogleContactButton } from "./GoogleContactButton";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Pencil as PencilIcon } from "lucide-react";
+import { setClientGoogleContact } from "@/services/db";
 
 
 const schema = z.object({
@@ -91,7 +98,51 @@ export function ClientsTab() {
     });
   }, [clients, q]);
 
-  const openNew = () => { 
+  function buildGoogleContactUrl(client: Client) {
+    if (client.googleContactId) {
+      return `https://contacts.google.com/person/${encodeURIComponent(client.googleContactId)}`;
+    }
+    const address = [
+      [client.street, client.number].filter(Boolean).join(", "),
+      client.complement,
+      client.neighborhood,
+      [client.city, client.state].filter(Boolean).join("/"),
+      client.cep,
+    ]
+      .filter(Boolean)
+      .join(" - ");
+
+    const params = new URLSearchParams();
+    if (client.name) params.set("name", client.name);
+    if (client.whatsapp) params.set("phone", client.whatsapp);
+    if (client.email) params.set("email", client.email);
+    if (address) params.set("address", address);
+    return `https://contacts.google.com/new?${params.toString()}`;
+  }
+
+  async function handleGoogleContact(client: Client) {
+    window.open(buildGoogleContactUrl(client), "_blank", "noopener,noreferrer");
+    if (client.googleSyncedAt) return;
+    try {
+      await setClientGoogleContact(client.id, Date.now());
+      qc.invalidateQueries({ queryKey: ["clients"] });
+      toast.success("Cliente marcado como salvo no Google Contatos");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao marcar contato");
+    }
+  }
+
+  async function handleToggleGoogleContact(client: Client, mark: boolean) {
+    try {
+      await setClientGoogleContact(client.id, mark ? Date.now() : null);
+      qc.invalidateQueries({ queryKey: ["clients"] });
+      toast.success(mark ? "Cliente marcado como salvo no Google Contatos" : "Marcação removida");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao alterar marcação");
+    }
+  }
+
+  const openNew = () => {
     setEditing(null); 
     setForm({ 
       name: "", 
@@ -204,17 +255,52 @@ export function ClientsTab() {
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
-                  <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
-                  <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                    aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
+                  <WhatsAppButton phone={c.whatsapp} className="hover:bg-accent" />
                   <button onClick={() => openEdit(c)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
-                    aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                        aria-label="Mais ações"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuItem
+                        onClick={() => handleGoogleContact(c)}
+                        className="cursor-pointer"
+                      >
+                        <Contact className="mr-2 h-4 w-4" />
+                        {c.googleSyncedAt ? "Salvo no Google Contatos" : "Salvar no Google Contatos"}
+                      </DropdownMenuItem>
+                      {c.googleSyncedAt && (
+                        <DropdownMenuItem
+                          onClick={() => handleToggleGoogleContact(c, false)}
+                          className="cursor-pointer text-muted-foreground"
+                        >
+                          <X className="mr-2 h-4 w-4" />
+                          Desmarcar Google Contatos
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => setHistoryOf(c)} className="cursor-pointer">
+                        <History className="mr-2 h-4 w-4" />
+                        Histórico de pedidos
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setToDelete(c)}
+                        className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Excluir cliente
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
 
               </li>
