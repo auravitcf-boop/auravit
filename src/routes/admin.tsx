@@ -5,6 +5,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
+  ChevronRight, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -271,15 +272,15 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
     >
-      <SidebarHeader className="border-b border-border px-4 py-5">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/50 border border-border">
-            <span className="font-display text-[13px] font-bold text-foreground">A</span>
+      <SidebarHeader className="border-b border-border/40 px-4 py-6">
+        <div className="flex items-center gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+            <span className="font-display text-lg font-bold">A</span>
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-            <div className="font-display text-[13px] font-bold tracking-tight text-foreground">Auravit</div>
-              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/50">Admin console</div>
+              <div className="font-display text-base font-bold tracking-tight text-foreground">Auravit</div>
+              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">Console</div>
             </div>
           )}
         </div>
@@ -289,7 +290,7 @@ function AdminSidebar({
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className="mb-2">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/30">
+              <SidebarGroupLabel className="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground/30">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -304,14 +305,17 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative h-10 rounded-md px-3 text-[13px] font-medium transition-all duration-200 ${
+                        className={`relative flex h-11 items-center gap-3 rounded-lg px-3 text-[13px] font-bold transition-all duration-200 ${
                           active
-                            ? "!bg-muted !text-foreground border border-border data-[active=true]:!bg-muted data-[active=true]:!text-foreground"
+                            ? "!bg-primary/10 !text-primary data-[active=true]:!bg-primary/10 data-[active=true]:!text-primary shadow-sm ring-1 ring-primary/20"
                             : "!text-muted-foreground hover:!bg-muted/50 hover:!text-foreground"
                         }`}
                       >
-                        {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]" />}
-                        <Icon className="h-4 w-4" /><span>{item.label}</span>
+                        <Icon className={cn("h-4.5 w-4.5 transition-transform group-hover:scale-110", active ? "text-primary" : "text-muted-foreground/60")} />
+                        <span>{item.label}</span>
+                        {active && (
+                          <div className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
+                        )}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
