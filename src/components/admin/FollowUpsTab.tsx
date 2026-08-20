@@ -334,7 +334,7 @@ function RowItem({
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Escolher modelo"
-                    className="inline-flex h-9 items-center border-l border-white/10 bg-white/5 px-2 text-white hover:bg-white/10 transition-colors"
+                    className="inline-flex h-9 items-center border-l border-border bg-accent px-2 text-foreground hover:bg-accent/80 transition-colors"
                   >
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
@@ -469,7 +469,8 @@ function ManageTemplatesDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogHeader className="border-b border-border bg-card p-6">
+
           <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Settings2 className="h-5 w-5" />
@@ -481,7 +482,7 @@ function ManageTemplatesDialog({
         <div className="max-h-[60vh] overflow-y-auto px-6 py-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
           {templates.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#1B1E22] border border-dashed border-[#282D33]">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 border border-dashed border-border">
                 <MessageCircle className="h-8 w-8 text-[#A7ADB5]/20" />
               </div>
               <p className="text-sm text-[#A7ADB5]">Nenhum modelo cadastrado.</p>
@@ -491,7 +492,7 @@ function ManageTemplatesDialog({
               {templates.map((t) => (
                 <div 
                   key={t.id} 
-                  className="group relative rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4 transition-all hover:bg-[#1B1E22]/60 hover:shadow-md"
+                  className="group relative rounded-xl border border-border bg-[#121519]/30 p-4 transition-all hover:bg-accent/40"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
@@ -527,7 +528,8 @@ function ManageTemplatesDialog({
           )}
         </div>
 
-        <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
+
           <Button 
             variant="ghost" 
             className="h-10 text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-lg border border-[#282D33]" 
@@ -536,7 +538,7 @@ function ManageTemplatesDialog({
             Restaurar Padrões
           </Button>
           <Button 
-            className="h-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+            className="h-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none" 
             onClick={onNew}
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo Modelo
@@ -566,8 +568,10 @@ function TemplateEditorDialog({
 
   return (
     <Dialog open={!!template} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
+
+        <DialogHeader className="border-b border-border bg-card p-6">
+
           <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Pencil className="h-5 w-5" />
@@ -577,19 +581,21 @@ function TemplateEditorDialog({
         </DialogHeader>
 
         <div className="space-y-6 px-6 py-6">
-          <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+          <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
+
             <div className="space-y-1.5">
               <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Identificação do Modelo</Label>
               <Input 
                 value={name} 
                 onChange={(e) => setName(e.target.value)} 
                 placeholder="Ex.: Reposição de tratamento" 
-                className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all"
+                className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all"
               />
             </div>
           </div>
 
-          <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+          <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
+
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Corpo da Mensagem</Label>
@@ -600,7 +606,7 @@ function TemplateEditorDialog({
                 value={message} 
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Olá {primeiro_nome}, como está o seu tratamento?" 
-                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none min-h-[120px] leading-relaxed transition-all"
+                className="bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none min-h-[120px] leading-relaxed transition-all"
               />
             </div>
             
@@ -612,7 +618,7 @@ function TemplateEditorDialog({
                     key={v.key} 
                     type="button" 
                     onClick={() => insertVar(v.key)}
-                    className="flex items-center gap-1 rounded-md border border-[#282D33] bg-[#121519] px-2.5 py-1 text-[10px] font-bold text-[#A7ADB5] hover:border-primary hover:text-white hover:bg-primary/5 transition-all active:scale-95"
+                    className="flex items-center gap-1 rounded-md border border-border bg-[#121519] px-2.5 py-1 text-[10px] font-bold text-muted-foreground hover:border-primary/50 hover:text-foreground hover:bg-accent transition-all active:scale-95"
                     title={v.label}
                   >
                     <Plus className="h-2.5 w-2.5" />
@@ -624,7 +630,8 @@ function TemplateEditorDialog({
           </div>
         </div>
 
-        <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
+
           <Button 
             variant="ghost" 
             className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]" 
@@ -711,8 +718,9 @@ function CustomFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
+
+        <DialogHeader className="border-b border-border bg-card p-6">
           <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Plus className="h-5 w-5" />
@@ -724,7 +732,8 @@ function CustomFollowUpDialog({
         <div className="max-h-[70vh] overflow-y-auto px-6 py-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
           <div className="space-y-6">
             {/* Cliente Section */}
-            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
+
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#737A84]">
                 <UserRound className="h-3 w-3" /> Identificação do Cliente
               </div>
@@ -735,11 +744,12 @@ function CustomFollowUpDialog({
                   <select
                     value={clientId}
                     onChange={(e) => pickClient(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6] outline-none transition-all"
+                    className="h-10 w-full rounded-lg border border-border bg-[#121519] px-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+
                   >
-                    <option value="" className="bg-[#15171A]">— Novo contato manual —</option>
+                    <option value="" className="bg-popover">— Novo contato manual —</option>
                     {clients.map((c) => (
-                      <option key={c.id} value={c.id} className="bg-[#15171A]">{c.name}</option>
+                      <option key={c.id} value={c.id} className="bg-popover">{c.name}</option>
                     ))}
                   </select>
                 </div>
@@ -751,7 +761,8 @@ function CustomFollowUpDialog({
                       value={name} 
                       onChange={(e) => setName(e.target.value)} 
                       placeholder="Nome completo"
-                      className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg"
+                      className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg"
+
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -760,7 +771,7 @@ function CustomFollowUpDialog({
                       value={phone} 
                       onChange={(e) => setPhone(maskPhone(e.target.value))} 
                       placeholder="(00) 00000-0000" 
-                      className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg"
+                      className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg"
                     />
                   </div>
                 </div>
@@ -768,7 +779,7 @@ function CustomFollowUpDialog({
             </div>
 
             {/* Agendamento Section */}
-            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#737A84]">
                 <AlarmClock className="h-3 w-3" /> Agendamento e Mensagem
               </div>
@@ -780,7 +791,7 @@ function CustomFollowUpDialog({
                     type="date" 
                     value={dueAt} 
                     onChange={(e) => setDueAt(e.target.value)} 
-                    className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg [color-scheme:dark]"
+                    className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg [color-scheme:dark]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -788,11 +799,11 @@ function CustomFollowUpDialog({
                   <select
                     value={templateId}
                     onChange={(e) => setTemplateId(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6] outline-none transition-all"
+                    className="h-10 w-full rounded-lg border border-border bg-[#121519] px-3 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                   >
-                    <option value="" className="bg-[#15171A]">— Sem modelo padrão —</option>
+                    <option value="" className="bg-popover">— Sem modelo padrão —</option>
                     {templates.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-[#15171A]">{t.name}</option>
+                      <option key={t.id} value={t.id} className="bg-popover">{t.name}</option>
                     ))}
                   </select>
                 </div>
@@ -805,14 +816,14 @@ function CustomFollowUpDialog({
                   value={note} 
                   onChange={(e) => setNote(e.target.value)} 
                   placeholder="Detalhes sobre este contato..."
-                  className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none min-h-[80px]"
+                  className="bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none min-h-[80px]"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
           <Button 
             variant="ghost" 
             className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]" 
@@ -821,7 +832,8 @@ function CustomFollowUpDialog({
             Cancelar
           </Button>
           <Button 
-            className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+            className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none" 
+
             onClick={handleSave}
           >
             {initial ? "Atualizar Agendamento" : "Criar Follow-up"}
