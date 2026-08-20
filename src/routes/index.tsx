@@ -78,6 +78,16 @@ function Index() {
             <Logo />
           </Link>
           <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                aria-label="Painel administrativo"
+                title="Painel administrativo"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10"
+              >
+                <ShieldCheck className="h-5 w-5" />
+              </Link>
+            )}
             <Link
               to="/minha-conta"
               aria-label="Minha conta"
