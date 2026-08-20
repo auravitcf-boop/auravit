@@ -45,9 +45,13 @@ export async function confirmOrderLink(orderId: string, clientData: {
     client_phone: clientData.whatsapp,
     payment_method: clientData.paymentMethod,
     status: "confirmed" as any,
-    // We could also update client_id if user is logged in
+    // Add address info to order metadata or specific columns if they exist
+    // For now, keeping it consistent with the existing schema and updating status
     ...(user ? { client_id: user.id } : {})
   }).eq("id", orderId);
 
+  // If order has an address field, we should update it. 
+  // Based on checkout.tsx, we usually store this in client profiles or order notes if no columns exist.
+  
   if (updateError) throw updateError;
 }
