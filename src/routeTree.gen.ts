@@ -11,8 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RotasRouteImport } from './routes/rotas'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as MinhaContaRouteImport } from './routes/minha-conta'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -42,16 +40,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const RotasRoute = RotasRouteImport.update({
   id: '/rotas',
   path: '/rotas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ObrigadoRoute = ObrigadoRouteImport.update({
-  id: '/obrigado',
-  path: '/obrigado',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MinhaContaRoute = MinhaContaRouteImport.update({
@@ -162,8 +150,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
-  '/obrigado': typeof ObrigadoRoute
-  '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/categorias': typeof AdminCategoriasRoute
@@ -187,8 +173,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
-  '/obrigado': typeof ObrigadoRoute
-  '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/categorias': typeof AdminCategoriasRoute
@@ -214,8 +198,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
-  '/obrigado': typeof ObrigadoRoute
-  '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/categorias': typeof AdminCategoriasRoute
@@ -242,8 +224,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
-    | '/obrigado'
-    | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/categorias'
@@ -267,8 +247,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
-    | '/obrigado'
-    | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/categorias'
@@ -293,8 +271,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
-    | '/obrigado'
-    | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/categorias'
@@ -320,8 +296,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
   MinhaContaRoute: typeof MinhaContaRoute
-  ObrigadoRoute: typeof ObrigadoRoute
-  PrivacidadeRoute: typeof PrivacidadeRoute
   RotasRoute: typeof RotasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PedidoTokenRoute: typeof PedidoTokenRoute
@@ -344,20 +318,6 @@ declare module '@tanstack/react-router' {
       path: '/rotas'
       fullPath: '/rotas'
       preLoaderRoute: typeof RotasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/obrigado': {
-      id: '/obrigado'
-      path: '/obrigado'
-      fullPath: '/obrigado'
-      preLoaderRoute: typeof ObrigadoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/minha-conta': {
@@ -539,8 +499,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
   MinhaContaRoute: MinhaContaRoute,
-  ObrigadoRoute: ObrigadoRoute,
-  PrivacidadeRoute: PrivacidadeRoute,
   RotasRoute: RotasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PedidoTokenRoute: PedidoTokenRoute,
