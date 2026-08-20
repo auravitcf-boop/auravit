@@ -18,7 +18,7 @@ export async function getOrderByToken(token: string): Promise<Order | null> {
   );
 }
 
-export async function confirmOrderLink(orderId: string, clientData: {
+export async function confirmOrderLink(token: string, clientData: {
   name: string;
   whatsapp: string;
   email: string;
@@ -33,25 +33,23 @@ export async function confirmOrderLink(orderId: string, clientData: {
   paymentMethod: any;
   installments?: number;
 }): Promise<void> {
-  // 1. Atualizar ou criar o cliente se necessário
-  // Note: here we assume the user is already logged in if they are confirming,
-  // or we just update the order with the data provided if it's an guest-like flow.
-  // The plan said "Cliente acessa via link... realiza login ou cadastro... confirma dados".
-  
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  const { error: updateError } = await supabase.from("orders").update({
-    client_name: clientData.name,
-    client_phone: clientData.whatsapp,
-    payment_method: clientData.paymentMethod,
-    status: "confirmed" as any,
-    // Add address info to order metadata or specific columns if they exist
-    // For now, keeping it consistent with the existing schema and updating status
-    ...(user ? { client_id: user.id } : {})
-  }).eq("id", orderId);
+  const address = [
+    [clientData.street, clientData.number].filter(Boolean).join(", "),
+    clientData.complement,
+    clientData.neighborhood,
+    [clientData.city, clientData.state].filter(Boolean).join(" - "),
+    clientData.cep,
+  ].filter((p) => p && String(p).trim()).join(" | ");
 
-  // If order has an address field, we should update it. 
-  // Based on checkout.tsx, we usually store this in client profiles or order notes if no columns exist.
-  
-  if (updateError) throw updateError;
+  const { error } = await supabase.rpc("confirm_order_by_token", {
+    _token: token,
+    _name: clientData.name,
+    _phone: clientData.whatsapp,
+    _payment_method: clientData.paymentMethod,
+    _installments: clientData.installments ?? 1,
+    _address: address,
+  } as any);
+
+  if (error) throw error;
 }
+
