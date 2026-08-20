@@ -182,7 +182,11 @@ function Index() {
         </div>
       </footer>
 
-      <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
