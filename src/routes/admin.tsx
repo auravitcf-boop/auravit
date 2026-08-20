@@ -245,8 +245,8 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r border-[#292e33] !bg-[#14171a]"
     >
-      <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
-        <div className="flex items-center gap-3">
+      <SidebarHeader className={cn("border-b border-[#292e33] bg-[#14171a]", collapsed ? "px-2 py-5" : "px-6 py-8")}>
+        <div className={cn("flex items-center", collapsed ? "justify-center gap-0" : "gap-3")}>
           <img
             src={logoAsset.url}
             alt="AuraVit"
@@ -266,9 +266,9 @@ function AdminSidebar({
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="custom-scrollbar px-3 py-6 overflow-y-auto">
+      <SidebarContent className={cn("custom-scrollbar overflow-y-auto py-6", collapsed ? "px-2" : "px-3")}>
         {NAV.map((g) => (
-          <SidebarGroup key={g.group} className="mb-6">
+          <SidebarGroup key={g.group} className={cn(collapsed ? "mb-4 p-0" : "mb-6")}>
             {!collapsed && (
               <SidebarGroupLabel className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">
                 {g.group}
@@ -285,14 +285,24 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all duration-200 ${
+                        className={cn(
+                          "relative flex h-10 items-center text-sm font-medium transition-all duration-200",
+                          collapsed
+                            ? "w-10 justify-center gap-0 !p-0 mx-auto rounded-xl"
+                            : "gap-3 rounded-lg px-3",
                           active
-                            ? "!bg-[#171a1d] !text-[#f5f7f8] border-l-2 border-[#0870C9] rounded-l-none"
-                            : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]"
-                        }`}
+                            ? cn(
+                                "!bg-[#171a1d] !text-[#f5f7f8]",
+                                !collapsed && "border-l-2 border-[#0870C9] rounded-l-none",
+                              )
+                            : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]",
+                        )}
                       >
-                        <Icon className={cn("h-4 w-4", active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
-                        <span>{item.label}</span>
+                        {collapsed && active && (
+                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />
+                        )}
+                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
+                        {!collapsed && <span>{item.label}</span>}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
