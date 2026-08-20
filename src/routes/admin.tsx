@@ -184,19 +184,19 @@ function AdminLayout() {
           </header>
 
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-border/40 pb-6">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border/40 pb-5 sm:mb-8 sm:gap-6 sm:pb-6">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-3xl">
                       {meta.title}
                     </h1>
                     <TabCount tab={tab} />
                   </div>
-                  <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{meta.subtitle}</p>
+                  <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">{meta.subtitle}</p>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                <div className="hidden shrink-0 items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500 sm:flex">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
