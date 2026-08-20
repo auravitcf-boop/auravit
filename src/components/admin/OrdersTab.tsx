@@ -967,8 +967,8 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "motoboy" 
-                                ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
-                                : "border-white/5 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                ? "border-primary bg-primary/5 text-primary" 
+                                : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
                             )}
                           >
                             <Truck className="h-6 w-6" />
@@ -979,8 +979,8 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
                               deliveryType === "standard" 
-                                ? "border-[#1683F7] bg-[#3B82F6]/5 text-[#3B82F6]" 
-                                : "border-white/5 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                ? "border-primary bg-primary/5 text-primary" 
+                                : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
                             )}
                           >
                             <Package className="h-6 w-6" />
@@ -988,7 +988,7 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-lg bg-white/[0.04] p-6 border border-white/5">
+                        <div className="space-y-4 rounded-lg bg-muted/5 p-6 border border-border/50 shadow-inner">
                           <div className="flex items-center justify-between mb-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
