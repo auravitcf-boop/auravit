@@ -34,7 +34,22 @@ function Section({ title, description, children, className }: { title: string; d
   );
 }
 
+function StatCard({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: number }) {
+  return (
+    <div className="surface flex items-center gap-3 !rounded-xl !border-border !bg-card px-4 py-3 shadow-sm">
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="h-4 w-4" />
+      </div>
+      <div className="min-w-0">
+        <div className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</div>
+        <div className="num text-lg font-bold leading-tight text-foreground">{value}</div>
+      </div>
+    </div>
+  );
+}
+
 const FALLBACK = "Sem categoria";
+
 
 export function CategoriesTab() {
   const { data: products = [] } = useProducts();
@@ -173,104 +188,125 @@ export function CategoriesTab() {
     setSubToDelete(null);
   };
 
+  const totalSubs = useMemo(() => {
+    let n = 0;
+    for (const [, v] of subsByCategory) n += v.length;
+    return n;
+  }, [subsByCategory]);
+
   return (
     <div className="space-y-6">
-      {/* ---------- Marcas ---------- */}
-      <BrandsPanel
-        brands={brands}
-        products={products}
-        onCreate={(n) => brandMut.create.mutateAsync(n)}
-        onRename={(o, n) => brandMut.rename.mutateAsync({ oldName: o, newName: n })}
-        onRemove={(n) => brandMut.remove.mutateAsync(n)}
-      />
-
-      {/* ---------- Categorias ---------- */}
-      <div className="toolbar-rail">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:bg-muted/50 pl-9 text-sm rounded-md" />
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
-          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 shadow-lg rounded-md transition-all border-none">
-            <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
-          </Button>
-        </div>
+      {/* ---------- Resumo ---------- */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard icon={LayoutGrid} label="Categorias" value={rows.length} />
+        <StatCard icon={Tag} label="Subcategorias" value={totalSubs} />
+        <StatCard icon={Tag} label="Marcas" value={brands.length} />
+        <StatCard icon={Check} label="Produtos" value={products.length} />
       </div>
 
-      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg shadow-sm">
-        {rows.length === 0 ? (
-          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
-        ) : (
-          <ul className="divide-y divide-border/20">
-            {rows.map((r) => {
-              const isOpen = expanded.has(r.name);
-              const subList = subsByCategory.get(r.name) ?? [];
-              return (
-                <li key={r.name}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition-all hover:bg-muted/10">
-                    <button onClick={() => toggleExpand(r.name)}
-                      className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
-                      aria-label={isOpen ? "Recolher" : "Expandir"}>
-                      {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                    </button>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">{r.name}</div>
-                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
-                        {r.count} {r.count === 1 ? "produto" : "produtos"} · {subList.length} subcategoria(s)
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        {/* ---------- Categorias ---------- */}
+        <div className="surface overflow-hidden !bg-card !border-border !rounded-xl shadow-sm">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-4 py-3 sm:flex sm:flex-wrap sm:justify-between">
+            <div className="flex min-w-0 items-center gap-2">
+              <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="truncate text-sm font-semibold text-foreground">Categorias</span>
+              <span className="chip shrink-0 text-[10px]">{rows.length}</span>
+            </div>
+            <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 shrink-0 rounded-md border-none bg-primary px-4 font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90">
+              <FolderPlus className="mr-1.5 h-4 w-4" /> <span className="hidden sm:inline">Nova categoria</span><span className="sm:hidden">Nova</span>
+            </Button>
+          </div>
+
+          <div className="border-b border-border/60 bg-card px-4 py-3">
+            <div className="relative w-full sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)}
+                placeholder="Buscar categorias..." className="h-9 rounded-md border-border bg-muted/30 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:bg-muted/50" />
+            </div>
+          </div>
+
+          {rows.length === 0 ? (
+            <div className="p-6 text-center text-sm text-muted-foreground sm:p-12">Nenhuma categoria encontrada.</div>
+          ) : (
+            <ul className="divide-y divide-border/20">
+              {rows.map((r) => {
+                const isOpen = expanded.has(r.name);
+                const subList = subsByCategory.get(r.name) ?? [];
+                return (
+                  <li key={r.name}>
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 transition-all hover:bg-muted/10 sm:px-5">
+                      <button onClick={() => toggleExpand(r.name)}
+                        className="shrink-0 rounded-lg p-1 text-muted-foreground hover:text-foreground"
+                        aria-label={isOpen ? "Recolher" : "Expandir"}>
+                        {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      </button>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-foreground">{r.name}</div>
+                        <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                          {r.count} {r.count === 1 ? "produto" : "produtos"} · {subList.length} sub.
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-0.5">
+                        <button onClick={() => { setAddSubFor(r.name); setNewSubName(""); }}
+                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                          aria-label="Adicionar subcategoria"><Plus className="h-4 w-4" /></button>
+                        <button onClick={() => { setEditing(r.name); setName(r.name); }}
+                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                          aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
+                        <button onClick={() => setToDelete(r.name)}
+                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-0.5">
-                      <button onClick={() => { setAddSubFor(r.name); setNewSubName(""); }}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                    {isOpen && (
+                      <div className="border-t border-border/20 bg-muted/5 px-3 py-3 sm:px-5">
+                        {subList.length === 0 ? (
+                          <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
+                        ) : (
+                          <ul className="grid gap-2 sm:grid-cols-2">
+                            {subList.map((s) => {
+                              const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
+                              return (
+                                <li key={s.id} className="flex items-center justify-between gap-2 rounded-md border border-border/50 bg-card px-3 py-2 text-sm shadow-sm transition-all hover:border-primary/30">
+                                  <div className="min-w-0">
+                                    <div className="truncate font-medium text-foreground">{s.name}</div>
+                                    <div className="num text-[11px] text-muted-foreground">{count} produto(s)</div>
+                                  </div>
+                                  <div className="flex shrink-0 items-center gap-0.5">
+                                    <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
+                                      className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Renomear">
+                                      <Pencil className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
+                                      className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label="Excluir">
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
 
-                        aria-label="Adicionar subcategoria"><Plus className="h-4 w-4" /></button>
-                      <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                        aria-label="Renomear"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => setToDelete(r.name)}
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
-                        aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </div>
-                  {isOpen && (
-                    <div className="border-t border-border/20 bg-card/30 px-5 py-3">
-                      {subList.length === 0 ? (
-                        <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
-                      ) : (
-                        <ul className="space-y-1">
-                          {subList.map((s) => {
-                            const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
-                            return (
-                              <li key={s.id} className="flex items-center justify-between rounded-md bg-muted/10 px-3 py-2 text-sm border border-border/50 shadow-sm transition-all hover:border-primary/20">
-                                <div>
-                                  <span className="font-medium text-foreground">{s.name}</span>
-                                  <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
-                                </div>
-                                <div className="flex items-center gap-0.5">
-                                  <button onClick={() => { setEditingSub({ id: s.id, name: s.name, categoryName: r.name }); setSubName(s.name); }}
-                                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Renomear">
-                                    <Pencil className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button onClick={() => setSubToDelete({ id: s.id, name: s.name, categoryName: r.name })}
-                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label="Excluir">
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {/* ---------- Marcas ---------- */}
+        <BrandsPanel
+          brands={brands}
+          products={products}
+          onCreate={(n) => brandMut.create.mutateAsync(n)}
+          onRename={(o, n) => brandMut.rename.mutateAsync({ oldName: o, newName: n })}
+          onRemove={(n) => brandMut.remove.mutateAsync(n)}
+        />
       </div>
+
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="admin-shell-content bg-card border-border rounded-lg shadow-2xl p-0 overflow-hidden">
@@ -432,7 +468,7 @@ function BrandsPanel({
   };
 
   return (
-    <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
+    <div className="surface overflow-hidden !rounded-xl !border-border !bg-card shadow-sm xl:sticky xl:top-4">
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 bg-card">
         <div className="flex items-center gap-2">
           <Tag className="h-4 w-4 text-muted-foreground" />
@@ -446,22 +482,27 @@ function BrandsPanel({
       {rows.length === 0 ? (
         <div className="p-6 text-center text-xs text-muted-foreground">Nenhuma marca cadastrada.</div>
       ) : (
-        <ul className="flex flex-wrap gap-2 p-4">
+        <ul className="max-h-[420px] divide-y divide-border/20 overflow-y-auto">
           {rows.map((r) => (
-            <li key={r.name} className="group flex items-center gap-1 rounded-md border border-border bg-muted/20 px-3 py-1.5 text-xs transition-colors hover:bg-accent/40">
-              <span className="font-medium text-foreground">{r.name}</span>
-              <span className="num text-muted-foreground">· {r.count}</span>
-              <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                className="ml-1 rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-foreground">
-                <Pencil className="h-3 w-3" />
-              </button>
-              <button onClick={() => setToDelete(r.name)}
-                className="rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive">
-                <Trash2 className="h-3 w-3" />
-              </button>
+            <li key={r.name} className="group flex items-center justify-between gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-muted/10">
+              <div className="min-w-0">
+                <div className="truncate font-medium text-foreground">{r.name}</div>
+                <div className="num text-[11px] text-muted-foreground">{r.count} produto(s)</div>
+              </div>
+              <div className="flex shrink-0 items-center gap-0.5">
+                <button onClick={() => { setEditing(r.name); setName(r.name); }} aria-label="Renomear"
+                  className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button onClick={() => setToDelete(r.name)} aria-label="Excluir"
+                  className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>
+
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>

@@ -49,6 +49,7 @@ const emptyForm = (): Form => ({
 });
 
 export function ExpensesTab() {
+
   const { data: expenses = [] } = useExpenses();
   const { upsert, remove } = useExpenseMutations();
   const [q, setQ] = useState("");
@@ -64,6 +65,11 @@ export function ExpensesTab() {
   }, [expenses, q]);
 
   const totalPeriod = filtered.reduce((s, e) => s + e.totalValue, 0);
+  const monthTotal = useMemo(() => {
+    const prefix = today().slice(0, 7);
+    return expenses.filter((e) => e.purchasedAt?.startsWith(prefix)).reduce((s, e) => s + e.totalValue, 0);
+  }, [expenses]);
+
 
   const openNew = () => { setEditing(null); setForm(emptyForm()); setOpen(true); };
   const openEdit = (e: Expense) => {
@@ -101,75 +107,131 @@ export function ExpensesTab() {
 
   return (
     <div className="space-y-6">
-      <div className="toolbar-rail">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por item ou fornecedor..."
-            className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:bg-muted/50 pl-9 text-sm rounded-md" />
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="chip hidden sm:inline-flex">{filtered.length} lançamentos · {brl(totalPeriod)}</span>
-          <Button 
-            onClick={openNew} 
-            className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-md px-4 transition-all border-none"
-          >
-            <Plus className="mr-1.5 h-4 w-4" /> Nova despesa
-          </Button>
-        </div>
+      {/* Resumo */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Total filtrado" value={brl(totalPeriod)} />
+        <StatCard label="Lançamentos" value={String(filtered.length)} />
+        <StatCard label="Ticket médio" value={brl(filtered.length ? totalPeriod / filtered.length : 0)} />
+        <StatCard label="Mês atual" value={brl(monthTotal)} />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3 sm:flex sm:flex-wrap sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2">
+            <Wallet className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="truncate text-sm font-semibold text-foreground">Despesas</span>
+            <span className="chip shrink-0 text-[10px]">{filtered.length}</span>
+          </div>
+          <Button onClick={openNew} className="h-9 shrink-0 rounded-md border-none bg-primary px-4 font-semibold text-primary-foreground transition-all hover:bg-primary/90">
+            <Plus className="mr-1.5 h-4 w-4" /> <span className="hidden sm:inline">Nova despesa</span><span className="sm:hidden">Nova</span>
+          </Button>
+        </div>
+
+        <div className="border-b border-border/60 px-4 py-3">
+          <div className="relative w-full sm:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar por item ou fornecedor..."
+              className="h-9 rounded-md border-border bg-muted/30 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:bg-muted/50" />
+          </div>
+        </div>
+
         {filtered.length === 0 ? (
-          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
+          <div className="p-6 text-center text-sm text-muted-foreground sm:p-12">Nenhuma despesa cadastrada.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-                  <th className="px-4 py-3">Data</th>
-                  <th className="px-4 py-3">Item</th>
-                  <th className="px-4 py-3 text-right">Qtd</th>
-                  <th className="px-4 py-3 text-right">Valor un.</th>
-                  <th className="px-4 py-3 text-right">Total</th>
-                  <th className="px-4 py-3">Fornecedor</th>
-                  <th className="px-4 py-3">Pagamento</th>
-                  <th className="px-4 py-3"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-border/20 last:border-b-0 hover:bg-accent/20 transition-all">
-                    <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
-                    <td className="px-4 py-3 font-medium">{e.item}</td>
-                    <td className="px-4 py-3 num text-right">{e.quantity}</td>
-                    <td className="px-4 py-3 num text-right">{brl(e.unitValue)}</td>
-                    <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
-                    <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
-                    <td className="px-4 py-3 text-xs">
-                      <span className="rounded-md bg-muted/10 border border-border/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <>
+            {/* Mobile: cards */}
+            <ul className="divide-y divide-border/20 lg:hidden">
+              {filtered.map((e) => (
+                <li key={e.id} className="space-y-2 px-4 py-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-foreground">{e.item}</div>
+                      <div className="num text-[11px] text-muted-foreground">
+                        {formatDate(e.purchasedAt)} · {e.quantity} un · {brl(e.unitValue)}
+                      </div>
+                    </div>
+                    <div className="num shrink-0 text-sm font-bold text-foreground">{brl(e.totalValue)}</div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="rounded-md border border-border/50 bg-muted/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-0.5">
-                        <button onClick={() => openEdit(e)} aria-label="Editar"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button onClick={() => setToDelete(e)} aria-label="Excluir"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
+                      <span className="truncate text-[11px] text-muted-foreground">{e.supplier || "Sem fornecedor"}</span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <button onClick={() => openEdit(e)} aria-label="Editar"
+                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => setToDelete(e)} aria-label="Excluir"
+                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* Desktop: tabela */}
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                    <th className="px-4 py-3">Data</th>
+                    <th className="px-4 py-3">Item</th>
+                    <th className="px-4 py-3 text-right">Qtd</th>
+                    <th className="px-4 py-3 text-right">Valor un.</th>
+                    <th className="px-4 py-3 text-right">Total</th>
+                    <th className="px-4 py-3">Fornecedor</th>
+                    <th className="px-4 py-3">Pagamento</th>
+                    <th className="px-4 py-3"></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filtered.map((e) => (
+                    <tr key={e.id} className="border-b border-border/20 transition-all last:border-b-0 hover:bg-accent/20">
+                      <td className="num whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
+                      <td className="max-w-[260px] truncate px-4 py-3 font-medium">{e.item}</td>
+                      <td className="num px-4 py-3 text-right">{e.quantity}</td>
+                      <td className="num px-4 py-3 text-right">{brl(e.unitValue)}</td>
+                      <td className="num px-4 py-3 text-right font-semibold">{brl(e.totalValue)}</td>
+                      <td className="max-w-[180px] truncate px-4 py-3 text-xs">{e.supplier || "—"}</td>
+                      <td className="px-4 py-3 text-xs">
+                        <span className="rounded-md border border-border/50 bg-muted/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          {PAYMENT_LABELS[e.paymentMethod]}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-0.5">
+                          <button onClick={() => openEdit(e)} aria-label="Editar"
+                            className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button onClick={() => setToDelete(e)} aria-label="Excluir"
+                            className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t border-border bg-muted/10">
+                    <td colSpan={4} className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total</td>
+                    <td className="num px-4 py-3 text-right font-bold text-foreground">{brl(totalPeriod)}</td>
+                    <td colSpan={3} />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </>
         )}
       </div>
+
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
@@ -318,4 +380,13 @@ export function ExpensesTab() {
 function formatDate(iso: string) {
   const d = new Date(iso + "T00:00:00");
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+}
+
+function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+      <div className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="num mt-0.5 truncate text-base font-bold text-foreground sm:text-lg">{value}</div>
+    </div>
+  );
 }
