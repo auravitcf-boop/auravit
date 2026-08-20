@@ -21,23 +21,23 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   return (
-    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
+    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-card !border-border !rounded-lg">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
-          <div className="num mt-2 text-3xl font-bold tracking-tight text-[#F1F3F5]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+          <div className="num mt-2 text-3xl font-bold tracking-tight text-foreground">
             {value}
           </div>
           <div className="mt-2 flex items-center gap-2">
             {trend && (
-              <span className={`text-[10px] font-bold ${trend.pos ? 'text-white/60' : 'text-white/40'}`}>
+              <span className={`text-[10px] font-bold ${trend.pos ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-[#737A84]">{hint}</span>}
+            {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5] transition-colors group-hover:bg-[#22262B] group-hover:text-[#F1F3F5]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-md bg-input border border-border text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-foreground" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -49,9 +49,9 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-[#22262B]">
-      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
-      <div className="num mt-1 truncate text-base font-bold text-[#F1F3F5]">{value}</div>
+    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-accent">
+      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+      <div className="num mt-1 truncate text-base font-bold text-foreground">{value}</div>
     </div>
   );
 }
