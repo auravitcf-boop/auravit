@@ -144,12 +144,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const { session, loading } = useAuth();
 
-  // Determine theme based on current route
+  // Determine theme based on current route (o gate de login sempre usa tema claro)
   const isDarkTheme = useMemo(() => {
     const path = router.state.location.pathname;
-    return path.startsWith("/admin") || path.startsWith("/rotas");
-  }, [router.state.location.pathname]);
+    const isAdminArea = path.startsWith("/admin") || path.startsWith("/rotas");
+    if (!isAdminArea) return false;
+    if (path.startsWith("/rotas")) return true;
+    return Boolean(session) && !loading;
+  }, [router.state.location.pathname, session, loading]);
 
   useEffect(() => {
     if (isDarkTheme) {
@@ -158,6 +162,7 @@ function RootComponent() {
       document.documentElement.classList.remove("dark");
     }
   }, [isDarkTheme]);
+
 
   return (
     <QueryClientProvider client={queryClient}>
