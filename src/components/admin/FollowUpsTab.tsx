@@ -326,7 +326,7 @@ function RowItem({
               <div className="flex overflow-hidden rounded-md shadow-lg border border-border">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-[#3B82F6] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#3B82F6]/90 transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 bg-[#3B82F6] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#3B82F6]/90 transition-colors border-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -447,8 +447,8 @@ function MiniStat({ label, value, tone }: { label: string; value: number; tone: 
   }[tone];
   
   return (
-    <div className="surface p-4 flex flex-col items-center justify-center text-center">
-      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">{label}</div>
+    <div className="surface !bg-[#15181C] p-4 flex flex-col items-center justify-center text-center">
+      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
       <div className={`num mt-2 text-2xl font-bold leading-none ${cls}`}>{value}</div>
     </div>
   );
@@ -468,7 +468,7 @@ function ManageTemplatesDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
         <DialogHeader className="border-b border-border bg-card p-6">
 
           <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
@@ -640,7 +640,7 @@ function TemplateEditorDialog({
             Cancelar
           </Button>
           <Button 
-            className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+            className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none" 
             onClick={() => template && onSave({ ...template, name, message })}
           >
             Salvar Modelo
