@@ -694,50 +694,68 @@ function OrderFormDialog({
     }
   };
   
-  // Refined Haversine for motoboy calculation in admin
-  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  };
-
+  // Refined calculation logic for motoboy in admin
   const normalizeText = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
-  const calculateMotoboyFee = useCallback((cLat: number, cLng: number) => {
-    if (!deliveryBase?.latitude || !deliveryBase?.longitude) return 0;
-    
+  const calculateMotoboyFee = useCallback(async (cLat?: number, cLng?: number) => {
     const normalizedCity = normalizeText(city);
     const normalizedNeighborhood = normalizeText(neighborhood);
     const fullAddressText = normalizeText(`${street} ${neighborhood} ${city}`);
     
-    // 1. Regional Overrides
-    const regionalOverride = deliveryRules.filter(r => r.isActive && r.region).find(r => {
-      const reg = normalizeText(r.region!);
-      if (normalizeText(r.city) !== normalizedCity) return false;
-      return fullAddressText.includes(reg) || normalizedNeighborhood.includes(reg);
-    });
+    if (!normalizedCity) return 0;
+
+    const activeRules = deliveryRules.filter(r => r.isActive);
     
+    // 1. Priority: Specific Regional Overrides (Bairro/Região)
+    const regionalOverride = activeRules
+      .filter(r => r.region)
+      .find(r => {
+        const reg = normalizeText(r.region!);
+        if (normalizeText(r.city) !== normalizedCity) return false;
+        return fullAddressText.includes(reg) || normalizedNeighborhood.includes(reg);
+      });
+
     if (regionalOverride) return regionalOverride.fee;
 
-    // 2. Distance-based
-    const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, cLat, cLng);
-    const estimatedRoadDistance = distance * 1.3;
-    const calcFee = (deliveryBase.baseFee || 0) + (estimatedRoadDistance * (deliveryBase.kmRate || 0));
-    const fee = Math.max(calcFee, deliveryBase.minFee || 0);
-    
-    // 3. Fallback City Rule check if fee is 0
-    if (fee === 0) {
-      const cityRule = deliveryRules.find(r => r.isActive && !r.region && normalizeText(r.city) === normalizedCity);
-      if (cityRule) return cityRule.fee;
+    // 2. Distance-based Calculation (Base + KM * Distance)
+    let lat = cLat;
+    let lng = cLng;
+
+    if (!lat || !lng) {
+      // Try to geocode if no coordinates provided
+      try {
+        const address = `${street}, ${number || ""}, ${neighborhood}, ${city}, ${state}, Brasil`;
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
+        const data = await res.json();
+        if (data && data[0]) {
+          lat = Number(data[0].lat);
+          lng = Number(data[0].lon);
+        }
+      } catch (e) {
+        console.error("Geocoding error in admin:", e);
+      }
     }
 
-    return Math.round(fee);
-  }, [deliveryBase, deliveryRules, city, neighborhood, street]);
+    if (deliveryBase?.latitude && deliveryBase?.longitude && lat && lng) {
+      const R = 6371;
+      const dLat = (lat - deliveryBase.latitude) * Math.PI / 180;
+      const dLon = (lng - deliveryBase.longitude) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(deliveryBase.latitude * Math.PI / 180) * Math.cos(lat * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const distance = R * c;
+      const estimatedRoadDistance = distance * 1.3;
+      const calcFee = (deliveryBase.baseFee || 0) + (estimatedRoadDistance * (deliveryBase.kmRate || 0));
+      return Math.round(Math.max(calcFee, deliveryBase.minFee || 0));
+    }
+
+    // 3. Fallback: Fixed City-wide Rule
+    const cityRule = activeRules.find(r => normalizeText(r.city) === normalizedCity && !r.region);
+    if (cityRule) return cityRule.fee;
+
+    return 50; // Default fallback
+  }, [deliveryBase, deliveryRules, city, neighborhood, street, number, state]);
 
   useEffect(() => {
     const handler = (e: any) => {
