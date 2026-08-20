@@ -1,5 +1,7 @@
 /**
- * Execute esta instrucao no projeto: Ao inserir CEP em /minha-conta automaticamente preencher
+ * Execute esta instrucao no projeto: Admin/follow-ups refazer do zero o formulário novo follow-up
+ * 
+ * Deixando funcional e com tema charcoal
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
