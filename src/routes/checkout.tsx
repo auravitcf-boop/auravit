@@ -497,7 +497,8 @@ function CheckoutPage() {
                   </span>
                 </label>
                 <section className="space-y-4 rounded-2xl border border-white/60 bg-white/40 p-5">
-                  <h2 className="font-display text-base font-semibold text-foreground">Forma de Pagamento</h2>
+                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
+
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
                       { id: "pix", label: "Pix", Icon: QrCode },
