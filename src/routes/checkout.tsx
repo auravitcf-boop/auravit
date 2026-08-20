@@ -602,6 +602,40 @@ function CheckoutPage() {
                       description="Pagamento com cartão, combinado no atendimento"
                       right={creditSurcharge > 0 && isCredit ? `+ ${brl(creditSurcharge)}` : undefined}
                     />
+
+                    {isCredit && (
+                      <div className="animate-in fade-in slide-in-from-top-1 rounded-xl border border-border bg-card p-4 duration-200">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Em quantas vezes?</p>
+                        <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
+                            const { rate, totalWithFee, perInstallment } = priceFor(n);
+                            const selected = installments === n;
+                            return (
+                              <button
+                                key={n}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                onClick={() => setInstallments(n)}
+                                className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
+                                  selected ? "border-primary bg-primary/5" : "border-transparent hover:bg-muted/60"
+                                }`}
+                              >
+                                <span className="tabular-nums text-foreground">
+                                  {n}x de {brl(perInstallment)}
+                                </span>
+                                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                                  {rate > 0 ? `taxa ${rate.toFixed(2).replace(".", ",")}% · ${brl(totalWithFee)}` : "sem juros"}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                          Os valores no crédito já incluem a taxa da operadora. No Pix o total permanece {brl(total)}.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-6 flex items-start gap-3 rounded-xl bg-muted/70 p-4">
