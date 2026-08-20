@@ -472,7 +472,19 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   if (error) throw error;
   if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
 
+  // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
+  const { data: fresh } = await supabase
+    .from("orders")
+    .select("*, order_items(*)")
+    .eq("id", orderId)
+    .maybeSingle();
+
+  if (fresh) {
+    return mapOrder(fresh, ((fresh as any).order_items ?? []).map(mapOrderItem));
+  }
+
   return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
+
 }
 
 export async function updateOrderStatus(id: string, status: Order["status"]) {
