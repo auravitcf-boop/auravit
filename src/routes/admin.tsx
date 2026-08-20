@@ -319,7 +319,7 @@ function AdminSidebar({
         <div className={cn("flex items-center", collapsed ? "justify-center gap-0" : "gap-3")}>
           <img
             src={logoAsset.url}
-            alt="AuraVit"
+            alt="Auravit"
             className="h-8 w-8 rounded-lg border border-[#292e33]"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = 'none';
@@ -330,7 +330,7 @@ function AdminSidebar({
           <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0870C9] text-white font-bold">A</div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">AuraVit</div>
+              <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">Auravit</div>
             </div>
           )}
         </div>
