@@ -367,7 +367,8 @@ function CheckoutPage() {
         },
       }).catch(console.error);
 
-      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installments}x de ${brl(installmentValue)})`;
+      const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
+      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installmentLabel})`;
 
       let message = "";
       const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
@@ -379,6 +380,9 @@ function CheckoutPage() {
           .replace(/{subtotal}/g, brl(subtotal))
           .replace(/{frete}/g, brl(shipping))
           .replace(/{total}/g, brl(payableTotal))
+          .replace(/{parcelas}/g, installmentLabel)
+          .replace(/{valor_parcela}/g, isCredit ? brl(installmentValue) : brl(payableTotal))
+          .replace(/{taxa_cartao}/g, isCredit && creditSurcharge > 0 ? brl(creditSurcharge) : brl(0))
           .replace(/{forma_de_pagamento}/g, paymentLabel);
       } else {
         message = [
@@ -396,6 +400,7 @@ function CheckoutPage() {
           `💰 *Subtotal:* ${brl(subtotal)}`,
           `🚚 *Frete:* ${brl(shipping)}`,
           ...(isCredit && creditSurcharge > 0 ? [`💳 *Acréscimo cartão:* ${brl(creditSurcharge)}`] : []),
+          ...(isCredit ? [`🧾 *Parcelamento:* ${installments}x de ${brl(installmentValue)}`] : []),
           `💳 *Total:* ${brl(payableTotal)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
@@ -707,6 +712,7 @@ function CheckoutPage() {
                         <Row label="Subtotal" value={brl(subtotal)} />
                         <Row label="Frete" value={shippingPriceLabel} />
                         {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
+                        {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                       </div>
                       <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
                         <span className="text-sm font-medium text-muted-foreground">Total</span>
@@ -757,6 +763,7 @@ function CheckoutPage() {
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
                   {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                 </div>
 
                 <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
@@ -792,6 +799,7 @@ function CheckoutPage() {
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
                   {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                 </div>
               </div>
             )}
