@@ -66,6 +66,8 @@
   --input: #e4e4e7;
   --ring: #18181b;
   --radius: 0.5rem;
+  --success: 142 72% 45%;
+  --warning: 38 92% 50%;
 }
 
 /* 
@@ -92,6 +94,8 @@
   --border: #282d33;
   --input: #282d33;
   --ring: #3b82f6;
+  --success: 152 70% 45%;
+  --warning: 45 93% 47%;
 }
 
 @layer base {
