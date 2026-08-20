@@ -49,6 +49,7 @@ const emptyForm = (): Form => ({
 });
 
 export function ExpensesTab() {
+
   const { data: expenses = [] } = useExpenses();
   const { upsert, remove } = useExpenseMutations();
   const [q, setQ] = useState("");
