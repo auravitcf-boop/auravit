@@ -431,7 +431,7 @@ function CheckoutPage() {
             </div>
             <p className="font-display text-lg font-bold text-foreground">Seu carrinho está vazio</p>
             <p className="mt-1 text-sm text-muted-foreground">Adicione produtos ao carrinho para continuar.</p>
-            <Button asChild className="mt-6 h-12 rounded-full px-8 font-bold"><Link to="/">Ver catálogo</Link></Button>
+            <Button asChild className="brand-cta mt-6 h-12 rounded-full px-8 font-bold"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -516,14 +516,12 @@ function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => setShippingMethod("standard")}
-                      className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
-                        shippingMethod === "standard"
-                          ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
-                          : "border-white/70 bg-white/50 hover:bg-white/80"
+                      className={`option-tile flex min-h-[68px] items-center justify-between gap-3 px-4 py-3.5 text-left ${
+                        shippingMethod === "standard" ? "option-tile-active" : ""
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/12">
+                        <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_-14px_rgba(8,112,201,0.95)]">
                           <Truck className="h-4 w-4" />
                         </span>
                         <span className="min-w-0">
@@ -540,14 +538,12 @@ function CheckoutPage() {
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}
-                        className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
-                          shippingMethod === "motoboy"
-                            ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
-                            : "border-white/70 bg-white/50 hover:bg-white/80"
+                        className={`option-tile flex min-h-[68px] items-center justify-between gap-3 px-4 py-3.5 text-left ${
+                          shippingMethod === "motoboy" ? "option-tile-active" : ""
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/12">
+                          <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_-14px_rgba(8,112,201,0.95)]">
                             <MapPin className="h-4 w-4" />
                           </span>
                           <span className="min-w-0">
@@ -578,10 +574,8 @@ function CheckoutPage() {
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentMethod(method.id as any)}
-                        className={`flex h-[86px] flex-col items-center justify-center gap-1 rounded-2xl border transition ${
-                          paymentMethod === method.id
-                            ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
-                            : "border-white/70 bg-white/50 hover:bg-white/80"
+                        className={`option-tile flex h-[86px] flex-col items-center justify-center gap-1 ${
+                          paymentMethod === method.id ? "option-tile-active" : ""
                         }`}
                       >
                         <method.Icon className={`h-5 w-5 ${paymentMethod === method.id ? "text-primary" : "text-muted-foreground"}`} />
@@ -615,7 +609,7 @@ function CheckoutPage() {
                                 onClick={() => { setInstallments(n); setInstallmentsOpen(false); }}
                                 className={`flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-sm transition-all ${
                                   isSelected
-                                    ? "bg-primary/10 font-semibold text-primary ring-1 ring-primary/20"
+                                    ? "brand-gradient-soft font-semibold text-primary ring-1 ring-primary/25"
                                     : "text-muted-foreground hover:bg-white"
                                 }`}
                               >
@@ -645,7 +639,7 @@ function CheckoutPage() {
 
                   <div className="relative flex items-center justify-between border-b border-white/60 px-6 pb-4 pt-6">
                     <h2 className="font-display text-base font-bold text-foreground">Resumo do pedido</h2>
-                    <span className="rounded-full bg-primary/8 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
+                    <span className="brand-gradient rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                       {itemCount} {itemCount === 1 ? "item" : "itens"}
                     </span>
                   </div>
@@ -678,10 +672,10 @@ function CheckoutPage() {
                       )}
                     </div>
 
-                    <div className="mt-3 flex items-end justify-between rounded-2xl bg-white/70 px-4 py-3 ring-1 ring-white/70">
-                      <span className="text-sm font-semibold text-muted-foreground">Total</span>
+                    <div className="brand-gradient-soft mt-3 flex items-end justify-between rounded-2xl px-4 py-3 ring-1 ring-primary/15">
+                      <span className="text-sm font-semibold text-foreground/70">Total</span>
                       <div className="text-right">
-                        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
+                        <span className="brand-text font-display text-2xl font-bold tabular-nums">{brl(payableTotal)}</span>
                         {isCredit && (
                           <p className="text-[11px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>
                         )}
@@ -693,7 +687,7 @@ function CheckoutPage() {
                         Entrar / criar conta
                       </Button>
                     ) : (
-                      <Button onClick={submit} disabled={busy} className="mt-4 h-12 w-full rounded-full text-base font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] transition hover:scale-[1.01] active:scale-[0.99]">
+                      <Button onClick={submit} disabled={busy} className="brand-cta mt-4 h-12 w-full rounded-full text-base font-bold hover:scale-[1.01] active:scale-[0.99]">
                         {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
                         Finalizar via WhatsApp
                       </Button>
@@ -751,7 +745,7 @@ function CheckoutPage() {
                     Total · {itemCount} {itemCount === 1 ? "item" : "itens"}
                     <ChevronDown className={`h-3 w-3 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
                   </p>
-                  <p className="font-display text-lg font-bold tabular-nums text-foreground">{brl(payableTotal)}</p>
+                  <p className="brand-text font-display text-lg font-bold tabular-nums">{brl(payableTotal)}</p>
                   {isCredit && <p className="text-[10px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>}
                 </div>
               </button>
@@ -760,7 +754,7 @@ function CheckoutPage() {
                   Entrar
                 </Button>
               ) : (
-                <Button onClick={submit} disabled={busy} className="ml-auto h-12 flex-1 rounded-full text-sm font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]">
+                <Button onClick={submit} disabled={busy} className="brand-cta ml-auto h-12 flex-1 rounded-full text-sm font-bold">
                   {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
                   Finalizar
                 </Button>
@@ -778,10 +772,10 @@ function SectionHeader({ step, title, description, icon: Icon }: {
   step: number; title: string; description?: string; icon: React.ElementType;
 }) {
   return (
-    <div className="flex items-start gap-3 border-b border-white/60 pb-4">
-      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+    <div className="flex items-start gap-3 border-b border-primary/10 pb-4">
+      <span className="brand-gradient relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_14px_28px_-16px_rgba(8,112,201,0.95)]">
         <Icon className="h-4.5 w-4.5" />
-        <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+        <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-primary ring-1 ring-primary/20">
           {step}
         </span>
       </span>
