@@ -498,7 +498,7 @@ function OrderExpanded({
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border mt-2">
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-8 w-24 border-[#282D33] bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-[#F1F3F5]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-8 w-24 border-border bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-foreground"><SelectValue /></SelectTrigger>
               <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
                 <SelectItem value="none" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Sem desc.</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Valor (R$)</SelectItem>

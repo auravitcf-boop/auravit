@@ -147,7 +147,7 @@ export function DashboardTab() {
               <p className="mt-1 text-sm text-muted-foreground">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border border-primary/20"
+                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border-none"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
