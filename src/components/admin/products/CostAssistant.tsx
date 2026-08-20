@@ -229,10 +229,10 @@ export function CostAssistant(props: {
       </button>
 
       {expanded && (
-        <div className="space-y-4 border-t border-[#282D33] bg-[#121519]/50 p-4">
+        <div className="space-y-4 border-t border-border bg-muted/5 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-md border border-[#282D33] bg-[#15171A] p-1 text-[10px] uppercase font-bold tracking-wider">
+            <div className="inline-flex rounded-lg border border-border bg-muted/20 p-1 text-[10px] uppercase font-bold tracking-wider">
               <SourceTab
                 active={source === "manual"}
                 onClick={() => setSource("manual")}
@@ -458,8 +458,8 @@ function SourceTab({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-bold transition ${
         active
-          ? "bg-[#3B82F6] text-white"
-          : "text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#22262B]"
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:text-foreground hover:bg-accent"
       }`}
     >
       {icon}
@@ -483,19 +483,19 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-md border p-3.5 ${
+      className={`rounded-xl border p-3.5 ${
         tone === "primary"
-          ? "border-[#3B82F6]/20 bg-[#121519]"
-          : "border-[#282D33] bg-[#15171A]"
+          ? "border-primary/20 bg-primary/5"
+          : "border-border bg-card"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           <span
-              className={`grid h-5 w-5 place-items-center rounded-sm ${
+              className={`grid h-5 w-5 place-items-center rounded-md ${
                 tone === "primary"
-                  ? "bg-[#3B82F6]/20 text-[#3B82F6]"
-                  : "bg-[#22262B] text-[#A7ADB5]"
+                  ? "bg-primary/20 text-primary"
+                  : "bg-muted/50 text-muted-foreground"
               }`}
           >
             {icon}
