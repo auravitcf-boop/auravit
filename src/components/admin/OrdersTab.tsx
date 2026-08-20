@@ -236,7 +236,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="surface p-8 sm:p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
@@ -253,7 +253,7 @@ export function OrdersTab() {
                   const profitTone = "text-white/60";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-[#171a1d] border border-[#292e33] rounded-xl transition-all hover:border-[#0870C9]/40">
-                      <div className="flex flex-col p-6">
+                      <div className="flex flex-col p-4 sm:p-6">
                         <div className="flex items-center justify-between gap-3 mb-4">
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-[#8d99a6]/60 mb-1">#AV{o.id.slice(0, 6).toUpperCase()}</div>
@@ -886,7 +886,7 @@ function OrderFormDialog({
                               </div>
                               <ChevronDown className="h-4 w-4 text-[#8d99a6]/40 group-open/new-client:rotate-180 transition-transform" />
                             </summary>
-                            <div className="p-6 pt-4 space-y-4 animate-in fade-in">
+                            <div className="p-4 pt-4 space-y-4 animate-in fade-in sm:p-6">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Nome Completo</Label>
@@ -969,7 +969,7 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-xl bg-[#171a1d] p-6 border border-[#292e33] shadow-inner">
+                        <div className="space-y-4 rounded-xl bg-[#171a1d] p-4 sm:p-6 border border-[#292e33] shadow-inner">
                           <div className="flex items-center justify-between mb-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
@@ -1077,7 +1077,7 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-6 shadow-2xl space-y-4">
+                        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-4 sm:p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[#8d99a6]">Subtotal</span>
                             <span className="num font-bold text-[#f5f7f8]">{brl(totals.subtotal)}</span>
@@ -1323,7 +1323,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </div>
       ) : (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-foreground">{selectedProduct.name}</h3>
