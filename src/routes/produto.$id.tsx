@@ -115,7 +115,7 @@ function ProductPage() {
           <p className="font-display text-2xl">Produto não encontrado</p>
           <p className="mt-2 text-sm text-muted-foreground">O produto pode ter sido removido.</p>
           <button onClick={() => navigate({ to: "/" })}
-            className="mt-8 inline-flex items-center gap-2 rounded-full glass px-5 py-2.5 text-sm font-medium transition hover:bg-white">
+            className="mt-8 inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 text-sm font-medium transition hover:bg-muted shadow-sm">
             <ArrowLeft className="h-4 w-4" /> Voltar ao catálogo
           </button>
         </div>
@@ -145,7 +145,7 @@ function ProductPage() {
         </Link>
 
         <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
-          <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/40">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-muted/20">
             <div className="aspect-square">
               <img src={product.image} alt={product.name} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
             </div>
@@ -174,13 +174,13 @@ function ProductPage() {
               </div>
             )}
 
-            <div className="mt-8 flex items-end justify-between border-t border-border/60 pt-6">
+            <div className="mt-8 flex items-end justify-between border-t border-border pt-6">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Preço</p>
                 <p className="mt-1 font-mono text-3xl font-semibold">{brl(activePrice)}</p>
               </div>
               <button onClick={add} disabled={!product.available}
-                className="inline-flex items-center gap-2 rounded-full gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40">
                 <Plus className="h-4 w-4" /> Adicionar
               </button>
             </div>
@@ -213,8 +213,8 @@ function ProductPage() {
 function VariantOption({ active, onClick, label, price }: { active: boolean; onClick: () => void; label: string; price: string }) {
   return (
     <button onClick={onClick}
-      className={`flex flex-col items-start rounded-xl border px-4 py-3 text-left transition ${
-        active ? "border-primary/60 bg-primary/5" : "border-border/60 bg-white/60 hover:border-primary/30"}`}>
+      className={`flex flex-col items-start rounded-lg border px-4 py-3 text-left transition ${
+        active ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 shadow-sm"}`}>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <span className="mt-1 font-mono text-base font-semibold">{price}</span>
     </button>
@@ -223,10 +223,10 @@ function VariantOption({ active, onClick, label, price }: { active: boolean; onC
 
 function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () => void }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/40 glass">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link to="/"><Logo /></Link>
-        <button onClick={onOpenCart} className="relative rounded-full glass px-3.5 py-2 text-sm font-medium transition hover:bg-white">
+        <button onClick={onOpenCart} className="relative rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium transition hover:bg-muted shadow-sm">
           <ShoppingBag className="mr-1.5 inline h-4 w-4" />
           <span className="hidden sm:inline">Carrinho</span>
           {cartCount > 0 && (
