@@ -115,6 +115,26 @@ export function OrderLinkDialog({
                 </div>
               </div>
             </div>
+
+            <div className="space-y-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Mensagem para WhatsApp</div>
+              <Textarea
+                value={whatsappMessage}
+                readOnly
+                className="min-h-[140px] border-border/50 bg-muted/10 text-sm text-foreground rounded-xl resize-none"
+              />
+              <Button
+                onClick={copyMessage}
+                variant="outline"
+                className="w-full h-11 border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-all"
+              >
+                {copiedMessage ? (
+                  <><Check className="mr-2 h-4 w-4 text-emerald-500" /> Mensagem copiada</>
+                ) : (
+                  <><Copy className="mr-2 h-4 w-4" /> Copiar mensagem</>
+                )}
+              </Button>
+            </div>
           </div>
 
           <DialogFooter className="border-t border-border/50 bg-background px-6 py-4">
