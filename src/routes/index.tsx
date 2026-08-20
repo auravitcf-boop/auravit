@@ -14,9 +14,11 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { ArrowDown, ShieldCheck, ShoppingBag, Sparkle, Truck, MessageCircle, UserRound, HeartHandshake } from "lucide-react";
-import { CartDrawer } from "@/components/catalog/CartDrawer";
+const CartDrawer = lazy(() =>
+  import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })),
+);
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
