@@ -184,13 +184,28 @@ export async function deleteRoute(id: string) {
   if (error) throw error;
 }
 
-export async function setStopDone(id: string, done: boolean) {
+export async function setStopDone(id: string, done: boolean, ctx?: { routeId?: string; token?: string }) {
+  if (ctx?.routeId && ctx?.token) {
+    const { error } = await (supabase as any).rpc("stop_done_by_token", {
+      _stop_id: id, _route_id: ctx.routeId, _token: ctx.token, _done: done,
+    });
+    if (error) throw error;
+    return;
+  }
   const { error } = await (supabase as any)
     .from("delivery_route_stops").update({ done }).eq("id", id);
   if (error) throw error;
 }
 
-export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null) {
+export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null, ctx?: { routeId?: string; token?: string }) {
+  if (ctx?.routeId && ctx?.token) {
+    const { error: rpcError } = await (supabase as any).rpc("stop_payment_by_token", {
+      _stop_id: id, _route_id: ctx.routeId, _token: ctx.token,
+      _method: paymentMethod, _installments: installments ?? null,
+    });
+    if (rpcError) throw rpcError;
+    return;
+  }
   const { error } = await (supabase as any)
     .from("delivery_route_stops")
     .update({ 

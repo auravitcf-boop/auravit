@@ -17,7 +17,7 @@ export function useMyDeliverer() {
   return useQuery({ queryKey: ["my-deliverer"], queryFn: getMyDeliverer, staleTime: 60_000 });
 }
 
-export function useRouteMutations() {
+export function useRouteMutations(ctx?: { routeId?: string; token?: string }) {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-routes"] });
   return {
@@ -31,12 +31,12 @@ export function useRouteMutations() {
       onSuccess: invalidate,
     }),
     stopDone: useMutation({
-      mutationFn: ({ id, done }: { id: string; done: boolean }) => setStopDone(id, done),
+      mutationFn: ({ id, done }: { id: string; done: boolean }) => setStopDone(id, done, ctx),
       onSuccess: invalidate,
     }),
     updatePayment: useMutation({
       mutationFn: ({ id, method, installments }: { id: string; method: PaymentMethod; installments?: number | null }) => 
-        updateStopPayment(id, method, installments),
+        updateStopPayment(id, method, installments, ctx),
       onSuccess: invalidate,
     }),
     updateSecurity: useMutation({
