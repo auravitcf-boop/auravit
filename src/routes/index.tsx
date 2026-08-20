@@ -1,5 +1,6 @@
 /**
- * Execute esta instrucao no projeto: Em admin/produtos refazer do zero "Novo produto" deixando algo funcional e profissional igual em admin/pedidos "novo pedido"
+ * Execute esta instrucao no projeto: Em admin/dashboard "Editar modelo" refazer do zero com tema charcoal
+
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
