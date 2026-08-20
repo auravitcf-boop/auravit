@@ -25,7 +25,7 @@ function Section({ title, description, children, className }: { title: string; d
       <div>
         <h3 className="text-sm font-bold uppercase tracking-wider text-[#F1F3F5]">{title}</h3>
         {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
-        <div className="mt-4 h-px bg-[#282D33]" />
+        <div className="mt-4 h-px bg-border/50" />
       </div>
       <div className="space-y-4">
         {children}
@@ -199,7 +199,7 @@ export function CategoriesTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
+      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {rows.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
         ) : (
@@ -234,7 +234,7 @@ export function CategoriesTab() {
                     </div>
                   </div>
                   {isOpen && (
-                    <div className="border-t border-[#282D33] bg-[#15171A] px-5 py-3">
+                    <div className="border-t border-border/50 bg-background px-5 py-3">
                       {subList.length === 0 ? (
                         <div className="text-xs text-muted-foreground">Nenhuma subcategoria. Clique em <Plus className="inline h-3 w-3" /> para adicionar.</div>
                       ) : (
@@ -242,7 +242,7 @@ export function CategoriesTab() {
                           {subList.map((s) => {
                             const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
                             return (
-                              <li key={s.id} className="flex items-center justify-between rounded-md bg-[#121519] px-3 py-2 text-sm border border-[#282D33]">
+                              <li key={s.id} className="flex items-center justify-between rounded-md bg-input px-3 py-2 text-sm border border-border">
                                 <div>
                                   <span className="font-medium text-foreground">{s.name}</span>
                                   <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
@@ -277,7 +277,7 @@ export function CategoriesTab() {
           <div className="p-6 bg-[#15171A] space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md" />
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-input border-border text-foreground rounded-md" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#15171A]">

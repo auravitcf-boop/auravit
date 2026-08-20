@@ -152,7 +152,7 @@ export function ClientsTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
+      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
@@ -161,23 +161,23 @@ export function ClientsTab() {
           <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
               <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-[#22262B]">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/5 text-sm font-bold text-white/40">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-input text-sm font-bold text-muted-foreground">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-bold text-[#f1f3f5]">{c.name}</div>
-                  <div className="num mt-0.5 text-[10px] text-[#8b9198]">{c.whatsapp}</div>
+                  <div className="truncate text-sm font-bold text-foreground">{c.name}</div>
+                  <div className="num mt-0.5 text-[10px] text-muted-foreground">{c.whatsapp}</div>
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-white/10" />
+                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
                   <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
                   <button onClick={() => openEdit(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                     aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
 
@@ -193,7 +193,7 @@ export function ClientsTab() {
             <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#22262B] px-6 py-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-input">
                     <User className="h-5 w-5 text-white/40" />
                   </div>
                   <div>

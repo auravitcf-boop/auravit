@@ -320,11 +320,21 @@
 @utility admin-shell {
   background: #15171A;
   color: #F1F3F5;
+  --background: #15171A;
+  --foreground: #F1F3F5;
+  --muted: #1B1E22;
+  --muted-foreground: #737A84;
   --popover: #1B1E22;
   --popover-foreground: #F1F3F5;
+  --card: #1B1E22;
+  --card-foreground: #F1F3F5;
   --border: #282D33;
+  --input: #121519;
+  --primary: #3B82F6;
+  --primary-foreground: #FFFFFF;
   --accent: #22262B;
   --accent-foreground: #F1F3F5;
+  --ring: #3B82F6;
   --radius: 0.375rem; /* 6px for UI components */
 }
 

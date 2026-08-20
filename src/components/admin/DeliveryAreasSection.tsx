@@ -12,7 +12,7 @@ import {
 import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import { brl } from "@/utils/format";
 
-const FIELD = "bg-[#121519] border-[#282D33] text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-[#1B1E22]";
+const FIELD = "bg-input border-border text-foreground placeholder:text-muted-foreground/50 focus:bg-input";
 
 export function DeliveryAreasSection() {
   const { showAlert } = useAlert();
@@ -63,7 +63,7 @@ export function DeliveryAreasSection() {
     >
       <div className="space-y-6">
         {/* Formulário de Adição */}
-        <div className="grid gap-4 rounded-lg border border-[#282D33] bg-[#1B1E22] p-6">
+        <div className="grid gap-4 rounded-lg border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-2">
             <Plus className="h-4 w-4 text-[#3B82F6]" />
             <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Adicionar Nova Cidade</h4>
@@ -119,7 +119,7 @@ export function DeliveryAreasSection() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar cidade..."
-                className="h-8 pl-8 text-[10px] bg-[#121519] border-[#282D33]"
+                className="h-8 pl-8 text-[10px] bg-input border-border text-foreground"
               />
             </div>
           </div>
@@ -137,7 +137,7 @@ export function DeliveryAreasSection() {
               filteredRules.map((rule) => (
                 <div 
                   key={rule.id} 
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#282D33] bg-[#1B1E22] p-4 group hover:border-[#3B82F6]/30 transition-colors"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 group hover:border-primary/30 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-[#F1F3F5]">{rule.city}</div>
@@ -169,7 +169,7 @@ export function DeliveryAreasSection() {
                             upsertRule.mutate({ id: rule.id, fee: val });
                           }
                         }}
-                        className="h-8 pl-7 pr-2 bg-[#121519] border-[#282D33] text-right text-xs font-bold text-white"
+                        className="h-8 pl-7 pr-2 bg-input border-border text-right text-xs font-bold text-foreground"
                       />
                     </div>
 

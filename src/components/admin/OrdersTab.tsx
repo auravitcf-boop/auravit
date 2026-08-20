@@ -74,7 +74,7 @@ function StepIndicator({ current }: { current: number }) {
               "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
               i < current ? "bg-[#3B82F6] text-white" : 
               i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
-              "bg-[#121519] text-[#A7ADB5] border border-[#282D33]"
+              "bg-input text-muted-foreground border border-border"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
@@ -105,9 +105,9 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#A7ADB5]">{title}</h3>
+        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">{title}</h3>
         {description && <p className="mt-1 text-[11px] text-[#8b9198]/80">{description}</p>}
-        <div className="mt-3 h-px bg-[#282D33]" />
+        <div className="mt-3 h-px bg-border/50" />
       </div>
       <div className="space-y-4">
         {children}
@@ -209,20 +209,20 @@ export function OrdersTab() {
   };
 
   return (
-    <div className="space-y-6 text-[#A7ADB5]">
+    <div className="space-y-6 text-muted-foreground">
       <div className="toolbar-rail">
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] pl-9 text-sm" />
+            className="h-9 border-border bg-input text-foreground placeholder:text-muted-foreground/50 focus:bg-input pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#3B82F6] text-white"
-                  : "border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]"}`}>
+                  : "border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -239,15 +239,15 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-[#A7ADB5] border border-dashed border-[#282D33] !bg-[#121519] !rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-input !rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
             <div key={week} className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#282D33]" />
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">{week}</h3>
-                <div className="h-px flex-1 bg-[#282D33]" />
+                <div className="h-px flex-1 bg-border/50" />
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{week}</h3>
+                <div className="h-px flex-1 bg-border/50" />
               </div>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {weekOrders.map((o) => {
@@ -255,15 +255,15 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col !bg-card !border-border !rounded-lg">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-[#282D33] font-bold text-xs text-[#A7ADB5]">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-input border border-border font-bold text-xs text-muted-foreground">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <div className="truncate text-sm font-bold text-[#f1f3f5]">{o.clientName}</div>
+                              <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
                               <div className="num mt-0.5 text-[10px] text-[#8b9198] whitespace-nowrap">
                                 {formatDate(o.createdAt)}
                               </div>
@@ -277,8 +277,8 @@ export function OrdersTab() {
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-[#282D33] pt-3">
-                          <div className="num text-xs font-bold text-[#f1f3f5]">
+                        <div className="mt-4 flex items-center justify-between border-t border-border/50 pt-3">
+                          <div className="num text-xs font-bold text-foreground">
                             {brl(o.total)}
                             {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-white/40">−{brl(o.discountAmount)}</span>}
                           </div>
@@ -296,7 +296,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -305,16 +305,16 @@ export function OrdersTab() {
                               </button>
                             )}
                             <OrderMessageDropdown order={o} />
-                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Histórico">
+                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
                               <History className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Mensagem">
+                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
                               <MessageSquareText className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Editar">
+                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" title="Excluir">
+                            <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
@@ -322,7 +322,7 @@ export function OrdersTab() {
                       </div>
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#22262B] border border-[#282D33] text-white rounded-md" }))} />}
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
                     </li>
                   );
                 })}

@@ -21,23 +21,23 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   return (
-    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
+    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-card !border-border !rounded-lg">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
-          <div className="num mt-2 text-3xl font-bold tracking-tight text-[#F1F3F5]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+          <div className="num mt-2 text-3xl font-bold tracking-tight text-foreground">
             {value}
           </div>
           <div className="mt-2 flex items-center gap-2">
             {trend && (
-              <span className={`text-[10px] font-bold ${trend.pos ? 'text-white/60' : 'text-white/40'}`}>
+              <span className={`text-[10px] font-bold ${trend.pos ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-[#737A84]">{hint}</span>}
+            {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5] transition-colors group-hover:bg-[#22262B] group-hover:text-[#F1F3F5]" data-tone={tone}>
+        <div className="icon-tile !h-10 !w-10 !rounded-md bg-input border border-border text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-foreground" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -49,9 +49,9 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-[#22262B]">
-      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84]">{label}</p>
-      <div className="num mt-1 truncate text-base font-bold text-[#F1F3F5]">{value}</div>
+    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-accent">
+      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+      <div className="num mt-1 truncate text-base font-bold text-foreground">{value}</div>
     </div>
   );
 }
@@ -117,7 +117,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="surface flex flex-wrap divide-x divide-[#282D33] !bg-[#1B1E22] !border-[#282D33] !rounded-lg overflow-hidden">
+      <section className="surface flex flex-wrap divide-x divide-border !bg-card !border-border !rounded-lg overflow-hidden">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
@@ -125,11 +125,11 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="surface p-8 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
-          <header className="mb-6 flex items-end justify-between border-b border-[#282D33] pb-4">
+        <div className="surface p-8 !bg-card !border-border !rounded-lg">
+          <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">Atividade</p>
-              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#F1F3F5]">Últimos pedidos</h3>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Atividade</p>
+              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">Últimos pedidos</h3>
             </div>
             <Link
               to="/admin" search={{ tab: "orders" }}
@@ -140,39 +140,39 @@ export function DashboardTab() {
           </header>
           {orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <div className="mb-4 rounded-md bg-[#121519] border border-[#282D33] p-4 text-[#A7ADB5]">
+              <div className="mb-4 rounded-md bg-input border border-border p-4 text-muted-foreground">
                 <ShoppingCart size={40} />
               </div>
-              <p className="text-base font-medium text-[#F1F3F5]">Nenhum pedido registrado ainda</p>
-              <p className="mt-1 text-sm text-[#737A84]">Comece criando seu primeiro pedido para acompanhar a operação.</p>
+              <p className="text-base font-medium text-foreground">Nenhum pedido registrado ainda</p>
+              <p className="mt-1 text-sm text-muted-foreground">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#3B82F6] px-6 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-[#3B82F6]/90 border border-[#3B82F6]/20"
+                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border border-primary/20"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-[#282D33]">
+            <ul className="divide-y divide-border/50">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
+                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-accent/30">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-[#121519] border border-[#282D33] text-xs font-semibold text-[#A7ADB5]">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-input border border-border text-xs font-semibold text-muted-foreground">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-[#F1F3F5]">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-[#737A84]">
+                      <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
+                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <div className="num text-sm font-bold text-[#F1F3F5]">{brl(o.total)}</div>
+                    <div className="num text-sm font-bold text-foreground">{brl(o.total)}</div>
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] transition-colors"
+                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
@@ -185,22 +185,22 @@ export function DashboardTab() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="surface p-6 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
-            <header className="mb-6 flex items-end justify-between border-b border-[#282D33] pb-4">
+          <div className="surface p-6 !bg-card !border-border !rounded-lg">
+            <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">Catálogo</p>
-                <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-[#F1F3F5]">Categorias</h3>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Catálogo</p>
+                <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-foreground">Categorias</h3>
               </div>
-              <span className="rounded-md bg-[#121519] border border-[#282D33] px-2 py-0.5 text-[10px] font-bold text-[#A7ADB5]">{products.length} itens</span>
+              <span className="rounded-md bg-input border border-border px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{products.length} itens</span>
             </header>
             <CategoryBars products={products} />
           </div>
 
-          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4 !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
-             <div className="num text-4xl font-bold text-[#F1F3F5]">{clients.length}</div>
+          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4 !bg-card !border-border !rounded-lg">
+             <div className="num text-4xl font-bold text-foreground">{clients.length}</div>
              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84]">Total de Clientes</p>
-                <p className="mt-1 text-sm text-[#737A84]">Base de clientes cadastrados</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total de Clientes</p>
+                <p className="mt-1 text-sm text-muted-foreground">Base de clientes cadastrados</p>
              </div>
              <Link to="/admin" search={{ tab: "clients" }} className="chip">Gerenciar Clientes</Link>
           </div>
@@ -222,11 +222,11 @@ function CategoryBars({ products }: { products: Product[] }) {
       {rows.map(([cat, n]) => (
         <li key={cat}>
           <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
-            <span className="text-[#A7ADB5]">{cat}</span>
-            <span className="num text-[#737A84]">{n}</span>
+            <span className="text-muted-foreground">{cat}</span>
+            <span className="num text-muted-foreground/60">{n}</span>
           </div>
-          <div className="h-1 rounded-md bg-[#121519]">
-            <div className="h-full rounded-md bg-[#3B82F6]/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
+          <div className="h-1 rounded-md bg-input">
+            <div className="h-full rounded-md bg-primary/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -245,7 +245,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
       color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#3B82F6"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}

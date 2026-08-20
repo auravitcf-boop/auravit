@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-[#F1F3F5] outline-none focus:border-[#282D33]/50 transition-all duration-200 hover:bg-[#22262B] [&>option]:bg-[#22262B] [&>option]:text-white";
+  "h-10 w-full rounded-md border border-border bg-input px-3 text-sm text-foreground outline-none focus:border-ring transition-all duration-200 hover:bg-accent [&>option]:bg-popover [&>option]:text-foreground";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -164,20 +164,20 @@ export function RoutesTab() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3 mb-1">
-             <h2 className="font-display text-lg font-bold text-[#f1f3f5]">Logística & Entregas</h2>
+             <h2 className="font-display text-lg font-bold text-foreground">Logística & Entregas</h2>
              <DelivererManager deliverers={deliverers} />
           </div>
           <p className="text-sm text-muted-foreground">
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6 shadow-lg rounded-md transition-all">
+        <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg rounded-md transition-all">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
       </div>
 
       {editing && (
-        <div className="bg-[#1B1E22] border border-[#282D33] space-y-5 rounded-lg p-5">
+        <div className="bg-card border border-border space-y-5 rounded-lg p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -196,7 +196,7 @@ export function RoutesTab() {
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-[#282D33] bg-[#121519] px-3 py-1.5 text-xs text-[#A7ADB5]">
+          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-border bg-input px-3 py-1.5 text-xs text-muted-foreground">
             <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
             Liberar rota para o entregador
           </label>
@@ -204,14 +204,14 @@ export function RoutesTab() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold">Entregas da rota</h3>
-              <Button size="sm" className="bg-[#121519] hover:bg-[#22262B] text-[#F1F3F5] border-[#282D33] rounded-md" variant="outline" onClick={addManualStop}>
+              <Button size="sm" className="bg-input hover:bg-accent text-foreground border-border rounded-md" variant="outline" onClick={addManualStop}>
                 <Plus className="mr-1 h-3.5 w-3.5" /> Entrega manual
               </Button>
             </div>
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-md border border-[#282D33] bg-[#15171A] p-3">
+                <div key={i} className="rounded-md border border-border bg-input p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
@@ -246,7 +246,7 @@ export function RoutesTab() {
             <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {candidateOrders.map((o) => (
                 <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="flex w-full items-center justify-between gap-3 rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-left text-xs transition hover:bg-[#22262B] text-[#A7ADB5]">
+                  className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-input px-3 py-2 text-left text-xs transition hover:bg-accent text-muted-foreground">
                   <span className="truncate">{o.clientName} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
                   <span className="shrink-0 tabular-nums">{brl(o.total)}</span>
                 </button>
@@ -256,8 +256,8 @@ export function RoutesTab() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" className="rounded-md text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={submit} disabled={save.isPending} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">
+            <Button variant="ghost" className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setEditing(null)}>Cancelar</Button>
+            <Button onClick={submit} disabled={save.isPending} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">
               {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
               Salvar rota
             </Button>
@@ -268,9 +268,9 @@ export function RoutesTab() {
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
       ) : routes.length === 0 ? (
-        <div className="bg-[#1B1E22] border border-[#282D33] rounded-lg p-10 text-center">
+        <div className="bg-card border border-border rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 font-display">Nenhuma rota criada</p>
+          <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
         </div>
       ) : (
@@ -279,13 +279,13 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="bg-[#1B1E22] border border-[#282D33] rounded-lg p-5">
+              <div key={r.id} className="bg-card border border-border rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-base font-semibold">{r.name}</span>
+                      <span className="font-display text-base font-semibold text-foreground">{r.name}</span>
                       <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        r.released ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+                        r.released ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`}>
                         {r.released ? "Liberada" : "Bloqueada"}
                       </span>
                     </div>
@@ -297,8 +297,8 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] p-1">
-                      <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-[11px] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]" onClick={() => {
+                    <div className="flex items-center gap-1.5 rounded-md border border-border bg-input p-1">
+                      <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);
                         toast.success("Link da rota copiado!");
@@ -308,15 +308,15 @@ export function RoutesTab() {
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md p-0 text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]">
+                          <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md p-0 text-muted-foreground hover:bg-accent hover:text-foreground">
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-md border border-[#282D33] bg-[#1B1E22] ">
+                        <DropdownMenuContent align="end" className="w-56 rounded-md border border-border bg-popover ">
                           <DropdownMenuLabel className="text-[11px] font-bold uppercase tracking-widest text-[#737A84] px-2 py-1.5">Segurança do Link</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
                           <DropdownMenuItem 
-                            className="text-xs text-rose-400 focus:bg-[#22262B] focus:text-rose-300 rounded-md"
+                            className="text-xs text-rose-400 focus:bg-accent focus:text-rose-300 rounded-md"
                             onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
                           >
                             <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
@@ -325,7 +325,7 @@ export function RoutesTab() {
                           <div className="px-2 py-2">
                             <Label className="mb-1.5 block text-[10px] font-bold uppercase text-[#737A84]">Expiração</Label>
                             <select 
-                              className="h-8 w-full rounded-md border border-[#282D33] bg-[#121519]  px-2 text-[11px] outline-none transition-all hover:bg-[#22262B] text-[#F1F3F5]"
+                              className="h-8 w-full rounded-md border border-border bg-input px-2 text-[11px] outline-none transition-all hover:bg-accent text-foreground"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -347,7 +347,7 @@ export function RoutesTab() {
                     <Button 
                       size="sm" 
                       variant="ghost" 
-                      className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]"
+                      className="rounded-md border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground"
                       onClick={() => {
                         release.mutate({ id: r.id, released: !r.released });
                       }}
@@ -414,13 +414,13 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5 rounded-md border border-[#282D33] bg-[#121519] text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]">
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 rounded-md border border-border bg-input text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground">
           <UserCog className="h-3.5 w-3.5" /> Gestão de Entregadores
         </Button>
       </DialogTrigger>
-      <DialogContent className="admin-shell-content max-w-md overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
-          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+      <DialogContent className="admin-shell-content max-w-md overflow-hidden border border-border bg-background p-0 shadow-2xl">
+        <DialogHeader className="border-b border-border bg-card p-6">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <UserCog className="h-5 w-5" />
             </div>
@@ -430,23 +430,24 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
 
         <div className="space-y-6 px-6 py-6">
           {/* Formulário de Cadastro */}
-          <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Nome</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
                 <Input 
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
-                  className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  className="h-10 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                   placeholder="Ex: João" 
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Telefone</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Telefone</Label>
                 <Input 
                   value={phone} 
                   onChange={(e) => setPhone(e.target.value)} 
-                  className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  className="h-10 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all" 
                   placeholder="22999..." 
                 />
               </div>
@@ -464,26 +465,26 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           {/* Lista de Entregadores */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Entregadores Ativos</Label>
-              <span className="text-[10px] font-bold text-[#A7ADB5] bg-[#1B1E22] px-2 py-0.5 rounded-full border border-[#282D33]">
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Entregadores Ativos</Label>
+              <span className="text-[10px] font-bold text-muted-foreground bg-input px-2 py-0.5 rounded-full border border-border">
                 {deliverers.length} total
               </span>
             </div>
             
-            <div className="max-h-60 space-y-2 overflow-y-auto pr-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+            <div className="max-h-60 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
               {deliverers.map((d) => (
                 <div 
                   key={d.id} 
-                  className="group flex items-center justify-between rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-3 transition-all hover:bg-[#1B1E22]/60"
+                  className="group flex items-center justify-between rounded-xl border border-border bg-card p-3 transition-all hover:bg-accent/50"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <div className="text-sm font-bold text-white transition-colors group-hover:text-primary">{d.name}</div>
+                      <div className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">{d.name}</div>
                       {!d.active && (
                         <span className="text-[8px] font-black uppercase tracking-tighter bg-rose-500/20 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/30">Inativo</span>
                       )}
                     </div>
-                    <div className="text-[10px] text-[#A7ADB5] mt-0.5 font-medium">{d.phone}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 font-medium">{d.phone}</div>
                   </div>
                   
                   <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
@@ -508,20 +509,20 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-10 text-center rounded-xl border border-dashed border-[#282D33] bg-[#1B1E22]/20">
+                <div className="py-10 text-center rounded-xl border border-dashed border-border bg-card">
                   <UserCog className="h-8 w-8 text-[#A7ADB5]/20 mx-auto mb-2" />
-                  <p className="text-[11px] font-medium text-[#737A84]">Nenhum entregador cadastrado.</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Nenhum entregador cadastrado.</p>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <DialogFooter className="border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogFooter className="border-t border-border bg-card p-6">
           <Button 
             variant="ghost" 
             onClick={() => setOpen(false)} 
-            className="w-full h-11 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]"
+            className="w-full h-11 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border"
           >
             Fechar
           </Button>
