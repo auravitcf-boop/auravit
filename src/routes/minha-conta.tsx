@@ -149,11 +149,10 @@ function MyAccountPage() {
                 <p className="truncate text-sm text-muted-foreground">{session.user?.email}</p>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {[
                 { label: "Pedidos", value: orders.length },
                 { label: "Favoritos", value: favProducts.length },
-                { label: "Investido", value: brl(orders.reduce((s, o) => s + Number(o.total ?? 0), 0)) },
               ].map((s) => (
                 <div key={s.label} className="rounded-2xl bg-white/60 px-4 py-3 text-center ring-1 ring-white/70">
                   <p className="font-display text-base font-bold tabular-nums text-foreground sm:text-lg">{s.value}</p>
