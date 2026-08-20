@@ -389,8 +389,8 @@ export function OrderForm({
                       className={cn(
                         "flex-1 h-10 rounded-xl border text-[10px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-sm",
                         discountType === t 
-                          ? "bg-primary text-primary-foreground border-primary shadow-primary/20" 
-                          : "bg-card text-muted-foreground border-border/40 hover:bg-muted/50"
+                          ? "bg-[#2f806f] text-white border-[#2f806f] shadow-[#2f806f]/20" 
+                          : "bg-[#202428] text-[#8d99a6] border-[#292e33] hover:bg-[#202428]/80"
                       )}
                     >
                       {t === "none" ? "Sem" : t === "amount" ? "R$" : "%"}
@@ -401,17 +401,17 @@ export function OrderForm({
 
               {discountType !== "none" && (
                 <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
+                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
                     Valor do Desconto {discountType === "percent" ? "(%)" : "(R$)"}
                   </label>
                   <div className="relative group">
                     <Input 
                       type="number" 
-                      className="h-12 bg-card border-border/60 pl-10 rounded-xl font-bold num text-sm focus:ring-2 focus:ring-primary/20 transition-all" 
+                      className="h-12 bg-[#202428] border-[#292e33] pl-10 rounded-xl font-bold num text-sm text-[#f5f7f8] focus:ring-2 focus:ring-[#2f806f]/20 transition-all" 
                       value={discountValue} 
                       onChange={(e) => setDiscountValue(Number(e.target.value))} 
                     />
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/40 font-bold">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8d99a6]/40 font-bold">
                       {discountType === "percent" ? "%" : "$"}
                     </div>
                   </div>
@@ -422,12 +422,12 @@ export function OrderForm({
             <div className="space-y-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Taxa de Entrega (R$)</label>
+                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Taxa de Entrega (R$)</label>
                   {selectedClient && (
                     <button 
                       type="button"
                       onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
-                      className="text-[9px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 flex items-center gap-1.5 transition-colors"
+                      className="text-[9px] font-bold uppercase tracking-widest text-[#2f806f] hover:text-[#2f806f]/80 flex items-center gap-1.5 transition-colors"
                     >
                       <MapPin className="h-3 w-3" /> Recalcular
                     </button>
@@ -436,25 +436,25 @@ export function OrderForm({
                 <div className="relative group">
                   <Input 
                     type="number" 
-                    className="h-12 bg-card border-border/60 pl-10 rounded-xl font-bold num text-sm focus:ring-2 focus:ring-primary/20 transition-all" 
+                    className="h-12 bg-[#202428] border-[#292e33] pl-10 rounded-xl font-bold num text-sm text-[#f5f7f8] focus:ring-2 focus:ring-[#2f806f]/20 transition-all" 
                     value={deliveryFee} 
                     onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                   />
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/40 font-bold">$</div>
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8d99a6]/40 font-bold">$</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-primary/5 rounded-2xl p-6 border border-primary/20 shadow-sm flex items-center justify-between">
+          <div className="bg-[#2f806f]/5 rounded-2xl p-6 border border-[#2f806f]/20 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
               <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Total Final do Pedido</div>
               <div className="num font-display text-3xl font-bold tracking-tight text-[#f5f7f8]">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
-              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-right">
-                <div className="text-[9px] font-bold uppercase tracking-widest text-emerald-500">Desconto Aplicado</div>
-                <div className="num text-sm font-bold text-emerald-500">-{brl(totals.discountAmount)}</div>
+              <div className="bg-[#36d98b]/10 border border-[#36d98b]/20 rounded-lg px-4 py-2 text-right">
+                <div className="text-[9px] font-bold uppercase tracking-widest text-[#36d98b]">Desconto Aplicado</div>
+                <div className="num text-sm font-bold text-[#36d98b]">-{brl(totals.discountAmount)}</div>
               </div>
             )}
           </div>
