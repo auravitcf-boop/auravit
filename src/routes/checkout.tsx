@@ -635,12 +635,13 @@ function CheckoutPage() {
 
             <aside className="hidden lg:block">
               <div className="sticky top-[132px] max-h-[calc(100vh-152px)] overflow-hidden">
-                <div className="glass-strong relative flex max-h-[calc(100vh-152px)] flex-col overflow-hidden rounded-3xl">
-                  <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-[radial-gradient(420px_150px_at_20%_100%,rgba(8,112,201,0.16),transparent_70%)]" />
+                <div className="glass-strong relative flex max-h-[calc(100vh-152px)] flex-col overflow-hidden rounded-3xl shadow-[0_32px_80px_-36px_rgba(8,112,201,0.35)]">
+                  <div className="pointer-events-none absolute inset-x-0 -top-24 h-48 bg-[radial-gradient(480px_180px_at_20%_100%,rgba(37,99,235,0.22),transparent_70%)]" />
+                  <div className="pointer-events-none absolute inset-x-0 -top-24 h-48 bg-[radial-gradient(360px_140px_at_80%_100%,rgba(45,212,191,0.18),transparent_70%)]" />
 
                   <div className="relative flex items-center justify-between border-b border-white/60 px-6 pb-4 pt-6">
                     <h2 className="font-display text-base font-bold text-foreground">Resumo do pedido</h2>
-                    <span className="brand-gradient rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <span className="brand-gradient-animated rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-[0_8px_20px_-10px_rgba(8,112,201,0.95)]">
                       {itemCount} {itemCount === 1 ? "item" : "itens"}
                     </span>
                   </div>
@@ -676,7 +677,7 @@ function CheckoutPage() {
                     <div className="brand-gradient-soft mt-3 flex items-end justify-between rounded-2xl px-4 py-3 ring-1 ring-primary/15">
                       <span className="text-sm font-semibold text-foreground/70">Total</span>
                       <div className="text-right">
-                        <span className="brand-text font-display text-2xl font-bold tabular-nums">{brl(payableTotal)}</span>
+                        <span className="brand-text-animated font-display text-2xl font-bold tabular-nums">{brl(payableTotal)}</span>
                         {isCredit && (
                           <p className="text-[11px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>
                         )}
