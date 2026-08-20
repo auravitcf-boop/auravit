@@ -49,23 +49,18 @@ function AuthPage() {
   const { mode: initialMode } = Route.useSearch();
   const { showAlert } = useAlert();
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup" | "deliverer">(initialMode ?? "login");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
-  const authDeliverer = useServerFn(loginDeliverer);
 
   useEffect(() => {
     if (loading || !session) return;
-    // Entregadores vão para /rotas; demais usuários para a loja.
-    if (mode === "deliverer") {
-      window.location.href = "/rotas";
-      return;
-    }
     navigate({ to: "/", replace: true });
-  }, [session, loading, navigate, mode]);
+  }, [session, loading, navigate]);
+
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
