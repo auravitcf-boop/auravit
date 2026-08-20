@@ -387,8 +387,9 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="glass-surface space-y-3 rounded-3xl p-6">
-                <h2 className="font-display text-base font-semibold text-foreground">Endereço de entrega</h2>
+              <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
+                <SectionHeader step={2} icon={MapPin} title="Endereço de entrega" description="Informe o CEP e completamos o restante para você." />
+
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="ck-cep">CEP</Label>
