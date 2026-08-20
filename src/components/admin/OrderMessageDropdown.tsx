@@ -151,17 +151,17 @@ export function OrderMessageDropdown({
                     <span className="truncate flex-1">{t.name}</span>
                   </DropdownMenuItem>
                   
-                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-[#1B1E22] rounded-lg p-0.5 border border-[#282D33] shadow-sm">
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-popover rounded-lg p-0.5 border border-border shadow-sm">
                     <button 
                       onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
-                      className="p-1.5 text-[#737A84] hover:text-primary transition-colors"
+                      className="p-1.5 text-muted-foreground hover:text-primary transition-colors"
                       title="Editar"
                     >
                       <Pencil size={12} />
                     </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
-                      className="p-1.5 text-[#737A84] hover:text-red-400 transition-colors"
+                      className="p-1.5 text-muted-foreground hover:text-destructive transition-colors"
                       title="Excluir"
                     >
                       <Trash2 size={12} />
@@ -172,9 +172,9 @@ export function OrderMessageDropdown({
             )}
           </div>
 
-          <div className="border-t border-[#282D33] p-1.5 bg-[#1B1E22]/50">
+          <div className="border-t border-border p-1.5 bg-popover">
             <DropdownMenuItem 
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-bold text-primary focus:bg-[#3B82F6]/10 focus:text-primary cursor-pointer transition-all"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-bold text-primary focus:bg-primary/10 focus:text-primary cursor-pointer transition-all"
               onClick={() => setIsAdding(true)}
             >
               <Plus className="h-4 w-4" />
@@ -193,9 +193,9 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-          <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-background p-0 shadow-2xl">
+          <DialogHeader className="border-b border-border bg-card p-6">
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 {isAdding ? <Plus className="h-5 w-5" /> : <Pencil className="h-5 w-5" />}
               </div>
@@ -206,30 +206,30 @@ export function OrderMessageDropdown({
           <div className="px-6 py-6 space-y-6">
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Nome do Modelo</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome do Modelo</Label>
                 <Input 
                   value={editingTemplate ? editingTemplate.name : newName}
                   onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                   placeholder="Ex: Confirmação de Entrega"
-                  className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all"
+                  className="h-11 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Conteúdo da Mensagem</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Conteúdo da Mensagem</Label>
                   <Sparkles className="h-3.5 w-3.5 text-primary/50" />
                 </div>
                 <Textarea 
                   value={editingTemplate ? editingTemplate.content : newContent}
                   onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                   placeholder="Olá {cliente}, seu pedido..."
-                  className="min-h-[160px] bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none leading-relaxed transition-all p-4"
+                  className="min-h-[160px] bg-input border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all p-4"
                 />
               </div>
 
-              <div className="rounded-xl bg-[#1B1E22]/50 border border-[#282D33] p-4 space-y-3">
-                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#737A84]">
+              <div className="rounded-xl bg-card border border-border p-4 space-y-3">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   <Plus className="h-3 w-3" />
                   Variáveis Disponíveis
                 </div>
@@ -243,7 +243,7 @@ export function OrderMessageDropdown({
                         const curr = editingTemplate ? editingTemplate.content : newContent;
                         setter(curr + v);
                       }}
-                      className="px-2.5 py-1 rounded-md bg-[#121519] border border-[#282D33] text-[10px] font-medium text-[#A7ADB5] hover:bg-[#282D33] hover:text-white transition-all"
+                      className="px-2.5 py-1 rounded-md bg-input border border-border text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
                     >
                       {v}
                     </button>
@@ -253,11 +253,11 @@ export function OrderMessageDropdown({
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
             <Button 
               variant="ghost" 
               onClick={() => { setIsAdding(false); setEditingTemplate(null); }} 
-              className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]"
+              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border"
             >
               Cancelar
             </Button>
