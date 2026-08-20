@@ -383,7 +383,7 @@ export function OrderForm({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</label>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Taxa de Entrega</label>
                 {selectedClient && (
                   <button 
                     onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
@@ -397,11 +397,11 @@ export function OrderForm({
               <div className="relative">
                 <Input 
                   type="number"
-                  className="h-9 bg-[#121519] border-border text-sm pl-7" 
+                  className="h-9 bg-muted/30 border-border text-sm pl-7 rounded-md" 
                   value={deliveryFee} 
                   onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                 />
-                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198] text-[10px] font-bold">R$</div>
+                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 text-[10px] font-bold">R$</div>
               </div>
             </div>
           </div>
@@ -410,8 +410,8 @@ export function OrderForm({
           
           <div className="flex justify-between items-end">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
-              <div className="text-2xl font-bold tracking-tight text-white">{brl(totals.total)}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Total Final</div>
+              <div className="text-2xl font-bold tracking-tight text-foreground">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
               <div className="text-[10px] text-green-400 font-medium">
@@ -426,7 +426,7 @@ export function OrderForm({
           <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Notas do Pedido</label>
           <Textarea 
             placeholder="Informações adicionais..."
-            className="bg-[#121519] border-border min-h-[80px] text-sm"
+            className="bg-muted/30 border-border min-h-[80px] text-sm rounded-md"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -440,7 +440,7 @@ export function OrderForm({
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-9 w-40 bg-[#121519] border-border text-xs text-foreground focus:ring-white/20">
+            <SelectTrigger className="h-9 w-40 bg-muted/30 border-border text-xs text-foreground focus:ring-1 focus:ring-ring rounded-md">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-popover border-border text-foreground">
@@ -457,7 +457,7 @@ export function OrderForm({
               "font-bold px-8 shadow-lg border",
               createViaLink 
                 ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white border-[#3B82F6]/20"
-                : "bg-white/10 hover:bg-white/15 text-white border-white/10"
+                : "bg-muted text-foreground border-border hover:bg-muted/80"
             )}
             onClick={handleCreateOrder}
             disabled={(!createViaLink && !selectedClient) || items.length === 0}
@@ -484,12 +484,12 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 border-border bg-popover p-2 rounded-lg shadow-2xl z-[9999]">
         <div className="relative mb-2">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
           <input 
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-border bg-[#121519] pl-10 pr-4 text-xs text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
+            className="h-10 w-full border border-border bg-muted/30 pl-10 pr-4 text-xs text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-ring transition-all" 
             autoFocus 
           />
         </div>
@@ -499,19 +499,19 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               <div className="text-[11px] font-bold text-foreground">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-md bg-[#121519] border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-foreground hover:bg-accent">
+                  className="flex-1 rounded-md bg-muted/30 border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-foreground hover:bg-muted">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-md bg-[#121519] border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground">
+                    className="flex-1 rounded-md bg-muted/30 border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}
               </div>
             </li>
           ))}
-          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8b9198]">Nenhum produto encontrado.</li>}
+          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-muted-foreground/60">Nenhum produto encontrado.</li>}
         </ul>
       </PopoverContent>
     </Popover>
