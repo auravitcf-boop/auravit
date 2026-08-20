@@ -181,26 +181,31 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-[#f8fafc]">
-      <div className="w-full max-w-[440px] rounded-3xl p-8 sm:p-10 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] animate-fade-in flex flex-col items-center text-center">
-        <div className="mb-8 flex flex-col items-center gap-4">
-          <div className="flex flex-col items-center">
-            <Logo size={48} className="flex-col !gap-1" />
-            <div className="mt-1 text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/60">
-              SAÚDE & PERFORMANCE
+    <div className="flex min-h-screen items-center justify-center p-4 bg-[#f3f7fa]">
+      <div className="w-full max-w-[490px] rounded-[32px] p-10 sm:p-14 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.03)] animate-fade-in flex flex-col items-center text-center">
+        {/* Header with Logo */}
+        <div className="mb-8 flex flex-col items-center">
+          <div className="flex items-center gap-3">
+            <Logo size={44} tagline={false} className="!gap-3" />
+            <div className="flex flex-col items-start leading-none">
+              <span className="font-display text-[22px] font-bold text-[#0f172a]">Auravit</span>
+              <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#94a3b8] mt-1">
+                SAÚDE & PERFORMANCE
+              </span>
             </div>
           </div>
           
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e0f2fe] px-4 py-1.5 text-[11px] font-semibold text-[#0369a1] border border-[#bae6fd]">
-            <ShieldCheck className="h-3.5 w-3.5" /> Área exclusiva para clientes
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#e0f2fe] px-5 py-2 text-[12px] font-bold text-[#0870C9] border border-[#bae6fd]/50">
+            <ShieldCheck className="h-4 w-4" /> Área exclusiva para clientes
           </div>
         </div>
 
-        <h1 className="font-display text-[26px] leading-tight font-bold text-[#0f172a] tracking-tight">
+        {/* Title & Description */}
+        <h1 className="font-display text-[28px] leading-tight font-bold text-[#0f172a] tracking-tight">
           {mode === "login" ? "Acesse sua conta" : mode === "signup" ? "Crie sua conta para acessar" : "Acesso Entregador"}
         </h1>
         
-        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground max-w-[340px]">
+        <p className="mt-5 text-[15px] leading-relaxed text-[#64748b] max-w-[360px]">
           {mode === "login"
             ? "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."
             : mode === "signup"
@@ -208,98 +213,119 @@ function AuthPage() {
               : "Entre com seu telefone para acessar suas rotas de entrega e pedidos."}
         </p>
 
-        <form onSubmit={submit} className="mt-10 w-full space-y-4">
+        {/* Auth Form */}
+        <form onSubmit={submit} className="mt-10 w-full space-y-5">
           {mode === "deliverer" ? (
-            <div className="text-left">
-              <Label htmlFor="phone" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Telefone cadastrado</Label>
+            <div className="text-left space-y-1.5">
+              <Label htmlFor="phone" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Telefone cadastrado</Label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" />
                 <Input id="phone" value={phone} inputMode="tel"
                   onChange={(e) => setPhone(maskPhone(e.target.value))}
-                  placeholder="(11) 99999-9999" className="h-13 pl-11 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" required />
+                  placeholder="(11) 99999-9999" className="h-[52px] pl-12 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all text-[#0f172a]" required />
               </div>
             </div>
           ) : (
             <div className="space-y-4 text-left">
               {mode === "signup" && (
                 <>
-                  <div>
-                    <Label htmlFor="name" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Nome</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Nome</Label>
                     <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required 
-                      className="h-13 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" />
+                      className="h-[52px] rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all text-[#0f172a]" />
                   </div>
-                  <div>
-                    <Label htmlFor="phone" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Telefone / WhatsApp</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="phone" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Telefone / WhatsApp</Label>
                     <div className="relative">
-                      <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                      <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" />
                       <Input id="phone" value={phone} inputMode="tel"
                         onChange={(e) => setPhone(maskPhone(e.target.value))}
-                        placeholder="(11) 99999-9999" className="h-13 pl-11 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" required />
+                        placeholder="(11) 99999-9999" className="h-[52px] pl-12 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all text-[#0f172a]" required />
                     </div>
                   </div>
                 </>
               )}
-              <div>
-                <Label htmlFor="email" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Email</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Email</Label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" />
                   <Input id="email" type="email" autoFocus value={email}
-                    onChange={(e) => setEmail(e.target.value)} className="h-13 pl-11 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" required />
+                    onChange={(e) => setEmail(e.target.value)} className="h-[52px] pl-12 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all text-[#0f172a]" required />
                 </div>
               </div>
-              <div>
-                <Label htmlFor="password" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Senha</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Senha</Label>
                 <Input id="password" type="password" value={password}
                   onChange={(e) => setPassword(e.target.value)} required
                   minLength={1}
-                  className="h-13 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all"
+                  className="h-[52px] rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all text-[#0f172a]"
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <Button type="submit" disabled={busy} className="flex-1 h-13 bg-gradient-to-r from-[#0870C9] to-[#0369a1] text-white hover:opacity-95 transition-all font-bold text-[15px] shadow-[0_4px_12px_rgba(8,112,201,0.25)] rounded-full gap-2">
+          {/* Buttons Group */}
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <Button 
+              type="submit" 
+              disabled={busy} 
+              className="flex-1 h-[48px] bg-gradient-to-r from-[#0870C9] to-[#0ea5e9] text-white hover:opacity-90 transition-all font-bold text-[15px] shadow-[0_4px_14px_rgba(8,112,201,0.2)] rounded-full gap-2 border-0"
+            >
               {mode === "login" ? <><UserPlus className="h-4 w-4" /> Criar conta</> :
                 mode === "signup" ? <><UserPlus className="h-4 w-4" /> Criar conta</> :
                   <><Truck className="h-4 w-4" /> Acessar Rotas</>}
             </Button>
             
-            {(mode !== "signup") && (
+            {(mode === "signup" || mode === "deliverer") ? (
+               <Button 
+                type="button" 
+                variant="outline"
+                onClick={() => setMode("login")}
+                className="flex-1 h-[48px] rounded-full border-[#e2e8f0] text-[#0f172a] font-bold text-[15px] gap-2 hover:bg-[#f8fafc]"
+              >
+                <LogIn className="h-4 w-4 text-[#94a3b8]" />
+                Já tenho conta
+              </Button>
+            ) : (
               <Button 
                 type="button" 
                 variant="outline"
                 onClick={() => setMode("signup")}
-                className="flex-1 h-13 rounded-full border-[#e2e8f0] text-[#0f172a] font-semibold text-[15px] gap-2"
+                className="flex-1 h-[48px] rounded-full border-[#e2e8f0] text-[#0f172a] font-bold text-[15px] gap-2 hover:bg-[#f8fafc]"
               >
-                <LogIn className="h-4 w-4 text-muted-foreground" />
-                Já tenho conta
+                <UserPlus className="h-4 w-4 text-[#94a3b8]" />
+                Criar conta
               </Button>
             )}
           </div>
 
+          {/* Footer LGPD */}
           <div className="pt-6">
-            {mode === "signup" ? (
-              <p className="text-center text-[12px] leading-relaxed text-[#64748b]">
-                Ao criar sua conta você concorda com a nossa{" "}
-                <Link to="/privacidade" className="font-bold text-[#0870C9] hover:underline">
-                  Política de Privacidade
-                </Link>{" "}
-                (LGPD).
-              </p>
-            ) : (
+            <p className="text-center text-[12px] leading-relaxed text-[#64748b]">
+              Ao criar sua conta você concorda com a nossa{" "}
+              <Link to="/privacidade" className="font-bold text-[#0870C9] hover:underline">
+                Política de Privacidade
+              </Link>{" "}
+              (LGPD).
+            </p>
+            
+            {mode === "deliverer" && (
               <button
                 type="button"
-                onClick={() => {
-                  if (mode === "deliverer") {
-                    setMode("login");
-                  } else {
-                    setMode(mode === "login" ? "signup" : "login");
-                  }
-                }}
-                className="w-full text-center text-xs font-semibold text-[#64748b] hover:text-[#0870C9] transition-colors uppercase tracking-widest"
+                onClick={() => setMode("login")}
+                className="mt-4 w-full text-center text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-colors uppercase tracking-[0.15em]"
               >
-                {mode === "deliverer" ? "Voltar para o Login" : (mode === "login" ? "Ainda não tem conta? Clique aqui" : "Já tem uma conta? Faça login")}
+                Voltar para o Login
+              </button>
+            )}
+            
+            {mode === "login" && (
+              <button
+                type="button"
+                onClick={() => setMode("deliverer")}
+                className="mt-4 w-full text-center text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-colors uppercase tracking-[0.15em]"
+              >
+                Acesso Entregador
               </button>
             )}
           </div>
