@@ -764,7 +764,6 @@ function CustomFollowUpDialog({
       </DialogContent>
     </Dialog>
   );
-  );
 }
 
 function toDateInput(ts: number) {
