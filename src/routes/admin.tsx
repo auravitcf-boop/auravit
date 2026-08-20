@@ -1,10 +1,10 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
-  ChevronRight,
+  ChevronRight, PanelLeft, PanelLeftClose,
 } from "lucide-react";
 import { toast } from "sonner";
 
