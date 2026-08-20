@@ -270,34 +270,35 @@ export function ProductsTab() {
             const profit = productProfit(p);
             const ampouleProfit = productAmpouleProfit(p);
             return (
-              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in">
-                <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in border border-[#282D33] bg-[#1B1E22]">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#121519]">
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                     {p.stock === "preorder" ? (
-                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 ">Encomenda</span>
+                      <span className="rounded-md bg-[#121519]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">Encomenda</span>
                     ) : (
-                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf ">Pronta entrega</span>
+                      <span className="rounded-md bg-[#121519]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500 border border-emerald-500/20">Pronta entrega</span>
                     )}
                     {p.stockQuantity != null && (
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider  ${
-                        p.stockQuantity <= 0 ? "bg-red-500/90 text-white"
-                          : p.stockQuantity <= 3 ? "bg-amber-500/90 text-white"
-                          : "bg-white/95 text-foreground"}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                        p.stockQuantity <= 0 ? "bg-red-500/20 text-red-500 border-red-500/30"
+                          : p.stockQuantity <= 3 ? "bg-amber-500/20 text-amber-500 border-amber-500/30"
+                          : "bg-[#121519]/90 text-white border-[#282D33]"}`}>
                         {p.stockQuantity} un
                       </span>
                     )}
                     {!p.publicVisible && (
-                      <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white ">Oculto</span>
+                      <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white border border-white/20 backdrop-blur-sm">Oculto</span>
                     )}
                   </div>
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">{p.name}</div>
-                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground truncate">
+                      <div className="truncate text-sm font-bold text-white tracking-tight">{p.name}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#737A84] truncate mt-0.5">
                         {p.category}{p.subcategory ? ` › ${p.subcategory}` : ""}{p.brand ? ` · ${p.brand}` : ""}
+
                       </div>
                     </div>
                     <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
