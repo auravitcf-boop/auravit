@@ -784,10 +784,10 @@ function OrderFormDialog({
             <StepIndicator current={currentStep} />
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#0f1113] px-8 py-10 custom-scrollbar">
-            <div className="mx-auto max-w-2xl space-y-12 text-[#f5f7f8]">
+          <div className="flex-1 overflow-y-auto bg-[#0f1113] px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
+            <div className="mx-auto max-w-2xl space-y-8 text-[#f5f7f8] sm:space-y-12">
               {/* ETAPAS */}
-              <div className="min-h-[400px]">
+              <div className="min-h-[320px] sm:min-h-[400px]">
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
