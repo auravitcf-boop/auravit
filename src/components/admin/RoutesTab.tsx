@@ -438,7 +438,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 <Input 
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
-                  className="h-10 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                  className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
 
                   placeholder="Ex: João" 
                 />
@@ -448,14 +448,15 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 <Input 
                   value={phone} 
                   onChange={(e) => setPhone(e.target.value)} 
-                  className="h-10 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                  className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                   placeholder="22999..." 
                 />
               </div>
             </div>
             <Button 
               onClick={submit} 
-              className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+              className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none" 
               disabled={upsert.isPending}
             >
               {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
@@ -467,7 +468,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Entregadores Ativos</Label>
-              <span className="text-[10px] font-bold text-muted-foreground bg-input px-2 py-0.5 rounded-full border border-border">
+              <span className="text-[10px] font-bold text-muted-foreground bg-[#121519] px-2 py-0.5 rounded-full border border-border">
                 {deliverers.length} total
               </span>
             </div>
@@ -476,7 +477,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
               {deliverers.map((d) => (
                 <div 
                   key={d.id} 
-                  className="group flex items-center justify-between rounded-xl border border-border bg-card p-3 transition-all hover:bg-accent/50"
+                  className="group flex items-center justify-between rounded-xl border border-border bg-[#121519]/30 p-3 transition-all hover:bg-accent/50"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -510,7 +511,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-10 text-center rounded-xl border border-dashed border-border bg-card">
+                <div className="py-10 text-center rounded-xl border border-dashed border-border bg-[#121519]/30">
                   <UserCog className="h-8 w-8 text-[#A7ADB5]/20 mx-auto mb-2" />
                   <p className="text-[11px] font-medium text-muted-foreground">Nenhum entregador cadastrado.</p>
                 </div>
@@ -520,6 +521,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
         </div>
 
         <DialogFooter className="border-t border-border bg-card p-6">
+
           <Button 
             variant="ghost" 
             onClick={() => setOpen(false)} 
