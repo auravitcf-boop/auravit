@@ -67,7 +67,7 @@ function Index() {
     <div className="flex min-h-screen flex-col bg-background">
       <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Logo tagline={false} />
+          <Logo />
           <div className="flex items-center gap-4">
             <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-muted-foreground hover:text-foreground">
               <ShoppingBag className="h-6 w-6" />
@@ -78,8 +78,8 @@ function Index() {
 
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 text-center space-y-6">
-          <h1 className="text-5xl font-display font-bold text-foreground tracking-tight">Auravit</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <h1 className="text-5xl font-display font-bold text-foreground tracking-tight sm:text-6xl">Auravit</h1>
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Catálogo premium e pedidos exclusivos via WhatsApp.
           </p>
           <div className="pt-8">
