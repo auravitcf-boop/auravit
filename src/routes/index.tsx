@@ -1,9 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Refaça do zero para o modelo Charcoal
- * 
- * Admin >> Follow-ups 
- * 
- * Modelos e Novo follow-up
+ * Execute esta instrucao no projeto: Em /minha-conta >> perfil >> dados pessoais não consigo visualizar o email por conta da cor da fonte, corrigir
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
