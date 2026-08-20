@@ -160,8 +160,8 @@ export function ClientsTab() {
         ) : (
           <ul className="divide-y divide-border/20">
             {filtered.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-accent/40">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-input text-sm font-bold text-muted-foreground">
+              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition-all hover:bg-accent/20">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted/20 border border-border/50 text-sm font-bold text-muted-foreground shadow-sm">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export function ClientsTab() {
             <DialogHeader className="sticky top-0 z-10 border-b border-border bg-card px-6 py-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-input">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50">
                     <User className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <div>
