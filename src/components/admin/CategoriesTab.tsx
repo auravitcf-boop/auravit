@@ -482,22 +482,27 @@ function BrandsPanel({
       {rows.length === 0 ? (
         <div className="p-6 text-center text-xs text-muted-foreground">Nenhuma marca cadastrada.</div>
       ) : (
-        <ul className="flex flex-wrap gap-2 p-4">
+        <ul className="max-h-[420px] divide-y divide-border/20 overflow-y-auto">
           {rows.map((r) => (
-            <li key={r.name} className="group flex items-center gap-1 rounded-md border border-border bg-muted/20 px-3 py-1.5 text-xs transition-colors hover:bg-accent/40">
-              <span className="font-medium text-foreground">{r.name}</span>
-              <span className="num text-muted-foreground">· {r.count}</span>
-              <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                className="ml-1 rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-foreground">
-                <Pencil className="h-3 w-3" />
-              </button>
-              <button onClick={() => setToDelete(r.name)}
-                className="rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive">
-                <Trash2 className="h-3 w-3" />
-              </button>
+            <li key={r.name} className="group flex items-center justify-between gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-muted/10">
+              <div className="min-w-0">
+                <div className="truncate font-medium text-foreground">{r.name}</div>
+                <div className="num text-[11px] text-muted-foreground">{r.count} produto(s)</div>
+              </div>
+              <div className="flex shrink-0 items-center gap-0.5">
+                <button onClick={() => { setEditing(r.name); setName(r.name); }} aria-label="Renomear"
+                  className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button onClick={() => setToDelete(r.name)} aria-label="Excluir"
+                  className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>
+
       )}
 
       <Dialog open={creating} onOpenChange={setCreating}>
