@@ -769,13 +769,13 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-[#0f1113] border border-[#292e33] rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[95vw] h-[92vh] max-h-[900px]">
-        <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-6 py-5">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <DialogTitle className="font-display text-xl text-[#f5f7f8]">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
-                <p className="mt-1 text-xs text-[#8d99a6]">Configure os detalhes da venda e logística de entrega</p>
+      <DialogContent className="admin-shell-content bg-[#0f1113] border border-[#292e33] rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[calc(100vw-1.5rem)] sm:w-[95vw] h-[92svh] max-h-[900px]">
+        <div className="flex h-full max-h-[92svh] flex-col">
+          <DialogHeader className="sticky top-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="mb-5 flex items-start justify-between gap-3 sm:mb-8 sm:items-center">
+              <div className="min-w-0">
+                <DialogTitle className="font-display text-lg text-[#f5f7f8] sm:text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
+                <p className="mt-1 text-[11px] text-[#8d99a6] sm:text-xs">Configure os detalhes da venda e logística de entrega</p>
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-[#202428] text-[#8d99a6]">
                 <X className="h-4 w-4" />
