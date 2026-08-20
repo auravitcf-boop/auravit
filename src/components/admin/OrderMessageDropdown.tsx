@@ -126,28 +126,28 @@ export function OrderMessageDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger || (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#A7ADB5] hover:bg-[#282D33] hover:text-white rounded-lg transition-all border border-transparent hover:border-[#3B82F6]/30">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-all border border-transparent hover:border-border">
               <MoreVertical className="h-4 w-4" />
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-[#282D33] rounded-xl shadow-2xl w-64 p-0 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-4 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84] border-b border-[#282D33] bg-[#1B1E22]/50">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-popover border border-border rounded-xl shadow-2xl w-64 p-0 overflow-hidden">
+          <div className="px-4 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground border-b border-border bg-popover">
             Modelos de Mensagem
           </div>
           <div className="p-1.5 space-y-0.5">
             {templates.length === 0 ? (
               <div className="py-8 px-4 text-center">
-                <p className="text-[10px] font-bold text-[#737A84] uppercase tracking-wider">Nenhum modelo</p>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Nenhum modelo</p>
               </div>
             ) : (
               templates.map((t) => (
                 <div key={t.id} className="group relative">
                   <DropdownMenuItem 
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#A7ADB5] focus:bg-[#282D33] focus:text-white cursor-pointer transition-all pr-16"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground focus:bg-accent focus:text-foreground cursor-pointer transition-all pr-16"
                     onClick={() => handleSend(t.content)}
                   >
-                    <MessageCircle className="h-4 w-4 text-[#737A84] group-focus:text-primary transition-colors" />
+                    <MessageCircle className="h-4 w-4 text-muted-foreground group-focus:text-primary transition-colors" />
                     <span className="truncate flex-1">{t.name}</span>
                   </DropdownMenuItem>
                   

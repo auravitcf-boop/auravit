@@ -127,24 +127,24 @@ export function OrderMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl max-w-2xl p-0">
+      <DialogContent className="admin-shell-content bg-card border border-border rounded-lg shadow-2xl max-w-2xl p-0">
         <div className="flex max-h-[90vh] flex-col">
-          <DialogHeader className="border-b border-[#282D33] bg-[#22262B] px-6 py-5">
-            <DialogTitle className="font-display text-xl text-[#f1f3f5]">Mensagem do pedido</DialogTitle>
+          <DialogHeader className="border-b border-border bg-card px-6 py-5">
+            <DialogTitle className="font-display text-xl text-foreground">Mensagem do pedido</DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 space-y-4 overflow-y-auto bg-[#15171A] p-6 text-[#F1F3F5]">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-background p-6 text-foreground">
             {editing ? (
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-[#737A84]">
+                <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                   Editar modelo
                 </div>
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] border-[#282D33] bg-[#121519] font-mono text-xs text-[#F1F3F5] rounded-md"
+                  className="min-h-[240px] border-border bg-input font-mono text-xs text-foreground rounded-md"
                 />
-                <p className="text-[11px] text-[#737A84]">
+                <p className="text-[11px] text-muted-foreground">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
