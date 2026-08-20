@@ -1162,7 +1162,7 @@ function OrderFormDialog({
                             value={notes} 
                             onChange={(e) => setNotes(e.target.value)} 
                             placeholder="Adicione observações importantes sobre o pedido ou entrega..." 
-                            className="h-24 bg-white/5 border-white/10 text-[#f1f3f5] resize-none" 
+                            className="h-24 bg-muted/10 border-border text-foreground transition-all focus:bg-muted/20 resize-none" 
                           />
                         </div>
 
@@ -1170,12 +1170,12 @@ function OrderFormDialog({
                           <div className="space-y-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status do Pedido</Label>
                             <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                              <SelectTrigger className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]">
+                              <SelectTrigger className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="border-white/5 bg-[#1B1E22] ">
+                              <SelectContent className="border-border bg-popover ">
                                 {STATUSES.map(s => (
-                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-white/10 focus:text-white">{ORDER_STATUS_LABEL[s]}</SelectItem>
+                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-accent focus:text-foreground">{ORDER_STATUS_LABEL[s]}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
