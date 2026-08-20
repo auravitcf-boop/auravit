@@ -1,7 +1,9 @@
 /**
- * Execute esta instrucao no projeto: Email não aparece, a cor da fonte está errada, corrigir erro
+ * Execute esta instrucao no projeto: Refaça do zero para o modelo Charcoal
  * 
- * Perfil >> Dados Pessoais
+ * Admin >> Follow-ups 
+ * 
+ * Modelos e Novo follow-up
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
