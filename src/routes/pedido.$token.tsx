@@ -218,16 +218,22 @@ function OrderLinkPage() {
             <div className="mt-8 border-t border-slate-200 pt-6">{summaryRows}</div>
 
             <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6">
-              {order.items.map((item, idx) => (
+              {enrichedItems.map((item, idx) => (
                 <li key={idx} className="flex items-center gap-3">
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                    {item.product?.image ? (
+                      <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                    ) : null}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-foreground">{item.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{item.variant === 'unit' ? 'Ampola' : 'Caixa'} · {item.quantity}x</p>
+                    <p className="truncate text-[13px] font-medium text-foreground">{item.productName}</p>
+                    <p className="text-[11px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
                   </div>
                   <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
                 </li>
               ))}
             </ul>
+
           </div>
 
           <div className="hidden lg:flex lg:items-center lg:gap-2 lg:pt-10">
