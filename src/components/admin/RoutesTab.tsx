@@ -586,7 +586,6 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           </Button>
         </DialogFooter>
       </DialogContent>
-      </DialogContent>
     </Dialog>
   );
 }
