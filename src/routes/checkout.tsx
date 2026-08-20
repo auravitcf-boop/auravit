@@ -664,25 +664,58 @@ function CheckoutPage() {
 
       {lines.length > 0 && (
         <>
-          <div className="h-24 lg:hidden" />
-          <div className="glass-strong fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 !rounded-none !border-x-0 !border-b-0 px-4 py-3 lg:hidden">
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
-              <p className="font-display text-lg font-bold tabular-nums text-foreground">{brl(total)}</p>
-            </div>
-            {!session && !authLoading ? (
-              <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="ml-auto h-12 rounded-full border-white/70 bg-white/60 px-6 font-bold">
-                Entrar
-              </Button>
-            ) : (
-              <Button onClick={submit} disabled={busy} className="ml-auto h-12 flex-1 rounded-full text-sm font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]">
-                {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
-                Finalizar
-              </Button>
+          <div className="h-28 lg:hidden" />
+          <div className="glass-strong fixed inset-x-0 bottom-0 z-40 !rounded-none !border-x-0 !border-b-0 lg:hidden">
+            {mobileSummary && (
+              <div className="max-h-[45vh] overflow-y-auto border-b border-white/60 px-4 py-3">
+                <ul className="space-y-2 text-sm">
+                  {lines.map((l) => (
+                    <li key={l.key} className="flex items-start justify-between gap-3">
+                      <span className="min-w-0 text-foreground/80">
+                        <span className="mr-1.5 inline-flex h-5 min-w-[22px] items-center justify-center rounded-md bg-white/70 px-1 text-[10px] font-bold tabular-nums text-muted-foreground ring-1 ring-white/60">{l.qty}x</span>
+                        {l.displayName}
+                      </span>
+                      <span className="shrink-0 font-display font-semibold tabular-nums text-foreground/90">{brl(l.unitPrice * l.qty)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 space-y-1.5 border-t border-white/60 pt-3 text-sm">
+                  <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
+                </div>
+              </div>
             )}
+
+            <div className="flex items-center gap-3 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setMobileSummary((v) => !v)}
+                className="flex min-w-0 items-center gap-2 text-left"
+                aria-expanded={mobileSummary}
+              >
+                <div className="min-w-0">
+                  <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Total · {itemCount} {itemCount === 1 ? "item" : "itens"}
+                    <ChevronDown className={`h-3 w-3 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
+                  </p>
+                  <p className="font-display text-lg font-bold tabular-nums text-foreground">{brl(total)}</p>
+                </div>
+              </button>
+              {!session && !authLoading ? (
+                <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="ml-auto h-12 rounded-full border-white/70 bg-white/60 px-6 font-bold">
+                  Entrar
+                </Button>
+              ) : (
+                <Button onClick={submit} disabled={busy} className="ml-auto h-12 flex-1 rounded-full text-sm font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]">
+                  {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
+                  Finalizar
+                </Button>
+              )}
+            </div>
           </div>
         </>
       )}
+
     </div>
   );
 }
