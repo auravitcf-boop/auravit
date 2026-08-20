@@ -27,6 +27,7 @@ export async function confirmOrderLink(token: string, clientData: {
   street: string;
   number: string;
   complement: string;
+  reference?: string;
   neighborhood: string;
   city: string;
   state: string;
@@ -39,6 +40,7 @@ export async function confirmOrderLink(token: string, clientData: {
     clientData.neighborhood,
     [clientData.city, clientData.state].filter(Boolean).join(" - "),
     clientData.cep,
+    clientData.reference ? `Ref.: ${clientData.reference}` : "",
   ].filter((p) => p && String(p).trim()).join(" | ");
 
   const { error } = await supabase.rpc("confirm_order_by_token", {
@@ -57,6 +59,7 @@ export async function confirmOrderLink(token: string, clientData: {
     _neighborhood: clientData.neighborhood ?? "",
     _city: clientData.city ?? "",
     _state: clientData.state ?? "",
+    _reference: clientData.reference ?? "",
   } as any);
 
   if (error) throw error;

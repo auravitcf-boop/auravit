@@ -64,6 +64,7 @@ const schema = z.object({
   street: z.string().trim().min(3, "Informe a rua/logradouro").max(160),
   number: z.string().trim().min(1, "Informe o número").max(20),
   complement: z.string().trim().max(80).optional().or(z.literal("")),
+  reference: z.string().trim().max(120).optional().or(z.literal("")),
   district: z.string().trim().min(2, "Informe o bairro").max(80),
   city: z.string().trim().min(2, "Informe a cidade").max(80),
   state: z.string().trim().length(2, "UF inválida"),
@@ -115,6 +116,7 @@ function CheckoutPage() {
   const [street, setStreet] = useState("");
   const [number, setNumber] = useState("");
   const [complement, setComplement] = useState("");
+  const [reference, setReference] = useState("");
   const [district, setDistrict] = useState("");
   const [city, setCity] = useState("");
   const [uf, setUf] = useState("");
@@ -141,6 +143,7 @@ function CheckoutPage() {
         if (data.street) setStreet(data.street);
         if (data.number) setNumber(data.number);
         if (data.complement) setComplement(data.complement);
+        if (data.reference) setReference(data.reference);
         if (data.district) setDistrict(data.district);
         if (data.city) setCity(data.city);
         if (data.uf) setUf(data.uf);
@@ -151,9 +154,9 @@ function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    const data = { name, email, phone, cpf, cep, street, number, complement, district, city, uf };
+    const data = { name, email, phone, cpf, cep, street, number, complement, reference, district, city, uf };
     localStorage.setItem("auravit:checkout:buyer", JSON.stringify(data));
-  }, [name, email, phone, cpf, cep, street, number, complement, district, city, uf]);
+  }, [name, email, phone, cpf, cep, street, number, complement, reference, district, city, uf]);
 
   useEffect(() => {
     if (session?.user?.email) setEmail((e) => e || session.user.email || "");
@@ -306,7 +309,7 @@ function CheckoutPage() {
     if (!session) { navigate({ to: "/auth" }); return; }
     if (!validateStep(1)) { goTo(1); return; }
     if (!validateStep(2)) { goTo(2); return; }
-    const parsed = schema.safeParse({ name, email, phone, cpf, cep, street, number, complement, district, city, state: uf });
+    const parsed = schema.safeParse({ name, email, phone, cpf, cep, street, number, complement, reference, district, city, state: uf });
     if (!parsed.success) return;
     if (lines.length === 0) return;
     setBusy(true);
@@ -321,6 +324,7 @@ function CheckoutPage() {
         street: parsed.data.street,
         number: parsed.data.number,
         complement: parsed.data.complement ?? "",
+        reference: parsed.data.reference ?? "",
         neighborhood: parsed.data.district,
         city: parsed.data.city,
         state: parsed.data.state,
@@ -329,7 +333,8 @@ function CheckoutPage() {
       const address =
         `${parsed.data.street}, ${parsed.data.number}` +
         `${parsed.data.complement ? ` - ${parsed.data.complement}` : ""}` +
-        ` - ${parsed.data.district}, ${parsed.data.city}/${parsed.data.state} - CEP ${parsed.data.cep}`;
+        ` - ${parsed.data.district}, ${parsed.data.city}/${parsed.data.state} - CEP ${parsed.data.cep}` +
+        `${parsed.data.reference ? ` (Ref.: ${parsed.data.reference})` : ""}`;
 
       const notes = [
         `E-mail: ${parsed.data.email}`,
@@ -638,6 +643,9 @@ function CheckoutPage() {
                       <Input id="ck-district" value={district} placeholder="Centro" onChange={(e) => setDistrict(e.target.value)} className={inputCls(!!errors.district)} />
                     </Field>
                   </div>
+                  <Field id="ck-ref" label="Ponto de referência" hint="Opcional">
+                    <Input id="ck-ref" value={reference} placeholder="Próximo à praça, portão azul..." onChange={(e) => setReference(e.target.value)} className={inputCls(false)} />
+                  </Field>
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
                     <Field id="ck-city" label="Cidade" error={errors.city}>
                       <Input id="ck-city" value={city} placeholder="Sua cidade" onChange={(e) => setCity(e.target.value)} className={inputCls(!!errors.city)} />
@@ -742,6 +750,7 @@ function CheckoutPage() {
                     <p>{street}, {number}{complement ? ` - ${complement}` : ""}</p>
                     <p>{district} — {city}/{uf}</p>
                     <p>CEP {cep}</p>
+                    {reference ? <p>Ref.: {reference}</p> : null}
                   </ReviewRow>
                   <ReviewRow title="Entrega" onEdit={() => goTo(3)}>
                     <p className="font-medium text-foreground">{shippingLabel} · {shippingPriceLabel}</p>

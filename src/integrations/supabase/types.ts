@@ -123,6 +123,7 @@ export type Database = {
           name: string
           neighborhood: string | null
           number: string | null
+          reference: string | null
           state: string | null
           street: string | null
           user_id: string | null
@@ -143,6 +144,7 @@ export type Database = {
           name: string
           neighborhood?: string | null
           number?: string | null
+          reference?: string | null
           state?: string | null
           street?: string | null
           user_id?: string | null
@@ -163,6 +165,7 @@ export type Database = {
           name?: string
           neighborhood?: string | null
           number?: string | null
+          reference?: string | null
           state?: string | null
           street?: string | null
           user_id?: string | null
@@ -1134,26 +1137,48 @@ export type Database = {
     }
     Functions: {
       can_view_route: { Args: { _route_id: string }; Returns: boolean }
-      confirm_order_by_token: {
-        Args: {
-          _address: string
-          _cep?: string
-          _city?: string
-          _complement?: string
-          _cpf?: string
-          _email?: string
-          _installments: number
-          _name: string
-          _neighborhood?: string
-          _number?: string
-          _payment_method: string
-          _phone: string
-          _state?: string
-          _street?: string
-          _token: string
-        }
-        Returns: Json
-      }
+      confirm_order_by_token:
+        | {
+            Args: {
+              _address: string
+              _cep?: string
+              _city?: string
+              _complement?: string
+              _cpf?: string
+              _email?: string
+              _installments: number
+              _name: string
+              _neighborhood?: string
+              _number?: string
+              _payment_method: string
+              _phone: string
+              _state?: string
+              _street?: string
+              _token: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _address: string
+              _cep?: string
+              _city?: string
+              _complement?: string
+              _cpf?: string
+              _email?: string
+              _installments: number
+              _name: string
+              _neighborhood?: string
+              _number?: string
+              _payment_method: string
+              _phone: string
+              _reference?: string
+              _state?: string
+              _street?: string
+              _token: string
+            }
+            Returns: Json
+          }
       create_order_with_items: {
         Args: { p_items: Json; p_order: Json }
         Returns: string

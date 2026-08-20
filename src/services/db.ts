@@ -140,6 +140,7 @@ function mapClient(r: any): Client {
     street: r.street ?? "",
     number: r.number ?? "",
     complement: r.complement ?? "",
+    reference: r.reference ?? "",
     neighborhood: r.neighborhood ?? "",
     city: r.city ?? "",
     state: r.state ?? ""
@@ -371,6 +372,7 @@ export async function upsertClient(
     street: c.street || "",
     number: c.number || "",
     complement: c.complement || "",
+    reference: c.reference || "",
     neighborhood: c.neighborhood || "",
     city: c.city || "",
     state: c.state || ""
@@ -684,6 +686,7 @@ export async function updateMyClient(patch: Partial<Client>): Promise<Client> {
   if (patch.street != null) row.street = patch.street;
   if (patch.number != null) row.number = patch.number;
   if (patch.complement != null) row.complement = patch.complement;
+  if (patch.reference != null) row.reference = patch.reference;
   if (patch.neighborhood != null) row.neighborhood = patch.neighborhood;
   if (patch.city != null) row.city = patch.city;
   if (patch.state != null) row.state = patch.state;

@@ -554,6 +554,7 @@ function OrderFormDialog({
   const [street, setStreet] = useState("");
   const [number, setNumber] = useState("");
   const [complement, setComplement] = useState("");
+  const [reference, setReference] = useState("");
   const [neighborhood, setNeighborhood] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
@@ -578,7 +579,7 @@ function OrderFormDialog({
     setQ("");
     setClientId(null); setClientName(""); setClientPhone("");
     setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber("");
-    setComplement(""); setNeighborhood(""); setCity(""); setState("");
+    setComplement(""); setReference(""); setNeighborhood(""); setCity(""); setState("");
 
     setItems([]); setDt("none"); setDv(0); setDeliveryType("standard"); setDeliveryFee(0); setStatus("pending"); setNotes("");
     setOrderDate(toLocalDateTimeInput(new Date()));
@@ -625,6 +626,7 @@ function OrderFormDialog({
       setStreet(c.street || "");
       setNumber(c.number || "");
       setComplement(c.complement || "");
+      setReference((c as any).reference || "");
       setNeighborhood(c.neighborhood || "");
       setCity(c.city || "");
       setState(c.state || "");
@@ -747,6 +749,7 @@ function OrderFormDialog({
         street: street?.trim() || "",
         number: number?.trim() || "",
         complement: complement?.trim() || "",
+        reference: reference?.trim() || "",
         neighborhood: neighborhood?.trim() || "",
         city: city?.trim() || "",
         state: state?.trim() || "",
@@ -764,6 +767,8 @@ function OrderFormDialog({
         origin: createViaLink ? "link" : "site",
         notes: [
           deliveryType === "motoboy" ? "Entrega: 🏍️ Motoboy" : "Entrega: 🚚 Transportadora",
+          complement?.trim() ? `Complemento: ${complement.trim()}` : "",
+          reference?.trim() ? `Referência: ${reference.trim()}` : "",
           notes?.trim()
         ].filter(Boolean).join("\n"),
         createdAt: parseDateInput(orderDate, new Date()),
@@ -1080,6 +1085,16 @@ function OrderFormDialog({
                                 <div className="space-y-2 sm:col-span-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Bairro</Label>
                                   <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
+                                </div>
+                              </div>
+                              <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Complemento (opcional)</Label>
+                                  <Input value={complement} onChange={(e) => setComplement(e.target.value)} placeholder="Apto, bloco..." className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Ponto de referência (opcional)</Label>
+                                  <Input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Próximo à praça, portão azul..." className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                 </div>
                               </div>
                             </div>
