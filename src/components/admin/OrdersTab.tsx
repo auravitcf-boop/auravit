@@ -14,6 +14,7 @@ import type { OrderInput } from "@/services/db";
 import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
 import { StatusBadge } from "./DashboardTab";
+import { OrderStatusPicker } from "./OrderStatusPicker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
