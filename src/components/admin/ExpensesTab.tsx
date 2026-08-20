@@ -21,6 +21,8 @@ import type { Expense, PaymentMethod } from "@/types";
 import { PAYMENT_LABELS } from "@/types";
 import { useExpenses, useExpenseMutations } from "@/hooks/useDb";
 
+import { Textarea } from "@/components/ui/textarea";
+
 const METHODS: PaymentMethod[] = ["pix", "cartao", "debito"];
 
 const schema = z.object({
@@ -170,103 +172,118 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="font-display text-xl flex items-center gap-2 text-[#f1f3f5]">
-              <Wallet className="h-5 w-5 text-[#737A84]" />
-              {editing ? "Editar despesa" : "Nova despesa"}
+        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+          <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Wallet className="h-5 w-5" />
+              </div>
+              {editing ? "Editar Despesa" : "Nova Despesa"}
             </DialogTitle>
           </DialogHeader>
           
-          <div className="p-6 pt-2 space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#A7ADB5]">Item</Label>
-              <Input 
-                value={form.item} 
-                onChange={(e) => setForm({ ...form, item: e.target.value })} 
-                placeholder="Ex.: Tirzepatida 15mg"
-                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] rounded-md transition-all" 
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
+          <div className="max-h-[70vh] overflow-y-auto px-6 py-6 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+            {/* Seção Principal: Item e Valores */}
+            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Quantidade</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Descrição do Item</Label>
                 <Input 
-                  value={form.quantity} 
-                  onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
-                  inputMode="decimal"
-                  className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all" 
+                  value={form.item} 
+                  onChange={(e) => setForm({ ...form, item: e.target.value })} 
+                  placeholder="Ex.: Tirzepatida 15mg"
+                  className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
                 />
               </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Quantidade</Label>
+                  <Input 
+                    value={form.quantity} 
+                    onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
+                    inputMode="decimal"
+                    className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Valor Unitário (R$)</Label>
+                  <Input 
+                    value={form.unitValue} 
+                    onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
+                    inputMode="decimal" 
+                    placeholder="0,00"
+                    className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  />
+                </div>
+              </div>
+
+              <div className="mt-2 rounded-lg bg-[#121519]/50 p-4 flex justify-between items-center border border-[#282D33]/50">
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#737A84]">Total da Despesa</span>
+                <span className="num text-xl font-bold text-white tracking-tight">{brl(totalPreview)}</span>
+              </div>
+            </div>
+
+            {/* Seção de Fornecedor e Pagamento */}
+            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Valor unitário (R$)</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Fornecedor</Label>
                 <Input 
-                  value={form.unitValue} 
-                  onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
-                  inputMode="decimal" 
-                  placeholder="0,00"
-                  className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] rounded-md focus:bg-[#121519] transition-all" 
+                  value={form.supplier} 
+                  onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
+                  placeholder="Nome do fornecedor ou loja"
+                  className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
                 />
               </div>
-            </div>
 
-            <div className="rounded-lg bg-[#121519] p-4 flex justify-between items-center border border-[#282D33]">
-              <span className="text-xs font-medium text-[#737A84] uppercase tracking-wider">Valor total</span>
-              <span className="num text-lg font-semibold text-[#f1f3f5]">{brl(totalPreview)}</span>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#A7ADB5]">Fornecedor</Label>
-              <Input 
-                value={form.supplier} 
-                onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
-                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all" 
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Forma de pagamento</Label>
-                <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                  <SelectTrigger className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#22262B] border-[#282D33]">
-                    {METHODS.map((m) => (<SelectItem key={m} value={m} className="text-[#F1F3F5] focus:bg-[#282D33] focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#A7ADB5]">Data</Label>
-                <Input 
-                  type="date" 
-                  value={form.purchasedAt} 
-                  onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} 
-                  className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all [color-scheme:dark]" 
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Pagamento</Label>
+                  <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
+                    <SelectTrigger className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#1B1E22] border-[#282D33] text-white">
+                      {METHODS.map((m) => (<SelectItem key={m} value={m} className="focus:bg-[#282D33] focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Data da Compra</Label>
+                  <Input 
+                    type="date" 
+                    value={form.purchasedAt} 
+                    onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} 
+                    className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all [color-scheme:dark]" 
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#A7ADB5]">Observações</Label>
-              <Input 
+            {/* Observações */}
+            <div className="space-y-1.5 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+              <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Observações Adicionais</Label>
+              <Textarea 
                 value={form.notes} 
                 onChange={(e) => setForm({ ...form, notes: e.target.value })} 
-                className="h-10 border-[#282D33] bg-[#121519] text-[#F1F3F5] rounded-md focus:bg-[#121519] transition-all" 
+                placeholder="Detalhes opcionais sobre a despesa..."
+                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none min-h-[80px] leading-relaxed transition-all" 
               />
             </div>
           </div>
 
-          <DialogFooter className="bg-[#15171A] border-t border-[#282D33] p-4 flex gap-3 sm:gap-0">
-            <Button variant="ghost" className="h-10 rounded-md text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33]" onClick={() => setOpen(false)}>
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+            <Button 
+              variant="ghost" 
+              className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]" 
+              onClick={() => setOpen(false)}
+            >
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-8 transition-all"
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
             >
-              Salvar
+              Salvar Lançamento
             </Button>
           </DialogFooter>
         </DialogContent>
