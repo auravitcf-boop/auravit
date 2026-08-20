@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Ao clicar em "Falar no Whatsapp" ir para wa.me/5522988367127
+ * Execute esta instrucao no projeto: Ao inserir CEP em /minha-conta automaticamente preencher
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
