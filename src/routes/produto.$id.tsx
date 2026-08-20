@@ -216,7 +216,7 @@ function VariantOption({ active, onClick, label, price }: { active: boolean; onC
       className={`flex flex-col items-start rounded-lg border px-4 py-3 text-left transition ${
         active ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 shadow-sm"}`}>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <span className="mt-1 font-mono text-base font-semibold">{price}</span>
+      <span className="mt-1 font-display text-base font-semibold">{price}</span>
     </button>
   );
 }
