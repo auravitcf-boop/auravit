@@ -827,7 +827,7 @@ function OrderFormDialog({
                     )}
                     <Section title="Dados do Cliente">
                       {createViaLink && (
-                        <div className="rounded-lg bg-blue-500/5 p-4 text-[11px] leading-relaxed text-[#3B82F6] border border-[#3B82F6]/10 mb-2">
+                        <div className="rounded-lg bg-primary/5 p-4 text-[11px] leading-relaxed text-primary border border-primary/20 mb-2">
                           <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
                         </div>
                       )}
@@ -838,11 +838,11 @@ function OrderFormDialog({
                             placeholder="Buscar cliente por nome ou WhatsApp..." 
                             onChange={(e) => setQ(e.target.value)}
                             value={q}
-                            className="h-11 pl-9 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                            className="h-11 pl-9 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" 
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-white/5 bg-[#1B1E22] shadow-2xl animate-in fade-in slide-in-from-top-2">
+                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-2xl animate-in fade-in slide-in-from-top-2">
                               <ul className="max-h-[200px] overflow-y-auto py-2">
                                 {clients
                                   .filter(c => 
