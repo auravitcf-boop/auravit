@@ -293,12 +293,12 @@ function RowItem({
           {isOrder ? (
             <>
               <div className="num mt-1.5 text-[11px] text-[#8b9198]">
-                Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-bold text-[#f1f3f5]">{brl(row.o.total)}</span>
+                Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-bold text-foreground">{brl(row.o.total)}</span>
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {row.o.items.map((it, idx) => (
-                  <li key={it.id ?? idx} className="rounded-md border border-[#282D33] bg-[#121519] px-2 py-0.5 text-[10px] text-[#A7ADB5]">
-                    <span className="num font-bold text-[#f1f3f5]">{it.quantity}×</span> {it.name}
+                  <li key={it.id ?? idx} className="rounded-md border border-border bg-input px-2 py-0.5 text-[10px] text-muted-foreground">
+                    <span className="num font-bold text-foreground">{it.quantity}×</span> {it.name}
                   </li>
                 ))}
               </ul>
