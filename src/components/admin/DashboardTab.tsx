@@ -247,7 +247,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const Icon = it.icon;
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
-      color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#3B82F6"
+      color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "hsl(var(--primary))"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
