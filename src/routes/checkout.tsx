@@ -572,44 +572,44 @@ function CheckoutPage() {
                   {paymentMethod === "cartao" && (
                     <div className="space-y-3 rounded-2xl border border-white/70 bg-white/70 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <details className="group" open={installmentsOpen} onToggle={(e) => setInstallmentsOpen((e.target as HTMLDetailsElement).open)}>
-                        <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
-
-                          <Label className="cursor-pointer text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                            {installments > 1 ? `Parcelas: ${installments}x` : "Selecione o número de parcelas"}
-                          </Label>
-                          <ChevronDown className="h-3 w-3 text-muted-foreground/40 transition-transform group-open:rotate-180" />
+                        <summary className="flex cursor-pointer list-none items-center justify-between outline-none">
+                          <span className="min-w-0">
+                            <span className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">Parcelamento</span>
+                            <span className="block font-display text-sm font-bold text-foreground">
+                              {installments}x de {brl(installmentValue)}
+                            </span>
+                          </span>
+                          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform group-open:rotate-180" />
                         </summary>
-                        
-                        <div className="grid gap-1 mt-3">
+
+                        <div className="mt-3 grid gap-1">
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
-                            const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
-                            const feeRate = (appSettings as any)?.[feeKey] ?? 0;
-                            const totalComTaxa = total / (1 - (feeRate / 100));
-                            const valorParcela = totalComTaxa / n;
+                            const { totalWithFee, perInstallment } = priceFor(n);
                             const isSelected = installments === n;
-                            
                             return (
                               <button
                                 key={n}
                                 type="button"
-                                onClick={() => {
-                                  setInstallments(n);
-                                  setInstallmentsOpen(false);
-                                }}
-
-                              className={`flex items-center justify-between rounded-md px-4 py-3 text-sm transition-all ${
-                                isSelected 
-                                  ? "bg-primary/10 text-primary font-semibold shadow-sm" 
-                                  : "text-muted-foreground hover:bg-muted"
-                              }`}
+                                onClick={() => { setInstallments(n); setInstallmentsOpen(false); }}
+                                className={`flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-sm transition-all ${
+                                  isSelected
+                                    ? "bg-primary/10 font-semibold text-primary ring-1 ring-primary/20"
+                                    : "text-muted-foreground hover:bg-white"
+                                }`}
                               >
-                                <span>{n}x de {brl(valorParcela)}</span>
-                                {isSelected && <ShieldCheck className="h-4 w-4 text-primary/60" />}
+                                <span className="tabular-nums">{n}x de {brl(perInstallment)}</span>
+                                <span className="text-[11px] tabular-nums text-muted-foreground/70">
+                                  total {brl(totalWithFee)}
+                                </span>
                               </button>
                             );
                           })}
                         </div>
                       </details>
+
+                      <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        Os valores no crédito já incluem a taxa da operadora. No Pix ou débito o total permanece {brl(total)}.
+                      </p>
                     </div>
                   )}
                 </section>
@@ -648,14 +648,20 @@ function CheckoutPage() {
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
                       <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
+                      {isCredit && creditSurcharge > 0 && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Taxa do cartão ({installments}x)</span>
+                          <span className="tabular-nums text-foreground/80">+ {brl(creditSurcharge)}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-3 flex items-end justify-between rounded-2xl bg-white/70 px-4 py-3 ring-1 ring-white/70">
                       <span className="text-sm font-semibold text-muted-foreground">Total</span>
                       <div className="text-right">
-                        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{brl(total)}</span>
-                        {paymentMethod === "cartao" && installments > 1 && (
-                          <p className="text-[11px] text-muted-foreground">em até {installments}x</p>
+                        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
+                        {isCredit && (
+                          <p className="text-[11px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>
                         )}
                       </div>
                     </div>
@@ -704,6 +710,9 @@ function CheckoutPage() {
                 <div className="mt-3 space-y-1.5 border-t border-white/60 pt-3 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
+                  {isCredit && creditSurcharge > 0 && (
+                    <div className="flex justify-between"><span className="text-muted-foreground">Taxa do cartão ({installments}x)</span><span className="tabular-nums text-foreground/80">+ {brl(creditSurcharge)}</span></div>
+                  )}
                 </div>
               </div>
             )}
@@ -720,7 +729,8 @@ function CheckoutPage() {
                     Total · {itemCount} {itemCount === 1 ? "item" : "itens"}
                     <ChevronDown className={`h-3 w-3 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
                   </p>
-                  <p className="font-display text-lg font-bold tabular-nums text-foreground">{brl(total)}</p>
+                  <p className="font-display text-lg font-bold tabular-nums text-foreground">{brl(payableTotal)}</p>
+                  {isCredit && <p className="text-[10px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>}
                 </div>
               </button>
               {!session && !authLoading ? (
