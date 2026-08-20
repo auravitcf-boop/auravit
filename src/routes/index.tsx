@@ -1,7 +1,7 @@
 /**
  * Execute esta instrucao no projeto: No checkout aparece "gratis" mesmo que esteja para consultar
  * 
- * Execute esta instrucao no projeto: Implementar testes visuais (snapshot/screenshot) para /admin e /rotas, garantindo que todos os componentes sigam o Charcoal Dark sem regressões.
+ * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
  * O objetivo é eliminar completamente qualquer componente que ainda esteja utilizando o **visual antigo** e fazer com que toda a interface siga **exatamente o Design System Charcoal Dark já aprovado e existente na aplicação**.
  * 
