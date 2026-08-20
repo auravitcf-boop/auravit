@@ -339,22 +339,22 @@ function RowItem({
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 border border-[#282D33] bg-[#22262B] rounded-md p-1">
-                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-white/40 px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-white/10 mx-1" />
+                <DropdownMenuContent align="end" className="w-64 border border-[#282D33] bg-[#1B1E22] rounded-md p-1">
+                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-[#737A84] px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
                   {templates.map((t) => {
                     const href = waLink(phoneRaw, renderTemplate(t.message, vars));
                     if (!href) return null;
                     return (
-                      <DropdownMenuItem key={t.id} asChild className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
+                      <DropdownMenuItem key={t.id} asChild className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
                         <a href={href} target="_blank" rel="noopener noreferrer" className="w-full">
                           {t.name}
                         </a>
                       </DropdownMenuItem>
                     );
                   })}
-                  <DropdownMenuSeparator className="bg-white/10 mx-1" />
-                  <DropdownMenuItem asChild className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
+                  <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
+                  <DropdownMenuItem asChild className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
                     <a href={emptyHref!} target="_blank" rel="noopener noreferrer" className="w-full">
                       Sem modelo (vazia)
                     </a>
@@ -386,12 +386,12 @@ function RowItem({
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="border-white/10 bg-[#1B1E22]  rounded-lg p-1">
-                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-white/10 focus:text-white rounded-lg text-xs cursor-pointer">
+              <DropdownMenuContent align="end" className="border border-[#282D33] bg-[#1B1E22] rounded-md p-1">
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-lg text-xs cursor-pointer"
+                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-md text-xs cursor-pointer"
                   onClick={() => onDeleteCustom(row.c.id)}
                 >
                   <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
