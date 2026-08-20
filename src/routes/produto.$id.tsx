@@ -9,6 +9,7 @@ import { cartStorage } from "@/services/storage";
 import { cartKey, hasAmpouleVariant } from "@/types";
 import { brl } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
+import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/produto/$id")({
   loader: async ({ params, context }) => {
@@ -83,20 +84,11 @@ function ProductPage() {
   const navigate = useNavigate();
   const [cartOpen, setCartOpen] = useState(false);
   const [variant, setVariant] = useState<"unit" | "box">("box");
-  const [cartCount, setCartCount] = useState(0);
+  const cartCount = useCartCount();
 
   const { data: products = [], isLoading } = useProducts(true);
   const product = products.find((p) => p.id === id && p.publicVisible);
 
-  useEffect(() => {
-    const refresh = () => {
-      const c = cartStorage.get();
-      setCartCount(Object.values(c).reduce((s, n) => s + n, 0));
-    };
-    refresh();
-    window.addEventListener("auravit:auravit:cart", refresh as EventListener);
-    return () => window.removeEventListener("auravit:auravit:cart", refresh as EventListener);
-  }, []);
 
   if (isLoading) {
     return (
@@ -226,12 +218,12 @@ function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () =
     <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link to="/"><Logo /></Link>
-        <button onClick={onOpenCart} className="relative rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium transition hover:bg-muted shadow-sm">
+        <button onClick={onOpenCart} aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"} className="relative rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium transition hover:bg-muted shadow-sm">
           <ShoppingBag className="mr-1.5 inline h-4 w-4" />
           <span className="hidden sm:inline">Carrinho</span>
           {cartCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-              {cartCount}
+            <span key={cartCount} className="absolute -right-1 -top-1 flex h-5 min-w-5 animate-in zoom-in-50 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              {cartCount > 99 ? "99+" : cartCount}
             </span>
           )}
         </button>
