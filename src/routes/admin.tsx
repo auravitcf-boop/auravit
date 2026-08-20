@@ -143,18 +143,20 @@ function AdminLayout() {
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <main className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-6 backdrop-blur-md sm:px-8">
-            <div className="flex w-full items-center gap-4">
-              <SidebarTrigger className="text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
-              <div className="h-4 w-px bg-[#292e33]" />
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
+            <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
+              <SidebarTrigger className="shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
+              <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
 
-              <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
+              <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <Link to="/admin" className="text-[#8d99a6] transition hover:text-[#f5f7f8]">ADMIN</Link>
-                <ChevronRight className="h-3 w-3 text-[#8d99a6]/30" />
-                <span className="text-[#f5f7f8]">{meta.title}</span>
+                <ChevronRight className="h-3 w-3 shrink-0 text-[#8d99a6]/30" />
+                <span className="truncate text-[#f5f7f8]">{meta.title}</span>
               </nav>
 
-              <div className="ml-auto flex items-center gap-3">
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#f5f7f8] sm:hidden">{meta.title}</span>
+
+              <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
                 <Link
                   to="/admin/configuracoes"
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
