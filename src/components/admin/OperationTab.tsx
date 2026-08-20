@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   Bike, CheckCircle2, Clock, DollarSign,
   MessageCircle, Plus, QrCode, CreditCard, Receipt, Banknote, Landmark,
-  Truck, Route as RouteIcon, Trash2, UserCog, Phone, Radio, Activity
+  Truck, Route as RouteIcon, Trash2, UserCog, Phone, Radio
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
