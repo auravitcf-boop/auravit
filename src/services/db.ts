@@ -348,7 +348,20 @@ export async function listClients(): Promise<Client[]> {
   if (error) throw error;
   return (data ?? []).map(mapClient);
 }
-export async function upsertClient(c: Partial<Client> & { name: string; whatsapp: string }): Promise<Client> {
+export class DuplicateClientError extends Error {
+  client: Client;
+  constructor(client: Client) {
+    super(`Já existe um cliente cadastrado com este WhatsApp: ${client.name}`);
+    this.name = "DuplicateClientError";
+    this.client = client;
+  }
+}
+
+export type UpsertClientResult = Client & { existed?: boolean };
+
+export async function upsertClient(
+  c: Partial<Client> & { name: string; whatsapp: string }
+): Promise<UpsertClientResult> {
   const payload = {
     name: c.name,
     whatsapp: c.whatsapp,
@@ -363,12 +376,29 @@ export async function upsertClient(c: Partial<Client> & { name: string; whatsapp
     state: c.state || ""
   };
 
+  const existing = await findClientByPhone(digitsOnly(c.whatsapp || ""));
+
   if (c.id) {
+    if (existing && existing.id !== c.id) throw new DuplicateClientError(existing);
     const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().maybeSingle();
     if (error) throw error;
     if (!data) throw new Error("Cliente não encontrado para atualização");
     return mapClient(data);
   }
+
+  if (existing) {
+    // Reaproveita o cliente existente, preenchendo apenas campos vazios
+    const merged: Record<string, string> = {};
+    for (const [k, v] of Object.entries(payload)) {
+      const current = (existing as any)[k];
+      if (v && String(v).trim()) merged[k] = String(v);
+      else if (current) merged[k] = String(current);
+    }
+    const { data, error } = await supabase.from("clients").update(merged).eq("id", existing.id).select().maybeSingle();
+    if (error) throw error;
+    return { ...mapClient(data ?? existing), existed: true };
+  }
+
   const { data, error } = await supabase.from("clients").insert(payload).select().maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("Falha ao inserir cliente");
@@ -381,10 +411,17 @@ export async function deleteClient(id: string) {
   if (error) throw error;
 }
 export async function findClientByPhone(digits: string): Promise<Client | null> {
-  const { data } = await supabase.from("clients").select("*").ilike("whatsapp", `%${digits}%`).limit(1);
-  const first = (data ?? [])[0];
-  return first ? mapClient(first) : null;
+  const clean = digitsOnly(digits || "");
+  if (clean.length < 8) return null;
+  const tail = clean.slice(-8);
+  const { data } = await supabase.from("clients").select("*").ilike("whatsapp", `%${tail}%`).limit(20);
+  const match = (data ?? []).find((r: any) => {
+    const d = digitsOnly(r.whatsapp || "");
+    return d === clean || d.slice(-8) === tail;
+  });
+  return match ? mapClient(match) : null;
 }
+
 
 // ---------- Orders ----------
 export async function listOrders(): Promise<Order[]> {
