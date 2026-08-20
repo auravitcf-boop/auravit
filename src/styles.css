@@ -45,25 +45,29 @@
   LIGHT THEME (Default)
   Used for: /auth, /checkout, /minha-conta, /privacidade, /obrigado, /homepage
 */
+/* 
+  LIGHT THEME (Default)
+  Used for: /auth, /checkout, /minha-conta, /privacidade, /obrigado, /homepage
+*/
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #1e293b;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #1e293b;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0060c0; /* AuraVit Blue */
+  --popover-foreground: #1e293b;
+  --primary: #0060c0;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  --secondary: #f8fafc;
+  --secondary-foreground: #1e293b;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
   --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #1e293b;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;
-  --input: #ffffff;
+  --input: #f8fafc;
   --ring: #0060c0;
   --radius: 0.5rem;
   --success: 142 72% 45%;
@@ -76,23 +80,23 @@
 */
 .dark {
   --background: #111316;
-  --foreground: #f1f3f5;
+  --foreground: #e2e8f0;
   --card: #15181c;
-  --card-foreground: #f1f3f5;
+  --card-foreground: #e2e8f0;
   --popover: #181b20;
-  --popover-foreground: #f1f3f5;
+  --popover-foreground: #e2e8f0;
   --primary: #3b82f6;
   --primary-foreground: #ffffff;
   --secondary: #1e2229;
-  --secondary-foreground: #f1f3f5;
+  --secondary-foreground: #e2e8f0;
   --muted: #1e2229;
-  --muted-foreground: #8a9199;
+  --muted-foreground: #94a3b8;
   --accent: #1e2229;
-  --accent-foreground: #f1f3f5;
-  --destructive: #fa5252;
+  --accent-foreground: #e2e8f0;
+  --destructive: #f87171;
   --destructive-foreground: #ffffff;
   --border: #24292f;
-  --input: #121417;
+  --input: #15181c;
   --ring: #3b82f6;
   --radius: 0.5rem;
   --success: 152 70% 45%;

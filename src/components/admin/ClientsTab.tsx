@@ -6,12 +6,11 @@ import { cn } from "@/lib/utils";
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("space-y-6", className)}>
-      <div>
-        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">{title}</h3>
-        {description && <p className="mt-1 text-[11px] text-muted-foreground/80">{description}</p>}
-        <div className="mt-3 h-px bg-border/20" />
+      <div className="border-b border-border/40 pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
+        {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
       </div>
-      <div className="space-y-4">
+      <div className="space-y-5">
         {children}
       </div>
     </div>
@@ -137,22 +136,22 @@ export function ClientsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="toolbar-rail">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nome ou WhatsApp..."
-            className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:bg-muted/50 pl-9 text-sm rounded-md" />
+            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
-          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 rounded-md shadow-lg shadow-primary/10 transition-all border-none">
-            <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
+        <div className="flex items-center gap-3">
+          <span className="rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-[11px] font-bold text-muted-foreground shadow-inner">{filtered.length} de {clients.length}</span>
+          <Button onClick={openNew} className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
+            <Plus className="mr-2 h-4 w-4" /> Novo cliente
           </Button>
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
+      <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}

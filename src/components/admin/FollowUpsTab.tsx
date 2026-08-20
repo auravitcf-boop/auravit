@@ -270,8 +270,8 @@ function RowItem({
 
 
   return (
-    <li className={`surface surface-hover !bg-card !border-border p-4 ${muted ? "opacity-60" : ""}`}>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className={`group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 transition-all duration-300 hover:border-border hover:shadow-md ${muted ? "opacity-50 grayscale" : ""}`}>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
               <span className={`status-pill h-6 px-2 text-[10px] font-bold uppercase tracking-wider ${

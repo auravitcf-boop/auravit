@@ -1,6 +1,7 @@
 import { type Order, type OrderStatus, type PaymentMethod, ORDER_STATUS_LABEL, PAYMENT_LABELS } from "@/types";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 
 import {
   Bike, CheckCircle2, Clock, DollarSign,
@@ -80,14 +81,18 @@ export function OperationTab() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-bold text-foreground">Operação em Tempo Real</h2>
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Operação em Tempo Real</h2>
+        <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-primary">
+          <Activity className="h-3 w-3" />
+          <span>Monitorando Atividade</span>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-        <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="warn" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="amber" />
         <Kpi icon={<Truck className="h-4 w-4" />} label="Em Entrega" value={delivering.length} tone="violet" />
-        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Concluídos Hoje" value={deliveredToday.length} tone="success" />
-        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A Receber" value={brl(aReceber)} tone="brand" />
+        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Concluídos Hoje" value={deliveredToday.length} tone="leaf" />
+        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A Receber" value={brl(aReceber)} tone="blue" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -154,13 +159,22 @@ const KPI_TONE: Record<string, string> = {
 };
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
+  const tones: Record<string, string> = {
+    amber: "text-amber-500 bg-amber-500/10 border-amber-500/20 shadow-amber-500/5",
+    blue: "text-blue-500 bg-blue-500/10 border-blue-500/20 shadow-blue-500/5",
+    violet: "text-violet-500 bg-violet-500/10 border-violet-500/20 shadow-violet-500/5",
+    leaf: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20 shadow-emerald-500/5",
+  };
+
   return (
-    <div className="rounded-lg border border-border bg-card p-4 transition-all duration-300 hover:border-primary/10">
+    <div className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 transition-all duration-300 hover:border-border hover:shadow-md">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">{label}</span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/20 text-muted-foreground">{icon}</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">{label}</span>
+        <span className={cn("flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm transition-transform duration-300 group-hover:scale-110", tones[tone] || tones.blue)}>
+          {icon}
+        </span>
       </div>
-      <div className="num mt-2 text-2xl font-bold tracking-tight text-foreground">{value}</div>
+      <div className="num mt-3 text-2xl font-bold tracking-tight text-foreground">{value}</div>
     </div>
   );
 }
@@ -175,13 +189,13 @@ function Column({
   nextStatus: OrderStatus; nextLabel: string;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground">{icon}</span>
-          <h3 className="font-display text-sm text-foreground">{title}</h3>
+    <section className="rounded-xl border border-border/40 bg-card p-6 shadow-sm transition-all hover:border-border">
+      <div className="mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary shadow-sm">{icon}</span>
+          <h3 className="font-display text-base font-bold tracking-tight text-foreground">{title}</h3>
         </div>
-        <span className="num text-xs text-muted-foreground">{orders.length}</span>
+        <span className="num rounded-lg bg-muted/50 border border-border px-3 py-1 text-xs font-bold text-muted-foreground shadow-inner">{orders.length}</span>
       </div>
       {orders.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
@@ -210,16 +224,18 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-lg border border-border bg-card p-3 shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="truncate text-sm font-bold text-foreground">{order.clientName}</div>
-          <div className="text-[11px] text-muted-foreground">
-            {timeAgo(order.createdAt)} · <span className="num text-foreground">{brl(order.total)}</span> · {order.items.length} it.
+    <li className="group relative rounded-xl border border-border/40 bg-card p-4 transition-all duration-300 hover:border-border hover:shadow-md">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <div className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-primary">{order.clientName}</div>
+          <div className="text-[11px] font-medium text-muted-foreground/60">
+            {timeAgo(order.createdAt)} · <span className="num text-foreground/80">{brl(order.total)}</span> · {order.items.length} it.
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1.5">
-          <Badge variant="outline" className="text-[10px]">{ORDER_STATUS_LABEL[order.status]}</Badge>
+        <div className="flex flex-col items-end gap-2">
+          <Badge variant="outline" className="h-5 rounded-lg border-border/60 bg-muted/20 px-2 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+            {ORDER_STATUS_LABEL[order.status]}
+          </Badge>
           <QuickMessageMenu order={order} />
         </div>
       </div>
@@ -252,37 +268,41 @@ function OrderCard({
         </div>
       )}
 
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <Select
-            value={order.paymentMethod ?? "none"}
-            onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
-          >
-            <SelectTrigger className="h-7 w-[110px] border-border/50 bg-muted/10 text-[11px] text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
-              <SelectValue placeholder="Pagamento" />
-            </SelectTrigger>
-            <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
-              <SelectItem value="none" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">---</SelectItem>
-              <SelectItem value="pix" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">
-                <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
-              </SelectItem>
-              <SelectItem value="cartao" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
-              </SelectItem>
-              <SelectItem value="debito" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">
-                <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Switch
-              checked={!!order.paymentReceived}
-              onCheckedChange={(v) => markPayment.mutate({ id: order.id, received: v })}
-            /> <span className="text-foreground">Pago</span>
-          </label>
+      <div className="mt-5 flex items-center justify-between gap-4 border-t border-border/20 pt-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Select
+              value={order.paymentMethod ?? "none"}
+              onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
+            >
+              <SelectTrigger className="h-8 w-[120px] border-border/40 bg-muted/20 text-[11px] font-bold text-foreground rounded-lg transition-all hover:bg-muted/40 focus:ring-2 focus:ring-primary/20">
+                <SelectValue placeholder="Pagamento" />
+              </SelectTrigger>
+              <SelectContent className="border-border bg-popover rounded-xl p-1 shadow-2xl">
+                <SelectItem value="none" className="rounded-lg text-[11px] focus:bg-accent">---</SelectItem>
+                <SelectItem value="pix" className="rounded-lg text-[11px] focus:bg-accent">
+                  <div className="flex items-center gap-2"><QrCode className="h-3.5 w-3.5 text-emerald-500" /> {PAYMENT_LABELS.pix}</div>
+                </SelectItem>
+                <SelectItem value="cartao" className="rounded-lg text-[11px] focus:bg-accent">
+                  <div className="flex items-center gap-2"><CreditCard className="h-3.5 w-3.5 text-blue-500" /> {PAYMENT_LABELS.cartao}</div>
+                </SelectItem>
+                <SelectItem value="debito" className="rounded-lg text-[11px] focus:bg-accent">
+                  <div className="flex items-center gap-2"><CreditCard className="h-3.5 w-3.5 text-sky-500" /> {PAYMENT_LABELS.debito}</div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-border/40 bg-muted/20 px-2 py-1 transition-all hover:bg-muted/40">
+              <Switch
+                checked={!!order.paymentReceived}
+                onCheckedChange={(v) => markPayment.mutate({ id: order.id, received: v })}
+                className="scale-75"
+              /> 
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Pago</span>
+            </label>
+          </div>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px] bg-primary hover:bg-primary/90 text-primary-foreground rounded-md transition-all border-none"
+          size="sm" className="h-8 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[11px] uppercase tracking-wider shadow-lg shadow-primary/20 transition-all border-none"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}

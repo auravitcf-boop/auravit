@@ -119,7 +119,7 @@ export function ExpensesTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !rounded-lg border border-border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (

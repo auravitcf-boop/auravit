@@ -161,12 +161,12 @@ export function CommandKHint({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="hidden items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/50 transition hover:border-white/10 hover:bg-white/10 hover:text-white sm:inline-flex"
+      className="hidden items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-[11px] font-bold text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground sm:inline-flex"
       title="Abrir paleta de comandos"
     >
       <Search className="h-3 w-3" />
       Buscar
-      <kbd className="ml-1 rounded border border-white/10 bg-white/5 px-1.5 py-[1px] text-[10px] font-semibold text-white/50">
+      <kbd className="ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
         {mac ? "⌘" : "Ctrl"} K
       </kbd>
     </button>

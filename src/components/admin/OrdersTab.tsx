@@ -71,25 +71,24 @@ function StepIndicator({ current }: { current: number }) {
         <div key={step} className="flex flex-1 items-center">
           <div className="flex flex-col items-center gap-2 relative z-10">
             <div className={cn(
-              "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
+              "h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-300 shadow-sm",
               i < current ? "bg-primary text-primary-foreground" : 
-              i === current ? "border-2 border-primary text-primary bg-primary/5" : 
-
+              i === current ? "border-2 border-primary text-primary bg-primary/5 shadow-primary/10" : 
               "bg-muted text-muted-foreground border border-border"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
             <span className={cn(
-              "text-[10px] font-bold uppercase tracking-widest absolute -bottom-6 whitespace-nowrap",
+              "text-[10px] font-bold uppercase tracking-[0.2em] absolute -bottom-6 whitespace-nowrap",
               i === current ? "text-primary" : "text-muted-foreground/60"
             )}>
               {step}
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className="flex-1 h-[2px] mx-2 bg-border relative top-[-10px]">
+            <div className="flex-1 h-[2px] mx-4 bg-border relative top-[-12px]">
               <div className={cn(
-                "h-full bg-primary transition-all duration-500",
+                "h-full bg-primary transition-all duration-500 shadow-[0_0_8px_var(--primary)]",
                 i < current ? "w-full" : "w-0"
               )} />
             </div>
@@ -101,16 +100,13 @@ function StepIndicator({ current }: { current: number }) {
 }
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
-
-
   return (
     <div className={cn("space-y-6", className)}>
-      <div>
-        <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">{title}</h3>
-        {description && <p className="mt-1 text-[11px] text-muted-foreground/80">{description}</p>}
-        <div className="mt-3 h-px bg-border/20" />
+      <div className="border-b border-border/40 pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
+        {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
       </div>
-      <div className="space-y-4">
+      <div className="space-y-5">
         {children}
       </div>
     </div>
@@ -211,19 +207,19 @@ export function OrdersTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="toolbar-rail">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-lg" />
+            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+              className={`h-9 rounded-lg px-4 text-[10.5px] font-bold uppercase tracking-widest transition-all ${
+                filter === s ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                  : "border border-border bg-muted/20 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -231,11 +227,10 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-9 bg-primary hover:opacity-90 text-primary-foreground font-bold rounded-lg shadow-lg shadow-primary/10 transition-all px-6"
+            className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/20 transition-all px-8 border-none"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
+            <Plus className="mr-2 h-4 w-4" /> Novo pedido
           </Button>
-
         </div>
       </div>
 

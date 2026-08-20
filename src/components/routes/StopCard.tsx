@@ -3,6 +3,7 @@ import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,57 +47,62 @@ export function StopCard({
     : "A combinar";
 
   return (
-    <div className={`bg-[#1B1E22] border border-white/5 rounded-lg p-4 transition-all duration-300 ${done ? "opacity-60 grayscale-[0.2]" : ""}`}>
+    <div className={cn(
+      "group relative overflow-hidden rounded-2xl border border-border/40 bg-card p-6 transition-all duration-300 hover:border-border hover:shadow-xl",
+      done && "opacity-60 grayscale-[0.2]"
+    )}>
       {done ? (
         <div className="flex items-center justify-between cursor-pointer" onClick={onToggleDone}>
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-500/20 text-emerald-400">
-              <CheckCircle2 className="h-4 w-4" />
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 shadow-sm">
+              <CheckCircle2 className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <span className="block font-medium text-white/80 truncate">{clientName || "Cliente"}</span>
-              <span className="text-[10px] font-bold text-emerald-500/60 uppercase tracking-widest">Entregue</span>
+              <span className="block text-sm font-bold text-foreground truncate">{clientName || "Cliente"}</span>
+              <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Entregue</span>
             </div>
           </div>
           <div className="text-right">
-             <div className="font-display text-sm font-bold tabular-nums text-white/60">{brl(amount)}</div>
-             <div className="text-[9px] text-white/30 uppercase font-bold tracking-tighter">{payLabel}</div>
+             <div className="num font-display text-base font-bold text-foreground/60">{brl(amount)}</div>
+             <div className="text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/40">{payLabel}</div>
           </div>
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/5 text-[11px] font-semibold text-white/40 border border-white/5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-3">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 border border-primary/20 text-[11px] font-bold text-primary shadow-sm">
                   {index + 1}
                 </span>
-                <span className="truncate font-medium">{clientName || "Cliente"}</span>
+                <span className="truncate text-base font-bold tracking-tight text-foreground">{clientName || "Cliente"}</span>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">{address || "Endereço não informado"}</p>
+              <div className="mt-2 flex items-start gap-2">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />
+                <p className="text-xs leading-relaxed text-muted-foreground/60">{address || "Endereço não informado"}</p>
+              </div>
             </div>
             <div className="text-right">
-              <div className="font-display text-lg font-bold tabular-nums">{brl(amount)}</div>
+              <div className="num font-display text-2xl font-bold tracking-tight text-foreground">{brl(amount)}</div>
               
               <DropdownMenu>
-                <DropdownMenuTrigger className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-white outline-none">
+                <DropdownMenuTrigger className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 transition hover:text-primary outline-none">
                   {payLabel}
-                  <ChevronDown className="h-3 w-3 opacity-50" />
+                  <ChevronDown className="h-3 w-3" />
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent align="end" className="bg-[#1B1E22] border border-white/10 rounded-lg p-1 w-52 shadow-2xl">
-                  <div className="px-2 py-1.5 text-[10px] font-bold text-white/30 uppercase tracking-widest">Alterar Pagamento</div>
+                <DropdownMenuContent align="end" className="w-56 rounded-xl border-border bg-popover p-1 shadow-2xl">
+                  <div className="px-2.5 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Alterar Pagamento</div>
                   {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
                     <DropdownMenuItem
                       key={m}
                       onClick={() => onUpdatePayment?.(m)}
-                      className="text-xs text-white/70 focus:bg-white/10 focus:text-white rounded-lg py-2 cursor-pointer"
+                      className="rounded-lg py-2.5 text-xs font-medium text-foreground focus:bg-accent focus:text-foreground cursor-pointer transition-colors"
                     >
-                      <div className="flex items-center gap-2">
-                        {m === 'pix' && <span className="text-emerald-400">📱</span>}
-                        {m === 'cartao' && <span className="text-blue-400">💳</span>}
-                        
-                        {m === 'debito' && <span className="text-sky-400">💳</span>}
+                      <div className="flex items-center gap-3">
+                        {m === 'pix' && <span className="flex h-5 w-5 items-center justify-center rounded bg-emerald-500/10 text-[10px]">📱</span>}
+                        {m === 'cartao' && <span className="flex h-5 w-5 items-center justify-center rounded bg-blue-500/10 text-[10px]">💳</span>}
+                        {m === 'debito' && <span className="flex h-5 w-5 items-center justify-center rounded bg-sky-500/10 text-[10px]">💳</span>}
                         {PAYMENT_LABELS[m]}
                       </div>
                     </DropdownMenuItem>
@@ -107,26 +113,25 @@ export function StopCard({
           </div>
 
           {(paymentMethod === "cartao" || paymentMethod === "debito") && (
-            <div className="mt-3 overflow-hidden rounded-lg border border-white/5 bg-white/[0.04]">
+            <div className="mt-5 overflow-hidden rounded-xl border border-border/40 bg-muted/5 p-4">
               {paymentMethod === "cartao" ? (
-                <div className="p-3">
+                <div>
                   <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
                     <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
                       <div className="flex items-center gap-2">
-                        <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          {installments ? `Parcelas: ${installments}x` : "Escolha as Parcelas"}
+                        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
+                          {installments ? `Parcelas: ${installments}x` : "Configurar Parcelamento"}
                         </p>
                       </div>
-                      <ChevronDown className="h-3 w-3 text-white/20 transition-transform group-open:rotate-180" />
+                      <ChevronDown className="h-3 w-3 text-muted-foreground/40 transition-transform group-open:rotate-180" />
                     </summary>
                     
-                    <div className="grid gap-1 mt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
                         const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
                         const feeRate = (fees as any)?.[feeKey] ?? 0;
                         
                         const totalComTaxa = amount / (1 - (feeRate / 100));
-                        const valorParcela = totalComTaxa / parcela;
                         const isSelected = installments === parcela;
                         
                         return (
@@ -137,22 +142,21 @@ export function StopCard({
                               onUpdateInstallments?.(parcela);
                               setDetailsOpen(false);
                             }}
-                            className={`flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-all active:scale-[0.98] ${
+                            className={cn(
+                              "flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-xs transition-all active:scale-95",
                               isSelected 
-                                ? "border-white/20 bg-white/10 text-white font-semibold shadow-lg" 
-                                : "border-white/5 bg-white/[0.04] text-white/90 hover:bg-white/10"
-                            }`}
+                                ? "border-primary/30 bg-primary/10 text-primary font-bold shadow-sm" 
+                                : "border-border/40 bg-card text-muted-foreground hover:border-border hover:bg-muted"
+                            )}
                           >
-                            <div className="flex items-center gap-4">
-                              <div className="flex w-6 items-center">
-                                <span className={isSelected ? "text-white" : "text-white/50"}>{parcela}x</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold tabular-nums">{brl(totalComTaxa)}</span>
-                                {parcela === 1 && <span className={`text-[9px] uppercase font-bold ml-1 ${isSelected ? "text-white/80" : "text-brand/60"}`}>À vista</span>}
+                            <div className="flex items-center gap-3">
+                              <span className={cn("num font-bold", isSelected ? "text-primary" : "text-muted-foreground/40")}>{parcela}x</span>
+                              <div className="flex flex-col items-start">
+                                <span className="num font-bold">{brl(totalComTaxa)}</span>
+                                {parcela === 1 && <span className="text-[8px] font-black uppercase tracking-tighter text-muted-foreground/40">À vista</span>}
                               </div>
                             </div>
-                            {isSelected && <ShieldCheck className="h-4 w-4 text-primary" />}
+                            {isSelected && <ShieldCheck className="h-3.5 w-3.5 text-primary" />}
                           </button>
                         );
                       })}
@@ -160,35 +164,37 @@ export function StopCard({
                   </details>
                 </div>
               ) : (
-                <div className="p-3">
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
                       Valor no Débito
                     </p>
-                    <Calculator className="h-3 w-3 text-white/20" />
+                    <Calculator className="h-3 w-3 text-muted-foreground/40" />
                   </div>
-                  <div className="flex items-center justify-between py-1.5 text-xs">
-                    <span className="text-white/50">Taxa de Débito ({fees?.feeDebit ?? 1.5}%)</span>
-                    <span className="font-semibold text-white/90 tabular-nums">{brl(amount / (1 - ((fees?.feeDebit ?? 1.5) / 100)))}</span>
+                  <div className="flex items-center justify-between rounded-lg border border-border/40 bg-card p-3">
+                    <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">Taxa ({fees?.feeDebit ?? 1.5}%)</span>
+                    <span className="num font-bold text-foreground text-sm tracking-tight">{brl(amount / (1 - ((fees?.feeDebit ?? 1.5) / 100)))}</span>
                   </div>
                 </div>
               )}
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-500/5 px-3 py-1.5 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/10">
-              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-            </a>
-            <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/20 bg-sky-500/5 px-3 py-1.5 text-xs font-medium text-sky-400 transition hover:bg-sky-500/10">
-              <ExternalLink className="h-3.5 w-3.5" /> Google Maps
-            </a>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/20 pt-4">
+            <div className="flex items-center gap-2">
+              <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 text-[10px] font-bold uppercase tracking-widest text-emerald-500 transition-all hover:bg-emerald-500/10 active:scale-95 shadow-sm shadow-emerald-500/5">
+                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+              </a>
+              <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-sky-500/20 bg-sky-500/5 px-4 text-[10px] font-bold uppercase tracking-widest text-sky-500 transition-all hover:bg-sky-500/10 active:scale-95 shadow-sm shadow-sky-500/5">
+                <ExternalLink className="h-3.5 w-3.5" /> Maps
+              </a>
+            </div>
             {onToggleDone && (
               <button onClick={onToggleDone}
-                className={`ml-auto flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition bg-[#3B82F6] text-white hover:bg-[#3B82F6]/90`}>
-                Marcar como entregue
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-6 text-[10px] font-bold uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 shadow-lg shadow-primary/20">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Entregue
               </button>
             )}
           </div>

@@ -86,28 +86,28 @@ function RotasPage() {
 
 
   return (
-    <div className="min-h-screen rotas-shell admin-shell bg-background">
-      <header className="border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-        <div className="container mx-auto flex items-center justify-between px-4 py-4">
-          <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex flex-col items-end">
-              <span className="text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest">Entregador</span>
-              <span className="text-xs font-medium text-foreground">{me?.name ?? (session?.user?.email || "Acesso via Link")}</span>
+    <div className="min-h-screen admin-shell bg-background font-sans text-foreground">
+      <header className="sticky top-0 z-30 border-b border-border/40 bg-background/80 px-6 py-4 backdrop-blur-md">
+        <div className="container mx-auto flex max-w-5xl items-center justify-between">
+          <Link to="/" aria-label="Início" className="transition-opacity hover:opacity-80"><Logo tagline={false} /></Link>
+          <div className="flex items-center gap-4">
+            <div className="hidden text-right sm:block">
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Entregador</p>
+              <p className="text-xs font-bold text-foreground">{me?.name ?? (session?.user?.email || "Acesso via Link")}</p>
             </div>
-            <div className="h-9 w-9 rounded-md bg-muted/50 border border-border flex items-center justify-center text-muted-foreground/50">
-              <UserRound className="h-4 w-4" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
+              <UserRound className="h-5 w-5 text-muted-foreground/60" />
             </div>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto max-w-3xl px-4 py-10">
-        <div className="mb-10">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30 mb-1">Logística</p>
-          <h1 className="font-display text-4xl font-bold text-foreground tracking-tight">Minhas rotas</h1>
-          <p className="mt-2 text-sm text-muted-foreground/60">
-            Acompanhe e gerencie suas entregas do dia.
+      <main className="container mx-auto max-w-3xl px-6 py-10 sm:py-16">
+        <div className="mb-12 space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Logística & Entregas</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Minhas rotas</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground/60">
+            Acompanhe suas entregas, detalhes de cobrança e contatos dos clientes em tempo real.
           </p>
         </div>
 
@@ -134,30 +134,34 @@ function RotasPage() {
             <p className="mt-2 text-sm text-muted-foreground/50 max-w-xs mx-auto">Não há rotas liberadas para você no momento. Aguarde o despacho.</p>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-8">
             {routes.map((r) => {
               const total = r.stops.reduce((s, x) => s + x.amount, 0);
               const doneCount = r.stops.filter((s) => s.done).length;
               return (
-                <section key={r.id} className="surface rounded-lg p-6 overflow-hidden border border-border bg-card shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-                    <div className="space-y-2">
-                      <h2 className="font-display text-2xl font-bold text-foreground tracking-tight">{r.name}</h2>
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest bg-muted px-2 py-1 rounded-md">
-                          <CalendarDays className="h-3 w-3" />
-                          {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
-                        </span>
-                        <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">{doneCount}/{r.stops.length} concluídas</span>
+                <section key={r.id} className="overflow-hidden rounded-2xl border border-border/40 bg-card shadow-lg shadow-black/5 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="border-b border-border/40 bg-muted/5 p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-6">
+                      <div className="space-y-3">
+                        <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">{r.name}</h2>
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            <CalendarDays className="h-3.5 w-3.5 text-primary" />
+                            {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
+                          </span>
+                          <span className="rounded-lg bg-emerald-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                            {doneCount}/{r.stops.length} concluídas
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest mb-1">Total da Rota</p>
-                      <div className="font-display text-2xl font-bold tabular-nums text-foreground">{brl(total)}</div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Total a Cobrar</p>
+                        <div className="num font-display text-3xl font-bold text-foreground">{brl(total)}</div>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-px bg-border/20 p-6 sm:p-8">
                     {r.stops
                       .sort((a, b) => {
                         if (a.done === b.done) return 0;

@@ -20,24 +20,32 @@ function KpiCard({
   tone?: "brand" | "success" | "warn" | "gold" | "danger";
   trend?: { val: string; pos: boolean };
 }) {
+  const tones = {
+    brand: "text-primary bg-primary/10 border-primary/20",
+    success: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+    warn: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+    gold: "text-yellow-500 bg-yellow-500/10 border-yellow-500/20",
+    danger: "text-rose-500 bg-rose-500/10 border-rose-500/20",
+  };
+
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-border bg-card p-6 transition-all duration-300 hover:border-primary/20">
+    <div className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-6 transition-all duration-300 hover:border-border hover:shadow-md">
       <div className="flex items-start justify-between">
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">{label}</p>
-          <div className="num mt-2 text-3xl font-bold tracking-tight text-foreground">
+        <div className="min-w-0 space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">{label}</p>
+          <div className="num text-3xl font-bold tracking-tight text-foreground">
             {value}
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {trend && (
-              <span className={cn("text-[10px] font-bold", trend.pos ? 'text-success' : 'text-destructive')}>
+              <span className={cn("text-[10px] font-bold", trend.pos ? 'text-emerald-500' : 'text-rose-500')}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-muted-foreground/60 font-medium">{hint}</span>}
+            {hint && <span className="text-[11px] font-medium text-muted-foreground/40">{hint}</span>}
           </div>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary" data-tone={tone}>
+        <div className={cn("flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm transition-transform duration-300 group-hover:scale-110", tones[tone])}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -47,9 +55,9 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-accent">
-      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
-      <div className="num mt-1 truncate text-base font-bold text-foreground">{value}</div>
+    <div className="group min-w-0 flex-1 px-8 py-6 transition-colors hover:bg-muted/30">
+      <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/50">{label}</p>
+      <div className="num mt-2 truncate text-lg font-bold text-foreground">{value}</div>
     </div>
   );
 }
@@ -115,7 +123,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="flex flex-wrap divide-x divide-border rounded-lg border border-border bg-card overflow-hidden">
+      <section className="flex flex-wrap divide-x divide-border/40 rounded-xl border border-border/40 bg-card overflow-hidden shadow-sm">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas" value={brl(expensesMonth)} />
@@ -123,17 +131,17 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="rounded-lg border border-border bg-card p-8 shadow-sm transition-all hover:shadow-md">
-          <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
+        <div className="rounded-xl border border-border/40 bg-card p-8 shadow-sm transition-all hover:shadow-md">
+          <header className="mb-8 flex items-end justify-between border-b border-border/40 pb-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Atividade</p>
-              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">Últimos pedidos</h3>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">Recentes</p>
+              <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">Últimos pedidos</h3>
             </div>
             <Link
               to="/admin" search={{ tab: "orders" }}
-              className="chip transition hover:text-foreground"
+              className="group inline-flex items-center gap-2 rounded-lg border border-border bg-muted/20 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/40 hover:text-foreground"
             >
-              <span className="text-[11px] font-bold uppercase tracking-widest">Ver todos</span> <ArrowRight className="h-3 w-3" />
+              Ver todos <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
             </Link>
           </header>
           {orders.length === 0 ? (
@@ -153,27 +161,27 @@ export function DashboardTab() {
           ) : (
             <ul className="divide-y divide-border/20">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-all hover:bg-accent/20">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/20 border border-border/50 text-xs font-semibold text-muted-foreground">
+                <li key={o.id} className="group flex items-center justify-between gap-4 py-4 transition-all hover:bg-muted/30 px-2 rounded-lg">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary shadow-sm group-hover:scale-110 transition-transform">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                      <div className="truncate text-sm font-bold text-foreground group-hover:text-primary transition-colors">{o.clientName}</div>
+                      <div className="num mt-1 text-[11px] font-medium text-muted-foreground/60">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-4">
                     <div className="num text-sm font-bold text-foreground">{brl(o.total)}</div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
+                        className="h-8 w-8 shrink-0 rounded-lg shadow-sm border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
                       />
                       <OrderMessageDropdown order={o} />
-                      <StatusBadge status={o.status} />
+                      <StatusBadge status={o.status} className="h-6 rounded-lg" />
                     </div>
                   </div>
                 </li>
