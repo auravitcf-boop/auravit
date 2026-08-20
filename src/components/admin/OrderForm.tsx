@@ -388,7 +388,7 @@ export function OrderForm({
                 {selectedClient && (
                   <button 
                     onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
-                    className="text-[10px] text-[#3B82F6] hover:underline flex items-center gap-1"
+                    className="text-[10px] text-[var(--primary)] hover:underline flex items-center gap-1"
                   >
                     <MapPin className="h-2.5 w-2.5" />
                     Recalcular
@@ -457,7 +457,7 @@ export function OrderForm({
             className={cn(
               "font-bold px-8 shadow-lg border",
               createViaLink 
-                ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white border-[#3B82F6]/20"
+                ? "bg-[var(--primary)] hover:bg-[var(--primary)]/90 text-white border-[var(--primary)]/20"
                 : "bg-muted text-foreground border-border hover:bg-muted/80"
             )}
             onClick={handleCreateOrder}

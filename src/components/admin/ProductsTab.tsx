@@ -370,7 +370,7 @@ export function ProductsTab() {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="max-h-[75vh] overflow-y-auto px-6 py-6 space-y-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+          <div className="max-h-[75vh] overflow-y-auto px-6 py-6 space-y-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[var(--border)]">
             {/* INFORMAÇÕES BÁSICAS */}
             <Section title="Informações Básicas" description="Dados principais e visuais do produto">
               <div className="grid gap-6 md:grid-cols-2">
@@ -381,7 +381,7 @@ export function ProductsTab() {
                       value={form.name} 
                       onChange={(e) => setForm({ ...form, name: e.target.value })} 
                       placeholder="Ex: Tirzepatida" 
-                      className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                      className="h-11 bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg transition-all" 
 
                     />
                   </div>
@@ -415,7 +415,7 @@ export function ProductsTab() {
                     value={form.description} 
                     onChange={(e) => setForm({ ...form, description: e.target.value })} 
                     placeholder="Descreva as características principais..." 
-                    className="min-h-[100px] bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all" 
+                    className="min-h-[100px] bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all" 
                   />
                 </div>
               </div>
@@ -424,12 +424,12 @@ export function ProductsTab() {
             {/* COMERCIAL & PREÇOS */}
             <Section title="Comercial & Preços" description="Gestão de custos e valores de venda">
               <div className="space-y-6">
-                <div className="rounded-xl border border-border bg-[#121519]/30 p-5 space-y-6">
+                <div className="rounded-xl border border-border bg-[bg-muted/20]/30 p-5 space-y-6">
 
                   <div className="space-y-4">
                     <div className="flex items-center gap-2">
                       <ShoppingBag className="h-4 w-4 text-primary" />
-                      <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">Venda por Caixa (Padrão)</h4>
+                      <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">Venda por Caixa (Padrão)</h4>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
@@ -437,12 +437,12 @@ export function ProductsTab() {
                     </div>
                   </div>
                   
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-[#121519]/50 border border-border">
+                  <div className="flex items-center justify-between p-3 rounded-lg bg-[bg-muted/20]/50 border border-border">
                     <div className="flex items-center gap-3">
                       <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
                       <div className="flex flex-col">
                         <span className="text-sm font-bold text-white tracking-tight">Venda por Ampola</span>
-                        <span className="text-[10px] text-[#737A84]">Habilitar venda fracionada do produto</span>
+                        <span className="text-[10px] text-[var(--muted-foreground)]">Habilitar venda fracionada do produto</span>
                       </div>
                     </div>
                     {form.hasAmpoule && <Tag className="h-4 w-4 text-emerald-400" />}
@@ -452,7 +452,7 @@ export function ProductsTab() {
                     <div className="animate-in fade-in slide-in-from-top-2 pt-2 space-y-4">
                       <div className="flex items-center gap-2">
                         <LayoutList className="h-4 w-4 text-emerald-400" />
-                        <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">Venda Fracionada</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">Venda Fracionada</h4>
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
@@ -480,12 +480,12 @@ export function ProductsTab() {
             {/* LOGÍSTICA & ESTOQUE */}
             <Section title="Logística & Estoque" description="Disponibilidade e visibilidade na loja">
               <div className="grid gap-6">
-                <div className="rounded-xl border border-border bg-[#121519]/30 p-5 space-y-6">
+                <div className="rounded-xl border border-border bg-[bg-muted/20]/30 p-5 space-y-6">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Disponibilidade</Label>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg">
+                        <SelectTrigger className="h-11 bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="bg-popover border-border text-foreground">
@@ -502,9 +502,9 @@ export function ProductsTab() {
                           onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} 
                           inputMode="numeric" 
                           placeholder="0" 
-                          className="h-11 bg-[#121519] border-border text-foreground focus:border-primary pl-10 rounded-lg transition-all" 
+                          className="h-11 bg-[bg-muted/20] border-border text-foreground focus:border-primary pl-10 rounded-lg transition-all" 
                         />
-                        <Package className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#737A84]" />
+                        <Package className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--muted-foreground)]" />
                       </div>
                     </div>
                   </div>
@@ -569,13 +569,13 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
   };
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
+      <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-border bg-[#121519] transition-all hover:border-primary/50 hover:bg-accent">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-border bg-[bg-muted/20] transition-all hover:border-primary/50 hover:bg-accent">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
-            <ImagePlus className="h-6 w-6 text-[#737A84] transition-colors group-hover:text-[#F1F3F5]" />
+            <ImagePlus className="h-6 w-6 text-[var(--muted-foreground)] transition-colors group-hover:text-[var(--foreground)]" />
           )}
           <input type="file" accept="image/*" className="hidden" onChange={onFile} />
         </label>
@@ -601,7 +601,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
         <button type="button"
           className="flex h-11 w-full items-center justify-between rounded-xl border border-border bg-muted/20 px-3.5 py-2 text-sm transition-all hover:bg-accent focus:border-primary focus:outline-none shadow-sm">
           <span className={value ? "text-foreground font-medium" : "text-muted-foreground"}>{value || placeholder}</span>
-          <ChevronDown className="h-4 w-4 text-[#737A84]" />
+          <ChevronDown className="h-4 w-4 text-[var(--muted-foreground)]" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 border-border bg-popover p-2 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
@@ -654,7 +654,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
     <div className="space-y-1.5">
       <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</Label>
       <div className="relative">
-        <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#737A84]" />
+        <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--muted-foreground)]" />
         <Input 
           value={value} 
           onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
@@ -671,8 +671,8 @@ function ToggleRow({ label, checked, onChange, icon }: { label: string; checked:
   return (
     <label className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-4 py-3.5 text-sm cursor-pointer transition-all hover:bg-accent group">
       <div className="flex items-center gap-2.5">
-        {icon && <div className="text-[#737A84] group-hover:text-primary transition-colors">{icon}</div>}
-        <span className="text-xs font-bold text-[#F1F3F5]">{label}</span>
+        {icon && <div className="text-[var(--muted-foreground)] group-hover:text-primary transition-colors">{icon}</div>}
+        <span className="text-xs font-bold text-[var(--foreground)]">{label}</span>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
@@ -735,7 +735,7 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
 
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
     </div>
   );
 }
