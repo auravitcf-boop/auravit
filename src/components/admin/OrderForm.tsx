@@ -438,36 +438,42 @@ export function OrderForm({
         </div>
       </div>
 
-      <div className="border-t border-border p-6 flex flex-wrap justify-between items-center gap-4 bg-card">
-        <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pagamento:</label>
+      <div className="border-t border-border/40 p-8 flex flex-wrap justify-between items-center gap-6 bg-card/50 backdrop-blur-xl">
+        <div className="flex items-center gap-4">
+          <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Forma de Pagamento</label>
           <Select 
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-9 w-40 bg-muted/30 border-border text-xs text-foreground focus:ring-1 focus:ring-ring rounded-md">
+            <SelectTrigger className="h-10 w-48 bg-card border-border/60 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/20 rounded-xl shadow-sm transition-all">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-popover border-border text-foreground">
-              <SelectItem value="pix" className="focus:bg-accent focus:text-foreground">Pix</SelectItem>
-              <SelectItem value="cartao" className="focus:bg-accent focus:text-foreground">Crédito</SelectItem>
-              <SelectItem value="debito" className="focus:bg-accent focus:text-foreground">Débito</SelectItem>
+            <SelectContent className="bg-popover border-border rounded-xl p-1 shadow-2xl">
+              <SelectItem value="pix" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Pix</SelectItem>
+              <SelectItem value="cartao" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Cartão de Crédito</SelectItem>
+              <SelectItem value="debito" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Cartão de Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>
-        <div className="flex gap-3">
-          <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:text-foreground hover:bg-accent">Cancelar</Button>
+        <div className="flex items-center gap-4">
+          <Button 
+            variant="ghost" 
+            onClick={onClose} 
+            className="h-11 px-6 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/50 rounded-xl transition-all"
+          >
+            Descartar
+          </Button>
           <Button 
             className={cn(
-              "font-bold px-8 shadow-lg border",
+              "h-11 px-10 font-bold text-[10px] uppercase tracking-[0.2em] shadow-xl border-none rounded-xl transition-all active:scale-95",
               createViaLink 
-                ? "bg-[var(--primary)] hover:bg-[var(--primary)]/90 text-white border-[var(--primary)]/20"
-                : "bg-muted text-foreground border-border hover:bg-muted/80"
+                ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/30"
+                : "bg-foreground text-background hover:bg-foreground/90 shadow-foreground/5"
             )}
             onClick={handleCreateOrder}
             disabled={(!createViaLink && !selectedClient) || items.length === 0}
           >
-            {initial ? 'Salvar Alterações' : createViaLink ? 'Gerar Link do Pedido' : 'Criar Pedido'}
+            {initial ? 'Salvar Pedido' : createViaLink ? 'Gerar Link Seguro' : 'Finalizar Pedido'}
           </Button>
         </div>
       </div>
