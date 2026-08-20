@@ -357,14 +357,14 @@ function CheckoutPage() {
         <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
 
         {lines.length === 0 ? (
-          <div className="surface mt-8 rounded-3xl p-10 text-center border-dashed border-border bg-muted/50">
+          <div className="surface mt-8 rounded-3xl p-10 text-center border-dashed border-border bg-card">
             <p className="font-display text-lg text-foreground">Seu carrinho está vazio</p>
             <Button asChild className="mt-4"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
-              <section className="surface space-y-3 rounded-3xl p-5 border border-border">
+              <section className="surface space-y-3 rounded-3xl p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Dados do comprador</h2>
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
@@ -387,7 +387,7 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="surface space-y-3 rounded-3xl p-5 border border-border">
+              <section className="surface space-y-3 rounded-3xl p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Endereço de entrega</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>

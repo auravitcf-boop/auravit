@@ -182,7 +182,7 @@ function AuthPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="glass-strong w-full max-w-sm rounded-3xl p-8 animate-fade-in">
+      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl p-8 bg-card border border-border shadow-2xl animate-fade-in">
         <div className="mb-6 flex flex-col items-center gap-3">
           <Logo size={44} />
           <div className="mt-1 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">
@@ -249,7 +249,7 @@ function AuthPage() {
             </>
           )}
 
-          <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
+          <Button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground hover:opacity-90 transition-all font-bold">
             {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
               mode === "signup" ? <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</> :
                 <><Truck className="mr-1.5 h-4 w-4" /> Acessar Rotas</>}
