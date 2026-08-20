@@ -768,38 +768,37 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[95vw] h-[92vh] max-h-[900px]">
+      <DialogContent className="admin-shell-content bg-[#0f1113] border border-[#292e33] rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[95vw] h-[92vh] max-h-[900px]">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-border bg-background px-6 py-5">
-            <div className="flex items-center justify-between">
+          <DialogHeader className="sticky top-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-6 py-5">
+            <div className="flex items-center justify-between mb-8">
               <div>
-                <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Crie e registre um novo pedido com todos os detalhes</p>
+                <DialogTitle className="font-display text-xl text-[#f5f7f8]">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
+                <p className="mt-1 text-xs text-[#8d99a6]">Crie e registre um novo pedido com todos os detalhes</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-accent text-muted-foreground">
+              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-[#202428] text-[#8d99a6]">
                 <X className="h-4 w-4" />
               </Button>
             </div>
             <StepIndicator current={currentStep} />
           </DialogHeader>
 
-
-          <div className="flex-1 overflow-y-auto bg-background px-6 py-8">
-            <div className="mx-auto max-w-2xl space-y-12">
+          <div className="flex-1 overflow-y-auto bg-[#0f1113] px-8 py-10 custom-scrollbar">
+            <div className="mx-auto max-w-2xl space-y-12 text-[#f5f7f8]">
               {/* ETAPAS */}
               <div className="min-h-[400px]">
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
+                      <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-4 space-y-3 shadow-sm transition-all hover:border-[#2f806f]/20">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#4c9aff]/10 text-[#4c9aff] border border-[#4c9aff]/20">
                               <Link className="h-5 w-5" />
                             </div>
                             <div>
                               <div className="text-sm font-bold text-foreground">Pedido por Link</div>
-                              <div className="text-[10px] text-[var(--muted-foreground)]">Enviar para o cliente preencher dados e pagar</div>
+                              <div className="text-[10px] text-[#8d99a6]">Enviar para o cliente preencher dados e pagar</div>
                             </div>
                           </div>
                           <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
@@ -808,7 +807,7 @@ function OrderFormDialog({
                     )}
                     <Section title="Dados do Cliente">
                       {createViaLink && (
-                        <div className="rounded-lg bg-primary/5 p-4 text-[11px] leading-relaxed text-primary border border-primary/20 mb-2">
+                        <div className="rounded-lg bg-[#2f806f]/10 p-4 text-[11px] leading-relaxed text-[#2f806f] border border-[#2f806f]/20 mb-2">
                           <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
                         </div>
                       )}
