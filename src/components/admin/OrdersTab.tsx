@@ -42,7 +42,6 @@ import { OrderLinkDialog } from "./OrderLinkDialog";
 import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderForm } from "./OrderForm";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
-import { OrderLinkDialog } from "./OrderLinkDialog";
 
 const STATUSES: OrderStatus[] = [
   "pending", "confirmed", "delivering", "delivered", "cancelled",
