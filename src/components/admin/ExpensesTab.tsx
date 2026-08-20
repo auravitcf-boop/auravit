@@ -182,9 +182,9 @@ export function ExpensesTab() {
             </DialogTitle>
           </DialogHeader>
           
-          <div className="max-h-[70vh] overflow-y-auto px-6 py-6 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+          <div className="max-h-[70vh] overflow-y-auto px-6 py-6 space-y-6">
             {/* Seção Principal: Item e Valores */}
-            <div className="space-y-4 rounded-md border border-border bg-card p-4 shadow-sm">
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
 
 
               <div className="space-y-1.5">
@@ -232,7 +232,7 @@ export function ExpensesTab() {
             </div>
 
             {/* Seção de Fornecedor e Pagamento */}
-            <div className="space-y-4 rounded-md border border-border bg-card p-4 shadow-sm">
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Fornecedor</Label>
                 <Input 
@@ -270,7 +270,7 @@ export function ExpensesTab() {
             </div>
 
             {/* Observações */}
-            <div className="space-y-1.5 rounded-md border border-border bg-card p-4 shadow-sm">
+            <div className="space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-sm">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Observações Adicionais</Label>
               <Textarea 
                 value={form.notes} 
@@ -284,14 +284,14 @@ export function ExpensesTab() {
           <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
             <Button 
               variant="ghost" 
-              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-md border border-border" 
+              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg border border-border" 
               onClick={() => setOpen(false)}
             >
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-md shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
             >
               Salvar Lançamento
             </Button>

@@ -81,7 +81,7 @@ export function MessageTemplateSection({
         </div>
 
         {/* Editor Area */}
-        <div className="relative group rounded-xl border border-border bg-[#121519] p-1 transition-all focus-within:border-primary/50">
+        <div className="relative group rounded-xl border border-border bg-muted/5 p-1 transition-all focus-within:border-primary/50">
           <Textarea
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
@@ -102,7 +102,7 @@ export function MessageTemplateSection({
               <button
                 key={v.name}
                 onClick={() => setTemplate((prev) => prev + v.name)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-[#121519] border border-border rounded-lg text-muted-foreground hover:border-primary/50 hover:text-foreground hover:bg-accent transition-all active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-muted/10 border border-border rounded-lg text-muted-foreground hover:border-primary/50 hover:text-foreground hover:bg-accent transition-all active:scale-95"
                 title={`Inserir ${v.label}`}
               >
                 <Plus className="h-2.5 w-2.5" />
