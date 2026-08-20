@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 import {
   useProducts, useClients, useOrders, useCategories, useExpenses,
 } from "@/hooks/useDb";
-import {
-  AdminCommandPalette, CommandKHint, useCommandPaletteHotkey, type AdminTab,
-} from "@/components/admin/AdminCommandPalette";
+type AdminTab =
+  | "dashboard" | "operation" | "clients" | "products"
+  | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -98,7 +98,6 @@ function AdminLayout() {
   const pathname = location.pathname.replace(/\/$/, "") || "/admin";
   const tab: Tab = PATH_TAB[pathname] ?? "dashboard";
   const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
-  const [paletteOpen, setPaletteOpen] = useCommandPaletteHotkey();
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
@@ -156,7 +155,6 @@ function AdminLayout() {
               </nav>
 
               <div className="ml-auto flex items-center gap-3">
-                <CommandKHint onClick={() => setPaletteOpen(true)} />
                 <Link
                   to="/admin/configuracoes"
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
@@ -180,14 +178,6 @@ function AdminLayout() {
               </div>
             </div>
           </header>
-
-          <AdminCommandPalette
-            open={paletteOpen}
-            onOpenChange={setPaletteOpen}
-            onNavigate={setTab}
-            onLogout={logout}
-            onViewStore={goStore}
-          />
 
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
