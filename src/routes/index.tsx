@@ -21,6 +21,7 @@ import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -47,6 +48,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartCount = useCartCount();
   const { isAdmin } = useAuth();
   const { data: products = [], isLoading } = useProducts(true);
 
@@ -99,11 +101,19 @@ function Index() {
             </Link>
             <button
               onClick={() => setIsCartOpen(true)}
-              aria-label="Abrir carrinho"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:opacity-95 active:scale-[0.97]"
+              aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
+              className="relative inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:opacity-95 active:scale-[0.97]"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="hidden sm:inline">Carrinho</span>
+              {cartCount > 0 && (
+                <span
+                  key={cartCount}
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 animate-in zoom-in-50 items-center justify-center rounded-full bg-background px-1 text-[10px] font-bold text-primary shadow ring-2 ring-primary/20"
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
