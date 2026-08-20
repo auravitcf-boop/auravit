@@ -30,8 +30,8 @@ const signupSchema = z.object({
 
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "login" | "signup" | "deliverer" } => ({
-    mode: (search.mode as "login" | "signup" | "deliverer") || undefined,
+  validateSearch: (search: Record<string, unknown>): { mode?: "login" | "signup" } => ({
+    mode: (search.mode as "login" | "signup") || undefined,
   }),
   head: () => ({
     meta: [
@@ -49,7 +49,7 @@ function AuthPage() {
   const { mode: initialMode } = Route.useSearch();
   const { showAlert } = useAlert();
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup" | "deliverer">(initialMode ?? "login");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -59,13 +59,8 @@ function AuthPage() {
 
   useEffect(() => {
     if (loading || !session) return;
-    // Entregadores vão para /rotas; demais usuários para a loja.
-    if (mode === "deliverer") {
-      window.location.href = "/rotas";
-      return;
-    }
     navigate({ to: "/", replace: true });
-  }, [session, loading, navigate, mode]);
+  }, [session, loading, navigate]);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
@@ -80,71 +75,27 @@ function AuthPage() {
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     let clean: any = {};
     
-    if (mode === "deliverer") {
-      const cleanPhone = digitsOnly(phone);
-      if (cleanPhone.length < 10) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: "Telefone inválido.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = { phone: cleanPhone };
-    } else {
-      const parsed = mode === "login"
-        ? loginSchema.safeParse({ email, password })
-        : signupSchema.safeParse({ name, phone, email, password });
+    const parsed = mode === "login"
+      ? loginSchema.safeParse({ email, password })
+      : signupSchema.safeParse({ name, phone, email, password });
 
-      if (!parsed.success) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = parsed.data;
+    if (!parsed.success) {
+      showAlert({ 
+        title: "Verifique os dados", 
+        description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
+        type: "warning"
+      });
+      return;
     }
+    clean = parsed.data;
 
     setBusy(true);
     try {
       if (mode === "login") {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email: clean.email, password: clean.password,
         });
         if (error) throw error;
-      } else if (mode === "deliverer") {
-        const cleanPhone = digitsOnly(phone);
-        if (cleanPhone.length < 10) {
-          throw new Error("Telefone inválido.");
-        }
-
-        const response = await authDeliverer({ data: { phone: cleanPhone } });
-        
-        if (!response || !response.email) {
-          throw new Error("Não foi possível validar o acesso.");
-        }
-
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: response.email,
-          password: cleanPhone,
-        });
-        
-        if (signInError) throw signInError;
-        
-        // Garante que a sessão foi persistida localmente antes do redirecionamento
-        const { data: { session: newSession } } = await supabase.auth.getSession();
-        
-        if (newSession) {
-          window.location.href = "/rotas";
-        } else {
-          // Fallback caso a sessão demore a registrar
-          setTimeout(() => {
-            window.location.href = "/rotas";
-          }, 500);
-        }
-        return;
       } else {
         const { error } = await supabase.auth.signUp({
           email: clean.email,
@@ -164,8 +115,8 @@ function AuthPage() {
           } 
         }).catch(console.error);
         // Sucesso silencioso, o useEffect redireciona.
-
       }
+
 
     } catch (err: any) {
       showAlert({
@@ -215,34 +166,18 @@ function AuthPage() {
         {/* Title & Description */}
         <div className="space-y-3">
           <h1 className="font-display text-[30px] leading-tight font-bold text-[#0f172a] tracking-tight">
-            {mode === "signup" ? "Crie sua conta para acessar" : mode === "login" ? "Acesse sua conta" : "Acesso Entregador"}
+            {mode === "signup" ? "Crie sua conta para acessar" : "Acesse sua conta"}
           </h1>
           
           <p className="text-[15px] leading-relaxed text-[#64748b] max-w-[380px] font-medium">
             {mode === "signup"
               ? "Para explorar o catálogo e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
-              : mode === "login"
-                ? "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."
-                : "Entre com seu telefone para acessar suas rotas de entrega e pedidos."}
+              : "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."}
           </p>
         </div>
 
         {/* Auth Form */}
         <form onSubmit={submit} className="mt-10 w-full space-y-6">
-          {mode === "deliverer" ? (
-            <div className="text-left space-y-2">
-              <Label htmlFor="phone" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-widest">Telefone cadastrado</Label>
-              <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94a3b8] group-focus-within:text-[#0870C9] transition-colors duration-300">
-                  <Phone size={18} />
-                </div>
-                <Input id="phone" value={phone} inputMode="tel"
-                  onChange={(e) => setPhone(maskPhone(e.target.value))}
-                  placeholder="(11) 99999-9999" 
-                  className="h-[56px] pl-12 rounded-[18px] bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-2 focus:ring-[#0870C9]/10 focus:border-[#0870C9] transition-all duration-300 text-[#0f172a] text-[15px] font-medium placeholder:text-[#cbd5e1]" required />
-              </div>
-            </div>
-          ) : (
             <div className="space-y-6 text-left">
               {mode === "signup" && (
                 <>
@@ -286,7 +221,6 @@ function AuthPage() {
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
             </div>
-          )}
 
           {/* Buttons Group */}
           <div className="flex flex-col sm:flex-row gap-4 pt-6">
@@ -299,10 +233,8 @@ function AuthPage() {
                 <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : mode === "login" ? (
                 <><LogIn className="h-5 w-5" /> Entrar</>
-              ) : mode === "signup" ? (
-                <><UserPlus className="h-5 w-5" /> Criar conta</>
               ) : (
-                <><Truck className="h-5 w-5" /> Acessar Rotas</>
+                <><UserPlus className="h-5 w-5" /> Criar conta</>
               )}
             </Button>
             
@@ -331,26 +263,6 @@ function AuthPage() {
             </p>
             
             <div className="mt-8 pt-6 border-t border-[#f1f5f9] flex flex-col items-center gap-4">
-              {(mode === "login" || mode === "signup") && (
-                <button
-                  type="button"
-                  onClick={() => setMode("deliverer")}
-                  className="group inline-flex items-center gap-2 text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-all duration-300 uppercase tracking-[0.2em]"
-                >
-                  <Truck className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 transition-opacity" />
-                  Acesso Entregador
-                </button>
-              )}
-              
-              {mode === "deliverer" && (
-                <button
-                  type="button"
-                  onClick={() => setMode("login")}
-                  className="inline-flex items-center gap-2 text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-all duration-300 uppercase tracking-[0.2em]"
-                >
-                  Voltar para o Login
-                </button>
-              )}
             </div>
           </div>
         </form>
