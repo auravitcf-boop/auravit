@@ -78,11 +78,11 @@ import { CartDrawer } from "@/components/catalog/CartDrawer";
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
-    title: "Auravit | Em Manutenção",
+    title: "Auravit | Saúde & Performance",
     meta: [
       {
         name: "description",
-        content: "Nossa interface está sendo reconstruída.",
+        content: "Catálogo premium e pedidos por WhatsApp.",
       },
     ],
   }),
@@ -98,14 +98,34 @@ function Index() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
-      <div className="space-y-6 max-w-md">
-        <Logo size={64} />
-        <h1 className="text-4xl font-display font-bold text-foreground tracking-tight">Em Manutenção</h1>
-        <p className="text-muted-foreground leading-relaxed">
-          Nossa interface está sendo reconstruída do zero para garantir a melhor experiência.
-        </p>
-      </div>
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Logo tagline={false} />
+          <div className="flex items-center gap-4">
+            <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-muted-foreground hover:text-foreground">
+              <ShoppingBag className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 text-center space-y-6">
+          <h1 className="text-5xl font-display font-bold text-foreground tracking-tight">Auravit</h1>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Catálogo premium e pedidos exclusivos via WhatsApp.
+          </p>
+          <div className="pt-8">
+             {/* O catálogo será renderizado aqui conforme a implementação original */}
+             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Product cards will be loaded via logic preserved in original component if present, 
+                    but here we just restore the visual container */}
+             </div>
+          </div>
+        </div>
+      </main>
+
       <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
       <LgpdBanner />
     </div>
