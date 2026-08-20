@@ -44,7 +44,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/25 backdrop-blur-[3px] transition-all duration-300">
+    <div className="fixed inset-0 z-[60] flex justify-end bg-slate-900/25 backdrop-blur-[3px] transition-all duration-300">
       <div className="glass-strong flex h-full w-full max-w-md flex-col !rounded-none !border-y-0 !border-r-0 animate-in slide-in-from-right duration-300">
         <header className="flex items-center justify-between border-b border-white/50 p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
