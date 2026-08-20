@@ -285,14 +285,24 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all duration-200 ${
+                        className={cn(
+                          "relative flex h-10 items-center text-sm font-medium transition-all duration-200",
+                          collapsed
+                            ? "w-10 justify-center gap-0 !p-0 mx-auto rounded-xl"
+                            : "gap-3 rounded-lg px-3",
                           active
-                            ? "!bg-[#171a1d] !text-[#f5f7f8] border-l-2 border-[#0870C9] rounded-l-none"
-                            : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]"
-                        }`}
+                            ? cn(
+                                "!bg-[#171a1d] !text-[#f5f7f8]",
+                                !collapsed && "border-l-2 border-[#0870C9] rounded-l-none",
+                              )
+                            : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]",
+                        )}
                       >
-                        <Icon className={cn("h-4 w-4", active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
-                        <span>{item.label}</span>
+                        {collapsed && active && (
+                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />
+                        )}
+                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
+                        {!collapsed && <span>{item.label}</span>}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
