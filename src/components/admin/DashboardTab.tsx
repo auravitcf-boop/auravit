@@ -131,17 +131,17 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="rounded-lg border border-border bg-card p-8 shadow-sm transition-all hover:shadow-md">
-          <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
+        <div className="rounded-xl border border-border/40 bg-card p-8 shadow-sm transition-all hover:shadow-md">
+          <header className="mb-8 flex items-end justify-between border-b border-border/40 pb-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Atividade</p>
-              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">Últimos pedidos</h3>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">Recentes</p>
+              <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">Últimos pedidos</h3>
             </div>
             <Link
               to="/admin" search={{ tab: "orders" }}
-              className="chip transition hover:text-foreground"
+              className="group inline-flex items-center gap-2 rounded-lg border border-border bg-muted/20 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/40 hover:text-foreground"
             >
-              <span className="text-[11px] font-bold uppercase tracking-widest">Ver todos</span> <ArrowRight className="h-3 w-3" />
+              Ver todos <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
             </Link>
           </header>
           {orders.length === 0 ? (

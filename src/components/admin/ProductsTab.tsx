@@ -237,17 +237,17 @@ export function ProductsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="toolbar-rail">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar produtos, categorias, marcas..."
-            className="h-9 border-border bg-muted/20 text-foreground placeholder:text-muted-foreground focus:bg-muted/30 pl-9 text-sm" />
+            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>
-          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg rounded-md transition-all border-none">
-            <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
+        <div className="flex items-center gap-3">
+          <span className="rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-[11px] font-bold text-muted-foreground shadow-inner">{filtered.length} de {products.length}</span>
+          <Button onClick={openNew} className="h-10 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
+            <Plus className="mr-2 h-4 w-4" /> Novo produto
           </Button>
         </div>
       </div>
