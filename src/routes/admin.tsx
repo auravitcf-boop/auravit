@@ -19,7 +19,9 @@ import { cn } from "@/lib/utils";
 import {
   useProducts, useClients, useOrders, useCategories, useExpenses,
 } from "@/hooks/useDb";
-import type { AdminTab } from "@/components/admin/AdminCommandPalette";
+type AdminTab =
+  | "dashboard" | "operation" | "clients" | "products"
+  | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
