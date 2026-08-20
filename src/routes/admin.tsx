@@ -286,7 +286,7 @@ function AdminSidebar({
               if (placeholder) placeholder.style.display = 'flex';
             }}
           />
-          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2f806f] text-white font-bold">A</div>
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0870C9] text-white font-bold">A</div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">AuraVit</div>
@@ -316,7 +316,7 @@ function AdminSidebar({
                         onClick={() => setTab(item.id)}
                         className={`relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all duration-200 ${
                           active
-                            ? "!bg-[#171a1d] !text-[#f5f7f8] border-l-2 border-[#2f806f] rounded-l-none"
+                            ? "!bg-[#171a1d] !text-[#f5f7f8] border-l-2 border-[#0870C9] rounded-l-none"
                             : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]"
                         }`}
                       >

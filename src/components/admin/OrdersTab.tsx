@@ -72,8 +72,8 @@ function StepIndicator({ current }: { current: number }) {
           <div className="flex flex-col items-center gap-2 relative z-10">
             <div className={cn(
               "h-9 w-9 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300",
-              i < current ? "bg-[#2f806f] text-white" : 
-              i === current ? "bg-[#2f806f] text-white ring-4 ring-[#2f806f]/20" : 
+              i < current ? "bg-[#0870C9] text-white" : 
+              i === current ? "bg-[#0870C9] text-white ring-4 ring-[#0870C9]/20" : 
               "bg-[#202428] text-[#8d99a6] border border-[#292e33]"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
@@ -88,7 +88,7 @@ function StepIndicator({ current }: { current: number }) {
           {i < steps.length - 1 && (
             <div className="flex-1 h-[2px] mx-4 bg-[#292e33] relative top-[-12px] rounded-full overflow-hidden">
               <div className={cn(
-                "h-full bg-[#2f806f] transition-all duration-500",
+                "h-full bg-[#0870C9] transition-all duration-500",
                 i < current ? "w-full" : "w-0"
               )} />
             </div>
@@ -212,13 +212,13 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d99a6]/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por número ou cliente..."
-            className="h-10 border-[#292e33] bg-[#202428] text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:ring-2 focus:ring-[#2f806f]/20 pl-10 text-sm rounded-lg transition-all" />
+            className="h-10 border-[#292e33] bg-[#202428] text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:ring-2 focus:ring-[#0870C9]/20 pl-10 text-sm rounded-lg transition-all" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-9 rounded-lg px-4 text-[10.5px] font-bold uppercase tracking-widest transition-all ${
-                filter === s ? "bg-[#171a1d] text-[#f5f7f8] border border-[#2f806f]"
+                filter === s ? "bg-[#171a1d] text-[#f5f7f8] border border-[#0870C9]"
                   : "border border-[#292e33] bg-[#202428]/40 text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8]"}`}>
               {s === "all" ? "Todos os status" : LABEL[s]}
             </button>
@@ -227,7 +227,7 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-10 bg-[#2f806f] hover:bg-[#2f806f]/90 text-white font-bold rounded-lg shadow-lg shadow-[#2f806f]/20 transition-all px-8 border-none"
+            className="h-10 bg-[#0870C9] hover:bg-[#0870C9]/90 text-white font-bold rounded-lg shadow-lg shadow-[#0870C9]/20 transition-all px-8 border-none"
           >
             <Plus className="mr-2 h-4 w-4" /> Novo pedido
           </Button>
@@ -251,7 +251,7 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-[#171a1d] border border-[#292e33] rounded-xl transition-all hover:border-[#2f806f]/40">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-[#171a1d] border border-[#292e33] rounded-xl transition-all hover:border-[#0870C9]/40">
                       <div className="flex flex-col p-6">
                         <div className="flex items-center justify-between gap-3 mb-4">
                           <div className="min-w-0">
@@ -790,7 +790,7 @@ function OrderFormDialog({
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-4 space-y-3 shadow-sm transition-all hover:border-[#2f806f]/20">
+                      <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-4 space-y-3 shadow-sm transition-all hover:border-[#0870C9]/20">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#4c9aff]/10 text-[#4c9aff] border border-[#4c9aff]/20">
@@ -807,7 +807,7 @@ function OrderFormDialog({
                     )}
                     <Section title="Dados do Cliente">
                       {createViaLink && (
-                        <div className="rounded-lg bg-[#2f806f]/10 p-4 text-[11px] leading-relaxed text-[#2f806f] border border-[#2f806f]/20 mb-2">
+                        <div className="rounded-lg bg-[#0870C9]/10 p-4 text-[11px] leading-relaxed text-[#0870C9] border border-[#0870C9]/20 mb-2">
                           <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
                         </div>
                       )}
@@ -860,7 +860,7 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-lg bg-[#2f806f]/5 border border-[#2f806f]/20 p-4 transition-all">
+                          <div className="flex items-center justify-between rounded-lg bg-[#0870C9]/5 border border-[#0870C9]/20 p-4 transition-all">
                             <div className="flex items-center gap-3">
                               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#202428] border border-[#292e33] text-[#8d99a6]/60">
                                 <User className="h-5 w-5" />
@@ -876,8 +876,8 @@ function OrderFormDialog({
                           <details className="group/new-client" open={!q.trim()}>
                             <summary className="flex items-center justify-between p-4 bg-[#202428]/20 border border-[#292e33] rounded-xl cursor-pointer hover:bg-[#202428]/40 list-none transition-all">
                               <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-lg bg-[#2f806f]/10 flex items-center justify-center">
-                                  <Plus className="h-4 w-4 text-[#2f806f]" />
+                                <div className="h-8 w-8 rounded-lg bg-[#0870C9]/10 flex items-center justify-center">
+                                  <Plus className="h-4 w-4 text-[#0870C9]" />
                                 </div>
                                 <div>
                                   <div className="text-sm font-bold text-[#f5f7f8]">Novo Cadastro</div>
@@ -947,7 +947,7 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "motoboy" 
-                                ? "border-[#2f806f] bg-[#2f806f]/10 text-[#2f806f]" 
+                                ? "border-[#0870C9] bg-[#0870C9]/10 text-[#0870C9]" 
                                 : "border-[#292e33] bg-[#171a1d] text-[#8d99a6] hover:bg-[#202428]"
                             )}
                           >
@@ -959,7 +959,7 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "standard" 
-                                ? "border-[#2f806f] bg-[#2f806f]/10 text-[#2f806f]" 
+                                ? "border-[#0870C9] bg-[#0870C9]/10 text-[#0870C9]" 
                                 : "border-[#292e33] bg-[#171a1d] text-[#8d99a6] hover:bg-[#202428]"
                             )}
                           >
@@ -1130,9 +1130,9 @@ function OrderFormDialog({
                             )}
                           </div>
 
-                          <div className="pt-4 border-t border-[#2f806f]/20 flex items-center justify-between">
+                          <div className="pt-4 border-t border-[#0870C9]/20 flex items-center justify-between">
                             <span className="text-base font-bold text-[#f5f7f8]">Total Final</span>
-                            <span className="num text-2xl font-bold text-[#2f806f]">{brl(totals.total)}</span>
+                            <span className="num text-2xl font-bold text-[#0870C9]">{brl(totals.total)}</span>
                           </div>
                         </div>
 
@@ -1192,7 +1192,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-[#2f806f] font-bold text-white hover:bg-[#2f806f]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#2f806f]/10"
+                className="h-11 min-w-[180px] rounded-lg bg-[#0870C9] font-bold text-white hover:bg-[#0870C9]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#0870C9]/10"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>

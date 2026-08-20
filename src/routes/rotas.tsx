@@ -104,7 +104,7 @@ function RotasPage() {
 
       <main className="container mx-auto max-w-3xl px-6 py-10 sm:py-16">
         <div className="mb-12 space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#2f806f]">Logística & Entregas</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#0870C9]">Logística & Entregas</p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#f5f7f8] sm:text-4xl">Minhas rotas</h1>
           <p className="text-sm leading-relaxed text-[#8d99a6]">
             Acompanhe suas entregas, detalhes de cobrança e contatos dos clientes em tempo real.
@@ -118,11 +118,11 @@ function RotasPage() {
             </div>
             <h2 className="font-display text-xl font-bold text-[#f5f7f8]">Acesso Restrito</h2>
             <p className="mt-2 text-sm text-[#8d99a6] max-w-xs mx-auto">Sua conta ainda não possui um entregador vinculado. Solicite acesso ao administrador.</p>
-            <Button asChild className="mt-8 rounded-xl bg-[#202428] border border-[#292e33] text-[#f5f7f8] hover:bg-[#2f806f] hover:text-white transition-all"><Link to="/">Voltar ao início</Link></Button>
+            <Button asChild className="mt-8 rounded-xl bg-[#202428] border border-[#292e33] text-[#f5f7f8] hover:bg-[#0870C9] hover:text-white transition-all"><Link to="/">Voltar ao início</Link></Button>
           </div>
         ) : isLoading ? (
           <div className="flex items-center gap-3 text-sm text-[#8d99a6] bg-[#171a1d] p-6 rounded-2xl border border-[#292e33]">
-            <RefreshCw className="h-4 w-4 animate-spin text-[#2f806f]" />
+            <RefreshCw className="h-4 w-4 animate-spin text-[#0870C9]" />
             Sincronizando rotas...
           </div>
         ) : routes.length === 0 ? (
@@ -146,7 +146,7 @@ function RotasPage() {
                         <h2 className="font-display text-2xl font-bold tracking-tight text-[#f5f7f8]">{r.name}</h2>
                         <div className="flex items-center gap-3">
                           <span className="inline-flex items-center gap-2 rounded-lg border border-[#292e33] bg-[#171a1d] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]">
-                            <CalendarDays className="h-3.5 w-3.5 text-[#2f806f]" />
+                            <CalendarDays className="h-3.5 w-3.5 text-[#0870C9]" />
                             {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                           </span>
                           <span className="rounded-lg bg-[#36d98b]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#36d98b] ring-1 ring-[#36d98b]/20">
