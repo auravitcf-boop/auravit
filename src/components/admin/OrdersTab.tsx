@@ -631,7 +631,7 @@ function OrderFormDialog({
       .find(r => {
         const reg = normalizeText(r.region!);
         if (normalizeText(r.city) !== normalizedCity) return false;
-        return fullAddressText.includes(reg) || normalizedNeighborhood.includes(reg);
+        return normalizedNeighborhood === reg || normalizedNeighborhood.includes(reg) || fullAddressText.includes(reg);
       });
 
     if (regionalOverride) return regionalOverride.fee;
