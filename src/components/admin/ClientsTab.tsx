@@ -158,7 +158,7 @@ export function ClientsTab() {
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
           </div>
         ) : (
-          <ul className="divide-y divide-border/50">
+          <ul className="divide-y divide-border/20">
             {filtered.map((c) => (
               <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-[#22262B]">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-input text-sm font-bold text-muted-foreground">

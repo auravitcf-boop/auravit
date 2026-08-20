@@ -133,7 +133,7 @@ export function OrderMessageDialog({
             <DialogTitle className="font-display text-xl text-foreground">Mensagem do pedido</DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 space-y-4 overflow-y-auto bg-background p-6 text-foreground">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-card p-6 text-foreground">
             {editing ? (
               <div className="space-y-2">
                 <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -142,7 +142,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] border-border bg-input font-mono text-xs text-foreground rounded-md"
+                  className="min-h-[240px] border-border bg-[#121519] font-mono text-xs text-foreground rounded-md"
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
@@ -172,7 +172,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] border-border bg-input text-sm text-foreground rounded-md"
+                  className="min-h-[280px] border-border bg-[#121519] text-sm text-foreground rounded-md"
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.

@@ -203,7 +203,7 @@ export function CategoriesTab() {
         {rows.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
         ) : (
-          <ul className="divide-y divide-border/50">
+          <ul className="divide-y divide-border/20">
             {rows.map((r) => {
               const isOpen = expanded.has(r.name);
               const subList = subsByCategory.get(r.name) ?? [];
