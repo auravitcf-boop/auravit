@@ -645,61 +645,80 @@ function CustomFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
+      <DialogContent className="admin-shell-content max-w-lg border border-[#282D33] bg-[#15171A]">
+        <DialogHeader className="border-b border-[#282D33] p-6">
+          <DialogTitle className="text-white">{initial ? "Editar follow-up" : "Novo follow-up"}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
-          <div>
-            <Label>Cliente existente</Label>
+        <div className="space-y-4 p-6">
+          <div className="space-y-1.5">
+            <Label className="text-[#A7ADB5]">Cliente existente</Label>
             <select
               value={clientId}
               onChange={(e) => pickClient(e.target.value)}
-              className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+              className="h-9 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] outline-none transition-colors"
             >
-              <option value="">— Novo contato —</option>
+              <option value="" className="bg-[#15171A]">— Novo contato —</option>
               {clients.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id} className="bg-[#15171A]">{c.name}</option>
               ))}
             </select>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label>Nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-[#A7ADB5]">Nome</Label>
+              <Input 
+                value={name} 
+                onChange={(e) => setName(e.target.value)} 
+                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6]"
+              />
             </div>
-            <div>
-              <Label>WhatsApp</Label>
-              <Input value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 90000-0000" />
+            <div className="space-y-1.5">
+              <Label className="text-[#A7ADB5]">WhatsApp</Label>
+              <Input 
+                value={phone} 
+                onChange={(e) => setPhone(maskPhone(e.target.value))} 
+                placeholder="(11) 90000-0000" 
+                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6]"
+              />
             </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label>Data do contato</Label>
-              <Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-[#A7ADB5]">Data do contato</Label>
+              <Input 
+                type="date" 
+                value={dueAt} 
+                onChange={(e) => setDueAt(e.target.value)} 
+                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] [color-scheme:dark]"
+              />
             </div>
-            <div>
-              <Label>Modelo padrão</Label>
+            <div className="space-y-1.5">
+              <Label className="text-[#A7ADB5]">Modelo padrão</Label>
               <select
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
-                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-white focus:border-[#3B82F6] outline-none transition-colors"
               >
-                <option value="">— Primeiro modelo —</option>
+                <option value="" className="bg-[#15171A]">— Primeiro modelo —</option>
                 {templates.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
+                  <option key={t.id} value={t.id} className="bg-[#15171A]">{t.name}</option>
                 ))}
               </select>
             </div>
           </div>
-          <div>
-            <Label>Observação</Label>
-            <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="space-y-1.5">
+            <Label className="text-[#A7ADB5]">Observação</Label>
+            <Textarea 
+              rows={3} 
+              value={note} 
+              onChange={(e) => setNote(e.target.value)} 
+              className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] resize-none"
+            />
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave}>Salvar</Button>
+        <DialogFooter className="border-t border-[#282D33] p-6">
+          <Button variant="ghost" className="text-[#A7ADB5] hover:text-white" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6" onClick={handleSave}>Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
