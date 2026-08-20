@@ -21,6 +21,7 @@ import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
   component: Index,
