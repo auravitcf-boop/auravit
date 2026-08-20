@@ -53,15 +53,15 @@ function ObrigadoPage() {
       : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60 bg-white/90 sticky top-0 z-30 backdrop-blur-md">
+    <div className="page-aurora min-h-screen text-foreground">
+      <header className="glass-surface sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao início">
             <Logo />
           </Link>
           <Link
             to="/minha-conta"
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition hover:bg-white/70 hover:text-foreground"
           >
             Minha conta
           </Link>
@@ -70,10 +70,11 @@ function ObrigadoPage() {
 
       <main className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-2xl">
-          <div className="bg-card border border-border rounded-lg p-8 text-center animate-fade-in md:p-12 shadow-sm">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary shadow-lg shadow-primary/20">
+          <div className="glass-strong rounded-[32px] p-8 text-center animate-fade-in md:p-12">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary shadow-[0_20px_40px_-18px_rgba(8,112,201,0.9)]">
               <CheckCircle2 className="h-10 w-10 text-primary-foreground" strokeWidth={2.5} />
             </div>
+
 
             <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               Pedido confirmado!
