@@ -4,6 +4,8 @@ import {
   CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
   DropdownMenuContent,
