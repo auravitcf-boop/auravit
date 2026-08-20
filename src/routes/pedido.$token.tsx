@@ -180,17 +180,23 @@ function OrderLinkPage() {
             {mobileSummaryOpen && (
               <div className="border-t border-slate-200 px-4 py-4">
                 {summaryRows}
-                <ul className="mt-4 space-y-2 border-t border-slate-200 pt-4">
-                  {order.items.map((item, idx) => (
-                    <li key={idx} className="flex items-start justify-between gap-3 text-[13px]">
-                      <span className="min-w-0 text-muted-foreground">
-                        <span className="mr-1.5 font-semibold text-foreground">{item.quantity}x</span>
-                        {item.name} · {item.variant === 'unit' ? 'Ampola' : 'Caixa'}
-                      </span>
+                <ul className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                  {enrichedItems.map((item, idx) => (
+                    <li key={idx} className="flex items-center gap-3 text-[13px]">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                        {item.product?.image ? (
+                          <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                        ) : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-foreground">{item.productName}</p>
+                        <p className="text-[11px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
+                      </div>
                       <span className="shrink-0 tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
                     </li>
                   ))}
                 </ul>
+
               </div>
             )}
           </div>
