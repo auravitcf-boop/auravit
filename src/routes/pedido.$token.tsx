@@ -70,7 +70,19 @@ function OrderLinkPage() {
     });
   }, [token]);
 
+  const enrichedItems = useMemo(() => {
+    if (!order) return [];
+    return order.items.map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      const storedName = item.name || "";
+      const productName = product?.name || storedName.split(" · ")[0] || storedName;
+      const variantLabel = item.variant === 'unit' ? 'Ampola' : 'Caixa';
+      return { ...item, product, productName, variantLabel };
+    });
+  }, [order, products]);
+
   const isCredit = paymentMethod === 'cartao';
+
 
   const installmentValue = useMemo(() => {
     if (!order || !isCredit || !settings) return 0;
