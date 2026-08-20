@@ -201,7 +201,7 @@ export function CategoriesTab() {
 
       <div className="surface overflow-hidden !bg-card !border-border !rounded-lg shadow-sm">
         {rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
         ) : (
           <ul className="divide-y divide-border/20">
             {rows.map((r) => {

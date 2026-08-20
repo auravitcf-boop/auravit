@@ -184,7 +184,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="bg-card/50 backdrop-blur-xl border border-border/40 space-y-8 rounded-2xl p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+        <div className="bg-card/50 backdrop-blur-xl border border-border/40 space-y-8 rounded-2xl p-5 sm:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
           <div className="flex items-center justify-between border-b border-border/40 pb-6">
             <h3 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -197,7 +197,7 @@ export function RoutesTab() {
             </Button>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-5 sm:gap-8 md:grid-cols-3">
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Entregador Responsável</Label>
               <select className={cn(selectCls, "h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20")} value={delivererId} onChange={(e) => setDelivererId(e.target.value)}>
@@ -242,7 +242,7 @@ export function RoutesTab() {
             <div className="space-y-4">
               {stops.map((s, i) => (
                 <div key={i} className="group relative overflow-hidden rounded-2xl border border-border/40 bg-muted/5 p-6 transition-all hover:border-border hover:shadow-md animate-in fade-in slide-in-from-right-4 duration-300">
-                  <div className="grid gap-6 md:grid-cols-2">
+                  <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Cliente</Label>
                       <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
@@ -256,7 +256,7 @@ export function RoutesTab() {
                     <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Endereço de Entrega</Label>
                     <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" />
                   </div>
-                  <div className="mt-4 grid gap-6 md:grid-cols-3 items-end">
+                  <div className="mt-4 grid gap-4 sm:gap-6 md:grid-cols-3 items-end">
                     <div className="space-y-2">
                       <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Valor (R$)</Label>
                       <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20 num" type="number" step="0.01" value={s.amount}

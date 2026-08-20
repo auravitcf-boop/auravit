@@ -253,7 +253,7 @@ export function OrderMessageDropdown({
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-4 sm:p-6">
             <Button 
               variant="ghost" 
               onClick={() => { setIsAdding(false); setEditingTemplate(null); }} 

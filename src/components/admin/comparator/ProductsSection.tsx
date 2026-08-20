@@ -65,11 +65,11 @@ export function ProductsSection() {
 
       <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {productsQ.isLoading ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Carregando produtos…</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Carregando produtos…</div>
         ) : productsQ.isError ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
         ) : rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
             {q.trim() ? "Nenhum produto encontrado para a busca." : "Nenhum produto no catálogo."}
           </div>
 

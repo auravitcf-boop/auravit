@@ -120,11 +120,11 @@ export function StoresSection() {
 
       <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {storesQ.isLoading ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Carregando lojas…</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Carregando lojas…</div>
         ) : storesQ.isError ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
         ) : rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
             {q.trim() || cityFilter !== "all" ? "Nenhuma loja para os filtros atuais." : "Nenhuma loja cadastrada."}
           </div>
 

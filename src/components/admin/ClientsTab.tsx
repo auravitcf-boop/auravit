@@ -136,7 +136,7 @@ export function ClientsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 border-b border-border/40 pb-5 sm:pb-6">
         <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
@@ -153,7 +153,7 @@ export function ClientsTab() {
 
       <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
         {filtered.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
           </div>
         ) : (
@@ -318,7 +318,7 @@ export function ClientsTab() {
                 </Button>
                 <Button 
                   onClick={save} 
-                  className="h-11 min-w-[180px] rounded-md bg-primary hover:bg-primary/90 font-bold text-primary-foreground transition-all shadow-lg border-none"
+                  className="h-11 w-full sm:w-auto sm:min-w-[180px] rounded-md bg-primary hover:bg-primary/90 font-bold text-primary-foreground transition-all shadow-lg border-none"
                 >
                   {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
                 </Button>

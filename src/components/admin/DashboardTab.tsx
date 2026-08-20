@@ -136,7 +136,7 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-8 shadow-sm transition-all hover:shadow-md">
+        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-5 sm:p-8 shadow-sm transition-all hover:shadow-md">
           <header className="mb-8 flex items-end justify-between border-b border-[#292e33] pb-6">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#8d99a6]/40">Recentes</p>

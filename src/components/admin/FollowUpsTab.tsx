@@ -214,7 +214,7 @@ function Section({
     <div className="space-y-3">
       <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{title}</h3>
       {items.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-muted/10 rounded-lg">{emptyLabel}</div>
+        <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-muted/10 rounded-lg">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
           {items.map((r) => (
@@ -529,7 +529,7 @@ function ManageTemplatesDialog({
           )}
         </div>
 
-        <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-4 sm:p-6">
 
           <Button 
             variant="ghost" 

@@ -237,7 +237,7 @@ export function ProductsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 border-b border-border/40 pb-5 sm:pb-6">
         <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
@@ -263,7 +263,7 @@ export function ProductsTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</div>
+        <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => {
@@ -361,7 +361,7 @@ export function ProductsTab() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-border bg-card p-0 shadow-2xl rounded-2xl">
-          <DialogHeader className="border-b border-border/40 bg-card/50 backdrop-blur-xl p-8">
+          <DialogHeader className="border-b border-border/40 bg-card/50 backdrop-blur-xl p-5 sm:p-8">
             <div className="flex items-center justify-between">
               <DialogTitle className="flex items-center gap-4 text-2xl font-bold tracking-tight text-foreground">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary shadow-sm">
@@ -380,7 +380,7 @@ export function ProductsTab() {
                 <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Informações Básicas</h3>
               </div>
               
-              <div className="grid gap-8 md:grid-cols-2">
+              <div className="grid gap-5 sm:gap-8 md:grid-cols-2">
                 <div className="space-y-6">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Nome do Produto</Label>
@@ -392,7 +392,7 @@ export function ProductsTab() {
                     />
                   </div>
                   
-                  <div className="grid gap-6 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Categoria</Label>
                       <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
@@ -435,13 +435,13 @@ export function ProductsTab() {
                 <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Comercial & Preços</h3>
               </div>
               
-              <div className="bg-muted/5 border border-border/40 rounded-2xl p-8 shadow-inner space-y-8">
+              <div className="bg-muted/5 border border-border/40 rounded-2xl p-5 sm:p-8 shadow-inner space-y-8">
                 <div className="space-y-6">
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="h-4 w-4 text-primary" />
                     <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Venda por Caixa (Padrão)</h4>
                   </div>
-                  <div className="grid gap-6 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                     <MoneyField label="Custo da Caixa (R$)" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
                     <MoneyField label="Preço de Venda (R$)" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
                   </div>
@@ -469,7 +469,7 @@ export function ProductsTab() {
                       <LayoutList className="h-4 w-4 text-emerald-400" />
                       <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Venda Fracionada</h4>
                     </div>
-                    <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                       <MoneyField label="Custo da Ampola (R$)" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
                       <MoneyField label="Preço da Ampola (R$)" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
                     </div>
@@ -500,8 +500,8 @@ export function ProductsTab() {
                 <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Logística & Estoque</h3>
               </div>
               
-              <div className="bg-muted/5 border border-border/40 rounded-2xl p-8 shadow-inner space-y-8">
-                <div className="grid gap-8 sm:grid-cols-2">
+              <div className="bg-muted/5 border border-border/40 rounded-2xl p-5 sm:p-8 shadow-inner space-y-8">
+                <div className="grid gap-5 sm:gap-8 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Tipo de Disponibilidade</Label>
                     <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>

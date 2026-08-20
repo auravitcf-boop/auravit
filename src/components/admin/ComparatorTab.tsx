@@ -108,7 +108,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
       </div>
 
       {emptyState && (
-        <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-border bg-card p-6 sm:p-8 text-center text-sm text-muted-foreground">
           <div className="font-display text-lg text-foreground">Comece pelo básico</div>
           <p className="mt-2">
             Cadastre <button className="underline" onClick={() => onGo("cities")}>cidades</button>,
