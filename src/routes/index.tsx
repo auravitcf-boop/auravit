@@ -1,14 +1,16 @@
 /**
- * Execute esta instrucao no projeto: Melhore toda a estética da interface, aplicando princípios modernos de UI/UX para criar uma experiência visual premium, sofisticada, limpa e profissional.
+ * Execute esta instrucao no projeto: Faça uma AUDITORIA COMPLETA dos temas visuais por rota e corrija qualquer inconsistência.
  *
- * ### REGRA PRINCIPAL — MANTER CHARCOAL DARK
- * O sistema deve continuar obrigatoriamente no design system Charcoal Dark atual.
- * Não quero: Tema azul, Tema roxo, Tema preto puro, Gradientes coloridos, Visual neon, Visual glassmorphism exagerado, Cards excessivamente arredondados, Interface genérica de SaaS, Retorno ao modelo visual antigo.
- * A evolução deve acontecer dentro do Charcoal Dark, não através da criação de outro tema.
+ * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
+ * As seguintes rotas DEVEM utilizar exclusivamente o tema claro da AuraVit:
+ * * `/homepage` (index), `/checkout`, `/minha-conta`, `/obrigado`, `/privacidade`, `/auth`
  *
- * ### DIREÇÃO VISUAL
- * Refine a interface utilizando: Espaçamento mais consistente e bem distribuído, Hierarquia visual clara, Tipografia moderna e elegante, Pesos tipográficos bem definidos, Contraste equilibrado, Bordas sutis, Sombras discretas, Ícones consistentes, Alinhamentos precisos, Densidade visual profissional, Estados de hover, focus, active e disabled bem definidos, Componentes visualmente coerentes entre si.
- * O resultado deve transmitir a sensação de um software premium, maduro e bem projetado, sem parecer exageradamente decorativo.
+ * ## 2. PÁGINAS COM TEMA CHARCOAL DARK
+ * Somente as seguintes áreas devem utilizar o tema escuro:
+ * * `/admin`, `/rotas`
+ *
+ * ## 3. REGRA ABSOLUTA
+ * Não misture os dois temas. O preto, grafite e superfícies escuras NÃO devem aparecer nas páginas públicas.
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
@@ -63,7 +65,7 @@ function Index() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-white/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Logo tagline={false} />
           <div className="flex items-center gap-4">
