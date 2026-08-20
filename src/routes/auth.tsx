@@ -274,8 +274,8 @@ function AuthPage() {
               className="flex-1 h-[52px] bg-gradient-to-r from-[#0870C9] to-[#0ea5e9] text-white hover:opacity-90 active:scale-[0.98] transition-all font-bold text-[15px] shadow-[0_8px_20px_rgba(8,112,201,0.25)] rounded-full gap-2.5 border-0"
             >
               {mode === "login" ? <><LogIn className="h-5 w-5" /> Entrar</> :
-                mode === "signup" ? <><UserPlus className="h-5 w-5" /> Criar conta</> :
-                  <><Truck className="h-5 w-5" /> Acessar Rotas</>}
+                <><UserPlus className="h-5 w-5" /> Criar conta</>}
+
             </Button>
             
             <Button 
