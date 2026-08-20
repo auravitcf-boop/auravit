@@ -292,7 +292,7 @@ function AdminSidebar({
                       <SidebarMenuButton
                         isActive={active}
                         tooltip={item.label}
-                        onClick={() => setTab(item.id)}
+                        onClick={() => handleSelect(item.id)}
                         className={cn(
                           "relative flex h-10 items-center text-sm font-medium transition-all duration-200",
                           collapsed
