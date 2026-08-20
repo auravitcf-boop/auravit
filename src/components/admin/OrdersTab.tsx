@@ -1105,68 +1105,68 @@ function OrderFormDialog({
                               <div className="flex items-center gap-2 animate-in fade-in zoom-in-95">
                                 <div className="relative flex-1">
                                   {dt === "amount" ? (
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--muted-foreground)]">R$</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8d99a6]">R$</span>
                                   ) : (
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--muted-foreground)]">%</span>
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8d99a6]">%</span>
                                   )}
-                                  <Input 
-                                    type="number" 
-                                    value={dv || ""} 
-                                    onChange={(e) => setDv(Number(e.target.value))}
-                                    className={cn(
-                                      "h-10 border-border bg-muted/10 text-xs text-foreground transition-all focus:bg-muted/20",
-                                      dt === "amount" ? "pl-9" : "pr-9"
-                                    )} 
-                                  />
+                                    <Input 
+                                      type="number" 
+                                      value={dv || ""} 
+                                      onChange={(e) => setDv(Number(e.target.value))}
+                                      className={cn(
+                                        "h-10 border-[#292e33] bg-[#202428] text-xs text-[#f5f7f8] transition-all focus:bg-[#202428]/80",
+                                        dt === "amount" ? "pl-9" : "pr-9"
+                                      )} 
+                                    />
                                 </div>
                               </div>
                             )}
 
                             {totals.discountAmount > 0 && (
-                              <div className="flex items-center justify-between text-sm text-[var(--destructive)]">
+                              <div className="flex items-center justify-between text-sm text-[#ff4c4c]">
                                 <span>Desconto aplicado</span>
                                 <span className="num font-bold">-{brl(totals.discountAmount)}</span>
                               </div>
                             )}
                           </div>
 
-                          <div className="pt-4 border-t border-primary/20 flex items-center justify-between">
-                            <span className="text-base font-bold text-foreground">Total Final</span>
-                            <span className="num text-2xl font-bold text-primary">{brl(totals.total)}</span>
+                          <div className="pt-4 border-t border-[#2f806f]/20 flex items-center justify-between">
+                            <span className="text-base font-bold text-[#f5f7f8]">Total Final</span>
+                            <span className="num text-2xl font-bold text-[#2f806f]">{brl(totals.total)}</span>
                           </div>
                         </div>
 
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Observações do Pedido</Label>
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Observações do Pedido</Label>
                           <Textarea 
                             value={notes} 
                             onChange={(e) => setNotes(e.target.value)} 
                             placeholder="Adicione observações importantes sobre o pedido ou entrega..." 
-                            className="h-24 bg-muted/10 border-border text-foreground transition-all focus:bg-muted/20 resize-none" 
+                            className="h-24 bg-[#202428] border-[#292e33] text-[#f5f7f8] transition-all focus:bg-[#202428]/80 resize-none" 
                           />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Status do Pedido</Label>
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Status do Pedido</Label>
                             <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                              <SelectTrigger className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20">
+                              <SelectTrigger className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="border-border bg-popover ">
+                              <SelectContent className="border-[#292e33] bg-[#14171a] ">
                                 {STATUSES.map(s => (
-                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-accent focus:text-foreground">{ORDER_STATUS_LABEL[s]}</SelectItem>
+                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-[#202428] focus:text-[#f5f7f8] text-[#8d99a6]">{ORDER_STATUS_LABEL[s]}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Data do Pedido</Label>
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Data do Pedido</Label>
                             <Input 
                               type="datetime-local" 
                               value={orderDate} 
                               onChange={(e) => setOrderDate(e.target.value)}
-                              className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" 
+                              className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" 
                             />
                           </div>
                         </div>
