@@ -77,6 +77,11 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   ]},
 ];
 
+/** Padrão único de ícone/caixa para toda a navegação do admin. */
+const NAV_ICON = "h-[18px] w-[18px] shrink-0";
+const NAV_ICON_SLOT = "flex h-10 w-10 shrink-0 items-center justify-center";
+
+
 export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje." },
   operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Acompanhe em tempo real os pedidos, entregadores e pagamentos de hoje." },
