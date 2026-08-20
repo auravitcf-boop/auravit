@@ -234,10 +234,8 @@ function AuthPage() {
                 <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : mode === "login" ? (
                 <><LogIn className="h-5 w-5" /> Entrar</>
-              ) : mode === "signup" ? (
-                <><UserPlus className="h-5 w-5" /> Criar conta</>
               ) : (
-                <><Truck className="h-5 w-5" /> Acessar Rotas</>
+                <><UserPlus className="h-5 w-5" /> Criar conta</>
               )}
             </Button>
             
