@@ -113,7 +113,6 @@ export function StopCard({
 
           {paymentMethod === "cartao" && (
             <div className="mt-5 overflow-hidden rounded-xl border border-[#292e33] bg-[#202428]/20 p-4">
-              <div>
                 <div>
                   <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
                     <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
