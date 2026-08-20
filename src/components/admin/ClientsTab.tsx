@@ -160,7 +160,7 @@ export function ClientsTab() {
         ) : (
           <ul className="divide-y divide-border/20">
             {filtered.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-[#22262B]">
+              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-accent/40">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-input text-sm font-bold text-muted-foreground">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>

@@ -74,7 +74,7 @@ function StepIndicator({ current }: { current: number }) {
               "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
               i < current ? "bg-[#3B82F6] text-white" : 
               i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
-              "bg-input text-muted-foreground border border-border"
+              "bg-[#121519] text-muted-foreground border border-border"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
@@ -215,14 +215,14 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-input text-foreground placeholder:text-muted-foreground/50 focus:bg-input pl-9 text-sm" />
+            className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground/50 focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#3B82F6] text-white"
-                  : "border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+                  : "border border-border bg-[#121519] text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -239,7 +239,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-input !rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-[#121519] !rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
@@ -259,7 +259,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-input border border-border font-bold text-xs text-muted-foreground">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-border font-bold text-xs text-muted-foreground">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -296,7 +296,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-[#121519] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (

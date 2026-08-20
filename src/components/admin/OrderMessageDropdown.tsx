@@ -151,7 +151,7 @@ export function OrderMessageDropdown({
                     <span className="truncate flex-1">{t.name}</span>
                   </DropdownMenuItem>
                   
-                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-popover rounded-lg p-0.5 border border-border shadow-sm">
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-card rounded-lg p-0.5 border border-border shadow-sm">
                     <button 
                       onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
                       className="p-1.5 text-muted-foreground hover:text-primary transition-colors"
@@ -193,7 +193,7 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-background p-0 shadow-2xl">
+        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
           <DialogHeader className="border-b border-border bg-card p-6">
             <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -211,7 +211,7 @@ export function OrderMessageDropdown({
                   value={editingTemplate ? editingTemplate.name : newName}
                   onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                   placeholder="Ex: Confirmação de Entrega"
-                  className="h-11 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all"
+                  className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all"
                 />
               </div>
 
@@ -224,7 +224,7 @@ export function OrderMessageDropdown({
                   value={editingTemplate ? editingTemplate.content : newContent}
                   onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                   placeholder="Olá {cliente}, seu pedido..."
-                  className="min-h-[160px] bg-input border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all p-4"
+                  className="min-h-[160px] bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all p-4"
                 />
               </div>
 
@@ -243,7 +243,7 @@ export function OrderMessageDropdown({
                         const curr = editingTemplate ? editingTemplate.content : newContent;
                         setter(curr + v);
                       }}
-                      className="px-2.5 py-1 rounded-md bg-input border border-border text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
+                      className="px-2.5 py-1 rounded-md bg-[#121519] border border-border text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
                     >
                       {v}
                     </button>
