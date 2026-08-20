@@ -118,7 +118,7 @@ function CheckoutPage() {
 
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
-  const installments = 1;
+  const [installments, setInstallments] = useState(1);
 
   // Persistência dos dados do comprador
   useEffect(() => {
@@ -230,10 +230,11 @@ function CheckoutPage() {
   const total = subtotal + shipping;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
-  const creditFeeRate = useMemo(() => {
-    const rate = Number((appSettings as any)?.[`feeCredit${installments}x`] ?? 0);
+  const feeRateFor = (n: number) => {
+    const rate = Number((appSettings as any)?.[`feeCredit${n}x`] ?? 0);
     return Number.isFinite(rate) ? rate : 0;
-  }, [appSettings]);
+  };
+  const creditFeeRate = useMemo(() => feeRateFor(installments), [appSettings, installments]);
 
   const isCredit = paymentMethod === "cartao";
   const payableTotal = useMemo(() => {
@@ -242,6 +243,13 @@ function CheckoutPage() {
   }, [isCredit, creditFeeRate, total]);
   const creditSurcharge = Math.max(0, payableTotal - total);
   const installmentValue = payableTotal / Math.max(1, installments);
+
+  /** Simulação de parcelas com a taxa da operadora configurada em Configurações → Taxas. */
+  const priceFor = (n: number) => {
+    const rate = feeRateFor(n);
+    const t = rate > 0 ? total / (1 - rate / 100) : total;
+    return { rate, totalWithFee: t, perInstallment: t / n };
+  };
 
   const shippingLabel = shippingMethod === "motoboy" ? "Entrega por motoboy" : "Envio por transportadora";
   const shippingEta = shippingMethod === "motoboy" ? "Combinado no WhatsApp" : "Rastreio em até 48h após a confirmação";
@@ -321,7 +329,7 @@ function CheckoutPage() {
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
         `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingPriceLabel})`,
-        ...(isCredit && creditSurcharge > 0 ? [`Acréscimo cartão: ${brl(creditSurcharge)}`, `Total no crédito: ${brl(payableTotal)}`] : []),
+        ...(isCredit && creditSurcharge > 0 ? [`Acréscimo cartão (${installments}x): ${brl(creditSurcharge)}`, `Total no crédito: ${brl(payableTotal)}`] : []),
       ].join("\n");
 
       const created = await createOrder({
@@ -359,7 +367,7 @@ function CheckoutPage() {
         },
       }).catch(console.error);
 
-      const paymentLabel = paymentMethod === "pix" ? "Pix" : "Cartão de crédito";
+      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installments}x de ${brl(installmentValue)})`;
 
       let message = "";
       const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
@@ -594,6 +602,40 @@ function CheckoutPage() {
                       description="Pagamento com cartão, combinado no atendimento"
                       right={creditSurcharge > 0 && isCredit ? `+ ${brl(creditSurcharge)}` : undefined}
                     />
+
+                    {isCredit && (
+                      <div className="animate-in fade-in slide-in-from-top-1 rounded-xl border border-border bg-card p-4 duration-200">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Em quantas vezes?</p>
+                        <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
+                            const { rate, totalWithFee, perInstallment } = priceFor(n);
+                            const selected = installments === n;
+                            return (
+                              <button
+                                key={n}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                onClick={() => setInstallments(n)}
+                                className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
+                                  selected ? "border-primary bg-primary/5" : "border-transparent hover:bg-muted/60"
+                                }`}
+                              >
+                                <span className="tabular-nums text-foreground">
+                                  {n}x de {brl(perInstallment)}
+                                </span>
+                                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                                  {rate > 0 ? `taxa ${rate.toFixed(2).replace(".", ",")}% · ${brl(totalWithFee)}` : "sem juros"}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                          Os valores no crédito já incluem a taxa da operadora. No Pix o total permanece {brl(total)}.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-6 flex items-start gap-3 rounded-xl bg-muted/70 p-4">
@@ -660,14 +702,14 @@ function CheckoutPage() {
                     </ReviewBlock>
 
                     <ReviewBlock title="Pagamento" onEdit={() => goTo(3)}>
-                      <p className="text-sm text-muted-foreground">{isCredit ? "Cartão de crédito" : "Pix"}</p>
+                      <p className="text-sm text-muted-foreground">{isCredit ? `Cartão de crédito · ${installments}x de ${brl(installmentValue)}` : "Pix"}</p>
                     </ReviewBlock>
 
                     <div className="rounded-xl border border-border bg-muted/50 p-5">
                       <div className="space-y-2 text-sm">
                         <Row label="Subtotal" value={brl(subtotal)} />
                         <Row label="Frete" value={shippingPriceLabel} />
-                        {isCredit && creditSurcharge > 0 && <Row label="Taxa do cartão" value={`+ ${brl(creditSurcharge)}`} />}
+                        {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                       </div>
                       <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
                         <span className="text-sm font-medium text-muted-foreground">Total</span>
@@ -717,7 +759,7 @@ function CheckoutPage() {
                 <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
-                  {isCredit && creditSurcharge > 0 && <Row label="Taxa do cartão" value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                 </div>
 
                 <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
@@ -752,7 +794,7 @@ function CheckoutPage() {
                 <div className="mt-3 space-y-1.5 border-t border-border pt-3">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
-                  {isCredit && creditSurcharge > 0 && <Row label="Taxa do cartão" value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                 </div>
               </div>
             )}
