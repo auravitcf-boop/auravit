@@ -1137,10 +1137,19 @@ export type Database = {
       confirm_order_by_token: {
         Args: {
           _address: string
+          _cep?: string
+          _city?: string
+          _complement?: string
+          _cpf?: string
+          _email?: string
           _installments: number
           _name: string
+          _neighborhood?: string
+          _number?: string
           _payment_method: string
           _phone: string
+          _state?: string
+          _street?: string
           _token: string
         }
         Returns: Json

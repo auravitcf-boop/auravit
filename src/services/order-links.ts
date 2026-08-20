@@ -48,6 +48,15 @@ export async function confirmOrderLink(token: string, clientData: {
     _payment_method: clientData.paymentMethod,
     _installments: clientData.installments ?? 1,
     _address: address,
+    _email: clientData.email ?? "",
+    _cpf: clientData.cpf ?? "",
+    _cep: clientData.cep ?? "",
+    _street: clientData.street ?? "",
+    _number: clientData.number ?? "",
+    _complement: clientData.complement ?? "",
+    _neighborhood: clientData.neighborhood ?? "",
+    _city: clientData.city ?? "",
+    _state: clientData.state ?? "",
   } as any);
 
   if (error) throw error;
