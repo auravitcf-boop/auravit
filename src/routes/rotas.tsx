@@ -73,11 +73,11 @@ function RotasPage() {
   if (routeId && hasExpired) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
-        <div className="bg-[#1B1E22] border border-white/10 max-w-sm rounded-lg p-10 shadow-2xl">
+        <div className="bg-card border border-border max-w-sm rounded-lg p-10 shadow-xl">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
           <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>
-          <Button asChild variant="outline" className="mt-6 w-full rounded-lg bg-[#3B82F6] text-white hover:bg-[#3B82F6]/90 border-0 font-bold transition-all"><Link to="/">Voltar ao início</Link></Button>
+          <Button asChild variant="outline" className="mt-6 w-full rounded-md bg-primary text-primary-foreground hover:opacity-90 border-0 font-bold transition-all"><Link to="/">Voltar ao início</Link></Button>
         </div>
       </div>
     );
@@ -87,15 +87,15 @@ function RotasPage() {
 
   return (
     <div className="min-h-screen rotas-shell admin-shell">
-      <header className="border-b border-white/5 bg-[#1B1E22] sticky top-0 z-30 shadow-lg">
+      <header className="border-b border-border bg-card sticky top-0 z-30 shadow-sm">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col items-end">
-              <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Entregador</span>
-              <span className="text-xs font-medium text-white/80">{me?.name ?? (session?.user?.email || "Acesso via Link")}</span>
+              <span className="text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest">Entregador</span>
+              <span className="text-xs font-medium text-foreground">{me?.name ?? (session?.user?.email || "Acesso via Link")}</span>
             </div>
-            <div className="h-9 w-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/40">
+            <div className="h-9 w-9 rounded-md bg-muted/50 border border-border flex items-center justify-center text-muted-foreground/50">
               <UserRound className="h-4 w-4" />
             </div>
           </div>
@@ -104,34 +104,34 @@ function RotasPage() {
 
       <main className="container mx-auto max-w-3xl px-4 py-10">
         <div className="mb-10">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/20 mb-1">Logística</p>
-          <h1 className="font-display text-3xl font-bold text-white">Minhas rotas</h1>
-          <p className="mt-2 text-sm text-white/40">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30 mb-1">Logística</p>
+          <h1 className="font-display text-3xl font-bold text-foreground">Minhas rotas</h1>
+          <p className="mt-2 text-sm text-muted-foreground/60">
             Acompanhe e gerencie suas entregas do dia.
           </p>
         </div>
 
         {!me && !isPublicView && !isAdmin ? (
-          <div className="surface rounded-lg p-12 text-center border-dashed border-white/5">
-            <div className="h-16 w-16 bg-white/[0.04] border border-white/5 rounded-lg flex items-center justify-center mx-auto mb-6">
-              <Lock className="h-8 w-8 text-white/20" />
+          <div className="surface rounded-lg p-12 text-center border-dashed border-border bg-card">
+            <div className="h-16 w-16 bg-muted/30 border border-border rounded-lg flex items-center justify-center mx-auto mb-6">
+              <Lock className="h-8 w-8 text-muted-foreground/30" />
             </div>
-            <h2 className="font-display text-xl font-bold text-white">Acesso Restrito</h2>
-            <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">Sua conta ainda não possui um entregador vinculado. Solicite acesso ao administrador.</p>
-            <Button asChild variant="outline" className="mt-8 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"><Link to="/">Voltar ao início</Link></Button>
+            <h2 className="font-display text-xl font-bold text-foreground">Acesso Restrito</h2>
+            <p className="mt-2 text-sm text-muted-foreground/50 max-w-xs mx-auto">Sua conta ainda não possui um entregador vinculado. Solicite acesso ao administrador.</p>
+            <Button asChild variant="outline" className="mt-8 rounded-md bg-muted/50 border border-border text-foreground hover:bg-muted transition-all"><Link to="/">Voltar ao início</Link></Button>
           </div>
         ) : isLoading ? (
-          <div className="flex items-center gap-3 text-sm text-white/40 bg-white/[0.04] p-6 rounded-lg border border-white/5">
-            <RefreshCw className="h-4 w-4 animate-spin text-white/40" />
+          <div className="flex items-center gap-3 text-sm text-muted-foreground/60 bg-muted/30 p-6 rounded-lg border border-border">
+            <RefreshCw className="h-4 w-4 animate-spin text-muted-foreground/40" />
             Sincronizando rotas...
           </div>
         ) : routes.length === 0 ? (
-          <div className="surface rounded-lg p-12 text-center border-dashed border-white/5">
-            <div className="h-16 w-16 bg-white/[0.04] border border-white/5 rounded-lg flex items-center justify-center mx-auto mb-6">
-              <Truck className="h-8 w-8 text-white/20" />
+          <div className="surface rounded-lg p-12 text-center border-dashed border-border bg-card">
+            <div className="h-16 w-16 bg-muted/30 border border-border rounded-lg flex items-center justify-center mx-auto mb-6">
+              <Truck className="h-8 w-8 text-muted-foreground/30" />
             </div>
-            <h2 className="font-display text-xl font-bold text-white">Nenhuma rota ativa</h2>
-            <p className="mt-2 text-sm text-white/40 max-w-xs mx-auto">Não há rotas liberadas para você no momento. Aguarde o despacho.</p>
+            <h2 className="font-display text-xl font-bold text-foreground">Nenhuma rota ativa</h2>
+            <p className="mt-2 text-sm text-muted-foreground/50 max-w-xs mx-auto">Não há rotas liberadas para você no momento. Aguarde o despacho.</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -139,21 +139,21 @@ function RotasPage() {
               const total = r.stops.reduce((s, x) => s + x.amount, 0);
               const doneCount = r.stops.filter((s) => s.done).length;
               return (
-                <section key={r.id} className="surface rounded-lg p-6 overflow-hidden border border-white/5">
+                <section key={r.id} className="surface rounded-lg p-6 overflow-hidden border border-border bg-card shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                     <div className="space-y-2">
-                      <h2 className="font-display text-xl font-bold text-white">{r.name}</h2>
+                      <h2 className="font-display text-xl font-bold text-foreground">{r.name}</h2>
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/20 uppercase tracking-widest bg-white/[0.03] px-2 py-1 rounded-lg">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest bg-muted px-2 py-1 rounded-md">
                           <CalendarDays className="h-3 w-3" />
                           {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                         </span>
-                        <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{doneCount}/{r.stops.length} concluídas</span>
+                        <span className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">{doneCount}/{r.stops.length} concluídas</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Total da Rota</p>
-                      <div className="font-display text-2xl font-bold tabular-nums text-white">{brl(total)}</div>
+                      <p className="text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest mb-1">Total da Rota</p>
+                      <div className="font-display text-2xl font-bold tabular-nums text-foreground">{brl(total)}</div>
                     </div>
                   </div>
 
