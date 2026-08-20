@@ -172,8 +172,8 @@ export function ExpensesTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-          <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
+          <DialogHeader className="border-b border-border bg-card p-6">
             <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Wallet className="h-5 w-5" />
@@ -184,14 +184,16 @@ export function ExpensesTab() {
           
           <div className="max-h-[70vh] overflow-y-auto px-6 py-6 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
             {/* Seção Principal: Item e Valores */}
-            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
+
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Descrição do Item</Label>
                 <Input 
                   value={form.item} 
                   onChange={(e) => setForm({ ...form, item: e.target.value })} 
                   placeholder="Ex.: Tirzepatida 15mg"
-                  className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                 />
               </div>
               
@@ -202,7 +204,8 @@ export function ExpensesTab() {
                     value={form.quantity} 
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })} 
                     inputMode="decimal"
-                    className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                    className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -212,26 +215,28 @@ export function ExpensesTab() {
                     onChange={(e) => setForm({ ...form, unitValue: e.target.value })} 
                     inputMode="decimal" 
                     placeholder="0,00"
-                    className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                    className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                   />
                 </div>
               </div>
 
-              <div className="mt-2 rounded-lg bg-[#121519]/50 p-4 flex justify-between items-center border border-[#282D33]/50">
+              <div className="mt-2 rounded-lg bg-[#121519]/50 p-4 flex justify-between items-center border border-border">
                 <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#737A84]">Total da Despesa</span>
                 <span className="num text-xl font-bold text-white tracking-tight">{brl(totalPreview)}</span>
               </div>
             </div>
 
             {/* Seção de Fornecedor e Pagamento */}
-            <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Fornecedor</Label>
                 <Input 
                   value={form.supplier} 
                   onChange={(e) => setForm({ ...form, supplier: e.target.value })} 
                   placeholder="Nome do fornecedor ou loja"
-                  className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                 />
               </div>
 
@@ -239,11 +244,11 @@ export function ExpensesTab() {
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Pagamento</Label>
                   <Select value={form.paymentMethod} onValueChange={(v) => setForm({ ...form, paymentMethod: v as PaymentMethod })}>
-                    <SelectTrigger className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all">
+                    <SelectTrigger className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1B1E22] border-[#282D33] text-white">
-                      {METHODS.map((m) => (<SelectItem key={m} value={m} className="focus:bg-[#282D33] focus:text-white">{PAYMENT_LABELS[m]}</SelectItem>))}
+                    <SelectContent className="bg-popover border-border text-foreground">
+                      {METHODS.map((m) => (<SelectItem key={m} value={m} className="focus:bg-accent focus:text-foreground">{PAYMENT_LABELS[m]}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -253,35 +258,35 @@ export function ExpensesTab() {
                     type="date" 
                     value={form.purchasedAt} 
                     onChange={(e) => setForm({ ...form, purchasedAt: e.target.value })} 
-                    className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all [color-scheme:dark]" 
+                    className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all [color-scheme:dark]" 
                   />
                 </div>
               </div>
             </div>
 
             {/* Observações */}
-            <div className="space-y-1.5 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-1.5 rounded-xl border border-border bg-[#121519]/30 p-4">
               <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Observações Adicionais</Label>
               <Textarea 
                 value={form.notes} 
                 onChange={(e) => setForm({ ...form, notes: e.target.value })} 
                 placeholder="Detalhes opcionais sobre a despesa..."
-                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none min-h-[80px] leading-relaxed transition-all" 
+                className="bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none min-h-[80px] leading-relaxed transition-all" 
               />
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
             <Button 
               variant="ghost" 
-              className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]" 
+              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border" 
               onClick={() => setOpen(false)}
             >
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
             >
               Salvar Lançamento
             </Button>
