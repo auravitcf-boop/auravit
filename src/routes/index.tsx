@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Em admin/rotas de entrega refazer do zero "Gestão de Entregadores" com tema visual Charcoal
+ * Execute esta instrucao no projeto: Em admin/configuracoes refazer do zero a secao "Modelos de Mensagem" com tema charcoal
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
