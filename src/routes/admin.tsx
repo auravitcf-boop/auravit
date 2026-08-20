@@ -103,6 +103,7 @@ function AdminLayout() {
   const pathname = location.pathname.replace(/\/$/, "") || "/admin";
   const tab: Tab = PATH_TAB[pathname] ?? "dashboard";
   const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
