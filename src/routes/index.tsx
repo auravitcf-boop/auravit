@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: O botão falar no WhatsApp deve direcionar para wa.me/5522988367127
+ * Execute esta instrucao no projeto: Ao colocar CEP automaticamente já puxar endereço
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
