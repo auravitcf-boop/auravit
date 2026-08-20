@@ -1007,7 +1007,7 @@ function OrderFormDialog({
                               <Button 
                                 type="button"
                                 variant="outline"
-                                className="h-11 border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                                className="h-11 border-border bg-muted/10 text-muted-foreground hover:bg-muted/20"
                                 onClick={async () => {
                                   if (!street || !city || !state) return toast.error("Preencha o endereço para calcular");
                                   const address = `${street}, ${number}, ${neighborhood}, ${city}, ${state}`;
