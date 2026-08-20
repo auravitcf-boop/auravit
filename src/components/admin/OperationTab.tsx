@@ -155,12 +155,12 @@ const KPI_TONE: Record<string, string> = {
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
   return (
-    <div className="surface surface-hover p-4 transition-all duration-300 rounded-lg">
+    <div className="surface !bg-card !border-border !rounded-lg p-4 transition-all duration-300">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#8b9198]">{label}</span>
-        <span className="icon-tile !h-7 !w-7 !rounded-lg bg-white/[0.03] transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">{label}</span>
+        <span className="icon-tile !h-7 !w-7 !rounded-lg bg-input transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
       </div>
-      <div className="num mt-2 text-2xl font-bold tracking-tight text-[#f1f3f5]">{value}</div>
+      <div className="num mt-2 text-2xl font-bold tracking-tight text-foreground">{value}</div>
     </div>
   );
 }
@@ -175,16 +175,16 @@ function Column({
   nextStatus: OrderStatus; nextLabel: string;
 }) {
   return (
-    <section className="surface p-4">
+    <section className="surface !bg-card !border-border !rounded-lg p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-white/40">{icon}</span>
-          <h3 className="font-display text-sm text-[#f1f3f5]">{title}</h3>
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-input text-muted-foreground">{icon}</span>
+          <h3 className="font-display text-sm text-foreground">{title}</h3>
         </div>
-        <span className="num text-xs text-[#8b9198]">{orders.length}</span>
+        <span className="num text-xs text-muted-foreground">{orders.length}</span>
       </div>
       {orders.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-white/10 py-8 text-center text-xs text-[#737980]">
+        <div className="rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
           Sem pedidos nesta etapa.
         </div>
       ) : (
@@ -213,9 +213,9 @@ function OrderCard({
     <li className="rounded-lg border border-border/50 bg-card p-3 shadow-sm transition-all hover:bg-accent/30">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>
-          <div className="text-[11px] text-[#8b9198]">
-            {timeAgo(order.createdAt)} · <span className="num text-[#f1f3f5]">{brl(order.total)}</span> · {order.items.length} it.
+          <div className="truncate text-sm font-bold text-foreground">{order.clientName}</div>
+          <div className="text-[11px] text-muted-foreground">
+            {timeAgo(order.createdAt)} · <span className="num text-foreground">{brl(order.total)}</span> · {order.items.length} it.
           </div>
         </div>
         <div className="flex flex-col items-end gap-1.5">
@@ -226,7 +226,7 @@ function OrderCard({
 
       {nextStatus === "delivering" && (
         <div className="mt-2 flex items-center gap-1.5">
-          <Bike className="h-3.5 w-3.5 text-[#8b9198]" />
+          <Bike className="h-3.5 w-3.5 text-muted-foreground" />
           <Select
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
@@ -234,10 +234,10 @@ function OrderCard({
             <SelectTrigger className="h-8 border-border/50 bg-card text-xs text-foreground rounded-lg transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
-              <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white">Sem entregador</SelectItem>
+            <SelectContent className="border-border bg-popover rounded-lg p-1 shadow-2xl">
+              <SelectItem value="none" className="text-xs focus:bg-accent focus:text-foreground">Sem entregador</SelectItem>
               {activeDeliverers.map((d) => (
-                <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-white/10 focus:text-white">
+                <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-accent focus:text-foreground">
                   {d.name}
                 </SelectItem>
               ))}
@@ -261,15 +261,15 @@ function OrderCard({
             <SelectTrigger className="h-7 w-[110px] border-border/50 bg-card text-[11px] text-foreground rounded-lg transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
-            <SelectContent className="border-white/10 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
-              <SelectItem value="none" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">---</SelectItem>
-              <SelectItem value="pix" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
+            <SelectContent className="border-border bg-popover rounded-lg p-1 shadow-2xl">
+              <SelectItem value="none" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">---</SelectItem>
+              <SelectItem value="pix" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
-              <SelectItem value="cartao" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
+              <SelectItem value="cartao" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
-              <SelectItem value="debito" className="text-[11px] focus:bg-white/10 focus:text-white rounded-lg">
+              <SelectItem value="debito" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
               </SelectItem>
             </SelectContent>
@@ -282,7 +282,7 @@ function OrderCard({
           </label>
         </div>
         <Button
-          size="sm" className="h-7 text-[11px] bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white rounded-lg transition-all"
+          size="sm" className="h-7 text-[11px] bg-primary hover:bg-primary/90 text-white rounded-lg transition-all"
           onClick={() => setStatus.mutate({ id: order.id, status: nextStatus }, {
             onSuccess: () => toast.success(`Pedido → ${ORDER_STATUS_LABEL[nextStatus]}`),
           })}
@@ -367,11 +367,11 @@ function QuickMessageMenu({ order }: { order: Order }) {
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 border-white/5 bg-[#1B1E22]  rounded-lg p-1 shadow-2xl">
-        <DropdownMenuLabel className="text-[11px] text-[#8b9198]">Modelos rápidos</DropdownMenuLabel>
-        <DropdownMenuSeparator className="bg-white/10" />
+      <DropdownMenuContent align="end" className="w-60 border-border bg-popover rounded-lg p-1 shadow-2xl">
+        <DropdownMenuLabel className="text-[11px] text-muted-foreground">Modelos rápidos</DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-border" />
         {MSG_TEMPLATES.map((tpl) => (
-          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-[#f1f3f5] focus:bg-white/10 focus:text-white rounded-lg">
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-foreground focus:bg-accent focus:text-foreground rounded-lg">
             {tpl.label}
           </DropdownMenuItem>
         ))}
