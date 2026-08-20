@@ -23,14 +23,14 @@ import { useExpenses, useExpenseMutations } from "@/hooks/useDb";
 
 import { Textarea } from "@/components/ui/textarea";
 
-const METHODS: PaymentMethod[] = ["pix", "cartao", "debito"];
+const METHODS: PaymentMethod[] = ["pix", "cartao"];
 
 const schema = z.object({
   item: z.string().trim().min(2, "Descreva o item").max(120),
   quantity: z.number().positive("Quantidade inválida"),
   unitValue: z.number().nonnegative("Valor inválido"),
   supplier: z.string().trim().max(120).optional().transform((v) => v ?? ""),
-  paymentMethod: z.enum(["pix", "cartao", "debito"]),
+  paymentMethod: z.enum(["pix", "cartao"]),
   purchasedAt: z.string().min(1),
   notes: z.string().max(400).optional().transform((v) => v ?? ""),
 });

@@ -32,7 +32,7 @@ import {
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
 } from "@/hooks/useDb";
 
-const METHODS: PaymentMethod[] = ["pix", "cartao", "debito"];
+const METHODS: PaymentMethod[] = ["pix", "cartao"];
 
 function isToday(ts: number) {
   const d = new Date(ts);
@@ -278,9 +278,6 @@ function OrderCard({
                 </SelectItem>
                 <SelectItem value="cartao" className="rounded-lg text-[11px] focus:bg-accent">
                   <div className="flex items-center gap-2"><CreditCard className="h-3.5 w-3.5 text-blue-500" /> {PAYMENT_LABELS.cartao}</div>
-                </SelectItem>
-                <SelectItem value="debito" className="rounded-lg text-[11px] focus:bg-accent">
-                  <div className="flex items-center gap-2"><CreditCard className="h-3.5 w-3.5 text-sky-500" /> {PAYMENT_LABELS.debito}</div>
                 </SelectItem>
               </SelectContent>
             </Select>

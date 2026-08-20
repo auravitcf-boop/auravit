@@ -486,7 +486,6 @@ export function OrderForm({
             <SelectContent className="bg-[#171a1d] border-[#292e33] rounded-xl p-1 shadow-2xl">
               <SelectItem value="pix" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Pix</SelectItem>
               <SelectItem value="cartao" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Cartão de Crédito</SelectItem>
-              <SelectItem value="debito" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Cartão de Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>

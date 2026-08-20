@@ -92,7 +92,7 @@ function CheckoutPage() {
   const [mobileSummary, setMobileSummary] = useState(false);
 
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
-  const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro">("pix");
+  const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
   const [installments, setInstallments] = useState(1);
   const [installmentsOpen, setInstallmentsOpen] = useState(true);
 
@@ -327,9 +327,9 @@ function CheckoutPage() {
       }).catch(console.error);
 
 
-      const paymentLabel = paymentMethod === "pix" ? "Pix" : 
-                            paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x de ${brl(installmentValue)})` :
-                            paymentMethod === "debito" ? "Cartão de Débito" : "Dinheiro";
+      const paymentLabel = paymentMethod === "pix"
+        ? "Pix"
+        : `Cartão de Crédito (${installments}x de ${brl(installmentValue)})`;
 
       let message = "";
       const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
@@ -558,11 +558,10 @@ function CheckoutPage() {
                   <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
 
 
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2.5">
                     {[
                       { id: "pix", label: "Pix", hint: "Sem taxa", Icon: QrCode },
                       { id: "cartao", label: "Crédito", hint: "Até 12x", Icon: CreditCard },
-                      { id: "debito", label: "Débito", hint: "À vista", Icon: CreditCard },
                     ].map((method) => (
                       <button
                         key={method.id}
@@ -620,7 +619,7 @@ function CheckoutPage() {
                       </details>
 
                       <p className="text-[11px] leading-relaxed text-muted-foreground">
-                        Os valores no crédito já incluem a taxa da operadora. No Pix ou débito o total permanece {brl(total)}.
+                        Os valores no crédito já incluem a taxa da operadora. No Pix o total permanece {brl(total)}.
                       </p>
                     </div>
                   )}
