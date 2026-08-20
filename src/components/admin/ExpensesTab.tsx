@@ -119,7 +119,7 @@ export function ExpensesTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !rounded-lg border border-border bg-card">
+      <div className="surface overflow-hidden !rounded-lg border border-border bg-card shadow-sm">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (
@@ -139,7 +139,7 @@ export function ExpensesTab() {
               </thead>
               <tbody>
                 {filtered.map((e) => (
-                  <tr key={e.id} className="border-b border-border/40 last:border-b-0 hover:bg-accent transition-colors">
+                  <tr key={e.id} className="border-b border-border/20 last:border-b-0 hover:bg-accent/20 transition-all">
                     <td className="px-4 py-3 num text-xs text-muted-foreground">{formatDate(e.purchasedAt)}</td>
                     <td className="px-4 py-3 font-medium">{e.item}</td>
                     <td className="px-4 py-3 num text-right">{e.quantity}</td>
@@ -147,7 +147,7 @@ export function ExpensesTab() {
                     <td className="px-4 py-3 num text-right font-semibold">{brl(e.totalValue)}</td>
                     <td className="px-4 py-3 text-xs">{e.supplier || "—"}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="rounded-md bg-muted/30 border border-border px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                      <span className="rounded-md bg-muted/10 border border-border/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         {PAYMENT_LABELS[e.paymentMethod]}
                       </span>
                     </td>
