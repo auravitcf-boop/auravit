@@ -147,6 +147,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  // Determine theme based on current route
+  const isDarkTheme = useMemo(() => {
+    const path = router.state.location.pathname;
+    return path.startsWith("/admin") || path.startsWith("/rotas");
+  }, [router.state.location.pathname]);
+
+  useEffect(() => {
+    if (isDarkTheme) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [isDarkTheme]);
 
   return (
     <QueryClientProvider client={queryClient}>
