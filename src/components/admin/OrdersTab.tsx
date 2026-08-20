@@ -210,19 +210,19 @@ export function OrdersTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="toolbar-rail">
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-lg" />
+            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
-                filter === s ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+              className={`h-9 rounded-lg px-4 text-[10.5px] font-bold uppercase tracking-widest transition-all ${
+                filter === s ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                  : "border border-border bg-muted/20 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -230,11 +230,10 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-9 bg-primary hover:opacity-90 text-primary-foreground font-bold rounded-lg shadow-lg shadow-primary/10 transition-all px-6"
+            className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/20 transition-all px-8 border-none"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
+            <Plus className="mr-2 h-4 w-4" /> Novo pedido
           </Button>
-
         </div>
       </div>
 
