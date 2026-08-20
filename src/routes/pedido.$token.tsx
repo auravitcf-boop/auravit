@@ -325,9 +325,6 @@ function OrderLinkPage() {
               <div className="text-xs text-[#A1A7AE] uppercase font-bold tracking-widest mb-1">CÓDIGO DO PEDIDO</div>
               <div className="text-xl font-bold text-[#3B82F6]">#{order.id.slice(0, 8).toUpperCase()}</div>
             </div>
-            <Button className="bg-[#3B82F6] text-white font-bold px-8 h-12 rounded-xl" onClick={() => window.location.href = '/'}>
-              Voltar para a Loja
-            </Button>
           </div>
         )}
       </main>
