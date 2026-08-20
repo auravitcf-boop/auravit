@@ -198,7 +198,26 @@ function OrderLinkPage() {
                 <div className="grid grid-cols-3 gap-4">
                   <div className="col-span-1 space-y-1.5">
                     <Label className="text-xs font-bold text-[#A1A7AE]">CEP</Label>
-                    <Input value={cep} onChange={e => setCep(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
+                    <Input 
+                      value={cep} 
+                      onChange={e => {
+                        const v = e.target.value.replace(/\D/g, "").slice(0, 8);
+                        setCep(v.length === 8 ? v.replace(/(\d{5})(\d{3})/, "$1-$2") : v);
+                        if (v.length === 8) {
+                          fetch(`https://viacep.com.br/ws/${v}/json/`)
+                            .then(r => r.json())
+                            .then(j => {
+                              if (j.erro) return;
+                              setStreet(j.logradouro || "");
+                              setNeighborhood(j.bairro || "");
+                              setCity(j.localidade || "");
+                              setState(j.uf || "");
+                            });
+                        }
+                      }} 
+                      placeholder="00000-000"
+                      className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" 
+                    />
                   </div>
                   <div className="col-span-2 space-y-1.5">
                     <Label className="text-xs font-bold text-[#A1A7AE]">CIDADE</Label>
@@ -213,6 +232,16 @@ function OrderLinkPage() {
                   <div className="col-span-1 space-y-1.5">
                     <Label className="text-xs font-bold text-[#A1A7AE]">NÚMERO</Label>
                     <Input value={number} onChange={e => setNumber(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-[#A1A7AE]">BAIRRO</Label>
+                    <Input value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-[#A1A7AE]">ESTADO (UF)</Label>
+                    <Input value={state} onChange={e => setState(e.target.value)} maxLength={2} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
                   </div>
                 </div>
               </div>
