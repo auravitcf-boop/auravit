@@ -1,5 +1,7 @@
 /**
- * Execute esta instrucao no projeto: No checkout aparece "gratis" mesmo que esteja para consultar
+ * Execute esta instrucao no projeto: Remover a opção de forma de pagamento "Dinheiro" 
+ * 
+ * As unicas opções é "Pix, Crédito e Débito"
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
