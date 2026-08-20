@@ -161,20 +161,20 @@ export function ClientsTab() {
           <ul className="divide-y divide-border/50">
             {filtered.map((c) => (
               <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-[#22262B]">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/5 text-sm font-bold text-white/40">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-input text-sm font-bold text-muted-foreground">
                   {c.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-bold text-[#f1f3f5]">{c.name}</div>
-                  <div className="num mt-0.5 text-[10px] text-[#8b9198]">{c.whatsapp}</div>
+                  <div className="truncate text-sm font-bold text-foreground">{c.name}</div>
+                  <div className="num mt-0.5 text-[10px] text-muted-foreground">{c.whatsapp}</div>
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-white/10" />
+                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
                   <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
                   <button onClick={() => openEdit(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-white/[0.08] hover:text-[#f1f3f5]"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(c)}
                     className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]"

@@ -305,16 +305,16 @@ export function OrdersTab() {
                               </button>
                             )}
                             <OrderMessageDropdown order={o} />
-                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Histórico">
+                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
                               <History className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Mensagem">
+                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
                               <MessageSquareText className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/[0.08]" title="Editar">
+                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]" title="Excluir">
+                            <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
