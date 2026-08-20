@@ -106,6 +106,37 @@
   --warning: 45 93% 47%;
 }
 
+/*
+  LIGHT SURFACE OVERRIDE
+  Garante tokens claros mesmo quando a classe .dark está no <html>
+  (ex.: tela de acesso exibida sobre /admin ou /rotas).
+*/
+.light-surface,
+.dark .light-surface {
+  --background: #ffffff;
+  --foreground: #0f2740;
+  --card: #ffffff;
+  --card-foreground: #0f2740;
+  --popover: #ffffff;
+  --popover-foreground: #0f2740;
+  --primary: #0870C9;
+  --primary-glow: #0ea5e9;
+  --primary-foreground: #ffffff;
+  --secondary: #f8fafc;
+  --secondary-foreground: #0f2740;
+  --muted: #f1f5f9;
+  --muted-foreground: #5b6b7c;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f2740;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #f8fafc;
+  --ring: #0870C9;
+  color: var(--foreground);
+}
+
+
 @layer base {
   * {
     border-color: var(--border);

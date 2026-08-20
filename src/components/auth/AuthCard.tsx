@@ -4,7 +4,7 @@ import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden bg-[#f5f8fc] px-4 py-10 font-sans text-foreground sm:px-6">
+    <div className="light-surface relative grid min-h-dvh place-items-center overflow-hidden bg-[#f5f8fc] px-4 py-10 font-sans text-[#0f2740] sm:px-6">
       <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-teal-400/10 blur-[130px]" />
       <div className="relative z-10 w-full max-w-[480px]">{children}</div>
@@ -35,11 +35,12 @@ export function BrandMark() {
         />
       </div>
       <div className="text-left">
-        <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
-        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
+        <div className="font-display text-xl font-bold tracking-tight text-[#0f2740]">Auravit</div>
+        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#5b6b7c]">
           Saúde &amp; Performance
         </div>
       </div>
+
     </div>
   );
 }
@@ -68,16 +69,17 @@ export function AuthHeader({
         <BrandBadge>Área exclusiva para clientes</BrandBadge>
       </div>
 
-      <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+      <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-[#0f2740] sm:text-[28px]">
         {title}
       </h1>
-      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
+      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#5b6b7c]">{subtitle}</p>
+
     </div>
   );
 }
 
 export function AuthLegal({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">{children}</p>
+    <p className="mt-6 text-center text-[11px] leading-relaxed text-[#5b6b7c]">{children}</p>
   );
 }
