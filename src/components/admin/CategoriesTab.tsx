@@ -279,7 +279,8 @@ export function CategoriesTab() {
           <div className="p-6 bg-card space-y-4">
 
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
+
               <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-input border-border text-foreground rounded-md" />
             </div>
           </div>
@@ -469,7 +470,7 @@ function BrandsPanel({
           <div className="p-6 bg-card space-y-4">
 
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
               <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#121519] border-border text-foreground rounded-md" />
             </div>
           </div>
@@ -485,7 +486,7 @@ function BrandsPanel({
           <DialogHeader className="px-6 py-5 border-b border-border bg-card"><DialogTitle className="font-display text-xl text-foreground">Renomear marca</DialogTitle></DialogHeader>
           <div className="p-6 bg-card space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Novo nome</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-border text-foreground" />
               <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos serão atualizados.</p>
             </div>

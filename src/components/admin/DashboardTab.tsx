@@ -31,6 +31,7 @@ function KpiCard({
           <div className="mt-2 flex items-center gap-2">
             {trend && (
               <span className={`text-[10px] font-bold ${trend.pos ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
+
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
@@ -42,7 +43,7 @@ function KpiCard({
         </div>
       </div>
       {/* Subtle top edge highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
     </div>
   );
 }
