@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 const RoutesTab = lazy(() => import("@/components/admin/RoutesTab").then((m) => ({ default: m.RoutesTab })));
 
 export const Route = createFileRoute("/admin/rotas")({
+  loader: () => import("@/components/admin/RoutesTab"),
   component: Page,
 });
 

@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 const OperationTab = lazy(() => import("@/components/admin/OperationTab").then((m) => ({ default: m.OperationTab })));
 
 export const Route = createFileRoute("/admin/operacao")({
+  loader: () => import("@/components/admin/OperationTab"),
   component: Page,
 });
 
