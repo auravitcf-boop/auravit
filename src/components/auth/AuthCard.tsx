@@ -35,11 +35,12 @@ export function BrandMark() {
         />
       </div>
       <div className="text-left">
-        <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
-        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
+        <div className="font-display text-xl font-bold tracking-tight text-[#0f2740]">Auravit</div>
+        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#5b6b7c]">
           Saúde &amp; Performance
         </div>
       </div>
+
     </div>
   );
 }
