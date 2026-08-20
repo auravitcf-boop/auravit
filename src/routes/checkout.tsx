@@ -403,10 +403,11 @@ function CheckoutPage() {
 
       <main className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
         <div className="glass-surface relative overflow-hidden rounded-3xl p-6 sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.35),transparent_65%)] blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(8,112,201,0.28),transparent_65%)] blur-2xl" />
+          <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.45),transparent_60%)] blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.32),transparent_60%)] blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.16),transparent_65%)] blur-3xl" />
           <div className="relative">
-            <span className="brand-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-[0_10px_24px_-14px_rgba(8,112,201,0.95)]">
+            <span className="brand-gradient-animated inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-[0_12px_28px_-14px_rgba(8,112,201,0.95)]">
               <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
