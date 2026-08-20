@@ -1,10 +1,10 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
-  ChevronRight,
+  ChevronRight, PanelLeft, PanelLeftClose,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -103,6 +103,7 @@ function AdminLayout() {
   const pathname = location.pathname.replace(/\/$/, "") || "/admin";
   const tab: Tab = PATH_TAB[pathname] ?? "dashboard";
   const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
@@ -145,11 +146,19 @@ function AdminLayout() {
   return (
     <SidebarProvider>
       <div className="admin-shell flex min-h-screen w-full bg-[#0f1113] font-sans text-[#f5f7f8]">
-        <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
+        <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} mobileOpen={mobileSidebarOpen} setMobileOpen={setMobileSidebarOpen} />
 
         <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen((o) => !o)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#292e33] bg-[#14171a] text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:hidden"
+                aria-label={mobileSidebarOpen ? "Fechar menu" : "Abrir menu"}
+              >
+                {mobileSidebarOpen ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeft className="h-[18px] w-[18px]" />}
+              </button>
               <SidebarTrigger className="hidden shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:flex" />
               <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
 
@@ -244,16 +253,20 @@ function TabCount({ tab }: { tab: Tab }) {
 }
 
 function AdminSidebar({
-  tab, setTab, email,
-}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string }) {
+  tab, setTab, email, mobileOpen, setMobileOpen,
+}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const handleSelect = (id: Tab) => {
     setTab(id);
-    if (isMobile) setOpenMobile(false);
+    if (isMobile) {
+      setOpenMobile(false);
+      setMobileOpen(false);
+    }
   };
 
   if (isMobile) {
+    if (!mobileOpen) return null;
     return (
       <aside className="sticky top-0 z-40 flex h-screen w-16 shrink-0 flex-col border-r border-[#292e33] bg-[#14171a]">
         <div className="flex h-16 shrink-0 items-center justify-center border-b border-[#292e33]">
