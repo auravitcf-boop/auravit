@@ -617,22 +617,19 @@ function CheckoutPage() {
                                 role="radio"
                                 aria-checked={selected}
                                 onClick={() => setInstallments(n)}
-                                className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
+                                className={`flex items-center rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
                                   selected ? "border-primary bg-primary/5" : "border-transparent hover:bg-muted/60"
                                 }`}
                               >
                                 <span className="tabular-nums text-foreground">
                                   {n}x de {brl(perInstallment)}
                                 </span>
-                                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                                  {rate > 0 ? `taxa ${rate.toFixed(2).replace(".", ",")}% · ${brl(totalWithFee)}` : "sem juros"}
-                                </span>
                               </button>
                             );
                           })}
                         </div>
                         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                          Os valores no crédito já incluem a taxa da operadora. No Pix o total permanece {brl(total)}.
+                          O total com a taxa da operadora será exibido no resumo do pedido. No Pix o total permanece {brl(total)}.
                         </p>
                       </div>
                     )}
