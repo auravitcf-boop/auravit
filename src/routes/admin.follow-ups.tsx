@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 const FollowUpsTab = lazy(() => import("@/components/admin/FollowUpsTab").then((m) => ({ default: m.FollowUpsTab })));
 
 export const Route = createFileRoute("/admin/follow-ups")({
+  loader: () => import("@/components/admin/FollowUpsTab"),
   component: Page,
 });
 

@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 const DashboardTab = lazy(() => import("@/components/admin/DashboardTab").then((m) => ({ default: m.DashboardTab })));
 
 export const Route = createFileRoute("/admin/")({
+  loader: () => import("@/components/admin/DashboardTab"),
   component: Page,
 });
 

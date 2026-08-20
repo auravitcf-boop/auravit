@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 const SettingsTab = lazy(() => import("@/components/admin/SettingsTab").then((m) => ({ default: m.SettingsTab })));
 
 export const Route = createFileRoute("/admin/configuracoes")({
+  loader: () => import("@/components/admin/SettingsTab"),
   component: Page,
 });
 

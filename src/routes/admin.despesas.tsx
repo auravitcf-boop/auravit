@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 const ExpensesTab = lazy(() => import("@/components/admin/ExpensesTab").then((m) => ({ default: m.ExpensesTab })));
 
 export const Route = createFileRoute("/admin/despesas")({
+  loader: () => import("@/components/admin/ExpensesTab"),
   component: Page,
 });
 
