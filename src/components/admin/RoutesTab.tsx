@@ -414,13 +414,13 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5 rounded-md border border-[#282D33] bg-[#121519] text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]">
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 rounded-md border border-border bg-input text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground">
           <UserCog className="h-3.5 w-3.5" /> Gestão de Entregadores
         </Button>
       </DialogTrigger>
-      <DialogContent className="admin-shell-content max-w-md overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
-          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+      <DialogContent className="admin-shell-content max-w-md overflow-hidden border border-border bg-background p-0 shadow-2xl">
+        <DialogHeader className="border-b border-border bg-card p-6">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <UserCog className="h-5 w-5" />
             </div>
@@ -430,23 +430,24 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
 
         <div className="space-y-6 px-6 py-6">
           {/* Formulário de Cadastro */}
-          <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Nome</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
                 <Input 
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
-                  className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  className="h-10 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                   placeholder="Ex: João" 
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Telefone</Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Telefone</Label>
                 <Input 
                   value={phone} 
                   onChange={(e) => setPhone(e.target.value)} 
-                  className="h-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                  className="h-10 bg-input border-border text-foreground focus:border-primary rounded-lg transition-all" 
                   placeholder="22999..." 
                 />
               </div>
@@ -464,26 +465,26 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           {/* Lista de Entregadores */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Entregadores Ativos</Label>
-              <span className="text-[10px] font-bold text-[#A7ADB5] bg-[#1B1E22] px-2 py-0.5 rounded-full border border-[#282D33]">
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Entregadores Ativos</Label>
+              <span className="text-[10px] font-bold text-muted-foreground bg-input px-2 py-0.5 rounded-full border border-border">
                 {deliverers.length} total
               </span>
             </div>
             
-            <div className="max-h-60 space-y-2 overflow-y-auto pr-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+            <div className="max-h-60 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
               {deliverers.map((d) => (
                 <div 
                   key={d.id} 
-                  className="group flex items-center justify-between rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-3 transition-all hover:bg-[#1B1E22]/60"
+                  className="group flex items-center justify-between rounded-xl border border-border bg-card p-3 transition-all hover:bg-accent/50"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <div className="text-sm font-bold text-white transition-colors group-hover:text-primary">{d.name}</div>
+                      <div className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">{d.name}</div>
                       {!d.active && (
                         <span className="text-[8px] font-black uppercase tracking-tighter bg-rose-500/20 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/30">Inativo</span>
                       )}
                     </div>
-                    <div className="text-[10px] text-[#A7ADB5] mt-0.5 font-medium">{d.phone}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 font-medium">{d.phone}</div>
                   </div>
                   
                   <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
@@ -508,20 +509,20 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-10 text-center rounded-xl border border-dashed border-[#282D33] bg-[#1B1E22]/20">
+                <div className="py-10 text-center rounded-xl border border-dashed border-border bg-card">
                   <UserCog className="h-8 w-8 text-[#A7ADB5]/20 mx-auto mb-2" />
-                  <p className="text-[11px] font-medium text-[#737A84]">Nenhum entregador cadastrado.</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Nenhum entregador cadastrado.</p>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <DialogFooter className="border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogFooter className="border-t border-border bg-card p-6">
           <Button 
             variant="ghost" 
             onClick={() => setOpen(false)} 
-            className="w-full h-11 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]"
+            className="w-full h-11 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border"
           >
             Fechar
           </Button>
