@@ -150,7 +150,7 @@ function AdminPage() {
                   onClick={() => setTab("dashboard")}
                   className="text-[#8d99a6] transition hover:text-[#f5f7f8]"
                 >
-                  Painel Administrativo
+                  ADMIN
                 </button>
                 <ChevronRight className="h-3 w-3 text-[#8d99a6]/30" />
                 <span className="text-[#f5f7f8]">{meta.title}</span>
