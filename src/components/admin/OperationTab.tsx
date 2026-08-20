@@ -210,7 +210,7 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-lg border border-white/5 bg-white/[0.04] p-3 shadow-sm transition-all hover:bg-white/[0.06]">
+    <li className="rounded-lg border border-border/50 bg-card p-3 shadow-sm transition-all hover:bg-accent/30">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-[#f1f3f5]">{order.clientName}</div>

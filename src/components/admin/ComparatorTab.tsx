@@ -95,7 +95,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
               className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/5 text-white/40">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-input text-muted-foreground">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">

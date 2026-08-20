@@ -204,14 +204,14 @@ export function RoutesTab() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold">Entregas da rota</h3>
-              <Button size="sm" className="bg-[#121519] hover:bg-[#22262B] text-[#F1F3F5] border-[#282D33] rounded-md" variant="outline" onClick={addManualStop}>
+              <Button size="sm" className="bg-input hover:bg-accent text-foreground border-border rounded-md" variant="outline" onClick={addManualStop}>
                 <Plus className="mr-1 h-3.5 w-3.5" /> Entrega manual
               </Button>
             </div>
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-md border border-[#282D33] bg-[#15171A] p-3">
+                <div key={i} className="rounded-md border border-border bg-input p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
@@ -246,7 +246,7 @@ export function RoutesTab() {
             <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {candidateOrders.map((o) => (
                 <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="flex w-full items-center justify-between gap-3 rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-left text-xs transition hover:bg-[#22262B] text-[#A7ADB5]">
+                  className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-input px-3 py-2 text-left text-xs transition hover:bg-accent text-muted-foreground">
                   <span className="truncate">{o.clientName} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
                   <span className="shrink-0 tabular-nums">{brl(o.total)}</span>
                 </button>
@@ -297,8 +297,8 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] p-1">
-                      <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-[11px] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]" onClick={() => {
+                    <div className="flex items-center gap-1.5 rounded-md border border-border bg-input p-1">
+                      <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);
                         toast.success("Link da rota copiado!");
