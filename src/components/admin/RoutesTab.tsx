@@ -177,7 +177,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="bg-card border border-border space-y-5 rounded-lg p-5">
+        <div className="bg-card border border-border space-y-5 rounded-lg p-5 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -211,7 +211,7 @@ export function RoutesTab() {
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-md border border-border bg-input p-3">
+                <div key={i} className="rounded-md border border-border bg-[#121519] p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />

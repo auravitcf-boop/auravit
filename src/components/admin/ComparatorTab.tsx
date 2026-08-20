@@ -95,7 +95,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
               className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-input text-muted-foreground">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#121519] text-muted-foreground border border-border">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -108,7 +108,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
       </div>
 
       {emptyState && (
-        <div className="surface p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           <div className="font-display text-lg text-foreground">Comece pelo básico</div>
           <p className="mt-2">
             Cadastre <button className="underline" onClick={() => onGo("cities")}>cidades</button>,
@@ -119,7 +119,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
         </div>
       )}
 
-      <div className="surface p-6">
+      <div className="rounded-lg border border-border bg-card p-6">
         <div className="eyebrow">Como funciona</div>
         <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
           <li><span className="mr-2 font-semibold text-foreground">1.</span> Cadastre as <strong>cidades</strong> onde você compra.</li>
