@@ -86,17 +86,17 @@ function RotasPage() {
 
 
   return (
-    <div className="min-h-screen admin-shell bg-background font-sans text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border/40 bg-background/80 px-6 py-4 backdrop-blur-md">
+    <div className="min-h-screen admin-shell bg-[#0f1113] font-sans text-[#f5f7f8]">
+      <header className="sticky top-0 z-30 border-b border-[#292e33] bg-[#0f1113]/80 px-6 py-4 backdrop-blur-md">
         <div className="container mx-auto flex max-w-5xl items-center justify-between">
           <Link to="/" aria-label="Início" className="transition-opacity hover:opacity-80"><Logo tagline={false} /></Link>
           <div className="flex items-center gap-4">
             <div className="hidden text-right sm:block">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Entregador</p>
-              <p className="text-xs font-bold text-foreground">{me?.name ?? (session?.user?.email || "Acesso via Link")}</p>
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Entregador</p>
+              <p className="text-xs font-bold text-[#f5f7f8]">{me?.name ?? (session?.user?.email || "Acesso via Link")}</p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
-              <UserRound className="h-5 w-5 text-muted-foreground/60" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#292e33] bg-[#171a1d] shadow-sm">
+              <UserRound className="h-5 w-5 text-[#8d99a6]/60" />
             </div>
           </div>
         </div>
@@ -104,9 +104,9 @@ function RotasPage() {
 
       <main className="container mx-auto max-w-3xl px-6 py-10 sm:py-16">
         <div className="mb-12 space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Logística & Entregas</p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Minhas rotas</h1>
-          <p className="text-sm leading-relaxed text-muted-foreground/60">
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#2f806f]">Logística & Entregas</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#f5f7f8] sm:text-4xl">Minhas rotas</h1>
+          <p className="text-sm leading-relaxed text-[#8d99a6]">
             Acompanhe suas entregas, detalhes de cobrança e contatos dos clientes em tempo real.
           </p>
         </div>

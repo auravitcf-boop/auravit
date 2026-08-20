@@ -207,27 +207,27 @@ export function OrdersTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-[#292e33] pb-6">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d99a6]/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por cliente ou telefone..."
-            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
+            placeholder="Buscar por número ou cliente..."
+            className="h-10 border-[#292e33] bg-[#202428] text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:ring-2 focus:ring-[#2f806f]/20 pl-10 text-sm rounded-lg transition-all" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-9 rounded-lg px-4 text-[10.5px] font-bold uppercase tracking-widest transition-all ${
-                filter === s ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                  : "border border-border bg-muted/20 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-              {s === "all" ? "Todos" : LABEL[s]}
+                filter === s ? "bg-[#171a1d] text-[#f5f7f8] border border-[#2f806f]"
+                  : "border border-[#292e33] bg-[#202428]/40 text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8]"}`}>
+              {s === "all" ? "Todos os status" : LABEL[s]}
             </button>
           ))}
         </div>
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-primary/20 transition-all px-8 border-none"
+            className="h-10 bg-[#2f806f] hover:bg-[#2f806f]/90 text-white font-bold rounded-lg shadow-lg shadow-[#2f806f]/20 transition-all px-8 border-none"
           >
             <Plus className="mr-2 h-4 w-4" /> Novo pedido
           </Button>
