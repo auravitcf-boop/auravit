@@ -142,7 +142,7 @@ export function DashboardTab() {
               <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#f5f7f8]">Últimos pedidos</h3>
             </div>
             <Link
-              to="/admin" search={{ tab: "orders" }}
+              to="/admin/pedidos"
               className="group inline-flex items-center gap-2 rounded-lg border border-[#292e33] bg-[#202428]/40 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#8d99a6] transition-all hover:bg-[#202428]/60 hover:text-[#f5f7f8]"
             >
               Ver todos <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
@@ -156,7 +156,7 @@ export function DashboardTab() {
               <p className="text-base font-medium text-foreground">Nenhum pedido registrado ainda</p>
               <p className="mt-1 text-sm text-muted-foreground">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
-                to="/admin" search={{ tab: "orders" }}
+                to="/admin/pedidos"
                 className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border-none"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
@@ -212,7 +212,7 @@ export function DashboardTab() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total de Clientes</p>
                 <p className="mt-1 text-sm text-muted-foreground">Base de clientes cadastrados</p>
              </div>
-             <Link to="/admin" search={{ tab: "clients" }} className="chip">Gerenciar Clientes</Link>
+             <Link to="/admin/clientes" className="chip">Gerenciar Clientes</Link>
           </div>
         </div>
       </section>

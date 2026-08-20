@@ -18,8 +18,19 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
+import { Route as AdminRotasRouteImport } from './routes/admin.rotas'
+import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
+import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
+import { Route as AdminOperacaoRouteImport } from './routes/admin.operacao'
+import { Route as AdminFollowUpsRouteImport } from './routes/admin.follow-ups'
+import { Route as AdminDespesasRouteImport } from './routes/admin.despesas'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
+import { Route as AdminComparadorRouteImport } from './routes/admin.comparador'
+import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
+import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
 import { Route as ApiPublicGoogleContactsCallbackRouteImport } from './routes/api/public/google-contacts-callback'
 
@@ -68,6 +79,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
   id: '/produto/$id',
   path: '/produto/$id',
@@ -77,6 +93,56 @@ const PedidoTokenRoute = PedidoTokenRouteImport.update({
   id: '/pedido/$token',
   path: '/pedido/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRotasRoute = AdminRotasRouteImport.update({
+  id: '/rotas',
+  path: '/rotas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProdutosRoute = AdminProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPedidosRoute = AdminPedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOperacaoRoute = AdminOperacaoRouteImport.update({
+  id: '/operacao',
+  path: '/operacao',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFollowUpsRoute = AdminFollowUpsRouteImport.update({
+  id: '/follow-ups',
+  path: '/follow-ups',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDespesasRoute = AdminDespesasRouteImport.update({
+  id: '/despesas',
+  path: '/despesas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminComparadorRoute = AdminComparadorRouteImport.update({
+  id: '/comparador',
+  path: '/comparador',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminClientesRoute = AdminClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriasRoute = AdminCategoriasRouteImport.update({
+  id: '/categorias',
+  path: '/categorias',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   id: '/api/public/test-route',
@@ -92,7 +158,7 @@ const ApiPublicGoogleContactsCallbackRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
@@ -100,14 +166,24 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/categorias': typeof AdminCategoriasRoute
+  '/admin/clientes': typeof AdminClientesRoute
+  '/admin/comparador': typeof AdminComparadorRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/despesas': typeof AdminDespesasRoute
+  '/admin/follow-ups': typeof AdminFollowUpsRoute
+  '/admin/operacao': typeof AdminOperacaoRoute
+  '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/produtos': typeof AdminProdutosRoute
+  '/admin/rotas': typeof AdminRotasRoute
   '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
@@ -115,15 +191,26 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/categorias': typeof AdminCategoriasRoute
+  '/admin/clientes': typeof AdminClientesRoute
+  '/admin/comparador': typeof AdminComparadorRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/despesas': typeof AdminDespesasRoute
+  '/admin/follow-ups': typeof AdminFollowUpsRoute
+  '/admin/operacao': typeof AdminOperacaoRoute
+  '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/produtos': typeof AdminProdutosRoute
+  '/admin/rotas': typeof AdminRotasRoute
   '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/admin': typeof AdminIndexRoute
   '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
@@ -131,8 +218,19 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/categorias': typeof AdminCategoriasRoute
+  '/admin/clientes': typeof AdminClientesRoute
+  '/admin/comparador': typeof AdminComparadorRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/despesas': typeof AdminDespesasRoute
+  '/admin/follow-ups': typeof AdminFollowUpsRoute
+  '/admin/operacao': typeof AdminOperacaoRoute
+  '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/produtos': typeof AdminProdutosRoute
+  '/admin/rotas': typeof AdminRotasRoute
   '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
@@ -148,14 +246,24 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/categorias'
+    | '/admin/clientes'
+    | '/admin/comparador'
+    | '/admin/configuracoes'
+    | '/admin/despesas'
+    | '/admin/follow-ups'
+    | '/admin/operacao'
+    | '/admin/pedidos'
+    | '/admin/produtos'
+    | '/admin/rotas'
     | '/pedido/$token'
     | '/produto/$id'
+    | '/admin/'
     | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/auth'
     | '/checkout'
     | '/minha-conta'
@@ -163,8 +271,19 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/categorias'
+    | '/admin/clientes'
+    | '/admin/comparador'
+    | '/admin/configuracoes'
+    | '/admin/despesas'
+    | '/admin/follow-ups'
+    | '/admin/operacao'
+    | '/admin/pedidos'
+    | '/admin/produtos'
+    | '/admin/rotas'
     | '/pedido/$token'
     | '/produto/$id'
+    | '/admin'
     | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
   id:
@@ -178,15 +297,26 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/categorias'
+    | '/admin/clientes'
+    | '/admin/comparador'
+    | '/admin/configuracoes'
+    | '/admin/despesas'
+    | '/admin/follow-ups'
+    | '/admin/operacao'
+    | '/admin/pedidos'
+    | '/admin/produtos'
+    | '/admin/rotas'
     | '/pedido/$token'
     | '/produto/$id'
+    | '/admin/'
     | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
   MinhaContaRoute: typeof MinhaContaRoute
@@ -265,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/produto/$id': {
       id: '/produto/$id'
       path: '/produto/$id'
@@ -278,6 +415,76 @@ declare module '@tanstack/react-router' {
       fullPath: '/pedido/$token'
       preLoaderRoute: typeof PedidoTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/rotas': {
+      id: '/admin/rotas'
+      path: '/rotas'
+      fullPath: '/admin/rotas'
+      preLoaderRoute: typeof AdminRotasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/produtos': {
+      id: '/admin/produtos'
+      path: '/produtos'
+      fullPath: '/admin/produtos'
+      preLoaderRoute: typeof AdminProdutosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pedidos': {
+      id: '/admin/pedidos'
+      path: '/pedidos'
+      fullPath: '/admin/pedidos'
+      preLoaderRoute: typeof AdminPedidosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/operacao': {
+      id: '/admin/operacao'
+      path: '/operacao'
+      fullPath: '/admin/operacao'
+      preLoaderRoute: typeof AdminOperacaoRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/follow-ups': {
+      id: '/admin/follow-ups'
+      path: '/follow-ups'
+      fullPath: '/admin/follow-ups'
+      preLoaderRoute: typeof AdminFollowUpsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/despesas': {
+      id: '/admin/despesas'
+      path: '/despesas'
+      fullPath: '/admin/despesas'
+      preLoaderRoute: typeof AdminDespesasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/comparador': {
+      id: '/admin/comparador'
+      path: '/comparador'
+      fullPath: '/admin/comparador'
+      preLoaderRoute: typeof AdminComparadorRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/clientes': {
+      id: '/admin/clientes'
+      path: '/clientes'
+      fullPath: '/admin/clientes'
+      preLoaderRoute: typeof AdminClientesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categorias': {
+      id: '/admin/categorias'
+      path: '/categorias'
+      fullPath: '/admin/categorias'
+      preLoaderRoute: typeof AdminCategoriasRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/api/public/test-route': {
       id: '/api/public/test-route'
@@ -296,9 +503,39 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminCategoriasRoute: typeof AdminCategoriasRoute
+  AdminClientesRoute: typeof AdminClientesRoute
+  AdminComparadorRoute: typeof AdminComparadorRoute
+  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
+  AdminDespesasRoute: typeof AdminDespesasRoute
+  AdminFollowUpsRoute: typeof AdminFollowUpsRoute
+  AdminOperacaoRoute: typeof AdminOperacaoRoute
+  AdminPedidosRoute: typeof AdminPedidosRoute
+  AdminProdutosRoute: typeof AdminProdutosRoute
+  AdminRotasRoute: typeof AdminRotasRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminCategoriasRoute: AdminCategoriasRoute,
+  AdminClientesRoute: AdminClientesRoute,
+  AdminComparadorRoute: AdminComparadorRoute,
+  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
+  AdminDespesasRoute: AdminDespesasRoute,
+  AdminFollowUpsRoute: AdminFollowUpsRoute,
+  AdminOperacaoRoute: AdminOperacaoRoute,
+  AdminPedidosRoute: AdminPedidosRoute,
+  AdminProdutosRoute: AdminProdutosRoute,
+  AdminRotasRoute: AdminRotasRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
   MinhaContaRoute: MinhaContaRoute,
