@@ -464,53 +464,62 @@ function CheckoutPage() {
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-muted-foreground">Tipo de Frete{"\n"}</Label>
-                  <div className="grid gap-2">
+                <div className="space-y-2.5">
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tipo de frete</Label>
+                  <div className="grid gap-2.5">
                     <button
                       type="button"
                       onClick={() => setShippingMethod("standard")}
-                      className={`flex items-center justify-between rounded-md border p-4 transition ${
+                      className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
                         shippingMethod === "standard"
-                          ? "border-primary bg-primary/10 shadow-[0_14px_30px_-20px_rgba(8,112,201,0.9)]"
+                          ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
                           : "border-white/70 bg-white/50 hover:bg-white/80"
                       }`}
                     >
-                      <div className="text-left">
-                        <div className="text-sm font-medium text-foreground/80">📦 Envio por Transportadora</div>
-                        <div className="text-xs text-muted-foreground">{"\n"}</div>
-                      </div>
-                      <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">{brl(SHIPPING_STANDARD)}</div>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/12">
+                          <Truck className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-foreground/90">Envio por transportadora</span>
+                          <span className="block text-xs text-muted-foreground">Rastreio em até 48h após a confirmação</span>
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-display text-sm font-bold tabular-nums text-foreground">{brl(SHIPPING_STANDARD)}</span>
                     </button>
 
                     {motoboyAvailable && (
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}
-                        className={`flex items-center justify-between rounded-2xl border p-4 transition ${
+                        className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
                           shippingMethod === "motoboy"
-                            ? "border-primary bg-primary/10"
+                            ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
                             : "border-white/70 bg-white/50 hover:bg-white/80"
                         }`}
                       >
-                        <div className="text-left">
-                          <div className="flex items-center gap-1.5 text-sm font-medium text-foreground/80">
-                            🚴 Entrega por Motoboy
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {motoboyFee > 0 ? `Disponível para ${city}` : "Consulte o valor da taxa de entrega"}
-                          </div>
-                        </div>
-                        <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">
-                          {motoboyFee === 0 ? "" : brl(motoboyFee)}
-                        </div>
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/12">
+                            <MapPin className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-foreground/90">Entrega por motoboy</span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {motoboyFee > 0 ? `Disponível para ${city}` : "Consulte o valor da taxa de entrega"}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-display text-sm font-bold tabular-nums text-foreground">
+                          {motoboyFee === 0 ? "—" : brl(motoboyFee)}
+                        </span>
                       </button>
                     )}
                   </div>
                 </div>
 
-                <section className="space-y-4 rounded-2xl border border-white/60 bg-white/40 p-5">
-                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
+                <section className="space-y-3 rounded-2xl border border-white/60 bg-white/40 p-5">
+                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
+
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
