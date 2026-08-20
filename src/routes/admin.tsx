@@ -136,25 +136,26 @@ function AdminPage() {
 
   return (
     <SidebarProvider>
-      <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
+      <div className="admin-shell flex min-h-screen w-full bg-[#0f1113] font-sans text-[#f5f7f8]">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <main className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border/40 bg-background/80 px-6 backdrop-blur-md sm:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-6 backdrop-blur-md sm:px-8">
             <div className="flex w-full items-center gap-4">
-              <SidebarTrigger className="text-muted-foreground transition-colors hover:text-foreground" />
-              <div className="h-4 w-px bg-border/40" />
+              <SidebarTrigger className="text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
+              <div className="h-4 w-px bg-[#292e33]" />
               
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <button
                   onClick={() => setTab("dashboard")}
-                  className="text-muted-foreground transition hover:text-foreground"
+                  className="text-[#8d99a6] transition hover:text-[#f5f7f8]"
                 >
-                  Admin
+                  Painel Administrativo
                 </button>
-                <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
-                <span className="text-foreground">{meta.title}</span>
+                <ChevronRight className="h-3 w-3 text-[#8d99a6]/30" />
+                <span className="text-[#f5f7f8]">{meta.title}</span>
               </nav>
+
 
               <div className="ml-auto flex items-center gap-3">
                 <CommandKHint onClick={() => setPaletteOpen(true)} />
@@ -271,27 +272,34 @@ function AdminSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
+      className="border-r border-[#292e33] !bg-[#14171a]"
     >
-      <SidebarHeader className="border-b border-border/40 px-4 py-6">
+      <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
         <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-            <span className="font-display text-lg font-bold">A</span>
-          </div>
+          <img
+            src="/assets/logo_auravit.jpeg" 
+            alt="AuraVit"
+            className="h-8 w-8 rounded-lg border border-[#292e33]"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+              const placeholder = (e.target as HTMLImageElement).nextElementSibling as HTMLElement;
+              if (placeholder) placeholder.style.display = 'flex';
+            }}
+          />
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2f806f] text-white font-bold">A</div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display text-base font-bold tracking-tight text-foreground">Auravit</div>
-              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">Console</div>
+              <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">AuraVit</div>
             </div>
           )}
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-4">
+      <SidebarContent className="px-3 py-6">
         {NAV.map((g) => (
-          <SidebarGroup key={g.group} className="mb-2">
+          <SidebarGroup key={g.group} className="mb-6">
             {!collapsed && (
-              <SidebarGroupLabel className="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-muted-foreground/30">
+              <SidebarGroupLabel className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -306,17 +314,14 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative flex h-11 items-center gap-3 rounded-lg px-3 text-[13px] font-bold transition-all duration-200 ${
+                        className={`relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all duration-200 ${
                           active
-                            ? "!bg-primary/10 !text-primary data-[active=true]:!bg-primary/10 data-[active=true]:!text-primary shadow-sm ring-1 ring-primary/20"
-                            : "!text-muted-foreground hover:!bg-muted/50 hover:!text-foreground"
+                            ? "!bg-[#171a1d] !text-[#f5f7f8] border-l-2 border-[#2f806f] rounded-l-none"
+                            : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]"
                         }`}
                       >
-                        <Icon className={cn("h-4.5 w-4.5 transition-transform group-hover:scale-110", active ? "text-primary" : "text-muted-foreground/60")} />
+                        <Icon className={cn("h-4 w-4", active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
                         <span>{item.label}</span>
-                        {active && (
-                          <div className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
-                        )}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
@@ -327,12 +332,18 @@ function AdminSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border p-2">
+      <SidebarFooter className="border-t border-[#292e33] p-4 bg-[#14171a]">
         {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10px] font-medium tracking-wide text-muted-foreground/30">{email}</div>
+          <div className="flex items-center gap-3 px-2">
+            <div className="h-8 w-8 rounded-full bg-[#202428] flex items-center justify-center border border-[#292e33]">
+              <Users className="h-4 w-4 text-[#8d99a6]" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-xs font-bold text-[#f5f7f8]">Administrador</div>
+              <div className="truncate text-[10px] text-[#8d99a6]">{email}</div>
+            </div>
+          </div>
         )}
-        <div className="h-px w-full bg-border" />
-
       </SidebarFooter>
     </Sidebar>
   );
