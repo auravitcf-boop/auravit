@@ -155,10 +155,10 @@ const KPI_TONE: Record<string, string> = {
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
   return (
-    <div className="surface !bg-card !border-border !rounded-lg p-4 transition-all duration-300">
+    <div className="rounded-lg border border-border bg-card p-4 transition-all duration-300 hover:border-primary/10">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">{label}</span>
-        <span className="icon-tile !h-7 !w-7 !rounded-lg bg-card border border-border transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">{label}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/20 text-muted-foreground">{icon}</span>
       </div>
       <div className="num mt-2 text-2xl font-bold tracking-tight text-foreground">{value}</div>
     </div>
