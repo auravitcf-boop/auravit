@@ -342,8 +342,8 @@ function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-card/80 sticky top-0 z-30 backdrop-blur-md">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
+      <header className="border-b border-border/60 bg-white/90 sticky top-0 z-30 backdrop-blur-md">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao catálogo"><Logo /></Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
@@ -357,18 +357,18 @@ function CheckoutPage() {
         <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
 
         {lines.length === 0 ? (
-          <div className="surface mt-8 rounded-3xl p-10 text-center border-dashed border-border bg-muted/50">
+          <div className="mt-8 rounded-lg p-10 text-center border border-dashed border-border bg-card">
             <p className="font-display text-lg text-foreground">Seu carrinho está vazio</p>
             <Button asChild className="mt-4"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
-              <section className="surface space-y-3 rounded-3xl p-5 border border-border">
+              <section className="space-y-3 rounded-lg p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Dados do comprador</h2>
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
-                  <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" />
+                  <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" className="rounded-md" />
                 </div>
                 <div>
                   <Label htmlFor="ck-email">E-mail</Label>
@@ -387,7 +387,7 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="surface space-y-3 rounded-3xl p-5 border border-border">
+              <section className="space-y-3 rounded-lg p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Endereço de entrega</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -398,7 +398,7 @@ function CheckoutPage() {
                         placeholder="00000-000" />
                       {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground">Digite o CEP e preenchemos o endereço automaticamente.</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground font-medium uppercase tracking-wider">Digite o CEP e preenchemos o endereço automaticamente.</p>
                   </div>
                   <div>
                     <Label htmlFor="ck-number">Número</Label>
@@ -431,10 +431,10 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="surface space-y-4 rounded-3xl p-5 border border-border">
+              <section className="space-y-4 rounded-lg p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Entrega e opções</h2>
 
-                <div className="rounded-2xl border border-border bg-muted/50 p-4">
+                <div className="rounded-lg border border-border bg-muted/50 p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-foreground/80"><Truck className="h-4 w-4 text-muted-foreground" /> Prazo para rastreio</div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Enviamos o código de rastreio em até 48 horas após a confirmação do pagamento. Acompanhe seu pedido em tempo real!
@@ -447,7 +447,7 @@ function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => setShippingMethod("standard")}
-                      className={`flex items-center justify-between rounded-2xl border p-4 transition ${
+                      className={`flex items-center justify-between rounded-md border p-4 transition ${
                         shippingMethod === "standard"
                           ? "border-primary bg-primary/5 shadow-sm"
                           : "border-border hover:bg-muted"
@@ -464,7 +464,7 @@ function CheckoutPage() {
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}
-                        className={`flex items-center justify-between rounded-2xl border p-4 transition ${
+                        className={`flex items-center justify-between rounded-md border p-4 transition ${
                           shippingMethod === "motoboy"
                             ? "border-primary bg-primary/5 shadow-sm"
                             : "border-border hover:bg-muted"
@@ -486,7 +486,7 @@ function CheckoutPage() {
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-4 hover:bg-muted transition">
+                <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-4 hover:bg-muted transition">
                   <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5" />
                   <span className="text-xs">
                     <span className="flex items-center gap-1.5 text-sm font-medium text-foreground/80"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Adicionar seguro de envio (+10%)</span>
@@ -496,7 +496,7 @@ function CheckoutPage() {
                     </span>
                   </span>
                 </label>
-                <section className="space-y-4 rounded-3xl p-5 bg-muted/30 border border-border">
+                <section className="space-y-4 rounded-lg p-5 bg-muted/30 border border-border">
                   <h2 className="font-display text-base font-semibold text-foreground">Forma de Pagamento</h2>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
@@ -508,7 +508,7 @@ function CheckoutPage() {
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentMethod(method.id as any)}
-                      className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
+                      className={`flex flex-col items-center gap-2 rounded-md border p-4 transition ${
                         paymentMethod === method.id
                           ? "border-primary bg-primary/5 shadow-sm"
                           : "border-border hover:bg-muted"
@@ -521,7 +521,7 @@ function CheckoutPage() {
                   </div>
 
                   {paymentMethod === "cartao" && (
-                    <div className="space-y-3 rounded-2xl border border-border bg-card p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-3 rounded-md border border-border bg-card p-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <details className="group" open={installmentsOpen} onToggle={(e) => setInstallmentsOpen((e.target as HTMLDetailsElement).open)}>
                         <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
 
@@ -548,7 +548,7 @@ function CheckoutPage() {
                                   setInstallmentsOpen(false);
                                 }}
 
-                              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
+                              className={`flex items-center justify-between rounded-md px-4 py-3 text-sm transition-all ${
                                 isSelected 
                                   ? "bg-primary/10 text-primary font-semibold shadow-sm" 
                                   : "text-muted-foreground hover:bg-muted"
@@ -568,7 +568,7 @@ function CheckoutPage() {
             </div>
 
             <aside className="lg:sticky lg:top-6 lg:h-fit">
-              <div className="surface rounded-3xl p-5 border border-border">
+              <div className="rounded-lg p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Resumo do pedido</h2>
                 <ul className="mt-3 space-y-2">
                   {lines.map((l) => (
@@ -596,7 +596,7 @@ function CheckoutPage() {
                     Entrar / criar conta
                   </Button>
                 ) : (
-                  <Button onClick={submit} disabled={busy} className="mt-4 w-full shadow-lg">
+                  <Button onClick={submit} disabled={busy} className="mt-4 w-full shadow-lg shadow-primary/20 h-12 text-base font-bold rounded-md">
                     {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
                     Finalizar via WhatsApp
                   </Button>

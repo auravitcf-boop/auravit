@@ -45,12 +45,12 @@ export const Route = createFileRoute("/privacidade")({
 function PrivacyPage() {
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-white/40 glass">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link to="/"><Logo /></Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-full glass px-3.5 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-medium text-muted-foreground hover:text-foreground shadow-sm"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Catálogo
           </Link>
@@ -59,7 +59,7 @@ function PrivacyPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-8 flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full gradient-brand text-primary-foreground shadow-[0_8px_20px_-8px_hsl(var(--primary)/0.55)]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
@@ -72,12 +72,12 @@ function PrivacyPage() {
           </div>
         </div>
 
-        <p className="mb-8 rounded-2xl border border-border/60 bg-white/60 p-4 text-xs text-muted-foreground">
+        <p className="mb-8 rounded-lg border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
           Este documento é mantido pela {CONTROLLER.name} para explicar, de forma clara, como
           tratamos seus dados pessoais. Última atualização: {LAST_UPDATED}.
         </p>
 
-        <div className="glass space-y-8 rounded-3xl border border-border/60 p-6 sm:p-8 text-[15px] leading-relaxed text-foreground/85">
+        <div className="bg-card space-y-8 rounded-lg border border-border p-6 sm:p-8 text-[15px] leading-relaxed text-foreground/85 shadow-sm">
           <Section title="1. Quem é o controlador">
             <p>
               O controlador dos seus dados pessoais é <strong>{CONTROLLER.name}</strong>. Para
