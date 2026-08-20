@@ -192,9 +192,18 @@ export async function setStopDone(id: string, done: boolean, ctx?: { routeId?: s
     if (error) throw error;
     return;
   }
-  const { error } = await (supabase as any)
-    .from("delivery_route_stops").update({ done }).eq("id", id);
+  const { data, error } = await (supabase as any)
+    .from("delivery_route_stops").update({ done }).eq("id", id).select("order_id").maybeSingle();
   if (error) throw error;
+
+  const orderId = data?.order_id;
+  if (orderId) {
+    await (supabase as any)
+      .from("orders")
+      .update({ status: done ? "delivered" : "delivering" })
+      .eq("id", orderId)
+      .neq("status", "cancelled");
+  }
 }
 
 export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null, ctx?: { routeId?: string; token?: string }) {
