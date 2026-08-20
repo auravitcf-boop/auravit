@@ -305,9 +305,21 @@ export function CategoriesTab() {
       </Dialog>
 
       <Dialog open={!!addSubFor} onOpenChange={(o) => !o && setAddSubFor(null)}>
-        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#22262B]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Nova subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Adicionando em: {addSubFor}</p>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
+              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md" />
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#15171A]">
+            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33]">Cancelar</Button>
+            <Button onClick={doCreateSub} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">Criar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
             <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Adicionando em: {addSubFor}</p>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Nome</Label>
@@ -322,9 +334,20 @@ export function CategoriesTab() {
       </Dialog>
 
       <Dialog open={!!editingSub} onOpenChange={(o) => !o && setEditingSub(null)}>
-        <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-5 border-b border-white/5 bg-[#1B1E22]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
+        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#22262B]"><DialogTitle className="font-display text-xl text-[#F1F3F5]">Renomear subcategoria</DialogTitle></DialogHeader>
           <div className="p-6 bg-[#15171A] space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
+              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#121519] border-[#282D33] text-[#F1F3F5] rounded-md" />
+            </div>
+          </div>
+          <DialogFooter className="px-6 py-4 border-t border-[#282D33] bg-[#15171A]">
+            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33]">Cancelar</Button>
+            <Button onClick={doRenameSub} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all">Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8B9198]">Novo nome</Label>
               <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]" />

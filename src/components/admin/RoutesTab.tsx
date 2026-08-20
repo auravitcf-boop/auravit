@@ -313,18 +313,18 @@ export function RoutesTab() {
                             <Shield className="h-3.5 w-3.5" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-md border border-[#282D33] bg-[#22262B] ">
-                          <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Segurança do Link</DropdownMenuLabel>
-                          <DropdownMenuSeparator className="bg-white/10" />
+                        <DropdownMenuContent align="end" className="w-56 rounded-md border border-[#282D33] bg-[#1B1E22] ">
+                          <DropdownMenuLabel className="text-[11px] font-bold uppercase tracking-widest text-[#737A84] px-2 py-1.5">Segurança do Link</DropdownMenuLabel>
+                          <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
                           <DropdownMenuItem 
-                            className="text-xs text-rose-400 focus:bg-rose-500/10 focus:text-rose-300"
+                            className="text-xs text-rose-400 focus:bg-[#22262B] focus:text-rose-300 rounded-md"
                             onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
                           >
                             <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
                           </DropdownMenuItem>
                           
                           <div className="px-2 py-2">
-                            <Label className="mb-1.5 block text-[10px] uppercase text-white/40">Expiração</Label>
+                            <Label className="mb-1.5 block text-[10px] font-bold uppercase text-[#737A84]">Expiração</Label>
                             <select 
                               className="h-8 w-full rounded-md border border-[#282D33] bg-[#121519]  px-2 text-[11px] outline-none transition-all hover:bg-[#22262B] text-[#F1F3F5]"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
