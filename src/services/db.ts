@@ -409,6 +409,18 @@ export async function upsertClient(
 }
 
 
+export async function setClientGoogleContact(clientId: string, syncedAt: number | null): Promise<Client> {
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ last_google_sync_at: syncedAt ? new Date(syncedAt).toISOString() : null } as any)
+    .eq("id", clientId)
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("Cliente não encontrado");
+  return mapClient(data);
+}
+
 export async function deleteClient(id: string) {
   const { error } = await supabase.from("clients").delete().eq("id", id);
   if (error) throw error;
