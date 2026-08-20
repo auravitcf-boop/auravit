@@ -1,5 +1,6 @@
 /**
- * Execute esta instrucao no projeto: Refaça a pagina /auth nesse estilo
+ * Execute esta instrucao no projeto: Ajuste a página de acesso à área exclusiva para que ela fique visualmente igual à PRIMEIRA imagem de referência que enviei.
+
  *
  * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
  * As seguintes rotas DEVEM utilizar exclusivamente o tema claro da AuraVit:
