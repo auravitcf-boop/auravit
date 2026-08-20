@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User, MoreVertical, Contact } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
@@ -30,13 +30,20 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations } from "@/hooks/useDb";
-import { GoogleContactButton } from "./GoogleContactButton";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Pencil as PencilIcon } from "lucide-react";
+import { setClientGoogleContact } from "@/services/db";
 
 
 const schema = z.object({
