@@ -81,7 +81,7 @@ export function OperationTab() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-bold text-[#f1f3f5]">Operação em Tempo Real</h2>
+        <h2 className="font-display text-lg font-bold text-foreground">Operação em Tempo Real</h2>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="amber" />
@@ -113,13 +113,13 @@ export function OperationTab() {
       )}
 
       {/* Resumo de Rotas simplificado */}
-      <section className="surface p-5">
+      <section className="surface !bg-card !border-border !rounded-lg p-5">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <RouteIcon className="h-4 w-4 text-white/40" />
-            <h3 className="font-display text-base font-bold text-[#f1f3f5]">Status das Rotas Ativas</h3>
+            <RouteIcon className="h-4 w-4 text-muted-foreground" />
+            <h3 className="font-display text-base font-bold text-foreground">Status das Rotas Ativas</h3>
           </div>
-          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-white/40 hover:text-white/60 hover:underline">Ver Gestão Completa</Link>
+          <Link to="/admin" search={{ tab: "routes" }} className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:underline">Ver Gestão Completa</Link>
         </div>
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -127,10 +127,10 @@ export function OperationTab() {
             <div key={r.id} className="rounded-lg border border-border/50 bg-card p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-foreground">{r.delivererName || "Sem entregador"}</span>
-                <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
+                <span className="text-[10px] text-muted-foreground">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-lg bg-input">
-                <div className="h-full bg-white/40" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
+                <div className="h-full bg-primary/40" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
               </div>
             </div>
           ))}
