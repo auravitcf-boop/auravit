@@ -392,9 +392,9 @@ function CheckoutPage() {
           <ol className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground sm:justify-start sm:gap-3">
             {["Dados", "Endereço", "Pagamento"].map((label, i) => (
               <li key={label} className="flex min-w-0 items-center gap-2">
-                <span className="brand-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-[0_6px_14px_-6px_rgba(8,112,201,0.9)]">{i + 1}</span>
+                <span className="brand-gradient-animated flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-[0_8px_18px_-6px_rgba(8,112,201,0.95)]">{i + 1}</span>
                 <span className="truncate text-foreground/70">{label}</span>
-                {i < 2 && <span className="hidden h-[2px] w-8 rounded-full bg-gradient-to-r from-primary/40 to-teal-400/40 sm:block" />}
+                {i < 2 && <span className="hidden h-[2px] w-8 rounded-full bg-gradient-to-r from-primary/50 via-cyan-400/50 to-teal-400/50 sm:block" />}
               </li>
             ))}
           </ol>
