@@ -113,7 +113,7 @@ export function OperationTab() {
       )}
 
       {/* Resumo de Rotas simplificado */}
-      <section className="surface !bg-card !border-border !rounded-lg p-5">
+      <section className="rounded-lg border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <RouteIcon className="h-4 w-4 text-muted-foreground" />
@@ -175,10 +175,10 @@ function Column({
   nextStatus: OrderStatus; nextLabel: string;
 }) {
   return (
-    <section className="surface !bg-card !border-border !rounded-lg p-4">
+    <section className="rounded-lg border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-card border border-border text-muted-foreground">{icon}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground">{icon}</span>
           <h3 className="font-display text-sm text-foreground">{title}</h3>
         </div>
         <span className="num text-xs text-muted-foreground">{orders.length}</span>
