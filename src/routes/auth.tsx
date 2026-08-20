@@ -181,107 +181,130 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-background">
-      <form onSubmit={submit} className="w-full max-w-md rounded-2xl p-8 sm:p-12 bg-card border border-border shadow-xl animate-fade-in">
-        <div className="mb-6 flex flex-col items-center gap-3">
-          <Logo size={44} />
-          <div className="mt-1 flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary border border-border">
-            <ShieldCheck className="h-3 w-3" /> Sua conta Auravit
+    <div className="flex min-h-screen items-center justify-center p-4 bg-[#f8fafc]">
+      <div className="w-full max-w-[440px] rounded-3xl p-8 sm:p-10 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] animate-fade-in flex flex-col items-center text-center">
+        <div className="mb-8 flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center">
+            <Logo size={48} className="flex-col !gap-1" />
+            <div className="mt-1 text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/60">
+              SAÚDE & PERFORMANCE
+            </div>
+          </div>
+          
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e0f2fe] px-4 py-1.5 text-[11px] font-semibold text-[#0369a1] border border-[#bae6fd]">
+            <ShieldCheck className="h-3.5 w-3.5" /> Área exclusiva para clientes
           </div>
         </div>
 
-        <h1 className="font-display text-2xl font-bold text-foreground">
-          {mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Acesso Entregador"}
+        <h1 className="font-display text-[26px] leading-tight font-bold text-[#0f172a] tracking-tight">
+          {mode === "login" ? "Acesse sua conta" : mode === "signup" ? "Crie sua conta para acessar" : "Acesso Entregador"}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        
+        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground max-w-[340px]">
           {mode === "login"
-            ? "Acesse sua conta para acompanhar pedidos e favoritos."
+            ? "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."
             : mode === "signup"
-              ? "Crie sua conta para pedir, favoritar e acompanhar o status."
-              : "Entre com seu telefone para acessar suas rotas."}
+              ? "Para explorar o catálogo, favoritar produtos e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
+              : "Entre com seu telefone para acessar suas rotas de entrega e pedidos."}
         </p>
 
-        <div className="mt-6 space-y-4">
+        <form onSubmit={submit} className="mt-10 w-full space-y-4">
           {mode === "deliverer" ? (
-            <div>
-              <Label htmlFor="phone">Telefone cadastrado</Label>
+            <div className="text-left">
+              <Label htmlFor="phone" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Telefone cadastrado</Label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
                 <Input id="phone" value={phone} inputMode="tel"
                   onChange={(e) => setPhone(maskPhone(e.target.value))}
-                  placeholder="(11) 99999-9999" className="pl-9" required />
+                  placeholder="(11) 99999-9999" className="h-13 pl-11 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" required />
               </div>
             </div>
           ) : (
-            <>
+            <div className="space-y-4 text-left">
               {mode === "signup" && (
                 <>
                   <div>
-                    <Label htmlFor="name">Nome</Label>
-                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                    <Label htmlFor="name" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Nome</Label>
+                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required 
+                      className="h-13 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" />
                   </div>
                   <div>
-                    <Label htmlFor="phone">Telefone / WhatsApp</Label>
+                    <Label htmlFor="phone" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Telefone / WhatsApp</Label>
                     <div className="relative">
-                      <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
                       <Input id="phone" value={phone} inputMode="tel"
                         onChange={(e) => setPhone(maskPhone(e.target.value))}
-                        placeholder="(11) 99999-9999" className="pl-9" required />
+                        placeholder="(11) 99999-9999" className="h-13 pl-11 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" required />
                     </div>
                   </div>
                 </>
               )}
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Email</Label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
                   <Input id="email" type="email" autoFocus value={email}
-                    onChange={(e) => setEmail(e.target.value)} className="pl-9" required />
+                    onChange={(e) => setEmail(e.target.value)} className="h-13 pl-11 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all" required />
                 </div>
               </div>
               <div>
-                <Label htmlFor="password">Senha</Label>
+                <Label htmlFor="password" className="text-xs font-semibold text-[#64748b] ml-1 mb-1.5 block uppercase tracking-wider">Senha</Label>
                 <Input id="password" type="password" value={password}
                   onChange={(e) => setPassword(e.target.value)} required
                   minLength={1}
+                  className="h-13 rounded-xl bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-[#0870C9] transition-all"
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
-            </>
+            </div>
           )}
 
-          <Button type="submit" disabled={busy} className="w-full h-12 bg-primary text-primary-foreground hover:opacity-90 transition-all font-bold text-base shadow-lg shadow-primary/20 rounded-lg">
-            {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
-              mode === "signup" ? <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</> :
-                <><Truck className="mr-1.5 h-4 w-4" /> Acessar Rotas</>}
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
+            <Button type="submit" disabled={busy} className="flex-1 h-13 bg-gradient-to-r from-[#0870C9] to-[#0369a1] text-white hover:opacity-95 transition-all font-bold text-[15px] shadow-[0_4px_12px_rgba(8,112,201,0.25)] rounded-full gap-2">
+              {mode === "login" ? <><UserPlus className="h-4 w-4" /> Criar conta</> :
+                mode === "signup" ? <><UserPlus className="h-4 w-4" /> Criar conta</> :
+                  <><Truck className="h-4 w-4" /> Acessar Rotas</>}
+            </Button>
+            
+            {(mode === "login" || mode === "deliverer") && (
+              <Button 
+                type="button" 
+                variant="outline"
+                onClick={() => setMode(mode === "signup" ? "login" : "signup")}
+                className="flex-1 h-13 rounded-full border-[#e2e8f0] text-[#0f172a] font-semibold text-[15px] gap-2"
+              >
+                <LogIn className="h-4 w-4 text-muted-foreground" />
+                Já tenho conta
+              </Button>
+            )}
+          </div>
 
-          {mode === "signup" && (
-            <p className="text-center text-[11px] leading-snug text-muted-foreground">
-              Ao criar sua conta você concorda com a nossa{" "}
-              <Link to="/privacidade" className="font-medium text-primary hover:underline">
-                Política de Privacidade
-              </Link>{" "}
-              (LGPD).
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              if (mode === "deliverer") {
-                setMode("login");
-              } else {
-                setMode(mode === "login" ? "signup" : "login");
-              }
-            }}
-            className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
-          >
-            {mode === "deliverer" ? "Voltar para o Login" : (mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar")}
-          </button>
-
-
-        </div>
-      </form>
+          <div className="pt-6">
+            {mode === "signup" ? (
+              <p className="text-center text-[12px] leading-relaxed text-[#64748b]">
+                Ao criar sua conta você concorda com a nossa{" "}
+                <Link to="/privacidade" className="font-bold text-[#0870C9] hover:underline">
+                  Política de Privacidade
+                </Link>{" "}
+                (LGPD).
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (mode === "deliverer") {
+                    setMode("login");
+                  } else {
+                    setMode(mode === "login" ? "signup" : "login");
+                  }
+                }}
+                className="w-full text-center text-xs font-semibold text-[#64748b] hover:text-[#0870C9] transition-colors uppercase tracking-widest"
+              >
+                {mode === "deliverer" ? "Voltar para o Login" : (mode === "login" ? "Ainda não tem conta? Clique aqui" : "Já tem uma conta? Faça login")}
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
