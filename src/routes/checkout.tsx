@@ -213,6 +213,28 @@ function CheckoutPage() {
   const total = subtotal + shipping;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
+  /** Taxa (%) da operadora para o número de parcelas escolhido. */
+  const creditFeeRate = useMemo(() => {
+    const key = `feeCredit${installments}x` as const;
+    const rate = Number((appSettings as any)?.[key] ?? 0);
+    return Number.isFinite(rate) ? rate : 0;
+  }, [appSettings, installments]);
+
+  const isCredit = paymentMethod === "cartao";
+  /** Total efetivamente cobrado: no crédito, embute os juros da operadora. */
+  const payableTotal = useMemo(() => {
+    if (!isCredit || creditFeeRate <= 0) return total;
+    return total / (1 - creditFeeRate / 100);
+  }, [isCredit, creditFeeRate, total]);
+  const creditSurcharge = Math.max(0, payableTotal - total);
+  const installmentValue = payableTotal / Math.max(1, installments);
+
+  const priceFor = (n: number) => {
+    const rate = Number((appSettings as any)?.[`feeCredit${n}x`] ?? 0) || 0;
+    const t = rate > 0 ? total / (1 - rate / 100) : total;
+    return { totalWithFee: t, perInstallment: t / n };
+  };
+
 
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
@@ -261,7 +283,9 @@ function CheckoutPage() {
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
         `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))})`,
-        
+        ...(isCredit && creditSurcharge > 0
+          ? [`Acréscimo cartão (${installments}x): ${brl(creditSurcharge)}`, `Total no crédito: ${brl(payableTotal)}`]
+          : []),
       ].join("\n");
 
       const created = await createOrder({
@@ -302,7 +326,7 @@ function CheckoutPage() {
 
 
       const paymentLabel = paymentMethod === "pix" ? "Pix" : 
-                            paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x)` :
+                            paymentMethod === "cartao" ? `Cartão de Crédito (${installments}x de ${brl(installmentValue)})` :
                             paymentMethod === "debito" ? "Cartão de Débito" : "Dinheiro";
 
       let message = "";
@@ -314,7 +338,7 @@ function CheckoutPage() {
           .replace(/{lista_de_itens}/g, lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"))
           .replace(/{subtotal}/g, brl(subtotal))
           .replace(/{frete}/g, brl(shipping))
-          .replace(/{total}/g, brl(total))
+          .replace(/{total}/g, brl(payableTotal))
           .replace(/{forma_de_pagamento}/g, paymentLabel);
       } else {
         message = [
@@ -327,7 +351,8 @@ function CheckoutPage() {
           "",
           `💰 *Subtotal:* ${brl(subtotal)}`,
           `🚚 *Frete:* ${brl(shipping)}`,
-          `💳 *Total:* ${brl(total)}`,
+          ...(isCredit && creditSurcharge > 0 ? [`💳 *Acréscimo cartão (${installments}x):* ${brl(creditSurcharge)}`] : []),
+          `💳 *Total:* ${brl(payableTotal)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
         ].join("\n");
