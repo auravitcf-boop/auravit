@@ -25,7 +25,7 @@ function Section({ title, description, children, className }: { title: string; d
       <div>
         <h3 className="text-sm font-bold uppercase tracking-wider text-[#F1F3F5]">{title}</h3>
         {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
-        <div className="mt-4 h-px bg-[#282D33]" />
+        <div className="mt-4 h-px bg-border/50" />
       </div>
       <div className="space-y-4">
         {children}
