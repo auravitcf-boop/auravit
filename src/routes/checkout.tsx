@@ -419,9 +419,12 @@ function CheckoutPage() {
   const currentStep = STEPS.find((s) => s.id === step)!;
 
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#f5f8fc] font-sans text-foreground">
+      <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-teal-400/10 blur-[130px]" />
+
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 backdrop-blur-xl">
         <div className="container mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5">
           <Link to="/" aria-label="Voltar ao catálogo" className="min-w-0"><Logo /></Link>
           <div className="flex shrink-0 items-center gap-4">
@@ -436,8 +439,9 @@ function CheckoutPage() {
       </header>
 
       {/* Progress */}
-      <div className="border-b border-border/70 bg-background/70">
-        <div className="container mx-auto max-w-5xl px-4 py-4">
+      <div className="relative z-10">
+        <div className="container mx-auto max-w-5xl px-4 pt-5">
+          <div className="rounded-[22px] border border-white/70 bg-white/80 px-5 py-4 shadow-[0_20px_60px_-42px_rgba(13,38,76,0.45)] backdrop-blur-xl">
           {/* Desktop */}
           <ol className="hidden items-center gap-3 sm:flex">
             {STEPS.map((s, i) => {
@@ -456,7 +460,7 @@ function CheckoutPage() {
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-all ${
                         done ? "bg-primary/10 text-primary ring-1 ring-primary/20"
                           : active ? "bg-primary text-primary-foreground shadow-sm"
-                          : "bg-muted text-muted-foreground"
+                          : "bg-white/70 text-muted-foreground ring-1 ring-border/50"
                       }`}
                     >
                       {done ? <Check className="h-3.5 w-3.5" /> : s.id}
@@ -466,7 +470,7 @@ function CheckoutPage() {
                     </span>
                   </button>
                   {i < STEPS.length - 1 && (
-                    <span className={`h-px min-w-6 flex-1 ${step > s.id ? "bg-primary/40" : "bg-border"}`} />
+                    <span className={`h-px min-w-6 flex-1 ${step > s.id ? "bg-primary/40" : "bg-border/60"}`} />
                   )}
                 </li>
               );
@@ -479,22 +483,23 @@ function CheckoutPage() {
               <p className="text-xs font-medium text-muted-foreground">Etapa {step} de 4</p>
               <p className="text-sm font-semibold text-foreground">{currentStep.label}</p>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${(step / 4) * 100}%` }} />
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
+              <div className="h-full rounded-full bg-linear-to-r from-primary to-teal-400 transition-all duration-500" style={{ width: `${(step / 4) * 100}%` }} />
             </div>
+          </div>
           </div>
         </div>
       </div>
 
-      <main className="container mx-auto max-w-5xl px-4 py-8 sm:py-10">
+      <main className="relative z-10 container mx-auto max-w-5xl px-4 py-8 sm:py-10">
         {lines.length === 0 ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-10 text-center shadow-sm">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-              <ShieldCheck className="h-6 w-6 text-muted-foreground" />
+          <div className="mx-auto max-w-md rounded-[26px] border border-white/70 bg-white/85 p-10 text-center shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <ShieldCheck className="h-6 w-6 text-primary" />
             </div>
             <p className="text-lg font-semibold">Seu carrinho está vazio</p>
             <p className="mt-1 text-sm text-muted-foreground">Adicione produtos para continuar com o pedido.</p>
-            <Button asChild className="mt-6 h-11 w-full rounded-xl font-semibold"><Link to="/">Ver catálogo</Link></Button>
+            <Button asChild className="mt-6 h-12 w-full rounded-full bg-linear-to-r from-primary to-teal-500 font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-95"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -609,7 +614,7 @@ function CheckoutPage() {
                     />
 
                     {isCredit && (
-                      <div className="animate-in fade-in slide-in-from-top-1 rounded-xl border border-border bg-card p-4 duration-200">
+                      <div className="animate-in fade-in slide-in-from-top-1 rounded-2xl border border-white/70 bg-white/70 p-4 backdrop-blur-xl duration-200">
                         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Em quantas vezes?</p>
                         <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
@@ -640,7 +645,7 @@ function CheckoutPage() {
                     )}
                   </div>
 
-                  <div className="mt-6 flex items-start gap-3 rounded-xl bg-muted/70 p-4">
+                  <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/70 bg-primary/5 p-4">
                     <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       Você não precisa informar dados de pagamento aqui. Após revisar o pedido, vamos direcionar você para o WhatsApp para finalizar o atendimento.
@@ -707,14 +712,14 @@ function CheckoutPage() {
                       <p className="text-sm text-muted-foreground">{isCredit ? `Cartão de crédito · ${installments}x de ${brl(installmentValue)}` : "Pix"}</p>
                     </ReviewBlock>
 
-                    <div className="rounded-xl border border-border bg-muted/50 p-5">
+                    <div className="rounded-2xl border border-white/70 bg-white/70 p-5 backdrop-blur-xl">
                       <div className="space-y-2 text-sm">
                         <Row label="Subtotal" value={brl(subtotal)} />
                         <Row label="Frete" value={shippingPriceLabel} />
                         {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                         {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                       </div>
-                      <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
+                      <div className="mt-4 flex items-end justify-between border-t border-border/60 pt-4">
                         <span className="text-sm font-medium text-muted-foreground">Total</span>
                         <span className="text-2xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
                       </div>
@@ -722,13 +727,13 @@ function CheckoutPage() {
                   </div>
 
                   <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
-                    <Button variant="ghost" onClick={() => goTo(3)} className="h-12 rounded-xl font-medium sm:w-32">Voltar</Button>
+                    <Button variant="ghost" onClick={() => goTo(3)} className="h-12 rounded-full border border-white/70 bg-white/60 font-medium backdrop-blur-xl hover:bg-white sm:w-32">Voltar</Button>
                     {!session && !authLoading ? (
-                      <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="h-12 flex-1 rounded-xl font-semibold">
+                      <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="h-12 flex-1 rounded-full border-primary/30 bg-white/70 font-semibold backdrop-blur-xl">
                         Entrar / criar conta
                       </Button>
                     ) : (
-                      <Button onClick={submit} disabled={busy} className="h-12 flex-1 rounded-xl text-base font-semibold">
+                      <Button onClick={submit} disabled={busy} className="h-12 flex-1 rounded-full bg-linear-to-r from-primary to-teal-500 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-95">
                         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-2 h-4 w-4" />}
                         Finalizar pelo WhatsApp
                       </Button>
@@ -740,10 +745,10 @@ function CheckoutPage() {
 
             {/* Resumo lateral (desktop) */}
             <aside className="hidden lg:block">
-              <div className="sticky top-28 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className="sticky top-28 overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-5 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">Resumo do pedido</h2>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                     {itemCount} {itemCount === 1 ? "item" : "itens"}
                   </span>
                 </div>
@@ -759,14 +764,14 @@ function CheckoutPage() {
                   ))}
                 </ul>
 
-                <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+                <div className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
                   {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                   {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                 </div>
 
-                <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
+                <div className="mt-4 flex items-end justify-between border-t border-border/60 pt-4">
                   <span className="text-sm font-medium text-muted-foreground">Total</span>
                   <span className="text-xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
                 </div>
@@ -784,9 +789,9 @@ function CheckoutPage() {
       {lines.length > 0 && (
         <>
           <div className="h-20 lg:hidden" />
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur lg:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-white/85 shadow-[0_-20px_60px_-40px_rgba(13,38,76,0.5)] backdrop-blur-xl lg:hidden">
             {mobileSummary && (
-              <div className="max-h-[45vh] overflow-y-auto border-b border-border px-4 py-3 text-sm">
+              <div className="max-h-[45vh] overflow-y-auto border-b border-border/60 px-4 py-3 text-sm">
                 <ul className="space-y-2">
                   {lines.map((l) => (
                     <li key={l.key} className="flex items-start justify-between gap-3">
@@ -795,7 +800,7 @@ function CheckoutPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-3 space-y-1.5 border-t border-border pt-3">
+                <div className="mt-3 space-y-1.5 border-t border-border/60 pt-3">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
                   {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
@@ -826,18 +831,23 @@ function CheckoutPage() {
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-12 rounded-xl bg-background text-base transition-shadow focus-visible:ring-2 focus-visible:ring-primary/30 ${
-    invalid ? "border-destructive focus-visible:ring-destructive/30" : "border-border"
+  `h-12 rounded-2xl bg-white/70 text-[15px] transition-all focus:bg-white focus-visible:ring-4 focus-visible:ring-primary/10 ${
+    invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-border/60 focus:border-primary/50"
   }`;
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">{children}</section>;
+  return (
+    <section className="relative overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-6 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl sm:p-8">
+      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
+      {children}
+    </section>
+  );
 }
 
 function StepTitle({ title, subtitle, icon: Icon }: { title: string; subtitle: string; icon: React.ElementType }) {
   return (
     <div className="flex min-w-0 items-start gap-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
         <Icon className="h-4.5 w-4.5" />
       </span>
       <div className="min-w-0">
@@ -854,7 +864,7 @@ function Field({ id, label, hint, error, children }: {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="text-sm font-medium text-foreground">{label}</Label>
+        <Label htmlFor={id} className="ml-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</Label>
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
@@ -867,9 +877,9 @@ function StepActions({ onBack, onNext }: { onBack?: () => void; onNext: () => vo
   return (
     <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
       {onBack && (
-        <Button variant="ghost" onClick={onBack} className="h-12 rounded-xl font-medium sm:w-32">Voltar</Button>
+        <Button variant="ghost" onClick={onBack} className="h-12 rounded-full border border-white/70 bg-white/60 font-medium backdrop-blur-xl hover:bg-white sm:w-32">Voltar</Button>
       )}
-      <Button onClick={onNext} className="h-12 flex-1 rounded-xl text-base font-semibold">Continuar</Button>
+      <Button onClick={onNext} className="h-12 flex-1 rounded-full bg-linear-to-r from-primary to-teal-500 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-95">Continuar</Button>
     </div>
   );
 }
@@ -884,13 +894,13 @@ function OptionCard({ selected, onSelect, icon: Icon, title, description, right 
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-all ${
+      className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left backdrop-blur-xl transition-all ${
         selected
-          ? "border-primary bg-primary/5 shadow-sm"
-          : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
+          ? "border-primary/40 bg-primary/8 shadow-[0_18px_45px_-32px_rgba(13,38,76,0.6)]"
+          : "border-white/70 bg-white/70 hover:border-primary/30 hover:bg-white"
       }`}
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${selected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary/15 text-primary" : "bg-primary/5 text-muted-foreground"}`}>
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -898,7 +908,7 @@ function OptionCard({ selected, onSelect, icon: Icon, title, description, right 
         <span className="block truncate text-xs text-muted-foreground">{description}</span>
       </span>
       {right && <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{right}</span>}
-      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${selected ? "border-primary bg-primary" : "border-border"}`}>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${selected ? "border-primary bg-primary" : "border-border/60"}`}>
         {selected && <Check className="h-3 w-3 text-primary-foreground" />}
       </span>
     </button>
@@ -907,7 +917,7 @@ function OptionCard({ selected, onSelect, icon: Icon, title, description, right 
 
 function ReviewBlock({ title, onEdit, children }: { title: string; onEdit?: () => void; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border p-4">
+    <div className="rounded-2xl border border-white/70 bg-white/60 p-4 backdrop-blur-xl">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
         {onEdit && (
