@@ -36,14 +36,14 @@ export function ClientHistoryDialog({
 
   return (
     <Dialog open={!!client} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-h-[92vh] max-w-2xl overflow-hidden p-0">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#22262B] px-6 py-5 ">
-            <DialogTitle className="text-xl font-bold text-[#F1F3F5]">{client?.name}</DialogTitle>
-            <div className="mt-1 text-xs text-[#737A84]">WhatsApp {client?.whatsapp}</div>
+          <DialogHeader className="sticky top-0 z-10 border-b border-border/50 bg-background px-6 py-5 ">
+            <DialogTitle className="text-xl font-bold text-foreground">{client?.name}</DialogTitle>
+            <div className="mt-1 text-xs text-muted-foreground">WhatsApp {client?.whatsapp}</div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-background px-6 py-8">
             <div className="mx-auto max-w-xl space-y-8">
               <div className="grid grid-cols-3 gap-4">
                 <Stat label="Compras" value={String(stats.count)} />
@@ -53,13 +53,13 @@ export function ClientHistoryDialog({
 
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[#282D33]" />
-                  <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">Histórico de compras</h4>
-                  <div className="h-px flex-1 bg-[#282D33]" />
+                  <div className="h-px flex-1 bg-border/50" />
+                  <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Histórico de compras</h4>
+                  <div className="h-px flex-1 bg-border/50" />
                 </div>
 
                 {clientOrders.length === 0 ? (
-                  <div className="surface p-12 text-center text-sm text-[#737A84] border-dashed border-[#282D33] shadow-none !bg-[#121519] rounded-md">Nenhuma compra registrada.</div>
+                  <div className="bg-muted/5 p-12 text-center text-sm text-muted-foreground border-dashed border-border shadow-none rounded-xl">Nenhuma compra registrada.</div>
                 ) : (
                   <ul className="space-y-3">
                     {clientOrders.map((o) => {
