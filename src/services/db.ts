@@ -3,7 +3,6 @@ import type {
   Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
-import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 import { digitsOnly } from "@/utils/format";
 
 
@@ -143,7 +142,9 @@ function mapClient(r: any): Client {
     reference: r.reference ?? "",
     neighborhood: r.neighborhood ?? "",
     city: r.city ?? "",
-    state: r.state ?? ""
+    state: r.state ?? "",
+    googleContactId: r.google_contact_id ?? null,
+    googleSyncedAt: r.last_google_sync_at ? new Date(r.last_google_sync_at).getTime() : null
   };
 }
 
@@ -407,6 +408,18 @@ export async function upsertClient(
   return mapClient(data);
 }
 
+
+export async function setClientGoogleContact(clientId: string, syncedAt: number | null): Promise<Client> {
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ last_google_sync_at: syncedAt ? new Date(syncedAt).toISOString() : null } as any)
+    .eq("id", clientId)
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("Cliente não encontrado");
+  return mapClient(data);
+}
 
 export async function deleteClient(id: string) {
   const { error } = await supabase.from("clients").delete().eq("id", id);

@@ -30,7 +30,6 @@ import { Route as AdminComparadorRouteImport } from './routes/admin.comparador'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
 import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
-import { Route as ApiPublicGoogleContactsCallbackRouteImport } from './routes/api/public/google-contacts-callback'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -137,12 +136,6 @@ const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   path: '/api/public/test-route',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicGoogleContactsCallbackRoute =
-  ApiPublicGoogleContactsCallbackRouteImport.update({
-    id: '/api/public/google-contacts-callback',
-    path: '/api/public/google-contacts-callback',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -165,7 +158,6 @@ export interface FileRoutesByFullPath {
   '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRoutesByTo {
@@ -188,7 +180,6 @@ export interface FileRoutesByTo {
   '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/admin': typeof AdminIndexRoute
-  '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRoutesById {
@@ -213,7 +204,6 @@ export interface FileRoutesById {
   '/pedido/$token': typeof PedidoTokenRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/google-contacts-callback': typeof ApiPublicGoogleContactsCallbackRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRouteTypes {
@@ -239,7 +229,6 @@ export interface FileRouteTypes {
     | '/pedido/$token'
     | '/produto/$id'
     | '/admin/'
-    | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -262,7 +251,6 @@ export interface FileRouteTypes {
     | '/pedido/$token'
     | '/produto/$id'
     | '/admin'
-    | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
   id:
     | '__root__'
@@ -286,7 +274,6 @@ export interface FileRouteTypes {
     | '/pedido/$token'
     | '/produto/$id'
     | '/admin/'
-    | '/api/public/google-contacts-callback'
     | '/api/public/test-route'
   fileRoutesById: FileRoutesById
 }
@@ -300,7 +287,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PedidoTokenRoute: typeof PedidoTokenRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
-  ApiPublicGoogleContactsCallbackRoute: typeof ApiPublicGoogleContactsCallbackRoute
   ApiPublicTestRouteRoute: typeof ApiPublicTestRouteRoute
 }
 
@@ -453,13 +439,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTestRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/google-contacts-callback': {
-      id: '/api/public/google-contacts-callback'
-      path: '/api/public/google-contacts-callback'
-      fullPath: '/api/public/google-contacts-callback'
-      preLoaderRoute: typeof ApiPublicGoogleContactsCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -503,7 +482,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PedidoTokenRoute: PedidoTokenRoute,
   ProdutoIdRoute: ProdutoIdRoute,
-  ApiPublicGoogleContactsCallbackRoute: ApiPublicGoogleContactsCallbackRoute,
   ApiPublicTestRouteRoute: ApiPublicTestRouteRoute,
 }
 export const routeTree = rootRouteImport

@@ -116,8 +116,6 @@ export type Database = {
           created_at: string
           email: string | null
           google_contact_id: string | null
-          google_sync_error: string | null
-          google_sync_status: string | null
           id: string
           last_google_sync_at: string | null
           name: string
@@ -137,8 +135,6 @@ export type Database = {
           created_at?: string
           email?: string | null
           google_contact_id?: string | null
-          google_sync_error?: string | null
-          google_sync_status?: string | null
           id?: string
           last_google_sync_at?: string | null
           name: string
@@ -158,8 +154,6 @@ export type Database = {
           created_at?: string
           email?: string | null
           google_contact_id?: string | null
-          google_sync_error?: string | null
-          google_sync_status?: string | null
           id?: string
           last_google_sync_at?: string | null
           name?: string
@@ -680,81 +674,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      google_contacts_settings: {
-        Row: {
-          account_email: string | null
-          client_id: string | null
-          client_secret: string | null
-          created_at: string
-          id: number
-          integration_type: string | null
-          last_error: string | null
-          last_sync_at: string | null
-          oauth_state: string | null
-          refresh_token: string | null
-          sync_enabled: boolean
-          updated_at: string
-          webhook_url: string | null
-        }
-        Insert: {
-          account_email?: string | null
-          client_id?: string | null
-          client_secret?: string | null
-          created_at?: string
-          id?: number
-          integration_type?: string | null
-          last_error?: string | null
-          last_sync_at?: string | null
-          oauth_state?: string | null
-          refresh_token?: string | null
-          sync_enabled?: boolean
-          updated_at?: string
-          webhook_url?: string | null
-        }
-        Update: {
-          account_email?: string | null
-          client_id?: string | null
-          client_secret?: string | null
-          created_at?: string
-          id?: number
-          integration_type?: string | null
-          last_error?: string | null
-          last_sync_at?: string | null
-          oauth_state?: string | null
-          refresh_token?: string | null
-          sync_enabled?: boolean
-          updated_at?: string
-          webhook_url?: string | null
-        }
-        Relationships: []
-      }
-      google_contacts_sync_log: {
-        Row: {
-          contact_name: string
-          contact_phone: string | null
-          created_at: string
-          id: string
-          message: string | null
-          status: string
-        }
-        Insert: {
-          contact_name: string
-          contact_phone?: string | null
-          created_at?: string
-          id?: string
-          message?: string | null
-          status?: string
-        }
-        Update: {
-          contact_name?: string
-          contact_phone?: string | null
-          created_at?: string
-          id?: string
-          message?: string | null
-          status?: string
-        }
-        Relationships: []
       }
       order_items: {
         Row: {

@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { digitsOnly, maskPhone } from "@/utils/format";
-import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
@@ -100,13 +99,6 @@ function AuthPage() {
           },
         });
         if (err) throw err;
-        syncToGoogleContacts({
-          data: {
-            name: clean.name ?? "Novo Usuário",
-            email: clean.email,
-            phone: clean.phone ? digitsOnly(clean.phone) : undefined
-          }
-        }).catch(console.error);
       }
     } catch (err: any) {
       setError(translateError(err?.message ?? "Falha ao autenticar"));

@@ -34,7 +34,6 @@ import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
 import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAppSettings } from "@/hooks/useDb";
-import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
@@ -370,14 +369,6 @@ function CheckoutPage() {
         }),
       });
 
-      syncToGoogleContacts({
-        data: {
-          name: parsed.data.name,
-          phone: digitsOnly(parsed.data.phone),
-          email: parsed.data.email,
-          notes: `Endereço: ${address}\nCPF: ${parsed.data.cpf}`,
-        },
-      }).catch(console.error);
 
       const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
       const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installmentLabel})`;
