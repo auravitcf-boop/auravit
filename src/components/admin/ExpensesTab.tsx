@@ -64,6 +64,11 @@ export function ExpensesTab() {
   }, [expenses, q]);
 
   const totalPeriod = filtered.reduce((s, e) => s + e.totalValue, 0);
+  const monthTotal = useMemo(() => {
+    const prefix = today().slice(0, 7);
+    return expenses.filter((e) => e.purchasedAt?.startsWith(prefix)).reduce((s, e) => s + e.totalValue, 0);
+  }, [expenses]);
+
 
   const openNew = () => { setEditing(null); setForm(emptyForm()); setOpen(true); };
   const openEdit = (e: Expense) => {
