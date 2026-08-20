@@ -1305,11 +1305,11 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     onClick={() => onSelect(p)}
                     className={cn(
                       "flex items-center justify-between px-4 py-3 cursor-pointer transition-colors rounded-lg mx-1",
-                      i === activeIndex ? "bg-[#3B82F6]/10 text-white" : "hover:bg-white/5 text-[#f1f3f5]"
+                      i === activeIndex ? "bg-primary/10 text-foreground" : "hover:bg-accent/50 text-foreground"
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 text-[#8b9198]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/20 text-muted-foreground border border-border/50">
                         <Package className="h-5 w-5" />
                       </div>
                       <div>
@@ -1326,7 +1326,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="border-white/10 text-xs font-bold uppercase tracking-wider hover:bg-white/5"
+                      className="border-border/50 text-xs font-bold uppercase tracking-wider hover:bg-accent/50"
                       onClick={() => {
                         toast.info("Use o botão 'Novo Produto' na aba de Cadastro");
                       }}
