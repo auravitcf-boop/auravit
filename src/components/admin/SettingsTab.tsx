@@ -96,7 +96,7 @@ export function SettingsTab() {
 
   if (isLoading) {
     return (
-      <div className="grid min-h-[40vh] place-items-center text-sm text-white/50">
+      <div className="grid min-h-[40vh] place-items-center text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Carregando configurações…</span>
       </div>
     );
@@ -104,7 +104,7 @@ export function SettingsTab() {
 
   if (error) {
     return (
-      <div className="relative overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)]  sm:p-7">
+      <div className="relative overflow-hidden rounded-lg border border-border bg-card p-6 shadow-elegant sm:p-7">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-300" />
           <div>
