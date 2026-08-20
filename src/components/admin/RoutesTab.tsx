@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-md border border-border bg-[#121519] px-3 text-sm text-foreground outline-none focus:border-primary transition-all duration-200 hover:bg-accent [&>option]:bg-popover [&>option]:text-foreground";
+  "h-10 w-full rounded-md border border-border bg-[#121519] px-3 text-sm text-foreground outline-none focus:border-primary transition-all duration-200 hover:bg-accent/50 [&>option]:bg-popover [&>option]:text-foreground";
 
 
 function extractAddress(notes?: string | null) {
@@ -178,7 +178,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="bg-[#15181C] border border-border space-y-5 rounded-lg p-5 shadow-sm">
+        <div className="bg-card border border-border space-y-5 rounded-lg p-5 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -280,7 +280,7 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="bg-[#15181C] border border-border rounded-lg p-5">
+              <div key={r.id} className="bg-card border border-border rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -314,8 +314,8 @@ export function RoutesTab() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 rounded-md border border-border bg-popover ">
-                          <DropdownMenuLabel className="text-[11px] font-bold uppercase tracking-widest text-[#737A84] px-2 py-1.5">Segurança do Link</DropdownMenuLabel>
-                          <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
+                          <DropdownMenuLabel className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground px-2 py-1.5">Segurança do Link</DropdownMenuLabel>
+                          <DropdownMenuSeparator className="bg-border mx-1" />
                           <DropdownMenuItem 
                             className="text-xs text-rose-400 focus:bg-accent focus:text-rose-300 rounded-md"
                             onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
@@ -324,7 +324,7 @@ export function RoutesTab() {
                           </DropdownMenuItem>
                           
                           <div className="px-2 py-2">
-                            <Label className="mb-1.5 block text-[10px] font-bold uppercase text-[#737A84]">Expiração</Label>
+                            <Label className="mb-1.5 block text-[10px] font-bold uppercase text-muted-foreground">Expiração</Label>
                             <select 
                               className="h-8 w-full rounded-md border border-border bg-[#121519] px-2 text-[11px] outline-none transition-all hover:bg-accent text-foreground"
                               value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
