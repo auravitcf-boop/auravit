@@ -16,8 +16,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const today = new Date().toISOString().slice(0, 10);
         const entries: SitemapEntry[] = [
-          { path: "/",            changefreq: "daily",   priority: "1.0", lastmod: today },
-          { path: "/privacidade", changefreq: "yearly",  priority: "0.3", lastmod: today },
+          { path: "/", changefreq: "daily", priority: "1.0", lastmod: today },
         ];
 
         // Dynamic: one entry per publicly visible product

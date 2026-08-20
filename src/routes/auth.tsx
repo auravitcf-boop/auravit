@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAlert } from "@/components/ui/AlertProvider";
 import { z } from "zod";
@@ -238,11 +238,7 @@ function AuthPage() {
           {/* Footer LGPD */}
           <div className="pt-8">
             <p className="text-center text-[12px] leading-relaxed text-[#64748b] px-4">
-              Ao criar sua conta você concorda com a nossa{" "}
-              <Link to="/privacidade" className="text-[#0870C9] font-medium hover:underline">
-                Política de Privacidade
-              </Link>{" "}
-              (LGPD).
+              Ao criar sua conta você concorda com o tratamento dos seus dados de acordo com a LGPD.
             </p>
             
 

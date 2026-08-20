@@ -1,11 +1,9 @@
 /**
  * Execute esta instrucao no projeto: Pra mim, nada mudou
-
-
  *
  * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
  * As seguintes rotas DEVEM utilizar exclusivamente o tema claro da AuraVit:
- * * `/homepage` (index), `/checkout`, `/minha-conta`, `/obrigado`, `/privacidade`, `/auth`
+ * * `/homepage` (index), `/checkout`, `/minha-conta`, `/auth`
  *
  * ## 2. PÁGINAS COM TEMA CHARCOAL DARK
  * Somente as seguintes áreas devem utilizar o tema escuro:
@@ -174,9 +172,6 @@ function Index() {
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Auravit. Todos os direitos reservados.
           </p>
-          <Link to="/privacidade" className="text-xs font-medium text-primary hover:underline">
-            Política de Privacidade
-          </Link>
         </div>
       </footer>
 

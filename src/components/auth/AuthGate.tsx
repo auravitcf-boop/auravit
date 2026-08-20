@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/hooks/useAuth";
 
 const PUBLIC_PATHS_PREFIXES = ["/pedido/"];
-const PUBLIC_PATHS = new Set<string>(["/auth", "/privacidade", "/rotas"]);
+const PUBLIC_PATHS = new Set<string>(["/auth", "/rotas"]);
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();

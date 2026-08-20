@@ -334,7 +334,7 @@ function CheckoutPage() {
       openWhatsApp(message);
       // toast.success removed
       cartStorage.set({});
-      navigate({ to: "/obrigado", search: { order: created?.id, total } });
+      navigate({ to: "/minha-conta" });
     } catch (e: any) {
       console.error("Checkout error:", e);
       toast.error("A conexão com o WhatsApp foi recusada. Tente novamente ou entre em contato conosco.");
