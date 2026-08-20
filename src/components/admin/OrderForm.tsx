@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { useDeliveryRules, useDeliveryBase } from "@/hooks/useDb";
 import { normalizeText, digitsOnly, brl, maskPhone, maskCPF, maskCEP } from "@/utils/format";
-import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent, Link, MapPin, Loader2, Info } from "lucide-react";
+import { X, Search, User, Phone, Plus, Package, Trash2, ChevronDown, Check, Percent, Link, MapPin, Loader2, Info, Truck } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
