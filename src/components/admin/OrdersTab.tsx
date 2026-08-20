@@ -1065,18 +1065,19 @@ function OrderFormDialog({
                                       }
                                     }} 
                                     placeholder="00000-000" 
-                                    className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                                    className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" 
+
                                   />
                                 </div>
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua</Label>
-                                  <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Logradouro" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Logradouro" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                               </div>
                               <div className="grid gap-4 sm:grid-cols-3">
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
-                                  <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                                 <div className="space-y-2 sm:col-span-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
