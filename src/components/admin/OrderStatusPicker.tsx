@@ -1,11 +1,31 @@
 import { useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { StatusBadge } from "./DashboardTab";
 import { useOrderMutations } from "@/hooks/useDb";
 import type { OrderStatus } from "@/types";
-import { ORDER_STATUS_LABEL } from "@/types";
 import { cn } from "@/lib/utils";
+
+
+const TONE: Record<string, { label: string; color: string; icon?: any }> = {
+  pending: { label: "Pendente", color: "#f5b800", icon: Clock },
+  confirmed: { label: "Confirmado", color: "#4c9aff" },
+  delivering: { label: "Saiu para entrega", color: "#a78bfa" },
+  delivered: { label: "Entregue", color: "#36d98b", icon: CheckCircle2 },
+  cancelled: { label: "Cancelado", color: "#ff6464" },
+};
+
+function Badge({ status }: { status: string }) {
+  const it = TONE[status] ?? TONE.pending;
+  const Icon = it.icon;
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-widest"
+      style={{ color: it.color, backgroundColor: `${it.color}1a`, borderColor: `${it.color}33` }}
+    >
+      {Icon && <Icon className="h-3 w-3" />} {it.label}
+    </span>
+  );
+}
 
 const STATUS_OPTIONS: OrderStatus[] = ["pending", "confirmed", "delivering", "delivered", "cancelled"];
 
@@ -41,7 +61,7 @@ export function OrderStatusPicker({
             className,
           )}
         >
-          <StatusBadge status={status} />
+          <Badge status={status} />
           {pending && (
             <span className="absolute inset-0 inline-flex items-center justify-center">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#f5f7f8]" />
@@ -72,7 +92,7 @@ export function OrderStatusPicker({
                   : "text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8]",
               )}
             >
-              <StatusBadge status={s} />
+              <Badge status={s} />
               {active && <Check className="h-3.5 w-3.5 text-[#0870C9]" />}
             </button>
           );
