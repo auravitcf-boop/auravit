@@ -919,14 +919,14 @@ function OrderFormDialog({
                 {currentStep === 1 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Adicionar Produtos">
-                      <div className="rounded-lg border border-border bg-muted/5 overflow-hidden shadow-inner">
+                      <div className="rounded-lg border border-[#292e33] bg-[#171a1d] overflow-hidden shadow-inner">
                         <table className="w-full text-left text-sm">
-                          <tbody className="divide-y divide-border/50">
+                          <tbody className="divide-y divide-[#292e33]">
                             {items.map((it) => (
                               <tr key={it._key}>
-                                <td className="px-4 py-3 font-bold text-foreground">{it.name}</td>
-                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-lg bg-muted/20 border border-border/50 p-1 w-fit"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-accent text-muted-foreground/60 hover:text-foreground transition-all"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-foreground">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-accent text-muted-foreground/60 hover:text-foreground transition-all"><Plus className="h-3 w-3" /></button></div></td>
-                                <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-destructive hover:scale-110 transition-transform"><Trash2 className="h-4 w-4" /></button></td>
+                                <td className="px-4 py-3 font-bold text-[#f5f7f8]">{it.name}</td>
+                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-lg bg-[#202428] border border-[#292e33] p-1 w-fit"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-[#171a1d] text-[#8d99a6]/60 hover:text-[#f5f7f8] transition-all"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-[#f5f7f8]">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-[#171a1d] text-[#8d99a6]/60 hover:text-[#f5f7f8] transition-all"><Plus className="h-3 w-3" /></button></div></td>
+                                <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-[#8d99a6] hover:text-[#ff4c4c] hover:scale-110 transition-all"><Trash2 className="h-4 w-4" /></button></td>
                               </tr>
                             ))}
                           </tbody>
@@ -947,8 +947,8 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "motoboy" 
-                                ? "border-primary bg-primary/5 text-primary" 
-                                : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
+                                ? "border-[#2f806f] bg-[#2f806f]/10 text-[#2f806f]" 
+                                : "border-[#292e33] bg-[#171a1d] text-[#8d99a6] hover:bg-[#202428]"
                             )}
                           >
                             <Truck className="h-6 w-6" />
@@ -959,8 +959,8 @@ function OrderFormDialog({
                             className={cn(
                               "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "standard" 
-                                ? "border-primary bg-primary/5 text-primary" 
-                                : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
+                                ? "border-[#2f806f] bg-[#2f806f]/10 text-[#2f806f]" 
+                                : "border-[#292e33] bg-[#171a1d] text-[#8d99a6] hover:bg-[#202428]"
                             )}
                           >
                             <Package className="h-6 w-6" />
@@ -968,12 +968,12 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-xl bg-muted/5 p-6 border border-border/50 shadow-inner">
+                        <div className="space-y-4 rounded-xl bg-[#171a1d] p-6 border border-[#292e33] shadow-inner">
                           <div className="flex items-center justify-between mb-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
                             </Label>
-                            <span className="num text-xs font-bold text-[text-foreground]">{brl(deliveryFee)}</span>
+                            <span className="num text-xs font-bold text-[#f5f7f8]">{brl(deliveryFee)}</span>
                           </div>
                           <div className="flex gap-2">
                             <Input 
@@ -981,13 +981,13 @@ function OrderFormDialog({
                               value={deliveryFee || ""} 
                               onChange={(e) => setDeliveryFee(Number(e.target.value))}
                               placeholder="R$ 0,00"
-                              className="h-11 flex-1 border-border bg-muted/20 text-foreground rounded-lg" 
+                              className="h-11 flex-1 border-[#292e33] bg-[#202428] text-[#f5f7f8] rounded-lg focus:bg-[#202428]/80" 
                             />
                             {deliveryType === "motoboy" && (
                               <Button 
                                 type="button"
                                 variant="outline"
-                                className="h-11 border-border bg-muted/10 text-muted-foreground hover:bg-muted/20"
+                                className="h-11 border-[#292e33] bg-[#202428] text-[#8d99a6] hover:bg-[#202428]/80 hover:text-[#f5f7f8]"
                                 onClick={async () => {
                                   if (!street || !city || !state) return toast.error("Preencha o endereço para calcular");
                                   const address = `${street}, ${number}, ${neighborhood}, ${city}, ${state}`;
