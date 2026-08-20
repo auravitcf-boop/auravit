@@ -298,7 +298,7 @@ function ProfileForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label>Email</Label>
-          <Input value={email} disabled className="mt-1.5 opacity-100 bg-muted !text-foreground" />
+          <Input value={email} disabled className="mt-1.5 opacity-100 bg-muted !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-name">Nome Completo</Label>
