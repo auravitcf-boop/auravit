@@ -1290,7 +1290,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             {term && (
               <button 
                 onClick={() => setTerm("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8b9198] hover:text-[#f1f3f5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-all"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1315,7 +1315,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                       </div>
                       <div>
                         <div className="text-sm font-bold">{p.name}</div>
-                        <div className="text-[10px] text-[#8b9198] uppercase tracking-wider">{p.brand}</div>
+                        <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{p.brand}</div>
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-[#8b9198]" />
