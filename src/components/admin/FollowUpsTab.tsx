@@ -644,7 +644,6 @@ function CustomFollowUpDialog({
   };
 
   return (
-  return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
         <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
