@@ -399,8 +399,15 @@ function CheckoutPage() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
             <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
           </span>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Finalizar pedido</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para concluir a compra.</p>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Quase lá! Vamos finalizar?</h1>
+          <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
+            Leva menos de 2 minutos. Confirme seus dados, escolha a entrega e a forma de pagamento — o resto a gente cuida por você no WhatsApp.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-muted-foreground">
+            {["Atendimento humano", "Envio discreto", "Pagamento na confirmação"].map((t) => (
+              <span key={t} className="rounded-full border border-white/70 bg-white/60 px-3 py-1 backdrop-blur">{t}</span>
+            ))}
+          </div>
         </div>
 
 
@@ -417,7 +424,7 @@ function CheckoutPage() {
           <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
               <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
-                <SectionHeader step={1} icon={UserRound} title="Dados do comprador" description="Usamos estes dados para confirmar o pedido no WhatsApp." />
+                <SectionHeader step={1} icon={UserRound} title="Seus dados" description="Só usamos para confirmar o pedido com você no WhatsApp." />
 
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
@@ -441,7 +448,7 @@ function CheckoutPage() {
               </section>
 
               <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
-                <SectionHeader step={2} icon={MapPin} title="Endereço de entrega" description="Informe o CEP e completamos o restante para você." />
+                <SectionHeader step={2} icon={MapPin} title="Onde entregamos" description="Informe o CEP e completamos o endereço para você." />
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -486,7 +493,7 @@ function CheckoutPage() {
               </section>
 
               <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
-                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o tipo de envio e a forma de pagamento." />
+                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha como quer receber e como prefere pagar." />
 
 
 
@@ -549,15 +556,15 @@ function CheckoutPage() {
 
                   <div className="grid grid-cols-3 gap-2.5">
                     {[
-                      { id: "pix", label: "Pix", Icon: QrCode },
-                      { id: "cartao", label: "Crédito", Icon: CreditCard },
-                      { id: "debito", label: "Débito", Icon: CreditCard },
+                      { id: "pix", label: "Pix", hint: "Sem taxa", Icon: QrCode },
+                      { id: "cartao", label: "Crédito", hint: "Até 12x", Icon: CreditCard },
+                      { id: "debito", label: "Débito", hint: "À vista", Icon: CreditCard },
                     ].map((method) => (
                       <button
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentMethod(method.id as any)}
-                        className={`flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition ${
+                        className={`flex h-[86px] flex-col items-center justify-center gap-1 rounded-2xl border transition ${
                           paymentMethod === method.id
                             ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
                             : "border-white/70 bg-white/50 hover:bg-white/80"
@@ -565,6 +572,7 @@ function CheckoutPage() {
                       >
                         <method.Icon className={`h-5 w-5 ${paymentMethod === method.id ? "text-primary" : "text-muted-foreground"}`} />
                         <span className="text-xs font-semibold text-foreground/85">{method.label}</span>
+                        <span className="text-[10px] font-medium text-muted-foreground">{method.hint}</span>
                       </button>
                     ))}
                   </div>
@@ -679,7 +687,7 @@ function CheckoutPage() {
 
                     <div className="mt-4 grid gap-2 border-t border-white/60 pt-4 text-[11px] font-medium text-muted-foreground">
                       <span className="inline-flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-primary/70" /> Dados protegidos e criptografados</span>
-                      <span className="inline-flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-primary/70" /> Atendimento humano no WhatsApp</span>
+                      <span className="inline-flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-primary/70" /> Um consultor confirma tudo com você</span>
                     </div>
                   </div>
                 </div>
