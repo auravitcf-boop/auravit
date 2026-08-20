@@ -216,7 +216,7 @@ function MyAccountPage() {
               <TabsContent value="orders" className="mt-0 space-y-6 focus-visible:outline-none">
                 <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                   <div>
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h1>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h2>
                     <p className="text-sm text-muted-foreground">Acompanhe o status e histórico de suas compras.</p>
                   </div>
                   <div className="glass-surface flex items-center gap-2 rounded-full px-3 py-1.5">
