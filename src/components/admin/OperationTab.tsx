@@ -84,10 +84,10 @@ export function OperationTab() {
         <h2 className="font-display text-lg font-bold text-foreground">Operação em Tempo Real</h2>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-        <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="amber" />
+        <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="warn" />
         <Kpi icon={<Truck className="h-4 w-4" />} label="Em Entrega" value={delivering.length} tone="violet" />
-        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Concluídos Hoje" value={deliveredToday.length} tone="blue" />
-        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A Receber" value={brl(aReceber)} tone="blue" />
+        <Kpi icon={<CheckCircle2 className="h-4 w-4" />} label="Concluídos Hoje" value={deliveredToday.length} tone="success" />
+        <Kpi icon={<DollarSign className="h-4 w-4" />} label="A Receber" value={brl(aReceber)} tone="brand" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
