@@ -589,19 +589,19 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-10 w-full items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-sm transition-colors hover:bg-[#22262B] focus:outline-none">
-
-          <span className={value ? "text-[#F1F3F5]" : "text-[#737A84]"}>{value || placeholder}</span>
+          className="flex h-11 w-full items-center justify-between rounded-lg border border-[#282D33] bg-[#121519] px-3.5 py-2 text-sm transition-all hover:bg-[#1B1E22] focus:border-[#3B82F6] focus:outline-none shadow-sm">
+          <span className={value ? "text-white font-medium" : "text-[#737A84]"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#737A84]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#22262B] p-2 rounded-md shadow-2xl">
+      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#1B1E22] p-2 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-9 border-[#282D33] bg-[#15171A] text-xs text-[#F1F3F5] focus:bg-[#15171A]" 
+          className="h-10 border-[#282D33] bg-[#121519] text-sm text-white focus:border-[#3B82F6] rounded-lg" 
         />
+
 
         <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
           {filtered.map((o) => (
