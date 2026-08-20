@@ -61,9 +61,9 @@ function Section({ title, description, children, className }: { title: string; d
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#f1f3f5]">{title}</h3>
-        {description && <p className="mt-1 text-xs text-[#8b9198]">{description}</p>}
-        <div className="mt-4 h-px bg-white/10" />
+        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">{title}</h3>
+        {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+        <div className="mt-4 h-px bg-border/20" />
       </div>
       <div className="space-y-4">
         {children}
@@ -80,13 +80,13 @@ function StepIndicator({ current }: { current: number }) {
         <div key={step} className="flex flex-col items-center gap-2">
           <div className={cn(
             "h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold transition-all",
-            i < current ? "bg-[#1683f7] text-white" : 
-            i === current ? "border-2 border-[#1683f7] text-[#1683f7]" : 
-            "bg-white/5 text-[#8b9198]"
+            i < current ? "bg-primary text-primary-foreground" : 
+            i === current ? "border-2 border-primary text-primary" : 
+            "bg-muted/10 text-muted-foreground"
           )}>
             {i < current ? <Check className="h-4 w-4" /> : i + 1}
           </div>
-          <span className={cn("text-[10px] font-bold uppercase tracking-wider", i === current ? "text-[#1683f7]" : "text-[#8b9198]")}>{step}</span>
+          <span className={cn("text-[10px] font-bold uppercase tracking-wider", i === current ? "text-primary" : "text-muted-foreground")}>{step}</span>
         </div>
       ))}
     </div>
