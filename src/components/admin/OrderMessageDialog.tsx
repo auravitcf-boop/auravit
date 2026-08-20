@@ -142,7 +142,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  className="min-h-[240px] border-border bg-[#121519] font-mono text-xs text-foreground rounded-md focus:border-primary"
+                  className="min-h-[240px] border-border bg-muted/30 font-mono text-xs text-foreground rounded-md focus:border-primary"
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
@@ -151,7 +151,7 @@ export function OrderMessageDialog({
                   <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground border border-border">
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-primary hover:bg-primary/90 text-white shadow-lg font-bold rounded-md transition-all border-none">
+                  <Button size="sm" onClick={persistTemplate} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-md transition-all border-none">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -172,7 +172,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] border-border bg-[#121519] text-sm text-foreground rounded-md focus:border-primary"
+                  className="min-h-[280px] border-border bg-muted/30 text-sm text-foreground rounded-md focus:border-primary"
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.
@@ -191,7 +191,7 @@ export function OrderMessageDialog({
             <Button
               onClick={sendWhatsApp}
               disabled={editing || !number}
-              className="bg-primary hover:bg-primary/90 text-white shadow-lg font-bold rounded-md transition-all border-none"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-md transition-all border-none"
             >
               <MessageCircle className="mr-1 h-4 w-4" /> Enviar
             </Button>

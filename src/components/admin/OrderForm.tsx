@@ -130,11 +130,11 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden rounded-md">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-card border border-border p-4 rounded-lg space-y-3">
+          <div className="bg-card border border-border p-4 rounded-md space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Link className="h-4 w-4 text-[#3B82F6]" />
@@ -144,7 +144,7 @@ export function OrderForm({
                 onClick={() => setCreateViaLink(!createViaLink)}
                 className={cn(
                   "w-10 h-5 rounded-full transition-colors relative",
-                  createViaLink ? "bg-[#3B82F6]" : "bg-white/10"
+                  createViaLink ? "bg-primary" : "bg-muted/30"
                 )}
               >
                 <div className={cn(
@@ -168,15 +168,15 @@ export function OrderForm({
           {!selectedClient ? (
             <div className="space-y-4">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-[#8b9198]" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground/60" />
                 <Input 
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder="Buscar por nome ou telefone..."
-                  className="pl-9 bg-[#121519] border-border"
+                  className="pl-9 bg-muted/30 border-border rounded-md"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-lg overflow-hidden shadow-xl max-h-60 overflow-y-auto">
+                  <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-md overflow-hidden shadow-xl max-h-60 overflow-y-auto">
                     {filteredClients.map(c => (
                       <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
                         <div className="font-bold text-foreground">{c.name}</div>
@@ -188,14 +188,14 @@ export function OrderForm({
               </div>
               
               <details className="group/new-client">
-                <summary className="flex items-center justify-between p-4 bg-[#1B1E22]/50 border border-white/5 rounded-lg cursor-pointer hover:bg-white/5 transition-colors list-none">
+                <summary className="flex items-center justify-between p-4 bg-muted/30 border border-border rounded-md cursor-pointer hover:bg-muted/50 transition-colors list-none">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
                       <Plus className="h-4 w-4 text-[#3B82F6]" />
                     </div>
                     <div>
                       <div className="text-sm font-bold">Cadastrar Novo Cliente</div>
-                      <div className="text-[10px] text-[#8b9198]">Se o cliente não existir, clique aqui</div>
+                      <div className="text-[10px] text-muted-foreground/60">Se o cliente não existir, clique aqui</div>
                     </div>
                   </div>
                   <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
@@ -204,17 +204,18 @@ export function OrderForm({
                 <div className="p-6 pt-2 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Nome Completo</label>
                       <Input 
-                        className="bg-[#121519] border-border text-sm h-10" 
+                        className="bg-muted/30 border-border text-sm h-10" 
+
                         placeholder="Ex: João Silva" 
                         id="new-client-name"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">WhatsApp</label>
                       <Input 
-                        className="bg-[#121519] border-border text-sm h-10" 
+                        className="bg-muted/30 border-border text-sm h-10" 
                         placeholder="Ex: 22988367127" 
                         id="new-client-phone"
                       />
@@ -223,7 +224,7 @@ export function OrderForm({
 
                   <Button 
                     variant="outline" 
-                    className="w-full border-dashed border-white/10 hover:border-[#F1F3F5]/30 hover:bg-white/5 text-xs h-10 font-bold"
+                    className="w-full border-dashed border-border hover:border-border/80 hover:bg-muted/30 text-xs h-10 font-bold"
                     onClick={async (e) => {
                       e.preventDefault();
                       const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
@@ -253,10 +254,10 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="bg-card border border-border p-4 rounded-lg flex items-center justify-between group">
+            <div className="bg-card border border-border p-4 rounded-md flex items-center justify-between group">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-white/5 flex items-center justify-center">
-                  <User className="h-5 w-5 text-white/40" />
+                <div className="h-10 w-10 rounded-lg bg-muted/50 flex items-center justify-center">
+                  <User className="h-5 w-5 text-muted-foreground/50" />
                 </div>
                 <div>
                   <div className="font-bold text-sm text-foreground">{selectedClient.name}</div>
@@ -301,13 +302,13 @@ export function OrderForm({
           </div>
           {items.map((item, idx) => (
             <div key={idx} className="bg-card p-3 rounded-lg border border-border flex items-center gap-3 group">
-              <Package className="h-4 w-4 text-white/40" />
+              <Package className="h-4 w-4 text-muted-foreground/30" />
               <div className="flex-1">
                 <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
                 <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
               </div>
               
-              <div className="flex items-center gap-2 bg-[#121519] rounded-lg border border-border p-1">
+              <div className="flex items-center gap-2 bg-muted/50 rounded-lg border border-border p-1">
                 <button 
                   onClick={() => {
                     setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
@@ -335,7 +336,7 @@ export function OrderForm({
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Método Sugerido:</span>
               <span className={cn(
                 "px-2 py-0.5 rounded text-[10px] font-bold uppercase",
-                shippingMethod === "motoboy" ? "bg-[#3B82F6]/20 text-[#3B82F6]" : "bg-white/10 text-white/60"
+                shippingMethod === "motoboy" ? "bg-primary/20 text-primary" : "bg-muted/30 text-muted-foreground/60"
               )}>
                 {shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Transportadora"}
               </span>
@@ -358,7 +359,8 @@ export function OrderForm({
                 <div className="flex-1 relative">
                   <Input 
                     type="number"
-                    className="h-9 bg-[#121519] border-border text-sm pl-7" 
+                    className="h-9 bg-muted/30 border-border text-sm pl-7" 
+
                     value={discountValue} 
                     onChange={(e) => setDiscountValue(Number(e.target.value))} 
                   />
@@ -367,7 +369,7 @@ export function OrderForm({
                   </div>
                 </div>
                 <Select value={discountType} onValueChange={(v: any) => setDiscountType(v)}>
-                  <SelectTrigger className="h-9 w-20 bg-[#121519] border-border text-[10px] focus:ring-white/20">
+                  <SelectTrigger className="h-9 w-20 bg-muted/30 border-border text-[10px] focus:ring-primary/20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-popover border-border text-foreground">
@@ -381,7 +383,7 @@ export function OrderForm({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa de Entrega</label>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Taxa de Entrega</label>
                 {selectedClient && (
                   <button 
                     onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
@@ -395,11 +397,11 @@ export function OrderForm({
               <div className="relative">
                 <Input 
                   type="number"
-                  className="h-9 bg-[#121519] border-border text-sm pl-7" 
+                  className="h-9 bg-muted/30 border-border text-sm pl-7 rounded-md" 
                   value={deliveryFee} 
                   onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                 />
-                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198] text-[10px] font-bold">R$</div>
+                <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 text-[10px] font-bold">R$</div>
               </div>
             </div>
           </div>
@@ -408,8 +410,8 @@ export function OrderForm({
           
           <div className="flex justify-between items-end">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Total Final</div>
-              <div className="text-2xl font-bold tracking-tight text-white">{brl(totals.total)}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Total Final</div>
+              <div className="text-2xl font-bold tracking-tight text-foreground">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
               <div className="text-[10px] text-green-400 font-medium">
@@ -424,7 +426,7 @@ export function OrderForm({
           <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Notas do Pedido</label>
           <Textarea 
             placeholder="Informações adicionais..."
-            className="bg-[#121519] border-border min-h-[80px] text-sm"
+            className="bg-muted/30 border-border min-h-[80px] text-sm rounded-md"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -438,7 +440,7 @@ export function OrderForm({
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-9 w-40 bg-[#121519] border-border text-xs text-foreground focus:ring-white/20">
+            <SelectTrigger className="h-9 w-40 bg-muted/30 border-border text-xs text-foreground focus:ring-1 focus:ring-ring rounded-md">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-popover border-border text-foreground">
@@ -455,7 +457,7 @@ export function OrderForm({
               "font-bold px-8 shadow-lg border",
               createViaLink 
                 ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white border-[#3B82F6]/20"
-                : "bg-white/10 hover:bg-white/15 text-white border-white/10"
+                : "bg-muted text-foreground border-border hover:bg-muted/80"
             )}
             onClick={handleCreateOrder}
             disabled={(!createViaLink && !selectedClient) || items.length === 0}
@@ -482,12 +484,12 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 border-border bg-popover p-2 rounded-lg shadow-2xl z-[9999]">
         <div className="relative mb-2">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
           <input 
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-border bg-[#121519] pl-10 pr-4 text-xs text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
+            className="h-10 w-full border border-border bg-muted/30 pl-10 pr-4 text-xs text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-ring transition-all" 
             autoFocus 
           />
         </div>
@@ -497,19 +499,19 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               <div className="text-[11px] font-bold text-foreground">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-md bg-[#121519] border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-foreground hover:bg-accent">
+                  className="flex-1 rounded-md bg-muted/30 border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-foreground hover:bg-muted">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-md bg-[#121519] border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground">
+                    className="flex-1 rounded-md bg-muted/30 border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}
               </div>
             </li>
           ))}
-          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8b9198]">Nenhum produto encontrado.</li>}
+          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-muted-foreground/60">Nenhum produto encontrado.</li>}
         </ul>
       </PopoverContent>
     </Popover>

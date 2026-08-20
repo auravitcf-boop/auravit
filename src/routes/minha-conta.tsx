@@ -102,9 +102,9 @@ function MyAccountPage() {
     .split(" ").map((s) => s[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-background">
       {/* Dynamic Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-white/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="transition-transform hover:scale-105 active:scale-95">
             <Logo tagline={false} />
@@ -139,7 +139,7 @@ function MyAccountPage() {
           <aside className="space-y-6">
             <div className="rounded-3xl bg-white p-6 shadow-sm border border-border/50">
               <div className="flex items-center gap-4 mb-6">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/5 text-primary ring-1 ring-primary/10">
                   <span className="text-lg font-bold">{initials}</span>
                 </div>
                 <div className="min-w-0">

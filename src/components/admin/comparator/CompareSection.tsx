@@ -48,7 +48,7 @@ export function CompareSection({ rows, qty }: { rows: CompareRow[]; qty: number 
                     : "border-border shadow-sm"
                 }`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-lg font-black ${
-                  isBest ? "bg-primary/10 text-primary border border-primary/20" : "bg-[#121519] text-muted-foreground border border-border"
+                  isBest ? "bg-primary/10 text-primary border border-primary/20" : "bg-muted/30 text-muted-foreground border border-border"
                 }`}>
                   {medal}
                 </div>

@@ -148,7 +148,7 @@ export function DashboardTab() {
               <p className="mt-1 text-sm text-muted-foreground">Comece criando seu primeiro pedido para acompanhar a operação.</p>
               <Link
                 to="/admin" search={{ tab: "orders" }}
-                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border-none"
+                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border-none"
               >
                 Criar primeiro pedido <ArrowRight className="h-3 w-3" />
               </Link>
@@ -246,9 +246,14 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
-      color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#3B82F6"
-    }}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} 
+      style={{
+        color: it.tone === "success" ? "hsl(var(--success))" : 
+               it.tone === "warn" ? "hsl(var(--warning))" : 
+               it.tone === "danger" ? "hsl(var(--destructive))" : 
+               it.tone === "violet" ? "#a78bfa" : 
+               "hsl(var(--primary))"
+      }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
   );

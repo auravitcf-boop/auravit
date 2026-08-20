@@ -28,16 +28,16 @@ export function ComparatorTab() {
   const [sub, setSub] = useState<SubTab>("dashboard");
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-[#121519] p-1.5 ">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card p-1.5 ">
         {TABS.map((t) => {
           const active = sub === t.id;
           const Icon = t.icon;
           return (
             <button key={t.id} onClick={() => setSub(t.id)}
-              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-[13px] font-bold uppercase tracking-wider transition-all duration-200 ${
                 active
-                  ? "bg-primary text-white shadow-lg border-none"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}>
               <Icon className="h-4 w-4" /> {t.label}
             </button>
@@ -95,7 +95,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
               className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant !bg-card !border-border !rounded-lg">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#121519] text-muted-foreground border border-border">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-muted border border-border text-muted-foreground">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">

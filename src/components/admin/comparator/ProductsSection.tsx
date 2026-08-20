@@ -52,7 +52,7 @@ export function ProductsSection() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produtos..." className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
+            placeholder="Buscar produtos..." className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:bg-muted/50 pl-9 text-sm rounded-md" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} produtos</span>
@@ -78,7 +78,7 @@ export function ProductsSection() {
             {rows.map((p) => (
               <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#121519] text-muted-foreground border border-border">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/30 text-muted-foreground border border-border">
                     <Package className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -90,7 +90,7 @@ export function ProductsSection() {
                 </div>
                 <div className="flex items-center gap-0.5">
                   <button onClick={() => setPricingProductId(p.id)}
-                    className="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                    className="rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">
                     Preços
                   </button>
                 </div>
@@ -160,14 +160,14 @@ function PricesDialog({
         ) : (
           <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">
             {activeStores.map((st) => (
-              <div key={st.id} className="grid grid-cols-[minmax(0,1fr)_140px] items-center gap-3 rounded-xl border border-border bg-[#121519]/50 px-3.5 py-2.5">
+              <div key={st.id} className="grid grid-cols-[minmax(0,1fr)_140px] items-center gap-3 rounded-md border border-border bg-muted/30 px-3.5 py-2.5">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium">{st.name}</div>
                   <div className="text-[11px] text-muted-foreground">{cityMap.get(st.city_id) ?? "—"}</div>
                 </div>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
-                  <Input inputMode="decimal" placeholder="0,00" className="pl-9 text-right bg-[#121519] border-border text-foreground"
+                  <Input inputMode="decimal" placeholder="0,00" className="pl-9 text-right bg-muted/30 border-border text-foreground rounded-md"
                     value={values[st.id] ?? ""}
                     onChange={(e) => setValues((v) => ({ ...v, [st.id]: e.target.value }))} />
                 </div>
@@ -180,7 +180,7 @@ function PricesDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} className="rounded-md border-border text-muted-foreground hover:bg-accent hover:text-foreground">Cancelar</Button>
-          <Button onClick={doSave} className="bg-primary hover:bg-primary/90 text-white border-none font-bold shadow-lg rounded-md" disabled={activeStores.length === 0}>
+          <Button onClick={doSave} className="bg-primary hover:bg-primary/90 text-primary-foreground border-none font-bold shadow-lg rounded-md" disabled={activeStores.length === 0}>
             <Save className="mr-1.5 h-4 w-4" /> Salvar preços
           </Button>
         </DialogFooter>

@@ -20,14 +20,20 @@ export function LgpdBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t">
-      <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-sm">
-          Usamos cookies para melhorar sua experiência.{" "}
-          <Link to="/privacidade" className="underline">Política de Privacidade</Link>.
-        </p>
-        <button onClick={accept} className="bg-primary text-primary-foreground px-4 py-2 rounded text-sm">
-          Entendi
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-4xl z-50 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="bg-card border border-border shadow-2xl rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="flex-1 text-center sm:text-left">
+          <h3 className="text-sm font-bold text-foreground mb-1">Privacidade e Cookies</h3>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Utilizamos tecnologias para melhorar sua experiência em nosso catálogo premium. Ao continuar navegando, você concorda com nossa{" "}
+            <Link to="/privacidade" className="text-primary hover:underline font-medium">Política de Privacidade</Link>.
+          </p>
+        </div>
+        <button 
+          onClick={accept} 
+          className="whitespace-nowrap bg-foreground text-background hover:opacity-90 transition-opacity px-6 py-2.5 rounded-md text-sm font-bold shadow-sm"
+        >
+          Aceitar e continuar
         </button>
       </div>
     </div>

@@ -130,7 +130,7 @@ export function FollowUpsTab() {
           <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-4 rounded-md shadow-lg shadow-primary/10 transition-all border-none">
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 rounded-md shadow-lg shadow-primary/10 transition-all border-none">
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>
@@ -214,7 +214,7 @@ function Section({
     <div className="space-y-3">
       <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{title}</h3>
       {items.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-[#121519]/40 rounded-lg">{emptyLabel}</div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-muted/10 rounded-lg">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
           {items.map((r) => (
@@ -278,14 +278,14 @@ function RowItem({
               status === 'overdue' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
               status === 'due' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
               status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' :
-              'bg-[#121519] text-muted-foreground border border-border'
+              'bg-muted/30 text-muted-foreground border border-border'
             }`}>
               <AlarmClock className="h-3 w-3" /> {label}
             </span>
 
             <span className="truncate text-sm font-bold text-foreground">{name}</span>
             {!isOrder && (
-              <span className="rounded-md bg-[#121519] border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="rounded-md bg-muted/30 border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                 manual
               </span>
             )}
@@ -297,7 +297,7 @@ function RowItem({
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {row.o.items.map((it, idx) => (
-                  <li key={it.id ?? idx} className="rounded-md border border-border bg-[#121519] px-2 py-0.5 text-[10px] text-muted-foreground">
+                  <li key={it.id ?? idx} className="rounded-md border border-border bg-muted/30 px-2 py-0.5 text-[10px] text-muted-foreground">
                     <span className="num font-bold text-foreground">{it.quantity}×</span> {it.name}
                   </li>
                 ))}
@@ -326,7 +326,7 @@ function RowItem({
               <div className="flex overflow-hidden rounded-md shadow-lg border border-border">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-primary px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-primary/90 transition-colors border-none"
+                className="inline-flex h-9 items-center gap-1.5 bg-primary px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary/90 transition-colors border-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -367,12 +367,12 @@ function RowItem({
 
           {status === "done" ? (
             <button onClick={() => onReopen(row)}
-              className="h-9 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198] transition hover:border-white/25 hover:bg-white/10 hover:text-[#f1f3f5]">
+              className="h-9 rounded-md border border-border bg-muted/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition hover:bg-muted/50 hover:text-foreground">
               Reabrir
             </button>
           ) : (
             <button onClick={() => onDone(row)}
-              className="h-9 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60 hover:bg-white/10 hover:text-white transition-colors">
+              className="h-9 flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors">
               <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
             </button>
           )}
@@ -382,7 +382,7 @@ function RowItem({
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="Mais opções"
-                  className="h-9 w-9 flex items-center justify-center rounded-md border border-border bg-[#121519] text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="h-9 w-9 flex items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>

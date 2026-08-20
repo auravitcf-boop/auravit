@@ -26,10 +26,11 @@ export function Logo({
           width={size}
           height={size}
           style={{ width: size, height: size }}
+          className="rounded-md"
           onError={() => setError(true)}
         />
       )}
-      <div className="font-bold">
+      <div className="font-display font-bold text-foreground">
         Auravit
       </div>
     </div>
