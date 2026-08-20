@@ -124,21 +124,6 @@ export function SettingsTab() {
         description="Defina as taxas para pagamentos via Cartão."
       >
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4 p-4 rounded-md bg-muted/5 border border-border/50 shadow-sm transition-all hover:border-primary/20">
-              <Label className="text-[14px] text-foreground font-medium">Débito</Label>
-              <div className="relative w-32">
-                <Input
-                  type="number" step="0.01"
-                  value={fees.feeDebit}
-                  onChange={(e) => setFees(f => ({ ...f, feeDebit: Number(e.target.value) }))}
-                  className="bg-muted/30 border-border pr-8 text-right text-foreground focus:border-primary rounded-md"
-
-
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">%</span>
-
-              </div>
-            </div>
             
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
               <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-md bg-muted/5 border border-border/50 shadow-sm transition-all hover:border-primary/20">

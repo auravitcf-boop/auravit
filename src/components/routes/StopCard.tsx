@@ -102,7 +102,6 @@ export function StopCard({
                       <div className="flex items-center gap-3">
                         {m === 'pix' && <span className="flex h-5 w-5 items-center justify-center rounded bg-emerald-500/10 text-[10px]">📱</span>}
                         {m === 'cartao' && <span className="flex h-5 w-5 items-center justify-center rounded bg-blue-500/10 text-[10px]">💳</span>}
-                        {m === 'debito' && <span className="flex h-5 w-5 items-center justify-center rounded bg-sky-500/10 text-[10px]">💳</span>}
                         {PAYMENT_LABELS[m]}
                       </div>
                     </DropdownMenuItem>
@@ -112,9 +111,8 @@ export function StopCard({
             </div>
           </div>
 
-          {(paymentMethod === "cartao" || paymentMethod === "debito") && (
+          {paymentMethod === "cartao" && (
             <div className="mt-5 overflow-hidden rounded-xl border border-[#292e33] bg-[#202428]/20 p-4">
-              {paymentMethod === "cartao" ? (
                 <div>
                   <details className="group" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.target as HTMLDetailsElement).open)}>
                     <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
@@ -163,20 +161,6 @@ export function StopCard({
                     </div>
                   </details>
                 </div>
-              ) : (
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
-                      Valor no Débito
-                    </p>
-                    <Calculator className="h-3 w-3 text-[#8d99a6]/40" />
-                  </div>
-                  <div className="flex items-center justify-between rounded-lg border border-[#292e33] bg-[#171a1d] p-3">
-                    <span className="text-[10px] font-bold text-[#8d99a6]/40 uppercase tracking-widest">Taxa ({fees?.feeDebit ?? 1.5}%)</span>
-                    <span className="num font-bold text-[#f5f7f8] text-sm tracking-tight">{brl(amount / (1 - ((fees?.feeDebit ?? 1.5) / 100)))}</span>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 

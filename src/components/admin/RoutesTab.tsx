@@ -265,9 +265,6 @@ export function RoutesTab() {
                         <option value="">Forma de pagamento…</option>
                         <option value="pix">📱 Pix</option>
                         <option value="cartao">💳 Crédito</option>
-                        <option value="debito">💳 Débito</option>
-                        <option value="boleto">📄 Boleto</option>
-                        <option value="transferencia">🏦 Transferência</option>
                       </select>
                     </div>
                     <Button variant="ghost" size="icon" onClick={() => removeStop(i)} className="h-11 w-full md:w-11 rounded-xl text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all border border-transparent hover:border-destructive/20">
