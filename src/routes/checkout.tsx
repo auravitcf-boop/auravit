@@ -503,7 +503,6 @@ function CheckoutPage() {
                       { id: "pix", label: "Pix", icon: "📱" },
                       { id: "cartao", label: "Crédito", icon: "💳" },
                       { id: "debito", label: "Débito", icon: "💳" },
-                      { id: "dinheiro", label: "Dinheiro", icon: "💵" },
                     ].map((method) => (
                       <button
                         key={method.id}
