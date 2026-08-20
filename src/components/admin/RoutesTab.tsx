@@ -49,7 +49,7 @@ function extractAddress(notes?: string | null) {
 }
 
 /** Monta o endereço a partir da ficha do cliente (fallback quando o pedido não tem nota). */
-function clientAddress(c?: { street?: string; number?: string; complement?: string; neighborhood?: string; city?: string; state?: string; cep?: string } | null) {
+function clientAddress(c?: { street?: string; number?: string; complement?: string; reference?: string; neighborhood?: string; city?: string; state?: string; cep?: string } | null) {
   if (!c) return "";
   const parts = [
     [c.street, c.number].filter(Boolean).join(", "),
@@ -57,6 +57,7 @@ function clientAddress(c?: { street?: string; number?: string; complement?: stri
     c.neighborhood,
     [c.city, c.state].filter(Boolean).join("/"),
     c.cep ? `CEP ${c.cep}` : "",
+    c.reference ? `Ref.: ${c.reference}` : "",
   ].filter((p) => p && String(p).trim().length > 0);
   return parts.join(" - ");
 }

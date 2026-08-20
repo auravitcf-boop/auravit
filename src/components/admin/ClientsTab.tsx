@@ -46,6 +46,7 @@ const schema = z.object({
   street: z.string().optional().or(z.literal("")),
   number: z.string().optional().or(z.literal("")),
   complement: z.string().optional().or(z.literal("")),
+  reference: z.string().optional().or(z.literal("")),
   neighborhood: z.string().optional().or(z.literal("")),
   city: z.string().optional().or(z.literal("")),
   state: z.string().optional().or(z.literal("")),
@@ -69,6 +70,7 @@ export function ClientsTab() {
     street: "",
     number: "",
     complement: "",
+    reference: "",
     neighborhood: "",
     city: "",
     state: ""
@@ -97,6 +99,7 @@ export function ClientsTab() {
       street: "",
       number: "",
       complement: "",
+    reference: "",
       neighborhood: "",
       city: "",
       state: ""
@@ -115,6 +118,7 @@ export function ClientsTab() {
       street: (c as any).street || "",
       number: (c as any).number || "",
       complement: (c as any).complement || "",
+      reference: (c as any).reference || "",
       neighborhood: (c as any).neighborhood || "",
       city: (c as any).city || "",
       state: (c as any).state || ""
@@ -140,6 +144,7 @@ export function ClientsTab() {
           street: saved.street || "",
           number: saved.number || "",
           complement: saved.complement || "",
+          reference: saved.reference || "",
           neighborhood: saved.neighborhood || "",
           city: saved.city || "",
           state: saved.state || "",
@@ -331,8 +336,12 @@ export function ClientsTab() {
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Complemento</Label>
-                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101 (opcional)" className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
                       </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Ponto de referência (opcional)</Label>
+                      <Input value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} placeholder="Próximo à praça, portão azul..." className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
                     </div>
                   </div>
                 </Section>
