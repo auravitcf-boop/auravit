@@ -21,14 +21,14 @@ import type { Expense, PaymentMethod } from "@/types";
 import { PAYMENT_LABELS } from "@/types";
 import { useExpenses, useExpenseMutations } from "@/hooks/useDb";
 
-const METHODS: PaymentMethod[] = ["pix", "cartao", "dinheiro", "debito"];
+const METHODS: PaymentMethod[] = ["pix", "cartao", "debito"];
 
 const schema = z.object({
   item: z.string().trim().min(2, "Descreva o item").max(120),
   quantity: z.number().positive("Quantidade inválida"),
   unitValue: z.number().nonnegative("Valor inválido"),
   supplier: z.string().trim().max(120).optional().transform((v) => v ?? ""),
-  paymentMethod: z.enum(["pix", "cartao", "dinheiro", "debito"]),
+  paymentMethod: z.enum(["pix", "cartao", "debito"]),
   purchasedAt: z.string().min(1),
   notes: z.string().max(400).optional().transform((v) => v ?? ""),
 });
