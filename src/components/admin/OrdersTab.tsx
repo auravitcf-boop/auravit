@@ -1180,8 +1180,8 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-6 py-5">
-            <div className="flex w-full items-center justify-between">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex w-full flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
               <Button 
                 variant="ghost" 
                 onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
