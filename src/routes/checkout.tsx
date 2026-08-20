@@ -18,7 +18,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { Logo } from "@/components/brand/Logo";
+import { BrandBadge, BrandMark } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -423,24 +423,31 @@ function CheckoutPage() {
       <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-teal-400/10 blur-[130px]" />
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 backdrop-blur-xl">
-        <div className="container mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5">
-          <Link to="/" aria-label="Voltar ao catálogo" className="min-w-0"><Logo /></Link>
-          <div className="flex shrink-0 items-center gap-4">
-            <span className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:inline-flex">
-              <Lock className="h-3.5 w-3.5" /> Checkout seguro
-            </span>
-            <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-              <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Continuar comprando</span><span className="sm:hidden">Voltar</span>
-            </Link>
+      {/* Marca */}
+      <header className="relative z-10 container mx-auto max-w-5xl px-4 pt-8 sm:pt-12">
+        <div className="flex justify-start">
+          <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-xl transition-colors hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" /> Continuar comprando
+          </Link>
+        </div>
+
+        <div className="mt-6 flex flex-col items-center text-center">
+          <BrandMark />
+          <div className="mt-5">
+            <BrandBadge icon={Lock}>Checkout seguro</BrandBadge>
           </div>
+          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+            Finalize seu pedido
+          </h1>
+          <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+            Em poucos passos confirmamos seus dados e concluímos o atendimento pelo WhatsApp.
+          </p>
         </div>
       </header>
 
       {/* Progress */}
       <div className="relative z-10">
-        <div className="container mx-auto max-w-5xl px-4 pt-5">
+        <div className="container mx-auto max-w-5xl px-4 pt-8">
           <div className="rounded-[22px] border border-white/70 bg-white/80 px-5 py-4 shadow-[0_20px_60px_-42px_rgba(13,38,76,0.45)] backdrop-blur-xl">
           {/* Desktop */}
           <ol className="hidden items-center gap-3 sm:flex">
@@ -665,7 +672,7 @@ function CheckoutPage() {
                       <ul className="space-y-3">
                         {lines.map((l) => (
                           <li key={l.key} className="flex items-center gap-3">
-                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
+                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-white/70">
                               {l.product.image ? (
                                 <img src={l.product.image} alt={l.product.name} loading="lazy" className="h-full w-full object-cover" />
                               ) : null}
@@ -745,7 +752,8 @@ function CheckoutPage() {
 
             {/* Resumo lateral (desktop) */}
             <aside className="hidden lg:block">
-              <div className="sticky top-28 overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-5 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl">
+              <div className="sticky top-28 overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-6 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl">
+                <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">Resumo do pedido</h2>
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
@@ -776,7 +784,7 @@ function CheckoutPage() {
                   <span className="text-xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
                 </div>
 
-                <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
                   <Lock className="h-3 w-3" /> Finalização segura pelo WhatsApp
                 </p>
               </div>
@@ -837,7 +845,7 @@ const inputCls = (invalid: boolean) =>
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <section className="relative overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-6 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl sm:p-8">
+    <section className="relative overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-7 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl sm:p-10">
       <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
       {children}
     </section>
@@ -851,8 +859,8 @@ function StepTitle({ title, subtitle, icon: Icon }: { title: string; subtitle: s
         <Icon className="h-4.5 w-4.5" />
       </span>
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+        <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-[22px]">{title}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
       </div>
     </div>
   );
@@ -917,7 +925,7 @@ function OptionCard({ selected, onSelect, icon: Icon, title, description, right 
 
 function ReviewBlock({ title, onEdit, children }: { title: string; onEdit?: () => void; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/70 bg-white/60 p-4 backdrop-blur-xl">
+    <div className="rounded-2xl border border-white/70 bg-white/55 p-5 backdrop-blur-xl">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
         {onEdit && (
