@@ -302,36 +302,36 @@ function ProfileForm({
         </div>
         <div>
           <Label htmlFor="pf-name">Nome Completo</Label>
-          <Input id="pf-name" value={formData.name || ""} onChange={(e) => setFormData(p => ({...p, name: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-name" value={formData.name || ""} onChange={(e) => setFormData(p => ({...p, name: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-phone">WhatsApp</Label>
           <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))}
-            placeholder="(11) 99999-9999" inputMode="tel" className="mt-1.5" />
+            placeholder="(11) 99999-9999" inputMode="tel" className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-cpf">CPF</Label>
-          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => setFormData(p => ({...p, cpf: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => setFormData(p => ({...p, cpf: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div className="sm:col-span-2">
           <Label htmlFor="pf-cep">CEP</Label>
-          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => setFormData(p => ({...p, cep: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => setFormData(p => ({...p, cep: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-street">Rua</Label>
-          <Input id="pf-street" value={formData.street || ""} onChange={(e) => setFormData(p => ({...p, street: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-street" value={formData.street || ""} onChange={(e) => setFormData(p => ({...p, street: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-number">Número</Label>
-          <Input id="pf-number" value={formData.number || ""} onChange={(e) => setFormData(p => ({...p, number: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-number" value={formData.number || ""} onChange={(e) => setFormData(p => ({...p, number: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-neigh">Bairro</Label>
-          <Input id="pf-neigh" value={formData.neighborhood || ""} onChange={(e) => setFormData(p => ({...p, neighborhood: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-neigh" value={formData.neighborhood || ""} onChange={(e) => setFormData(p => ({...p, neighborhood: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
         <div>
           <Label htmlFor="pf-city">Cidade</Label>
-          <Input id="pf-city" value={formData.city || ""} onChange={(e) => setFormData(p => ({...p, city: e.target.value}))} className="mt-1.5" />
+          <Input id="pf-city" value={formData.city || ""} onChange={(e) => setFormData(p => ({...p, city: e.target.value}))} className="mt-1.5 !text-foreground dark:!text-white" />
         </div>
       </div>
       <Button type="submit" disabled={busy} className="w-full mt-6 rounded-xl gradient-brand shadow-lg">

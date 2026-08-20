@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: A cor da fonte está errrada em >> minha conta >> perfil >> dados pessoais, quando voce digita voce nao consegue nem ver oque você está digitando, mantenha o padrão e corrija
+ * Execute esta instrucao no projeto: Erro ainda continua
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
