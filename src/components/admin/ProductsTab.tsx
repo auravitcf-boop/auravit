@@ -270,8 +270,8 @@ export function ProductsTab() {
             const profit = productProfit(p);
             const ampouleProfit = productAmpouleProfit(p);
             return (
-              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in border border-[#282D33] bg-[#1B1E22]">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#121519]">
+              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in border border-border bg-card">
+                <div className="relative aspect-[4/3] overflow-hidden bg-input">
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                     {p.stock === "preorder" ? (
@@ -304,7 +304,7 @@ export function ProductsTab() {
                     <span className="num text-sm font-bold text-primary">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="rounded-xl bg-[#121519]/50 border border-[#282D33] grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
+                  <dl className="rounded-xl bg-input/50 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
                     <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
                       <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
                       <Package className="h-3 w-3" />
@@ -318,7 +318,7 @@ export function ProductsTab() {
 
                     {p.ampoulePrice != null && (
                       <>
-                        <div className="col-span-2 mt-3 pt-3 border-t border-[#282D33] text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
+                        <div className="col-span-2 mt-3 pt-3 border-t border-border text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center justify-between">
                           <span>Ampola</span>
                           <Tag className="h-3 w-3" />
                         </div>

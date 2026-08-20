@@ -153,26 +153,26 @@ export function DashboardTab() {
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-[#282D33]">
+            <ul className="divide-y divide-border/50">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5">
+                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-accent/30">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-[#121519] border border-[#282D33] text-xs font-semibold text-[#A7ADB5]">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-input border border-border text-xs font-semibold text-muted-foreground">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-[#F1F3F5]">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-[#737A84]">
+                      <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
+                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <div className="num text-sm font-bold text-[#F1F3F5]">{brl(o.total)}</div>
+                    <div className="num text-sm font-bold text-foreground">{brl(o.total)}</div>
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] transition-colors"
+                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
@@ -225,7 +225,7 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-[#A7ADB5]">{cat}</span>
             <span className="num text-[#737A84]">{n}</span>
           </div>
-          <div className="h-1 rounded-md bg-[#121519]">
+          <div className="h-1 rounded-md bg-input">
             <div className="h-full rounded-md bg-[#3B82F6]/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
@@ -245,7 +245,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} style={{
       color: it.tone === "success" ? "#19c987" : it.tone === "warn" ? "#d9a928" : it.tone === "danger" ? "#e5484d" : it.tone === "violet" ? "#a78bfa" : "#3B82F6"
     }}>
       {Icon && <Icon className="h-3 w-3" />} {it.label}
