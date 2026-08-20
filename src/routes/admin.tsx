@@ -112,12 +112,12 @@ function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="grid min-h-screen place-items-center p-6">
-        <div className="bg-[#1B1E22] border border-white/10 max-w-md rounded-lg p-10 text-center shadow-2xl">
+        <div className="bg-card border border-border max-w-md rounded-lg p-10 text-center shadow-xl">
           <h1 className="font-display text-2xl">Acesso restrito</h1>
           <p className="mt-2 text-sm text-muted-foreground">Sua conta ({user?.email}) ainda não tem permissão de admin. Peça a um admin existente para promover.</p>
           <button
             onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}
-            className="mt-6 rounded-lg bg-[#3B82F6] px-5 py-2 text-sm font-medium text-white hover:bg-[#3B82F6]/90 transition-all shadow-lg shadow-blue-500/10"
+            className="mt-6 rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-all shadow-lg shadow-primary/10"
           >Sair</button>
         </div>
       </div>
@@ -139,33 +139,33 @@ function AdminPage() {
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center px-4 sm:px-8">
-            <div className="flex h-12 w-full items-center gap-3 rounded-lg border border-white/10 bg-card px-4 shadow-lg">
-              <SidebarTrigger className="text-white/40 hover:text-white" />
-              <div className="hidden h-4 w-px bg-white/5 sm:block" />
+            <div className="flex h-12 w-full items-center gap-3 rounded-lg border border-border bg-card px-4 shadow-sm">
+              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+              <div className="hidden h-4 w-px bg-border sm:block" />
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <button
                   onClick={() => setTab("dashboard")}
-                  className="text-white/40 transition hover:text-white"
+                  className="text-muted-foreground transition hover:text-foreground"
                 >
                   Admin
                 </button>
-                <span className="text-white/20">/</span>
-                <span className="text-white">{meta.title}</span>
+                <span className="text-muted-foreground/30">/</span>
+                <span className="text-foreground">{meta.title}</span>
               </nav>
               <div className="ml-auto flex items-center gap-2">
                 <button
                   onClick={() => setTab("settings")}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border border-white/5 bg-white/[0.04] text-white/50 transition hover:border-white/10 hover:bg-white/10 hover:text-white ${tab === "settings" ? "bg-white/10 text-white ring-1 ring-white/10" : ""}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground transition hover:border-border/80 hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "bg-muted text-foreground ring-1 ring-border" : ""}`}
                   title="Configurações do sistema"
                 >
                   <Settings2 className="h-4 w-4" />
                 </button>
-                <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/50 transition hover:border-white/10 hover:bg-white/10 hover:text-white">
+                <Link to="/" className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-3 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-border/80 hover:bg-muted/50 hover:text-foreground">
                   Loja <ArrowUpRight className="h-3 w-3" />
                 </Link>
                 <button
                   onClick={logout}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/5 text-red-400/70 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
+                  className="flex h-9 w-9 items-center justify-center rounded-md border border-destructive/20 bg-destructive/5 text-destructive/70 transition hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
                   title="Sair do sistema"
                 >
                   <LogOut className="h-4 w-4" />
@@ -183,15 +183,15 @@ function AdminPage() {
           />
 
           <div className="px-4 pt-3 sm:px-8">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/[0.07] pb-4">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border/50 pb-4">
               <div className="min-w-0">
                 <div className="flex items-baseline gap-3">
-                  <h1 className="font-display text-[22px] leading-tight tracking-tight text-white sm:text-[26px]">
+                  <h1 className="font-display text-[22px] leading-tight tracking-tight text-foreground sm:text-[26px]">
                     {meta.title}
                   </h1>
                   <TabCount tab={tab} />
                 </div>
-                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-white/50">{meta.subtitle}</p>
+                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">{meta.subtitle}</p>
               </div>
               <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 <span className="relative flex h-1.5 w-1.5">
@@ -244,7 +244,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const n = map[tab];
   if (n == null) return null;
   return (
-    <span className="num rounded-lg border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[11px] font-semibold text-white/60">
+    <span className="num rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
       {n.toLocaleString("pt-BR")}
     </span>
   );
@@ -261,15 +261,15 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r-0 [&>[data-sidebar=sidebar]]:!bg-transparent [&_[data-sidebar=sidebar]]:admin-sidebar-inner"
     >
-      <SidebarHeader className="border-b border-white/5 px-4 py-5">
+      <SidebarHeader className="border-b border-border px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/[0.05] border border-white/10">
-            <span className="font-display text-[13px] font-bold text-white">A</span>
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/50 border border-border">
+            <span className="font-display text-[13px] font-bold text-foreground">A</span>
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-            <div className="font-display text-[13px] font-bold tracking-tight text-white">Auravit</div>
-              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-white/30">Admin console</div>
+            <div className="font-display text-[13px] font-bold tracking-tight text-foreground">Auravit</div>
+              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/50">Admin console</div>
             </div>
           )}
         </div>
@@ -279,7 +279,7 @@ function AdminSidebar({
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className="mb-2">
             {!collapsed && (
-              <SidebarGroupLabel className="px-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.25em] text-white/20">
+              <SidebarGroupLabel className="px-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/30">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -294,13 +294,13 @@ function AdminSidebar({
                         isActive={active}
                         tooltip={item.label}
                         onClick={() => setTab(item.id)}
-                        className={`relative h-10 rounded-lg px-3 text-[13px] font-medium transition-all duration-200 ${
+                        className={`relative h-10 rounded-md px-3 text-[13px] font-medium transition-all duration-200 ${
                           active
-                            ? "!bg-white/[0.05] !text-white border border-white/10 data-[active=true]:!bg-white/[0.05] data-[active=true]:!text-white"
-                            : "!text-white/40 hover:!bg-white/[0.03] hover:!text-white"
+                            ? "!bg-muted !text-foreground border border-border data-[active=true]:!bg-muted data-[active=true]:!text-foreground"
+                            : "!text-muted-foreground hover:!bg-muted/50 hover:!text-foreground"
                         }`}
                       >
-                        {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-white/60 shadow-[0_0_8px_rgba(255,255,255,0.2)]" />}
+                        {active && <span className="absolute left-0 top-1/2 h-4 w-[1.5px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_8px_rgba(59,130,246,0.3)]" />}
                         <Icon className="h-4 w-4" /><span>{item.label}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -312,11 +312,11 @@ function AdminSidebar({
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/10 p-2">
+      <SidebarFooter className="border-t border-border p-2">
         {!collapsed && email && (
-          <div className="mb-2 truncate px-2.5 text-[10px] font-medium tracking-wide text-white/20">{email}</div>
+          <div className="mb-2 truncate px-2.5 text-[10px] font-medium tracking-wide text-muted-foreground/30">{email}</div>
         )}
-        <div className="h-px w-full bg-white/10" />
+        <div className="h-px w-full bg-border" />
 
       </SidebarFooter>
     </Sidebar>
