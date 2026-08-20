@@ -279,7 +279,8 @@ function AdminSidebar({
                     )}
                   >
                     {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />}
-                    <Icon className="h-[18px] w-[18px]" />
+                    <Icon className={NAV_ICON} />
+
                   </button>
                 );
               })}
