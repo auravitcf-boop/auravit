@@ -84,7 +84,7 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Agrupe o catálogo para facilitar a busca na loja e no admin." },
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base de contatos com histórico de pedidos e WhatsApp." },
   orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Crie, edite e acompanhe o status de cada pedido — com lucro calculado." },
-  routes:    { eyebrow: "Logística",   title: "Rotas de entrega", subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento." },
+  routes:    { eyebrow: "Logística",   title: "Rotas de Entrega", subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento." },
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos programados para reengajar clientes no momento certo." },
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento do mês." },
   comparator:{ eyebrow: "Financeiro",  title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros para achar a melhor combinação." },
