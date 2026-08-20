@@ -813,17 +813,17 @@ function OrderFormDialog({
                       )}
                       <div className="space-y-4">
                         <div className="relative">
-                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d99a6]/40" />
                           <Input 
                             placeholder="Buscar cliente por nome ou WhatsApp..." 
                             onChange={(e) => setQ(e.target.value)}
                             value={q}
-                            className="h-11 pl-9 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" 
+                            className="h-11 pl-9 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" 
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-2xl animate-in fade-in slide-in-from-top-2">
-                              <ul className="max-h-[200px] overflow-y-auto py-2">
+                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-[#292e33] bg-[#171a1d] shadow-2xl animate-in fade-in slide-in-from-top-2">
+                              <ul className="max-h-[200px] overflow-y-auto py-2 custom-scrollbar">
                                 {clients
                                   .filter(c => 
                                     c.name.toLowerCase().includes(q.toLowerCase()) || 
@@ -837,13 +837,13 @@ function OrderFormDialog({
                                         pickClient(c.id);
                                         setQ("");
                                       }}
-                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-accent/50 transition-colors"
+                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-[#202428] transition-colors"
                                     >
                                       <div>
-                                        <div className="text-sm font-bold text-foreground">{c.name}</div>
-                                        <div className="text-[10px] text-[var(--muted-foreground)]">{maskPhone(c.whatsapp)}</div>
+                                        <div className="text-sm font-bold text-[#f5f7f8]">{c.name}</div>
+                                        <div className="text-[10px] text-[#8d99a6]">{maskPhone(c.whatsapp)}</div>
                                       </div>
-                                      <ChevronRight className="h-3 w-3 text-[var(--muted-foreground)]" />
+                                      <ChevronRight className="h-3 w-3 text-[#8d99a6]/40" />
                                     </li>
                                   ))}
                                 {clients.filter(c => 
@@ -860,30 +860,30 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-lg bg-primary/5 border border-primary/20 p-4 transition-all">
+                          <div className="flex items-center justify-between rounded-lg bg-[#2f806f]/5 border border-[#2f806f]/20 p-4 transition-all">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground/60">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#202428] border border-[#292e33] text-[#8d99a6]/60">
                                 <User className="h-5 w-5" />
                               </div>
                               <div>
-                                <div className="text-sm font-bold text-[var(--foreground)]">{clientName}</div>
-                                <div className="text-[10px] text-[var(--muted-foreground)]">{maskPhone(clientPhone)}</div>
+                                <div className="text-sm font-bold text-[#f5f7f8]">{clientName}</div>
+                                <div className="text-[10px] text-[#8d99a6]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">Alterar</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] rounded-lg">Alterar</Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
-                            <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-xl cursor-pointer hover:bg-muted/20 list-none transition-all">
+                            <summary className="flex items-center justify-between p-4 bg-[#202428]/20 border border-[#292e33] rounded-xl cursor-pointer hover:bg-[#202428]/40 list-none transition-all">
                               <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-lg bg-[var(--primary)]/10 flex items-center justify-center">
-                                  <Plus className="h-4 w-4 text-primary" />
+                                <div className="h-8 w-8 rounded-lg bg-[#2f806f]/10 flex items-center justify-center">
+                                  <Plus className="h-4 w-4 text-[#2f806f]" />
                                 </div>
                                 <div>
-                                  <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
+                                  <div className="text-sm font-bold text-[#f5f7f8]">Novo Cadastro</div>
                                 </div>
                               </div>
-                              <ChevronDown className="h-4 w-4 text-[var(--muted-foreground)] group-open/new-client:rotate-180 transition-transform" />
+                              <ChevronDown className="h-4 w-4 text-[#8d99a6]/40 group-open/new-client:rotate-180 transition-transform" />
                             </summary>
                             <div className="p-6 pt-4 space-y-4 animate-in fade-in">
                               <div className="grid gap-4 sm:grid-cols-2">
