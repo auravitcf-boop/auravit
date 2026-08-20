@@ -1357,7 +1357,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             <div className="space-y-3 mb-8">
               <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-border bg-muted/10 p-4 transition-all hover:bg-muted/20 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-[#8b9198]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground">
                     <Package className="h-5 w-5" />
                   </div>
                   <div>
@@ -1366,27 +1366,27 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-bold text-[#3B82F6]">{brl(selectedProduct.price)}</span>
-                  <input type="radio" name="presentation" value="box" defaultChecked className="h-4 w-4 accent-[#1683F7]" />
+                  <span className="text-sm font-bold text-primary">{brl(selectedProduct.price)}</span>
+                  <input type="radio" name="presentation" value="box" defaultChecked className="h-4 w-4 accent-primary" />
                 </div>
               </label>
 
               {hasAmpouleVariant(selectedProduct) && (
                 <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-border bg-muted/10 p-4 transition-all hover:bg-muted/20 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-[#8b9198]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground">
                       <div className="h-5 w-5 rotate-45 border-2 border-current rounded-lg flex items-center justify-center">
                         <div className="h-2 w-2 bg-current rounded-lg" />
                       </div>
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-[#f1f3f5]">Ampola</div>
+                      <div className="text-sm font-bold text-foreground">Ampola</div>
                       <div className="text-[10px] text-[#8b9198]">1 unidade</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-bold text-[#3B82F6]">{brl(selectedProduct.ampoulePrice!)}</span>
-                    <input type="radio" name="presentation" value="unit" className="h-4 w-4 accent-[#1683F7]" />
+                    <span className="text-sm font-bold text-primary">{brl(selectedProduct.ampoulePrice!)}</span>
+                    <input type="radio" name="presentation" value="unit" className="h-4 w-4 accent-primary" />
                   </div>
                 </label>
               )}
