@@ -939,14 +939,14 @@ function OrderFormDialog({
                 {currentStep === 1 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Adicionar Produtos">
-                      <div className="rounded-lg border border-white/5 bg-white/[0.04] overflow-hidden">
+                      <div className="rounded-lg border border-border bg-muted/5 overflow-hidden shadow-inner">
                         <table className="w-full text-left text-sm">
-                          <tbody className="divide-y divide-white/10">
+                          <tbody className="divide-y divide-border/50">
                             {items.map((it) => (
                               <tr key={it._key}>
-                                <td className="px-4 py-3 font-bold text-[#f1f3f5]">{it.name}</td>
-                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1 w-fit"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button></div></td>
-                                <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-[#ff4d4d]"><Trash2 className="h-4 w-4" /></button></td>
+                                <td className="px-4 py-3 font-bold text-foreground">{it.name}</td>
+                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-lg bg-muted/20 border border-border/50 p-1 w-fit"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-accent text-muted-foreground/60 hover:text-foreground transition-all"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-foreground">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-accent text-muted-foreground/60 hover:text-foreground transition-all"><Plus className="h-3 w-3" /></button></div></td>
+                                <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-destructive hover:scale-110 transition-transform"><Trash2 className="h-4 w-4" /></button></td>
                               </tr>
                             ))}
                           </tbody>
