@@ -55,7 +55,7 @@ export function MessageTemplateSection({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <MessageSquare className="h-4 w-4" />
             </div>
-            <Label className="text-sm font-bold uppercase tracking-wider text-[#737A84]">
+            <Label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
               Modelo da Mensagem WhatsApp
             </Label>
           </div>
@@ -86,7 +86,7 @@ export function MessageTemplateSection({
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
             placeholder="Olá! Seu pedido {numero_do_pedido} foi recebido..."
-            className="min-h-[200px] bg-transparent border-none text-[#F1F3F5] placeholder:text-[#737A84]/50 focus-visible:ring-0 rounded-lg resize-none leading-relaxed p-4"
+            className="min-h-[200px] bg-transparent border-none text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-0 rounded-lg resize-none leading-relaxed p-4"
           />
           
           <div className="absolute bottom-3 right-3 opacity-20 pointer-events-none group-focus-within:opacity-40 transition-opacity">
@@ -96,7 +96,7 @@ export function MessageTemplateSection({
 
         {/* Variables Toolbar */}
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-[#737A84]">Variáveis Disponíveis</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Variáveis Disponíveis</Label>
           <div className="flex flex-wrap gap-1.5">
             {variables.map((v) => (
               <button
@@ -113,11 +113,11 @@ export function MessageTemplateSection({
         </div>
       </div>
 
-      <div className="flex justify-end pt-4 border-t border-[#282D33]">
+      <div className="flex justify-end pt-4 border-t border-border">
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="h-11 px-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+          className="h-11 px-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
         >
           {isSaving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
