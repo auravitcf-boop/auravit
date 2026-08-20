@@ -151,6 +151,14 @@ function AdminLayout() {
         <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen((o) => !o)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#292e33] bg-[#14171a] text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:hidden"
+                aria-label={mobileSidebarOpen ? "Fechar menu" : "Abrir menu"}
+              >
+                {mobileSidebarOpen ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeft className="h-[18px] w-[18px]" />}
+              </button>
               <SidebarTrigger className="hidden shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:flex" />
               <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
 
