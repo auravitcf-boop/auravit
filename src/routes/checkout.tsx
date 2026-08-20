@@ -342,8 +342,8 @@ function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
-      <header className="border-b border-border/60 bg-white/90 sticky top-0 z-30 backdrop-blur-md">
+    <div className="page-aurora min-h-screen text-foreground selection:bg-primary/20">
+      <header className="glass-surface sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao catálogo"><Logo /></Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
@@ -353,18 +353,18 @@ function CheckoutPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <h1 className="font-display text-2xl sm:text-3xl text-foreground">Checkout</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Checkout</h1>
         <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
 
         {lines.length === 0 ? (
-          <div className="mt-8 rounded-lg p-10 text-center border border-dashed border-border bg-card">
+          <div className="glass-surface mt-8 rounded-3xl p-10 text-center">
             <p className="font-display text-lg text-foreground">Seu carrinho está vazio</p>
             <Button asChild className="mt-4"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
-              <section className="space-y-3 rounded-lg p-5 border border-border bg-card shadow-sm">
+              <section className="glass-surface space-y-3 rounded-3xl p-6">
                 <h2 className="font-display text-base font-semibold text-foreground">Dados do comprador</h2>
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
@@ -387,7 +387,7 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="space-y-3 rounded-lg p-5 border border-border bg-card shadow-sm">
+              <section className="glass-surface space-y-3 rounded-3xl p-6">
                 <h2 className="font-display text-base font-semibold text-foreground">Endereço de entrega</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -431,10 +431,10 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="space-y-4 rounded-lg p-5 border border-border bg-card shadow-sm">
+              <section className="glass-surface space-y-4 rounded-3xl p-6">
                 <h2 className="font-display text-base font-semibold text-foreground">Entrega e opções</h2>
 
-                <div className="rounded-lg border border-border bg-muted/50 p-4">
+                <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-foreground/80"><Truck className="h-4 w-4 text-muted-foreground" /> Prazo para rastreio</div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Enviamos o código de rastreio em até 48 horas após a confirmação do pagamento. Acompanhe seu pedido em tempo real!
@@ -449,8 +449,8 @@ function CheckoutPage() {
                       onClick={() => setShippingMethod("standard")}
                       className={`flex items-center justify-between rounded-md border p-4 transition ${
                         shippingMethod === "standard"
-                          ? "border-primary bg-primary/5 shadow-sm"
-                          : "border-border hover:bg-muted"
+                          ? "border-primary bg-primary/10 shadow-[0_14px_30px_-20px_rgba(8,112,201,0.9)]"
+                          : "border-white/70 bg-white/50 hover:bg-white/80"
                       }`}
                     >
                       <div className="text-left">
@@ -464,10 +464,10 @@ function CheckoutPage() {
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}
-                        className={`flex items-center justify-between rounded-md border p-4 transition ${
+                        className={`flex items-center justify-between rounded-2xl border p-4 transition ${
                           shippingMethod === "motoboy"
-                            ? "border-primary bg-primary/5 shadow-sm"
-                            : "border-border hover:bg-muted"
+                            ? "border-primary bg-primary/10"
+                            : "border-white/70 bg-white/50 hover:bg-white/80"
                         }`}
                       >
                         <div className="text-left">
@@ -486,7 +486,7 @@ function CheckoutPage() {
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-4 hover:bg-muted transition">
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/70 bg-white/50 p-4 transition hover:bg-white/80">
                   <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5" />
                   <span className="text-xs">
                     <span className="flex items-center gap-1.5 text-sm font-medium text-foreground/80"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Adicionar seguro de envio (+10%)</span>
@@ -496,7 +496,7 @@ function CheckoutPage() {
                     </span>
                   </span>
                 </label>
-                <section className="space-y-4 rounded-lg p-5 bg-muted/30 border border-border">
+                <section className="space-y-4 rounded-2xl border border-white/60 bg-white/40 p-5">
                   <h2 className="font-display text-base font-semibold text-foreground">Forma de Pagamento</h2>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
@@ -510,8 +510,8 @@ function CheckoutPage() {
                         onClick={() => setPaymentMethod(method.id as any)}
                       className={`flex flex-col items-center gap-2 rounded-md border p-4 transition ${
                         paymentMethod === method.id
-                          ? "border-primary bg-primary/5 shadow-sm"
-                          : "border-border hover:bg-muted"
+                          ? "border-primary bg-primary/10 shadow-[0_14px_30px_-20px_rgba(8,112,201,0.9)]"
+                          : "border-white/70 bg-white/50 hover:bg-white/80"
                       }`}
                       >
                         <span className="text-xl">{method.icon}</span>
@@ -521,7 +521,7 @@ function CheckoutPage() {
                   </div>
 
                   {paymentMethod === "cartao" && (
-                    <div className="space-y-3 rounded-md border border-border bg-card p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-3 rounded-2xl border border-white/70 bg-white/70 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
                       <details className="group" open={installmentsOpen} onToggle={(e) => setInstallmentsOpen((e.target as HTMLDetailsElement).open)}>
                         <summary className="flex cursor-pointer items-center justify-between list-none outline-none">
 
@@ -568,7 +568,7 @@ function CheckoutPage() {
             </div>
 
             <aside className="lg:sticky lg:top-6 lg:h-fit">
-              <div className="rounded-lg p-5 border border-border bg-card shadow-sm">
+              <div className="glass-strong rounded-3xl p-6">
                 <h2 className="font-display text-base font-semibold text-foreground">Resumo do pedido</h2>
                 <ul className="mt-3 space-y-2">
                   {lines.map((l) => (
@@ -592,11 +592,11 @@ function CheckoutPage() {
                 </div>
 
                 {!session && !authLoading ? (
-                  <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="mt-4 w-full">
+                  <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="mt-4 h-12 w-full rounded-full border-white/70 bg-white/60 backdrop-blur">
                     Entrar / criar conta
                   </Button>
                 ) : (
-                  <Button onClick={submit} disabled={busy} className="mt-4 w-full shadow-lg shadow-primary/20 h-12 text-base font-bold rounded-md">
+                  <Button onClick={submit} disabled={busy} className="mt-4 h-12 w-full rounded-full text-base font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]">
                     {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
                     Finalizar via WhatsApp
                   </Button>

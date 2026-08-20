@@ -92,7 +92,7 @@ function MyAccountPage() {
   };
 
   if (loading || !session) return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="page-aurora flex min-h-screen items-center justify-center">
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
     </div>
   );
@@ -102,9 +102,9 @@ function MyAccountPage() {
     .split(" ").map((s) => s[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="page-aurora min-h-screen">
       {/* Dynamic Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-white/90 backdrop-blur-xl">
+      <header className="glass-surface sticky top-0 z-40 w-full !rounded-none !border-x-0 !border-t-0">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="transition-transform hover:scale-105 active:scale-95">
             <Logo tagline={false} />
@@ -137,7 +137,7 @@ function MyAccountPage() {
           
           {/* Sidebar Navigation */}
           <aside className="space-y-6">
-            <div className="rounded-3xl bg-card p-6 shadow-sm border border-border/50">
+            <div className="glass-strong rounded-3xl p-6">
               <div className="flex items-center gap-4 mb-6">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/5 text-primary ring-1 ring-primary/10">
                   <span className="text-lg font-bold">{initials}</span>
@@ -172,7 +172,7 @@ function MyAccountPage() {
               </nav>
             </div>
 
-            <div className="rounded-3xl bg-primary/5 p-6 border border-primary/10">
+            <div className="rounded-3xl border border-primary/15 bg-primary/5 p-6 backdrop-blur">
               <h3 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Suporte Prioritário</h3>
               <p className="text-xs text-primary/70 mb-4 leading-relaxed">Dúvidas sobre seus pedidos ou produtos? Estamos aqui para ajudar.</p>
               <Button 
@@ -195,21 +195,21 @@ function MyAccountPage() {
                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h1>
                     <p className="text-sm text-muted-foreground">Acompanhe o status e histórico de suas compras.</p>
                   </div>
-                  <div className="flex items-center gap-2 bg-white rounded-xl border border-border/50 px-3 py-1.5 shadow-sm">
+                  <div className="glass-surface flex items-center gap-2 rounded-full px-3 py-1.5">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                     <span className="text-xs font-medium text-muted-foreground">Últimos 12 meses</span>
                   </div>
                 </header>
 
                 {orders.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-dashed border-border/60 shadow-sm">
-                    <div className="h-20 w-20 rounded-full bg-slate-50 flex items-center justify-center mb-6">
+                  <div className="glass-surface flex flex-col items-center justify-center rounded-3xl py-20">
+                    <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5">
                       <ShoppingBag className="h-10 w-10 text-slate-300" />
                     </div>
                     <h3 className="text-lg font-bold text-foreground">Nenhum pedido ainda</h3>
                     <p className="text-sm text-muted-foreground mt-1 mb-8">Comece a explorar nosso catálogo exclusivo.</p>
                     <Link to="/">
-                      <Button className="rounded-2xl px-8 h-12 bg-primary shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all font-bold">
+                      <Button className="h-12 rounded-full bg-primary px-8 font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] transition-all hover:scale-[1.03] active:scale-95">
                         Ir para o Catálogo
                       </Button>
                     </Link>
@@ -231,14 +231,14 @@ function MyAccountPage() {
                 </header>
 
                 {favProducts.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-dashed border-border/60 shadow-sm">
-                    <div className="h-20 w-20 rounded-full bg-slate-50 flex items-center justify-center mb-6">
+                  <div className="glass-surface flex flex-col items-center justify-center rounded-3xl py-20">
+                    <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5">
                       <Heart className="h-10 w-10 text-slate-300" />
                     </div>
                     <h3 className="text-lg font-bold text-foreground">Lista vazia</h3>
                     <p className="text-sm text-muted-foreground mt-1 mb-8">Marque com um coração seus itens favoritos no catálogo.</p>
                     <Link to="/">
-                      <Button variant="outline" className="rounded-2xl px-8 h-12 border-border shadow-sm hover:bg-slate-50 font-bold">
+                      <Button variant="outline" className="h-12 rounded-full border-white/70 bg-white/60 px-8 font-bold backdrop-blur hover:bg-white">
                         Explorar Produtos
                       </Button>
                     </Link>
@@ -259,7 +259,7 @@ function MyAccountPage() {
                   <p className="text-sm text-muted-foreground">Gerencie seus dados de contato e endereço de entrega.</p>
                 </header>
 
-                <div className="bg-card rounded-3xl p-8 shadow-sm border border-border/50">
+                <div className="glass-strong rounded-3xl p-8">
                   <ProfileForm
                     key={client?.id ?? "loading"}
                     initialData={client ?? {}}
@@ -288,8 +288,8 @@ function NavButton({ active, onClick, icon, label, count }: {
       className={cn(
         "flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all group",
         active 
-          ? "bg-primary text-white shadow-md shadow-primary/20" 
-          : "text-muted-foreground hover:bg-slate-50 hover:text-foreground"
+          ? "bg-primary text-primary-foreground shadow-[0_14px_28px_-16px_rgba(8,112,201,0.95)]" 
+          : "text-muted-foreground hover:bg-white/70 hover:text-foreground"
       )}
     >
       <div className="flex items-center gap-3">
@@ -314,7 +314,7 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="group bg-white rounded-2xl border border-border/50 shadow-sm transition-all hover:shadow-md overflow-hidden">
+    <div className="group glass-surface glass-hover overflow-hidden rounded-3xl">
       <div className="p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div className="flex items-center gap-4">
@@ -364,7 +364,7 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
             variant="outline" 
             size="sm" 
             onClick={onRepeat}
-            className="rounded-xl border-border bg-slate-50 hover:bg-slate-100 text-xs font-bold h-10 px-4 transition-all active:scale-95"
+            className="h-10 rounded-full border-white/70 bg-white/60 px-4 text-xs font-bold backdrop-blur transition-all hover:bg-white active:scale-95"
           >
             <RefreshCw className="mr-2 h-3.5 w-3.5" /> Repetir Pedido
           </Button>
@@ -380,7 +380,7 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
 
 function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () => void }) {
   return (
-    <div className="bg-white rounded-2xl border border-border/50 shadow-sm overflow-hidden group hover:shadow-md transition-all">
+    <div className="group glass-surface glass-hover overflow-hidden rounded-3xl">
       <div className="aspect-[4/3] overflow-hidden relative">
         <img 
           src={product.image} 
@@ -470,7 +470,7 @@ function ProfileForm({
       <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Conta de Acesso</Label>
-          <div className="mt-2 flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-border/40">
+          <div className="mt-2 flex items-center gap-3 rounded-2xl border border-white/70 bg-white/50 p-4">
             <UserRound className="h-5 w-5 text-slate-400" />
             <span className="text-sm font-medium text-slate-600">{email}</span>
             <span className="ml-auto text-[10px] font-bold text-slate-400 uppercase tracking-tight">Email de Login</span>
@@ -479,41 +479,41 @@ function ProfileForm({
 
         <div>
           <Label htmlFor="pf-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Nome Completo</Label>
-          <Input id="pf-name" value={formData.name || ""} onChange={(e) => update("name", e.target.value)} className="mt-2 h-11 rounded-xl border-border/60 focus:ring-primary/20" placeholder="Como você quer ser chamado?" />
+          <Input id="pf-name" value={formData.name || ""} onChange={(e) => update("name", e.target.value)} className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" placeholder="Como você quer ser chamado?" />
         </div>
 
         <div>
           <Label htmlFor="pf-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">WhatsApp</Label>
-          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" className="mt-2 h-11 rounded-xl border-border/60 focus:ring-primary/20" />
+          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" />
         </div>
 
         <div>
           <Label htmlFor="pf-cpf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">CPF</Label>
-          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => update("cpf", e.target.value)} placeholder="000.000.000-00" className="mt-2 h-11 rounded-xl border-border/60 focus:ring-primary/20" />
+          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => update("cpf", e.target.value)} placeholder="000.000.000-00" className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" />
         </div>
 
         <div>
           <Label htmlFor="pf-cep" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">CEP</Label>
-          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => update("cep", e.target.value)} placeholder="00000-000" className="mt-2 h-11 rounded-xl border-border/60 focus:ring-primary/20" />
+          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => update("cep", e.target.value)} placeholder="00000-000" className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" />
         </div>
 
         <div className="sm:col-span-2 space-y-4">
            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Endereço de Entrega</Label>
            <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <Input value={formData.street || ""} onChange={(e) => update("street", e.target.value)} placeholder="Rua / Avenida" className="h-11 rounded-xl border-border/60" />
+                <Input value={formData.street || ""} onChange={(e) => update("street", e.target.value)} placeholder="Rua / Avenida" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
               </div>
               <div>
-                <Input value={formData.number || ""} onChange={(e) => update("number", e.target.value)} placeholder="Número" className="h-11 rounded-xl border-border/60" />
+                <Input value={formData.number || ""} onChange={(e) => update("number", e.target.value)} placeholder="Número" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
               </div>
               <div>
-                <Input value={formData.neighborhood || ""} onChange={(e) => update("neighborhood", e.target.value)} placeholder="Bairro" className="h-11 rounded-xl border-border/60" />
+                <Input value={formData.neighborhood || ""} onChange={(e) => update("neighborhood", e.target.value)} placeholder="Bairro" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
               </div>
               <div>
-                <Input value={formData.city || ""} onChange={(e) => update("city", e.target.value)} placeholder="Cidade" className="h-11 rounded-xl border-border/60" />
+                <Input value={formData.city || ""} onChange={(e) => update("city", e.target.value)} placeholder="Cidade" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
               </div>
               <div>
-                <Input value={formData.state || ""} onChange={(e) => update("state", e.target.value)} placeholder="Estado (UF)" maxLength={2} className="h-11 rounded-xl border-border/60" />
+                <Input value={formData.state || ""} onChange={(e) => update("state", e.target.value)} placeholder="Estado (UF)" maxLength={2} className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
               </div>
            </div>
         </div>
@@ -523,7 +523,7 @@ function ProfileForm({
         <Button 
           type="submit" 
           disabled={busy} 
-          className="w-full sm:w-auto min-w-[200px] h-12 rounded-2xl bg-primary text-white shadow-lg shadow-primary/10 hover:scale-[1.02] active:scale-[0.98] transition-all font-bold"
+          className="h-12 w-full min-w-[200px] rounded-full bg-primary font-bold text-primary-foreground shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] transition-all hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
         >
           {busy ? "Salvando..." : "Salvar Alterações"}
         </Button>

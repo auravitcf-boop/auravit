@@ -44,41 +44,66 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/20 backdrop-blur-[2px] transition-all duration-300">
-      <div className="w-full max-w-md bg-background border-l border-border h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
-        <header className="p-4 border-b flex items-center justify-between">
-          <h2 className="text-lg font-display font-bold flex items-center gap-2 text-foreground">
-            <ShoppingBag size={20} className="text-primary" /> Carrinho
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/25 backdrop-blur-[3px] transition-all duration-300">
+      <div className="glass-strong flex h-full w-full max-w-md flex-col !rounded-none !border-y-0 !border-r-0 animate-in slide-in-from-right duration-300">
+        <header className="flex items-center justify-between border-b border-white/50 p-5">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
+            <ShoppingBag size={20} className="text-primary" /> Seu carrinho
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors"><X size={20} /></button>
+          <button
+            onClick={onClose}
+            aria-label="Fechar carrinho"
+            className="rounded-full p-2 text-muted-foreground transition hover:bg-white/70 hover:text-foreground"
+          >
+            <X size={20} />
+          </button>
         </header>
-        <div className="flex-1 overflow-auto p-4 space-y-4">
-          {lines.length === 0 ? <p className="text-center py-10 text-muted-foreground">Seu carrinho está vazio.</p> : (
+        <div className="flex-1 space-y-3 overflow-auto p-4">
+          {lines.length === 0 ? (
+            <p className="py-16 text-center text-sm text-muted-foreground">Seu carrinho está vazio.</p>
+          ) : (
             lines.map((l: any) => (
-              <div key={l.key} className="flex gap-4 border-b border-border/50 pb-4 last:border-0">
-                <img src={l.product.image} className="w-16 h-16 object-cover rounded-md border border-border" />
-                <div className="flex-1">
-                  <p className="font-bold text-sm text-foreground">{l.name}</p>
+              <div key={l.key} className="glass-surface flex gap-4 rounded-2xl p-3">
+                <img src={l.product.image} alt={l.name} className="h-16 w-16 rounded-xl object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-foreground">{l.name}</p>
                   <p className="text-xs text-muted-foreground">{brl(l.price)} cada</p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <button onClick={() => setQty(l.key, l.qty - 1)} className="w-6 h-6 flex items-center justify-center rounded-md border border-border hover:bg-muted">-</button>
-                    <span className="text-xs font-bold w-6 text-center">{l.qty}</span>
-                    <button onClick={() => setQty(l.key, l.qty + 1)} className="w-6 h-6 flex items-center justify-center rounded-md border border-border hover:bg-muted">+</button>
+                  <div className="mt-2 flex items-center gap-2">
+                    <button
+                      onClick={() => setQty(l.key, l.qty - 1)}
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-white/70 transition hover:bg-white"
+                    >
+                      −
+                    </button>
+                    <span className="w-6 text-center text-xs font-bold tabular-nums">{l.qty}</span>
+                    <button
+                      onClick={() => setQty(l.key, l.qty + 1)}
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-white/70 transition hover:bg-white"
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
-                <p className="font-bold text-sm text-foreground">{brl(l.price * l.qty)}</p>
+                <p className="text-sm font-bold tabular-nums text-foreground">{brl(l.price * l.qty)}</p>
               </div>
             ))
           )}
         </div>
         {lines.length > 0 && (
-          <footer className="p-6 border-t border-border space-y-4 bg-muted/20">
-            <div className="flex justify-between font-bold">
-              <span className="text-muted-foreground font-medium">Subtotal</span>
-              <span>{brl(total)}</span>
+          <footer className="space-y-4 border-t border-white/50 p-6">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-muted-foreground">Subtotal</span>
+              <span className="font-display text-xl font-bold tabular-nums text-foreground">{brl(total)}</span>
             </div>
-            <Button className="w-full h-12 rounded-md font-bold text-base shadow-lg shadow-primary/20" onClick={() => { onClose(); navigate({ to: "/checkout" }); }}>
-              Finalizar Pedido
+            <p className="text-[11px] text-muted-foreground">Frete e seguro são calculados no checkout.</p>
+            <Button
+              className="h-12 w-full rounded-full text-base font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]"
+              onClick={() => {
+                onClose();
+                navigate({ to: "/checkout" });
+              }}
+            >
+              Finalizar pedido
             </Button>
           </footer>
         )}
@@ -86,3 +111,4 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     </div>
   );
 }
+

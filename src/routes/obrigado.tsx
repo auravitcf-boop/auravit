@@ -53,15 +53,15 @@ function ObrigadoPage() {
       : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60 bg-white/90 sticky top-0 z-30 backdrop-blur-md">
+    <div className="page-aurora min-h-screen text-foreground">
+      <header className="glass-surface sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao início">
             <Logo />
           </Link>
           <Link
             to="/minha-conta"
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition hover:bg-white/70 hover:text-foreground"
           >
             Minha conta
           </Link>
@@ -70,10 +70,11 @@ function ObrigadoPage() {
 
       <main className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-2xl">
-          <div className="bg-card border border-border rounded-lg p-8 text-center animate-fade-in md:p-12 shadow-sm">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary shadow-lg shadow-primary/20">
+          <div className="glass-strong rounded-[32px] p-8 text-center animate-fade-in md:p-12">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary shadow-[0_20px_40px_-18px_rgba(8,112,201,0.9)]">
               <CheckCircle2 className="h-10 w-10 text-primary-foreground" strokeWidth={2.5} />
             </div>
+
 
             <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               Pedido confirmado!
@@ -84,7 +85,7 @@ function ObrigadoPage() {
             </p>
 
             {(order || formattedTotal) && (
-              <div className="mt-6 inline-flex flex-col items-center gap-1 rounded-lg border border-border bg-muted/30 px-6 py-4">
+              <div className="glass-surface mt-6 inline-flex flex-col items-center gap-1 rounded-2xl px-6 py-4">
                 {order && (
                   <span className="text-xs uppercase tracking-wider text-muted-foreground">
                     Nº do pedido
@@ -103,7 +104,7 @@ function ObrigadoPage() {
               </div>
             )}
 
-            <div className="mt-8 rounded-lg border border-primary/20 bg-primary/5 p-5 text-left">
+            <div className="mt-8 rounded-2xl border border-primary/15 bg-primary/5 p-5 text-left">
               <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
                 <MessageCircle className="h-5 w-5 text-primary" />
                 Próximos passos
@@ -127,12 +128,12 @@ function ObrigadoPage() {
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <Button
                 onClick={() => navigate({ to: "/minha-conta" })}
-                className="bg-primary text-primary-foreground shadow-md hover:bg-primary/90"
+                className="h-12 rounded-full bg-primary text-primary-foreground shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] hover:bg-primary/90"
               >
                 <User className="mr-1.5 h-4 w-4" />
                 Ver meu pedido
               </Button>
-              <Button variant="outline" onClick={() => navigate({ to: "/" })}>
+              <Button variant="outline" className="h-12 rounded-full border-white/70 bg-white/60 backdrop-blur" onClick={() => navigate({ to: "/" })}>
                 <ShoppingBag className="mr-1.5 h-4 w-4" />
                 Continuar comprando
               </Button>

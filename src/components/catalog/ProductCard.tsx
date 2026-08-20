@@ -68,7 +68,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
+      className="group glass-surface glass-hover relative flex flex-col overflow-hidden rounded-3xl"
     >
       {/* Media */}
       <div className="relative aspect-square overflow-hidden bg-muted/30">
@@ -179,11 +179,12 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available || variantUnavailable}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-primary text-[12px] sm:text-[13px] font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary text-[12px] sm:text-[13px] font-semibold text-primary-foreground shadow-[0_12px_26px_-14px_rgba(8,112,201,0.95)] transition hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
         >
           <ShoppingCart className="h-4 w-4" />
           {!product.available ? "Indisponível" : variantUnavailable ? "Ampola indisponível" : "Adicionar"}
         </button>
+
 
 
 
