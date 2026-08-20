@@ -145,23 +145,23 @@ function RotasPage() {
                       <div className="space-y-3">
                         <h2 className="font-display text-2xl font-bold tracking-tight text-[#f5f7f8]">{r.name}</h2>
                         <div className="flex items-center gap-3">
-                          <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                            <CalendarDays className="h-3.5 w-3.5 text-primary" />
+                          <span className="inline-flex items-center gap-2 rounded-lg border border-[#292e33] bg-[#171a1d] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]">
+                            <CalendarDays className="h-3.5 w-3.5 text-[#2f806f]" />
                             {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                           </span>
-                          <span className="rounded-lg bg-emerald-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                          <span className="rounded-lg bg-[#36d98b]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#36d98b] ring-1 ring-[#36d98b]/20">
                             {doneCount}/{r.stops.length} concluídas
                           </span>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Total a Cobrar</p>
-                        <div className="num font-display text-3xl font-bold text-foreground">{brl(total)}</div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Total a Cobrar</p>
+                        <div className="num font-display text-3xl font-bold text-[#f5f7f8]">{brl(total)}</div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-px bg-border/20 p-6 sm:p-8">
+                  <div className="space-y-px bg-[#292e33]/10 p-6 sm:p-8">
                     {r.stops
                       .sort((a, b) => {
                         if (a.done === b.done) return 0;
