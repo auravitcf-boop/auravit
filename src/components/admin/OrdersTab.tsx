@@ -67,7 +67,7 @@ function parseDateInput(s: string, fallback: Date): number {
 function StepIndicator({ current }: { current: number }) {
   const steps = ["Cliente", "Produtos", "Logística", "Resumo"];
   return (
-    <div className="flex items-center justify-between px-2 mb-12">
+    <div className="mb-10 flex items-center justify-between px-1 sm:mb-12 sm:px-2">
       {steps.map((step, i) => (
         <div key={step} className="flex flex-1 items-center">
           <div className="flex flex-col items-center gap-2 relative z-10">
@@ -208,27 +208,27 @@ export function OrdersTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-[#292e33] pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#292e33] pb-5 sm:gap-6 sm:pb-6">
         <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d99a6]/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por número ou cliente..."
             className="h-10 border-[#292e33] bg-[#202428] text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:ring-2 focus:ring-[#0870C9]/20 pl-10 text-sm rounded-lg transition-all" />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="-mx-1 flex w-full items-center gap-2 overflow-x-auto px-1 pb-1 custom-scrollbar sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-9 rounded-lg px-4 text-[10.5px] font-bold uppercase tracking-widest transition-all ${
+              className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3 text-[10.5px] font-bold uppercase tracking-widest transition-all sm:px-4 ${
                 filter === s ? "bg-[#171a1d] text-[#f5f7f8] border border-[#0870C9]"
                   : "border border-[#292e33] bg-[#202428]/40 text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8]"}`}>
               {s === "all" ? "Todos os status" : LABEL[s]}
             </button>
           ))}
         </div>
-        <div className="ml-auto">
+        <div className="w-full sm:ml-auto sm:w-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-10 bg-[#0870C9] hover:bg-[#0870C9]/90 text-white font-bold rounded-lg shadow-lg shadow-[#0870C9]/20 transition-all px-8 border-none"
+            className="h-11 w-full bg-[#0870C9] hover:bg-[#0870C9]/90 text-white font-bold rounded-lg shadow-lg shadow-[#0870C9]/20 transition-all px-6 border-none sm:h-10 sm:w-auto sm:px-8"
           >
             <Plus className="mr-2 h-4 w-4" /> Novo pedido
           </Button>
@@ -236,7 +236,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="surface p-8 sm:p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
@@ -253,7 +253,7 @@ export function OrdersTab() {
                   const profitTone = "text-white/60";
                   return (
                     <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-[#171a1d] border border-[#292e33] rounded-xl transition-all hover:border-[#0870C9]/40">
-                      <div className="flex flex-col p-6">
+                      <div className="flex flex-col p-4 sm:p-6">
                         <div className="flex items-center justify-between gap-3 mb-4">
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-[#8d99a6]/60 mb-1">#AV{o.id.slice(0, 6).toUpperCase()}</div>
@@ -769,13 +769,13 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-[#0f1113] border border-[#292e33] rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[95vw] h-[92vh] max-h-[900px]">
-        <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-6 py-5">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <DialogTitle className="font-display text-xl text-[#f5f7f8]">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
-                <p className="mt-1 text-xs text-[#8d99a6]">Configure os detalhes da venda e logística de entrega</p>
+      <DialogContent className="admin-shell-content bg-[#0f1113] border border-[#292e33] rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[calc(100vw-1.5rem)] sm:w-[95vw] h-[92svh] max-h-[900px]">
+        <div className="flex h-full max-h-[92svh] flex-col">
+          <DialogHeader className="sticky top-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="mb-5 flex items-start justify-between gap-3 sm:mb-8 sm:items-center">
+              <div className="min-w-0">
+                <DialogTitle className="font-display text-lg text-[#f5f7f8] sm:text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
+                <p className="mt-1 text-[11px] text-[#8d99a6] sm:text-xs">Configure os detalhes da venda e logística de entrega</p>
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-[#202428] text-[#8d99a6]">
                 <X className="h-4 w-4" />
@@ -784,10 +784,10 @@ function OrderFormDialog({
             <StepIndicator current={currentStep} />
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#0f1113] px-8 py-10 custom-scrollbar">
-            <div className="mx-auto max-w-2xl space-y-12 text-[#f5f7f8]">
+          <div className="flex-1 overflow-y-auto bg-[#0f1113] px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
+            <div className="mx-auto max-w-2xl space-y-8 text-[#f5f7f8] sm:space-y-12">
               {/* ETAPAS */}
-              <div className="min-h-[400px]">
+              <div className="min-h-[320px] sm:min-h-[400px]">
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
@@ -886,7 +886,7 @@ function OrderFormDialog({
                               </div>
                               <ChevronDown className="h-4 w-4 text-[#8d99a6]/40 group-open/new-client:rotate-180 transition-transform" />
                             </summary>
-                            <div className="p-6 pt-4 space-y-4 animate-in fade-in">
+                            <div className="p-4 pt-4 space-y-4 animate-in fade-in sm:p-6">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Nome Completo</Label>
@@ -969,7 +969,7 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-xl bg-[#171a1d] p-6 border border-[#292e33] shadow-inner">
+                        <div className="space-y-4 rounded-xl bg-[#171a1d] p-4 sm:p-6 border border-[#292e33] shadow-inner">
                           <div className="flex items-center justify-between mb-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
@@ -1077,7 +1077,7 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-6 shadow-2xl space-y-4">
+                        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-4 sm:p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[#8d99a6]">Subtotal</span>
                             <span className="num font-bold text-[#f5f7f8]">{brl(totals.subtotal)}</span>
@@ -1180,8 +1180,8 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-6 py-5">
-            <div className="flex w-full items-center justify-between">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex w-full flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
               <Button 
                 variant="ghost" 
                 onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
@@ -1193,7 +1193,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-[#0870C9] font-bold text-white hover:bg-[#0870C9]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#0870C9]/10"
+                className="h-11 w-full rounded-lg bg-[#0870C9] font-bold text-white hover:bg-[#0870C9]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#0870C9]/10 sm:w-auto sm:min-w-[180px]"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
@@ -1323,7 +1323,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </div>
       ) : (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-foreground">{selectedProduct.name}</h3>

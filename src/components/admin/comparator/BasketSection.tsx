@@ -160,7 +160,7 @@ export function BasketSection() {
       </div>
 
       {items.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground">
+        <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">
           <ShoppingBasket className="mx-auto mb-3 h-8 w-8 opacity-40" />
           Adicione produtos à cesta para comparar quanto sairia comprar tudo em cada loja.
         </div>
@@ -204,7 +204,7 @@ export function BasketSection() {
           </div>
 
           {rows.length === 0 ? (
-            <div className="surface p-12 text-center text-sm text-muted-foreground">
+            <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">
               <Package className="mx-auto mb-3 h-8 w-8 opacity-40" />
               Nenhuma loja ativa cadastrada.
             </div>

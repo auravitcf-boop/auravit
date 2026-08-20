@@ -143,18 +143,20 @@ function AdminLayout() {
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
         <main className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-6 backdrop-blur-md sm:px-8">
-            <div className="flex w-full items-center gap-4">
-              <SidebarTrigger className="text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
-              <div className="h-4 w-px bg-[#292e33]" />
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
+            <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
+              <SidebarTrigger className="shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
+              <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
 
-              <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
+              <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <Link to="/admin" className="text-[#8d99a6] transition hover:text-[#f5f7f8]">ADMIN</Link>
-                <ChevronRight className="h-3 w-3 text-[#8d99a6]/30" />
-                <span className="text-[#f5f7f8]">{meta.title}</span>
+                <ChevronRight className="h-3 w-3 shrink-0 text-[#8d99a6]/30" />
+                <span className="truncate text-[#f5f7f8]">{meta.title}</span>
               </nav>
 
-              <div className="ml-auto flex items-center gap-3">
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#f5f7f8] sm:hidden">{meta.title}</span>
+
+              <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
                 <Link
                   to="/admin/configuracoes"
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
@@ -164,9 +166,11 @@ function AdminLayout() {
                 </Link>
                 <Link
                   to="/"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
+                  title="Ir para a loja"
+                  className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-border bg-card text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground sm:w-auto sm:px-3"
                 >
-                  Loja <ArrowUpRight className="h-3 w-3" />
+                  <span className="hidden sm:inline">Loja</span>
+                  <ArrowUpRight className="h-4 w-4 sm:h-3 sm:w-3" />
                 </Link>
                 <button
                   onClick={logout}
@@ -180,19 +184,19 @@ function AdminLayout() {
           </header>
 
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-border/40 pb-6">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border/40 pb-5 sm:mb-8 sm:gap-6 sm:pb-6">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-3xl">
                       {meta.title}
                     </h1>
                     <TabCount tab={tab} />
                   </div>
-                  <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{meta.subtitle}</p>
+                  <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">{meta.subtitle}</p>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                <div className="hidden shrink-0 items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500 sm:flex">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -237,8 +241,12 @@ function TabCount({ tab }: { tab: Tab }) {
 function AdminSidebar({
   tab, setTab, email,
 }: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string }) {
-  const { state } = useSidebar();
-  const collapsed = state === "collapsed";
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const collapsed = state === "collapsed" && !isMobile;
+  const handleSelect = (id: Tab) => {
+    setTab(id);
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar
@@ -284,7 +292,7 @@ function AdminSidebar({
                       <SidebarMenuButton
                         isActive={active}
                         tooltip={item.label}
-                        onClick={() => setTab(item.id)}
+                        onClick={() => handleSelect(item.id)}
                         className={cn(
                           "relative flex h-10 items-center text-sm font-medium transition-all duration-200",
                           collapsed

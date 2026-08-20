@@ -130,11 +130,11 @@ export function FreightersSection() {
 
       <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {freightersQ.isLoading ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Carregando freteiros…</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Carregando freteiros…</div>
         ) : freightersQ.isError ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
         ) : rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
             {q.trim() || cityFilter !== "all" ? "Nenhum freteiro para os filtros atuais." : "Nenhum freteiro cadastrado."}
           </div>
 

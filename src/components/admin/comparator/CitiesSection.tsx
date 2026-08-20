@@ -94,11 +94,11 @@ export function CitiesSection() {
 
       <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {citiesQ.isLoading ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Carregando cidades…</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Carregando cidades…</div>
         ) : citiesQ.isError ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Erro ao carregar. Tente novamente acima.</div>
         ) : rows.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
             {q.trim() ? "Nenhuma cidade encontrada para a busca." : "Nenhuma cidade cadastrada."}
           </div>
 

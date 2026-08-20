@@ -121,7 +121,7 @@ export function ExpensesTab() {
 
       <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
         {filtered.length === 0 ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
+          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhuma despesa cadastrada.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -281,7 +281,7 @@ export function ExpensesTab() {
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-4 sm:p-6">
             <Button 
               variant="ghost" 
               className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg border border-border" 
