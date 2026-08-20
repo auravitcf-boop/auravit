@@ -126,57 +126,64 @@ export function OrderMessageDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {trigger || (
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] rounded-md">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#A7ADB5] hover:bg-[#282D33] hover:text-white rounded-lg transition-all border border-transparent hover:border-[#3B82F6]/30">
               <MoreVertical className="h-4 w-4" />
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-md shadow-2xl w-64 p-0 overflow-hidden !bg-none !bg-[#22262B]">
-          <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5] border-b border-[#282D33]">
+        <DropdownMenuContent align="end" className="admin-shell-content bg-[#1B1E22] border border-[#282D33] rounded-xl shadow-2xl w-64 p-0 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-4 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#737A84] border-b border-[#282D33] bg-[#1B1E22]/50">
             Modelos de Mensagem
           </div>
-          <div className="p-1.5">
-            {templates.map((t) => (
-              <div key={t.id} className="group relative mb-0.5 last:mb-0">
-                <DropdownMenuItem 
-                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium focus:bg-[#282D33] focus:text-[#F1F3F5] cursor-pointer"
-                  onClick={() => handleSend(t.content)}
-                >
-                  <MessageCircle className="h-4 w-4 text-white/40" />
-                  <span className="truncate flex-1">{t.name}</span>
-                </DropdownMenuItem>
-                
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-opacity !bg-[#22262B] rounded-md px-1">
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
-                    className="p-1.5 text-[#8b9198] hover:text-white transition-colors"
-                  >
-                    <Pencil size={12} />
-                  </button>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
-                    className="p-1.5 text-[#8b9198] hover:text-[#ff4d4d] transition-colors"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
+          <div className="p-1.5 space-y-0.5">
+            {templates.length === 0 ? (
+              <div className="py-8 px-4 text-center">
+                <p className="text-[10px] font-bold text-[#737A84] uppercase tracking-wider">Nenhum modelo</p>
               </div>
-            ))}
+            ) : (
+              templates.map((t) => (
+                <div key={t.id} className="group relative">
+                  <DropdownMenuItem 
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#A7ADB5] focus:bg-[#282D33] focus:text-white cursor-pointer transition-all pr-16"
+                    onClick={() => handleSend(t.content)}
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#737A84] group-focus:text-primary transition-colors" />
+                    <span className="truncate flex-1">{t.name}</span>
+                  </DropdownMenuItem>
+                  
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-[#1B1E22] rounded-lg p-0.5 border border-[#282D33] shadow-sm">
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
+                      className="p-1.5 text-[#737A84] hover:text-primary transition-colors"
+                      title="Editar"
+                    >
+                      <Pencil size={12} />
+                    </button>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); removeTemplate(t.id); }}
+                      className="p-1.5 text-[#737A84] hover:text-red-400 transition-colors"
+                      title="Excluir"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
 
-          <div className="border-t border-[#282D33] p-1.5 !bg-[#22262B]">
+          <div className="border-t border-[#282D33] p-1.5 bg-[#1B1E22]/50">
             <DropdownMenuItem 
-              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#A7ADB5] focus:bg-[#282D33] focus:text-[#F1F3F5] cursor-pointer"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-bold text-primary focus:bg-[#3B82F6]/10 focus:text-primary cursor-pointer transition-all"
               onClick={() => setIsAdding(true)}
             >
               <Plus className="h-4 w-4" />
-              Adicionar Modelo
+              Novo Modelo
             </DropdownMenuItem>
           </div>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Dialog para Adicionar/Editar */}
       <Dialog 
         open={isAdding || !!editingTemplate} 
         onOpenChange={(open) => {
@@ -186,39 +193,76 @@ export function OrderMessageDropdown({
           }
         }}
       >
-        <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] rounded-lg shadow-2xl max-w-md">
-          <DialogHeader>
-            <DialogTitle>{isAdding ? "Novo Modelo" : "Editar Modelo"}</DialogTitle>
+        <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+          <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                {isAdding ? <Plus className="h-5 w-5" /> : <Pencil className="h-5 w-5" />}
+              </div>
+              {isAdding ? "Novo Modelo" : "Editar Modelo"}
+            </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Nome do Modelo</label>
-              <Input 
-                value={editingTemplate ? editingTemplate.name : newName}
-                onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
-                placeholder="Ex: Confirmação de Entrega"
-                className="bg-[#121519] border-[#282D33] rounded-md text-[#F1F3F5]"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#A7ADB5]">Conteúdo</label>
-              <Textarea 
-                value={editingTemplate ? editingTemplate.content : newContent}
-                onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
-                placeholder="Olá {cliente}..."
-                className="bg-[#121519] border-[#282D33] min-h-[150px] rounded-md text-[#F1F3F5]"
-              />
-              <p className="text-[10px] text-[#8b9198]">
-                Variáveis: {"{cliente}, {itens}, {subtotal}, {frete}, {total}"}
-              </p>
+
+          <div className="px-6 py-6 space-y-6">
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Nome do Modelo</Label>
+                <Input 
+                  value={editingTemplate ? editingTemplate.name : newName}
+                  onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
+                  placeholder="Ex: Confirmação de Entrega"
+                  className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Conteúdo da Mensagem</Label>
+                  <Sparkles className="h-3.5 w-3.5 text-primary/50" />
+                </div>
+                <Textarea 
+                  value={editingTemplate ? editingTemplate.content : newContent}
+                  onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
+                  placeholder="Olá {cliente}, seu pedido..."
+                  className="min-h-[160px] bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none leading-relaxed transition-all p-4"
+                />
+              </div>
+
+              <div className="rounded-xl bg-[#1B1E22]/50 border border-[#282D33] p-4 space-y-3">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#737A84]">
+                  <Plus className="h-3 w-3" />
+                  Variáveis Disponíveis
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {["{cliente}", "{itens}", "{subtotal}", "{frete}", "{total}"].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => {
+                        const setter = editingTemplate ? (val: string) => setEditingTemplate({...editingTemplate, content: val}) : setNewContent;
+                        const curr = editingTemplate ? editingTemplate.content : newContent;
+                        setter(curr + v);
+                      }}
+                      className="px-2.5 py-1 rounded-md bg-[#121519] border border-[#282D33] text-[10px] font-medium text-[#A7ADB5] hover:bg-[#282D33] hover:text-white transition-all"
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => { setIsAdding(false); setEditingTemplate(null); }} className="rounded-md text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]">Cancelar</Button>
+
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
             <Button 
-              className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-md transition-all" 
-
-
+              variant="ghost" 
+              onClick={() => { setIsAdding(false); setEditingTemplate(null); }} 
+              className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]"
+            >
+              Cancelar
+            </Button>
+            <Button 
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
               onClick={() => {
                 if (isAdding) {
                   addTemplate(newName, newContent);
@@ -231,7 +275,8 @@ export function OrderMessageDropdown({
                 }
               }}
             >
-              Salvar
+              <Check className="mr-2 h-4 w-4" />
+              Salvar Modelo
             </Button>
           </DialogFooter>
         </DialogContent>
