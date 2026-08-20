@@ -1318,12 +1318,12 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                         <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{p.brand}</div>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-[#8b9198]" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
                   </li>
                 ))}
                 {filtered.length === 0 && (
                   <li className="px-4 py-8 text-center">
-                    <div className="text-sm text-[#8b9198] mb-4">Nenhum produto encontrado</div>
+                    <div className="text-sm text-muted-foreground mb-4">Nenhum produto encontrado</div>
                     <Button 
                       variant="outline" 
                       size="sm" 
