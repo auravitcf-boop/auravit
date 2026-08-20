@@ -125,17 +125,7 @@ function AuthPage() {
       <div className="glass-strong w-full max-w-[440px] rounded-[28px] p-8 sm:p-12 animate-fade-in flex flex-col items-center text-center">
         {/* Header */}
         <div className="mb-8 flex flex-col items-center">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary shadow-md shadow-primary/20">
-              <Logo size={28} tagline={false} className="!gap-0 !p-0" />
-            </div>
-            <div className="flex flex-col items-start leading-tight">
-              <span className="font-display text-[22px] font-bold text-foreground tracking-tight">Auravit</span>
-              <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-muted-foreground">
-                SAÚDE & PERFORMANCE
-              </span>
-            </div>
-          </div>
+          <Logo size={44} tagline={true} />
 
           <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-[11px] font-bold text-primary border border-primary/20">
             <ShieldCheck className="h-3.5 w-3.5" /> Área exclusiva
