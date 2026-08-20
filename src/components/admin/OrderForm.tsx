@@ -159,11 +159,12 @@ export function OrderForm({
           </div>
         )}
 
-        {/* CLIENTE */}
+    <div className="flex h-full flex-col bg-[#0f1113] text-[#f5f7f8]">
+      <div className="flex-1 overflow-y-auto px-8 py-10 custom-scrollbar">
         {/* CLIENTE */}
         <div className="space-y-6">
-          <div className="border-b border-border/40 pb-4">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Identificação do Cliente</h3>
+          <div className="border-b border-[#292e33] pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#f5f7f8]">Identificação do Cliente</h3>
           </div>
           
           {!selectedClient ? (
@@ -491,20 +492,20 @@ export function OrderForm({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 bg-[#0f1113] border-t border-[#292e33] p-8">
           <Button 
             variant="ghost" 
             onClick={onClose} 
-            className="h-11 px-6 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/50 rounded-xl transition-all"
+            className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] rounded-xl transition-all"
           >
             Descartar
           </Button>
           <Button 
             className={cn(
-              "h-11 px-10 font-bold text-[10px] uppercase tracking-[0.2em] shadow-xl border-none rounded-xl transition-all active:scale-95",
+              "h-11 px-10 font-bold text-[10px] uppercase tracking-[0.2em] shadow-xl border-none rounded-xl transition-all active:scale-95 text-white",
               createViaLink 
-                ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/30"
-                : "bg-foreground text-background hover:bg-foreground/90 shadow-foreground/5"
+                ? "bg-[#4c9aff] hover:bg-[#4c9aff]/90 shadow-[#4c9aff]/20"
+                : "bg-[#2f806f] hover:bg-[#2f806f]/90 shadow-[#2f806f]/20"
             )}
             onClick={handleCreateOrder}
             disabled={(!createViaLink && !selectedClient) || items.length === 0}
