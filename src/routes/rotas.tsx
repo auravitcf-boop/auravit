@@ -36,7 +36,7 @@ function RotasPage() {
   const { session, loading, isAdmin } = useAuth();
   const { data: me, isLoading: meLoading } = useMyDeliverer();
   const { data: allRoutes = [], isLoading } = useRoutes(routeId, secureToken);
-  const { stopDone, updatePayment } = useRouteMutations();
+  const { stopDone, updatePayment } = useRouteMutations({ routeId, token: secureToken });
 
   const routes = useMemo(() => {
     return allRoutes.filter((r) => {

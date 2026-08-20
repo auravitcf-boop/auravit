@@ -69,15 +69,19 @@ const SELECT = "*, deliverers(name), delivery_route_stops(*)";
 
 /** Admin: todas as rotas. Entregador: apenas as próprias já liberadas (RLS). */
 export async function listRoutes(id?: string, token?: string): Promise<DeliveryRoute[]> {
-  let query = (supabase as any)
-    .from("delivery_routes")
-    .select(SELECT);
-
+  // Acesso por link exclusivo (entregador sem login): valida o token no servidor.
   if (id && token) {
-    query = query.eq("id", id).eq("secure_token", token);
+    const { data, error } = await (supabase as any).rpc("get_route_by_token", {
+      _route_id: id,
+      _token: token,
+    });
+    if (error) throw error;
+    return data ? [mapRoute(data)] : [];
   }
 
-  const { data, error } = await query
+  const { data, error } = await (supabase as any)
+    .from("delivery_routes")
+    .select(SELECT)
     .order("route_date", { ascending: false })
     .order("created_at", { ascending: false });
 
@@ -180,13 +184,28 @@ export async function deleteRoute(id: string) {
   if (error) throw error;
 }
 
-export async function setStopDone(id: string, done: boolean) {
+export async function setStopDone(id: string, done: boolean, ctx?: { routeId?: string; token?: string }) {
+  if (ctx?.routeId && ctx?.token) {
+    const { error } = await (supabase as any).rpc("stop_done_by_token", {
+      _stop_id: id, _route_id: ctx.routeId, _token: ctx.token, _done: done,
+    });
+    if (error) throw error;
+    return;
+  }
   const { error } = await (supabase as any)
     .from("delivery_route_stops").update({ done }).eq("id", id);
   if (error) throw error;
 }
 
-export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null) {
+export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null, ctx?: { routeId?: string; token?: string }) {
+  if (ctx?.routeId && ctx?.token) {
+    const { error: rpcError } = await (supabase as any).rpc("stop_payment_by_token", {
+      _stop_id: id, _route_id: ctx.routeId, _token: ctx.token,
+      _method: paymentMethod, _installments: installments ?? null,
+    });
+    if (rpcError) throw rpcError;
+    return;
+  }
   const { error } = await (supabase as any)
     .from("delivery_route_stops")
     .update({ 

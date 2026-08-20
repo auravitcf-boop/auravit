@@ -1138,6 +1138,10 @@ export type Database = {
         Args: { p_items: Json; p_order: Json }
         Returns: string
       }
+      get_route_by_token: {
+        Args: { _route_id: string; _token: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1146,6 +1150,29 @@ export type Database = {
         Returns: boolean
       }
       is_my_deliverer: { Args: { _user_id: string }; Returns: boolean }
+      route_token_valid: {
+        Args: { _route_id: string; _token: string }
+        Returns: boolean
+      }
+      stop_done_by_token: {
+        Args: {
+          _done: boolean
+          _route_id: string
+          _stop_id: string
+          _token: string
+        }
+        Returns: undefined
+      }
+      stop_payment_by_token: {
+        Args: {
+          _installments: number
+          _method: string
+          _route_id: string
+          _stop_id: string
+          _token: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"
