@@ -367,7 +367,8 @@ function CheckoutPage() {
         },
       }).catch(console.error);
 
-      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installments}x de ${brl(installmentValue)})`;
+      const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
+      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installmentLabel})`;
 
       let message = "";
       const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
@@ -379,6 +380,9 @@ function CheckoutPage() {
           .replace(/{subtotal}/g, brl(subtotal))
           .replace(/{frete}/g, brl(shipping))
           .replace(/{total}/g, brl(payableTotal))
+          .replace(/{parcelas}/g, installmentLabel)
+          .replace(/{valor_parcela}/g, isCredit ? brl(installmentValue) : brl(payableTotal))
+          .replace(/{taxa_cartao}/g, isCredit && creditSurcharge > 0 ? brl(creditSurcharge) : brl(0))
           .replace(/{forma_de_pagamento}/g, paymentLabel);
       } else {
         message = [
