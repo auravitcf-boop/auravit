@@ -44,8 +44,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm transition-all duration-300">
-      <div className="w-full max-w-md bg-card border-l border-border h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/20 backdrop-blur-[2px] transition-all duration-300">
+      <div className="w-full max-w-md bg-background border-l border-border h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
         <header className="p-4 border-b flex items-center justify-between">
           <h2 className="text-lg font-display font-bold flex items-center gap-2 text-foreground">
             <ShoppingBag size={20} className="text-primary" /> Carrinho

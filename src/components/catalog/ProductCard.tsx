@@ -68,21 +68,21 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
     >
       {/* Media */}
-      <div className="relative aspect-square overflow-hidden bg-secondary/30">
+      <div className="relative aspect-square overflow-hidden bg-muted/30">
         {/* Badges */}
         {badges.length > 0 && (
           <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
             {badges.map((b) => (
               <span
                 key={b.label}
-                className={`rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
+                className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm ${
                   b.tone === "premium" ? "bg-primary" :
                   b.tone === "novo" ? "bg-primary" :
-                  b.tone === "exclusivo" ? "bg-foreground" :
-                  "bg-destructive"
+                  b.tone === "exclusivo" ? "bg-slate-900" :
+                  "bg-rose-500"
                 }`}
               >
                 {b.label}

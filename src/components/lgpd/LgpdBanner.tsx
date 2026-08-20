@@ -21,7 +21,7 @@ export function LgpdBanner() {
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-4xl z-50 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-card border border-border shadow-2xl rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div className="bg-white border border-border shadow-2xl rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="flex-1 text-center sm:text-left">
           <h3 className="text-sm font-bold text-foreground mb-1">Privacidade e Cookies</h3>
           <p className="text-xs text-muted-foreground leading-relaxed">

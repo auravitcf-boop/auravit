@@ -30,7 +30,7 @@ export function Logo({
           onError={() => setError(true)}
         />
       )}
-      <div className="font-display font-bold text-foreground tracking-tight">
+      <div className="font-display font-bold text-foreground tracking-tight transition-colors">
         Auravit
       </div>
     </div>
