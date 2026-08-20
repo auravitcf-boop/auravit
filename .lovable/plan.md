@@ -1,30 +1,31 @@
-# Telas de conta premium (Criar conta, Acessar conta, Área Exclusiva)
+# Telas de conta no estilo da referência (Criar conta, Acessar conta, Área Exclusiva)
 
-Refazer do zero as três telas para um visual de software premium com glassmorphism claro, mantendo 100% da lógica atual (Supabase auth, redirecionamentos, sincronização de dados do cliente).
+Padronizar as três telas usando exatamente a linguagem visual do card enviado como referência (Área Exclusiva), mantendo 100% da lógica atual (Supabase auth, redirecionamentos, sincronização de dados do cliente).
 
-## O que muda visualmente
+## Padrão visual da referência
 
-- **Fundo vivo**: base clara #F3F7FA com camadas de brilho radial azul da marca (topo-esquerda e base-direita), grade sutil e um leve ruído — acaba com o aspecto "cru" e chapado de hoje.
-- **Cartão de vidro real**: superfície branca translúcida com desfoque forte, borda clara de 1px, sombra azulada suave e cantos bem arredondados. Uma faixa de brilho no topo do cartão dá o acabamento premium.
-- **Cabeçalho da marca**: logo Auravit + selo "Área Exclusiva" em pill de vidro, título forte e subtítulo curto.
-- **Campos**: inputs de vidro com ícone à esquerda, rótulo discreto, foco com anel azul suave e transição; senha com botão de mostrar/ocultar.
-- **Botões**: CTA primário azul com gradiente sutil, sombra colorida e microinteração ao clicar; ação secundária em vidro (alterna entre entrar e criar conta).
-- **Estados**: erro em faixa de vidro vermelha discreta (sem toasts), botão com spinner e texto de carregamento, campos desabilitados durante envio.
-- **Rodapé**: nota LGPD compacta dentro do cartão.
+- Fundo claro suave (#F5F8FC) com brilhos azuis muito discretos — sem ruído nem excesso de decoração.
+- Card branco levemente translúcido com desfoque, cantos bem arredondados (~24px), borda clara sutil e sombra ampla e suave. Largura máxima confortável, centralizado vertical e horizontalmente.
+- Cabeçalho: logo Auravit em círculo com brilho + nome "Auravit" e a linha "SAÚDE & PERFORMANCE" em maiúsculas espaçadas.
+- Pill "Área exclusiva para clientes" com ícone de escudo, fundo azul translúcido e texto azul.
+- Título forte e centralizado; subtítulo em cinza médio, centralizado, com no máximo 3 linhas.
+- Botões em formato pill: primário azul com gradiente azul→verde-água (como na referência) e secundário branco com borda; ícone à esquerda do rótulo.
+- Rodapé com nota LGPD pequena e centralizada, com link azul em negrito.
 
-## Telas
+## Aplicação por tela
 
-1. **Acessar conta** (`/auth`): e-mail + senha, CTA "Entrar", link para criar conta, "Esqueceu a senha?" apenas se já existir no código atual.
-2. **Criar conta** (`/auth`, mesmo cartão): nome, telefone/WhatsApp, e-mail e senha, com transição suave entre os modos (sem recarregar a página).
-3. **Área Exclusiva** (`AuthGate`): versão compacta do mesmo cartão, com ícone de escudo, texto curto e botão azul "Entrar / Criar conta" — mesma linguagem visual das outras duas.
+1. **Área Exclusiva** (`AuthGate`): igual à referência — logo, pill, título, subtítulo e os dois botões ("Criar conta" e "Já tenho conta").
+2. **Acessar conta** (`/auth`): mesmo card e cabeçalho; abaixo do subtítulo entram os campos e-mail e senha (inputs arredondados, ícone à esquerda, foco com anel azul, mostrar/ocultar senha), CTA primário pill "Entrar" em largura total e ação secundária "Criar conta".
+3. **Criar conta** (`/auth`): mesmo card, campos nome, telefone/WhatsApp, e-mail e senha, CTA "Criar conta" e ação secundária "Já tenho conta". Alternância entre os dois modos sem recarregar a página.
+
+Estados: erro em faixa discreta dentro do card (sem toasts), botão com spinner e campos desabilitados durante envio.
 
 ## Responsividade
 
-Mobile primeiro: cartão com largura total e respiros menores, tipografia escalonada, alvos de toque de 44px; no desktop, cartão centralizado com largura máxima confortável.
+Mobile: card em largura total com respiros menores, botões empilhados em largura total, alvos de toque de 44px. Desktop: card centralizado com largura máxima ~480px.
 
 ## Detalhes técnicos
 
-- Arquivos: `src/routes/auth.tsx` e `src/components/auth/AuthGate.tsx` (reescritos).
-- Tokens de cor/superfície de vidro adicionados em `src/styles.css` (escopo público, sem afetar `/admin` e `/rotas`).
-- Sem novas dependências; apenas Tailwind + tokens semânticos existentes.
-- Nenhuma alteração em fluxo de autenticação, RLS ou dados.
+- Arquivos: `src/routes/auth.tsx` e `src/components/auth/AuthGate.tsx` (reescritos), com um bloco de card compartilhado para garantir consistência.
+- Tokens de superfície de vidro e do gradiente do botão adicionados em `src/styles.css`, escopados ao tema público (sem afetar `/admin` e `/rotas`).
+- Sem novas dependências e sem mudanças em autenticação, RLS ou dados.
