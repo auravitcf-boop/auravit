@@ -127,7 +127,7 @@ export function StopCard({
                 onValueChange={(v) => onUpdateInstallments?.(Number(v))}
               >
                 <SelectTrigger className="mt-3 h-11 rounded-lg border-[#292e33] bg-[#171a1d] text-[#8d99a6] focus:ring-[#0870C9]/30">
-                  <SelectValue placeholder="Selecione o número de parcelas" />
+                  <SelectValue placeholder="Selecione o total a cobrar" />
                 </SelectTrigger>
                 <SelectContent className="rounded-lg border-[#292e33] bg-[#171a1d] text-[#8d99a6]">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
@@ -141,7 +141,7 @@ export function StopCard({
                         value={String(parcela)}
                         className="text-xs focus:bg-[#0870C9]/10 focus:text-[#0870C9]"
                       >
-                        {label} de {brl(totalComTaxa)}
+                        {label}: {brl(totalComTaxa)}
                       </SelectItem>
                     );
                   })}
