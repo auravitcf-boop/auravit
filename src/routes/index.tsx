@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Em admin/despesas refazer do zero "Nova Despesa" com visual tema charcoal
+ * Execute esta instrucao no projeto: Em admin/rotas de entrega refazer do zero "Gestão de Entregadores" com tema visual Charcoal
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
