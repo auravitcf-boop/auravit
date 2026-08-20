@@ -1,5 +1,6 @@
 /**
- * Execute esta instrucao no projeto: Ajuste a página de acesso à área exclusiva para que ela fique visualmente igual à PRIMEIRA imagem de referência que enviei.
+ * Execute esta instrucao no projeto: Pra mim, nada mudou
+
 
  *
  * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
