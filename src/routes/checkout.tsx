@@ -763,6 +763,7 @@ function CheckoutPage() {
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
                   {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
+                  {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                 </div>
 
                 <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
