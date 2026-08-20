@@ -110,42 +110,12 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "login") {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email: clean.email, password: clean.password,
         });
         if (error) throw error;
-      } else if (mode === "deliverer") {
-        const cleanPhone = digitsOnly(phone);
-        if (cleanPhone.length < 10) {
-          throw new Error("Telefone inválido.");
-        }
-
-        const response = await authDeliverer({ data: { phone: cleanPhone } });
-        
-        if (!response || !response.email) {
-          throw new Error("Não foi possível validar o acesso.");
-        }
-
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: response.email,
-          password: cleanPhone,
-        });
-        
-        if (signInError) throw signInError;
-        
-        // Garante que a sessão foi persistida localmente antes do redirecionamento
-        const { data: { session: newSession } } = await supabase.auth.getSession();
-        
-        if (newSession) {
-          window.location.href = "/rotas";
-        } else {
-          // Fallback caso a sessão demore a registrar
-          setTimeout(() => {
-            window.location.href = "/rotas";
-          }, 500);
-        }
-        return;
       } else {
+
         const { error } = await supabase.auth.signUp({
           email: clean.email,
           password: clean.password,
