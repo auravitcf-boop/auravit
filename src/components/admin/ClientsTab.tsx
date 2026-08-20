@@ -211,17 +211,52 @@ export function ClientsTab() {
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
-                  <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
-                  <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                    aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
+                  <WhatsAppButton phone={c.whatsapp} className="hover:bg-accent" />
                   <button onClick={() => openEdit(c)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
-                    aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                        aria-label="Mais ações"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuItem
+                        onClick={() => handleGoogleContact(c)}
+                        className="cursor-pointer"
+                      >
+                        <Contact className="mr-2 h-4 w-4" />
+                        {c.googleSyncedAt ? "Salvo no Google Contatos" : "Salvar no Google Contatos"}
+                      </DropdownMenuItem>
+                      {c.googleSyncedAt && (
+                        <DropdownMenuItem
+                          onClick={() => handleToggleGoogleContact(c, false)}
+                          className="cursor-pointer text-muted-foreground"
+                        >
+                          <X className="mr-2 h-4 w-4" />
+                          Desmarcar Google Contatos
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => setHistoryOf(c)} className="cursor-pointer">
+                        <History className="mr-2 h-4 w-4" />
+                        Histórico de pedidos
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setToDelete(c)}
+                        className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Excluir cliente
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
 
               </li>
