@@ -265,7 +265,7 @@ function AuthPage() {
                   <><Truck className="h-4 w-4" /> Acessar Rotas</>}
             </Button>
             
-            {(mode === ("login" as string) || mode === "deliverer") && (
+            {((mode as string) === "login" || mode === "deliverer") && (
               <Button 
                 type="button" 
                 variant="outline"
