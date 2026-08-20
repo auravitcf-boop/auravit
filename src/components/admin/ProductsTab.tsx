@@ -301,52 +301,58 @@ export function ProductsTab() {
 
                       </div>
                     </div>
-                    <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
+                    <span className="num text-sm font-bold text-primary">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="rounded-lg bg-[#15171A]/50 border border-white/5 grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
-                    <div className="col-span-2 mb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.costPrice)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.shippingCost)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.price)}</dd></div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Lucro</dt>
-                      <dd className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
+                  <dl className="rounded-xl bg-[#121519]/50 border border-[#282D33] grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
+                    <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
+                      <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
+                      <Package className="h-3 w-3" />
                     </div>
+                    <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Custo</dt><dd className="num text-white">{brl(p.costPrice)}</dd></div>
+                    <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Venda</dt><dd className="num text-white">{brl(p.price)}</dd></div>
+                    <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
+                      <dt className="text-[#A7ADB5] font-bold uppercase text-[9px]">Lucro</dt>
+                      <dd className={`num font-bold ${profit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(profit)}</dd>
+                    </div>
+
                     {p.ampoulePrice != null && (
                       <>
-                        <div className="col-span-2 mt-2 border-t border-white/5 pt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ampola (fracionada)</div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.ampouleShippingCost ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.ampoulePrice)}</dd></div>
-                        <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Lucro</dt>
-                          <dd className={`num font-semibold ${ampouleProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(ampouleProfit)}</dd>
+                        <div className="col-span-2 mt-3 pt-3 border-t border-[#282D33] text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
+                          <span>Ampola</span>
+                          <Tag className="h-3 w-3" />
+                        </div>
+                        <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Custo</dt><dd className="num text-white">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
+                        <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Venda</dt><dd className="num text-white">{brl(p.ampoulePrice)}</dd></div>
+                        <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
+                          <dt className="text-[#A7ADB5] font-bold uppercase text-[9px]">Lucro</dt>
+                          <dd className={`num font-bold ${ampouleProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(ampouleProfit)}</dd>
                         </div>
                       </>
                     )}
                   </dl>
 
-                  <div className="flex items-center justify-between border-t border-white/5 pt-3">
-                    <span className="num text-[11px] text-muted-foreground">
-                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola</>}
+                  <div className="flex items-center justify-between border-t border-[#282D33] pt-4">
+                    <span className="num text-[10px] font-medium text-[#737A84] uppercase tracking-wider">
+                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/amp</>}
                       {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
-                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/dose</>}
+                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/d</>}
                       {p.dosesPerUnit <= 0 && p.weeksPerDose <= 0 && "—"}
                     </span>
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex items-center gap-2">
                       <button onClick={() => openEdit(p)} aria-label="Editar"
-                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/10 hover:text-[#f1f3f5]">
+                        className="rounded-lg p-2 text-[#A7ADB5] transition-all hover:bg-[#282D33] hover:text-white border border-transparent hover:border-[#3B82F6]/30">
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => setToDelete(p)} aria-label="Excluir"
-                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400">
+                        className="rounded-lg p-2 text-[#A7ADB5] transition-all hover:bg-red-400/10 hover:text-red-400 border border-transparent hover:border-red-400/30">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
+
             );
           })}
         </div>
