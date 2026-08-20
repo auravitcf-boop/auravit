@@ -521,7 +521,7 @@ function CheckoutPage() {
                   <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
 
 
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="grid grid-cols-3 gap-2.5">
                     {[
                       { id: "pix", label: "Pix", Icon: QrCode },
                       { id: "cartao", label: "Crédito", Icon: CreditCard },
@@ -531,14 +531,14 @@ function CheckoutPage() {
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentMethod(method.id as any)}
-                      className={`flex flex-col items-center gap-2 rounded-md border p-4 transition ${
-                        paymentMethod === method.id
-                          ? "border-primary bg-primary/10 shadow-[0_14px_30px_-20px_rgba(8,112,201,0.9)]"
-                          : "border-white/70 bg-white/50 hover:bg-white/80"
-                      }`}
+                        className={`flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition ${
+                          paymentMethod === method.id
+                            ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
+                            : "border-white/70 bg-white/50 hover:bg-white/80"
+                        }`}
                       >
-                        <method.Icon className="h-5 w-5 text-primary" />
-                        <span className="text-xs font-medium text-foreground/80">{method.label}</span>
+                        <method.Icon className={`h-5 w-5 ${paymentMethod === method.id ? "text-primary" : "text-muted-foreground"}`} />
+                        <span className="text-xs font-semibold text-foreground/85">{method.label}</span>
                       </button>
                     ))}
                   </div>
