@@ -95,7 +95,7 @@ export function StopCard({
                       <div className="flex items-center gap-2">
                         {m === 'pix' && <span className="text-emerald-400">📱</span>}
                         {m === 'cartao' && <span className="text-blue-400">💳</span>}
-                        {m === 'dinheiro' && <span className="text-amber-400">💵</span>}
+                        
                         {m === 'debito' && <span className="text-sky-400">💳</span>}
                         {PAYMENT_LABELS[m]}
                       </div>
