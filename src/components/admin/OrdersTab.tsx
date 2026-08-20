@@ -108,7 +108,7 @@ function Section({ title, description, children, className }: { title: string; d
       <div>
         <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">{title}</h3>
         {description && <p className="mt-1 text-[11px] text-muted-foreground/80">{description}</p>}
-        <div className="mt-3 h-px bg-border/50" />
+        <div className="mt-3 h-px bg-border/20" />
       </div>
       <div className="space-y-4">
         {children}
@@ -256,7 +256,7 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-lg shadow-sm">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-lg shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -278,7 +278,7 @@ export function OrdersTab() {
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-border/50 pt-3">
+                        <div className="mt-4 flex items-center justify-between border-t border-border/20 pt-3">
                           <div className="num text-xs font-bold text-foreground">
                             {brl(o.total)}
                             {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-muted-foreground/60">−{brl(o.discountAmount)}</span>}
