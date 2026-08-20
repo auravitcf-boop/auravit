@@ -99,10 +99,10 @@ function Shell({ name, onLogout, children }: { name?: string; onLogout?: () => v
         </div>
       </header>
 
-      <main className="container mx-auto max-w-3xl px-6 py-10 sm:py-16">
-        <div className="mb-12 space-y-2">
+      <main className="container mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-16">
+        <div className="mb-8 space-y-2 sm:mb-12">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#0870C9]">Logística & Entregas</p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#f5f7f8] sm:text-4xl">Minhas rotas</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#f5f7f8] sm:text-4xl">Minhas rotas</h1>
           <p className="text-sm leading-relaxed text-[#8d99a6]">
             Acompanhe suas entregas, detalhes de cobrança e contatos dos clientes em tempo real.
           </p>
@@ -115,7 +115,7 @@ function Shell({ name, onLogout, children }: { name?: string; onLogout?: () => v
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="surface rounded-2xl border-dashed border-[#292e33] bg-[#171a1d] p-12 text-center">
+    <div className="surface rounded-2xl border-dashed border-[#292e33] bg-[#171a1d] p-6 text-center sm:p-12">
       <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl border border-[#292e33] bg-[#202428]">
         <Truck className="h-8 w-8 text-[#8d99a6]/30" />
       </div>
@@ -141,11 +141,11 @@ function RouteList({
         const doneCount = r.stops.filter((s) => s.done).length;
         return (
           <section key={r.id} className="animate-in fade-in slide-in-from-bottom-4 overflow-hidden rounded-2xl border border-[#292e33] bg-[#171a1d] shadow-2xl duration-500">
-            <div className="border-b border-[#292e33] bg-[#202428]/20 p-8">
-              <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="border-b border-[#292e33] bg-[#202428]/20 p-5 sm:p-8">
+              <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
                 <div className="space-y-3">
-                  <h2 className="font-display text-2xl font-bold tracking-tight text-[#f5f7f8]">{r.name}</h2>
-                  <div className="flex items-center gap-3">
+                  <h2 className="font-display text-xl font-bold tracking-tight text-[#f5f7f8] sm:text-2xl">{r.name}</h2>
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span className="inline-flex items-center gap-2 rounded-lg border border-[#292e33] bg-[#171a1d] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]">
                       <CalendarDays className="h-3.5 w-3.5 text-[#0870C9]" />
                       {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
@@ -155,14 +155,14 @@ function RouteList({
                     </span>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Total a Cobrar</p>
-                  <div className="num font-display text-3xl font-bold text-[#f5f7f8]">{brl(total)}</div>
+                  <div className="num font-display text-2xl font-bold text-[#f5f7f8] sm:text-3xl">{brl(total)}</div>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-px bg-[#292e33]/10 p-6 sm:p-8">
+            <div className="space-y-px bg-[#292e33]/10 p-3 sm:p-8">
               {[...r.stops]
                 .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1))
                 .map((s, i) => (

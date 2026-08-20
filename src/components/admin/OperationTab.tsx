@@ -261,14 +261,14 @@ function OrderCard({
         </div>
       )}
 
-      <div className="mt-5 flex items-center justify-between gap-4 border-t border-border/20 pt-4">
+      <div className="mt-5 flex flex-col gap-3 border-t border-border/20 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <Select
               value={order.paymentMethod ?? "none"}
               onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
             >
-              <SelectTrigger className="h-8 w-[120px] border-border/40 bg-muted/20 text-[11px] font-bold text-foreground rounded-lg transition-all hover:bg-muted/40 focus:ring-2 focus:ring-primary/20">
+              <SelectTrigger className="h-9 w-full min-w-[120px] sm:h-8 sm:w-[120px] border-border/40 bg-muted/20 text-[11px] font-bold text-foreground rounded-lg transition-all hover:bg-muted/40 focus:ring-2 focus:ring-primary/20">
                 <SelectValue placeholder="Pagamento" />
               </SelectTrigger>
               <SelectContent className="border-border bg-popover rounded-xl p-1 shadow-2xl">
