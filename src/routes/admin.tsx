@@ -145,7 +145,7 @@ function AdminLayout() {
         <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
-              <SidebarTrigger className="shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
+              <SidebarTrigger className="hidden shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:flex" />
               <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
 
               <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
@@ -248,11 +248,54 @@ function AdminSidebar({
     if (isMobile) setOpenMobile(false);
   };
 
+  if (isMobile) {
+    return (
+      <aside className="sticky top-0 z-40 flex h-screen w-16 shrink-0 flex-col border-r border-[#292e33] bg-[#14171a]">
+        <div className="flex h-16 shrink-0 items-center justify-center border-b border-[#292e33]">
+          <img src={logoAsset.url} alt="AuraVit" className="h-8 w-8 rounded-lg border border-[#292e33]" />
+        </div>
+        <nav className="custom-scrollbar flex-1 overflow-y-auto py-3">
+          {NAV.map((g, gi) => (
+            <div key={g.group} className={cn("flex flex-col items-center gap-1.5 py-2", gi > 0 && "border-t border-[#292e33]/70")}>
+              {g.items.map((item) => {
+                const active = tab === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelect(item.id)}
+                    title={item.label}
+                    aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
+                      active ? "bg-[#171a1d] text-[#f5f7f8]" : "text-[#8d99a6]/70 active:bg-[#171a1d]",
+                    )}
+                  >
+                    {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />}
+                    <Icon className="h-[18px] w-[18px]" />
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+        <div className="flex h-14 shrink-0 items-center justify-center border-t border-[#292e33]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#292e33] bg-[#202428]">
+            <Users className="h-4 w-4 text-[#8d99a6]" />
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <Sidebar
       collapsible="icon"
       className="border-r border-[#292e33] !bg-[#14171a]"
     >
+
       <SidebarHeader className={cn("border-b border-[#292e33] bg-[#14171a]", collapsed ? "px-2 py-5" : "px-6 py-8")}>
         <div className={cn("flex items-center", collapsed ? "justify-center gap-0" : "gap-3")}>
           <img
