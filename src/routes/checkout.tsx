@@ -533,12 +533,6 @@ function CheckoutPage() {
 
             <div className="mt-8 border-t border-slate-200 pt-6">{summaryRows}</div>
 
-            {name.trim() && (
-              <div className="mt-8">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">{name}</p>
-                <p className="mt-0.5 text-[13px] text-muted-foreground">Pessoa Física</p>
-              </div>
-            )}
 
             <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6">
               {lines.map((l) => (
