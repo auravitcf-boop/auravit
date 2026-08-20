@@ -58,7 +58,7 @@ function RotasPage() {
     if (loading) return;
     const hasValidToken = !!(routeId && secureToken);
     if (!session && !hasValidToken && !isAdmin) {
-      navigate({ to: "/auth", search: { mode: "deliverer" }, replace: true });
+      navigate({ to: "/auth", search: { mode: "login" }, replace: true });
     }
   }, [loading, session, routeId, secureToken, isAdmin, navigate]);
 
