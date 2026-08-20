@@ -211,7 +211,7 @@ export function OrderMessageDropdown({
                   value={editingTemplate ? editingTemplate.name : newName}
                   onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, name: e.target.value}) : setNewName(e.target.value)}
                   placeholder="Ex: Confirmação de Entrega"
-                  className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all"
+                  className="h-11 bg-muted/30 border-border text-foreground focus:border-primary rounded-lg transition-all"
                 />
               </div>
 
@@ -224,7 +224,7 @@ export function OrderMessageDropdown({
                   value={editingTemplate ? editingTemplate.content : newContent}
                   onChange={(e) => editingTemplate ? setEditingTemplate({...editingTemplate, content: e.target.value}) : setNewContent(e.target.value)}
                   placeholder="Olá {cliente}, seu pedido..."
-                  className="min-h-[160px] bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all p-4"
+                  className="min-h-[160px] bg-muted/30 border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all p-4"
                 />
               </div>
 
@@ -243,7 +243,7 @@ export function OrderMessageDropdown({
                         const curr = editingTemplate ? editingTemplate.content : newContent;
                         setter(curr + v);
                       }}
-                      className="px-2.5 py-1 rounded-md bg-[#121519] border border-border text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
+                      className="px-2.5 py-1 rounded-md bg-muted/30 border border-border text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
                     >
                       {v}
                     </button>

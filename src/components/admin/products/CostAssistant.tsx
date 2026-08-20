@@ -204,13 +204,13 @@ export function CostAssistant(props: {
   ]);
 
   return (
-    <section className="cost-assistant overflow-hidden rounded-md border border-[#282D33] bg-[#15171A]">
+    <section className="cost-assistant overflow-hidden rounded-xl border border-border bg-card">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#22262B]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-accent/50"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5]">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-muted/30 border border-border text-muted-foreground">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">

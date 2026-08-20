@@ -292,7 +292,7 @@ function RowItem({
           </div>
           {isOrder ? (
             <>
-              <div className="num mt-1.5 text-[11px] text-[#8b9198]">
+              <div className="num mt-1.5 text-[11px] text-muted-foreground/80">
                 Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-bold text-foreground">{brl(row.o.total)}</span>
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -305,11 +305,11 @@ function RowItem({
             </>
           ) : (
             <>
-              <div className="num mt-1.5 text-[11px] text-[#8b9198]">
+              <div className="num mt-1.5 text-[11px] text-muted-foreground/80">
                 Agendado para {formatDate(row.c.dueAt)} · {maskPhone(row.c.clientPhone)}
               </div>
               {row.c.note && (
-                <p className="mt-2 text-[12px] text-[#8b9198] leading-relaxed">{row.c.note}</p>
+                <p className="mt-2 text-[12px] text-muted-foreground/80 leading-relaxed">{row.c.note}</p>
               )}
             </>
           )}
@@ -347,7 +347,7 @@ function RowItem({
                     const href = waLink(phoneRaw, renderTemplate(t.message, vars));
                     if (!href) return null;
                     return (
-                      <DropdownMenuItem key={t.id} asChild className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
+                      <DropdownMenuItem key={t.id} asChild className="focus:bg-accent focus:text-foreground rounded-lg text-xs cursor-pointer">
                         <a href={href} target="_blank" rel="noopener noreferrer" className="w-full">
                           {t.name}
                         </a>
@@ -355,7 +355,7 @@ function RowItem({
                     );
                   })}
                   <DropdownMenuSeparator className="bg-border mx-1" />
-                  <DropdownMenuItem asChild className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
+                  <DropdownMenuItem asChild className="focus:bg-accent focus:text-foreground rounded-lg text-xs cursor-pointer">
                     <a href={emptyHref!} target="_blank" rel="noopener noreferrer" className="w-full">
                       Sem modelo (vazia)
                     </a>
@@ -388,7 +388,7 @@ function RowItem({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="border border-border bg-popover rounded-md p-1">
-                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-accent focus:text-foreground rounded-lg text-xs cursor-pointer">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>
                 <DropdownMenuItem
