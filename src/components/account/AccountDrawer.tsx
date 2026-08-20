@@ -241,7 +241,7 @@ function ProfileForm({
     <form onSubmit={submit} className="glass space-y-3 rounded-2xl border border-border/60 p-4">
       <div>
         <Label>Email</Label>
-        <Input value={email} disabled className="opacity-100 !text-foreground" />
+        <Input value={email} disabled className="opacity-100 !text-foreground dark:!text-white" />
       </div>
       <div>
         <Label htmlFor="ad-name">Nome</Label>
