@@ -25,8 +25,7 @@ export function LgpdBanner() {
         <div className="flex-1 text-center sm:text-left">
           <h3 className="text-sm font-bold text-foreground mb-1">Privacidade e Cookies</h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Utilizamos tecnologias para melhorar sua experiência em nosso catálogo premium. Ao continuar navegando, você concorda com nossa{" "}
-            <Link to="/privacidade" className="text-primary hover:underline font-medium">Política de Privacidade</Link>.
+            Utilizamos tecnologias para melhorar sua experiência em nosso catálogo premium. Ao continuar navegando, você concorda com nossa Política de Privacidade.
           </p>
         </div>
         <button 
