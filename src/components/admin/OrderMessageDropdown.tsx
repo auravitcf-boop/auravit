@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Save, MessageCircle, Copy, MoreVertical, X } from "lucide-react";
+import { Plus, Trash2, Save, MessageCircle, Copy, MoreVertical, X, Pencil, Sparkles, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
