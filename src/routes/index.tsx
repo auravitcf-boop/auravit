@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Você está me tirando do sério, refaça essa porra está horrivel!
+ * Execute esta instrucao no projeto: Refaça a pagina /minha-conta por completo, mantendo o tema claro, profissionalismo e cativante
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
