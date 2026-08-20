@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   Bike, CheckCircle2, Clock, DollarSign,
   MessageCircle, Plus, QrCode, CreditCard, Receipt, Banknote, Landmark,
-  Truck, Route as RouteIcon, Trash2, UserCog, Phone, Radio, Activity
+  Truck, Route as RouteIcon, Trash2, UserCog, Phone, Radio
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRoutes } from "@/hooks/useRoutes";
@@ -81,13 +81,6 @@ export function OperationTab() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-border/40 pb-6">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Operação em Tempo Real</h2>
-        <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-primary">
-          <Activity className="h-3 w-3" />
-          <span>Monitorando Atividade</span>
-        </div>
-      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi icon={<Clock className="h-4 w-4" />} label="Pendentes" value={pending.length} tone="amber" />
         <Kpi icon={<Truck className="h-4 w-4" />} label="Em Entrega" value={delivering.length} tone="violet" />
