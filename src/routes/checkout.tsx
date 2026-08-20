@@ -191,8 +191,13 @@ function CheckoutPage() {
   const motoboyRule = useMemo(() => {
     const normalizedCity = normalizeText(city);
     if (!normalizedCity) return null;
-    return deliveryRules.find(r => r.isActive && normalizeText(r.city) === normalizedCity);
-  }, [deliveryRules, city]);
+    const cityRules = deliveryRules.filter(r => r.isActive && normalizeText(r.city) === normalizedCity);
+    const normalizedDistrict = normalizeText(district);
+    const districtRule = normalizedDistrict
+      ? cityRules.find(r => r.region && normalizeText(r.region) === normalizedDistrict)
+      : null;
+    return districtRule ?? cityRules.find(r => !r.region) ?? null;
+  }, [deliveryRules, city, district]);
 
   const motoboyFee = useMemo(() => {
     return motoboyRule ? motoboyRule.fee : 0;
