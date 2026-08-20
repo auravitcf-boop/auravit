@@ -270,7 +270,7 @@ function RowItem({
 
 
   return (
-    <li className={`surface surface-hover !bg-card !border-border p-4 ${muted ? "opacity-60" : ""}`}>
+    <li className={`surface surface-hover !bg-[#15181C] !border-border p-4 ${muted ? "opacity-60" : ""}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -297,7 +297,7 @@ function RowItem({
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {row.o.items.map((it, idx) => (
-                  <li key={it.id ?? idx} className="rounded-md border border-border bg-input px-2 py-0.5 text-[10px] text-muted-foreground">
+                  <li key={it.id ?? idx} className="rounded-md border border-border bg-[#121519] px-2 py-0.5 text-[10px] text-muted-foreground">
                     <span className="num font-bold text-foreground">{it.quantity}×</span> {it.name}
                   </li>
                 ))}
@@ -323,7 +323,7 @@ function RowItem({
               <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
             </span>
           ) : (
-            <div className="flex overflow-hidden rounded-md shadow-lg border border-border">
+              <div className="flex overflow-hidden rounded-md shadow-lg border border-border">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-1.5 bg-[#3B82F6] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#3B82F6]/90 transition-colors"
@@ -381,7 +381,7 @@ function RowItem({
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="Mais opções"
-                  className="h-9 w-9 flex items-center justify-center rounded-md border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="h-9 w-9 flex items-center justify-center rounded-md border border-border bg-[#121519] text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
