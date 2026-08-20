@@ -888,23 +888,23 @@ function OrderFormDialog({
                             <div className="p-6 pt-4 space-y-4 animate-in fade-in">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Nome Completo</Label>
-                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Nome Completo</Label>
+                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">WhatsApp</Label>
-                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">WhatsApp</Label>
+                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                 </div>
                               </div>
                               {!createViaLink && (
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">CPF</Label>
-                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">CPF</Label>
+                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                   </div>
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">E-mail</Label>
-                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">E-mail</Label>
+                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                   </div>
                                 </div>
                               )}
