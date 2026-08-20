@@ -34,7 +34,22 @@ function Section({ title, description, children, className }: { title: string; d
   );
 }
 
+function StatCard({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: number }) {
+  return (
+    <div className="surface flex items-center gap-3 !rounded-xl !border-border !bg-card px-4 py-3 shadow-sm">
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="h-4 w-4" />
+      </div>
+      <div className="min-w-0">
+        <div className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</div>
+        <div className="num text-lg font-bold leading-tight text-foreground">{value}</div>
+      </div>
+    </div>
+  );
+}
+
 const FALLBACK = "Sem categoria";
+
 
 export function CategoriesTab() {
   const { data: products = [] } = useProducts();
