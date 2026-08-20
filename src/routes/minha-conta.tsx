@@ -440,7 +440,30 @@ function ProfileForm({
     finally { setBusy(false); }
   };
 
-  const update = (field: keyof Client, val: any) => setFormData(p => ({ ...p, [field]: val }));
+  const update = (field: keyof Client, val: any) => {
+    setFormData(p => ({ ...p, [field]: val }));
+    
+    // Auto-fetch address when CEP is 8 digits
+    if (field === "cep") {
+      const digits = digitsOnly(val);
+      if (digits.length === 8) {
+        fetch(`https://viacep.com.br/ws/${digits}/json/`)
+          .then(res => res.json())
+          .then(data => {
+            if (!data.erro) {
+              setFormData(p => ({
+                ...p,
+                street: data.logradouro,
+                neighborhood: data.bairro,
+                city: data.localidade,
+                state: data.uf,
+              }));
+            }
+          })
+          .catch(() => {});
+      }
+    }
+  };
 
   return (
     <form onSubmit={submit} className="space-y-8">
