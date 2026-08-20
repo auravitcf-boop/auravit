@@ -98,27 +98,72 @@ function Index() {
       </header>
 
       <main className="flex-1">
-        {/* Hero compacto */}
+        {/* Hero acolhedor em vidro */}
         <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary to-[var(--primary-glow)] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-            <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
-            <div className="relative flex flex-col items-center text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
-                <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial
-              </span>
-              <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Saúde e performance em poucos cliques.
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
-                Produtos originais, lacrados e com atendimento próprio. Faça seu pedido pelo WhatsApp.
-              </p>
-              <a
-                href="#catalogo"
-                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-white/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-white active:scale-[0.98]"
-              >
-                Ver catálogo <ArrowDown className="h-4 w-4" />
-              </a>
+          <div className="glass-strong relative overflow-hidden rounded-[32px] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16">
+            <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-[var(--primary-glow)]/20 blur-3xl" />
+            <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+              <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+                  <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial Auravit
+                </span>
+                <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-4xl lg:text-[2.9rem]">
+                  Cuidar de você pode ser simples,
+                  <span className="text-primary"> seguro e humano.</span>
+                </h1>
+                <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Produtos originais, lacrados de fábrica e um atendimento próximo do início ao fim.
+                  Escolha o seu, finalize em minutos e receba com acompanhamento real.
+                </p>
+                <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                  <a
+                    href="#catalogo"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground shadow-[0_18px_38px_-18px_rgba(8,112,201,0.95)] transition hover:opacity-95 active:scale-[0.98]"
+                  >
+                    Ver catálogo <ArrowDown className="h-4 w-4" />
+                  </a>
+                  <Link
+                    to="/minha-conta"
+                    className="glass-surface inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold text-foreground transition hover:opacity-90 active:scale-[0.98]"
+                  >
+                    <UserRound className="h-4 w-4 text-primary" /> Meus pedidos
+                  </Link>
+                </div>
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground lg:justify-start">
+                  <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> Originais e lacrados</span>
+                  <span className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4 text-primary" /> Envio para todo o Brasil</span>
+                  <span className="inline-flex items-center gap-1.5"><MessageCircle className="h-4 w-4 text-primary" /> Suporte no WhatsApp</span>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                {[
+                  {
+                    icon: HeartHandshake,
+                    title: "Atendimento humano",
+                    text: "Uma pessoa de verdade acompanha o seu pedido do carrinho até a entrega.",
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: "Procedência garantida",
+                    text: "Produtos originais, lacrados de fábrica e armazenados com cuidado.",
+                  },
+                  {
+                    icon: Truck,
+                    title: "Entrega acompanhada",
+                    text: "Motoboy nas regiões atendidas ou transportadora para o restante do país.",
+                  },
+                ].map(({ icon: Icon, title, text }) => (
+                  <div key={title} className="glass-surface glass-hover rounded-3xl p-5 sm:p-6">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-4 font-display text-base font-bold tracking-tight text-foreground">{title}</h3>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{text}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
