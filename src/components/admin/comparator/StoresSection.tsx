@@ -99,10 +99,10 @@ export function StoresSection() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar lojas..." className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            placeholder="Buscar lojas..." className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <Select value={cityFilter} onValueChange={setCityFilter}>
-          <SelectTrigger className="h-9 w-40 border-white/10 bg-white/5 text-sm text-white">
+          <SelectTrigger className="h-9 w-40 border-border bg-[#121519] text-sm text-foreground">
             <SelectValue placeholder="Cidade" />
           </SelectTrigger>
           <SelectContent>
@@ -112,13 +112,13 @@ export function StoresSection() {
         </Select>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} lojas</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white border-none shadow-lg font-bold rounded-md">
             <Plus className="mr-1.5 h-4 w-4" /> Nova loja
           </Button>
         </div>
       </div>
 
-      <div className="surface overflow-hidden">
+      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {storesQ.isLoading ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Carregando lojas…</div>
         ) : storesQ.isError ? (
@@ -133,7 +133,7 @@ export function StoresSection() {
             {rows.map((st) => (
               <li key={st.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${st.active ? "bg-white/10 text-white" : "bg-white/5 text-white/40"}`}>
+                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${st.active ? "bg-card border border-border text-foreground" : "bg-[#121519] text-muted-foreground"}`}>
                     <StoreIcon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -149,19 +149,20 @@ export function StoresSection() {
                 <div className="flex items-center gap-0.5">
                   {(() => { const wa = waLink(st.whatsapp); return wa ? (
                     <a href={wa} target="_blank" rel="noreferrer"
-                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-50 hover:text-emerald-600"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-500/10 hover:text-emerald-500"
                       aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
                   ) : null; })()}
                   {(() => { const site = normalizeUrl(st.website); return site ? (
                     <a href={site} target="_blank" rel="noreferrer"
-                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+
                       aria-label="Site"><ExternalLink className="h-4 w-4" /></a>
                   ) : null; })()}
                   <button onClick={() => openEdit(st)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(st.id)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                     aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </li>
@@ -171,16 +172,17 @@ export function StoresSection() {
       </div>
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
+        <DialogContent className="admin-shell-content bg-card border-border rounded-lg shadow-2xl">
           <DialogHeader><DialogTitle className="font-display text-xl">{form?.id ? "Editar loja" : "Nova loja"}</DialogTitle></DialogHeader>
           {form && (
             <div className="space-y-4">
-              <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-[#121519] border-border text-foreground" /></div>
               <div>
                 <Label>Cidade</Label>
                 <Select value={form.city_id} onValueChange={(v) => setForm({ ...form, city_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className="bg-[#121519] border-border text-foreground"><SelectValue placeholder="Selecione…" /></SelectTrigger>
+                  <SelectContent className="bg-popover border-border text-foreground">
+
                     {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -189,8 +191,8 @@ export function StoresSection() {
                 <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
                 <div><Label>Site (opcional)</Label><Input placeholder="https://…" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></div>
               </div>
-              <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-              <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
+              <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-[#121519] border-border text-foreground" /></div>
+              <div className="flex items-center justify-between rounded-xl border border-border bg-[#121519] px-4 py-3">
                 <div>
                   <div className="text-sm font-medium">Ativa</div>
                   <div className="text-[11px] text-muted-foreground">Só lojas ativas aparecem no comparador.</div>
@@ -200,8 +202,8 @@ export function StoresSection() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
-            <Button onClick={doSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
+            <Button variant="outline" onClick={() => setForm(null)} className="rounded-md border-border text-muted-foreground hover:bg-accent hover:text-foreground">Cancelar</Button>
+            <Button onClick={doSave} className="bg-primary hover:bg-primary/90 text-white border-none font-bold shadow-lg rounded-md">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
