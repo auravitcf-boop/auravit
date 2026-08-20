@@ -75,71 +75,27 @@ function AuthPage() {
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     let clean: any = {};
     
-    if (mode === "deliverer") {
-      const cleanPhone = digitsOnly(phone);
-      if (cleanPhone.length < 10) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: "Telefone inválido.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = { phone: cleanPhone };
-    } else {
-      const parsed = mode === "login"
-        ? loginSchema.safeParse({ email, password })
-        : signupSchema.safeParse({ name, phone, email, password });
+    const parsed = mode === "login"
+      ? loginSchema.safeParse({ email, password })
+      : signupSchema.safeParse({ name, phone, email, password });
 
-      if (!parsed.success) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = parsed.data;
+    if (!parsed.success) {
+      showAlert({ 
+        title: "Verifique os dados", 
+        description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
+        type: "warning"
+      });
+      return;
     }
+    clean = parsed.data;
 
     setBusy(true);
     try {
       if (mode === "login") {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email: clean.email, password: clean.password,
         });
         if (error) throw error;
-      } else if (mode === "deliverer") {
-        const cleanPhone = digitsOnly(phone);
-        if (cleanPhone.length < 10) {
-          throw new Error("Telefone inválido.");
-        }
-
-        const response = await authDeliverer({ data: { phone: cleanPhone } });
-        
-        if (!response || !response.email) {
-          throw new Error("Não foi possível validar o acesso.");
-        }
-
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: response.email,
-          password: cleanPhone,
-        });
-        
-        if (signInError) throw signInError;
-        
-        // Garante que a sessão foi persistida localmente antes do redirecionamento
-        const { data: { session: newSession } } = await supabase.auth.getSession();
-        
-        if (newSession) {
-          window.location.href = "/rotas";
-        } else {
-          // Fallback caso a sessão demore a registrar
-          setTimeout(() => {
-            window.location.href = "/rotas";
-          }, 500);
-        }
-        return;
       } else {
         const { error } = await supabase.auth.signUp({
           email: clean.email,
@@ -159,8 +115,8 @@ function AuthPage() {
           } 
         }).catch(console.error);
         // Sucesso silencioso, o useEffect redireciona.
-
       }
+
 
     } catch (err: any) {
       showAlert({
