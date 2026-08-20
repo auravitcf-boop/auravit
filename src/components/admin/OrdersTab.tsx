@@ -1193,7 +1193,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-[#0870C9] font-bold text-white hover:bg-[#0870C9]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#0870C9]/10"
+                className="h-11 w-full rounded-lg bg-[#0870C9] font-bold text-white hover:bg-[#0870C9]/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-[#0870C9]/10 sm:w-auto sm:min-w-[180px]"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
