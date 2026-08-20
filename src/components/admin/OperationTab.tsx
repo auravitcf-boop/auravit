@@ -231,7 +231,7 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-border bg-card text-xs text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
+            <SelectTrigger className="h-8 border-border/50 bg-muted/10 text-xs text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
             <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
@@ -258,7 +258,7 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-border bg-card text-[11px] text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
+            <SelectTrigger className="h-7 w-[110px] border-border/50 bg-muted/10 text-[11px] text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
             <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
