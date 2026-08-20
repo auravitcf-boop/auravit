@@ -411,7 +411,7 @@ function CheckoutPage() {
               <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Quase lá! <span className="brand-text">Vamos finalizar?</span>
+              Quase lá! <span className="brand-text-animated">Vamos finalizar?</span>
             </h1>
             <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
               Leva menos de 2 minutos. Confirme seus dados, escolha a entrega e a forma de pagamento — o resto a gente cuida por você no WhatsApp.
@@ -522,7 +522,7 @@ function CheckoutPage() {
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_-14px_rgba(8,112,201,0.95)]">
+                        <span className="brand-gradient-animated flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_12px_26px_-14px_rgba(8,112,201,0.95)]">
                           <Truck className="h-4 w-4" />
                         </span>
                         <span className="min-w-0">
@@ -544,7 +544,7 @@ function CheckoutPage() {
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-3">
-                          <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_-14px_rgba(8,112,201,0.95)]">
+                          <span className="brand-gradient-animated flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_12px_26px_-14px_rgba(8,112,201,0.95)]">
                             <MapPin className="h-4 w-4" />
                           </span>
                           <span className="min-w-0">
@@ -775,7 +775,7 @@ function SectionHeader({ step, title, description, icon: Icon }: {
 }) {
   return (
     <div className="flex items-start gap-3 border-b border-primary/10 pb-4">
-      <span className="brand-gradient relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_14px_28px_-16px_rgba(8,112,201,0.95)]">
+      <span className="brand-gradient-animated relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_16px_32px_-16px_rgba(8,112,201,0.95)]">
         <Icon className="h-4.5 w-4.5" />
         <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-primary ring-1 ring-primary/20">
           {step}
