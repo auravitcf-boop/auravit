@@ -137,12 +137,11 @@ export type Deliverer = {
 };
 
 
-export type PaymentMethod = "pix" | "cartao" | "dinheiro" | "debito";
+export type PaymentMethod = "pix" | "cartao" | "debito";
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   pix: "Pix",
   cartao: "Crédito",
-  dinheiro: "Dinheiro",
   debito: "Débito",
 };
 
