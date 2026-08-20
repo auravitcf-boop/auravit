@@ -7,7 +7,7 @@ const FREIGHT_LABEL: Record<string, string> = {
   none: "Grátis",
 };
 
-interface CompareRow {
+export interface CompareRow {
   key: string;
   storeName: string;
   cityName: string;
