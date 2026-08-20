@@ -166,9 +166,11 @@ function AdminLayout() {
                 </Link>
                 <Link
                   to="/"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
+                  title="Ir para a loja"
+                  className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-border bg-card text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground sm:w-auto sm:px-3"
                 >
-                  Loja <ArrowUpRight className="h-3 w-3" />
+                  <span className="hidden sm:inline">Loja</span>
+                  <ArrowUpRight className="h-4 w-4 sm:h-3 sm:w-3" />
                 </Link>
                 <button
                   onClick={logout}
