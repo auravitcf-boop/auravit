@@ -61,7 +61,7 @@ export const setStopDoneByPhone = createServerFn({ method: "POST" })
 
     const { data: stop, error } = await supabaseAdmin
       .from("delivery_route_stops")
-      .select("id, route_id, delivery_routes!inner(deliverer_id)")
+      .select("id, route_id, order_id, delivery_routes!inner(deliverer_id)")
       .eq("id", data.stopId)
       .maybeSingle();
 
@@ -75,8 +75,22 @@ export const setStopDoneByPhone = createServerFn({ method: "POST" })
       .eq("id", data.stopId);
 
     if (upErr) throw new Error("Não foi possível atualizar a entrega.");
+
+    const orderId = (stop as any).order_id as string | null;
+    if (orderId) {
+      await supabaseAdmin
+        .from("orders")
+        .update({
+          status: data.done ? "delivered" : "delivering",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", orderId)
+        .neq("status", "cancelled");
+    }
+
     return { ok: true };
   });
+
 
 /** Atualiza forma de pagamento/parcelas de uma parada do próprio entregador. */
 export const setStopPaymentByPhone = createServerFn({ method: "POST" })
