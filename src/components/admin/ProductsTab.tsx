@@ -372,56 +372,61 @@ export function ProductsTab() {
             </div>
           </DialogHeader>
 
-          <div className="max-h-[70vh] overflow-y-auto px-10 py-10 space-y-12 custom-scrollbar">
+          <div className="max-h-[75vh] overflow-y-auto px-10 py-10 space-y-12 custom-scrollbar">
             {/* INFORMAÇÕES BÁSICAS */}
-            <Section title="Informações Básicas" description="Dados principais e visuais do produto">
-              <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome do Produto</Label>
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 border-b border-border/40 pb-4">
+                <LayoutList className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Informações Básicas</h3>
+              </div>
+              
+              <div className="grid gap-8 md:grid-cols-2">
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Nome do Produto</Label>
                     <Input 
                       value={form.name} 
                       onChange={(e) => setForm({ ...form, name: e.target.value })} 
                       placeholder="Ex: Tirzepatida" 
-                      className="h-11 bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg transition-all" 
-
+                      className="h-12 bg-card border-border/60 text-sm font-bold rounded-xl focus:ring-2 focus:ring-primary/20 transition-all shadow-sm" 
                     />
                   </div>
                   
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Categoria</Label>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Categoria</Label>
                       <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
                     </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Marca</Label>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Marca</Label>
                       <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} placeholder="Selecione..." />
                     </div>
                   </div>
-                </div>
 
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Subcategoria / Dosagem</Label>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Dosagem / Apresentação</Label>
                     <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Imagem do Produto</Label>
-                    <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
-                  </div>
                 </div>
 
-                <div className="md:col-span-2 space-y-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Descrição</Label>
-                  <Textarea 
-                    value={form.description} 
-                    onChange={(e) => setForm({ ...form, description: e.target.value })} 
-                    placeholder="Descreva as características principais..." 
-                    className="min-h-[100px] bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all" 
-                  />
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Imagem em Destaque</Label>
+                    <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Descrição Detalhada</Label>
+                    <Textarea 
+                      value={form.description} 
+                      onChange={(e) => setForm({ ...form, description: e.target.value })} 
+                      placeholder="Descreva as características principais..." 
+                      className="min-h-[120px] bg-card border-border/60 text-sm font-bold rounded-xl resize-none leading-relaxed transition-all focus:ring-2 focus:ring-primary/20 shadow-sm" 
+                    />
+                  </div>
                 </div>
               </div>
-            </Section>
+            </div>
 
             {/* COMERCIAL & PREÇOS */}
             <div className="space-y-6">
