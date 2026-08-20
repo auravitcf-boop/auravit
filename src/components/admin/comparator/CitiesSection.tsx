@@ -82,7 +82,7 @@ export function CitiesSection() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar cidades..." className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
+            placeholder="Buscar cidades..." className="h-9 border-border bg-muted/20 text-foreground placeholder:text-muted-foreground focus:bg-muted/30 pl-9 text-sm rounded-lg" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} cidades</span>
@@ -107,7 +107,7 @@ export function CitiesSection() {
             {rows.map((r) => (
               <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#121519] text-muted-foreground border border-border">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-muted/20 text-muted-foreground border border-border shadow-sm">
                     <MapPin className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -135,7 +135,7 @@ export function CitiesSection() {
         <DialogContent className="admin-shell-content bg-card border-border rounded-lg shadow-2xl">
 
           <DialogHeader><DialogTitle className="font-display text-xl">Nova cidade</DialogTitle></DialogHeader>
-          <div><Label>Nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Guaíra" className="bg-[#121519] border-border text-foreground" /></div>
+          <div><Label>Nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Guaíra" className="bg-muted/20 border-border text-foreground rounded-lg" /></div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreating(false)} className="rounded-md border-border text-muted-foreground hover:bg-accent hover:text-foreground">Cancelar</Button>
             <Button onClick={doCreate} className="bg-primary hover:bg-primary/90 text-white border-none font-bold shadow-lg rounded-md">Criar</Button>
@@ -148,7 +148,7 @@ export function CitiesSection() {
           <DialogHeader><DialogTitle className="font-display text-xl">Editar cidade</DialogTitle></DialogHeader>
           <div>
             <Label>Nome</Label>
-            <Input value={editing?.name ?? ""} onChange={(e) => setEditing(editing ? { ...editing, name: e.target.value } : null)} className="bg-[#121519] border-border text-foreground" />
+            <Input value={editing?.name ?? ""} onChange={(e) => setEditing(editing ? { ...editing, name: e.target.value } : null)} className="bg-muted/20 border-border text-foreground rounded-lg" />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)} className="rounded-md border-border text-muted-foreground hover:bg-accent hover:text-foreground">Cancelar</Button>

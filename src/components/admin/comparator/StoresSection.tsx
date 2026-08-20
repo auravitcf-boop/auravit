@@ -99,10 +99,10 @@ export function StoresSection() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar lojas..." className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
+            placeholder="Buscar lojas..." className="h-9 border-border bg-muted/20 text-foreground placeholder:text-muted-foreground focus:bg-muted/30 pl-9 text-sm rounded-lg" />
         </div>
         <Select value={cityFilter} onValueChange={setCityFilter}>
-          <SelectTrigger className="h-9 w-40 border-border bg-[#121519] text-sm text-foreground">
+          <SelectTrigger className="h-9 w-40 border-border bg-muted/20 text-sm text-foreground rounded-lg">
             <SelectValue placeholder="Cidade" />
           </SelectTrigger>
           <SelectContent>
@@ -133,7 +133,7 @@ export function StoresSection() {
             {rows.map((st) => (
               <li key={st.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${st.active ? "bg-card border border-border text-foreground" : "bg-[#121519] text-muted-foreground"}`}>
+                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${st.active ? "bg-card border border-border text-foreground shadow-sm" : "bg-muted/20 text-muted-foreground"}`}>
                     <StoreIcon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -176,11 +176,11 @@ export function StoresSection() {
           <DialogHeader><DialogTitle className="font-display text-xl">{form?.id ? "Editar loja" : "Nova loja"}</DialogTitle></DialogHeader>
           {form && (
             <div className="space-y-4">
-              <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-[#121519] border-border text-foreground" /></div>
+              <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-muted/20 border-border text-foreground rounded-lg" /></div>
               <div>
                 <Label>Cidade</Label>
                 <Select value={form.city_id} onValueChange={(v) => setForm({ ...form, city_id: v })}>
-                  <SelectTrigger className="bg-[#121519] border-border text-foreground"><SelectValue placeholder="Selecione…" /></SelectTrigger>
+                  <SelectTrigger className="bg-muted/20 border-border text-foreground rounded-lg"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                   <SelectContent className="bg-popover border-border text-foreground">
 
                     {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -191,8 +191,8 @@ export function StoresSection() {
                 <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
                 <div><Label>Site (opcional)</Label><Input placeholder="https://…" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></div>
               </div>
-              <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-[#121519] border-border text-foreground" /></div>
-              <div className="flex items-center justify-between rounded-xl border border-border bg-[#121519] px-4 py-3">
+              <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-muted/20 border-border text-foreground rounded-lg" /></div>
+              <div className="flex items-center justify-between rounded-xl border border-border bg-muted/5 px-4 py-3">
                 <div>
                   <div className="text-sm font-medium">Ativa</div>
                   <div className="text-[11px] text-muted-foreground">Só lojas ativas aparecem no comparador.</div>
