@@ -73,10 +73,12 @@ function OrderLinkPage() {
 
   const handleConfirm = async () => {
     try {
-      await confirmOrderLink(order.id, {
+      await confirmOrderLink(token, {
         name, whatsapp, email, cpf, cep, street, number, complement, neighborhood, city, state,
         paymentMethod, installments
       });
+      const refreshed = await getOrderByToken(token);
+      if (refreshed) setOrder(refreshed);
       setStep('success');
       toast.success("Pedido confirmado com sucesso!");
     } catch (e) {
