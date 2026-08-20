@@ -711,9 +711,9 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+          className="h-11 bg-muted/20 border-border text-foreground focus:border-primary rounded-xl transition-all" 
         />
-        <p className="text-[10px] text-[#737A84]">Formatos aceitos: JPG, PNG, WEBP. Máx 4MB.</p>
+        <p className="text-[10px] text-muted-foreground">Formatos aceitos: JPG, PNG, WEBP. Máx 4MB.</p>
       </div>
     </div>
   );
@@ -727,11 +727,12 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full appearance-none rounded-lg border border-white/10 bg-[#1B1E22] pl-3 pr-8 text-sm text-[#f1f3f5] focus:bg-white/10 focus:outline-none focus:ring-1 focus:ring-white/20"
+        className="h-9 w-full appearance-none rounded-lg border border-border bg-muted/20 pl-3 pr-8 text-sm text-foreground focus:bg-muted/30 focus:outline-none focus:ring-1 focus:ring-primary/20"
       >
-        <option value="" className="bg-[#15171A]">Todas as {label.toLowerCase()}</option>
+        <option value="" className="bg-popover">Todas as {label.toLowerCase()}</option>
         {options.map((o) => (
-          <option key={o} value={o} className="bg-[#15171A]">{o}</option>
+          <option key={o} value={o} className="bg-popover">{o}</option>
+
         ))}
       </select>
       <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />

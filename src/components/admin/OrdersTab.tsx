@@ -216,12 +216,12 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-md" />
+            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-lg" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
+              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-primary text-primary-foreground"
                   : "border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
@@ -231,7 +231,7 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-9 bg-primary hover:opacity-90 text-primary-foreground font-bold rounded-md shadow-lg shadow-primary/10 transition-all px-6"
+            className="h-9 bg-primary hover:opacity-90 text-primary-foreground font-bold rounded-lg shadow-lg shadow-primary/10 transition-all px-6"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
@@ -297,7 +297,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-lg border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -810,7 +810,7 @@ function OrderFormDialog({
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-lg border border-border bg-muted/10 p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
+                      <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
@@ -894,7 +894,7 @@ function OrderFormDialog({
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
-                            <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-lg cursor-pointer hover:bg-muted/20 list-none transition-all">
+                            <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-xl cursor-pointer hover:bg-muted/20 list-none transition-all">
                               <div className="flex items-center gap-3">
                                 <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
                                   <Plus className="h-4 w-4 text-primary" />
@@ -965,7 +965,7 @@ function OrderFormDialog({
                           <button
                             onClick={() => setDeliveryType("motoboy")}
                             className={cn(
-                              "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
+                              "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "motoboy" 
                                 ? "border-primary bg-primary/5 text-primary" 
                                 : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
@@ -977,7 +977,7 @@ function OrderFormDialog({
                           <button
                             onClick={() => setDeliveryType("standard")}
                             className={cn(
-                              "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
+                              "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "standard" 
                                 ? "border-primary bg-primary/5 text-primary" 
                                 : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
@@ -988,7 +988,7 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-lg bg-muted/5 p-6 border border-border/50 shadow-inner">
+                        <div className="space-y-4 rounded-xl bg-muted/5 p-6 border border-border/50 shadow-inner">
                           <div className="flex items-center justify-between mb-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
@@ -1001,7 +1001,7 @@ function OrderFormDialog({
                               value={deliveryFee || ""} 
                               onChange={(e) => setDeliveryFee(Number(e.target.value))}
                               placeholder="R$ 0,00"
-                              className="h-11 flex-1 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                              className="h-11 flex-1 border-border bg-muted/20 text-foreground rounded-lg" 
                             />
                             {deliveryType === "motoboy" && (
                               <Button 
@@ -1096,7 +1096,7 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-lg border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
+                        <div className="rounded-xl border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[#8b9198]">Subtotal</span>
                             <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
@@ -1110,10 +1110,10 @@ function OrderFormDialog({
                             <div className="flex items-center justify-between">
                               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Aplicar Desconto</Label>
                               <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-                                <SelectTrigger className="h-8 w-32 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]">
+                                <SelectTrigger className="h-8 w-32 border-border bg-muted/20 text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg">
                                   <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-white/5 bg-[#1B1E22] ">
+                                <SelectContent className="border-border bg-popover ">
                                   <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desconto</SelectItem>
                                   <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor Fixo (R$)</SelectItem>
                                   <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Percentual (%)</SelectItem>
