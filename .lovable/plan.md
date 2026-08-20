@@ -1,34 +1,37 @@
-# Contatos do Google na lista de Clientes
+# Google Contatos: remover sincronização automática e usar ícone manual
 
-Adicionar em **Clientes** um ícone clicável que mostra se aquele contato já existe no Google Contatos e permite abri-lo/criá-lo em uma nova aba.
+Hoje o projeto tem uma sincronização automática com o Google Contatos (via OAuth/webhook), disparada ao salvar clientes, no checkout e no cadastro. Vamos remover tudo isso e deixar apenas um **ícone clicável na lista de Clientes**.
 
-## Como vai funcionar
+## Como vai ficar
 
-Cada linha da lista de clientes ganha um ícone de contato ao lado dos botões de ação:
+Na lista de **Clientes**, cada linha ganha um ícone de contato ao lado das ações:
 
-- **Cinza (não sincronizado)**: cliente ainda não está no Google Contatos. Ao clicar, abre o Google Contatos em nova aba já com nome, telefone, e-mail e endereço preenchidos; ao voltar, o cliente é marcado como sincronizado.
-- **Azul/verde com selo (sincronizado)**: já foi criado. Ao clicar, abre o contato correspondente no Google Contatos. Um toque longo/menu permite desmarcar caso tenha sido excluído lá.
+- **Ícone cinza**: cliente ainda não está no Google Contatos. Ao clicar, abre o Google Contatos em nova aba com nome, telefone, e-mail e endereço pré-preenchidos, e marca o cliente como salvo.
+- **Ícone azul com selo**: já registrado. Ao clicar, abre o Google Contatos. Clicando no ícone com o menu de ações é possível desmarcar, caso o contato tenha sido excluído lá.
 
-Tooltip explica o estado ("Salvo no Google Contatos em 20/08/2026" ou "Salvar no Google Contatos").
+Tooltip mostra o estado ("Salvar no Google Contatos" / "Salvo no Google Contatos em <data>").
 
-## Sobre a integração automática
+Nenhum envio automático acontece: o contato só vai para o Google quando você clicar.
 
-Você escolheu integração real com o Google. Importante: a plataforma não oferece um conector pronto para o **Google Contatos (People API)**. Para criar o contato de forma 100% automática, seria necessário cadastrar um app próprio no Google Cloud (OAuth Client ID + Secret) e passar pela verificação do Google para o escopo de contatos — processo que depende de aprovação externa.
+## O que será removido
 
-Por isso o plano é entregue em duas fases:
-
-**Fase 1 (agora, funciona imediatamente)**
-Ícone clicável + abertura do Google Contatos com os dados pré-preenchidos + registro no banco de quem já foi sincronizado. Um clique salva o contato.
-
-**Fase 2 (opcional, depois)**
-Criação automática via People API, com botão "Conectar Google" no admin e sincronização em lote. Só faz sentido depois que você tiver as credenciais do Google Cloud. Se quiser seguir, é só pedir e eu detalho os passos.
+- Tela de configuração da integração do Google Contatos em **Configurações**.
+- Chamadas automáticas de sincronização ao salvar cliente, finalizar checkout e criar conta.
+- Fluxo de OAuth/webhook do servidor e a rota pública de callback.
+- Tabelas de configuração e de log de sincronização, junto com credenciais armazenadas.
 
 ## Detalhes técnicos
 
-- Migração: colunas `google_contact_synced_at` (timestamptz, nullable) e `google_contact_id` (text, nullable) em `public.clients`, com os GRANTs já usados na tabela.
-- `src/types/index.ts`: campos opcionais `googleContactSyncedAt` e `googleContactId` no tipo `Client`.
-- `src/services/db.ts`: mapear os novos campos no read/upsert e adicionar `setClientGoogleSync(clientId, syncedAt | null)`.
-- Novo `src/components/admin/GoogleContactButton.tsx`: monta a URL do Google Contatos (`https://contacts.google.com/new?...` com nome, telefone, e-mail e endereço; ou `https://contacts.google.com/person/<id>` quando houver id), abre em nova aba e alterna o estado de sincronização.
-- `src/components/admin/ClientsTab.tsx`: renderizar o botão na linha do cliente e no cabeçalho do diálogo de edição, no padrão Charcoal Dark já usado nas outras ações.
+Remoções:
+- `src/lib/google-contacts.functions.ts`, `src/lib/google-contacts.server.ts` e `src/routes/api/public/google-contacts-callback.ts`.
+- Imports/uso de `syncToGoogleContacts` em `src/services/db.ts`, `src/routes/checkout.tsx` e `src/routes/auth.tsx`.
+- Bloco da integração em `src/components/admin/SettingsTab.tsx` (incluindo a query `ln-status`).
+- Migração para dropar `public.google_contacts_settings` e `public.google_contacts_sync_log` e as colunas `google_sync_status` e `google_sync_error` de `public.clients`.
 
-Nenhuma lógica existente de clientes ou pedidos é alterada.
+Manutenções/adições:
+- Manter em `public.clients` as colunas `google_contact_id` e `last_google_sync_at`, reaproveitadas como marcação manual.
+- `src/types/index.ts`: campos opcionais `googleContactId` e `googleSyncedAt` no tipo `Client`; mapear em `src/services/db.ts` (leitura/gravação) e adicionar `setClientGoogleContact(clientId, syncedAt | null)`.
+- Novo `src/components/admin/GoogleContactButton.tsx`: monta a URL (`https://contacts.google.com/new?...` com os dados do cliente, ou `https://contacts.google.com/person/<id>` quando houver id), abre em nova aba e alterna a marcação.
+- `src/components/admin/ClientsTab.tsx`: renderizar o botão na linha do cliente, no padrão visual Charcoal Dark das demais ações.
+
+Nenhuma outra lógica de clientes, pedidos ou checkout é alterada.
