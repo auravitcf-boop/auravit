@@ -77,6 +77,11 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   ]},
 ];
 
+/** Padrão único de ícone/caixa para toda a navegação do admin. */
+const NAV_ICON = "h-[18px] w-[18px] shrink-0";
+const NAV_ICON_SLOT = "flex h-10 w-10 shrink-0 items-center justify-center";
+
+
 export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje." },
   operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Acompanhe em tempo real os pedidos, entregadores e pagamentos de hoje." },
@@ -170,7 +175,7 @@ function AdminLayout() {
                   className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-border bg-card text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground sm:w-auto sm:px-3"
                 >
                   <span className="hidden sm:inline">Loja</span>
-                  <ArrowUpRight className="h-4 w-4 sm:h-3 sm:w-3" />
+                  <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <button
                   onClick={logout}
@@ -274,7 +279,8 @@ function AdminSidebar({
                     )}
                   >
                     {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />}
-                    <Icon className="h-[18px] w-[18px]" />
+                    <Icon className={NAV_ICON} />
+
                   </button>
                 );
               })}
@@ -317,16 +323,16 @@ function AdminSidebar({
         </div>
       </SidebarHeader>
 
-      <SidebarContent className={cn("custom-scrollbar overflow-y-auto py-6", collapsed ? "px-2" : "px-3")}>
+      <SidebarContent className="custom-scrollbar overflow-y-auto px-2 py-6">
         {NAV.map((g) => (
-          <SidebarGroup key={g.group} className={cn(collapsed ? "mb-4 p-0" : "mb-6")}>
+          <SidebarGroup key={g.group} className={cn("p-0", collapsed ? "mb-4" : "mb-6")}>
             {!collapsed && (
               <SidebarGroupLabel className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">
                 {g.group}
               </SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-1.5">
                 {g.items.map((item) => {
                   const active = tab === item.id;
                   const Icon = item.icon;
@@ -337,23 +343,22 @@ function AdminSidebar({
                         tooltip={item.label}
                         onClick={() => handleSelect(item.id)}
                         className={cn(
-                          "relative flex h-10 items-center text-sm font-medium transition-all duration-200",
-                          collapsed
-                            ? "w-10 justify-center gap-0 !p-0 mx-auto rounded-xl"
-                            : "gap-3 rounded-lg px-3",
+                          "relative flex h-10 items-center gap-0 rounded-xl !p-0 text-sm font-medium transition-colors duration-200",
+                          collapsed ? "w-10 mr-auto group-data-[collapsible=icon]:!size-10" : "w-full",
                           active
-                            ? cn(
-                                "!bg-[#171a1d] !text-[#f5f7f8]",
-                                !collapsed && "border-l-2 border-[#0870C9] rounded-l-none",
-                              )
+
+                            ? "!bg-[#171a1d] !text-[#f5f7f8]"
                             : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]",
                         )}
                       >
-                        {collapsed && active && (
+                        {active && (
                           <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />
                         )}
-                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
-                        {!collapsed && <span>{item.label}</span>}
+
+                        <span className={cn(NAV_ICON_SLOT, !collapsed && "ml-2")}>
+                          <Icon className={cn(NAV_ICON, active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
+                        </span>
+                        {!collapsed && <span className="truncate">{item.label}</span>}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
@@ -363,6 +368,8 @@ function AdminSidebar({
           </SidebarGroup>
         ))}
       </SidebarContent>
+
+
 
       <SidebarFooter className="border-t border-[#292e33] p-4 bg-[#14171a]">
         {!collapsed && email && (
