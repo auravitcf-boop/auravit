@@ -71,10 +71,13 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ShoppingBag } from "lucide-react";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
+import { useProducts } from "@/hooks/useDb";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -91,6 +94,25 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const { data: products = [], isLoading } = useProducts(true);
+
+  // Re-sorting products by relevance as per historical context: 
+  // Tirzepatida, Retatrutida, Botox (assuming based on naming)
+  const sortedProducts = useMemo(() => {
+    const order = ["tirzepatida", "retatrutida", "peptideo", "botox"];
+    return [...products].sort((a, b) => {
+      const aName = a.name.toLowerCase();
+      const bName = b.name.toLowerCase();
+      
+      const aIdx = order.findIndex(keyword => aName.includes(keyword));
+      const bIdx = order.findIndex(keyword => bName.includes(keyword));
+      
+      if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+      if (aIdx !== -1) return -1;
+      if (bIdx !== -1) return 1;
+      return 0;
+    });
+  }, [products]);
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -118,10 +140,16 @@ function Index() {
             Catálogo premium e pedidos exclusivos via WhatsApp.
           </p>
           <div className="pt-8">
-             {/* O catálogo será renderizado aqui conforme a implementação original */}
-             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {/* Product cards will be loaded via logic preserved in original component if present, 
-                    but here we just restore the visual container */}
+             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 text-left">
+                {isLoading ? (
+                  Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
+                ) : sortedProducts.length === 0 ? (
+                  <div className="col-span-full py-20 text-center text-muted-foreground">
+                    Nenhum produto disponível no momento.
+                  </div>
+                ) : (
+                  sortedProducts.map(p => <ProductCard key={p.id} product={p} />)
+                )}
              </div>
           </div>
         </div>
