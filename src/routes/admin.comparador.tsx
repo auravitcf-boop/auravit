@@ -5,7 +5,9 @@ import { RefreshCw } from "lucide-react";
 const ComparatorTab = lazy(() => import("@/components/admin/ComparatorTab").then((m) => ({ default: m.ComparatorTab })));
 
 export const Route = createFileRoute("/admin/comparador")({
-  loader: () => import("@/components/admin/ComparatorTab"),
+  loader: async () => {
+    await import("@/components/admin/ComparatorTab");
+  },
   component: Page,
 });
 
