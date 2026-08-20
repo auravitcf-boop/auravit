@@ -118,7 +118,7 @@ function CheckoutPage() {
 
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
-  const installments = 1;
+  const [installments, setInstallments] = useState(1);
 
   // Persistência dos dados do comprador
   useEffect(() => {
