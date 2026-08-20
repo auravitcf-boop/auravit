@@ -758,9 +758,9 @@ function OrderFormDialog({
   }, [deliveryBase, deliveryRules, city, neighborhood, street, number, state]);
 
   useEffect(() => {
-    const handler = (e: any) => {
+    const handler = async (e: any) => {
       const { lat, lng } = e.detail;
-      const fee = calculateMotoboyFee(lat, lng);
+      const fee = await calculateMotoboyFee(lat, lng);
       setDeliveryFee(fee);
       toast.success(`Taxa calculada: ${brl(fee)}`);
     };
