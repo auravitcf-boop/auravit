@@ -394,7 +394,7 @@ export async function upsertClient(
       if (v && String(v).trim()) merged[k] = String(v);
       else if (current) merged[k] = String(current);
     }
-    const { data, error } = await supabase.from("clients").update(merged).eq("id", existing.id).select().maybeSingle();
+    const { data, error } = await supabase.from("clients").update(merged as any).eq("id", existing.id).select().maybeSingle();
     if (error) throw error;
     return { ...mapClient(data ?? existing), existed: true };
   }
