@@ -198,10 +198,6 @@
   }
 }
 
-@utility tile-选 {
-  display: none;
-}
-
 @utility option-tile {
   position: relative;
   border-radius: 1rem;
