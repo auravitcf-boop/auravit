@@ -256,11 +256,11 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-lg shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-xl shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-muted/50 border border-border font-bold text-xs text-muted-foreground">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-muted/50 border border-border font-bold text-xs text-muted-foreground">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -271,7 +271,7 @@ export function OrdersTab() {
                             </div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right rounded-md" />
+                            <StatusBadge status={o.status} className="scale-90 origin-right rounded-lg" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-muted-foreground">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
@@ -301,21 +301,21 @@ export function OrdersTab() {
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
-                              <button onClick={() => setLinkOrder(o)} className="rounded-lg p-1.5 text-primary transition hover:bg-primary/10" title="Link do Pedido">
+                              <button onClick={() => setLinkOrder(o)} className="rounded-xl p-1.5 text-primary transition hover:bg-primary/10" title="Link do Pedido">
                                 <Link className="h-4 w-4" />
                               </button>
                             )}
                             <OrderMessageDropdown order={o} />
-                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
+                            <button onClick={() => setHistoryFor(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
                               <History className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
+                            <button onClick={() => setMessageFor(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
                               <MessageSquareText className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
+                            <button onClick={() => setEditing(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
+                            <button onClick={() => setToDelete(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
