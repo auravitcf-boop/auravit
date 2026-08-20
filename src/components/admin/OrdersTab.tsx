@@ -259,7 +259,7 @@ export function OrdersTab() {
                             <div className="truncate text-sm font-bold text-[#f5f7f8]">{o.clientName}</div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-3">
-                            <StatusBadge status={o.status} className="scale-90 origin-right" />
+                            <OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-right" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8d99a6] hover:text-[#f5f7f8] transition-colors">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
