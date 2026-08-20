@@ -8,7 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
@@ -17,7 +17,7 @@ import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient, type DeliveryConfig } from "@/services/db";
-import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
+import { SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -86,7 +86,7 @@ function CheckoutPage() {
   const [district, setDistrict] = useState("");
   const [city, setCity] = useState("");
   const [uf, setUf] = useState("");
-  const [insurance, setInsurance] = useState(false);
+  
   const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
@@ -208,8 +208,7 @@ function CheckoutPage() {
 
   const shipping = shippingMethod === "motoboy" ? motoboyFee : SHIPPING_STANDARD;
 
-  const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
-  const total = subtotal + shipping + insuranceFee;
+  const total = subtotal + shipping;
 
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
@@ -258,7 +257,7 @@ function CheckoutPage() {
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
         `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))})`,
-        `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
+        
       ].join("\n");
 
       const created = await createOrder({
@@ -267,7 +266,7 @@ function CheckoutPage() {
         clientPhone: parsed.data.phone,
         discountType: "none",
         discountValue: 0,
-        deliveryFee: shipping + insuranceFee,
+        deliveryFee: shipping,
         notes: notes,
         status: "confirmed",
         paymentMethod: paymentMethod === "cartao" ? "cartao" : paymentMethod as any,
@@ -310,7 +309,7 @@ function CheckoutPage() {
           .replace(/{numero_do_pedido}/g, created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO")
           .replace(/{lista_de_itens}/g, lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"))
           .replace(/{subtotal}/g, brl(subtotal))
-          .replace(/{frete}/g, brl(shipping + insuranceFee))
+          .replace(/{frete}/g, brl(shipping))
           .replace(/{total}/g, brl(total))
           .replace(/{forma_de_pagamento}/g, paymentLabel);
       } else {
@@ -323,7 +322,7 @@ function CheckoutPage() {
           lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"),
           "",
           `💰 *Subtotal:* ${brl(subtotal)}`,
-          `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
+          `🚚 *Frete:* ${brl(shipping)}`,
           `💳 *Total:* ${brl(total)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
@@ -411,7 +410,7 @@ function CheckoutPage() {
                         placeholder="00000-000" />
                       {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground font-medium uppercase tracking-wider">Digite o CEP e preenchemos o endereço automaticamente.</p>
+                    
                   </div>
                   <div>
                     <Label htmlFor="ck-number">Número</Label>
@@ -445,7 +444,7 @@ function CheckoutPage() {
               </section>
 
               <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
-                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o envio, adicione seguro e defina o pagamento." />
+                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o tipo de envio e a forma de pagamento." />
 
 
                 <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
@@ -500,16 +499,6 @@ function CheckoutPage() {
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/70 bg-white/50 p-4 transition hover:bg-white/80">
-                  <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5" />
-                  <span className="text-xs">
-                    <span className="flex items-center gap-1.5 text-sm font-medium text-foreground/80"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Adicionar seguro de envio (+10%)</span>
-                    <span className="mt-1 block text-muted-foreground">
-                      Seguro de envio que garante cobertura em caso de extravio, dano ou problemas na entrega.
-                      Pedidos sem seguro são de responsabilidade do comprador — não nos responsabilizamos por problemas no transporte.
-                    </span>
-                  </span>
-                </label>
                 <section className="space-y-4 rounded-2xl border border-white/60 bg-white/40 p-5">
                   <h2 className="font-display text-sm font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
 
@@ -610,9 +599,6 @@ function CheckoutPage() {
                   <div className="mt-5 space-y-2 border-t border-white/60 pt-4 text-sm">
                     <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
-                    {insurance && (
-                      <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums text-foreground/80">{brl(insuranceFee)}</span></div>
-                    )}
                     <div className="mt-3 flex items-end justify-between rounded-2xl bg-white/60 px-4 py-3 ring-1 ring-white/70">
                       <span className="text-sm font-semibold text-muted-foreground">Total</span>
                       <div className="text-right">
