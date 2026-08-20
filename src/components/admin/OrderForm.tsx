@@ -372,12 +372,13 @@ export function OrderForm({
         </div>
 
 
-        {/* RESUMO */}
-        <div className="bg-muted/5 border border-border/50 p-4 rounded-lg space-y-4 shadow-inner">
-          <div className="flex justify-between text-xs text-muted-foreground/60">
-            <span>Subtotal</span>
-            <span>{brl(totals.subtotal)}</span>
+        <div className="space-y-6">
+          <div className="border-b border-border/40 pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Resumo & Condições</h3>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-muted/5 border border-border/40 rounded-2xl p-6 shadow-inner">
+            <div className="space-y-5">
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
