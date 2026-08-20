@@ -3,6 +3,8 @@ import {
   listRoutes, saveRoute, deleteRoute, setRouteReleased, setStopDone, getMyDeliverer, updateRouteSecurity,
   updateStopPayment, type RouteInput, type StopInput,
 } from "@/services/routes";
+import { mapRoute } from "@/services/routes";
+import { listRoutesByPhone, setStopDoneByPhone, setStopPaymentByPhone } from "@/lib/routes-access.functions";
 import { PaymentMethod } from "@/types";
 
 export function useRoutes(id?: string, token?: string) {
@@ -41,6 +43,38 @@ export function useRouteMutations(ctx?: { routeId?: string; token?: string }) {
     }),
     updateSecurity: useMutation({
       mutationFn: ({ id, token, expiresAt }: { id: string; token: string | null; expiresAt: string | null }) => updateRouteSecurity(id, token, expiresAt),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+/* ---------- Acesso do entregador por telefone (sem login) ---------- */
+
+export function useRoutesByPhone(phone?: string) {
+  return useQuery({
+    queryKey: ["delivery-routes-phone", phone],
+    enabled: !!phone,
+    retry: false,
+    staleTime: 15_000,
+    queryFn: async () => {
+      const res = await listRoutesByPhone({ data: { phone: phone! } });
+      return { delivererName: res.delivererName, routes: (res.routes ?? []).map(mapRoute) };
+    },
+  });
+}
+
+export function usePhoneRouteMutations(phone?: string) {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-routes-phone"] });
+  return {
+    stopDone: useMutation({
+      mutationFn: ({ id, done }: { id: string; done: boolean }) =>
+        setStopDoneByPhone({ data: { phone: phone!, stopId: id, done } }),
+      onSuccess: invalidate,
+    }),
+    updatePayment: useMutation({
+      mutationFn: ({ id, method, installments }: { id: string; method: PaymentMethod; installments?: number | null }) =>
+        setStopPaymentByPhone({ data: { phone: phone!, stopId: id, method, installments: installments ?? null } }),
       onSuccess: invalidate,
     }),
   };
