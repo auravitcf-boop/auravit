@@ -131,7 +131,7 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden font-sans">
+    <div className="flex flex-col h-full bg-card/30 backdrop-blur-xl text-foreground overflow-hidden font-sans">
       <div className="flex-1 overflow-y-auto p-8 space-y-10 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
