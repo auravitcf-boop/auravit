@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Faça uma AUDITORIA COMPLETA dos temas visuais por rota e corrija qualquer inconsistência.
+ * Execute esta instrucao no projeto: Remova o botão de Buscar Ctrl K
  *
  * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
  * As seguintes rotas DEVEM utilizar exclusivamente o tema claro da AuraVit:
