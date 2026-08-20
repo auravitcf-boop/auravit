@@ -577,17 +577,20 @@ function Index() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background selection:bg-primary/20">
-      <HeaderComponent />
-      <main className="flex-1">
-        <CatalogHero />
-        <ProductGridComponent />
-      </main>
-      <FooterComponent />
+    <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
+      <div className="space-y-6 max-w-md">
+        <Logo size={64} />
+        <h1 className="text-4xl font-display font-bold text-foreground tracking-tight">Estamos em manutenção</h1>
+        <p className="text-muted-foreground leading-relaxed">
+          Nossa interface está sendo reconstruída para oferecer a melhor experiência possível. 
+          Por favor, retorne em breve.
+        </p>
+      </div>
       <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
       <LgpdBanner />
     </div>
   );
+
 }
 
 
