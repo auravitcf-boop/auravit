@@ -73,7 +73,7 @@ function RotasPage() {
   if (routeId && hasExpired) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
-        <div className="bg-card border border-border max-w-sm rounded-lg p-10 shadow-xl">
+        <div className="bg-card border border-border max-w-sm rounded-lg p-10 shadow-2xl">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
           <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>
@@ -87,7 +87,7 @@ function RotasPage() {
 
   return (
     <div className="min-h-screen rotas-shell admin-shell">
-      <header className="border-b border-border bg-card sticky top-0 z-30 shadow-sm">
+      <header className="border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-30 shadow-sm">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Início"><Logo tagline={false} /></Link>
           <div className="flex items-center gap-3">
@@ -105,7 +105,7 @@ function RotasPage() {
       <main className="container mx-auto max-w-3xl px-4 py-10">
         <div className="mb-10">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/30 mb-1">Logística</p>
-          <h1 className="font-display text-3xl font-bold text-foreground">Minhas rotas</h1>
+          <h1 className="font-display text-4xl font-bold text-foreground tracking-tight">Minhas rotas</h1>
           <p className="mt-2 text-sm text-muted-foreground/60">
             Acompanhe e gerencie suas entregas do dia.
           </p>
@@ -142,7 +142,7 @@ function RotasPage() {
                 <section key={r.id} className="surface rounded-lg p-6 overflow-hidden border border-border bg-card shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                     <div className="space-y-2">
-                      <h2 className="font-display text-xl font-bold text-foreground">{r.name}</h2>
+                      <h2 className="font-display text-2xl font-bold text-foreground tracking-tight">{r.name}</h2>
                       <div className="flex items-center gap-3">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest bg-muted px-2 py-1 rounded-md">
                           <CalendarDays className="h-3 w-3" />
