@@ -182,7 +182,7 @@ function Index() {
       </footer>
 
       <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      <LgpdBanner />
+      
     </div>
   );
 }
