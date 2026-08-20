@@ -174,7 +174,7 @@ export function ExpensesTab() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-border bg-card p-0 shadow-2xl">
           <DialogHeader className="border-b border-border bg-card p-6">
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Wallet className="h-5 w-5" />
               </div>
@@ -184,7 +184,8 @@ export function ExpensesTab() {
           
           <div className="max-h-[70vh] overflow-y-auto px-6 py-6 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
             {/* Seção Principal: Item e Valores */}
-            <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-inner">
+
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Descrição do Item</Label>
@@ -223,12 +224,12 @@ export function ExpensesTab() {
 
               <div className="mt-2 rounded-lg bg-[#121519]/50 p-4 flex justify-between items-center border border-border">
                 <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Total da Despesa</span>
-                <span className="num text-xl font-bold text-white tracking-tight">{brl(totalPreview)}</span>
+                <span className="num text-xl font-bold text-foreground tracking-tight">{brl(totalPreview)}</span>
               </div>
             </div>
 
             {/* Seção de Fornecedor e Pagamento */}
-            <div className="space-y-4 rounded-xl border border-border bg-[#121519]/30 p-4">
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-inner">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Fornecedor</Label>
                 <Input 
@@ -265,7 +266,7 @@ export function ExpensesTab() {
             </div>
 
             {/* Observações */}
-            <div className="space-y-1.5 rounded-xl border border-border bg-[#121519]/30 p-4">
+            <div className="space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-inner">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Observações Adicionais</Label>
               <Textarea 
                 value={form.notes} 

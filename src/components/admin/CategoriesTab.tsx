@@ -281,7 +281,7 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
 
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-input border-border text-foreground rounded-md" />
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
@@ -303,7 +303,7 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Novo nome</Label>
 
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-border text-foreground rounded-md" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
               <p className="mt-1 text-[10px] text-muted-foreground">Todos os produtos e subcategorias serão atualizados.</p>
             </div>
           </div>
@@ -325,7 +325,7 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
 
-              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#121519] border-border text-foreground rounded-md" />
+              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
@@ -345,7 +345,7 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Novo nome</Label>
 
-              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#121519] border-border text-foreground rounded-md" />
+              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
