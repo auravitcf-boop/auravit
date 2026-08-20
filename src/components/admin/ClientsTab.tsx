@@ -8,7 +8,7 @@ function Section({ title, description, children, className }: { title: string; d
     <div className={cn("space-y-6", className)}>
       <div>
         <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">{title}</h3>
-        {description && <p className="mt-1 text-[11px] text-[#8b9198]/80">{description}</p>}
+        {description && <p className="mt-1 text-[11px] text-muted-foreground/80">{description}</p>}
         <div className="mt-3 h-px bg-border/20" />
       </div>
       <div className="space-y-4">
@@ -142,11 +142,11 @@ export function ClientsTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nome ou WhatsApp..."
-            className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] pl-9 text-sm" />
+            className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {clients.length}</span>
-          <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-md shadow-lg shadow-blue-500/10 transition-all">
+          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-4 rounded-md shadow-lg shadow-primary/10 transition-all border-none">
             <UserPlus className="mr-1.5 h-4 w-4" /> Novo cliente
           </Button>
         </div>
@@ -198,7 +198,7 @@ export function ClientsTab() {
                   </div>
                   <div>
                     <DialogTitle className="font-display text-xl text-foreground">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-                    <p className="mt-0.5 text-xs text-[#8b9198]">Cadastre todas as informações de contato e endereço</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Cadastre todas as informações de contato e endereço</p>
                   </div>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground">
@@ -215,30 +215,30 @@ export function ClientsTab() {
                     <div className="space-y-1">
                       <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome Completo</Label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">WhatsApp</Label>
                         <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                           <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">CPF</Label>
                         <div className="relative">
-                          <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                           <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                         </div>
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">E-mail</Label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                       </div>
                     </div>
@@ -250,9 +250,9 @@ export function ClientsTab() {
                   <div className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">CEP</Label>
                         <div className="relative">
-                          <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                           <Input 
                             value={form.cep} 
                             onChange={(e) => setForm({ ...form, cep: e.target.value })} 
@@ -280,30 +280,30 @@ export function ClientsTab() {
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade / UF</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cidade / UF</Label>
                         <div className="relative">
-                          <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                           <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-border bg-[#121519] text-muted-foreground focus:outline-none rounded-md" />
                         </div>
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className="sm:col-span-2 space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua / Logradouro</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Rua / Logradouro</Label>
                         <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Número</Label>
                         <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Bairro</Label>
                         <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Complemento</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Complemento</Label>
                         <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101" className="h-11 border-border bg-[#121519] text-foreground focus:bg-[#121519] transition-all rounded-md" />
                       </div>
                     </div>
