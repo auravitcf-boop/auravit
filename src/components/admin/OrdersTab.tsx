@@ -803,21 +803,21 @@ function OrderFormDialog({
           </DialogHeader>
 
 
-          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
+          <div className="flex-1 overflow-y-auto bg-background px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-12">
               {/* ETAPAS */}
               <div className="min-h-[400px]">
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-lg border border-white/10 bg-[#1B1E22] p-4 space-y-3 shadow-lg">
+                      <div className="rounded-lg border border-border bg-muted/10 p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3B82F6]/10 text-[#3B82F6]">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
                               <Link className="h-5 w-5" />
                             </div>
                             <div>
-                              <div className="text-sm font-bold text-[#F1F3F5]">Pedido por Link</div>
+                              <div className="text-sm font-bold text-foreground">Pedido por Link</div>
                               <div className="text-[10px] text-[#8b9198]">Enviar para o cliente preencher dados e pagar</div>
                             </div>
                           </div>
@@ -1212,7 +1212,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-[#3B82F6] font-bold text-white hover:bg-[#3B82F6]/90 disabled:opacity-60 transition-all"
+                className="h-11 min-w-[180px] rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
