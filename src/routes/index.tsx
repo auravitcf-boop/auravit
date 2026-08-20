@@ -15,7 +15,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { useEffect, useState, useMemo } from "react";
-import { ArrowDown, ShoppingBag, Sparkle, UserRound } from "lucide-react";
+import { ArrowDown, ShieldCheck, ShoppingBag, Sparkle, Truck, MessageCircle, UserRound, HeartHandshake } from "lucide-react";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
