@@ -205,41 +205,98 @@ function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
       await listRoutesByPhone({ data: { phone: value } });
       onSuccess(value);
     } catch {
-      setError("Não foi possível validar o acesso. Verifique o telefone cadastrado.");
+      setError("Não encontramos rotas ativas para este telefone. Verifique o número cadastrado.");
     } finally {
       setLoading(false);
     }
   };
 
+  const rawPhone = value.replace(/\D/g, "");
+  const isValid = rawPhone.length >= 11;
+
   return (
-    <div className="admin-shell grid min-h-screen place-items-center bg-[#0f1113] px-6 font-sans text-[#f5f7f8]">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border border-[#292e33] bg-[#171a1d] p-8 shadow-2xl">
-        <div className="mb-8 flex justify-center"><Logo tagline={false} /></div>
-        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-xl border border-[#292e33] bg-[#202428]">
-          <Phone className="h-6 w-6 text-[#0870C9]" />
+    <div className="admin-shell relative grid min-h-screen place-items-center overflow-hidden bg-[#0a0c0e] px-6 font-sans text-[#f5f7f8]">
+      {/* Glows decorativos */}
+      <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-[#0870C9]/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#0870C9]/8 blur-[120px]" />
+      <div className="pointer-events-none absolute left-1/2 top-1/3 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0870C9]/5 blur-[140px]" />
+
+      <div className="relative z-10 w-full max-w-md">
+        {/* Logo flutuante */}
+        <div className="mb-8 flex justify-center">
+          <Link to="/" aria-label="Auravit" className="inline-flex items-center justify-center rounded-2xl border border-[#292e33]/60 bg-[#171a1d]/60 px-5 py-3 backdrop-blur-md transition hover:border-[#0870C9]/30">
+            <Logo tagline={false} />
+          </Link>
         </div>
-        <h1 className="text-center font-display text-xl font-bold">Acesso do entregador</h1>
-        <p className="mt-2 text-center text-sm text-[#8d99a6]">Informe o telefone cadastrado para ver suas rotas.</p>
 
-        <Input
-          value={value}
-          onChange={(e) => setValue(maskPhone(e.target.value))}
-          inputMode="numeric"
-          placeholder="(22) 99999-9999"
-          autoFocus
-          className="mt-6 h-12 rounded-xl border-[#292e33] bg-[#0f1113] text-center text-base text-[#f5f7f8] placeholder:text-[#8d99a6]/40"
-        />
+        <form
+          onSubmit={submit}
+          className="relative overflow-hidden rounded-3xl border border-[#292e33]/80 bg-[#14171a]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
+        >
+          {/* Borda brilhante superior */}
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#0870C9]/40 to-transparent" />
 
-        {error && (
-          <p className="mt-3 flex items-center gap-2 text-xs font-medium text-rose-400">
-            <ShieldAlert className="h-4 w-4 shrink-0" /> {error}
+          <div className="flex flex-col items-center text-center">
+            {/* Avatar/ícone com glow */}
+            <div className="relative mb-6">
+              <div className="absolute inset-0 rounded-2xl bg-[#0870C9]/20 blur-xl" />
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-[#0870C9]/30 bg-gradient-to-br from-[#0870C9]/20 to-[#0870C9]/5 shadow-lg shadow-[#0870C9]/10">
+                <Truck className="h-9 w-9 text-[#0870C9]" />
+              </div>
+            </div>
+
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#0870C9]">Área do Entregador</p>
+            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#f5f7f8] sm:text-3xl">
+              Acesso às rotas
+            </h1>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#8d99a6]">
+              Digite o número de telefone cadastrado para visualizar suas entregas do dia.
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-4">
+            <div className="relative">
+              <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                <Phone className="h-4 w-4 text-[#8d99a6]/50" />
+              </div>
+              <Input
+                value={value}
+                onChange={(e) => setValue(maskPhone(e.target.value))}
+                inputMode="numeric"
+                placeholder="(22) 99999-9999"
+                autoFocus
+                className="h-14 w-full rounded-xl border-[#292e33] bg-[#0f1113]/80 pl-11 pr-4 text-left text-base text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:border-[#0870C9]/50 focus:ring-1 focus:ring-[#0870C9]/20"
+              />
+            </div>
+
+            {error && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-300">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={loading || !isValid}
+              className="group relative h-14 w-full overflow-hidden rounded-xl bg-[#0870C9] font-bold text-white shadow-lg shadow-[#0870C9]/20 transition-all hover:bg-[#0870C9]/90 hover:shadow-[#0870C9]/30 disabled:opacity-50 disabled:shadow-none"
+            >
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                {loading ? "Verificando rotas…" : "Acessar minhas rotas"}
+                {!loading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+              </span>
+            </Button>
+          </div>
+
+          <p className="mt-6 text-center text-[11px] leading-relaxed text-[#8d99a6]/50">
+            Problemas com o acesso? Entre em contato com o administrador da Auravit.
           </p>
-        )}
+        </form>
 
-        <Button type="submit" disabled={loading || value.replace(/\D/g, "").length < 10} className="mt-6 h-12 w-full rounded-xl bg-[#0870C9] font-bold text-white hover:opacity-90">
-          {loading ? "Verificando…" : "Acessar minhas rotas"}
-        </Button>
-      </form>
+        <p className="mt-8 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/30">
+          Acesso exclusivo para entregadores autorizados
+        </p>
+      </div>
     </div>
   );
 }
