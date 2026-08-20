@@ -175,7 +175,7 @@ function AdminLayout() {
                   className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-border bg-card text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground sm:w-auto sm:px-3"
                 >
                   <span className="hidden sm:inline">Loja</span>
-                  <ArrowUpRight className="h-4 w-4 sm:h-3 sm:w-3" />
+                  <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <button
                   onClick={logout}
