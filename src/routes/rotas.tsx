@@ -222,12 +222,8 @@ function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0870C9]/5 blur-[140px]" />
 
       <div className="relative z-10 w-full max-w-md">
-        {/* Logo flutuante */}
-        <div className="mb-8 flex justify-center">
-          <Link to="/" aria-label="Auravit" className="inline-flex items-center justify-center rounded-2xl border border-[#292e33]/60 bg-[#171a1d]/60 px-5 py-3 backdrop-blur-md transition hover:border-[#0870C9]/30">
-            <Logo tagline={false} />
-          </Link>
-        </div>
+
+
 
         <form
           onSubmit={submit}
