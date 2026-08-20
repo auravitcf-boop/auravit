@@ -309,27 +309,27 @@ export function OrderForm({
               <div key={idx} className="group relative overflow-hidden rounded-xl border border-[#292e33] bg-[#171a1d] p-5 transition-all hover:border-[#2f806f]/20 hover:shadow-lg animate-in fade-in slide-in-from-right-4 duration-300">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted/30 border border-border/40 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20 transition-all">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#202428] border border-[#292e33] text-[#8d99a6] group-hover:bg-[#2f806f]/10 group-hover:text-[#2f806f] group-hover:border-[#2f806f]/20 transition-all">
                       <Package className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-foreground truncate">{item.name}</div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">
-                        {item.variant === "box" ? "Caixa" : "Ampola"} · <span className="num text-foreground/80">{brl(item.price)} cada</span>
+                      <div className="text-sm font-bold text-[#f5f7f8] truncate">{item.name}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]/40 mt-0.5">
+                        {item.variant === "box" ? "Caixa" : "Ampola"} · <span className="num text-[#f5f7f8]/80">{brl(item.price)} cada</span>
                       </div>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-6">
-                    <div className="flex items-center bg-muted/20 rounded-lg border border-border/40 p-1">
+                    <div className="flex items-center bg-[#202428] rounded-lg border border-[#292e33] p-1">
                       <button 
                         onClick={() => setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))}
-                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-muted text-muted-foreground transition-colors"
+                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-[#171a1d] text-[#8d99a6] transition-colors"
                       >-</button>
-                      <span className="num w-8 text-center text-xs font-bold">{item.quantity}</span>
+                      <span className="num w-8 text-center text-xs font-bold text-[#f5f7f8]">{item.quantity}</span>
                       <button 
                         onClick={() => setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))}
-                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-muted text-muted-foreground transition-colors"
+                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-[#171a1d] text-[#8d99a6] transition-colors"
                       >+</button>
                     </div>
 
@@ -349,20 +349,20 @@ export function OrderForm({
             ))}
             
             {items.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-border/40 bg-muted/5">
-                <Package className="h-10 w-10 text-muted-foreground/20 mb-3" />
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Nenhum item selecionado</p>
+              <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-[#292e33] bg-[#171a1d]">
+                <Package className="h-10 w-10 text-[#8d99a6]/20 mb-3" />
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]/40">Nenhum item selecionado</p>
               </div>
             )}
           </div>
           {items.length > 0 && selectedClient && !initial && (
             <div className="flex items-center gap-3 mt-4 animate-in fade-in slide-in-from-left-2 duration-300">
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Logística Recomendada:</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Logística Recomendada:</span>
               <div className={cn(
                 "flex items-center gap-2 px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest border transition-all",
                 shippingMethod === "motoboy" 
-                  ? "bg-primary/10 text-primary border-primary/20 shadow-sm shadow-primary/5" 
-                  : "bg-muted/30 text-muted-foreground border-border/40"
+                  ? "bg-[#2f806f]/10 text-[#2f806f] border-[#2f806f]/20 shadow-sm shadow-[#2f806f]/5" 
+                  : "bg-[#202428] text-[#8d99a6] border-[#292e33]"
               )}>
                 {shippingMethod === "motoboy" ? <><Truck className="h-3 w-3" /> Entrega via Motoboy</> : <><Package className="h-3 w-3" /> Transportadora / Envio</>}
               </div>
