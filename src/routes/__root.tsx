@@ -7,17 +7,13 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { AlertProvider } from "@/components/ui/AlertProvider";
-
-const LgpdBanner = lazy(() =>
-  import("@/components/lgpd/LgpdBanner").then((m) => ({ default: m.LgpdBanner })),
-);
 
 
 function NotFoundComponent() {
@@ -174,7 +170,6 @@ function RootComponent() {
           position="top-center"
           className="hidden" // Hiding it visually as we use the central Alert Dialog
         />
-        {!isDarkTheme && <Suspense fallback={null}><LgpdBanner /></Suspense>}
       </AlertProvider>
     </QueryClientProvider>
   );
