@@ -215,14 +215,14 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-[#282D33] bg-[#121519] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] pl-9 text-sm" />
+            className="h-9 border-border bg-input text-foreground placeholder:text-muted-foreground/50 focus:bg-input pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#3B82F6] text-white"
-                  : "border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]"}`}>
+                  : "border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -245,9 +245,9 @@ export function OrdersTab() {
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
             <div key={week} className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#282D33]" />
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">{week}</h3>
-                <div className="h-px flex-1 bg-[#282D33]" />
+                <div className="h-px flex-1 bg-border/50" />
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{week}</h3>
+                <div className="h-px flex-1 bg-border/50" />
               </div>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {weekOrders.map((o) => {
@@ -322,7 +322,7 @@ export function OrdersTab() {
                       </div>
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados", { className: "admin-shell-content bg-[#22262B] border border-[#282D33] text-white rounded-md" }))} />}
+                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
                     </li>
                   );
                 })}
