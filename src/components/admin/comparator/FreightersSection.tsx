@@ -109,10 +109,10 @@ export function FreightersSection() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar freteiros..." className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            placeholder="Buscar freteiros..." className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <Select value={cityFilter} onValueChange={setCityFilter}>
-          <SelectTrigger className="h-9 w-40 border-white/10 bg-white/5 text-sm text-white">
+          <SelectTrigger className="h-9 w-40 border-border bg-[#121519] text-sm text-foreground">
             <SelectValue placeholder="Cidade" />
           </SelectTrigger>
           <SelectContent>
@@ -122,13 +122,13 @@ export function FreightersSection() {
         </Select>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} freteiros</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 shadow-lg">
+          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white border-none shadow-lg font-bold">
             <Plus className="mr-1.5 h-4 w-4" /> Novo freteiro
           </Button>
         </div>
       </div>
 
-      <div className="surface overflow-hidden">
+      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
         {freightersQ.isLoading ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Carregando freteiros…</div>
         ) : freightersQ.isError ? (
@@ -143,7 +143,7 @@ export function FreightersSection() {
             {rows.map((f) => (
               <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/40">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${f.active ? "bg-white/10 text-white" : "bg-white/5 text-white/40"}`}>
+                  <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${f.active ? "bg-card border border-border text-foreground" : "bg-[#121519] text-muted-foreground"}`}>
                     <Truck className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -159,14 +159,14 @@ export function FreightersSection() {
                 <div className="flex items-center gap-0.5">
                   {(() => { const wa = waLink(f.whatsapp); return wa ? (
                     <a href={wa} target="_blank" rel="noreferrer"
-                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-50 hover:text-emerald-600"
+                      className="rounded-lg p-2 text-muted-foreground transition hover:bg-emerald-500/10 hover:text-emerald-500"
                       aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
                   ) : null; })()}
                   <button onClick={() => openEdit(f)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(f.id)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-red-50 hover:text-destructive"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                     aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </li>
@@ -176,7 +176,7 @@ export function FreightersSection() {
       </div>
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="bg-[#1B1E22] border border-white/10 rounded-lg shadow-2xl">
+        <DialogContent className="admin-shell-content bg-card border-border rounded-lg shadow-2xl">
           <DialogHeader><DialogTitle className="font-display text-xl">{form?.id ? "Editar freteiro" : "Novo freteiro"}</DialogTitle></DialogHeader>
           {form && (
             <div className="space-y-4">
@@ -185,8 +185,10 @@ export function FreightersSection() {
                 <div>
                   <Label>Cidade</Label>
                   <Select value={form.city_id} onValueChange={(v) => setForm({ ...form, city_id: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
+                    <SelectTrigger className="bg-[#121519] border-border text-foreground"><SelectValue /></SelectTrigger>
+
+                    <SelectContent className="bg-popover border-border text-foreground">
+
                       {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
@@ -195,13 +197,14 @@ export function FreightersSection() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Valor do frete (R$)</Label>
-                  <Input inputMode="decimal" value={form.freight_value} onChange={(e) => setForm({ ...form, freight_value: e.target.value })} />
+                  <Input inputMode="decimal" value={form.freight_value} onChange={(e) => setForm({ ...form, freight_value: e.target.value })} className="bg-[#121519] border-border text-foreground" />
                 </div>
                 <div>
                   <Label>Tipo</Label>
                   <Select value={form.freight_type} onValueChange={(v: CompFreightType) => setForm({ ...form, freight_type: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
+                    <SelectTrigger className="bg-[#121519] border-border text-foreground"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-popover border-border text-foreground">
+
                       <SelectItem value="fixed">Fixo</SelectItem>
                       <SelectItem value="per_product">Por produto</SelectItem>
                       <SelectItem value="per_order">Por pedido</SelectItem>
@@ -211,7 +214,7 @@ export function FreightersSection() {
               </div>
               <div><Label>WhatsApp (opcional)</Label><Input placeholder="(00) 00000-0000" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} /></div>
               <div><Label>Observações</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-              <div className="flex items-center justify-between rounded-xl border border-border/60 bg-white/60 px-4 py-3">
+              <div className="flex items-center justify-between rounded-xl border border-border bg-[#121519] px-4 py-3">
                 <div>
                   <div className="text-sm font-medium">Ativo</div>
                   <div className="text-[11px] text-muted-foreground">Só freteiros ativos aparecem no comparador.</div>
@@ -221,8 +224,8 @@ export function FreightersSection() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
-            <Button onClick={doSave} className="bg-white/10 hover:bg-white/15 text-white border border-white/10 font-bold shadow-lg">Salvar</Button>
+            <Button variant="outline" onClick={() => setForm(null)} className="rounded-md border-border text-muted-foreground hover:bg-accent hover:text-foreground">Cancelar</Button>
+            <Button onClick={doSave} className="bg-primary hover:bg-primary/90 text-white border-none font-bold shadow-lg rounded-md">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

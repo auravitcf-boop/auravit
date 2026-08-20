@@ -96,7 +96,7 @@ export function SettingsTab() {
 
   if (isLoading) {
     return (
-      <div className="grid min-h-[40vh] place-items-center text-sm text-white/50">
+      <div className="grid min-h-[40vh] place-items-center text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Carregando configurações…</span>
       </div>
     );
@@ -104,7 +104,7 @@ export function SettingsTab() {
 
   if (error) {
     return (
-      <div className="relative overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)]  sm:p-7">
+      <div className="relative overflow-hidden rounded-lg border border-border bg-card p-6 shadow-elegant sm:p-7">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-300" />
           <div>
@@ -119,35 +119,38 @@ export function SettingsTab() {
   return (
     <div className="flex flex-col gap-8 max-w-4xl mx-auto admin-shell">
       <CollapsibleSection
-        icon={<Percent className="h-5 w-5 text-white/80" />}
+        icon={<Percent className="h-5 w-5 text-muted-foreground" />}
         title="Configuração de Taxas"
         description="Defina as taxas para pagamentos via Cartão."
       >
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-card border border-border">
-              <Label className="text-[14px] text-white/80 font-medium">Débito</Label>
+            <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-card border border-border shadow-inner">
+              <Label className="text-[14px] text-foreground font-medium">Débito</Label>
               <div className="relative w-32">
                 <Input
                   type="number" step="0.01"
                   value={fees.feeDebit}
                   onChange={(e) => setFees(f => ({ ...f, feeDebit: Number(e.target.value) }))}
-                  className="bg-input border-border pr-8 text-right"
+                  className="bg-[#121519] border-border pr-8 text-right text-foreground focus:border-primary"
+
+
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-white/30">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">%</span>
+
               </div>
             </div>
             
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-lg bg-card border border-border">
-                <Label className="text-[14px] text-white/80 font-medium">Crédito {n}x</Label>
+              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-lg bg-card border border-border shadow-inner">
+                <Label className="text-[14px] text-foreground font-medium">Crédito {n}x</Label>
                 <div className="relative w-32">
                   <Input
                     type="number" step="0.01"
                     value={(fees as any)[`feeCredit${n}x`]}
                     onChange={(e) => setFees(f => ({ ...f, [`feeCredit${n}x`]: Number(e.target.value) }))}
-                    className="bg-input border-border pr-8 text-right"
+                    className="bg-[#121519] border-border pr-8 text-right text-foreground focus:border-primary"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-white/30">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">%</span>
                 </div>
               </div>
             ))}
@@ -155,7 +158,7 @@ export function SettingsTab() {
 
           <div className="mt-8 flex justify-end">
             <Button
-              className="rounded-lg px-8 h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold shadow-lg transition-all"
+              className="rounded-lg px-8 h-10 bg-primary hover:bg-primary/90 text-white font-bold shadow-lg transition-all border-none"
               onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
               disabled={updateFees.isPending}
             >
@@ -168,7 +171,7 @@ export function SettingsTab() {
       <DeliveryAreasSection />
 
       <CollapsibleSection
-        icon={<MessageSquare className="h-5 w-5 text-white/80" />}
+        icon={<MessageSquare className="h-5 w-5 text-muted-foreground" />}
         title="Modelo de Mensagens"
         description="Personalize a mensagem automática de finalização de pedido no WhatsApp."
       >

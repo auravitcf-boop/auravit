@@ -74,7 +74,7 @@ function StepIndicator({ current }: { current: number }) {
               "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
               i < current ? "bg-[#3B82F6] text-white" : 
               i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
-              "bg-input text-muted-foreground border border-border"
+              "bg-[#121519] text-muted-foreground border border-border"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
@@ -215,14 +215,14 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-input text-foreground placeholder:text-muted-foreground/50 focus:bg-input pl-9 text-sm" />
+            className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground/50 focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-[#3B82F6] text-white"
-                  : "border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+                  : "border border-border bg-[#121519] text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
             </button>
           ))}
@@ -239,7 +239,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-input !rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-[#121519] !rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
@@ -259,7 +259,7 @@ export function OrdersTab() {
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-input border border-border font-bold text-xs text-muted-foreground">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-border font-bold text-xs text-muted-foreground">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -296,7 +296,7 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-[#121519] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
@@ -417,9 +417,9 @@ function OrderStatusHistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#22262B] border border-[#282D33] max-w-md rounded-lg shadow-2xl">
+      <DialogContent className="admin-shell-content bg-card border border-border max-w-md rounded-lg shadow-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display">Histórico do Pedido</DialogTitle>
+          <DialogTitle className="font-display text-foreground">Histórico do Pedido</DialogTitle>
         </DialogHeader>
         <div className="mt-4 space-y-4 max-h-[60vh] overflow-y-auto pr-2">
           {history.length === 0 ? (
@@ -428,8 +428,8 @@ function OrderStatusHistoryDialog({
             history.map((h, i) => (
               <div key={h.id} className="relative flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`h-2.5 w-2.5 rounded-sm border border-white/20 mt-1.5 ${i === 0 ? 'bg-[#3B82F6]' : 'bg-transparent'}`} />
-                  {i < history.length - 1 && <div className="w-px flex-1 bg-white/10 mt-1" />}
+                  <div className={`h-2.5 w-2.5 rounded-sm border border-border mt-1.5 ${i === 0 ? 'bg-primary' : 'bg-transparent'}`} />
+                  {i < history.length - 1 && <div className="w-px flex-1 bg-border/40 mt-1" />}
                 </div>
                 <div className="pb-6">
                   <div className="text-xs font-bold text-foreground uppercase tracking-wider">{ORDER_STATUS_LABEL[h.status]}</div>
@@ -437,7 +437,7 @@ function OrderStatusHistoryDialog({
                     {formatDate(h.createdAt)} às {new Date(h.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   {h.changedByName && (
-                    <div className="text-[10px] text-white/40 mt-1">Atualizado por: {h.changedByName}</div>
+                    <div className="text-[10px] text-muted-foreground mt-1">Atualizado por: {h.changedByName}</div>
                   )}
                 </div>
               </div>
@@ -477,45 +477,46 @@ function OrderExpanded({
           {items.map((it) => (
             <li key={it.id} className="flex items-center justify-between rounded-lg bg-input p-3 border border-border">
               <div className="min-w-0">
-                <div className="text-xs font-bold text-[#f1f3f5]">{it.name}</div>
-                <div className="num text-[10px] text-[#8b9198]">
+                <div className="text-xs font-bold text-foreground">{it.name}</div>
+                <div className="num text-[10px] text-muted-foreground">
                   {it.quantity} × {brl(it.price)}
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 rounded-lg bg-accent p-1">
                   <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-input text-muted-foreground hover:text-foreground"><Minus className="h-3 w-3" /></button>
-                  <span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span>
+                  <span className="num w-5 text-center text-[11px] font-bold text-foreground">{it.quantity}</span>
+
                   <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-input text-muted-foreground hover:text-foreground"><Plus className="h-3 w-3" /></button>
                 </div>
-                <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
+                <div className="num text-xs font-bold text-foreground">{brl(it.lineTotal || 0)}</div>
               </div>
             </li>
           ))}
         </ul>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#282D33] mt-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border mt-2">
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-8 w-24 border-[#282D33] bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-[#F1F3F5]"><SelectValue /></SelectTrigger>
-              <SelectContent className="border-[#282D33] bg-[#22262B] rounded-md p-1 shadow-2xl">
-                <SelectItem value="none" className="text-xs focus:bg-[#282D33] focus:text-white rounded-md">Sem desc.</SelectItem>
-                <SelectItem value="amount" className="text-xs focus:bg-[#282D33] focus:text-white rounded-md">Valor (R$)</SelectItem>
-                <SelectItem value="percent" className="text-xs focus:bg-[#282D33] focus:text-white rounded-md">Perc. (%)</SelectItem>
+              <SelectTrigger className="h-8 w-24 border-border bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-foreground"><SelectValue /></SelectTrigger>
+              <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
+                <SelectItem value="none" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Sem desc.</SelectItem>
+                <SelectItem value="amount" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Valor (R$)</SelectItem>
+                <SelectItem value="percent" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Perc. (%)</SelectItem>
               </SelectContent>
             </Select>
             {dt !== "none" && (
-              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-[#282D33] bg-[#121519] text-xs text-[#F1F3F5]" />
+              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-border bg-[#121519] text-xs text-foreground" />
             )}
           </div>
           <div className="text-right">
-            <div className="num text-xs font-bold text-[#f1f3f5]">{brl(totals.total)}</div>
+            <div className="num text-xs font-bold text-foreground">{brl(totals.total)}</div>
             <div className="num text-[10px] font-medium text-muted-foreground">Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
           </div>
         </div>
 
         {changed && (
-          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-md bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold transition-all">
+          <Button size="sm" onClick={() => onSaveDiscount(items, dt, dv)} className="w-full h-9 rounded-md bg-primary hover:bg-primary/90 text-white font-bold transition-all border-none">
             Salvar alterações
           </Button>
         )}

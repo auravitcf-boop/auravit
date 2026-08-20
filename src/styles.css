@@ -332,6 +332,8 @@
   --input: #121519;
   --primary: #3B82F6;
   --primary-foreground: #FFFFFF;
+  --secondary: #1B1E22;
+  --secondary-foreground: #F1F3F5;
   --accent: #22262B;
   --accent-foreground: #F1F3F5;
   --ring: #3B82F6;
@@ -490,7 +492,7 @@ div[cmdk-root]:has(.rotas-shell),
   backdrop-filter: none !important;
   box-shadow: none !important;
   border-radius: 8px !important;
-  color: #A7ADB5;
+  color: #F1F3F5 !important;
 }
 .admin-shell .surface-hover:hover,
 .rotas-shell .surface-hover:hover {

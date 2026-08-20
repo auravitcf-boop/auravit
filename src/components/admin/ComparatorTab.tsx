@@ -7,7 +7,7 @@ import { CitiesSection } from "./comparator/CitiesSection";
 import { StoresSection } from "./comparator/StoresSection";
 import { FreightersSection } from "./comparator/FreightersSection";
 import { ProductsSection } from "./comparator/ProductsSection";
-import { CompareSection } from "./comparator/CompareSection";
+import { CompareSection, type CompareRow } from "./comparator/CompareSection";
 import { BasketSection } from "./comparator/BasketSection";
 import { QueryStatusBanner } from "./comparator/QueryStatusBanner";
 
@@ -28,7 +28,7 @@ export function ComparatorTab() {
   const [sub, setSub] = useState<SubTab>("dashboard");
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] p-1.5 ">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-[#121519] p-1.5 ">
         {TABS.map((t) => {
           const active = sub === t.id;
           const Icon = t.icon;
@@ -36,8 +36,8 @@ export function ComparatorTab() {
             <button key={t.id} onClick={() => setSub(t.id)}
               className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
                 active
-                  ? "bg-[#3B82F6] text-white shadow-lg"
-                  : "text-[#8B9198] hover:bg-[#22262B] hover:text-[#F1F3F5]"
+                  ? "bg-primary text-white shadow-lg border-none"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}>
               <Icon className="h-4 w-4" /> {t.label}
             </button>
@@ -50,7 +50,7 @@ export function ComparatorTab() {
       {sub === "stores"     && <StoresSection />}
       {sub === "freighters" && <FreightersSection />}
       {sub === "products"   && <ProductsSection />}
-      {sub === "compare"    && <CompareSection />}
+      {sub === "compare"    && <CompareSection rows={[]} qty={1} />}
       {sub === "basket"     && <BasketSection />}
     </div>
   );
@@ -94,8 +94,8 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           const Icon = c.icon;
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
-              className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-input text-muted-foreground">
+              className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant !bg-card !border-border !rounded-lg">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#121519] text-muted-foreground border border-border">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -108,7 +108,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
       </div>
 
       {emptyState && (
-        <div className="surface p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           <div className="font-display text-lg text-foreground">Comece pelo básico</div>
           <p className="mt-2">
             Cadastre <button className="underline" onClick={() => onGo("cities")}>cidades</button>,
@@ -119,7 +119,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
         </div>
       )}
 
-      <div className="surface p-6">
+      <div className="rounded-lg border border-border bg-card p-6">
         <div className="eyebrow">Como funciona</div>
         <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
           <li><span className="mr-2 font-semibold text-foreground">1.</span> Cadastre as <strong>cidades</strong> onde você compra.</li>

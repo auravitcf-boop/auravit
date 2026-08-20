@@ -242,11 +242,11 @@ export function ProductsTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar produtos, categorias, marcas..."
-            className="h-9 border-border bg-input text-foreground placeholder:text-muted-foreground/50 focus:bg-input pl-9 text-sm" />
+            className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>
-          <Button onClick={openNew} className="h-9 bg-accent hover:bg-accent/80 text-foreground border border-border rounded-lg">
+          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg rounded-md transition-all border-none">
             <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         </div>
@@ -272,7 +272,7 @@ export function ProductsTab() {
             return (
               <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in border border-border bg-card">
                 <div className="relative aspect-[4/3] overflow-hidden bg-input">
-                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                     {p.stock === "preorder" ? (
                       <span className="rounded-md bg-input px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">Encomenda</span>
@@ -304,14 +304,15 @@ export function ProductsTab() {
                     <span className="num text-sm font-bold text-primary">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="rounded-xl bg-input/50 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
+                  <dl className="rounded-xl bg-[#121519]/40 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
                     <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center justify-between">
                       <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
                       <Package className="h-3 w-3" />
                     </div>
                     <div className="flex justify-between items-center"><dt className="text-muted-foreground">Custo</dt><dd className="num text-foreground">{brl(p.costPrice)}</dd></div>
                     <div className="flex justify-between items-center"><dt className="text-muted-foreground">Venda</dt><dd className="num text-foreground">{brl(p.price)}</dd></div>
-                    <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
+                    <div className="col-span-2 flex justify-between items-center pt-1 border-t border-border/20">
+
                       <dt className="text-muted-foreground font-bold uppercase text-[9px]">Lucro</dt>
                       <dd className={`num font-bold ${profit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(profit)}</dd>
                     </div>
@@ -324,7 +325,7 @@ export function ProductsTab() {
                         </div>
                         <div className="flex justify-between items-center"><dt className="text-muted-foreground">Custo</dt><dd className="num text-foreground">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
                         <div className="flex justify-between items-center"><dt className="text-muted-foreground">Venda</dt><dd className="num text-foreground">{brl(p.ampoulePrice)}</dd></div>
-                        <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
+                        <div className="col-span-2 flex justify-between items-center pt-1 border-t border-border/20">
                           <dt className="text-muted-foreground font-bold uppercase text-[9px]">Lucro</dt>
                           <dd className={`num font-bold ${ampouleProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(ampouleProfit)}</dd>
                         </div>
@@ -332,7 +333,7 @@ export function ProductsTab() {
                     )}
                   </dl>
 
-                  <div className="flex items-center justify-between border-t border-[#282D33] pt-4">
+                  <div className="flex items-center justify-between border-t border-border pt-4">
                     <span className="num text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                       {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/amp</>}
                       {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
@@ -341,11 +342,11 @@ export function ProductsTab() {
                     </span>
                     <div className="flex items-center gap-2">
                       <button onClick={() => openEdit(p)} aria-label="Editar"
-                        className="rounded-lg p-2 text-[#A7ADB5] transition-all hover:bg-[#282D33] hover:text-white border border-transparent hover:border-[#3B82F6]/30">
+                        className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-accent hover:text-foreground border border-transparent hover:border-border">
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => setToDelete(p)} aria-label="Excluir"
-                        className="rounded-lg p-2 text-[#A7ADB5] transition-all hover:bg-red-400/10 hover:text-red-400 border border-transparent hover:border-red-400/30">
+                        className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-destructive/10 hover:text-destructive border border-transparent hover:border-destructive/20">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -359,8 +360,8 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
-          <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+        <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-border bg-card p-0 shadow-2xl">
+          <DialogHeader className="border-b border-border bg-card p-6">
             <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <PackagePlus className="h-5 w-5" />
@@ -375,22 +376,23 @@ export function ProductsTab() {
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Nome do Produto</Label>
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nome do Produto</Label>
                     <Input 
                       value={form.name} 
                       onChange={(e) => setForm({ ...form, name: e.target.value })} 
                       placeholder="Ex: Tirzepatida" 
-                      className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                      className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+
                     />
                   </div>
                   
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Categoria</Label>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Categoria</Label>
                       <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Marca</Label>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Marca</Label>
                       <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} placeholder="Selecione..." />
                     </div>
                   </div>
@@ -398,22 +400,22 @@ export function ProductsTab() {
 
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Subcategoria / Dosagem</Label>
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Subcategoria / Dosagem</Label>
                     <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Imagem do Produto</Label>
                     <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
                   </div>
                 </div>
 
                 <div className="md:col-span-2 space-y-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Descrição</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Descrição</Label>
                   <Textarea 
                     value={form.description} 
                     onChange={(e) => setForm({ ...form, description: e.target.value })} 
                     placeholder="Descreva as características principais..." 
-                    className="min-h-[100px] bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none leading-relaxed transition-all" 
+                    className="min-h-[100px] bg-[#121519] border-border text-foreground focus:border-primary rounded-lg resize-none leading-relaxed transition-all" 
                   />
                 </div>
               </div>
@@ -422,7 +424,8 @@ export function ProductsTab() {
             {/* COMERCIAL & PREÇOS */}
             <Section title="Comercial & Preços" description="Gestão de custos e valores de venda">
               <div className="space-y-6">
-                <div className="rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-5 space-y-6">
+                <div className="rounded-xl border border-border bg-[#121519]/30 p-5 space-y-6">
+
                   <div className="space-y-4">
                     <div className="flex items-center gap-2">
                       <ShoppingBag className="h-4 w-4 text-primary" />
@@ -434,7 +437,7 @@ export function ProductsTab() {
                     </div>
                   </div>
                   
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-[#121519]/50 border border-[#282D33]/50">
+                  <div className="flex items-center justify-between p-3 rounded-lg bg-[#121519]/50 border border-border">
                     <div className="flex items-center gap-3">
                       <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
                       <div className="flex flex-col">
@@ -477,36 +480,36 @@ export function ProductsTab() {
             {/* LOGÍSTICA & ESTOQUE */}
             <Section title="Logística & Estoque" description="Disponibilidade e visibilidade na loja">
               <div className="grid gap-6">
-                <div className="rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-5 space-y-6">
+                <div className="rounded-xl border border-border bg-[#121519]/30 p-5 space-y-6">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg">
+                        <SelectTrigger className="h-11 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#1B1E22] border-[#282D33] text-white">
-                          <SelectItem value="ready" className="focus:bg-[#282D33] focus:text-white">Pronta Entrega</SelectItem>
-                          <SelectItem value="preorder" className="focus:bg-[#282D33] focus:text-white">Sob Encomenda</SelectItem>
+                        <SelectContent className="bg-popover border-border text-foreground">
+                          <SelectItem value="ready" className="focus:bg-accent focus:text-foreground">Pronta Entrega</SelectItem>
+                          <SelectItem value="preorder" className="focus:bg-accent focus:text-foreground">Sob Encomenda</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Qtd. Estoque (Caixas)</Label>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Qtd. Estoque (Caixas)</Label>
                       <div className="relative">
                         <Input 
                           value={form.stockQuantity} 
                           onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} 
                           inputMode="numeric" 
                           placeholder="0" 
-                          className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] pl-10 rounded-lg transition-all" 
+                          className="h-11 bg-[#121519] border-border text-foreground focus:border-primary pl-10 rounded-lg transition-all" 
                         />
                         <Package className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#737A84]" />
                       </div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#282D33] pt-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border pt-6">
                     <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} icon={<Globe className="h-3.5 w-3.5" />} />
                     <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} icon={<Star className="h-3.5 w-3.5" />} />
                     <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} icon={<CheckCircle2 className="h-3.5 w-3.5" />} />
@@ -516,17 +519,17 @@ export function ProductsTab() {
             </Section>
           </div>
 
-          <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
             <Button 
               variant="ghost" 
               onClick={() => setOpen(false)} 
-              className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]"
+              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border"
             >
               Cancelar
             </Button>
             <Button 
               onClick={save} 
-              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
             >
               <Check className="mr-2 h-4 w-4" />
               {editing ? "Salvar Alterações" : "Cadastrar Produto"}
@@ -542,8 +545,8 @@ export function ProductsTab() {
             <AlertDialogDescription>Essa ação não pode ser desfeita e removerá o produto do catálogo.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-md bg-[#22262B] border-[#282D33] text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]">Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600 rounded-md text-white font-bold">Excluir</AlertDialogAction>
+            <AlertDialogCancel className="rounded-md bg-accent border-border text-muted-foreground hover:bg-accent/80 hover:text-foreground">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90 rounded-md text-white font-bold border-none">Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -568,7 +571,7 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
     <div className="space-y-1">
       <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
       <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#22262B]">
+        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-border bg-[#121519] transition-all hover:border-primary/50 hover:bg-accent">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           ) : (
@@ -580,7 +583,7 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
+          className="h-10 bg-[#121519] border-border text-foreground focus:bg-[#121519]" 
 
         />
       </div>
@@ -596,17 +599,17 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-11 w-full items-center justify-between rounded-lg border border-[#282D33] bg-[#121519] px-3.5 py-2 text-sm transition-all hover:bg-[#1B1E22] focus:border-[#3B82F6] focus:outline-none shadow-sm">
-          <span className={value ? "text-white font-medium" : "text-[#737A84]"}>{value || placeholder}</span>
+          className="flex h-11 w-full items-center justify-between rounded-lg border border-border bg-[#121519] px-3.5 py-2 text-sm transition-all hover:bg-accent focus:border-primary focus:outline-none shadow-sm">
+          <span className={value ? "text-foreground font-medium" : "text-muted-foreground"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#737A84]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#1B1E22] p-2 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
+      <PopoverContent align="start" className="w-64 border-border bg-popover p-2 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-10 border-[#282D33] bg-[#121519] text-sm text-white focus:border-[#3B82F6] rounded-lg" 
+          className="h-10 border-border bg-[#121519] text-sm text-foreground focus:border-primary rounded-lg" 
         />
 
 
@@ -614,7 +617,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition-all hover:bg-[#282D33] ${value === o ? "bg-[#3B82F6] font-bold text-white shadow-md shadow-primary/20" : "text-[#A7ADB5]"}`}>
+                className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition-all hover:bg-accent ${value === o ? "bg-primary font-bold text-white shadow-md shadow-primary/20" : "text-muted-foreground"}`}>
                 {o}
               </button>
             </li>
@@ -622,7 +625,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-lg bg-[#3B82F6] px-3 py-2.5 text-left text-sm font-bold text-white hover:bg-[#3B82F6]/90 shadow-lg shadow-primary/20">
+                className="w-full rounded-lg bg-primary px-3 py-2.5 text-left text-sm font-bold text-white hover:bg-primary/90 shadow-lg shadow-primary/20 border-none">
                 Criar "{term.trim()}"
               </button>
             </li>
@@ -636,10 +639,10 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-md border border-[#282D33] bg-[#121519] p-5">
+    <section className="rounded-md border border-border bg-[#121519] p-5">
       <header className="mb-4 flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-sm bg-[#22262B] text-[10px] font-bold text-[#F1F3F5] border border-[#282D33]">{index}</span>
-        <h3 className="text-xs font-bold uppercase tracking-widest text-[#A7ADB5]">{title}</h3>
+        <span className="grid h-6 w-6 place-items-center rounded-sm bg-card text-[10px] font-bold text-foreground border border-border">{index}</span>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{title}</h3>
       </header>
       {children}
     </section>
@@ -649,7 +652,7 @@ function FormSection({ index, title, children }: { index: string; title: string;
 function MoneyField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">{label}</Label>
+      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</Label>
       <div className="relative">
         <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#737A84]" />
         <Input 

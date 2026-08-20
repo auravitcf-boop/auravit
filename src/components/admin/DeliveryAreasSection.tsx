@@ -57,7 +57,7 @@ export function DeliveryAreasSection() {
 
   return (
     <CollapsibleSection
-      icon={<Bike className="h-5 w-5 text-[#3B82F6]" />}
+      icon={<Bike className="h-5 w-5 text-primary" />}
       title="Áreas de entrega — Motoboy"
       description="Gerencie as cidades onde a entrega por motoboy está disponível."
     >
@@ -65,13 +65,13 @@ export function DeliveryAreasSection() {
         {/* Formulário de Adição */}
         <div className="grid gap-4 rounded-lg border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-2">
-            <Plus className="h-4 w-4 text-[#3B82F6]" />
-            <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Adicionar Nova Cidade</h4>
+            <Plus className="h-4 w-4 text-primary" />
+            <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Adicionar Nova Cidade</h4>
           </div>
           
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Cidade</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cidade</Label>
               <Input 
                 value={city} 
                 onChange={(e) => setCity(e.target.value)} 
@@ -80,9 +80,9 @@ export function DeliveryAreasSection() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Taxa (R$)</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-white/40">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                 <Input 
                   type="number" 
                   value={fee} 
@@ -91,13 +91,13 @@ export function DeliveryAreasSection() {
                   className={`${FIELD} pl-8`} 
                 />
               </div>
-              <p className="text-[9px] text-[#8b9198]">Deixe 0 para exibir "Consulte o valor".</p>
+              <p className="text-[9px] text-muted-foreground">Deixe 0 para exibir "Consulte o valor".</p>
             </div>
             <div className="flex items-end">
               <Button 
                 onClick={addCity} 
                 disabled={upsertRule.isPending} 
-                className="w-full h-10 gap-2 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold rounded-lg shadow-lg shadow-blue-500/10 transition-all"
+                className="w-full h-10 gap-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/10 transition-all border-none"
               >
                 {upsertRule.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 Adicionar Cidade
@@ -110,11 +110,11 @@ export function DeliveryAreasSection() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[#3B82F6]" />
-              <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Cidades Cadastradas</h4>
+              <MapPin className="h-4 w-4 text-primary" />
+              <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Cidades Cadastradas</h4>
             </div>
             <div className="relative w-48">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-[#8b9198]" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
               <Input 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -127,39 +127,39 @@ export function DeliveryAreasSection() {
           <div className="grid gap-2">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-[#3B82F6]" />
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
             ) : filteredRules.length === 0 ? (
-              <div className="text-center py-8 rounded-lg border border-dashed border-[#282D33] text-[#8b9198] text-xs">
+              <div className="text-center py-8 rounded-lg border border-dashed border-border text-muted-foreground text-xs">
                 Nenhuma cidade cadastrada para entrega por motoboy.
               </div>
             ) : (
               filteredRules.map((rule) => (
                 <div 
                   key={rule.id} 
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 group hover:border-primary/30 transition-colors"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 group hover:border-primary/20 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-[#F1F3F5]">{rule.city}</div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198] mt-0.5">
+                    <div className="font-bold text-foreground">{rule.city}</div>
+                    <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground mt-0.5">
                       {rule.fee > 0 ? `Taxa Fixa: ${brl(rule.fee)}` : "Valor a consultar"}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 pr-2 border-r border-[#282D33]">
+                    <div className="flex items-center gap-2 pr-2 border-r border-border">
                       <Switch
                         checked={rule.isActive}
                         onCheckedChange={(v) => upsertRule.mutate({ id: rule.id, isActive: v })}
-                        className="data-[state=checked]:bg-[#3B82F6] scale-75"
+                        className="data-[state=checked]:bg-primary scale-75"
                       />
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#8b9198]">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                         {rule.isActive ? "Ativa" : "Inativa"}
                       </span>
                     </div>
 
                     <div className="relative w-28">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-white/40">R$</span>
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                       <Input 
                         type="number" 
                         defaultValue={rule.fee} 
@@ -186,7 +186,7 @@ export function DeliveryAreasSection() {
                           size="sm" 
                           variant="ghost" 
                           onClick={() => setConfirmId(null)} 
-                          className="h-8 text-white/40 hover:text-white text-[10px]"
+                          className="h-8 text-muted-foreground hover:text-foreground text-[10px]"
                         >
                           X
                         </Button>

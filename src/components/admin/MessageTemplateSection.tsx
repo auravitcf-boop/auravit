@@ -55,7 +55,7 @@ export function MessageTemplateSection({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <MessageSquare className="h-4 w-4" />
             </div>
-            <Label className="text-sm font-bold uppercase tracking-wider text-[#737A84]">
+            <Label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
               Modelo da Mensagem WhatsApp
             </Label>
           </div>
@@ -63,11 +63,11 @@ export function MessageTemplateSection({
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#282D33] bg-[#1B1E22] text-[#A7ADB5] hover:bg-[#22262B] hover:text-white transition-all">
+                <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-all">
                   <Info className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent className="max-w-xs border-[#282D33] bg-[#15171A] text-[#A7ADB5] p-3 shadow-xl">
+              <TooltipContent className="max-w-xs border-border bg-popover text-muted-foreground p-3 shadow-xl">
                 <div className="space-y-1.5">
                   <p className="text-xs font-bold text-white">Instruções</p>
                   <p className="text-[10px] leading-relaxed">
@@ -81,12 +81,12 @@ export function MessageTemplateSection({
         </div>
 
         {/* Editor Area */}
-        <div className="relative group rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-1 transition-all focus-within:border-primary/50 focus-within:shadow-[0_0_20px_-12px_rgba(59,130,246,0.5)]">
+        <div className="relative group rounded-xl border border-border bg-[#121519] p-1 transition-all focus-within:border-primary/50">
           <Textarea
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
             placeholder="Olá! Seu pedido {numero_do_pedido} foi recebido..."
-            className="min-h-[200px] bg-transparent border-none text-[#F1F3F5] placeholder:text-[#737A84]/50 focus-visible:ring-0 rounded-lg resize-none leading-relaxed p-4"
+            className="min-h-[200px] bg-transparent border-none text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-0 rounded-lg resize-none leading-relaxed p-4"
           />
           
           <div className="absolute bottom-3 right-3 opacity-20 pointer-events-none group-focus-within:opacity-40 transition-opacity">
@@ -96,13 +96,13 @@ export function MessageTemplateSection({
 
         {/* Variables Toolbar */}
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-[#737A84]">Variáveis Disponíveis</Label>
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Variáveis Disponíveis</Label>
           <div className="flex flex-wrap gap-1.5">
             {variables.map((v) => (
               <button
                 key={v.name}
                 onClick={() => setTemplate((prev) => prev + v.name)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-[#1B1E22] border border-[#282D33] rounded-lg text-[#A7ADB5] hover:border-primary hover:text-white hover:bg-primary/5 transition-all active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-[#121519] border border-border rounded-lg text-muted-foreground hover:border-primary/50 hover:text-foreground hover:bg-accent transition-all active:scale-95"
                 title={`Inserir ${v.label}`}
               >
                 <Plus className="h-2.5 w-2.5" />
@@ -113,11 +113,11 @@ export function MessageTemplateSection({
         </div>
       </div>
 
-      <div className="flex justify-end pt-4 border-t border-[#282D33]">
+      <div className="flex justify-end pt-4 border-t border-border">
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="h-11 px-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+          className="h-11 px-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
         >
           {isSaving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
