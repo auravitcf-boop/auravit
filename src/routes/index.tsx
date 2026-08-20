@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Erro ainda continua
+ * Execute esta instrucao no projeto: Você está me tirando do sério, refaça essa porra está horrivel!
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
