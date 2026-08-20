@@ -68,21 +68,21 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
+      className="group relative flex flex-col overflow-hidden rounded-lg border border-white/60 bg-white/70 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.03]  transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-white/85 hover:shadow-[0_22px_50px_-20px_rgba(15,23,42,0.45)]"
     >
       {/* Media */}
-      <div className="relative aspect-square overflow-hidden bg-muted/30">
+      <div className="relative aspect-square overflow-hidden bg-secondary/30">
         {/* Badges */}
         {badges.length > 0 && (
           <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
             {badges.map((b) => (
               <span
                 key={b.label}
-                className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm ${
-                  b.tone === "premium" ? "bg-primary" :
-                  b.tone === "novo" ? "bg-primary" :
-                  b.tone === "exclusivo" ? "bg-slate-900" :
-                  "bg-rose-500"
+                className={`rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
+                  b.tone === "premium" ? "bg-brand-strong" :
+                  b.tone === "novo" ? "bg-brand" :
+                  b.tone === "exclusivo" ? "bg-foreground" :
+                  "bg-alert"
                 }`}
               >
                 {b.label}
@@ -95,7 +95,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           onClick={toggleFav}
           aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           aria-pressed={isFav}
-          className={`absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-card/90 shadow-sm transition hover:bg-card ${
+          className={`absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm  transition hover:bg-white ${
             isFav ? "text-rose-500" : "text-muted-foreground"
           }`}
         >
@@ -115,9 +115,9 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         />
 
         {!product.available && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-[2px]">
-            <span className="rounded-md bg-card border border-border px-3 py-1 text-[11px] font-semibold text-foreground">
-              Indisponível
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 -[1px]">
+            <span className="rounded-lg bg-white/95 px-3 py-1 text-[11px] font-semibold text-foreground">
+              Indisponível no momento
             </span>
           </div>
         )}
@@ -134,17 +134,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
         {/* Variant toggle - caixa é o padrão; ampola só quando disponível */}
         <div className="mt-2 min-h-[24px]">
-          <div className="inline-flex self-start rounded-md border border-border bg-muted/50 p-0.5 text-[10.5px] font-medium">
+          <div className="inline-flex self-start rounded-lg border border-border/60 bg-secondary/40 p-0.5 text-[10.5px] font-medium">
             <button
               onClick={(e) => pick(e, "box")}
-              className={`rounded-md px-2.5 py-0.5 transition ${variant === "box" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+              className={`rounded-lg px-2.5 py-0.5 transition ${variant === "box" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
             >
               Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
             </button>
             {withAmpoule && (
               <button
                 onClick={(e) => pick(e, "unit")}
-                className={`rounded-md px-2.5 py-0.5 transition ${variant === "unit" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+                className={`rounded-lg px-2.5 py-0.5 transition ${variant === "unit" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
               >
                 Ampola
               </button>
@@ -171,7 +171,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           </div>
 
           <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
-            <ShieldCheck className="h-3 w-3 text-primary" /> Lote verificado · Lacrado
+            <ShieldCheck className="h-3 w-3 text-brand" /> Lote verificado · Lacrado
           </div>
         </div>
 
@@ -179,7 +179,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available || variantUnavailable}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-primary text-[12px] sm:text-[13px] font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-[12px] sm:text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           <ShoppingCart className="h-4 w-4" />
           {!product.available ? "Indisponível" : variantUnavailable ? "Ampola indisponível" : "Adicionar"}
