@@ -8,5 +8,3 @@ export const STORE_WHATSAPP = "5522988367127";
 /** Frete padrão (R$) */
 export const SHIPPING_STANDARD = 50;
 
-/** Percentual do seguro de envio opcional */
-export const INSURANCE_RATE = 0.1;
