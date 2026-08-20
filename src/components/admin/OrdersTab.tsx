@@ -64,7 +64,7 @@ function parseDateInput(s: string, fallback: Date): number {
 
 
 function StepIndicator({ current }: { current: number }) {
-  const steps = ["Cliente", "Produtos", "Entrega", "Pagamento", "Resumo"];
+  const steps = ["Cliente", "Produtos", "Logística", "Resumo"];
   return (
     <div className="flex items-center justify-between px-2 mb-12">
       {steps.map((step, i) => (
@@ -86,7 +86,7 @@ function StepIndicator({ current }: { current: number }) {
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className="flex-1 h-[1px] mx-2 bg-[#292e33] relative top-[-12px]">
+            <div className="flex-1 h-[2px] mx-4 bg-[#292e33] relative top-[-12px] rounded-full overflow-hidden">
               <div className={cn(
                 "h-full bg-[#2f806f] transition-all duration-500",
                 i < current ? "w-full" : "w-0"
@@ -745,7 +745,7 @@ function OrderFormDialog({
         status: createViaLink ? "waiting_client" : status,
         origin: createViaLink ? "link" : "site",
         notes: [
-          deliveryType === "motoboy" ? "Entrega: 🏍️ Motoboy" : "Entrega: 📦 Transportadora",
+          deliveryType === "motoboy" ? "Entrega: 🏍️ Motoboy" : "Entrega: 🚚 Transportadora",
           notes?.trim()
         ].filter(Boolean).join("\n"),
         createdAt: parseDateInput(orderDate, new Date()),
@@ -774,7 +774,7 @@ function OrderFormDialog({
             <div className="flex items-center justify-between mb-8">
               <div>
                 <DialogTitle className="font-display text-xl text-[#f5f7f8]">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
-                <p className="mt-1 text-xs text-[#8d99a6]">Crie e registre um novo pedido com todos os detalhes</p>
+                <p className="mt-1 text-xs text-[#8d99a6]">Configure os detalhes da venda e logística de entrega</p>
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-[#202428] text-[#8d99a6]">
                 <X className="h-4 w-4" />
