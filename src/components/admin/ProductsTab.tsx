@@ -360,17 +360,19 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-border bg-card p-0 shadow-2xl">
-          <DialogHeader className="border-b border-border bg-card p-6">
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <PackagePlus className="h-5 w-5" />
-              </div>
-              {editing ? "Editar Produto" : "Novo Produto"}
-            </DialogTitle>
+        <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-border bg-card p-0 shadow-2xl rounded-2xl">
+          <DialogHeader className="border-b border-border/40 bg-card/50 backdrop-blur-xl p-8">
+            <div className="flex items-center justify-between">
+              <DialogTitle className="flex items-center gap-4 text-2xl font-bold tracking-tight text-foreground">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary shadow-sm">
+                  <PackagePlus className="h-6 w-6" />
+                </div>
+                {editing ? "Editar Produto" : "Novo Produto"}
+              </DialogTitle>
+            </div>
           </DialogHeader>
 
-          <div className="max-h-[75vh] overflow-y-auto px-6 py-6 space-y-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[var(--border)]">
+          <div className="max-h-[70vh] overflow-y-auto px-10 py-10 space-y-12 custom-scrollbar">
             {/* INFORMAÇÕES BÁSICAS */}
             <Section title="Informações Básicas" description="Dados principais e visuais do produto">
               <div className="grid gap-6 md:grid-cols-2">
