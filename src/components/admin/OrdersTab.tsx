@@ -72,15 +72,16 @@ function StepIndicator({ current }: { current: number }) {
           <div className="flex flex-col items-center gap-2 relative z-10">
             <div className={cn(
               "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
-              i < current ? "bg-[#3B82F6] text-white" : 
-              i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
+              i < current ? "bg-primary text-primary-foreground" : 
+              i === current ? "border-2 border-primary text-primary bg-primary/5" : 
+
               "bg-muted text-muted-foreground border border-border"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
             <span className={cn(
               "text-[10px] font-bold uppercase tracking-widest absolute -bottom-6 whitespace-nowrap",
-              i === current ? "text-[#3B82F6]" : "text-[#8b9198]"
+              i === current ? "text-primary" : "text-muted-foreground/60"
             )}>
               {step}
             </span>
@@ -88,7 +89,7 @@ function StepIndicator({ current }: { current: number }) {
           {i < steps.length - 1 && (
             <div className="flex-1 h-[2px] mx-2 bg-border relative top-[-10px]">
               <div className={cn(
-                "h-full bg-[#3B82F6] transition-all duration-500",
+                "h-full bg-primary transition-all duration-500",
                 i < current ? "w-full" : "w-0"
               )} />
             </div>
