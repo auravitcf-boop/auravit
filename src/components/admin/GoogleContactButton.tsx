@@ -46,31 +46,24 @@ export function GoogleContactButton({
     ? `Salvo no Google Contatos em ${new Date(client.googleSyncedAt!).toLocaleDateString("pt-BR")}`
     : "Salvar no Google Contatos";
 
-  const handleClick = async () => {
+  const handleOpen = () => {
     window.open(buildContactUrl(client), "_blank", "noopener,noreferrer");
-    if (saved) return;
-    try {
-      setBusy(true);
-      await setClientGoogleContact(client.id, Date.now());
-      onChanged?.();
-      toast.success("Cliente marcado como salvo no Google Contatos");
-    } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao marcar contato");
-    } finally {
-      setBusy(false);
-    }
   };
 
-  const handleUnmark = async (e: React.MouseEvent) => {
+  const handleToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!saved) return;
     try {
       setBusy(true);
-      await setClientGoogleContact(client.id, null);
+      if (saved) {
+        await setClientGoogleContact(client.id, null);
+        toast.success("Marcação removida");
+      } else {
+        await setClientGoogleContact(client.id, Date.now());
+        toast.success("Cliente marcado como salvo no Google Contatos");
+      }
       onChanged?.();
-      toast.success("Marcação removida");
     } catch (err: any) {
-      toast.error(err?.message ?? "Falha ao remover marcação");
+      toast.error(err?.message ?? "Falha ao alterar marcação");
     } finally {
       setBusy(false);
     }
@@ -83,8 +76,8 @@ export function GoogleContactButton({
           <button
             type="button"
             disabled={busy}
-            onClick={handleClick}
-            onContextMenu={handleUnmark}
+            onClick={handleOpen}
+            onContextMenu={handleToggle}
             aria-label={label}
             className={`relative rounded-lg p-2 transition disabled:opacity-50 hover:bg-accent ${
               saved ? "text-primary" : "text-muted-foreground hover:text-foreground"
@@ -98,7 +91,9 @@ export function GoogleContactButton({
         </TooltipTrigger>
         <TooltipContent side="top">
           {label}
-          {saved && <span className="block text-[10px] opacity-70">Clique direito para desmarcar</span>}
+          <span className="block text-[10px] opacity-70">
+            Clique para abrir no Google Contatos. Clique direito para marcar/desmarcar.
+          </span>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
