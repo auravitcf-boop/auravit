@@ -27,6 +27,7 @@ export async function confirmOrderLink(token: string, clientData: {
   street: string;
   number: string;
   complement: string;
+  reference?: string;
   neighborhood: string;
   city: string;
   state: string;
@@ -57,6 +58,7 @@ export async function confirmOrderLink(token: string, clientData: {
     _neighborhood: clientData.neighborhood ?? "",
     _city: clientData.city ?? "",
     _state: clientData.state ?? "",
+    _reference: clientData.reference ?? "",
   } as any);
 
   if (error) throw error;
