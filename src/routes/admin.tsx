@@ -66,7 +66,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "categories", label: "Categorias", icon: FolderTree },
   ]},
   { group: "Logística", items: [
-    { id: "routes", label: "Rotas de entrega", icon: RouteIcon },
+    { id: "routes", label: "Rotas de Entrega", icon: RouteIcon },
   ]},
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
