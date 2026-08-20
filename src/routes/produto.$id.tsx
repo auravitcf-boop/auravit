@@ -177,7 +177,7 @@ function ProductPage() {
             <div className="mt-8 flex items-end justify-between border-t border-border pt-6">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Preço</p>
-                <p className="mt-1 font-mono text-3xl font-semibold">{brl(activePrice)}</p>
+                <p className="mt-1 font-display text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</p>
               </div>
               <button onClick={add} disabled={!product.available}
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40">
@@ -190,7 +190,7 @@ function ProductPage() {
                 {product.dosesPerUnit > 0 && (
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-primary" />
-                    {product.dosesPerUnit} dose{product.dosesPerUnit > 1 ? "s" : ""} por unidade
+                    Até {product.dosesPerUnit} doses por ampola
                   </li>
                 )}
                 {product.weeksPerDose > 0 && (
