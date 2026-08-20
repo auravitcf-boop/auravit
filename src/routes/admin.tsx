@@ -274,11 +274,19 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r border-[#292e33] !bg-[#14171a]"
     >
-      <SidebarHeader className="border-b border-[#292e33] px-6 py-8">
+      <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
         <div className="flex items-center gap-3">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#2f806f] text-white">
-            <Package className="h-4 w-4" />
-          </div>
+          <img
+            src="/assets/logo_auravit.jpeg" 
+            alt="AuraVit"
+            className="h-8 w-8 rounded-lg border border-[#292e33]"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+              const placeholder = (e.target as HTMLImageElement).nextElementSibling as HTMLElement;
+              if (placeholder) placeholder.style.display = 'flex';
+            }}
+          />
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2f806f] text-white font-bold">A</div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">AuraVit</div>
