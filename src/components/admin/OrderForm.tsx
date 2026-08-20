@@ -173,7 +173,7 @@ export function OrderForm({
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder="Buscar por nome ou telefone..."
-                  className="pl-9 bg-muted/30 border-border"
+                  className="pl-9 bg-muted/30 border-border rounded-md"
                 />
                 {filteredClients.length > 0 && (
                   <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-md overflow-hidden shadow-xl max-h-60 overflow-y-auto">
