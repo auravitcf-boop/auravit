@@ -40,7 +40,7 @@ export function StopCard({
   onUpdateInstallments?: (n: number) => void;
 }) {
   const { data: fees } = useAppSettings();
-  const [detailsOpen, setDetailsOpen] = useState(!installments);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const payLabel = paymentMethod
     ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
