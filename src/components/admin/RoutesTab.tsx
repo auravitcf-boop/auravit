@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-md border border-[#282D33] bg-[#121519] px-3 text-sm text-[#F1F3F5] outline-none focus:border-[#282D33]/50 transition-all duration-200 hover:bg-[#22262B] [&>option]:bg-[#22262B] [&>option]:text-white";
+  "h-10 w-full rounded-md border border-border bg-input px-3 text-sm text-foreground outline-none focus:border-ring transition-all duration-200 hover:bg-accent [&>option]:bg-popover [&>option]:text-foreground";
 
 function extractAddress(notes?: string | null) {
   if (!notes) return "";
@@ -177,7 +177,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="bg-[#1B1E22] border border-[#282D33] space-y-5 rounded-lg p-5">
+        <div className="bg-card border border-border space-y-5 rounded-lg p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
