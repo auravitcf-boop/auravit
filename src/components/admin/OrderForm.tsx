@@ -190,18 +190,18 @@ export function OrderForm({
                 )}
               </div>
               
-              <details className="group/new-client overflow-hidden rounded-xl border border-dashed border-border/60 transition-all hover:border-primary/40">
-                <summary className="flex items-center justify-between p-5 bg-muted/10 cursor-pointer hover:bg-muted/20 transition-all list-none">
+              <details className="group/new-client overflow-hidden rounded-xl border border-dashed border-[#292e33] transition-all hover:border-[#2f806f]/40">
+                <summary className="flex items-center justify-between p-5 bg-[#202428]/40 cursor-pointer hover:bg-[#202428] transition-all list-none">
                   <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-sm group-hover/new-client:scale-110 transition-transform">
+                    <div className="h-10 w-10 rounded-xl bg-[#2f806f]/10 flex items-center justify-center text-[#2f806f] shadow-sm group-hover/new-client:scale-110 transition-transform">
                       <Plus className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">Clique para cadastrar rapidamente</div>
+                      <div className="text-sm font-bold text-[#f5f7f8]">Novo Cadastro</div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]/40 mt-0.5">Clique para cadastrar rapidamente</div>
                     </div>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-muted-foreground/40 group-open/new-client:rotate-180 transition-transform" />
+                  <ChevronDown className="h-4 w-4 text-[#8d99a6]/40 group-open/new-client:rotate-180 transition-transform" />
                 </summary>
 
                 <div className="p-6 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -258,15 +258,15 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/5 p-6 flex items-center justify-between transition-all hover:border-primary/40 shadow-sm">
+            <div className="group relative overflow-hidden rounded-2xl border border-[#2f806f]/20 bg-[#2f806f]/5 p-6 flex items-center justify-between transition-all hover:border-[#2f806f]/40 shadow-sm">
               <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-xl bg-card border border-border/40 flex items-center justify-center text-primary shadow-inner transition-transform group-hover:scale-105">
+                <div className="h-12 w-12 rounded-xl bg-[#171a1d] border border-[#292e33] flex items-center justify-center text-[#2f806f] shadow-inner transition-transform group-hover:scale-105">
                   <User className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="font-bold text-base tracking-tight text-foreground">{selectedClient.name}</div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 flex items-center gap-2 mt-1">
-                    <Phone className="h-3 w-3 text-primary/60" />
+                  <div className="font-bold text-base tracking-tight text-[#f5f7f8]">{selectedClient.name}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60 flex items-center gap-2 mt-1">
+                    <Phone className="h-3 w-3 text-[#2f806f]/60" />
                     {selectedClient.whatsapp}
                   </div>
                 </div>
@@ -373,10 +373,10 @@ export function OrderForm({
 
         <div className="space-y-6">
           <div className="border-b border-border/40 pb-4">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Resumo & Condições</h3>
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#f5f7f8]">Resumo & Condições</h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-muted/5 border border-border/40 rounded-2xl p-6 shadow-inner">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-[#171a1d] border border-[#292e33] rounded-2xl p-6 shadow-inner">
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Tipo de Desconto</label>
