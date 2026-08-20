@@ -21,7 +21,7 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   return (
-    <div className="surface surface-hover group relative overflow-hidden p-6 transition-all duration-300 !bg-card !border-border !rounded-lg">
+    <div className="group relative overflow-hidden rounded-lg border border-border bg-card p-6 transition-all duration-300">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
@@ -117,7 +117,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="surface flex flex-wrap divide-x divide-border !bg-card !border-border !rounded-lg overflow-hidden">
+      <section className="flex flex-wrap divide-x divide-border rounded-lg border border-border bg-card overflow-hidden">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
@@ -125,7 +125,7 @@ export function DashboardTab() {
       </section>
 
       <section className="grid gap-5">
-        <div className="surface p-8 !bg-card !border-border !rounded-lg">
+        <div className="rounded-lg border border-border bg-card p-8">
           <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Atividade</p>
@@ -185,7 +185,7 @@ export function DashboardTab() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="surface p-6 !bg-card !border-border !rounded-lg">
+          <div className="rounded-lg border border-border bg-card p-6">
             <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Catálogo</p>
@@ -196,7 +196,7 @@ export function DashboardTab() {
             <CategoryBars products={products} />
           </div>
 
-          <div className="surface p-6 flex flex-col justify-center items-center text-center space-y-4 !bg-card !border-border !rounded-lg">
+          <div className="flex flex-col justify-center items-center text-center space-y-4 rounded-lg border border-border bg-card p-6">
              <div className="num text-4xl font-bold text-foreground">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total de Clientes</p>
