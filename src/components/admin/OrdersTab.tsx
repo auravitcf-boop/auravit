@@ -1133,7 +1133,7 @@ function OrderFormDialog({
                                     value={dv || ""} 
                                     onChange={(e) => setDv(Number(e.target.value))}
                                     className={cn(
-                                      "h-10 border-white/10 bg-white/5 text-xs text-[#f1f3f5]",
+                                      "h-10 border-border bg-muted/10 text-xs text-foreground transition-all focus:bg-muted/20",
                                       dt === "amount" ? "pl-9" : "pr-9"
                                     )} 
                                   />
@@ -1149,9 +1149,9 @@ function OrderFormDialog({
                             )}
                           </div>
 
-                          <div className="pt-4 border-t border-[#3B82F6]/20 flex items-center justify-between">
-                            <span className="text-base font-bold text-[#f1f3f5]">Total Final</span>
-                            <span className="num text-2xl font-bold text-[#3B82F6]">{brl(totals.total)}</span>
+                          <div className="pt-4 border-t border-primary/20 flex items-center justify-between">
+                            <span className="text-base font-bold text-foreground">Total Final</span>
+                            <span className="num text-2xl font-bold text-primary">{brl(totals.total)}</span>
                           </div>
                         </div>
 
