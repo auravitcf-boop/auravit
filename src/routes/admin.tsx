@@ -245,8 +245,8 @@ function AdminSidebar({
       collapsible="icon"
       className="border-r border-[#292e33] !bg-[#14171a]"
     >
-      <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
-        <div className="flex items-center gap-3">
+      <SidebarHeader className={cn("border-b border-[#292e33] bg-[#14171a]", collapsed ? "px-2 py-5" : "px-6 py-8")}>
+        <div className={cn("flex items-center", collapsed ? "justify-center gap-0" : "gap-3")}>
           <img
             src={logoAsset.url}
             alt="AuraVit"
