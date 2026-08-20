@@ -472,12 +472,14 @@ function CheckoutPage() {
                       >
                         <div className="text-left">
                           <div className="flex items-center gap-1.5 text-sm font-medium text-foreground/80">
-                            <Truck className="h-4 w-4 text-muted-foreground" /> 🏍️ Motoboy
+                            🚴 Entrega por Motoboy
                           </div>
-                          <div className="text-xs text-muted-foreground">Disponível para {city}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {motoboyFee > 0 ? `Disponível para ${city}` : "Consulte o valor da taxa de entrega"}
+                          </div>
                         </div>
                         <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">
-                          {motoboyFee === 0 ? "Grátis" : brl(motoboyFee)}
+                          {motoboyFee === 0 ? "" : brl(motoboyFee)}
                         </div>
                       </button>
                     )}
