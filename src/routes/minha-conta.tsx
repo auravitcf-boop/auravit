@@ -194,19 +194,20 @@ function MyAccountPage() {
                   label="Dados Pessoais"
                 />
               </nav>
+
+              <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">Suporte prioritário</h3>
+                <p className="mb-3 text-xs leading-relaxed text-primary/70">Dúvidas sobre pedidos ou produtos? Estamos aqui para ajudar.</p>
+                <Button
+                  size="sm"
+                  className="w-full rounded-full font-semibold shadow-[0_14px_28px_-18px_rgba(8,112,201,0.95)]"
+                  onClick={() => window.open("https://wa.me/5522988367127", "_blank")}
+                >
+                  Falar no WhatsApp
+                </Button>
+              </div>
             </div>
 
-            <div className="rounded-3xl border border-primary/15 bg-primary/5 p-6 backdrop-blur">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Suporte Prioritário</h3>
-              <p className="text-xs text-primary/70 mb-4 leading-relaxed">Dúvidas sobre seus pedidos ou produtos? Estamos aqui para ajudar.</p>
-              <Button 
-                size="sm" 
-                className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white shadow-md"
-                onClick={() => window.open('https://wa.me/5522988367127', '_blank')}
-              >
-                Falar no WhatsApp
-              </Button>
-            </div>
           </aside>
 
           {/* Content Area */}
