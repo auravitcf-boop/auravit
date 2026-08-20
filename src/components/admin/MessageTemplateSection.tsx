@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { MessageSquare, Save, Loader2, Info } from "lucide-react";
+import { MessageSquare, Save, Loader2, Info, Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   Tooltip,
   TooltipContent,
@@ -47,49 +48,76 @@ export function MessageTemplateSection({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="space-y-4">
+      <div className="space-y-6">
+        {/* Header & Tooltip */}
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-[#F1F3F5]">Modelo da Mensagem WhatsApp</label>
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <MessageSquare className="h-4 w-4" />
+            </div>
+            <Label className="text-sm font-bold uppercase tracking-wider text-[#737A84]">
+              Modelo da Mensagem WhatsApp
+            </Label>
+          </div>
+          
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <button className="text-white/40 hover:text-white/60">
+                <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#282D33] bg-[#1B1E22] text-[#A7ADB5] hover:bg-[#22262B] hover:text-white transition-all">
                   <Info className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent className="max-w-xs bg-[#1B1E22] border-[#282D33] text-[#F1F3F5]">
-                <p>Use as variáveis abaixo para personalizar a mensagem automática enviada ao WhatsApp do cliente.</p>
+              <TooltipContent className="max-w-xs border-[#282D33] bg-[#15171A] text-[#A7ADB5] p-3 shadow-xl">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold text-white">Instruções</p>
+                  <p className="text-[10px] leading-relaxed">
+                    Personalize a mensagem que será enviada automaticamente quando você clicar em "Finalizar via WhatsApp".
+                    As variáveis entre chaves serão substituídas pelos dados reais do pedido.
+                  </p>
+                </div>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </div>
 
-        <Textarea
-          value={template}
-          onChange={(e) => setTemplate(e.target.value)}
-          placeholder="Digite o modelo da mensagem..."
-          className="min-h-[200px] bg-[#121519] border-[#282D33] text-[#F1F3F5] placeholder:text-[#737A84] focus:bg-[#121519] rounded-md"
-        />
+        {/* Editor Area */}
+        <div className="relative group rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-1 transition-all focus-within:border-primary/50 focus-within:shadow-[0_0_20px_-12px_rgba(59,130,246,0.5)]">
+          <Textarea
+            value={template}
+            onChange={(e) => setTemplate(e.target.value)}
+            placeholder="Olá! Seu pedido {numero_do_pedido} foi recebido..."
+            className="min-h-[200px] bg-transparent border-none text-[#F1F3F5] placeholder:text-[#737A84]/50 focus-visible:ring-0 rounded-lg resize-none leading-relaxed p-4"
+          />
+          
+          <div className="absolute bottom-3 right-3 opacity-20 pointer-events-none group-focus-within:opacity-40 transition-opacity">
+            <Sparkles className="h-6 w-6 text-primary" />
+          </div>
+        </div>
 
-        <div className="flex flex-wrap gap-2">
-          {variables.map((v) => (
-            <button
-              key={v.name}
-              onClick={() => setTemplate((prev) => prev + v.name)}
-              className="px-2 py-1 text-[10px] font-medium bg-[#121519] border border-[#282D33] rounded-md text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] transition-colors"
-              title={`Inserir ${v.label}`}
-            >
-              {v.name}
-            </button>
-          ))}
+        {/* Variables Toolbar */}
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-[#737A84]">Variáveis Disponíveis</Label>
+          <div className="flex flex-wrap gap-1.5">
+            {variables.map((v) => (
+              <button
+                key={v.name}
+                onClick={() => setTemplate((prev) => prev + v.name)}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-[#1B1E22] border border-[#282D33] rounded-lg text-[#A7ADB5] hover:border-primary hover:text-white hover:bg-primary/5 transition-all active:scale-95"
+                title={`Inserir ${v.label}`}
+              >
+                <Plus className="h-2.5 w-2.5" />
+                {v.name}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end pt-4 border-t border-[#282D33]">
         <Button
           onClick={handleSave}
           disabled={isSaving}
-          className="rounded-md px-8 h-10 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white shadow-lg transition-all font-bold"
+          className="h-11 px-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
         >
           {isSaving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
