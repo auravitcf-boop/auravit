@@ -100,7 +100,7 @@ function Index() {
       <main className="flex-1">
         {/* Hero compacto */}
         <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary to-[#0ea5e9] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary to-[var(--primary-glow)] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
             <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
             <div className="relative flex flex-col items-center text-center">

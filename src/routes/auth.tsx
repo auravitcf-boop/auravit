@@ -185,7 +185,7 @@ function AuthPage() {
             <Button
               type="submit"
               disabled={busy}
-              className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-[#0ea5e9] text-primary-foreground hover:opacity-90 active:scale-[0.98] transition-all font-bold text-[15px] shadow-lg shadow-primary/20 gap-2 border-0"
+              className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-[var(--primary-glow)] text-primary-foreground hover:opacity-90 active:scale-[0.98] transition-all font-bold text-[15px] shadow-lg shadow-primary/20 gap-2 border-0"
             >
               {mode === "login" ? <><LogIn className="h-5 w-5" /> Entrar</> :
                 <><UserPlus className="h-5 w-5" /> Criar conta</>}
