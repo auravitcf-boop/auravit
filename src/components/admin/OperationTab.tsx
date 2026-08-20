@@ -231,10 +231,10 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-border bg-card text-xs text-foreground rounded-lg transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
+            <SelectTrigger className="h-8 border-border bg-card text-xs text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
-            <SelectContent className="border-border bg-popover rounded-lg p-1 shadow-2xl">
+            <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
               <SelectItem value="none" className="text-xs focus:bg-accent focus:text-foreground">Sem entregador</SelectItem>
               {activeDeliverers.map((d) => (
                 <SelectItem key={d.id} value={d.id} className="text-xs focus:bg-accent focus:text-foreground">
@@ -258,18 +258,18 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-border bg-card text-[11px] text-foreground rounded-lg transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
+            <SelectTrigger className="h-7 w-[110px] border-border bg-card text-[11px] text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
-            <SelectContent className="border-border bg-popover rounded-lg p-1 shadow-2xl">
-              <SelectItem value="none" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">---</SelectItem>
-              <SelectItem value="pix" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">
+            <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
+              <SelectItem value="none" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">---</SelectItem>
+              <SelectItem value="pix" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">
                 <div className="flex items-center gap-2"><QrCode className="h-3 w-3 text-emerald-400" /> {PAYMENT_LABELS.pix}</div>
               </SelectItem>
-              <SelectItem value="cartao" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">
+              <SelectItem value="cartao" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-blue-400" /> {PAYMENT_LABELS.cartao}</div>
               </SelectItem>
-              <SelectItem value="debito" className="text-[11px] focus:bg-accent focus:text-foreground rounded-lg">
+              <SelectItem value="debito" className="text-[11px] focus:bg-accent focus:text-foreground rounded-md">
                 <div className="flex items-center gap-2"><CreditCard className="h-3 w-3 text-sky-400" /> {PAYMENT_LABELS.debito}</div>
               </SelectItem>
             </SelectContent>
@@ -362,16 +362,16 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-lg border-border px-2 text-[10.5px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          className="h-6 gap-1 rounded-md border-border px-2 text-[10.5px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 border-border bg-popover rounded-lg p-1 shadow-2xl">
+      <DropdownMenuContent align="end" className="w-60 border-border bg-popover rounded-md p-1 shadow-2xl">
         <DropdownMenuLabel className="text-[11px] text-muted-foreground">Modelos rápidos</DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-border" />
         {MSG_TEMPLATES.map((tpl) => (
-          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-foreground focus:bg-accent focus:text-foreground rounded-lg">
+          <DropdownMenuItem key={tpl.key} onClick={() => send(tpl)} className="text-xs text-foreground focus:bg-accent focus:text-foreground rounded-md">
             {tpl.label}
           </DropdownMenuItem>
         ))}
