@@ -161,19 +161,19 @@ export function RoutesTab() {
   return (
 
 
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-3 mb-1">
-             <h2 className="font-display text-lg font-bold text-foreground">Logística & Entregas</h2>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Logística & Entregas</h2>
              <DelivererManager deliverers={deliverers} />
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 shadow-lg rounded-md transition-all border-none">
-          <Plus className="mr-1.5 h-4 w-4" /> Nova rota
+        <Button onClick={openNew} className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
+          <Plus className="mr-2 h-4 w-4" /> Nova rota
         </Button>
       </div>
 

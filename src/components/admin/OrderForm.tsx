@@ -130,34 +130,30 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden rounded-md">
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-muted/10 border border-border/50 p-4 rounded-xl space-y-3 shadow-sm transition-all hover:border-primary/20">
+          <div className="bg-card border border-border/40 p-5 rounded-xl space-y-4 shadow-sm transition-all hover:border-border">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Link className="h-4 w-4 text-primary" />
-                <span className="text-sm font-bold">Pedido por Link</span>
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Link className="h-4 w-4" />
+                </div>
+                <div>
+                  <span className="text-sm font-bold block">Pedido por Link</span>
+                  <p className="text-[10px] font-medium text-muted-foreground/60 tracking-wide">
+                    {createViaLink 
+                      ? "O cliente preenche os dados via link seguro."
+                      : "Você gerencia todos os dados manualmente."}
+                  </p>
+                </div>
               </div>
-              <button 
-                onClick={() => setCreateViaLink(!createViaLink)}
-                className={cn(
-                  "w-10 h-5 rounded-full transition-colors relative",
-                  createViaLink ? "bg-primary" : "bg-muted/30"
-                )}
-              >
-                <div className={cn(
-                  "absolute top-1 w-3 h-3 bg-white rounded-full transition-all",
-                  createViaLink ? "left-6" : "left-1"
-                )} />
-              </button>
+              <Switch 
+                checked={createViaLink}
+                onCheckedChange={setCreateViaLink}
+              />
             </div>
-            <p className="text-[10px] text-muted-foreground/60">
-              {createViaLink 
-                ? "O cliente receberá um link para preencher seus dados e escolher o pagamento."
-                : "Você preenche todos os dados e confirma o pedido manualmente."}
-            </p>
           </div>
         )}
 

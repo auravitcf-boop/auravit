@@ -123,7 +123,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="flex flex-wrap divide-x divide-border rounded-lg border border-border bg-card overflow-hidden">
+      <section className="flex flex-wrap divide-x divide-border/40 rounded-xl border border-border/40 bg-card overflow-hidden shadow-sm">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas" value={brl(expensesMonth)} />

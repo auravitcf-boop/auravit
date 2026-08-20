@@ -117,7 +117,7 @@ export function SettingsTab() {
   }
 
   return (
-    <div className="flex flex-col gap-8 max-w-4xl mx-auto admin-shell">
+    <div className="flex flex-col gap-8 max-w-4xl mx-auto">
       <CollapsibleSection
         icon={<Percent className="h-5 w-5 text-muted-foreground" />}
         title="Configuração de Taxas"

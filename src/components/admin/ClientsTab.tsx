@@ -152,7 +152,7 @@ export function ClientsTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
+      <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
         {filtered.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
