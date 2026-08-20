@@ -246,7 +246,7 @@ export function ProductsTab() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>
-          <Button onClick={openNew} className="h-9 bg-accent hover:bg-accent/80 text-foreground border border-border rounded-lg">
+          <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg rounded-md transition-all">
             <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         </div>
@@ -332,7 +332,7 @@ export function ProductsTab() {
                     )}
                   </dl>
 
-                  <div className="flex items-center justify-between border-t border-[#282D33] pt-4">
+                  <div className="flex items-center justify-between border-t border-border pt-4">
                     <span className="num text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                       {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/amp</>}
                       {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
