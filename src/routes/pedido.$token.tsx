@@ -16,7 +16,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { useAppSettings } from '@/hooks/useDb';
+import { useAppSettings, useProducts } from '@/hooks/useDb';
+
 
 export const Route = createFileRoute('/pedido/$token')({
   component: OrderLinkPage,
