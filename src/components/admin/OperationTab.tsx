@@ -124,12 +124,12 @@ export function OperationTab() {
         
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {routes.filter(r => r.routeDate === new Date().toISOString().slice(0, 10)).map(r => (
-            <div key={r.id} className="rounded-lg border border-white/5 bg-white/[0.04] p-3">
+            <div key={r.id} className="rounded-lg border border-border/50 bg-card p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#f1f3f5]">{r.delivererName || "Sem entregador"}</span>
+                <span className="text-xs font-semibold text-foreground">{r.delivererName || "Sem entregador"}</span>
                 <span className="text-[10px] text-[#8b9198]">{r.stops.filter(s => s.done).length}/{r.stops.length} concluídas</span>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-lg bg-white/10">
+              <div className="mt-2 h-1 overflow-hidden rounded-lg bg-input">
                 <div className="h-full bg-white/40" style={{ width: `${(r.stops.filter(s => s.done).length / (r.stops.length || 1)) * 100}%` }} />
               </div>
             </div>
@@ -247,8 +247,8 @@ function OrderCard({
       )}
 
       {order.delivererName && nextStatus !== "delivering" && (
-        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-[#8b9198]">
-          <Bike className="h-3 w-3" /> <span className="text-[#f1f3f5]">{order.delivererName}</span>
+        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <Bike className="h-3 w-3" /> <span className="text-foreground">{order.delivererName}</span>
         </div>
       )}
 
@@ -278,7 +278,7 @@ function OrderCard({
             <Switch
               checked={!!order.paymentReceived}
               onCheckedChange={(v) => markPayment.mutate({ id: order.id, received: v })}
-            /> <span className="text-[#f1f3f5]">Pago</span>
+            /> <span className="text-foreground">Pago</span>
           </label>
         </div>
         <Button
@@ -362,7 +362,7 @@ function QuickMessageMenu({ order }: { order: Order }) {
           variant="outline"
           disabled={disabled}
           title={disabled ? "Cliente sem telefone" : "Enviar mensagem no WhatsApp"}
-          className="h-6 gap-1 rounded-lg border-white/10 px-2 text-[10.5px] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+          className="h-6 gap-1 rounded-lg border-border px-2 text-[10.5px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
         >
           <MessageCircle className="h-3 w-3" /> WhatsApp
         </Button>

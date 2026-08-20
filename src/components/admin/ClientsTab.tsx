@@ -177,7 +177,7 @@ export function ClientsTab() {
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Editar"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-[#8b9198] transition hover:bg-[#ff4d4d]/10 hover:text-[#ff4d4d]"
+                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                     aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
                 </div>
 
@@ -193,7 +193,7 @@ export function ClientsTab() {
             <DialogHeader className="sticky top-0 z-10 border-b border-[#282D33] bg-[#22262B] px-6 py-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-input">
                     <User className="h-5 w-5 text-white/40" />
                   </div>
                   <div>
