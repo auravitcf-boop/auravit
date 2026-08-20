@@ -640,26 +640,29 @@ function FormSection({ index, title, children }: { index: string; title: string;
 
 function MoneyField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">{label}</Label>
+    <div className="space-y-1.5">
+      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">{label}</Label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#737A84]">R$</span>
+        <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#737A84]" />
         <Input 
           value={value} 
           onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
           inputMode="decimal" 
           placeholder="0,00" 
-          className="h-10 pl-9 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
+          className="h-11 pl-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
         />
       </div>
     </div>
   );
 }
 
-function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleRow({ label, checked, onChange, icon }: { label: string; checked: boolean; onChange: (v: boolean) => void; icon?: React.ReactNode }) {
   return (
-    <label className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-[#22262B]">
-      <span className="font-medium text-[#F1F3F5]">{label}</span>
+    <label className="flex items-center justify-between rounded-xl border border-[#282D33] bg-[#121519] px-4 py-3.5 text-sm cursor-pointer transition-all hover:bg-[#1B1E22] group">
+      <div className="flex items-center gap-2.5">
+        {icon && <div className="text-[#737A84] group-hover:text-primary transition-colors">{icon}</div>}
+        <span className="text-xs font-bold text-[#F1F3F5]">{label}</span>
+      </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
   );
