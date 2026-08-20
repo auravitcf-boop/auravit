@@ -156,7 +156,7 @@ function AdminPage() {
               </nav>
 
               <div className="ml-auto flex items-center gap-3">
-                <CommandKHint />
+                <CommandKHint onClick={() => setPaletteOpen(true)} />
                 <button
                   onClick={() => setTab("settings")}
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
