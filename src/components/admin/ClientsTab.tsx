@@ -34,6 +34,8 @@ import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations } from "@/hooks/useDb";
+import { GoogleContactButton } from "./GoogleContactButton";
+import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Pencil as PencilIcon } from "lucide-react";
 
 
@@ -54,6 +56,7 @@ const schema = z.object({
 
 
 export function ClientsTab() {
+  const qc = useQueryClient();
   const { data: clients = [] } = useClients();
   const { upsert, remove } = useClientMutations();
   const [q, setQ] = useState("");
@@ -202,6 +205,7 @@ export function ClientsTab() {
                 </div>
                 <div className="flex items-center gap-0.5">
                   <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
+                  <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
                   <button onClick={() => setHistoryOf(c)}
                     className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
                     aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
