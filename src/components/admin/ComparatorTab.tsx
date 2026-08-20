@@ -7,7 +7,7 @@ import { CitiesSection } from "./comparator/CitiesSection";
 import { StoresSection } from "./comparator/StoresSection";
 import { FreightersSection } from "./comparator/FreightersSection";
 import { ProductsSection } from "./comparator/ProductsSection";
-import { CompareSection } from "./comparator/CompareSection";
+import { CompareSection, type CompareRow } from "./comparator/CompareSection";
 import { BasketSection } from "./comparator/BasketSection";
 import { QueryStatusBanner } from "./comparator/QueryStatusBanner";
 
@@ -50,7 +50,7 @@ export function ComparatorTab() {
       {sub === "stores"     && <StoresSection />}
       {sub === "freighters" && <FreightersSection />}
       {sub === "products"   && <ProductsSection />}
-      {sub === "compare"    && <CompareSection />}
+      {sub === "compare"    && <CompareSection rows={[]} qty={1} />}
       {sub === "basket"     && <BasketSection />}
     </div>
   );

@@ -330,8 +330,8 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
 
-            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33]">Cancelar</Button>
-            <Button onClick={doCreateSub} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all border-none">Criar</Button>
+            <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">Cancelar</Button>
+            <Button onClick={doCreateSub} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all border-none">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -350,8 +350,8 @@ export function CategoriesTab() {
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
 
-            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33]">Cancelar</Button>
-            <Button onClick={doRenameSub} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all border-none">Salvar</Button>
+            <Button variant="ghost" onClick={() => setEditingSub(null)} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">Cancelar</Button>
+            <Button onClick={doRenameSub} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all border-none">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
