@@ -4,7 +4,7 @@ import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden bg-[#f5f8fc] px-4 py-10 font-sans text-foreground sm:px-6">
+    <div className="light-surface relative grid min-h-dvh place-items-center overflow-hidden bg-[#f5f8fc] px-4 py-10 font-sans text-[#0f2740] sm:px-6">
       <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-teal-400/10 blur-[130px]" />
       <div className="relative z-10 w-full max-w-[480px]">{children}</div>
