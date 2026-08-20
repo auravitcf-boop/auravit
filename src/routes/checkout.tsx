@@ -2,16 +2,26 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
+  Bike,
+  Building2,
   Check,
   ChevronDown,
   CreditCard,
+  Flag,
+  Hash,
+  Home,
+  IdCard,
   Loader2,
   Lock,
+  Mail,
   MapPin,
   MessageCircle,
   Pencil,
+  Phone,
   QrCode,
   ShieldCheck,
+  ShoppingBag,
+  Sparkles,
   Truck,
   UserRound,
 } from "lucide-react";
@@ -417,38 +427,62 @@ function CheckoutPage() {
   };
 
   const currentStep = STEPS.find((s) => s.id === step)!;
+  const trust = [
+    { icon: Truck, label: "Entrega rastreada" },
+    { icon: MessageCircle, label: "Atendimento humano" },
+    { icon: ShieldCheck, label: "Compra protegida" },
+  ];
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#f5f8fc] font-sans text-foreground">
-      <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-teal-400/10 blur-[130px]" />
+      {/* Ambiência */}
+      <div className="pointer-events-none absolute -left-40 -top-28 h-[30rem] w-[30rem] rounded-full bg-primary/15 blur-[140px]" />
+      <div className="pointer-events-none absolute -right-40 top-40 h-[26rem] w-[26rem] rounded-full bg-teal-400/15 blur-[140px]" />
+      <div className="pointer-events-none absolute -bottom-40 left-1/3 h-[24rem] w-[24rem] rounded-full bg-indigo-400/10 blur-[150px]" />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.5]"
+        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(13,38,76,0.07) 1px, transparent 0)", backgroundSize: "22px 22px", maskImage: "linear-gradient(to bottom, black, transparent)" }}
+      />
 
-      {/* Marca */}
-      <header className="relative z-10 container mx-auto max-w-5xl px-4 pt-8 sm:pt-12">
-        <div className="flex justify-start">
-          <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-xl transition-colors hover:text-foreground">
+      {/* Cabeçalho */}
+      <header className="relative z-10 container mx-auto max-w-5xl px-4 pt-6 sm:pt-10">
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-[0_10px_30px_-24px_rgba(13,38,76,0.8)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> Continuar comprando
           </Link>
+          <span className="hidden items-center gap-1.5 rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-[11px] font-semibold text-primary backdrop-blur-xl sm:inline-flex">
+            <Lock className="h-3.5 w-3.5" /> Ambiente seguro
+          </span>
         </div>
 
-        <div className="mt-6 flex flex-col items-center text-center">
+        <div className="mt-7 flex flex-col items-center text-center">
           <BrandMark />
           <div className="mt-5">
-            <BrandBadge icon={Lock}>Checkout seguro</BrandBadge>
+            <BrandBadge icon={Sparkles}>Checkout Auravit</BrandBadge>
           </div>
-          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
-            Finalize seu pedido
+          <h1 className="mt-4 font-display text-[26px] font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
+            Finalize seu pedido em{" "}
+            <span className="bg-linear-to-r from-primary via-sky-500 to-teal-400 bg-clip-text text-transparent">poucos passos</span>
           </h1>
-          <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-            Em poucos passos confirmamos seus dados e concluímos o atendimento pelo WhatsApp.
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+            Confirmamos seus dados aqui e concluímos o atendimento com você pelo WhatsApp.
           </p>
+
+          <ul className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {trust.map((t) => (
+              <li key={t.label} className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/65 px-3 py-1.5 text-[11px] font-medium text-muted-foreground backdrop-blur-xl">
+                <t.icon className="h-3.5 w-3.5 text-primary" /> {t.label}
+              </li>
+            ))}
+          </ul>
         </div>
       </header>
 
-      {/* Progress */}
-      <div className="relative z-10">
-        <div className="container mx-auto max-w-5xl px-4 pt-8">
-          <div className="rounded-[22px] border border-white/70 bg-white/80 px-5 py-4 shadow-[0_20px_60px_-42px_rgba(13,38,76,0.45)] backdrop-blur-xl">
+      {/* Progresso */}
+      <div className="relative z-10 container mx-auto max-w-5xl px-4 pt-8">
+        <div className="relative overflow-hidden rounded-[24px] border border-white/70 bg-white/80 px-5 py-4 shadow-[0_28px_70px_-48px_rgba(13,38,76,0.6)] backdrop-blur-xl">
+          <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/50 to-transparent" />
+
           {/* Desktop */}
           <ol className="hidden items-center gap-3 sm:flex">
             {STEPS.map((s, i) => {
@@ -461,23 +495,30 @@ function CheckoutPage() {
                     onClick={() => { if (s.id < step) goTo(s.id); }}
                     disabled={s.id > step}
                     aria-current={active ? "step" : undefined}
-                    className={`flex min-w-0 items-center gap-2 rounded-full transition-colors ${s.id < step ? "cursor-pointer" : "cursor-default"}`}
+                    className={`group flex min-w-0 items-center gap-2.5 rounded-full transition-all ${s.id < step ? "cursor-pointer hover:opacity-80" : "cursor-default"}`}
                   >
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-all ${
-                        done ? "bg-primary/10 text-primary ring-1 ring-primary/20"
-                          : active ? "bg-primary text-primary-foreground shadow-sm"
-                          : "bg-white/70 text-muted-foreground ring-1 ring-border/50"
-                      }`}
-                    >
-                      {done ? <Check className="h-3.5 w-3.5" /> : s.id}
+                    <span className="relative flex shrink-0 items-center justify-center">
+                      {active && <span className="absolute inset-0 -m-1 animate-pulse rounded-full bg-primary/25 blur-md" />}
+                      <span
+                        className={`relative flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all ${
+                          done
+                            ? "bg-linear-to-br from-primary to-teal-400 text-primary-foreground"
+                            : active
+                              ? "bg-linear-to-br from-primary to-sky-500 text-primary-foreground shadow-lg shadow-primary/30"
+                              : "bg-white/80 text-muted-foreground ring-1 ring-border/50"
+                        }`}
+                      >
+                        {done ? <Check className="h-4 w-4" /> : s.id}
+                      </span>
                     </span>
                     <span className={`truncate text-sm ${active ? "font-semibold text-foreground" : done ? "font-medium text-foreground/70" : "text-muted-foreground"}`}>
                       {s.label}
                     </span>
                   </button>
                   {i < STEPS.length - 1 && (
-                    <span className={`h-px min-w-6 flex-1 ${step > s.id ? "bg-primary/40" : "bg-border/60"}`} />
+                    <span className="h-1 min-w-6 flex-1 overflow-hidden rounded-full bg-primary/10">
+                      <span className={`block h-full rounded-full bg-linear-to-r from-primary to-teal-400 transition-all duration-500 ${step > s.id ? "w-full" : "w-0"}`} />
+                    </span>
                   )}
                 </li>
               );
@@ -487,88 +528,110 @@ function CheckoutPage() {
           {/* Mobile */}
           <div className="sm:hidden">
             <div className="flex items-baseline justify-between">
-              <p className="text-xs font-medium text-muted-foreground">Etapa {step} de 4</p>
-              <p className="text-sm font-semibold text-foreground">{currentStep.label}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Etapa {step} de 4</p>
+              <p className="text-sm font-bold text-foreground">{currentStep.label}</p>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
-              <div className="h-full rounded-full bg-linear-to-r from-primary to-teal-400 transition-all duration-500" style={{ width: `${(step / 4) * 100}%` }} />
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
+              <div className="h-full rounded-full bg-linear-to-r from-primary via-sky-500 to-teal-400 transition-all duration-500" style={{ width: `${(step / 4) * 100}%` }} />
             </div>
-          </div>
           </div>
         </div>
       </div>
 
       <main className="relative z-10 container mx-auto max-w-5xl px-4 py-8 sm:py-10">
         {lines.length === 0 ? (
-          <div className="mx-auto max-w-md rounded-[26px] border border-white/70 bg-white/85 p-10 text-center shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-              <ShieldCheck className="h-6 w-6 text-primary" />
+          <div className="mx-auto max-w-md overflow-hidden rounded-[28px] border border-white/70 bg-white/85 p-10 text-center shadow-[0_40px_100px_-52px_rgba(13,38,76,0.6)] backdrop-blur-xl">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-teal-400/15 text-primary">
+              <ShoppingBag className="h-7 w-7" />
             </div>
-            <p className="text-lg font-semibold">Seu carrinho está vazio</p>
-            <p className="mt-1 text-sm text-muted-foreground">Adicione produtos para continuar com o pedido.</p>
-            <Button asChild className="mt-6 h-12 w-full rounded-full bg-linear-to-r from-primary to-teal-500 font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-95"><Link to="/">Ver catálogo</Link></Button>
+            <p className="font-display text-xl font-bold">Seu carrinho está vazio</p>
+            <p className="mt-2 text-sm text-muted-foreground">Adicione produtos ao carrinho para continuar com o pedido.</p>
+            <Button asChild className="mt-6 h-12 w-full rounded-full bg-linear-to-r from-primary to-teal-500 font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5 hover:opacity-95">
+              <Link to="/">Ver catálogo</Link>
+            </Button>
           </div>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div key={step} className="animate-in fade-in slide-in-from-bottom-1 duration-300">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div key={step} className="animate-in fade-in slide-in-from-bottom-2 duration-400">
               {step === 1 && (
-                <Card>
-                  <StepTitle title="Seus dados" subtitle="Informe seus dados para continuarmos com seu pedido." icon={UserRound} />
-                  <div className="mt-6 space-y-4">
+                <Card accent="blue">
+                  <StepTitle eyebrow="Etapa 1" title="Seus dados" subtitle="Precisamos dessas informações para identificar seu pedido." icon={UserRound} />
+                  <div className="mt-7 space-y-4">
                     <Field id="ck-name" label="Nome completo" error={errors.name}>
-                      <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} className={inputCls(!!errors.name)} />
+                      <InputWrap icon={UserRound} invalid={!!errors.name}>
+                        <Input id="ck-name" value={name} autoComplete="name" placeholder="Como consta no documento" onChange={(e) => setName(e.target.value)} className={inputCls(!!errors.name)} />
+                      </InputWrap>
                     </Field>
                     <Field id="ck-email" label="E-mail" error={errors.email}>
-                      <Input id="ck-email" type="email" value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} className={inputCls(!!errors.email)} />
+                      <InputWrap icon={Mail} invalid={!!errors.email}>
+                        <Input id="ck-email" type="email" value={email} autoComplete="email" placeholder="voce@email.com" onChange={(e) => setEmail(e.target.value)} className={inputCls(!!errors.email)} />
+                      </InputWrap>
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field id="ck-phone" label="WhatsApp / Telefone" error={errors.phone}>
-                        <Input id="ck-phone" value={phone} inputMode="tel" autoComplete="tel" onChange={(e) => setPhone(maskPhone(e.target.value))} className={inputCls(!!errors.phone)} />
+                        <InputWrap icon={Phone} invalid={!!errors.phone}>
+                          <Input id="ck-phone" value={phone} inputMode="tel" autoComplete="tel" placeholder="(00) 00000-0000" onChange={(e) => setPhone(maskPhone(e.target.value))} className={inputCls(!!errors.phone)} />
+                        </InputWrap>
                       </Field>
                       <Field id="ck-cpf" label="CPF" error={errors.cpf}>
-                        <Input id="ck-cpf" value={cpf} inputMode="numeric" onChange={(e) => setCpf(maskCPF(e.target.value))} className={inputCls(!!errors.cpf)} />
+                        <InputWrap icon={IdCard} invalid={!!errors.cpf}>
+                          <Input id="ck-cpf" value={cpf} inputMode="numeric" placeholder="000.000.000-00" onChange={(e) => setCpf(maskCPF(e.target.value))} className={inputCls(!!errors.cpf)} />
+                        </InputWrap>
                       </Field>
                     </div>
                   </div>
                   <StepActions onNext={nextStep} />
-                  <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                    Seus dados serão utilizados apenas para processar e acompanhar seu pedido.
+                  <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                    Seus dados são usados apenas para processar e acompanhar seu pedido.
                   </p>
                 </Card>
               )}
 
               {step === 2 && (
-                <Card>
-                  <StepTitle title="Onde entregamos" subtitle="Informe o endereço onde deseja receber seu pedido." icon={MapPin} />
-                  <div className="mt-6 space-y-4">
+                <Card accent="teal">
+                  <StepTitle eyebrow="Etapa 2" title="Onde entregamos" subtitle="Informe o endereço onde deseja receber seu pedido." icon={MapPin} />
+                  <div className="mt-7 space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field id="ck-cep" label="CEP" error={errors.cep}>
-                        <div className="relative">
-                          <Input id="ck-cep" value={cep} inputMode="numeric" autoComplete="postal-code" onChange={(e) => onCepChange(e.target.value)} className={inputCls(!!errors.cep)} />
-                          {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
-                        </div>
+                        <InputWrap icon={MapPin} invalid={!!errors.cep}>
+                          <Input id="ck-cep" value={cep} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" onChange={(e) => onCepChange(e.target.value)} className={inputCls(!!errors.cep)} />
+                          {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-primary" />}
+                        </InputWrap>
                       </Field>
                       <Field id="ck-number" label="Número" error={errors.number}>
-                        <Input id="ck-number" value={number} onChange={(e) => setNumber(e.target.value)} className={inputCls(!!errors.number)} />
+                        <InputWrap icon={Hash} invalid={!!errors.number}>
+                          <Input id="ck-number" value={number} placeholder="123" onChange={(e) => setNumber(e.target.value)} className={inputCls(!!errors.number)} />
+                        </InputWrap>
                       </Field>
                     </div>
                     <Field id="ck-street" label="Rua / Logradouro" error={errors.street}>
-                      <Input id="ck-street" value={street} onChange={(e) => setStreet(e.target.value)} className={inputCls(!!errors.street)} />
+                      <InputWrap icon={Home} invalid={!!errors.street}>
+                        <Input id="ck-street" value={street} placeholder="Av. Brasil" onChange={(e) => setStreet(e.target.value)} className={inputCls(!!errors.street)} />
+                      </InputWrap>
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field id="ck-comp" label="Complemento" hint="Opcional">
-                        <Input id="ck-comp" value={complement} onChange={(e) => setComplement(e.target.value)} className={inputCls(false)} />
+                        <InputWrap icon={Building2} invalid={false}>
+                          <Input id="ck-comp" value={complement} placeholder="Apto, bloco..." onChange={(e) => setComplement(e.target.value)} className={inputCls(false)} />
+                        </InputWrap>
                       </Field>
                       <Field id="ck-district" label="Bairro" error={errors.district}>
-                        <Input id="ck-district" value={district} onChange={(e) => setDistrict(e.target.value)} className={inputCls(!!errors.district)} />
+                        <InputWrap icon={MapPin} invalid={!!errors.district}>
+                          <Input id="ck-district" value={district} placeholder="Centro" onChange={(e) => setDistrict(e.target.value)} className={inputCls(!!errors.district)} />
+                        </InputWrap>
                       </Field>
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_120px]">
+                    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
                       <Field id="ck-city" label="Cidade" error={errors.city}>
-                        <Input id="ck-city" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls(!!errors.city)} />
+                        <InputWrap icon={Building2} invalid={!!errors.city}>
+                          <Input id="ck-city" value={city} placeholder="Sua cidade" onChange={(e) => setCity(e.target.value)} className={inputCls(!!errors.city)} />
+                        </InputWrap>
                       </Field>
                       <Field id="ck-uf" label="Estado" error={errors.state}>
-                        <Input id="ck-uf" value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} className={inputCls(!!errors.state)} />
+                        <InputWrap icon={Flag} invalid={!!errors.state}>
+                          <Input id="ck-uf" value={uf} maxLength={2} placeholder="UF" onChange={(e) => setUf(e.target.value.toUpperCase())} className={inputCls(!!errors.state)} />
+                        </InputWrap>
                       </Field>
                     </div>
                   </div>
@@ -577,11 +640,11 @@ function CheckoutPage() {
               )}
 
               {step === 3 && (
-                <Card>
-                  <StepTitle title="Entrega e pagamento" subtitle="Escolha como deseja receber seu pedido e a forma de pagamento." icon={Truck} />
+                <Card accent="indigo">
+                  <StepTitle eyebrow="Etapa 3" title="Entrega e pagamento" subtitle="Escolha como receber e como prefere pagar." icon={Truck} />
 
-                  <div className="mt-6 space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Método de entrega</p>
+                  <div className="mt-7 space-y-3">
+                    <SectionLabel>Método de entrega</SectionLabel>
                     <OptionCard
                       selected={shippingMethod === "standard"}
                       onSelect={() => setShippingMethod("standard")}
@@ -589,12 +652,13 @@ function CheckoutPage() {
                       title="Envio por transportadora"
                       description="Rastreio em até 48h após a confirmação"
                       right={standardShipping === 0 ? "Grátis" : brl(standardShipping)}
+                      highlight={standardShipping === 0}
                     />
                     {motoboyAvailable && (
                       <OptionCard
                         selected={shippingMethod === "motoboy"}
                         onSelect={() => setShippingMethod("motoboy")}
-                        icon={MapPin}
+                        icon={Bike}
                         title="Entrega por motoboy"
                         description={motoboyFee > 0 ? `Disponível para ${city}` : "Taxa a consultar no WhatsApp"}
                         right={motoboyFee === 0 ? "A consultar" : brl(motoboyFee)}
@@ -603,29 +667,31 @@ function CheckoutPage() {
                   </div>
 
                   <div className="mt-8 space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Como deseja pagar?</p>
+                    <SectionLabel>Como deseja pagar?</SectionLabel>
                     <OptionCard
                       selected={paymentMethod === "pix"}
                       onSelect={() => setPaymentMethod("pix")}
                       icon={QrCode}
                       title="Pix"
                       description="Pagamento via Pix, sem taxas"
+                      right={paymentMethod === "pix" ? "Sem juros" : undefined}
+                      highlight
                     />
                     <OptionCard
-                      selected={paymentMethod === "cartao"}
+                      selected={isCredit}
                       onSelect={() => setPaymentMethod("cartao")}
                       icon={CreditCard}
                       title="Cartão de crédito"
-                      description="Pagamento com cartão, combinado no atendimento"
+                      description="Parcele em até 12x, combinado no atendimento"
                       right={creditSurcharge > 0 && isCredit ? `+ ${brl(creditSurcharge)}` : undefined}
                     />
 
                     {isCredit && (
-                      <div className="animate-in fade-in slide-in-from-top-1 rounded-2xl border border-white/70 bg-white/70 p-4 backdrop-blur-xl duration-200">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Em quantas vezes?</p>
-                        <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                      <div className="animate-in fade-in slide-in-from-top-1 rounded-[20px] border border-white/70 bg-linear-to-b from-white/85 to-white/60 p-4 shadow-[0_20px_50px_-42px_rgba(13,38,76,0.7)] backdrop-blur-xl duration-300">
+                        <SectionLabel>Em quantas vezes?</SectionLabel>
+                        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
-                            const { rate, totalWithFee, perInstallment } = priceFor(n);
+                            const { perInstallment } = priceFor(n);
                             const selected = installments === n;
                             return (
                               <button
@@ -634,28 +700,29 @@ function CheckoutPage() {
                                 role="radio"
                                 aria-checked={selected}
                                 onClick={() => setInstallments(n)}
-                                className={`flex items-center rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
-                                  selected ? "border-primary/40 bg-primary/8" : "border-white/70 bg-white/60 hover:bg-white"
+                                className={`rounded-2xl border px-3 py-2.5 text-left transition-all active:scale-[0.98] ${
+                                  selected
+                                    ? "border-primary/50 bg-linear-to-br from-primary/12 to-teal-400/10 shadow-[0_14px_34px_-26px_rgba(13,38,76,0.9)]"
+                                    : "border-white/70 bg-white/65 hover:border-primary/30 hover:bg-white"
                                 }`}
                               >
-                                <span className="tabular-nums text-foreground">
-                                  {n}x de {brl(perInstallment)}
-                                </span>
+                                <span className={`block text-[11px] font-semibold uppercase tracking-wide ${selected ? "text-primary" : "text-muted-foreground"}`}>{n}x</span>
+                                <span className="block truncate text-sm font-bold tabular-nums text-foreground">{brl(perInstallment)}</span>
                               </button>
                             );
                           })}
                         </div>
                         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                          O total com a taxa da operadora será exibido no resumo do pedido. No Pix o total permanece {brl(total)}.
+                          O total com a taxa da operadora aparece no resumo. No Pix o total permanece {brl(total)}.
                         </p>
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/70 bg-primary/5 p-4">
+                  <div className="mt-6 flex items-start gap-3 rounded-[20px] border border-primary/15 bg-linear-to-r from-primary/8 to-teal-400/8 p-4">
                     <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      Você não precisa informar dados de pagamento aqui. Após revisar o pedido, vamos direcionar você para o WhatsApp para finalizar o atendimento.
+                      Não pedimos dados de pagamento aqui. Após revisar o pedido, você é direcionado ao WhatsApp para concluir o atendimento.
                     </p>
                   </div>
 
@@ -664,129 +731,158 @@ function CheckoutPage() {
               )}
 
               {step === 4 && (
-                <Card>
-                  <StepTitle title="Confira seu pedido" subtitle="Revise seus dados antes de finalizar." icon={ShieldCheck} />
+                <Card accent="blue">
+                  <StepTitle eyebrow="Etapa 4" title="Confira seu pedido" subtitle="Revise tudo antes de finalizar pelo WhatsApp." icon={ShieldCheck} />
 
-                  <div className="mt-6 space-y-6">
+                  <div className="mt-7 space-y-4">
                     <ReviewBlock title="Produtos">
                       <ul className="space-y-3">
                         {lines.map((l) => (
                           <li key={l.key} className="flex items-center gap-3">
-                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-white/70">
+                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-linear-to-br from-white to-slate-50">
                               {l.product.image ? (
                                 <img src={l.product.image} alt={l.product.name} loading="lazy" className="h-full w-full object-cover" />
                               ) : null}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-foreground">{l.product.name}</p>
+                              <p className="truncate text-sm font-semibold text-foreground">{l.product.name}</p>
                               <p className="text-xs text-muted-foreground">
                                 {l.variant === "box" ? "Caixa" : "Ampola"} · {l.qty} {l.qty === 1 ? "unidade" : "unidades"}
                               </p>
                             </div>
-                            <span className="shrink-0 text-sm font-semibold tabular-nums">{brl(l.unitPrice * l.qty)}</span>
+                            <span className="shrink-0 text-sm font-bold tabular-nums">{brl(l.unitPrice * l.qty)}</span>
                           </li>
                         ))}
                       </ul>
                     </ReviewBlock>
 
-                    <ReviewBlock title="Seus dados" onEdit={() => goTo(1)}>
-                      <dl className="space-y-1 text-sm text-muted-foreground">
-                        <div><span className="text-foreground">{name}</span></div>
-                        <div>{email}</div>
-                        <div>{phone}</div>
-                      </dl>
-                    </ReviewBlock>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <ReviewBlock title="Seus dados" onEdit={() => goTo(1)}>
+                        <dl className="space-y-1 text-sm text-muted-foreground">
+                          <div className="font-semibold text-foreground">{name}</div>
+                          <div className="truncate">{email}</div>
+                          <div>{phone}</div>
+                        </dl>
+                      </ReviewBlock>
 
-                    <ReviewBlock title="Endereço" onEdit={() => goTo(2)}>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {street}, {number}{complement ? ` - ${complement}` : ""}<br />
-                        {district} — {city}/{uf}<br />
-                        CEP {cep}
-                      </p>
-                    </ReviewBlock>
+                      <ReviewBlock title="Endereço" onEdit={() => goTo(2)}>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          {street}, {number}{complement ? ` - ${complement}` : ""}<br />
+                          {district} — {city}/{uf}<br />
+                          CEP {cep}
+                        </p>
+                      </ReviewBlock>
 
-                    <ReviewBlock title="Entrega" onEdit={() => goTo(3)}>
-                      <div className="flex items-center justify-between gap-3 text-sm">
-                        <div className="min-w-0">
-                          <p className="text-foreground">{shippingLabel}</p>
-                          <p className="text-xs text-muted-foreground">{shippingEta}</p>
+                      <ReviewBlock title="Entrega" onEdit={() => goTo(3)}>
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <div className="min-w-0">
+                            <p className="font-medium text-foreground">{shippingLabel}</p>
+                            <p className="text-xs text-muted-foreground">{shippingEta}</p>
+                          </div>
+                          <span className="shrink-0 font-bold tabular-nums">{shippingPriceLabel}</span>
                         </div>
-                        <span className="shrink-0 font-semibold tabular-nums">{shippingPriceLabel}</span>
-                      </div>
-                    </ReviewBlock>
+                      </ReviewBlock>
 
-                    <ReviewBlock title="Pagamento" onEdit={() => goTo(3)}>
-                      <p className="text-sm text-muted-foreground">{isCredit ? `Cartão de crédito · ${installments}x de ${brl(installmentValue)}` : "Pix"}</p>
-                    </ReviewBlock>
+                      <ReviewBlock title="Pagamento" onEdit={() => goTo(3)}>
+                        <p className="text-sm text-muted-foreground">
+                          {isCredit ? `Cartão de crédito · ${installments}x de ${brl(installmentValue)}` : "Pix · sem taxas"}
+                        </p>
+                      </ReviewBlock>
+                    </div>
 
-                    <div className="rounded-2xl border border-white/70 bg-white/70 p-5 backdrop-blur-xl">
+                    <div className="relative overflow-hidden rounded-[22px] border border-primary/20 bg-linear-to-br from-primary/10 via-white/70 to-teal-400/10 p-5 backdrop-blur-xl">
                       <div className="space-y-2 text-sm">
                         <Row label="Subtotal" value={brl(subtotal)} />
                         <Row label="Frete" value={shippingPriceLabel} />
                         {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
                         {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
                       </div>
-                      <div className="mt-4 flex items-end justify-between border-t border-border/60 pt-4">
-                        <span className="text-sm font-medium text-muted-foreground">Total</span>
-                        <span className="text-2xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
+                      <div className="mt-4 flex items-end justify-between border-t border-primary/15 pt-4">
+                        <span className="text-sm font-semibold text-muted-foreground">Total</span>
+                        <span className="font-display text-[28px] font-bold leading-none tabular-nums text-foreground">{brl(payableTotal)}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
+                  <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
                     <Button variant="ghost" onClick={() => goTo(3)} className="h-12 rounded-full border border-white/70 bg-white/60 font-medium backdrop-blur-xl hover:bg-white sm:w-32">Voltar</Button>
                     {!session && !authLoading ? (
                       <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="h-12 flex-1 rounded-full border-primary/30 bg-white/70 font-semibold backdrop-blur-xl">
                         Entrar / criar conta
                       </Button>
                     ) : (
-                      <Button onClick={submit} disabled={busy} className="h-12 flex-1 rounded-full bg-linear-to-r from-primary to-teal-500 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-95">
+                      <Button onClick={submit} disabled={busy} className="group h-13 flex-1 rounded-full bg-linear-to-r from-primary via-sky-500 to-teal-500 py-3.5 text-base font-bold text-primary-foreground shadow-[0_20px_45px_-20px_rgba(8,112,201,0.8)] transition-transform hover:-translate-y-0.5 hover:opacity-95">
                         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-2 h-4 w-4" />}
                         Finalizar pelo WhatsApp
                       </Button>
                     )}
                   </div>
+
+                  <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+                    <Lock className="h-3 w-3" /> Você confirma tudo com nosso time antes de qualquer pagamento
+                  </p>
                 </Card>
               )}
             </div>
 
             {/* Resumo lateral (desktop) */}
             <aside className="hidden lg:block">
-              <div className="sticky top-28 overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-6 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl">
-                <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-foreground">Resumo do pedido</h2>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                    {itemCount} {itemCount === 1 ? "item" : "itens"}
-                  </span>
+              <div className="sticky top-8 space-y-4">
+                <div className="relative overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-6 shadow-[0_40px_100px_-52px_rgba(13,38,76,0.6)] backdrop-blur-xl">
+                  <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/50 to-transparent" />
+                  <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
+
+                  <div className="relative flex items-center justify-between">
+                    <h2 className="font-display text-base font-bold text-foreground">Resumo do pedido</h2>
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                      {itemCount} {itemCount === 1 ? "item" : "itens"}
+                    </span>
+                  </div>
+
+                  <ul className="relative mt-5 max-h-60 space-y-3 overflow-y-auto pr-1">
+                    {lines.map((l) => (
+                      <li key={l.key} className="flex items-center gap-3">
+                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/70 bg-linear-to-br from-white to-slate-50">
+                          {l.product.image ? <img src={l.product.image} alt={l.product.name} loading="lazy" className="h-full w-full object-cover" /> : null}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[13px] font-medium text-foreground">{l.product.name}</p>
+                          <p className="text-[11px] text-muted-foreground">{l.variant === "box" ? "Caixa" : "Ampola"} · {l.qty}x</p>
+                        </div>
+                        <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">{brl(l.unitPrice * l.qty)}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="relative mt-5 space-y-2 border-t border-border/50 pt-4 text-sm">
+                    <Row label="Subtotal" value={brl(subtotal)} />
+                    <Row label="Frete" value={shippingPriceLabel} />
+                    {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
+                    {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
+                  </div>
+
+                  <div className="relative mt-4 flex items-end justify-between rounded-2xl bg-linear-to-r from-primary/10 to-teal-400/10 px-4 py-3">
+                    <span className="text-sm font-semibold text-muted-foreground">Total</span>
+                    <span className="font-display text-2xl font-bold leading-none tabular-nums text-foreground">{brl(payableTotal)}</span>
+                  </div>
+
+                  <p className="relative mt-4 flex items-center justify-center gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                    <Lock className="h-3 w-3" /> Finalização segura pelo WhatsApp
+                  </p>
                 </div>
 
-                <ul className="mt-4 max-h-56 space-y-2.5 overflow-y-auto text-sm">
-                  {lines.map((l) => (
-                    <li key={l.key} className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 text-muted-foreground">
-                        <span className="mr-1.5 text-foreground">{l.qty}x</span>{l.displayName}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-foreground">{brl(l.unitPrice * l.qty)}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm">
-                  <Row label="Subtotal" value={brl(subtotal)} />
-                  <Row label="Frete" value={shippingPriceLabel} />
-                  {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
-                  {isCredit && <Row label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
+                <div className="rounded-[22px] border border-white/70 bg-white/65 p-4 backdrop-blur-xl">
+                  <ul className="space-y-2.5">
+                    {trust.map((t) => (
+                      <li key={t.label} className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <t.icon className="h-3.5 w-3.5" />
+                        </span>
+                        {t.label}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                <div className="mt-4 flex items-end justify-between border-t border-border/60 pt-4">
-                  <span className="text-sm font-medium text-muted-foreground">Total</span>
-                  <span className="text-xl font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
-                </div>
-
-                <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                  <Lock className="h-3 w-3" /> Finalização segura pelo WhatsApp
-                </p>
               </div>
             </aside>
           </div>
@@ -796,19 +892,19 @@ function CheckoutPage() {
       {/* Resumo compacto (mobile) */}
       {lines.length > 0 && (
         <>
-          <div className="h-20 lg:hidden" />
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-white/85 shadow-[0_-20px_60px_-40px_rgba(13,38,76,0.5)] backdrop-blur-xl lg:hidden">
+          <div className="h-24 lg:hidden" />
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-white/90 shadow-[0_-24px_70px_-40px_rgba(13,38,76,0.7)] backdrop-blur-xl lg:hidden">
             {mobileSummary && (
-              <div className="max-h-[45vh] overflow-y-auto border-b border-border/60 px-4 py-3 text-sm">
+              <div className="max-h-[45vh] overflow-y-auto border-b border-border/50 px-4 py-3 text-sm">
                 <ul className="space-y-2">
                   {lines.map((l) => (
                     <li key={l.key} className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 text-muted-foreground"><span className="mr-1.5 text-foreground">{l.qty}x</span>{l.displayName}</span>
+                      <span className="min-w-0 text-muted-foreground"><span className="mr-1.5 font-semibold text-foreground">{l.qty}x</span>{l.displayName}</span>
                       <span className="shrink-0 tabular-nums text-foreground">{brl(l.unitPrice * l.qty)}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-3 space-y-1.5 border-t border-border/60 pt-3">
+                <div className="mt-3 space-y-1.5 border-t border-border/50 pt-3">
                   <Row label="Subtotal" value={brl(subtotal)} />
                   <Row label="Frete" value={shippingPriceLabel} />
                   {isCredit && creditSurcharge > 0 && <Row label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />}
@@ -821,13 +917,14 @@ function CheckoutPage() {
               type="button"
               onClick={() => setMobileSummary((v) => !v)}
               aria-expanded={mobileSummary}
-              className="flex w-full items-center justify-between px-4 py-3 text-left"
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
             >
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                Resumo do pedido · {itemCount} {itemCount === 1 ? "item" : "itens"}
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <ShoppingBag className="h-3.5 w-3.5 text-primary" />
+                <span className="truncate">Resumo · {itemCount} {itemCount === 1 ? "item" : "itens"}</span>
+                <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
               </span>
-              <span className="text-base font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
+              <span className="shrink-0 font-display text-lg font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
             </button>
           </div>
         </>
@@ -839,29 +936,51 @@ function CheckoutPage() {
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-12 rounded-2xl bg-white/70 text-[15px] transition-all focus:bg-white focus-visible:ring-4 focus-visible:ring-primary/10 ${
-    invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-border/60 focus:border-primary/50"
+  `h-12 rounded-2xl border bg-white/70 pl-10 text-[15px] transition-all placeholder:text-muted-foreground/50 focus:bg-white focus-visible:ring-4 focus-visible:ring-primary/12 ${
+    invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-border/50 focus:border-primary/50"
   }`;
 
-function Card({ children }: { children: React.ReactNode }) {
+const ACCENTS: Record<string, string> = {
+  blue: "from-primary/45",
+  teal: "from-teal-400/45",
+  indigo: "from-indigo-400/45",
+};
+
+function Card({ children, accent = "blue" }: { children: React.ReactNode; accent?: "blue" | "teal" | "indigo" }) {
   return (
-    <section className="relative overflow-hidden rounded-[26px] border border-white/70 bg-white/85 p-7 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl sm:p-10">
-      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
-      {children}
+    <section className="relative overflow-hidden rounded-[28px] border border-white/70 bg-white/85 p-6 shadow-[0_40px_100px_-52px_rgba(13,38,76,0.6)] backdrop-blur-xl sm:p-9">
+      <div className={`absolute inset-x-0 top-0 h-px bg-linear-to-r ${ACCENTS[accent]} via-transparent to-transparent`} />
+      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/45 to-transparent" />
+      <div className="pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full bg-primary/8 blur-3xl" />
+      <div className="relative">{children}</div>
     </section>
   );
 }
 
-function StepTitle({ title, subtitle, icon: Icon }: { title: string; subtitle: string; icon: React.ElementType }) {
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{children}</p>;
+}
+
+function StepTitle({ eyebrow, title, subtitle, icon: Icon }: { eyebrow: string; title: string; subtitle: string; icon: React.ElementType }) {
   return (
-    <div className="flex min-w-0 items-start gap-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
-        <Icon className="h-4.5 w-4.5" />
+    <div className="flex min-w-0 items-start gap-3.5">
+      <span className="relative mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-sky-500 text-primary-foreground shadow-lg shadow-primary/25">
+        <Icon className="h-5 w-5" />
       </span>
       <div className="min-w-0">
-        <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-[22px]">{title}</h2>
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">{eyebrow}</p>
+        <h2 className="mt-0.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
       </div>
+    </div>
+  );
+}
+
+function InputWrap({ icon: Icon, invalid, children }: { icon: React.ElementType; invalid: boolean; children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <Icon className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${invalid ? "text-destructive" : "text-muted-foreground/60"}`} />
+      {children}
     </div>
   );
 }
@@ -872,11 +991,11 @@ function Field({ id, label, hint, error, children }: {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="ml-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</Label>
+        <Label htmlFor={id} className="ml-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</Label>
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
-      {error && <p className="text-xs font-medium text-destructive" role="alert">{error}</p>}
+      {error && <p className="ml-1 text-xs font-semibold text-destructive" role="alert">{error}</p>}
     </div>
   );
 }
@@ -887,14 +1006,16 @@ function StepActions({ onBack, onNext }: { onBack?: () => void; onNext: () => vo
       {onBack && (
         <Button variant="ghost" onClick={onBack} className="h-12 rounded-full border border-white/70 bg-white/60 font-medium backdrop-blur-xl hover:bg-white sm:w-32">Voltar</Button>
       )}
-      <Button onClick={onNext} className="h-12 flex-1 rounded-full bg-linear-to-r from-primary to-teal-500 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-95">Continuar</Button>
+      <Button onClick={onNext} className="h-12 flex-1 rounded-full bg-linear-to-r from-primary via-sky-500 to-teal-500 text-base font-bold text-primary-foreground shadow-[0_20px_45px_-22px_rgba(8,112,201,0.85)] transition-transform hover:-translate-y-0.5 hover:opacity-95">
+        Continuar
+      </Button>
     </div>
   );
 }
 
-function OptionCard({ selected, onSelect, icon: Icon, title, description, right }: {
+function OptionCard({ selected, onSelect, icon: Icon, title, description, right, highlight }: {
   selected: boolean; onSelect: () => void; icon: React.ElementType;
-  title: string; description: string; right?: string;
+  title: string; description: string; right?: string; highlight?: boolean;
 }) {
   return (
     <button
@@ -902,20 +1023,24 @@ function OptionCard({ selected, onSelect, icon: Icon, title, description, right 
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left backdrop-blur-xl transition-all ${
+      className={`flex w-full items-center gap-3 rounded-[20px] border p-4 text-left backdrop-blur-xl transition-all active:scale-[0.99] ${
         selected
-          ? "border-primary/40 bg-primary/8 shadow-[0_18px_45px_-32px_rgba(13,38,76,0.6)]"
-          : "border-white/70 bg-white/70 hover:border-primary/30 hover:bg-white"
+          ? "border-primary/45 bg-linear-to-r from-primary/10 to-teal-400/8 shadow-[0_22px_50px_-34px_rgba(13,38,76,0.9)]"
+          : "border-white/70 bg-white/70 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-white"
       }`}
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary/15 text-primary" : "bg-primary/5 text-muted-foreground"}`}>
-        <Icon className="h-4 w-4" />
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${selected ? "bg-linear-to-br from-primary to-sky-500 text-primary-foreground shadow-md shadow-primary/25" : "bg-primary/8 text-primary/70"}`}>
+        <Icon className="h-4.5 w-4.5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-foreground">{title}</span>
+        <span className="block truncate text-sm font-semibold text-foreground">{title}</span>
         <span className="block truncate text-xs text-muted-foreground">{description}</span>
       </span>
-      {right && <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{right}</span>}
+      {right && (
+        <span className={`shrink-0 text-sm font-bold tabular-nums ${highlight && (right === "Grátis" || right === "Sem juros") ? "text-emerald-600" : "text-foreground"}`}>
+          {right}
+        </span>
+      )}
       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${selected ? "border-primary bg-primary" : "border-border/60"}`}>
         {selected && <Check className="h-3 w-3 text-primary-foreground" />}
       </span>
@@ -925,11 +1050,11 @@ function OptionCard({ selected, onSelect, icon: Icon, title, description, right 
 
 function ReviewBlock({ title, onEdit, children }: { title: string; onEdit?: () => void; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/70 bg-white/55 p-5 backdrop-blur-xl">
+    <div className="rounded-[20px] border border-white/70 bg-white/60 p-5 backdrop-blur-xl transition-colors hover:bg-white/80">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>
         {onEdit && (
-          <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+          <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/15">
             <Pencil className="h-3 w-3" /> Editar
           </button>
         )}
@@ -943,7 +1068,8 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-muted-foreground">{label}</span>
-      <span className="tabular-nums text-foreground">{value}</span>
+      <span className="font-medium tabular-nums text-foreground">{value}</span>
     </div>
   );
 }
+
