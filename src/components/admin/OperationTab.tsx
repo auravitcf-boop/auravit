@@ -31,7 +31,7 @@ import {
   useOrderMutations, useOrderOperationMutations, useRealtimeOperations,
 } from "@/hooks/useDb";
 
-const METHODS: PaymentMethod[] = ["pix", "cartao", "dinheiro", "debito"];
+const METHODS: PaymentMethod[] = ["pix", "cartao", "debito"];
 
 function isToday(ts: number) {
   const d = new Date(ts);
