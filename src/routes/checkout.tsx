@@ -392,9 +392,9 @@ function CheckoutPage() {
           <ol className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground sm:justify-start sm:gap-3">
             {["Dados", "Endereço", "Pagamento"].map((label, i) => (
               <li key={label} className="flex min-w-0 items-center gap-2">
-                <span className="brand-gradient flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-[0_6px_14px_-6px_rgba(8,112,201,0.9)]">{i + 1}</span>
+                <span className="brand-gradient-animated flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-[0_8px_18px_-6px_rgba(8,112,201,0.95)]">{i + 1}</span>
                 <span className="truncate text-foreground/70">{label}</span>
-                {i < 2 && <span className="hidden h-[2px] w-8 rounded-full bg-gradient-to-r from-primary/40 to-teal-400/40 sm:block" />}
+                {i < 2 && <span className="hidden h-[2px] w-8 rounded-full bg-gradient-to-r from-primary/50 via-cyan-400/50 to-teal-400/50 sm:block" />}
               </li>
             ))}
           </ol>
@@ -403,14 +403,15 @@ function CheckoutPage() {
 
       <main className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
         <div className="glass-surface relative overflow-hidden rounded-3xl p-6 sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.35),transparent_65%)] blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(8,112,201,0.28),transparent_65%)] blur-2xl" />
+          <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.45),transparent_60%)] blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.32),transparent_60%)] blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.16),transparent_65%)] blur-3xl" />
           <div className="relative">
-            <span className="brand-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-[0_10px_24px_-14px_rgba(8,112,201,0.95)]">
+            <span className="brand-gradient-animated inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-[0_12px_28px_-14px_rgba(8,112,201,0.95)]">
               <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Quase lá! <span className="brand-text">Vamos finalizar?</span>
+              Quase lá! <span className="brand-text-animated">Vamos finalizar?</span>
             </h1>
             <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
               Leva menos de 2 minutos. Confirme seus dados, escolha a entrega e a forma de pagamento — o resto a gente cuida por você no WhatsApp.
@@ -521,7 +522,7 @@ function CheckoutPage() {
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_-14px_rgba(8,112,201,0.95)]">
+                        <span className="brand-gradient-animated flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_12px_26px_-14px_rgba(8,112,201,0.95)]">
                           <Truck className="h-4 w-4" />
                         </span>
                         <span className="min-w-0">
@@ -543,7 +544,7 @@ function CheckoutPage() {
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-3">
-                          <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_-14px_rgba(8,112,201,0.95)]">
+                          <span className="brand-gradient-animated flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_12px_26px_-14px_rgba(8,112,201,0.95)]">
                             <MapPin className="h-4 w-4" />
                           </span>
                           <span className="min-w-0">
@@ -634,12 +635,13 @@ function CheckoutPage() {
 
             <aside className="hidden lg:block">
               <div className="sticky top-[132px] max-h-[calc(100vh-152px)] overflow-hidden">
-                <div className="glass-strong relative flex max-h-[calc(100vh-152px)] flex-col overflow-hidden rounded-3xl">
-                  <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-[radial-gradient(420px_150px_at_20%_100%,rgba(8,112,201,0.16),transparent_70%)]" />
+                <div className="glass-strong relative flex max-h-[calc(100vh-152px)] flex-col overflow-hidden rounded-3xl shadow-[0_32px_80px_-36px_rgba(8,112,201,0.35)]">
+                  <div className="pointer-events-none absolute inset-x-0 -top-24 h-48 bg-[radial-gradient(480px_180px_at_20%_100%,rgba(37,99,235,0.22),transparent_70%)]" />
+                  <div className="pointer-events-none absolute inset-x-0 -top-24 h-48 bg-[radial-gradient(360px_140px_at_80%_100%,rgba(45,212,191,0.18),transparent_70%)]" />
 
                   <div className="relative flex items-center justify-between border-b border-white/60 px-6 pb-4 pt-6">
                     <h2 className="font-display text-base font-bold text-foreground">Resumo do pedido</h2>
-                    <span className="brand-gradient rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <span className="brand-gradient-animated rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-[0_8px_20px_-10px_rgba(8,112,201,0.95)]">
                       {itemCount} {itemCount === 1 ? "item" : "itens"}
                     </span>
                   </div>
@@ -675,7 +677,7 @@ function CheckoutPage() {
                     <div className="brand-gradient-soft mt-3 flex items-end justify-between rounded-2xl px-4 py-3 ring-1 ring-primary/15">
                       <span className="text-sm font-semibold text-foreground/70">Total</span>
                       <div className="text-right">
-                        <span className="brand-text font-display text-2xl font-bold tabular-nums">{brl(payableTotal)}</span>
+                        <span className="brand-text-animated font-display text-2xl font-bold tabular-nums">{brl(payableTotal)}</span>
                         {isCredit && (
                           <p className="text-[11px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>
                         )}
@@ -745,7 +747,7 @@ function CheckoutPage() {
                     Total · {itemCount} {itemCount === 1 ? "item" : "itens"}
                     <ChevronDown className={`h-3 w-3 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
                   </p>
-                  <p className="brand-text font-display text-lg font-bold tabular-nums">{brl(payableTotal)}</p>
+                  <p className="brand-text-animated font-display text-lg font-bold tabular-nums">{brl(payableTotal)}</p>
                   {isCredit && <p className="text-[10px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>}
                 </div>
               </button>
@@ -773,7 +775,7 @@ function SectionHeader({ step, title, description, icon: Icon }: {
 }) {
   return (
     <div className="flex items-start gap-3 border-b border-primary/10 pb-4">
-      <span className="brand-gradient relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_14px_28px_-16px_rgba(8,112,201,0.95)]">
+      <span className="brand-gradient-animated relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-[0_16px_32px_-16px_rgba(8,112,201,0.95)]">
         <Icon className="h-4.5 w-4.5" />
         <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-primary ring-1 ring-primary/20">
           {step}
