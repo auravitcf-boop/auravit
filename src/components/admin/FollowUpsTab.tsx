@@ -468,39 +468,81 @@ function ManageTemplatesDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="admin-shell-content max-w-lg border border-[#282D33] bg-[#15171A]">
-          <DialogHeader className="border-b border-[#282D33] p-6">
-            <DialogTitle className="text-white">Modelos de mensagem</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2 p-6">
-            {templates.map((t) => (
-              <div key={t.id} className="rounded-lg border border-[#282D33] bg-[#191D22] p-4 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white">{t.name}</div>
-                  <div className="mt-0.5 line-clamp-2 text-[12px] text-[#A7ADB5]">{t.message}</div>
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button size="sm" variant="ghost" className="hover:bg-[#282D33] text-[#A7ADB5] hover:text-white" onClick={() => onEdit(t)}>
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    size="sm" variant="ghost"
-                    className="text-rose-500 hover:text-rose-400 hover:bg-rose-500/10"
-                    onClick={() => onDelete(t.id)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
+      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Settings2 className="h-5 w-5" />
+            </div>
+            Modelos de Mensagem
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="max-h-[60vh] overflow-y-auto px-6 py-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+          {templates.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#1B1E22] border border-dashed border-[#282D33]">
+                <MessageCircle className="h-8 w-8 text-[#A7ADB5]/20" />
               </div>
-            ))}
-          </div>
-          <DialogFooter className="border-t border-[#282D33] p-6 flex-row justify-between sm:justify-between">
-            <Button variant="ghost" size="sm" className="text-[#A7ADB5] hover:text-white" onClick={onReset}>Restaurar padrões</Button>
-            <Button size="sm" className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4" onClick={onNew}>
-              <Plus className="mr-1 h-4 w-4" /> Novo modelo
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+              <p className="text-sm text-[#A7ADB5]">Nenhum modelo cadastrado.</p>
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {templates.map((t) => (
+                <div 
+                  key={t.id} 
+                  className="group relative rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4 transition-all hover:bg-[#1B1E22]/60 hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-bold text-white transition-colors group-hover:text-primary">
+                        {t.name}
+                      </h4>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#A7ADB5]">
+                        {t.message}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-8 w-8 p-0 text-[#A7ADB5] hover:bg-[#282D33] hover:text-white"
+                        onClick={() => onEdit(t)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 w-8 p-0 text-rose-500 hover:bg-rose-500/10 hover:text-rose-400"
+                        onClick={() => onDelete(t.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <Button 
+            variant="ghost" 
+            className="h-10 text-[11px] font-bold uppercase tracking-wider text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-lg border border-[#282D33]" 
+            onClick={onReset}
+          >
+            Restaurar Padrões
+          </Button>
+          <Button 
+            className="h-10 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+            onClick={onNew}
+          >
+            <Plus className="mr-1.5 h-4 w-4" /> Novo Modelo
+          </Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -524,53 +566,77 @@ function TemplateEditorDialog({
 
   return (
     <Dialog open={!!template} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="admin-shell-content max-w-lg border border-[#282D33] bg-[#15171A]">
-        <DialogHeader className="border-b border-[#282D33] p-6">
-          <DialogTitle className="text-white">
-            {template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}
+      <DialogContent className="admin-shell-content max-w-lg overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+        <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Pencil className="h-5 w-5" />
+            </div>
+            {template && templateIsExisting(template) ? "Editar Modelo" : "Novo Modelo"}
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 p-6">
-          <div className="space-y-1.5">
-            <Label className="text-[#A7ADB5]">Nome</Label>
-            <Input 
-              value={name} 
-              onChange={(e) => setName(e.target.value)} 
-              placeholder="Ex.: Reposição de tratamento" 
-              className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] transition-colors"
-            />
+
+        <div className="space-y-6 px-6 py-6">
+          <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Identificação do Modelo</Label>
+              <Input 
+                value={name} 
+                onChange={(e) => setName(e.target.value)} 
+                placeholder="Ex.: Reposição de tratamento" 
+                className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all"
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-[#A7ADB5]">Mensagem</Label>
-            <Textarea 
-              rows={5} 
-              value={message} 
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Olá {primeiro_nome}, ..." 
-              className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] transition-colors resize-none"
-            />
-            <p className="mt-1 text-[11px] text-[#A7ADB5]">
-              Use variáveis entre chaves. Clique para inserir:
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {TEMPLATE_VARS.map((v) => (
-                <button
-                  key={v.key} 
-                  type="button" 
-                  onClick={() => insertVar(v.key)}
-                  className="rounded border border-[#282D33] bg-[#1B1E22] px-2 py-0.5 text-[10px] text-[#A7ADB5] hover:border-[#3B82F6] hover:text-white transition-all"
-                  title={v.label}
-                >
-                  {`{${v.key}}`}
-                </button>
-              ))}
+
+          <div className="space-y-4 rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Corpo da Mensagem</Label>
+                <div className="text-[10px] font-medium text-[#A7ADB5]">Use variáveis para personalizar</div>
+              </div>
+              <Textarea 
+                rows={6} 
+                value={message} 
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Olá {primeiro_nome}, como está o seu tratamento?" 
+                className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none min-h-[120px] leading-relaxed transition-all"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Variáveis Disponíveis</p>
+              <div className="flex flex-wrap gap-1.5">
+                {TEMPLATE_VARS.map((v) => (
+                  <button
+                    key={v.key} 
+                    type="button" 
+                    onClick={() => insertVar(v.key)}
+                    className="flex items-center gap-1 rounded-md border border-[#282D33] bg-[#121519] px-2.5 py-1 text-[10px] font-bold text-[#A7ADB5] hover:border-primary hover:text-white hover:bg-primary/5 transition-all active:scale-95"
+                    title={v.label}
+                  >
+                    <Plus className="h-2.5 w-2.5" />
+                    {`{${v.key}}`}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-        <DialogFooter className="border-t border-[#282D33] p-6">
-          <Button variant="ghost" className="text-[#A7ADB5] hover:text-white" onClick={onClose}>Cancelar</Button>
-          <Button className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6" onClick={() => template && onSave({ ...template, name, message })}>
-            Salvar
+
+        <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+          <Button 
+            variant="ghost" 
+            className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]" 
+            onClick={onClose}
+          >
+            Cancelar
+          </Button>
+          <Button 
+            className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+            onClick={() => template && onSave({ ...template, name, message })}
+          >
+            Salvar Modelo
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,7 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Admin/follow-ups refazer do zero o formulário novo follow-up
- * 
- * Deixando funcional e com tema charcoal
+ * Execute esta instrucao no projeto: Em admin/follow-ups refazer do zero o Modelos de mensagem com o tema charcoal
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
