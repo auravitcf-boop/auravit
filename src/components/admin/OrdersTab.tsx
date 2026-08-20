@@ -993,7 +993,7 @@ function OrderFormDialog({
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
                             </Label>
-                            <span className="num text-xs font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
+                            <span className="num text-xs font-bold text-[text-foreground]">{brl(deliveryFee)}</span>
                           </div>
                           <div className="flex gap-2">
                             <Input 
@@ -1099,11 +1099,11 @@ function OrderFormDialog({
                         <div className="rounded-xl border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[var(--muted-foreground)]">Subtotal</span>
-                            <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
+                            <span className="num font-bold text-[text-foreground]">{brl(totals.subtotal)}</span>
                           </div>
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-[var(--muted-foreground)]">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                            <span className="num font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
+                            <span className="num font-bold text-[text-foreground]">{brl(deliveryFee)}</span>
                           </div>
                           
                           <div className="pt-4 border-t border-white/5 space-y-4">
@@ -1143,7 +1143,7 @@ function OrderFormDialog({
                             )}
 
                             {totals.discountAmount > 0 && (
-                              <div className="flex items-center justify-between text-sm text-[#ff4d4d]">
+                              <div className="flex items-center justify-between text-sm text-[var(--destructive)]">
                                 <span>Desconto aplicado</span>
                                 <span className="num font-bold">-{brl(totals.discountAmount)}</span>
                               </div>
