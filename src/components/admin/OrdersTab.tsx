@@ -271,7 +271,7 @@ export function OrdersTab() {
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
                             <StatusBadge status={o.status} className="scale-90 origin-right !rounded-md" />
-                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8b9198]">
+                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-muted-foreground">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
                           </div>
@@ -280,15 +280,15 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center justify-between border-t border-border/50 pt-3">
                           <div className="num text-xs font-bold text-foreground">
                             {brl(o.total)}
-                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-white/40">−{brl(o.discountAmount)}</span>}
+                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-muted-foreground/60">−{brl(o.discountAmount)}</span>}
                           </div>
-                          <div className="num text-[10px] font-medium text-white/60">
+                          <div className="num text-[10px] font-medium text-muted-foreground">
                             Lucro {brl(profit)}
                           </div>
                         </div>
 
                         {o.deliveryDate && (
-                          <div className="mt-2 text-[10px] text-white/40 italic">
+                          <div className="mt-2 text-[10px] text-muted-foreground italic">
                             Entrega {formatDeliveryLabel(o.deliveryDate)}
                           </div>
                         )}
@@ -471,11 +471,11 @@ function OrderExpanded({
     setItems((cur) => cur.map((it) => (it.id === id ? { ...it, ...patch, lineTotal: computeLineTotal({ ...it, ...patch }) } : it)));
 
   return (
-    <div className="border-t border-white/5 bg-white/[0.01] p-4 animate-in fade-in slide-in-from-top-2">
+    <div className="border-t border-border bg-card p-4 animate-in fade-in slide-in-from-top-2">
       <div className="space-y-4">
         <ul className="space-y-2">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center justify-between rounded-lg bg-white/[0.03] p-3 border border-white/5">
+            <li key={it.id} className="flex items-center justify-between rounded-lg bg-input p-3 border border-border">
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#f1f3f5]">{it.name}</div>
                 <div className="num text-[10px] text-[#8b9198]">
@@ -483,10 +483,10 @@ function OrderExpanded({
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5 rounded-lg bg-white/5 p-1">
-                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Minus className="h-3 w-3" /></button>
+                <div className="flex items-center gap-1.5 rounded-lg bg-accent p-1">
+                  <button onClick={() => patchItem(it.id!, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-input text-muted-foreground hover:text-foreground"><Minus className="h-3 w-3" /></button>
                   <span className="num w-5 text-center text-[11px] font-bold text-[#f1f3f5]">{it.quantity}</span>
-                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-white/10 text-white/40 hover:text-white"><Plus className="h-3 w-3" /></button>
+                  <button onClick={() => patchItem(it.id!, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-input text-muted-foreground hover:text-foreground"><Plus className="h-3 w-3" /></button>
                 </div>
                 <div className="num text-xs font-bold text-[#f1f3f5]">{brl(it.lineTotal || 0)}</div>
               </div>
@@ -510,7 +510,7 @@ function OrderExpanded({
           </div>
           <div className="text-right">
             <div className="num text-xs font-bold text-[#f1f3f5]">{brl(totals.total)}</div>
-            <div className="num text-[10px] font-medium text-white/60">Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
+            <div className="num text-[10px] font-medium text-muted-foreground">Lucro {brl(profit)} ({Math.round(margin * 100)}%)</div>
           </div>
         </div>
 
