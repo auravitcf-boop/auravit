@@ -302,25 +302,8 @@ function AuthPage() {
               (LGPD).
             </p>
             
-            {(mode === "login" || mode === "signup") && (
-              <button
-                type="button"
-                onClick={() => setMode("deliverer")}
-                className="mt-6 w-full text-center text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-colors uppercase tracking-[0.2em]"
-              >
-                Acesso Entregador
-              </button>
-            )}
-            
-            {mode === "deliverer" && (
-              <button
-                type="button"
-                onClick={() => setMode("login")}
-                className="mt-6 w-full text-center text-[11px] font-bold text-[#94a3b8] hover:text-[#0870C9] transition-colors uppercase tracking-[0.2em]"
-              >
-                Voltar para o Login
-              </button>
-            )}
+
+
           </div>
         </form>
       </div>
