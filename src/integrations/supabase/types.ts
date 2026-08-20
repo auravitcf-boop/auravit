@@ -1134,6 +1134,17 @@ export type Database = {
     }
     Functions: {
       can_view_route: { Args: { _route_id: string }; Returns: boolean }
+      confirm_order_by_token: {
+        Args: {
+          _address: string
+          _installments: number
+          _name: string
+          _payment_method: string
+          _phone: string
+          _token: string
+        }
+        Returns: Json
+      }
       create_order_with_items: {
         Args: { p_items: Json; p_order: Json }
         Returns: string
