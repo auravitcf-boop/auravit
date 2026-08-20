@@ -395,7 +395,7 @@ export function OrderForm({
               <div className="relative">
                 <Input 
                   type="number"
-                  className="h-9 bg-[#15171A] border-white/10 text-sm pl-7" 
+                  className="h-9 bg-[#121519] border-border text-sm pl-7" 
                   value={deliveryFee} 
                   onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                 />
@@ -404,7 +404,7 @@ export function OrderForm({
             </div>
           </div>
 
-          <div className="h-px bg-white/5" />
+          <div className="h-px bg-border/20" />
           
           <div className="flex justify-between items-end">
             <div>
@@ -421,35 +421,35 @@ export function OrderForm({
 
         {/* NOTAS */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Notas do Pedido</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Notas do Pedido</label>
           <Textarea 
             placeholder="Informações adicionais..."
-            className="bg-[#1B1E22] border-white/10 min-h-[80px] text-sm"
+            className="bg-[#121519] border-border min-h-[80px] text-sm"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>
       </div>
 
-      <div className="border-t border-white/10 p-6 flex flex-wrap justify-between items-center gap-4 bg-[#1B1E22]">
+      <div className="border-t border-border p-6 flex flex-wrap justify-between items-center gap-4 bg-card">
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Pagamento:</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pagamento:</label>
           <Select 
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-9 w-40 bg-[#15171A] border-white/10 text-xs text-[#F1F3F5] focus:ring-white/20">
+            <SelectTrigger className="h-9 w-40 bg-[#121519] border-border text-xs text-foreground focus:ring-white/20">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#1B1E22] border-white/10 text-[#F1F3F5]">
-              <SelectItem value="pix" className="focus:bg-white/10 focus:text-[#F1F3F5]">Pix</SelectItem>
-              <SelectItem value="cartao" className="focus:bg-white/10 focus:text-[#F1F3F5]">Crédito</SelectItem>
-              <SelectItem value="debito" className="focus:bg-white/10 focus:text-[#F1F3F5]">Débito</SelectItem>
+            <SelectContent className="bg-popover border-border text-foreground">
+              <SelectItem value="pix" className="focus:bg-accent focus:text-foreground">Pix</SelectItem>
+              <SelectItem value="cartao" className="focus:bg-accent focus:text-foreground">Crédito</SelectItem>
+              <SelectItem value="debito" className="focus:bg-accent focus:text-foreground">Débito</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex gap-3">
-          <Button variant="ghost" onClick={onClose} className="text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+          <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:text-foreground hover:bg-accent">Cancelar</Button>
           <Button 
             className={cn(
               "font-bold px-8 shadow-lg border",
@@ -475,34 +475,34 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-white/40 hover:bg-white/5 hover:text-white">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground border border-border">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
 
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-white/10 bg-[#1B1E22] p-2  rounded-lg shadow-2xl z-[9999]">
+      <PopoverContent align="end" className="w-80 border-border bg-popover p-2 rounded-lg shadow-2xl z-[9999]">
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b9198]" />
           <input 
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-white/10 bg-[#15171A] pl-10 pr-4 text-xs text-[#f1f3f5] rounded-xl focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
+            className="h-10 w-full border border-border bg-[#121519] pl-10 pr-4 text-xs text-foreground rounded-md focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" 
             autoFocus 
           />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {filtered.map((p) => (
-            <li key={p.id} className="rounded-xl p-2 transition hover:bg-white/5">
-              <div className="text-[11px] font-bold text-[#f1f3f5]">{p.name}</div>
+            <li key={p.id} className="rounded-lg p-2 transition hover:bg-accent">
+              <div className="text-[11px] font-bold text-foreground">{p.name}</div>
               <div className="mt-1.5 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#f1f3f5] hover:bg-white/10">
+                  className="flex-1 rounded-md bg-[#121519] border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-foreground hover:bg-accent">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-lg bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b9198] hover:bg-white/10 hover:text-[#f1f3f5]">
+                    className="flex-1 rounded-md bg-[#121519] border border-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}

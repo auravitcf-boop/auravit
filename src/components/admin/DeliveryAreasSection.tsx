@@ -66,7 +66,7 @@ export function DeliveryAreasSection() {
         <div className="grid gap-4 rounded-lg border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-2">
             <Plus className="h-4 w-4 text-[#3B82F6]" />
-            <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Adicionar Nova Cidade</h4>
+            <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Adicionar Nova Cidade</h4>
           </div>
           
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -82,7 +82,7 @@ export function DeliveryAreasSection() {
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Taxa (R$)</Label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-white/40">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                 <Input 
                   type="number" 
                   value={fee} 
@@ -111,7 +111,7 @@ export function DeliveryAreasSection() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-[#3B82F6]" />
-              <h4 className="text-[11px] font-bold uppercase tracking-widest text-white/60">Cidades Cadastradas</h4>
+              <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Cidades Cadastradas</h4>
             </div>
             <div className="relative w-48">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-[#8b9198]" />
@@ -137,10 +137,10 @@ export function DeliveryAreasSection() {
               filteredRules.map((rule) => (
                 <div 
                   key={rule.id} 
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 group hover:border-primary/30 transition-colors"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4 group hover:border-primary/20 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-[#F1F3F5]">{rule.city}</div>
+                    <div className="font-bold text-foreground">{rule.city}</div>
                     <div className="text-[10px] uppercase font-bold tracking-wider text-[#8b9198] mt-0.5">
                       {rule.fee > 0 ? `Taxa Fixa: ${brl(rule.fee)}` : "Valor a consultar"}
                     </div>
@@ -159,7 +159,7 @@ export function DeliveryAreasSection() {
                     </div>
 
                     <div className="relative w-28">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-white/40">R$</span>
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                       <Input 
                         type="number" 
                         defaultValue={rule.fee} 
@@ -186,7 +186,7 @@ export function DeliveryAreasSection() {
                           size="sm" 
                           variant="ghost" 
                           onClick={() => setConfirmId(null)} 
-                          className="h-8 text-white/40 hover:text-white text-[10px]"
+                          className="h-8 text-muted-foreground hover:text-foreground text-[10px]"
                         >
                           X
                         </Button>
