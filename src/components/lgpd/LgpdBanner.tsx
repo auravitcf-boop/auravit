@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 
 const STORAGE_KEY = "auravit:lgpd-consent:v1";
 
