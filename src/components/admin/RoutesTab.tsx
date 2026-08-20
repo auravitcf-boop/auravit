@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-md border border-border/50 bg-muted/10 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring transition-all duration-200 hover:bg-muted/20 [&>option]:bg-popover [&>option]:text-foreground";
+  "h-10 w-full rounded-lg border border-border/50 bg-muted/20 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary/20 transition-all duration-200 hover:bg-muted/30 [&>option]:bg-popover [&>option]:text-foreground";
 
 
 function extractAddress(notes?: string | null) {
@@ -178,7 +178,7 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="bg-card border border-border space-y-5 rounded-lg p-5 shadow-sm">
+        <div className="bg-card border border-border space-y-5 rounded-xl p-5 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>Entregador</Label>
@@ -189,15 +189,15 @@ export function RoutesTab() {
             </div>
             <div>
               <Label>Nome da rota</Label>
-              <Input className="bg-muted/30 border-border rounded-md" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rota Centro" />
+              <Input className="bg-muted/20 border-border rounded-lg" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rota Centro" />
             </div>
             <div>
               <Label>Data</Label>
-              <Input className="bg-muted/30 border-border rounded-md" type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
+              <Input className="bg-muted/20 border-border rounded-lg" type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-border/50 bg-muted/10 px-3 py-1.5 text-xs text-muted-foreground transition-all hover:bg-muted/20">
+          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border/50 bg-muted/10 px-3 py-1.5 text-xs text-muted-foreground transition-all hover:bg-muted/20">
             <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
             Liberar rota para o entregador
           </label>
@@ -205,21 +205,21 @@ export function RoutesTab() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold">Entregas da rota</h3>
-              <Button size="sm" className="bg-muted/30 hover:bg-muted/50 text-foreground border-border rounded-md" variant="outline" onClick={addManualStop}>
+              <Button size="sm" className="bg-muted/30 hover:bg-muted/50 text-foreground border-border rounded-lg" variant="outline" onClick={addManualStop}>
                 <Plus className="mr-1 h-3.5 w-3.5" /> Entrega manual
               </Button>
             </div>
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-md border border-border/50 bg-muted/5 p-3 transition-all hover:border-primary/10">
+                <div key={i} className="rounded-xl border border-border/50 bg-muted/5 p-3 transition-all hover:border-primary/10">
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <Input className="bg-muted/30 border-border rounded-md" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
-                    <Input className="bg-muted/30 border-border rounded-md" value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
+                    <Input className="bg-muted/20 border-border rounded-lg" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
+                    <Input className="bg-muted/20 border-border rounded-lg" value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
                   </div>
-                  <Input className="mt-2 bg-muted/30 border-border rounded-md" value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" />
+                  <Input className="mt-2 bg-muted/20 border-border rounded-lg" value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" />
                   <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                    <Input className="bg-muted/30 border-border rounded-md" type="number" step="0.01" value={s.amount}
+                    <Input className="bg-muted/20 border-border rounded-lg" type="number" step="0.01" value={s.amount}
                       onChange={(e) => patchStop(i, { amount: Number(e.target.value) })} placeholder="Valor a cobrar" />
                     <select className={selectCls} value={s.paymentMethod ?? ""}
                       onChange={(e) => patchStop(i, { paymentMethod: (e.target.value || null) as PaymentMethod | null })}>
@@ -361,8 +361,9 @@ export function RoutesTab() {
                         <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
                       )}
                     </Button>
-                    <Button size="sm" variant="ghost" className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]" onClick={() => openEdit(r.id)}>Editar</Button>
-                    <Button size="sm" variant="ghost" className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]" onClick={() => setExpanded(open ? null : r.id)}>
+                    <Button size="sm" variant="ghost" className="rounded-lg border border-border bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
+                    <Button size="sm" variant="ghost" className="rounded-lg border border-border bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>
+
                       {open ? "Ocultar" : "Ver entregas"}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => {
@@ -438,7 +439,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 <Input 
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
-                  className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                  className="h-10 bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg transition-all" 
 
                   placeholder="Ex: João" 
                 />
@@ -448,7 +449,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 <Input 
                   value={phone} 
                   onChange={(e) => setPhone(e.target.value)} 
-                  className="h-10 bg-[#121519] border-border text-foreground focus:border-primary rounded-lg transition-all" 
+                  className="h-10 bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg transition-all" 
 
                   placeholder="22999..." 
                 />
@@ -468,7 +469,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Entregadores Ativos</Label>
-              <span className="text-[10px] font-bold text-muted-foreground bg-[#121519] px-2 py-0.5 rounded-full border border-border">
+              <span className="text-[10px] font-bold text-muted-foreground bg-[bg-muted/20] px-2 py-0.5 rounded-full border border-border">
                 {deliverers.length} total
               </span>
             </div>
@@ -477,7 +478,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
               {deliverers.map((d) => (
                 <div 
                   key={d.id} 
-                  className="group flex items-center justify-between rounded-xl border border-border bg-[#121519]/30 p-3 transition-all hover:bg-accent/50"
+                  className="group flex items-center justify-between rounded-xl border border-border bg-[bg-muted/20]/30 p-3 transition-all hover:bg-accent/50"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -511,8 +512,8 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
                 </div>
               ))}
               {deliverers.length === 0 && (
-                <div className="py-10 text-center rounded-xl border border-dashed border-border bg-[#121519]/30">
-                  <UserCog className="h-8 w-8 text-[#A7ADB5]/20 mx-auto mb-2" />
+                <div className="py-10 text-center rounded-xl border border-dashed border-border bg-[bg-muted/20]/30">
+                  <UserCog className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
                   <p className="text-[11px] font-medium text-muted-foreground">Nenhum entregador cadastrado.</p>
                 </div>
               )}

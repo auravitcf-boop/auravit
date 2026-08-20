@@ -134,10 +134,10 @@ export function OrderForm({
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-muted/5 border border-border/50 p-4 rounded-md space-y-3 shadow-sm transition-all hover:border-primary/20">
+          <div className="bg-muted/10 border border-border/50 p-4 rounded-xl space-y-3 shadow-sm transition-all hover:border-primary/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Link className="h-4 w-4 text-[#3B82F6]" />
+                <Link className="h-4 w-4 text-primary" />
                 <span className="text-sm font-bold">Pedido por Link</span>
               </div>
               <button 
@@ -153,7 +153,7 @@ export function OrderForm({
                 )} />
               </button>
             </div>
-            <p className="text-[10px] text-[#A1A7AE]">
+            <p className="text-[10px] text-muted-foreground/60">
               {createViaLink 
                 ? "O cliente receberá um link para preencher seus dados e escolher o pagamento."
                 : "Você preenche todos os dados e confirma o pedido manualmente."}
@@ -173,7 +173,7 @@ export function OrderForm({
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder="Buscar por nome ou telefone..."
-                  className="pl-9 bg-muted/30 border-border rounded-md"
+                  className="pl-9 bg-muted/20 border-border rounded-lg"
                 />
                 {filteredClients.length > 0 && (
                   <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-md overflow-hidden shadow-xl max-h-60 overflow-y-auto">
@@ -190,15 +190,15 @@ export function OrderForm({
               <details className="group/new-client">
                 <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-md cursor-pointer hover:bg-muted/20 transition-all list-none">
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
-                      <Plus className="h-4 w-4 text-[#3B82F6]" />
+                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Plus className="h-4 w-4 text-primary" />
                     </div>
                     <div>
                       <div className="text-sm font-bold">Cadastrar Novo Cliente</div>
                       <div className="text-[10px] text-muted-foreground/60">Se o cliente não existir, clique aqui</div>
                     </div>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
+                  <ChevronDown className="h-4 w-4 text-muted-foreground/60 group-open/new-client:rotate-180 transition-transform" />
                 </summary>
 
                 <div className="p-6 pt-2 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -215,7 +215,8 @@ export function OrderForm({
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">WhatsApp</label>
                       <Input 
-                        className="bg-muted/30 border-border text-sm h-10" 
+                        className="bg-muted/20 border-border text-sm h-10 rounded-lg" 
+
                         placeholder="Ex: 22988367127" 
                         id="new-client-phone"
                       />
@@ -254,7 +255,7 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="bg-muted/10 border border-border/50 p-4 rounded-md flex items-center justify-between group shadow-sm transition-all hover:border-primary/20">
+            <div className="bg-muted/10 border border-border/50 p-4 rounded-xl flex items-center justify-between group shadow-sm transition-all hover:border-primary/20">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-muted/50 flex items-center justify-center">
                   <User className="h-5 w-5 text-muted-foreground/50" />
@@ -301,11 +302,11 @@ export function OrderForm({
             }} />
           </div>
           {items.map((item, idx) => (
-            <div key={idx} className="bg-muted/5 p-3 rounded-lg border border-border/50 flex items-center gap-3 group transition-all hover:border-primary/10 shadow-sm">
+            <div key={idx} className="bg-muted/5 p-3 rounded-xl border border-border/50 flex items-center gap-3 group transition-all hover:border-primary/10 shadow-sm">
               <Package className="h-4 w-4 text-muted-foreground/30" />
               <div className="flex-1">
-                <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
-                <div className="text-[10px] text-[#A1A7AE] mt-0.5">{brl(item.price)} cada</div>
+                <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-muted-foreground/60 ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
+                <div className="text-[10px] text-muted-foreground/60 mt-0.5">{brl(item.price)} cada</div>
               </div>
               
               <div className="flex items-center gap-2 bg-muted/50 rounded-lg border border-border p-1">
@@ -313,14 +314,14 @@ export function OrderForm({
                   onClick={() => {
                     setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))
                   }}
-                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
+                  className="w-6 h-6 flex items-center justify-center hover:bg-muted/20 rounded text-muted-foreground/60"
                 >-</button>
                 <span className="w-6 text-center text-xs font-bold">{item.quantity}</span>
                 <button 
                   onClick={() => {
                     setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))
                   }}
-                  className="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-[#A1A7AE]"
+                  className="w-6 h-6 flex items-center justify-center hover:bg-muted/20 rounded text-muted-foreground/60"
                 >+</button>
               </div>
 
@@ -333,7 +334,7 @@ export function OrderForm({
           ))}
           {items.length > 0 && selectedClient && !initial && (
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Método Sugerido:</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Método Sugerido:</span>
               <span className={cn(
                 "px-2 py-0.5 rounded text-[10px] font-bold uppercase",
                 shippingMethod === "motoboy" ? "bg-primary/20 text-primary" : "bg-muted/30 text-muted-foreground/60"
@@ -347,24 +348,24 @@ export function OrderForm({
 
         {/* RESUMO */}
         <div className="bg-muted/5 border border-border/50 p-4 rounded-lg space-y-4 shadow-inner">
-          <div className="flex justify-between text-xs text-[#A1A7AE]">
+          <div className="flex justify-between text-xs text-muted-foreground/60">
             <span>Subtotal</span>
             <span>{brl(totals.subtotal)}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Desconto</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Desconto</label>
               <div className="flex gap-2">
                 <div className="flex-1 relative">
                   <Input 
                     type="number"
-                    className="h-9 bg-muted/30 border-border text-sm pl-7" 
+                    className="h-9 bg-muted/20 border-border text-sm pl-7 rounded-lg" 
 
                     value={discountValue} 
                     onChange={(e) => setDiscountValue(Number(e.target.value))} 
                   />
-                  <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8b9198]">
+                  <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60">
                     {discountType === 'percent' ? <Percent className="h-3 w-3" /> : <span className="text-[10px] font-bold">R$</span>}
                   </div>
                 </div>
@@ -387,7 +388,7 @@ export function OrderForm({
                 {selectedClient && (
                   <button 
                     onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
-                    className="text-[10px] text-[#3B82F6] hover:underline flex items-center gap-1"
+                    className="text-[10px] text-[var(--primary)] hover:underline flex items-center gap-1"
                   >
                     <MapPin className="h-2.5 w-2.5" />
                     Recalcular
@@ -456,7 +457,7 @@ export function OrderForm({
             className={cn(
               "font-bold px-8 shadow-lg border",
               createViaLink 
-                ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white border-[#3B82F6]/20"
+                ? "bg-[var(--primary)] hover:bg-[var(--primary)]/90 text-white border-[var(--primary)]/20"
                 : "bg-muted text-foreground border-border hover:bg-muted/80"
             )}
             onClick={handleCreateOrder}

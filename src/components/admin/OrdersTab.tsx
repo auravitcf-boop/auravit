@@ -216,12 +216,12 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-md" />
+            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-lg" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-8 rounded-md px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
+              className={`h-8 rounded-lg px-2.5 text-[11.5px] font-semibold uppercase tracking-wider transition ${
                 filter === s ? "bg-primary text-primary-foreground"
                   : "border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
               {s === "all" ? "Todos" : LABEL[s]}
@@ -231,7 +231,7 @@ export function OrdersTab() {
         <div className="ml-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-9 bg-primary hover:opacity-90 text-primary-foreground font-bold rounded-md shadow-lg shadow-primary/10 transition-all px-6"
+            className="h-9 bg-primary hover:opacity-90 text-primary-foreground font-bold rounded-lg shadow-lg shadow-primary/10 transition-all px-6"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo pedido
           </Button>
@@ -256,11 +256,11 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-lg shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-xl shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-md bg-muted/50 border border-border font-bold text-xs text-muted-foreground">
+                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-muted/50 border border-border font-bold text-xs text-muted-foreground">
                               {o.clientName.slice(0, 1).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -271,7 +271,7 @@ export function OrdersTab() {
                             </div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right rounded-md" />
+                            <StatusBadge status={o.status} className="scale-90 origin-right rounded-lg" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-muted-foreground">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
@@ -297,25 +297,25 @@ export function OrdersTab() {
                         <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
                           <WhatsAppButton
                             phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-md border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                            className="h-9 w-9 shrink-0 rounded-lg border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                           />
                           <div className="flex items-center gap-0.5">
                             {o.origin === 'link' && o.status === 'waiting_client' && (
-                              <button onClick={() => setLinkOrder(o)} className="rounded-lg p-1.5 text-primary transition hover:bg-primary/10" title="Link do Pedido">
+                              <button onClick={() => setLinkOrder(o)} className="rounded-xl p-1.5 text-primary transition hover:bg-primary/10" title="Link do Pedido">
                                 <Link className="h-4 w-4" />
                               </button>
                             )}
                             <OrderMessageDropdown order={o} />
-                            <button onClick={() => setHistoryFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
+                            <button onClick={() => setHistoryFor(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
                               <History className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setMessageFor(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
+                            <button onClick={() => setMessageFor(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
                               <MessageSquareText className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setEditing(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
+                            <button onClick={() => setEditing(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setToDelete(o)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
+                            <button onClick={() => setToDelete(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
@@ -499,7 +499,7 @@ function OrderExpanded({
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border mt-2">
           <div className="flex items-center gap-2">
             <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-              <SelectTrigger className="h-8 w-24 border-border bg-[#121519] text-[10px] uppercase font-bold tracking-wider text-foreground"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-8 w-24 border-border bg-[bg-muted/20] text-[10px] uppercase font-bold tracking-wider text-foreground"><SelectValue /></SelectTrigger>
               <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
                 <SelectItem value="none" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Sem desc.</SelectItem>
                 <SelectItem value="amount" className="text-xs focus:bg-accent focus:text-foreground rounded-md">Valor (R$)</SelectItem>
@@ -507,7 +507,7 @@ function OrderExpanded({
               </SelectContent>
             </Select>
             {dt !== "none" && (
-              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-border bg-[#121519] text-xs text-foreground" />
+              <Input type="number" min={0} value={dv} onChange={(e) => setDv(Number(e.target.value))} className="h-8 w-20 border-border bg-[bg-muted/20] text-xs text-foreground" />
             )}
           </div>
           <div className="text-right">
@@ -787,15 +787,15 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-card border-border max-h-[92vh] max-w-3xl overflow-hidden p-0 rounded-lg shadow-2xl">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[95vw] h-[92vh] max-h-[900px]">
         <div className="flex max-h-[92vh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-border bg-card px-6 py-5">
+          <DialogHeader className="sticky top-0 z-10 border-b border-border bg-background px-6 py-5">
             <div className="flex items-center justify-between">
               <div>
                 <DialogTitle className="font-display text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
-                <p className="mt-1 text-xs text-[#8b9198]">Crie e registre um novo pedido com todos os detalhes</p>
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Crie e registre um novo pedido com todos os detalhes</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-white/10">
+              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-accent text-muted-foreground">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -810,7 +810,7 @@ function OrderFormDialog({
                 {currentStep === 0 && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     {!isEdit && (
-                      <div className="rounded-lg border border-border bg-muted/10 p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
+                      <div className="rounded-xl border border-border bg-muted/10 p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
@@ -818,7 +818,7 @@ function OrderFormDialog({
                             </div>
                             <div>
                               <div className="text-sm font-bold text-foreground">Pedido por Link</div>
-                              <div className="text-[10px] text-[#8b9198]">Enviar para o cliente preencher dados e pagar</div>
+                              <div className="text-[10px] text-[var(--muted-foreground)]">Enviar para o cliente preencher dados e pagar</div>
                             </div>
                           </div>
                           <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
@@ -833,7 +833,7 @@ function OrderFormDialog({
                       )}
                       <div className="space-y-4">
                         <div className="relative">
-                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b9198]" />
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
                           <Input 
                             placeholder="Buscar cliente por nome ou WhatsApp..." 
                             onChange={(e) => setQ(e.target.value)}
@@ -861,16 +861,16 @@ function OrderFormDialog({
                                     >
                                       <div>
                                         <div className="text-sm font-bold text-foreground">{c.name}</div>
-                                        <div className="text-[10px] text-[#8b9198]">{maskPhone(c.whatsapp)}</div>
+                                        <div className="text-[10px] text-[var(--muted-foreground)]">{maskPhone(c.whatsapp)}</div>
                                       </div>
-                                      <ChevronRight className="h-3 w-3 text-[#8b9198]" />
+                                      <ChevronRight className="h-3 w-3 text-[var(--muted-foreground)]" />
                                     </li>
                                   ))}
                                 {clients.filter(c => 
                                   c.name.toLowerCase().includes(q.toLowerCase()) || 
                                   c.whatsapp.replace(/\D/g, "").includes(q.replace(/\D/g, ""))
                                 ).length === 0 && (
-                                  <li className="px-4 py-3 text-center text-xs text-[#8b9198]">
+                                  <li className="px-4 py-3 text-center text-xs text-[var(--muted-foreground)]">
                                     Nenhum cliente encontrado
                                   </li>
                                 )}
@@ -886,44 +886,44 @@ function OrderFormDialog({
                                 <User className="h-5 w-5" />
                               </div>
                               <div>
-                                <div className="text-sm font-bold text-[#F1F3F5]">{clientName}</div>
-                                <div className="text-[10px] text-[#8b9198]">{maskPhone(clientPhone)}</div>
+                                <div className="text-sm font-bold text-[var(--foreground)]">{clientName}</div>
+                                <div className="text-[10px] text-[var(--muted-foreground)]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
                             <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">Alterar</Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
-                            <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-lg cursor-pointer hover:bg-muted/20 list-none transition-all">
+                            <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-xl cursor-pointer hover:bg-muted/20 list-none transition-all">
                               <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
+                                <div className="h-8 w-8 rounded-lg bg-[var(--primary)]/10 flex items-center justify-center">
                                   <Plus className="h-4 w-4 text-primary" />
                                 </div>
                                 <div>
                                   <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
                                 </div>
                               </div>
-                              <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
+                              <ChevronDown className="h-4 w-4 text-[var(--muted-foreground)] group-open/new-client:rotate-180 transition-transform" />
                             </summary>
                             <div className="p-6 pt-4 space-y-4 animate-in fade-in">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Nome Completo</Label>
                                   <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">WhatsApp</Label>
                                   <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                               </div>
                               {!createViaLink && (
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">CPF</Label>
                                     <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                   </div>
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">E-mail</Label>
                                     <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                   </div>
                                 </div>
@@ -965,7 +965,7 @@ function OrderFormDialog({
                           <button
                             onClick={() => setDeliveryType("motoboy")}
                             className={cn(
-                              "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
+                              "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "motoboy" 
                                 ? "border-primary bg-primary/5 text-primary" 
                                 : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
@@ -977,7 +977,7 @@ function OrderFormDialog({
                           <button
                             onClick={() => setDeliveryType("standard")}
                             className={cn(
-                              "flex flex-col items-center gap-2 rounded-lg border p-4 transition-all",
+                              "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
                               deliveryType === "standard" 
                                 ? "border-primary bg-primary/5 text-primary" 
                                 : "border-border/50 bg-muted/10 text-muted-foreground hover:bg-muted/20"
@@ -988,12 +988,12 @@ function OrderFormDialog({
                           </button>
                         </div>
 
-                        <div className="space-y-4 rounded-lg bg-muted/5 p-6 border border-border/50 shadow-inner">
+                        <div className="space-y-4 rounded-xl bg-muted/5 p-6 border border-border/50 shadow-inner">
                           <div className="flex items-center justify-between mb-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
                               {deliveryType === "motoboy" ? "Taxa de Entrega (Motoboy)" : "Taxa de Envio (Transportadora)"}
                             </Label>
-                            <span className="num text-xs font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
+                            <span className="num text-xs font-bold text-[text-foreground]">{brl(deliveryFee)}</span>
                           </div>
                           <div className="flex gap-2">
                             <Input 
@@ -1001,7 +1001,7 @@ function OrderFormDialog({
                               value={deliveryFee || ""} 
                               onChange={(e) => setDeliveryFee(Number(e.target.value))}
                               placeholder="R$ 0,00"
-                              className="h-11 flex-1 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                              className="h-11 flex-1 border-border bg-muted/20 text-foreground rounded-lg" 
                             />
                             {deliveryType === "motoboy" && (
                               <Button 
@@ -1044,7 +1044,7 @@ function OrderFormDialog({
                             <div className="space-y-4">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CEP</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">CEP</Label>
                                   <Input 
                                     value={cep} 
                                     onChange={(e) => {
@@ -1070,17 +1070,17 @@ function OrderFormDialog({
                                   />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Rua</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Rua</Label>
                                   <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Logradouro" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                               </div>
                               <div className="grid gap-4 sm:grid-cols-3">
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Número</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Número</Label>
                                   <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                                 <div className="space-y-2 sm:col-span-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Bairro</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Bairro</Label>
                                   <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                               </div>
@@ -1096,24 +1096,24 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-lg border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
+                        <div className="rounded-xl border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-[#8b9198]">Subtotal</span>
-                            <span className="num font-bold text-[#f1f3f5]">{brl(totals.subtotal)}</span>
+                            <span className="text-[var(--muted-foreground)]">Subtotal</span>
+                            <span className="num font-bold text-[text-foreground]">{brl(totals.subtotal)}</span>
                           </div>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-[#8b9198]">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                            <span className="num font-bold text-[#f1f3f5]">{brl(deliveryFee)}</span>
+                            <span className="text-[var(--muted-foreground)]">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
+                            <span className="num font-bold text-[text-foreground]">{brl(deliveryFee)}</span>
                           </div>
                           
                           <div className="pt-4 border-t border-white/5 space-y-4">
                             <div className="flex items-center justify-between">
-                              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Aplicar Desconto</Label>
+                              <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Aplicar Desconto</Label>
                               <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-                                <SelectTrigger className="h-8 w-32 border-white/10 bg-white/5 text-[10px] uppercase font-bold tracking-wider text-[#f1f3f5]">
+                                <SelectTrigger className="h-8 w-32 border-border bg-muted/20 text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg">
                                   <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-white/5 bg-[#1B1E22] ">
+                                <SelectContent className="border-border bg-popover ">
                                   <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desconto</SelectItem>
                                   <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor Fixo (R$)</SelectItem>
                                   <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Percentual (%)</SelectItem>
@@ -1125,9 +1125,9 @@ function OrderFormDialog({
                               <div className="flex items-center gap-2 animate-in fade-in zoom-in-95">
                                 <div className="relative flex-1">
                                   {dt === "amount" ? (
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8b9198]">R$</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--muted-foreground)]">R$</span>
                                   ) : (
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8b9198]">%</span>
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--muted-foreground)]">%</span>
                                   )}
                                   <Input 
                                     type="number" 
@@ -1143,7 +1143,7 @@ function OrderFormDialog({
                             )}
 
                             {totals.discountAmount > 0 && (
-                              <div className="flex items-center justify-between text-sm text-[#ff4d4d]">
+                              <div className="flex items-center justify-between text-sm text-[var(--destructive)]">
                                 <span>Desconto aplicado</span>
                                 <span className="num font-bold">-{brl(totals.discountAmount)}</span>
                               </div>
@@ -1157,7 +1157,7 @@ function OrderFormDialog({
                         </div>
 
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Observações do Pedido</Label>
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Observações do Pedido</Label>
                           <Textarea 
                             value={notes} 
                             onChange={(e) => setNotes(e.target.value)} 
@@ -1168,7 +1168,7 @@ function OrderFormDialog({
 
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Status do Pedido</Label>
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Status do Pedido</Label>
                             <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
                               <SelectTrigger className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20">
                                 <SelectValue />
@@ -1181,7 +1181,7 @@ function OrderFormDialog({
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Data do Pedido</Label>
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Data do Pedido</Label>
                             <Input 
                               type="datetime-local" 
                               value={orderDate} 
@@ -1199,7 +1199,7 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-card px-6 py-5 ">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-background px-6 py-5">
             <div className="flex w-full items-center justify-between">
               <Button 
                 variant="ghost" 
@@ -1212,7 +1212,7 @@ function OrderFormDialog({
               <Button 
                 onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
                 disabled={saving} 
-                className="h-11 min-w-[180px] rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg"
+                className="h-11 min-w-[180px] rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-primary/10"
               >
                 {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
               </Button>
@@ -1341,8 +1341,8 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           )}
         </div>
       ) : (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-lg border border-border bg-popover p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-background p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-foreground">{selectedProduct.name}</h3>
@@ -1394,7 +1394,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             </div>
 
             <Button 
-              className="w-full h-12 rounded-lg bg-primary font-bold text-primary-foreground shadow-lg border border-primary/20 hover:bg-primary/90 transition-all"
+              className="w-full h-12 rounded-lg bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/10 border border-primary/20 hover:bg-primary/90 transition-all"
               onClick={() => {
                 const checked = document.querySelector('input[name="presentation"]:checked') as HTMLInputElement;
                 onPick(selectedProduct.id, checked.value as "box" | "unit");

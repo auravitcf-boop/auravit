@@ -204,13 +204,13 @@ export function CostAssistant(props: {
   ]);
 
   return (
-    <section className="cost-assistant overflow-hidden rounded-md border border-[#282D33] bg-[#15171A]">
+    <section className="cost-assistant overflow-hidden rounded-xl border border-border bg-card">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#22262B]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-accent/50"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-md bg-[#121519] border border-[#282D33] text-[#A7ADB5]">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-muted/30 border border-border text-muted-foreground">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -229,10 +229,10 @@ export function CostAssistant(props: {
       </button>
 
       {expanded && (
-        <div className="space-y-4 border-t border-[#282D33] bg-[#121519]/50 p-4">
+        <div className="space-y-4 border-t border-border bg-muted/5 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-md border border-[#282D33] bg-[#15171A] p-1 text-[10px] uppercase font-bold tracking-wider">
+            <div className="inline-flex rounded-lg border border-border bg-muted/20 p-1 text-[10px] uppercase font-bold tracking-wider">
               <SourceTab
                 active={source === "manual"}
                 onClick={() => setSource("manual")}
@@ -361,7 +361,7 @@ export function CostAssistant(props: {
                 <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Tipo de rateio
                 </Label>
-                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-[#282D33] bg-[#15171A] p-1 text-[11px]">
+                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/10 p-1 text-[11px]">
                   {(
                     [
                       ["fixed_order", "Fixo por encomenda"],
@@ -375,8 +375,8 @@ export function CostAssistant(props: {
                       onClick={() => setFreightMode(k)}
                       className={`rounded-lg px-2 py-1.5 font-semibold transition ${
                         freightMode === k
-                      ? "bg-[#3B82F6] text-white shadow-sm rounded-md"
-                          : "text-[#8b9198] hover:text-white"
+                      ? "bg-primary text-primary-foreground shadow-sm rounded-md"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {lbl}
@@ -411,7 +411,7 @@ export function CostAssistant(props: {
                   type="button"
                   size="sm"
                   onClick={() => onApply(breakdown)}
-                  className="h-7 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-3 transition-all"
+                  className="h-7 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg px-3 transition-all"
                 >
                   Aplicar aos campos
                 </Button>
@@ -458,8 +458,8 @@ function SourceTab({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-bold transition ${
         active
-          ? "bg-[#3B82F6] text-white"
-          : "text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#22262B]"
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:text-foreground hover:bg-accent"
       }`}
     >
       {icon}
@@ -483,19 +483,19 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-md border p-3.5 ${
+      className={`rounded-xl border p-3.5 ${
         tone === "primary"
-          ? "border-[#3B82F6]/20 bg-[#121519]"
-          : "border-[#282D33] bg-[#15171A]"
+          ? "border-primary/20 bg-primary/5"
+          : "border-border bg-card"
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           <span
-              className={`grid h-5 w-5 place-items-center rounded-sm ${
+              className={`grid h-5 w-5 place-items-center rounded-md ${
                 tone === "primary"
-                  ? "bg-[#3B82F6]/20 text-[#3B82F6]"
-                  : "bg-[#22262B] text-[#A7ADB5]"
+                  ? "bg-primary/20 text-primary"
+                  : "bg-muted/50 text-muted-foreground"
               }`}
           >
             {icon}

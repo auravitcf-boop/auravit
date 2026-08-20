@@ -23,15 +23,15 @@ const LgpdBanner = lazy(() =>
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="glass max-w-md rounded-3xl p-10 text-center">
-        <h1 className="font-display text-6xl font-semibold text-foreground">404</h1>
+      <div className="bg-card max-w-md rounded-2xl border border-border p-10 text-center shadow-lg">
+        <h1 className="font-display text-6xl font-bold text-foreground tracking-tight">404</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Não encontramos a página que você procurava.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95 shadow-md shadow-primary/20"
           >
             Voltar ao início
           </Link>
@@ -50,9 +50,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="glass max-w-md rounded-3xl p-10 text-center">
-        <h1 className="font-display text-2xl whitespace-pre-line">Algo deu errado</h1>
-        <p className="mt-2 text-sm text-muted-foreground whitespace-pre-line">
+      <div className="bg-card max-w-md rounded-2xl border border-border p-10 text-center shadow-lg">
+        <h1 className="font-display text-2xl font-bold whitespace-pre-line tracking-tight">Algo deu errado</h1>
+        <p className="mt-2 text-sm text-muted-foreground whitespace-pre-line leading-relaxed">
           Tente novamente ou retorne à tela inicial.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -61,13 +61,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+            className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95 shadow-md shadow-primary/20"
           >
             Tentar novamente
           </button>
           <a
             href="/"
-            className="rounded-full border border-border bg-white/60 px-5 py-2 text-sm font-medium text-foreground transition hover:bg-white"
+            className="rounded-lg border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-accent active:scale-95"
           >
             Início
           </a>

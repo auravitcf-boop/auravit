@@ -53,8 +53,8 @@ function ObrigadoPage() {
       : null;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-background">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border/60 bg-white/90 sticky top-0 z-30 backdrop-blur-md">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link to="/" aria-label="Voltar ao início">
             <Logo />

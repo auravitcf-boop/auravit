@@ -45,7 +45,7 @@ export const Route = createFileRoute("/privacidade")({
 function PrivacyPage() {
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link to="/"><Logo /></Link>
           <Link

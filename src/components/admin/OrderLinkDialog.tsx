@@ -52,13 +52,13 @@ export function OrderLinkDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content bg-[#1B1E22] border-white/10 rounded-lg shadow-2xl max-w-md p-0 overflow-hidden">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-md p-0 overflow-hidden">
         <div className="flex flex-col">
-          <DialogHeader className="border-b border-white/5 bg-[#1B1E22] px-6 py-5">
+          <DialogHeader className="border-b border-border/50 bg-background px-6 py-5">
             <div className="flex items-center justify-between">
               <div>
-                <DialogTitle className="font-display text-xl text-[#f1f3f5]">Link do Pedido</DialogTitle>
-                <p className="mt-1 text-xs text-[#8b9198]">Envie este link para o cliente completar o pedido</p>
+                <DialogTitle className="font-display text-xl text-foreground">Link do Pedido</DialogTitle>
+                <p className="mt-1 text-xs text-muted-foreground">Envie este link para o cliente completar o pedido</p>
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-white/10">
                 <X className="h-4 w-4" />
@@ -66,33 +66,33 @@ export function OrderLinkDialog({
             </div>
           </DialogHeader>
 
-          <div className="p-6 space-y-6 bg-[#15171A]">
+          <div className="p-6 space-y-6 bg-background">
             <div className="space-y-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">URL do Pedido</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">URL do Pedido</div>
               <div className="flex gap-2">
                 <Input 
                   value={orderUrl} 
                   readOnly 
-                  className="h-11 border-white/10 bg-white/5 text-xs text-[#f1f3f5] font-mono"
+                  className="h-11 border-border/50 bg-muted/10 text-xs text-foreground font-mono"
                 />
                 <Button 
                   onClick={copyLink} 
                   variant="outline"
-                  className="h-11 border-white/10 bg-white/5 text-[#8b9198] hover:bg-white/10"
+                  className="h-11 border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent"
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/10 p-4">
+            <div className="rounded-xl bg-primary/5 border border-primary/10 p-4">
               <div className="flex items-start gap-3">
-                <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center shrink-0">
-                  <Link className="h-4 w-4 text-[#3B82F6]" />
+                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <Link className="h-4 w-4 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-[#f1f3f5]">Como funciona?</div>
-                  <p className="text-[11px] text-[#8b9198] leading-relaxed">
+                  <div className="text-xs font-bold text-foreground">Como funciona?</div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
                     O cliente acessará uma página exclusiva onde poderá conferir os itens, preencher endereço e escolher a forma de pagamento (Pix ou Cartão).
                   </p>
                 </div>
@@ -100,11 +100,11 @@ export function OrderLinkDialog({
             </div>
           </div>
 
-          <DialogFooter className="border-t border-white/10 bg-[#1B1E22] px-6 py-4">
+          <DialogFooter className="border-t border-border/50 bg-background px-6 py-4">
             <Button
               onClick={sendWhatsApp}
               disabled={!number || !orderUrl}
-              className="w-full h-11 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white shadow-lg font-bold rounded-lg transition-all"
+              className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-lg transition-all"
             >
               <MessageCircle className="mr-2 h-4 w-4" /> Enviar via WhatsApp
             </Button>

@@ -127,13 +127,13 @@ export function OrderMessageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content bg-card border border-border rounded-lg shadow-2xl max-w-2xl p-0 overflow-hidden">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-2xl p-0 overflow-hidden">
         <div className="flex max-h-[90vh] flex-col">
-          <DialogHeader className="border-b border-border bg-card px-6 py-5">
+          <DialogHeader className="border-b border-border bg-background px-6 py-5">
             <DialogTitle className="font-display text-xl text-foreground">Mensagem do pedido</DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 space-y-4 overflow-y-auto bg-card p-6 text-foreground">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-background p-6 text-foreground">
             {editing ? (
               <div className="space-y-2">
                 <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -148,10 +148,10 @@ export function OrderMessageDialog({
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground border border-border/50">
+                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground border border-border/50">
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-md transition-all border-none">
+                  <Button size="sm" onClick={persistTemplate} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-lg transition-all border-none">
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -172,7 +172,7 @@ export function OrderMessageDialog({
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="min-h-[280px] border-border bg-muted/20 text-sm text-foreground rounded-md focus:border-primary transition-all shadow-inner"
+                  className="min-h-[280px] border-border bg-muted/20 text-sm text-foreground rounded-xl focus:border-primary transition-all shadow-inner"
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Você pode ajustar o texto acima antes de enviar sem alterar o modelo salvo.
@@ -181,17 +181,17 @@ export function OrderMessageDialog({
             )}
           </div>
 
-          <DialogFooter className="flex-row justify-end gap-2 border-t border-border bg-card px-6 py-4">
-            <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">
+          <DialogFooter className="flex-row justify-end gap-2 border-t border-border bg-background px-6 py-4">
+            <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">
               <X className="mr-1 h-4 w-4" /> Fechar
             </Button>
-            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">
+            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">
               <Copy className="mr-1 h-4 w-4" /> Copiar
             </Button>
             <Button
               onClick={sendWhatsApp}
               disabled={editing || !number}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-md transition-all border-none"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-lg transition-all border-none"
             >
               <MessageCircle className="mr-1 h-4 w-4" /> Enviar
             </Button>

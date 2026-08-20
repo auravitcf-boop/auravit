@@ -96,16 +96,16 @@ export function OperationTab() {
       </div>
 
       {aguardandoContato.length > 0 && (
-        <section className="rounded-lg p-5 border border-amber-500/20 bg-amber-500/10">
+        <section className="rounded-xl p-5 border border-warning/20 bg-warning/5">
           <div className="mb-3 flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 text-amber-400" />
-            <h3 className="font-display text-sm font-semibold text-amber-500">Atenção: Clientes sem contato (+30min)</h3>
+            <MessageCircle className="h-4 w-4 text-warning" />
+            <h3 className="font-display text-sm font-bold text-warning">Atenção: Clientes sem contato (+30min)</h3>
           </div>
           <ul className="divide-y divide-border/20">
             {aguardandoContato.map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm text-foreground">
                 <span className="truncate">{o.clientName} ({timeAgo(o.createdAt)})</span>
-                <a href={waLink(o.clientPhone) || "#"} target="_blank" rel="noreferrer" className="text-[10px] font-bold uppercase tracking-wider text-amber-400 hover:underline">Chamar no WhatsApp</a>
+                <a href={waLink(o.clientPhone) || "#"} target="_blank" rel="noreferrer" className="text-[10px] font-bold uppercase tracking-wider text-warning hover:underline">Chamar no WhatsApp</a>
               </li>
             ))}
           </ul>
