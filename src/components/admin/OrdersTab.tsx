@@ -897,10 +897,10 @@ function OrderFormDialog({
                             <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-lg cursor-pointer hover:bg-muted/20 list-none transition-all">
                               <div className="flex items-center gap-3">
                                 <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
-                                  <Plus className="h-4 w-4 text-[#3B82F6]" />
+                                  <Plus className="h-4 w-4 text-primary" />
                                 </div>
                                 <div>
-                                  <div className="text-sm font-bold text-[#f1f3f5]">Novo Cadastro</div>
+                                  <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
                                 </div>
                               </div>
                               <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
@@ -909,22 +909,22 @@ function OrderFormDialog({
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</Label>
-                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                                 <div className="space-y-2">
                                   <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</Label>
-                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                 </div>
                               </div>
                               {!createViaLink && (
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
                                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">CPF</Label>
-                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                   </div>
                                   <div className="space-y-2">
                                     <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">E-mail</Label>
-                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" />
+                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
                                   </div>
                                 </div>
                               )}
