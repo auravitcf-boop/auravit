@@ -431,8 +431,9 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="glass-surface space-y-4 rounded-3xl p-6">
-                <h2 className="font-display text-base font-semibold text-foreground">Entrega e opções</h2>
+              <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
+                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o envio, adicione seguro e defina o pagamento." />
+
 
                 <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-foreground/80"><Truck className="h-4 w-4 text-muted-foreground" /> Prazo para rastreio</div>
