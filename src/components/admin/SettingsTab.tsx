@@ -124,7 +124,7 @@ export function SettingsTab() {
         description="Defina as taxas para pagamentos via Cartão."
       >
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4 p-4 rounded-md bg-card border border-border shadow-sm">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-md bg-muted/5 border border-border/50 shadow-sm transition-all hover:border-primary/20">
               <Label className="text-[14px] text-foreground font-medium">Débito</Label>
               <div className="relative w-32">
                 <Input
@@ -141,7 +141,7 @@ export function SettingsTab() {
             </div>
             
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-md bg-card border border-border shadow-sm">
+              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-md bg-muted/5 border border-border/50 shadow-sm transition-all hover:border-primary/20">
                 <Label className="text-[14px] text-foreground font-medium">Crédito {n}x</Label>
                 <div className="relative w-32">
                   <Input
