@@ -16,7 +16,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { useAppSettings } from '@/hooks/useDb';
+import { useAppSettings, useProducts } from '@/hooks/useDb';
+
 
 export const Route = createFileRoute('/pedido/$token')({
   component: OrderLinkPage,
@@ -39,6 +40,8 @@ function OrderLinkPage() {
   const [step, setStep] = useState<StepId | 'success'>('summary');
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const { data: settings } = useAppSettings();
+  const { data: products = [] } = useProducts(true);
+
 
   // Client Data
   const [name, setName] = useState('');
@@ -67,7 +70,19 @@ function OrderLinkPage() {
     });
   }, [token]);
 
+  const enrichedItems = useMemo(() => {
+    if (!order) return [];
+    return order.items.map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      const storedName = item.name || "";
+      const productName = product?.name || storedName.split(" · ")[0] || storedName;
+      const variantLabel = item.variant === 'unit' ? 'Ampola' : 'Caixa';
+      return { ...item, product, productName, variantLabel };
+    });
+  }, [order, products]);
+
   const isCredit = paymentMethod === 'cartao';
+
 
   const installmentValue = useMemo(() => {
     if (!order || !isCredit || !settings) return 0;
@@ -165,17 +180,23 @@ function OrderLinkPage() {
             {mobileSummaryOpen && (
               <div className="border-t border-slate-200 px-4 py-4">
                 {summaryRows}
-                <ul className="mt-4 space-y-2 border-t border-slate-200 pt-4">
-                  {order.items.map((item, idx) => (
-                    <li key={idx} className="flex items-start justify-between gap-3 text-[13px]">
-                      <span className="min-w-0 text-muted-foreground">
-                        <span className="mr-1.5 font-semibold text-foreground">{item.quantity}x</span>
-                        {item.name} · {item.variant === 'unit' ? 'Ampola' : 'Caixa'}
-                      </span>
+                <ul className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                  {enrichedItems.map((item, idx) => (
+                    <li key={idx} className="flex items-center gap-3 text-[13px]">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                        {item.product?.image ? (
+                          <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                        ) : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-foreground">{item.productName}</p>
+                        <p className="text-[11px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
+                      </div>
                       <span className="shrink-0 tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
                     </li>
                   ))}
                 </ul>
+
               </div>
             )}
           </div>
@@ -197,16 +218,22 @@ function OrderLinkPage() {
             <div className="mt-8 border-t border-slate-200 pt-6">{summaryRows}</div>
 
             <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6">
-              {order.items.map((item, idx) => (
+              {enrichedItems.map((item, idx) => (
                 <li key={idx} className="flex items-center gap-3">
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                    {item.product?.image ? (
+                      <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                    ) : null}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-foreground">{item.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{item.variant === 'unit' ? 'Ampola' : 'Caixa'} · {item.quantity}x</p>
+                    <p className="truncate text-[13px] font-medium text-foreground">{item.productName}</p>
+                    <p className="text-[11px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
                   </div>
                   <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
                 </li>
               ))}
             </ul>
+
           </div>
 
           <div className="hidden lg:flex lg:items-center lg:gap-2 lg:pt-10">
@@ -249,16 +276,22 @@ function OrderLinkPage() {
               <>
                 <SectionHeader title="Itens do pedido" subtitle="Confira os produtos antes de continuar." />
                 <div className="mt-7 overflow-hidden rounded-2xl border border-slate-200">
-                  {order.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 last:border-b-0">
-                      <div className="min-w-0">
-                        <p className="truncate text-[14px] font-semibold text-foreground">{item.name}</p>
-                        <p className="text-[12px] text-muted-foreground">{item.quantity}x {item.variant === 'unit' ? 'Ampola' : 'Caixa'}</p>
+                  {enrichedItems.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 last:border-b-0">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                        {item.product?.image ? (
+                          <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                        ) : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[14px] font-semibold text-foreground">{item.productName}</p>
+                        <p className="text-[12px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
                       </div>
                       <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
                     </div>
                   ))}
                 </div>
+
 
                 <div className="mt-6 rounded-2xl border border-slate-200 px-4 py-4">{summaryRows}</div>
 
