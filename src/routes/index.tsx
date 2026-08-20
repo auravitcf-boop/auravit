@@ -20,6 +20,7 @@ import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const { isAdmin } = useAuth();
   const { data: products = [], isLoading } = useProducts(true);
 
   const sortedProducts = useMemo(() => {
