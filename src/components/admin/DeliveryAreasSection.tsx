@@ -57,7 +57,7 @@ export function DeliveryAreasSection() {
 
   return (
     <CollapsibleSection
-      icon={<Bike className="h-5 w-5 text-primary" />}
+      icon={<Bike className="h-5 w-5 text-muted-foreground" />}
       title="Áreas de entrega — Motoboy"
       description="Gerencie as cidades onde a entrega por motoboy está disponível."
     >
