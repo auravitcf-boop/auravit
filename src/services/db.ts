@@ -472,7 +472,19 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   if (error) throw error;
   if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
 
+  // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
+  const { data: fresh } = await supabase
+    .from("orders")
+    .select("*, order_items(*)")
+    .eq("id", orderId)
+    .maybeSingle();
+
+  if (fresh) {
+    return mapOrder(fresh, ((fresh as any).order_items ?? []).map(mapOrderItem));
+  }
+
   return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
+
 }
 
 export async function updateOrderStatus(id: string, status: Order["status"]) {
@@ -644,9 +656,28 @@ export async function updateMyClient(patch: Partial<Client>): Promise<Client> {
     if (!existing) throw new Error("Ficha de cliente não encontrada");
     return existing;
   }
+
+  // Garante que a ficha exista (usuários criados antes do cadastro completo).
+  const current = await getMyClient();
+  if (!current) {
+    const { data: created, error: insErr } = await supabase
+      .from("clients")
+      .insert({
+        ...row,
+        user_id: user.id,
+        name: row.name ?? sanitizeName(user.email?.split("@")[0] ?? "Cliente"),
+        whatsapp: row.whatsapp ?? "",
+      })
+      .select()
+      .single();
+    if (insErr) throw insErr;
+    return mapClient(created);
+  }
+
   const { data, error } = await supabase.from("clients").update(row).eq("user_id", user.id).select().single();
   if (error) throw error;
   return mapClient(data);
+
 }
 
 /** Garante que o usuário logado tenha uma ficha de cliente; cria se não existir. */

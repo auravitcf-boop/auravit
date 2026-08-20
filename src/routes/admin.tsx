@@ -1,25 +1,12 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect } from "react";
-import { z } from "zod";
-import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
-  ChevronRight, RefreshCw,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 
-const DashboardTab  = lazy(() => import("@/components/admin/DashboardTab").then(m => ({ default: m.DashboardTab })));
-const ClientsTab    = lazy(() => import("@/components/admin/ClientsTab").then(m => ({ default: m.ClientsTab })));
-const ProductsTab   = lazy(() => import("@/components/admin/ProductsTab").then(m => ({ default: m.ProductsTab })));
-const CategoriesTab = lazy(() => import("@/components/admin/CategoriesTab").then(m => ({ default: m.CategoriesTab })));
-const OrdersTab     = lazy(() => import("@/components/admin/OrdersTab").then(m => ({ default: m.OrdersTab })));
-const FollowUpsTab  = lazy(() => import("@/components/admin/FollowUpsTab").then(m => ({ default: m.FollowUpsTab })));
-const ExpensesTab   = lazy(() => import("@/components/admin/ExpensesTab").then(m => ({ default: m.ExpensesTab })));
-const OperationTab  = lazy(() => import("@/components/admin/OperationTab").then(m => ({ default: m.OperationTab })));
-const RoutesTab     = lazy(() => import("@/components/admin/RoutesTab").then(m => ({ default: m.RoutesTab })));
-const ComparatorTab = lazy(() => import("@/components/admin/ComparatorTab").then(m => ({ default: m.ComparatorTab })));
-const SettingsTab = lazy(() => import("@/components/admin/SettingsTab").then(m => ({ default: m.SettingsTab })));
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -35,26 +22,36 @@ import {
   AdminCommandPalette, CommandKHint, useCommandPaletteHotkey, type AdminTab,
 } from "@/components/admin/AdminCommandPalette";
 
-const TABS = ["dashboard","operation","clients","products","categories","orders","routes","followups","expenses","comparator","settings"] as const;
-
-const adminSearchSchema = z.object({
-  tab: fallback(z.string(), "dashboard").default("dashboard"),
-});
-
 export const Route = createFileRoute("/admin")({
-  validateSearch: zodValidator(adminSearchSchema),
   head: () => ({
     meta: [
       { title: "Painel administrativo — Auravit" },
       { name: "robots", content: "noindex, nofollow" },
     ],
-    links: [{ rel: "canonical", href: "https://sunny-loops-hub.lovable.app/admin" }],
   }),
-  component: AdminPage,
+  component: AdminLayout,
 });
 
 type Tab = AdminTab;
 
+/** Cada seção do admin tem sua própria URL. */
+export const TAB_PATH: Record<Tab, string> = {
+  dashboard: "/admin",
+  operation: "/admin/operacao",
+  orders: "/admin/pedidos",
+  clients: "/admin/clientes",
+  products: "/admin/produtos",
+  categories: "/admin/categorias",
+  routes: "/admin/rotas",
+  followups: "/admin/follow-ups",
+  expenses: "/admin/despesas",
+  comparator: "/admin/comparador",
+  settings: "/admin/configuracoes",
+};
+
+const PATH_TAB: Record<string, Tab> = Object.fromEntries(
+  Object.entries(TAB_PATH).map(([tab, path]) => [path, tab as Tab]),
+) as Record<string, Tab>;
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
   { group: "Operacional", items: [
@@ -79,7 +76,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   ]},
 ];
 
-const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
+export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje." },
   operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Acompanhe em tempo real os pedidos, entregadores e pagamentos de hoje." },
   products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastre pelo preço da caixa; a ampola é opcional e você pode ativar se desejar fracionar." },
@@ -93,20 +90,26 @@ const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }
   settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Taxas de parcelamento e cálculo de entrega por KM ou região." },
 };
 
-function AdminPage() {
+function AdminLayout() {
   const navigate = useNavigate();
   const { session, isAdmin, loading, user } = useAuth();
-  const search = Route.useSearch();
-  const rawTab = search.tab as string;
-  const tab: Tab = (TABS as readonly string[]).includes(rawTab) ? (rawTab as Tab) : "dashboard";
-  const setTab = (next: Tab) => {
-    navigate({ to: "/admin", search: { tab: next }, replace: false });
-  };
+  const location = useRouterState({ select: (s) => s.location });
+  const pathname = location.pathname.replace(/\/$/, "") || "/admin";
+  const tab: Tab = PATH_TAB[pathname] ?? "dashboard";
+  const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
   const [paletteOpen, setPaletteOpen] = useCommandPaletteHotkey();
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
   }, [session, loading, navigate]);
+
+  // Compatibilidade com links antigos /admin?tab=pedidos
+  const legacyTab = (location.search as any)?.tab as string | undefined;
+  useEffect(() => {
+    if (pathname === "/admin" && legacyTab && TAB_PATH[legacyTab as Tab]) {
+      navigate({ to: TAB_PATH[legacyTab as Tab], replace: true });
+    }
+  }, [legacyTab, pathname, navigate]);
 
   if (loading) return <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">Carregando…</div>;
   if (!session) return null;
@@ -144,30 +147,24 @@ function AdminPage() {
             <div className="flex w-full items-center gap-4">
               <SidebarTrigger className="text-[#8d99a6] transition-colors hover:text-[#f5f7f8]" />
               <div className="h-4 w-px bg-[#292e33]" />
-              
+
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
-                <button
-                  onClick={() => setTab("dashboard")}
-                  className="text-[#8d99a6] transition hover:text-[#f5f7f8]"
-                >
-                  ADMIN
-                </button>
+                <Link to="/admin" className="text-[#8d99a6] transition hover:text-[#f5f7f8]">ADMIN</Link>
                 <ChevronRight className="h-3 w-3 text-[#8d99a6]/30" />
                 <span className="text-[#f5f7f8]">{meta.title}</span>
               </nav>
 
-
               <div className="ml-auto flex items-center gap-3">
-                
-                <button
-                  onClick={() => setTab("settings")}
+                <CommandKHint onClick={() => setPaletteOpen(true)} />
+                <Link
+                  to="/admin/configuracoes"
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
                   title="Configurações do sistema"
                 >
                   <Settings2 className="h-4 w-4" />
-                </button>
-                <Link 
-                  to="/" 
+                </Link>
+                <Link
+                  to="/"
                   className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
                 >
                   Loja <ArrowUpRight className="h-3 w-3" />
@@ -203,7 +200,7 @@ function AdminPage() {
                   </div>
                   <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{meta.subtitle}</p>
                 </div>
-                
+
                 <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
@@ -214,23 +211,7 @@ function AdminPage() {
               </div>
 
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                <Suspense fallback={
-                  <div className="grid min-h-[40vh] place-items-center">
-                    <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground/40" />
-                  </div>
-                }>
-                  {tab === "dashboard" && <DashboardTab />}
-                  {tab === "operation" && <OperationTab />}
-                  {tab === "products" && <ProductsTab />}
-                  {tab === "categories" && <CategoriesTab />}
-                  {tab === "clients" && <ClientsTab />}
-                  {tab === "orders" && <OrdersTab />}
-                  {tab === "routes" && <RoutesTab />}
-                  {tab === "followups" && <FollowUpsTab />}
-                  {tab === "expenses" && <ExpensesTab />}
-                  {tab === "comparator" && <ComparatorTab />}
-                  {tab === "settings" && <SettingsTab />}
-                </Suspense>
+                <Outlet />
               </div>
             </div>
           </div>
@@ -239,7 +220,6 @@ function AdminPage() {
     </SidebarProvider>
   );
 }
-
 
 function TabCount({ tab }: { tab: Tab }) {
   const { data: products = [] } = useProducts();
@@ -264,7 +244,7 @@ function TabCount({ tab }: { tab: Tab }) {
 }
 
 function AdminSidebar({
-  tab, setTab, onLogout, email,
+  tab, setTab, email,
 }: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string }) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -277,7 +257,7 @@ function AdminSidebar({
       <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
         <div className="flex items-center gap-3">
           <img
-            src="/assets/logo_auravit.jpeg" 
+            src="/assets/logo_auravit.jpeg"
             alt="AuraVit"
             className="h-8 w-8 rounded-lg border border-[#292e33]"
             onError={(e) => {
@@ -348,5 +328,3 @@ function AdminSidebar({
     </Sidebar>
   );
 }
-
-
