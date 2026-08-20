@@ -792,8 +792,8 @@ function OrderFormDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
       <DialogContent className="admin-shell-content bg-[#0f1113] border border-[#292e33] rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[calc(100vw-1.5rem)] sm:w-[95vw] h-[92svh] max-h-[900px]">
-        <div className="flex h-full max-h-[92svh] flex-col">
-          <DialogHeader className="sticky top-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
+        <div className="flex h-full min-h-0 flex-col overflow-hidden">
+          <DialogHeader className="shrink-0 z-10 border-b border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
             <div className="mb-5 flex items-start justify-between gap-3 sm:mb-8 sm:items-center">
               <div className="min-w-0">
                 <DialogTitle className="font-display text-lg text-[#f5f7f8] sm:text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
@@ -806,7 +806,7 @@ function OrderFormDialog({
             <StepIndicator current={currentStep} />
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#0f1113] px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#0f1113] px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
             <div className="mx-auto max-w-2xl space-y-8 text-[#f5f7f8] sm:space-y-12">
               {/* ETAPAS */}
               <div className="min-h-[320px] sm:min-h-[400px]">
@@ -1212,7 +1212,7 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
+          <DialogFooter className="shrink-0 z-10 border-t border-[#292e33] bg-[#0f1113] px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex w-full flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
               <Button 
                 variant="ghost" 
