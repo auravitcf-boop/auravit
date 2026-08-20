@@ -63,11 +63,11 @@ export function MessageTemplateSection({
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#282D33] bg-[#1B1E22] text-[#A7ADB5] hover:bg-[#22262B] hover:text-white transition-all">
+                <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-all">
                   <Info className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent className="max-w-xs border-[#282D33] bg-[#15171A] text-[#A7ADB5] p-3 shadow-xl">
+              <TooltipContent className="max-w-xs border-border bg-popover text-muted-foreground p-3 shadow-xl">
                 <div className="space-y-1.5">
                   <p className="text-xs font-bold text-white">Instruções</p>
                   <p className="text-[10px] leading-relaxed">
@@ -81,7 +81,7 @@ export function MessageTemplateSection({
         </div>
 
         {/* Editor Area */}
-        <div className="relative group rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-1 transition-all focus-within:border-primary/50 focus-within:shadow-[0_0_20px_-12px_rgba(59,130,246,0.5)]">
+        <div className="relative group rounded-xl border border-border bg-[#121519] p-1 transition-all focus-within:border-primary/50">
           <Textarea
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
@@ -102,7 +102,7 @@ export function MessageTemplateSection({
               <button
                 key={v.name}
                 onClick={() => setTemplate((prev) => prev + v.name)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-[#1B1E22] border border-[#282D33] rounded-lg text-[#A7ADB5] hover:border-primary hover:text-white hover:bg-primary/5 transition-all active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-[#121519] border border-border rounded-lg text-muted-foreground hover:border-primary/50 hover:text-foreground hover:bg-accent transition-all active:scale-95"
                 title={`Inserir ${v.label}`}
               >
                 <Plus className="h-2.5 w-2.5" />

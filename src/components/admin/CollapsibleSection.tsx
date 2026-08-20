@@ -24,31 +24,31 @@ export function CollapsibleSection({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-md border border-[#282D33] bg-[#1B1E22] transition-all",
+        "relative overflow-hidden rounded-lg border border-border bg-card transition-all",
         className
       )}
     >
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-[#22262B]"
+        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-accent/40"
       >
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#121519] text-[#A7ADB5] border border-[#282D33]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#121519] text-muted-foreground border border-border">
               {icon}
             </div>
           )}
           <div>
-            <h3 className="font-display text-base font-bold text-[#F1F3F5]">{title}</h3>
+            <h3 className="font-display text-base font-bold text-foreground">{title}</h3>
             {description && (
-              <p className="mt-0.5 text-xs text-[#737A84]">{description}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
             )}
           </div>
         </div>
         <div
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] transition-transform duration-300",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-[#121519] text-muted-foreground transition-transform duration-300",
             isOpen && "rotate-180"
           )}
         >
@@ -63,7 +63,7 @@ export function CollapsibleSection({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-[#282D33] p-6 bg-[#15171A]">{children}</div>
+          <div className="border-t border-border p-6 bg-[#15171A]/30">{children}</div>
         </div>
       </div>
     </div>
