@@ -257,7 +257,7 @@ function CheckoutPage() {
         `E-mail: ${parsed.data.email}`,
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
-        `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shipping === 0 ? "Grátis" : brl(shipping)})`,
+        `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))})`,
         `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
       ].join("\n");
 
