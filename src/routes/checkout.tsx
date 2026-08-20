@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, Loader2, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, ChevronDown, CreditCard, Loader2, MessageCircle, QrCode, ShieldCheck, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -500,9 +500,9 @@ function CheckoutPage() {
                   <h2 className="font-display text-base font-semibold text-foreground">Forma de Pagamento</h2>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
-                      { id: "pix", label: "Pix", icon: "📱" },
-                      { id: "cartao", label: "Crédito", icon: "💳" },
-                      { id: "debito", label: "Débito", icon: "💳" },
+                      { id: "pix", label: "Pix", Icon: QrCode },
+                      { id: "cartao", label: "Crédito", Icon: CreditCard },
+                      { id: "debito", label: "Débito", Icon: CreditCard },
                     ].map((method) => (
                       <button
                         key={method.id}
@@ -514,7 +514,7 @@ function CheckoutPage() {
                           : "border-white/70 bg-white/50 hover:bg-white/80"
                       }`}
                       >
-                        <span className="text-xl">{method.icon}</span>
+                        <method.Icon className="h-5 w-5 text-primary" />
                         <span className="text-xs font-medium text-foreground/80">{method.label}</span>
                       </button>
                     ))}

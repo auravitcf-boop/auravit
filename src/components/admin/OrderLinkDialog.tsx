@@ -60,9 +60,8 @@ export function OrderLinkDialog({
                 <DialogTitle className="font-display text-xl text-foreground">Link do Pedido</DialogTitle>
                 <p className="mt-1 text-xs text-muted-foreground">Envie este link para o cliente completar o pedido</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-white/10">
-                <X className="h-4 w-4" />
-              </Button>
+              <span className="sr-only">Fechar</span>
+
             </div>
           </DialogHeader>
 

@@ -174,7 +174,7 @@ function RootComponent() {
           position="top-center"
           className="hidden" // Hiding it visually as we use the central Alert Dialog
         />
-        <Suspense fallback={null}><LgpdBanner /></Suspense>
+        {!isDarkTheme && <Suspense fallback={null}><LgpdBanner /></Suspense>}
       </AlertProvider>
     </QueryClientProvider>
   );

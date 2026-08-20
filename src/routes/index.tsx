@@ -18,7 +18,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { useEffect, useState, useMemo } from "react";
 import { ShoppingBag, ShieldCheck, Sparkle, Truck, UserRound } from "lucide-react";
-import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -182,7 +181,7 @@ function Index() {
       </footer>
 
       <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      <LgpdBanner />
+      
     </div>
   );
 }

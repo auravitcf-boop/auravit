@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
+import logoAsset from "@/assets/logo_auravit.jpeg.asset.json";
 import {
   AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
@@ -257,7 +258,7 @@ function AdminSidebar({
       <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
         <div className="flex items-center gap-3">
           <img
-            src="/assets/logo_auravit.jpeg"
+            src={logoAsset.url}
             alt="AuraVit"
             className="h-8 w-8 rounded-lg border border-[#292e33]"
             onError={(e) => {
