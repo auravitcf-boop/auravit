@@ -48,7 +48,7 @@ function mapStop(r: any): RouteStop {
   };
 }
 
-function mapRoute(r: any): DeliveryRoute {
+export function mapRoute(r: any): DeliveryRoute {
   return {
     id: r.id,
     delivererId: r.deliverer_id,
