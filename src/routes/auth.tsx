@@ -79,33 +79,21 @@ function AuthPage() {
 
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     let clean: any = {};
-    
-    if (mode === "deliverer") {
-      const cleanPhone = digitsOnly(phone);
-      if (cleanPhone.length < 10) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: "Telefone inválido.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = { phone: cleanPhone };
-    } else {
-      const parsed = mode === "login"
-        ? loginSchema.safeParse({ email, password })
-        : signupSchema.safeParse({ name, phone, email, password });
 
-      if (!parsed.success) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = parsed.data;
+    const parsed = mode === "login"
+      ? loginSchema.safeParse({ email, password })
+      : signupSchema.safeParse({ name, phone, email, password });
+
+    if (!parsed.success) {
+      showAlert({
+        title: "Verifique os dados",
+        description: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
+        type: "warning"
+      });
+      return;
     }
+    clean = parsed.data;
+
 
     setBusy(true);
     try {
