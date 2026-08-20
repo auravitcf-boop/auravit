@@ -257,7 +257,7 @@ function AdminSidebar({
       <SidebarHeader className="border-b border-[#292e33] px-6 py-8 bg-[#14171a]">
         <div className="flex items-center gap-3">
           <img
-            src="/assets/logo_auravit.jpeg"
+            src={logoAsset.url}
             alt="AuraVit"
             className="h-8 w-8 rounded-lg border border-[#292e33]"
             onError={(e) => {
