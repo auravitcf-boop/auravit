@@ -215,20 +215,20 @@ export function OrdersTab() {
             placeholder="Buscar por número ou cliente..."
             className="h-10 border-[#292e33] bg-[#202428] text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:ring-2 focus:ring-[#0870C9]/20 pl-10 text-sm rounded-lg transition-all" />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="-mx-1 flex w-full items-center gap-2 overflow-x-auto px-1 pb-1 custom-scrollbar sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
           {(["all", ...STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`h-9 rounded-lg px-4 text-[10.5px] font-bold uppercase tracking-widest transition-all ${
+              className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3 text-[10.5px] font-bold uppercase tracking-widest transition-all sm:px-4 ${
                 filter === s ? "bg-[#171a1d] text-[#f5f7f8] border border-[#0870C9]"
                   : "border border-[#292e33] bg-[#202428]/40 text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8]"}`}>
               {s === "all" ? "Todos os status" : LABEL[s]}
             </button>
           ))}
         </div>
-        <div className="ml-auto">
+        <div className="w-full sm:ml-auto sm:w-auto">
           <Button 
             onClick={() => setCreating(true)} 
-            className="h-10 bg-[#0870C9] hover:bg-[#0870C9]/90 text-white font-bold rounded-lg shadow-lg shadow-[#0870C9]/20 transition-all px-8 border-none"
+            className="h-11 w-full bg-[#0870C9] hover:bg-[#0870C9]/90 text-white font-bold rounded-lg shadow-lg shadow-[#0870C9]/20 transition-all px-6 border-none sm:h-10 sm:w-auto sm:px-8"
           >
             <Plus className="mr-2 h-4 w-4" /> Novo pedido
           </Button>
