@@ -8,7 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
@@ -17,7 +17,7 @@ import { syncToGoogleContacts } from "@/lib/google-contacts.functions";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient, type DeliveryConfig } from "@/services/db";
-import { INSURANCE_RATE, SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
+import { SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -86,7 +86,7 @@ function CheckoutPage() {
   const [district, setDistrict] = useState("");
   const [city, setCity] = useState("");
   const [uf, setUf] = useState("");
-  const [insurance, setInsurance] = useState(false);
+  
   const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
@@ -208,8 +208,7 @@ function CheckoutPage() {
 
   const shipping = shippingMethod === "motoboy" ? motoboyFee : SHIPPING_STANDARD;
 
-  const insuranceFee = insurance ? subtotal * INSURANCE_RATE : 0;
-  const total = subtotal + shipping + insuranceFee;
+  const total = subtotal + shipping;
 
   const openWhatsApp = (message: string) => {
     const text = encodeURIComponent(message);
@@ -258,7 +257,7 @@ function CheckoutPage() {
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
         `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))})`,
-        `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
+        
       ].join("\n");
 
       const created = await createOrder({
@@ -267,7 +266,7 @@ function CheckoutPage() {
         clientPhone: parsed.data.phone,
         discountType: "none",
         discountValue: 0,
-        deliveryFee: shipping + insuranceFee,
+        deliveryFee: shipping,
         notes: notes,
         status: "confirmed",
         paymentMethod: paymentMethod === "cartao" ? "cartao" : paymentMethod as any,
@@ -310,7 +309,7 @@ function CheckoutPage() {
           .replace(/{numero_do_pedido}/g, created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO")
           .replace(/{lista_de_itens}/g, lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"))
           .replace(/{subtotal}/g, brl(subtotal))
-          .replace(/{frete}/g, brl(shipping + insuranceFee))
+          .replace(/{frete}/g, brl(shipping))
           .replace(/{total}/g, brl(total))
           .replace(/{forma_de_pagamento}/g, paymentLabel);
       } else {
@@ -323,7 +322,7 @@ function CheckoutPage() {
           lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"),
           "",
           `💰 *Subtotal:* ${brl(subtotal)}`,
-          `🚚 *Frete:* ${brl(shipping + insuranceFee)}`,
+          `🚚 *Frete:* ${brl(shipping)}`,
           `💳 *Total:* ${brl(total)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
@@ -353,7 +352,7 @@ function CheckoutPage() {
       </header>
 
       <main className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
               <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
@@ -361,6 +360,16 @@ function CheckoutPage() {
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Finalizar pedido</h1>
             <p className="mt-1.5 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para concluir a compra.</p>
           </div>
+
+          <ol className="glass-surface flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-[11px] font-semibold text-muted-foreground sm:gap-3 sm:px-4">
+            {["Dados", "Endereço", "Pagamento"].map((label, i) => (
+              <li key={label} className="flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary ring-1 ring-primary/15">{i + 1}</span>
+                <span className="whitespace-nowrap">{label}</span>
+                {i < 2 && <span className="hidden h-px w-5 bg-foreground/10 sm:block" />}
+              </li>
+            ))}
+          </ol>
         </div>
 
         {lines.length === 0 ? (
@@ -411,7 +420,7 @@ function CheckoutPage() {
                         placeholder="00000-000" />
                       {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground font-medium uppercase tracking-wider">Digite o CEP e preenchemos o endereço automaticamente.</p>
+                    
                   </div>
                   <div>
                     <Label htmlFor="ck-number">Número</Label>
@@ -445,7 +454,7 @@ function CheckoutPage() {
               </section>
 
               <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
-                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o envio, adicione seguro e defina o pagamento." />
+                <SectionHeader step={3} icon={Truck} title="Entrega e pagamento" description="Escolha o tipo de envio e a forma de pagamento." />
 
 
                 <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
@@ -455,65 +464,64 @@ function CheckoutPage() {
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-muted-foreground">Tipo de Frete{"\n"}</Label>
-                  <div className="grid gap-2">
+                <div className="space-y-2.5">
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tipo de frete</Label>
+                  <div className="grid gap-2.5">
                     <button
                       type="button"
                       onClick={() => setShippingMethod("standard")}
-                      className={`flex items-center justify-between rounded-md border p-4 transition ${
+                      className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
                         shippingMethod === "standard"
-                          ? "border-primary bg-primary/10 shadow-[0_14px_30px_-20px_rgba(8,112,201,0.9)]"
+                          ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
                           : "border-white/70 bg-white/50 hover:bg-white/80"
                       }`}
                     >
-                      <div className="text-left">
-                        <div className="text-sm font-medium text-foreground/80">📦 Envio por Transportadora</div>
-                        <div className="text-xs text-muted-foreground">{"\n"}</div>
-                      </div>
-                      <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">{brl(SHIPPING_STANDARD)}</div>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/12">
+                          <Truck className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-foreground/90">Envio por transportadora</span>
+                          <span className="block text-xs text-muted-foreground">Rastreio em até 48h após a confirmação</span>
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-display text-sm font-bold tabular-nums text-foreground">{brl(SHIPPING_STANDARD)}</span>
                     </button>
 
                     {motoboyAvailable && (
                       <button
                         type="button"
                         onClick={() => setShippingMethod("motoboy")}
-                        className={`flex items-center justify-between rounded-2xl border p-4 transition ${
+                        className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${
                           shippingMethod === "motoboy"
-                            ? "border-primary bg-primary/10"
+                            ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
                             : "border-white/70 bg-white/50 hover:bg-white/80"
                         }`}
                       >
-                        <div className="text-left">
-                          <div className="flex items-center gap-1.5 text-sm font-medium text-foreground/80">
-                            🚴 Entrega por Motoboy
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {motoboyFee > 0 ? `Disponível para ${city}` : "Consulte o valor da taxa de entrega"}
-                          </div>
-                        </div>
-                        <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">
-                          {motoboyFee === 0 ? "" : brl(motoboyFee)}
-                        </div>
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/12">
+                            <MapPin className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-foreground/90">Entrega por motoboy</span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {motoboyFee > 0 ? `Disponível para ${city}` : "Consulte o valor da taxa de entrega"}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-display text-sm font-bold tabular-nums text-foreground">
+                          {motoboyFee === 0 ? "—" : brl(motoboyFee)}
+                        </span>
                       </button>
                     )}
                   </div>
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/70 bg-white/50 p-4 transition hover:bg-white/80">
-                  <Checkbox checked={insurance} onCheckedChange={(v) => setInsurance(!!v)} className="mt-0.5" />
-                  <span className="text-xs">
-                    <span className="flex items-center gap-1.5 text-sm font-medium text-foreground/80"><ShieldCheck className="h-4 w-4 text-muted-foreground" /> Adicionar seguro de envio (+10%)</span>
-                    <span className="mt-1 block text-muted-foreground">
-                      Seguro de envio que garante cobertura em caso de extravio, dano ou problemas na entrega.
-                      Pedidos sem seguro são de responsabilidade do comprador — não nos responsabilizamos por problemas no transporte.
-                    </span>
-                  </span>
-                </label>
-                <section className="space-y-4 rounded-2xl border border-white/60 bg-white/40 p-5">
-                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
+                <section className="space-y-3 rounded-2xl border border-white/60 bg-white/40 p-5">
+                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h2>
 
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+
+                  <div className="grid grid-cols-3 gap-2.5">
                     {[
                       { id: "pix", label: "Pix", Icon: QrCode },
                       { id: "cartao", label: "Crédito", Icon: CreditCard },
@@ -523,14 +531,14 @@ function CheckoutPage() {
                         key={method.id}
                         type="button"
                         onClick={() => setPaymentMethod(method.id as any)}
-                      className={`flex flex-col items-center gap-2 rounded-md border p-4 transition ${
-                        paymentMethod === method.id
-                          ? "border-primary bg-primary/10 shadow-[0_14px_30px_-20px_rgba(8,112,201,0.9)]"
-                          : "border-white/70 bg-white/50 hover:bg-white/80"
-                      }`}
+                        className={`flex h-[76px] flex-col items-center justify-center gap-2 rounded-2xl border transition ${
+                          paymentMethod === method.id
+                            ? "border-primary/60 bg-primary/8 shadow-[0_14px_30px_-22px_rgba(8,112,201,0.9)]"
+                            : "border-white/70 bg-white/50 hover:bg-white/80"
+                        }`}
                       >
-                        <method.Icon className="h-5 w-5 text-primary" />
-                        <span className="text-xs font-medium text-foreground/80">{method.label}</span>
+                        <method.Icon className={`h-5 w-5 ${paymentMethod === method.id ? "text-primary" : "text-muted-foreground"}`} />
+                        <span className="text-xs font-semibold text-foreground/85">{method.label}</span>
                       </button>
                     ))}
                   </div>
@@ -610,9 +618,6 @@ function CheckoutPage() {
                   <div className="mt-5 space-y-2 border-t border-white/60 pt-4 text-sm">
                     <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
-                    {insurance && (
-                      <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums text-foreground/80">{brl(insuranceFee)}</span></div>
-                    )}
                     <div className="mt-3 flex items-end justify-between rounded-2xl bg-white/60 px-4 py-3 ring-1 ring-white/70">
                       <span className="text-sm font-semibold text-muted-foreground">Total</span>
                       <div className="text-right">
