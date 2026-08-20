@@ -164,14 +164,14 @@ export function RoutesTab() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3 mb-1">
-             <h2 className="font-display text-lg font-bold text-[#f1f3f5]">Logística & Entregas</h2>
+             <h2 className="font-display text-lg font-bold text-foreground">Logística & Entregas</h2>
              <DelivererManager deliverers={deliverers} />
           </div>
           <p className="text-sm text-muted-foreground">
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6 shadow-lg rounded-md transition-all">
+        <Button onClick={openNew} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg rounded-md transition-all">
           <Plus className="mr-1.5 h-4 w-4" /> Nova rota
         </Button>
       </div>
@@ -196,7 +196,7 @@ export function RoutesTab() {
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-[#282D33] bg-[#121519] px-3 py-1.5 text-xs text-[#A7ADB5]">
+          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-border bg-input px-3 py-1.5 text-xs text-muted-foreground">
             <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
             Liberar rota para o entregador
           </label>
@@ -256,8 +256,8 @@ export function RoutesTab() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" className="rounded-md text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={submit} disabled={save.isPending} className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">
+            <Button variant="ghost" className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setEditing(null)}>Cancelar</Button>
+            <Button onClick={submit} disabled={save.isPending} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all">
               {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
               Salvar rota
             </Button>
@@ -268,9 +268,9 @@ export function RoutesTab() {
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
       ) : routes.length === 0 ? (
-        <div className="bg-[#1B1E22] border border-[#282D33] rounded-lg p-10 text-center">
+        <div className="bg-card border border-border rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 font-display">Nenhuma rota criada</p>
+          <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
         </div>
       ) : (
@@ -279,13 +279,13 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="bg-[#1B1E22] border border-[#282D33] rounded-lg p-5">
+              <div key={r.id} className="bg-card border border-border rounded-lg p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-base font-semibold">{r.name}</span>
+                      <span className="font-display text-base font-semibold text-foreground">{r.name}</span>
                       <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        r.released ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}>
+                        r.released ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"}`}>
                         {r.released ? "Liberada" : "Bloqueada"}
                       </span>
                     </div>
