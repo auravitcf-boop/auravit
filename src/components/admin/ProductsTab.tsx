@@ -533,20 +533,20 @@ export function ProductsTab() {
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
+          <DialogFooter className="border-t border-border/40 p-8 flex flex-wrap justify-between items-center gap-6 bg-card/50 backdrop-blur-xl">
             <Button 
               variant="ghost" 
               onClick={() => setOpen(false)} 
-              className="h-11 flex-1 text-muted-foreground hover:bg-accent hover:text-foreground rounded-xl border border-border"
+              className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/50 rounded-xl transition-all"
             >
-              Cancelar
+              Descartar
             </Button>
             <Button 
               onClick={save} 
-              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none"
+              className="h-11 px-12 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-[0.2em] rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95 border-none"
             >
               <Check className="mr-2 h-4 w-4" />
-              {editing ? "Salvar Alterações" : "Cadastrar Produto"}
+              {editing ? "Salvar Alterações" : "Finalizar Cadastro"}
             </Button>
           </DialogFooter>
         </DialogContent>
