@@ -1,7 +1,7 @@
 /**
- * Execute esta instrucao no projeto: Remover a opção de forma de pagamento "Dinheiro" 
+ * Execute esta instrucao no projeto: Email não aparece, a cor da fonte está errada, corrigir erro
  * 
- * As unicas opções é "Pix, Crédito e Débito"
+ * Perfil >> Dados Pessoais
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
