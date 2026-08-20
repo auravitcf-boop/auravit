@@ -1277,7 +1277,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
       {!selectedProduct ? (
         <div className="relative w-full max-w-xl mx-auto group">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8b9198] transition-colors group-focus-within:text-[#3B82F6]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
             <Input 
               placeholder="Buscar produto por nome ou código..." 
               value={term} 
