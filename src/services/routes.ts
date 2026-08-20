@@ -102,14 +102,16 @@ export type RouteInput = {
 export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { id?: string; done?: boolean; installments?: number | null };
 
 export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<DeliveryRoute> {
-  const row = {
+  const row: Record<string, unknown> = {
     deliverer_id: input.delivererId,
     name: input.name?.trim() || "Rota",
     route_date: input.routeDate,
     released: input.released ?? false,
-    status: input.status ?? "pending",
     notes: input.notes ?? "",
   };
+  // Em edições o status é controlado pelo gatilho de finalização; só definimos na criação.
+  if (input.status) row.status = input.status;
+  else if (!input.id) row.status = "active";
 
   let routeId = input.id;
   if (routeId) {
@@ -166,6 +168,15 @@ export async function setRouteReleased(id: string, released: boolean) {
     console.error("Supabase error updating route:", error);
     throw error;
   }
+}
+
+/** Arquiva/desarquiva uma rota finalizada. */
+export async function setRouteArchived(id: string, archived: boolean) {
+  const { error } = await (supabase as any)
+    .from("delivery_routes")
+    .update({ status: archived ? "archived" : "completed", released: false })
+    .eq("id", id);
+  if (error) throw error;
 }
 
 export async function updateRouteSecurity(id: string, secureToken: string | null, expiresAt: string | null) {
