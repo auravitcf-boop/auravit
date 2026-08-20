@@ -45,7 +45,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     cartStorage.set(c);
-    // toast.success removed
+    window.dispatchEvent(new CustomEvent("auravit:open-cart"));
   };
 
 

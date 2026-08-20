@@ -132,7 +132,7 @@ function ProductPage() {
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     cartStorage.set(c);
-    toast.success(`${product.name} adicionado`);
+    setCartOpen(true);
   };
 
   return (
