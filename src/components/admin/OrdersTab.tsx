@@ -291,6 +291,23 @@ export function OrdersTab() {
                               className="h-9 w-9 shrink-0 rounded-lg bg-[#202428] text-[#8d99a6] hover:text-[#36d98b] hover:bg-[#36d98b]/10 transition-all border border-[#292e33]"
                             />
                             <OrderMessageDropdown order={o} />
+                            {o.status === 'pending' && o.secureToken && (
+                              <button
+                                onClick={async () => {
+                                  const url = `${window.location.origin}/pedido/${o.secureToken}`;
+                                  try {
+                                    await navigator.clipboard.writeText(url);
+                                    toast.success("Link copiado!");
+                                  } catch {
+                                    toast.error("Falha ao copiar link");
+                                  }
+                                }}
+                                className="h-9 w-9 shrink-0 rounded-lg bg-[#202428] text-[#8d99a6] hover:text-[#0870C9] hover:bg-[#0870C9]/10 transition-all border border-[#292e33] flex items-center justify-center"
+                                title="Copiar link do pedido"
+                              >
+                                <Link className="h-4 w-4" />
+                              </button>
+                            )}
                           </div>
                           <div className="flex items-center gap-1">
                             <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#202428] hover:text-[#f5f7f8]" title="Editar">
