@@ -400,6 +400,7 @@ function CheckoutPage() {
           `💰 *Subtotal:* ${brl(subtotal)}`,
           `🚚 *Frete:* ${brl(shipping)}`,
           ...(isCredit && creditSurcharge > 0 ? [`💳 *Acréscimo cartão:* ${brl(creditSurcharge)}`] : []),
+          ...(isCredit ? [`🧾 *Parcelamento:* ${installments}x de ${brl(installmentValue)}`] : []),
           `💳 *Total:* ${brl(payableTotal)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
