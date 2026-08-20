@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Copy, Link, MessageCircle, X } from "lucide-react";
+import { Copy, Link, MessageCircle, X, Check } from "lucide-react";
 import { toast } from "sonner";
 
 import type { Order } from "@/types";
@@ -9,6 +9,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export function OrderLinkDialog({
   open, order, onClose,
@@ -17,7 +18,8 @@ export function OrderLinkDialog({
   order: Order | null;
   onClose: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedMessage, setCopiedMessage] = useState(false);
 
   const orderUrl = useMemo(() => {
     if (!order?.secureToken) return "";
@@ -27,12 +29,31 @@ export function OrderLinkDialog({
 
   const number = useMemo(() => waNumber(order?.clientPhone), [order?.clientPhone]);
 
+  const firstName = useMemo(() => {
+    return (order?.clientName || "").split(" ")[0] || "cliente";
+  }, [order?.clientName]);
+
+  const whatsappMessage = useMemo(() => {
+    return `Olá ${firstName}! 👋\n\nSeu pedido está quase finalizado, acesse o link e preencha as suas informações:\n\n${orderUrl}\n\nAguardamos você! 💚`;
+  }, [firstName, orderUrl]);
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(orderUrl);
-      setCopied(true);
+      setCopiedLink(true);
       toast.success("Link copiado!");
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      toast.error("Falha ao copiar");
+    }
+  };
+
+  const copyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsappMessage);
+      setCopiedMessage(true);
+      toast.success("Mensagem copiada!");
+      setTimeout(() => setCopiedMessage(false), 2000);
     } catch {
       toast.error("Falha ao copiar");
     }
@@ -40,10 +61,7 @@ export function OrderLinkDialog({
 
   const sendWhatsApp = () => {
     if (!order || !orderUrl) return;
-    const firstName = (order.clientName || "").split(" ")[0] || "cliente";
-    const text = encodeURIComponent(
-      `Olá ${firstName}! 👋\n\nAqui está o link para você conferir os itens do seu pedido e preencher os dados de entrega e pagamento:\n\n${orderUrl}\n\nAguardamos sua confirmação! 💚`
-    );
+    const text = encodeURIComponent(whatsappMessage);
     const waMe = `https://wa.me/${number}?text=${text}`;
     window.open(waMe, "_blank", "noopener,noreferrer");
   };
@@ -96,6 +114,26 @@ export function OrderLinkDialog({
                   </p>
                 </div>
               </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Mensagem para WhatsApp</div>
+              <Textarea
+                value={whatsappMessage}
+                readOnly
+                className="min-h-[140px] border-border/50 bg-muted/10 text-sm text-foreground rounded-xl resize-none"
+              />
+              <Button
+                onClick={copyMessage}
+                variant="outline"
+                className="w-full h-11 border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-all"
+              >
+                {copiedMessage ? (
+                  <><Check className="mr-2 h-4 w-4 text-emerald-500" /> Mensagem copiada</>
+                ) : (
+                  <><Copy className="mr-2 h-4 w-4" /> Copiar mensagem</>
+                )}
+              </Button>
             </div>
           </div>
 
