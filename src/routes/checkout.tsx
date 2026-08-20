@@ -257,7 +257,7 @@ function CheckoutPage() {
         `E-mail: ${parsed.data.email}`,
         `CPF: ${parsed.data.cpf}`,
         `Endereço: ${address}`,
-        `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shipping === 0 ? "Grátis" : brl(shipping)})`,
+        `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))})`,
         `Seguro de envio: ${insurance ? `Sim (+10% = ${brl(insuranceFee)})` : "Não"}`,
       ].join("\n");
 
@@ -582,7 +582,7 @@ function CheckoutPage() {
 
                 <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shipping === 0 ? "Grátis" : brl(shipping)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
                   {insurance && (
                     <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums text-foreground/80">{brl(insuranceFee)}</span></div>
                   )}

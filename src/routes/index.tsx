@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Implementar testes visuais (snapshot/screenshot) para /admin e /rotas, garantindo que todos os componentes sigam o Charcoal Dark sem regressões.
+ * Execute esta instrucao no projeto: No checkout aparece "gratis" mesmo que esteja para consultar
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
