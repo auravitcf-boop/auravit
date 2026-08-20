@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 import {
   Check, ChevronDown, ImagePlus, Package, Pencil, PackagePlus,
-  Search, Trash2, X,
+  Search, Trash2, X, AlertCircle, LayoutList, FileText, Info,
+  Calculator, ArrowRight, CheckCircle2, ShoppingBag, Truck, DollarSign, Tag, Globe, Star
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -20,6 +21,20 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div className="border-b border-[#282D33] pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
+        {description && <p className="mt-1 text-xs text-[#A7ADB5]">{description}</p>}
+      </div>
+      <div className="grid gap-4">
+        {children}
+      </div>
+    </div>
+  );
+}
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
@@ -32,20 +47,6 @@ import { productAmpouleProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
-function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("space-y-6", className)}>
-      <div>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#A7ADB5]">{title}</h3>
-        {description && <p className="mt-1 text-[10px] text-[#737A84]">{description}</p>}
-        <div className="mt-4 h-px bg-[#282D33]" />
-      </div>
-      <div className="space-y-4">
-        {children}
-      </div>
-    </div>
-  );
-}
 
 
 const schema = z.object({
@@ -269,214 +270,267 @@ export function ProductsTab() {
             const profit = productProfit(p);
             const ampouleProfit = productAmpouleProfit(p);
             return (
-              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in">
-                <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in border border-[#282D33] bg-[#1B1E22]">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#121519]">
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                     {p.stock === "preorder" ? (
-                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 ">Encomenda</span>
+                      <span className="rounded-md bg-[#121519]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">Encomenda</span>
                     ) : (
-                      <span className="rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf ">Pronta entrega</span>
+                      <span className="rounded-md bg-[#121519]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500 border border-emerald-500/20">Pronta entrega</span>
                     )}
                     {p.stockQuantity != null && (
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider  ${
-                        p.stockQuantity <= 0 ? "bg-red-500/90 text-white"
-                          : p.stockQuantity <= 3 ? "bg-amber-500/90 text-white"
-                          : "bg-white/95 text-foreground"}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                        p.stockQuantity <= 0 ? "bg-red-500/20 text-red-500 border-red-500/30"
+                          : p.stockQuantity <= 3 ? "bg-amber-500/20 text-amber-500 border-amber-500/30"
+                          : "bg-[#121519]/90 text-white border-[#282D33]"}`}>
                         {p.stockQuantity} un
                       </span>
                     )}
                     {!p.publicVisible && (
-                      <span className="rounded-md bg-foreground/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white ">Oculto</span>
+                      <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white border border-white/20 backdrop-blur-sm">Oculto</span>
                     )}
                   </div>
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">{p.name}</div>
-                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground truncate">
+                      <div className="truncate text-sm font-bold text-white tracking-tight">{p.name}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#737A84] truncate mt-0.5">
                         {p.category}{p.subcategory ? ` › ${p.subcategory}` : ""}{p.brand ? ` · ${p.brand}` : ""}
+
                       </div>
                     </div>
-                    <span className="num text-sm font-semibold text-foreground">{brl(p.price)}</span>
+                    <span className="num text-sm font-bold text-primary">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="rounded-lg bg-[#15171A]/50 border border-white/5 grid grid-cols-2 gap-x-3 gap-y-1 p-3 text-[11px]">
-                    <div className="col-span-2 mb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.costPrice)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.shippingCost)}</dd></div>
-                    <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.price)}</dd></div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Lucro</dt>
-                      <dd className={`num font-semibold ${profit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(profit)}</dd>
+                  <dl className="rounded-xl bg-[#121519]/50 border border-[#282D33] grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
+                    <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
+                      <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
+                      <Package className="h-3 w-3" />
                     </div>
+                    <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Custo</dt><dd className="num text-white">{brl(p.costPrice)}</dd></div>
+                    <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Venda</dt><dd className="num text-white">{brl(p.price)}</dd></div>
+                    <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
+                      <dt className="text-[#A7ADB5] font-bold uppercase text-[9px]">Lucro</dt>
+                      <dd className={`num font-bold ${profit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(profit)}</dd>
+                    </div>
+
                     {p.ampoulePrice != null && (
                       <>
-                        <div className="col-span-2 mt-2 border-t border-white/5 pt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ampola (fracionada)</div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Custo</dt><dd className="num">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num">{brl(p.ampouleShippingCost ?? 0)}</dd></div>
-                        <div className="flex justify-between"><dt className="text-muted-foreground">Venda</dt><dd className="num">{brl(p.ampoulePrice)}</dd></div>
-                        <div className="flex justify-between">
-                          <dt className="text-muted-foreground">Lucro</dt>
-                          <dd className={`num font-semibold ${ampouleProfit >= 0 ? "text-leaf" : "text-destructive"}`}>{brl(ampouleProfit)}</dd>
+                        <div className="col-span-2 mt-3 pt-3 border-t border-[#282D33] text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
+                          <span>Ampola</span>
+                          <Tag className="h-3 w-3" />
+                        </div>
+                        <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Custo</dt><dd className="num text-white">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
+                        <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Venda</dt><dd className="num text-white">{brl(p.ampoulePrice)}</dd></div>
+                        <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
+                          <dt className="text-[#A7ADB5] font-bold uppercase text-[9px]">Lucro</dt>
+                          <dd className={`num font-bold ${ampouleProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(ampouleProfit)}</dd>
                         </div>
                       </>
                     )}
                   </dl>
 
-                  <div className="flex items-center justify-between border-t border-white/5 pt-3">
-                    <span className="num text-[11px] text-muted-foreground">
-                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/ampola</>}
+                  <div className="flex items-center justify-between border-t border-[#282D33] pt-4">
+                    <span className="num text-[10px] font-medium text-[#737A84] uppercase tracking-wider">
+                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/amp</>}
                       {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
-                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/dose</>}
+                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/d</>}
                       {p.dosesPerUnit <= 0 && p.weeksPerDose <= 0 && "—"}
                     </span>
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex items-center gap-2">
                       <button onClick={() => openEdit(p)} aria-label="Editar"
-                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-white/10 hover:text-[#f1f3f5]">
+                        className="rounded-lg p-2 text-[#A7ADB5] transition-all hover:bg-[#282D33] hover:text-white border border-transparent hover:border-[#3B82F6]/30">
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => setToDelete(p)} aria-label="Excluir"
-                        className="rounded-lg p-1.5 text-[#8b9198] transition hover:bg-red-400/10 hover:text-red-400">
+                        className="rounded-lg p-2 text-[#A7ADB5] transition-all hover:bg-red-400/10 hover:text-red-400 border border-transparent hover:border-red-400/30">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
+
             );
           })}
         </div>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-[#15171A] border border-[#282D33] rounded-lg shadow-2xl sm:max-w-4xl p-0 overflow-hidden max-h-[92vh] flex flex-col">
-          <DialogHeader className="px-6 py-5 border-b border-[#282D33] bg-[#15171A] shrink-0">
-            <div className="flex items-center justify-between">
-              <div>
-                  <DialogTitle className="text-xl font-bold text-[#F1F3F5]">{editing ? "Editar produto" : "Novo produto"}</DialogTitle>
-                <p className="mt-1 text-xs text-[#737A84]">Configure os dados, estoque e custos fracionados</p>
+        <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-[#282D33] bg-[#15171A] p-0 shadow-2xl">
+          <DialogHeader className="border-b border-[#282D33] bg-[#1B1E22]/50 p-6">
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <PackagePlus className="h-5 w-5" />
               </div>
-            </div>
+              {editing ? "Editar Produto" : "Novo Produto"}
+            </DialogTitle>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto bg-[#15171A] px-6 py-8">
-            <div className="mx-auto max-w-3xl space-y-12">
-              <Section title="Informações Básicas">
-                <div className="grid gap-6 md:grid-cols-2">
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Nome do Produto</Label>
-                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: Tirzepatida" className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Categoria</Label>
-                        <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Marca</Label>
-                        <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} placeholder="Selecione..." />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Subcategoria</Label>
-                      <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
-                    </div>
-                    <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
-                  </div>
-                  <div className="md:col-span-2 space-y-1">
-                    <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Descrição</Label>
-                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Breve descrição do produto..." className="min-h-[100px] bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
-                  </div>
-                </div>
-              </Section>
-
-              <Section title="Comercial & Preços">
-                <div className="space-y-6">
-                  <div className="rounded-md border border-[#282D33] bg-[#121519] p-5 space-y-6">
-                    <div>
-                      <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5] mb-4">Venda por Caixa (Padrão)</h4>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
-                        <MoneyField label="Preço de Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 py-2 border-t border-[#282D33] pt-4">
-                      <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
-                      <span className="text-sm font-medium text-[#F1F3F5]">Vender por Ampola também?</span>
-                    </div>
-
-                    {form.hasAmpoule && (
-                      <div className="animate-in fade-in slide-in-from-top-2 pt-4 space-y-4">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#A7ADB5]">Venda Fracionada</h4>
-                          <div className="h-px flex-1 bg-[#282D33]" />
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
-                          <MoneyField label="Preço da Ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
-                        </div>
-                      </div>
-                    )}
+          <div className="max-h-[75vh] overflow-y-auto px-6 py-6 space-y-8 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#282D33]">
+            {/* INFORMAÇÕES BÁSICAS */}
+            <Section title="Informações Básicas" description="Dados principais e visuais do produto">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Nome do Produto</Label>
+                    <Input 
+                      value={form.name} 
+                      onChange={(e) => setForm({ ...form, name: e.target.value })} 
+                      placeholder="Ex: Tirzepatida" 
+                      className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+                    />
                   </div>
                   
-                  <CostAssistant
-                    productId={editing?.id}
-                    hasBox={form.hasAmpoule}
-                    unitsPerBox={form.unitsPerBox}
-                    onApply={(b: CostBreakdown) => setForm((f) => ({
-                      ...f,
-                      costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
-                      shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
-                      ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
-                      ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
-                    }))}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Categoria</Label>
+                      <CategoryPicker value={form.category} options={categoryOptions} onChange={setCategory} placeholder="Selecione..." />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Marca</Label>
+                      <CategoryPicker value={form.brand} options={brandOptions} onChange={(v) => setForm((f) => ({ ...f, brand: v }))} placeholder="Selecione..." />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Subcategoria / Dosagem</Label>
+                    <CategoryPicker value={form.subcategory} options={subcategoryOptionsFor(form.category)} onChange={(v) => setForm({ ...form, subcategory: v })} placeholder="Ex: 5 mg" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
+                    <ImageField value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
+                  </div>
+                </div>
+
+                <div className="md:col-span-2 space-y-1.5">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Descrição</Label>
+                  <Textarea 
+                    value={form.description} 
+                    onChange={(e) => setForm({ ...form, description: e.target.value })} 
+                    placeholder="Descreva as características principais..." 
+                    className="min-h-[100px] bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg resize-none leading-relaxed transition-all" 
                   />
                 </div>
-              </Section>
+              </div>
+            </Section>
 
-              <Section title="Logística & Estoque">
-                <div className="space-y-6">
+            {/* COMERCIAL & PREÇOS */}
+            <Section title="Comercial & Preços" description="Gestão de custos e valores de venda">
+              <div className="space-y-6">
+                <div className="rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-5 space-y-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2">
+                      <ShoppingBag className="h-4 w-4 text-primary" />
+                      <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">Venda por Caixa (Padrão)</h4>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
+                      <MoneyField label="Preço de Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 rounded-lg bg-[#121519]/50 border border-[#282D33]/50">
+                    <div className="flex items-center gap-3">
+                      <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold text-white tracking-tight">Venda por Ampola</span>
+                        <span className="text-[10px] text-[#737A84]">Habilitar venda fracionada do produto</span>
+                      </div>
+                    </div>
+                    {form.hasAmpoule && <Tag className="h-4 w-4 text-emerald-400" />}
+                  </div>
+
+                  {form.hasAmpoule && (
+                    <div className="animate-in fade-in slide-in-from-top-2 pt-2 space-y-4">
+                      <div className="flex items-center gap-2">
+                        <LayoutList className="h-4 w-4 text-emerald-400" />
+                        <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A7ADB5]">Venda Fracionada</h4>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
+                        <MoneyField label="Preço da Ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                <CostAssistant
+                  productId={editing?.id}
+                  hasBox={form.hasAmpoule}
+                  unitsPerBox={form.unitsPerBox}
+                  onApply={(b: CostBreakdown) => setForm((f) => ({
+                    ...f,
+                    costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
+                    shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
+                    ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
+                    ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
+                  }))}
+                />
+              </div>
+            </Section>
+
+            {/* LOGÍSTICA & ESTOQUE */}
+            <Section title="Logística & Estoque" description="Disponibilidade e visibilidade na loja">
+              <div className="grid gap-6">
+                <div className="rounded-xl border border-[#282D33] bg-[#1B1E22]/30 p-5 space-y-6">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Disponibilidade</Label>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Disponibilidade</Label>
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]"><SelectValue /></SelectTrigger>
-                        <SelectContent className="bg-[#22262B] border-[#282D33] rounded-md p-1 shadow-2xl">
-                          <SelectItem value="ready" className="text-xs focus:bg-[#282D33] focus:text-[#F1F3F5] rounded-md">Pronta Entrega</SelectItem>
-                          <SelectItem value="preorder" className="text-xs focus:bg-[#282D33] focus:text-[#F1F3F5] rounded-md">Sob Encomenda</SelectItem>
+                        <SelectTrigger className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1B1E22] border-[#282D33] text-white">
+                          <SelectItem value="ready" className="focus:bg-[#282D33] focus:text-white">Pronta Entrega</SelectItem>
+                          <SelectItem value="preorder" className="focus:bg-[#282D33] focus:text-white">Sob Encomenda</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Qtd. Estoque (Caixas)</Label>
-                      <Input value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" placeholder="0" className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]" />
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">Qtd. Estoque (Caixas)</Label>
+                      <div className="relative">
+                        <Input 
+                          value={form.stockQuantity} 
+                          onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} 
+                          inputMode="numeric" 
+                          placeholder="0" 
+                          className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] pl-10 rounded-lg transition-all" 
+                        />
+                        <Package className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#737A84]" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} />
-                    <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} />
-                    <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#282D33] pt-6">
+                    <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} icon={<Globe className="h-3.5 w-3.5" />} />
+                    <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} icon={<Star className="h-3.5 w-3.5" />} />
+                    <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} icon={<CheckCircle2 className="h-3.5 w-3.5" />} />
                   </div>
                 </div>
-              </Section>
-            </div>
+              </div>
+            </Section>
           </div>
 
-          <DialogFooter className="px-6 py-5 border-t border-[#282D33] bg-[#15171A] shrink-0">
-            <div className="flex w-full items-center justify-between">
-              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5] rounded-md">Cancelar</Button>
-              <Button onClick={save} className="h-10 min-w-[180px] rounded-md bg-[#3B82F6] font-bold text-white shadow-lg hover:bg-[#3B82F6]/90 transition-all">
-                <Check className="mr-2 h-4 w-4" />
-                {editing ? "Salvar alterações" : "Cadastrar produto"}
-              </Button>
-            </div>
+          <DialogFooter className="flex items-center justify-between gap-3 border-t border-[#282D33] bg-[#1B1E22]/50 p-6">
+            <Button 
+              variant="ghost" 
+              onClick={() => setOpen(false)} 
+              className="h-11 flex-1 text-[#A7ADB5] hover:bg-[#22262B] hover:text-white rounded-xl border border-[#282D33]"
+            >
+              Cancelar
+            </Button>
+            <Button 
+              onClick={save} 
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+            >
+              <Check className="mr-2 h-4 w-4" />
+              {editing ? "Salvar Alterações" : "Cadastrar Produto"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -542,25 +596,25 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-10 w-full items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-3 py-2 text-sm transition-colors hover:bg-[#22262B] focus:outline-none">
-
-          <span className={value ? "text-[#F1F3F5]" : "text-[#737A84]"}>{value || placeholder}</span>
+          className="flex h-11 w-full items-center justify-between rounded-lg border border-[#282D33] bg-[#121519] px-3.5 py-2 text-sm transition-all hover:bg-[#1B1E22] focus:border-[#3B82F6] focus:outline-none shadow-sm">
+          <span className={value ? "text-white font-medium" : "text-[#737A84]"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#737A84]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#22262B] p-2 rounded-md shadow-2xl">
+      <PopoverContent align="start" className="w-64 border-[#282D33] bg-[#1B1E22] p-2 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
         <Input 
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-9 border-[#282D33] bg-[#15171A] text-xs text-[#F1F3F5] focus:bg-[#15171A]" 
+          className="h-10 border-[#282D33] bg-[#121519] text-sm text-white focus:border-[#3B82F6] rounded-lg" 
         />
+
 
         <ul className="mt-2 max-h-56 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-[#282D33] ${value === o ? "bg-[#3B82F6] font-bold text-white" : "text-[#A7ADB5]"}`}>
+                className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition-all hover:bg-[#282D33] ${value === o ? "bg-[#3B82F6] font-bold text-white shadow-md shadow-primary/20" : "text-[#A7ADB5]"}`}>
                 {o}
               </button>
             </li>
@@ -568,10 +622,11 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-md bg-[#3B82F6] px-3 py-2 text-left text-xs font-bold text-white hover:bg-[#3B82F6]/90">
+                className="w-full rounded-lg bg-[#3B82F6] px-3 py-2.5 text-left text-sm font-bold text-white hover:bg-[#3B82F6]/90 shadow-lg shadow-primary/20">
                 Criar "{term.trim()}"
               </button>
             </li>
+
           )}
         </ul>
       </PopoverContent>
@@ -593,26 +648,29 @@ function FormSection({ index, title, children }: { index: string; title: string;
 
 function MoneyField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">{label}</Label>
+    <div className="space-y-1.5">
+      <Label className="text-xs font-bold uppercase tracking-wider text-[#737A84]">{label}</Label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#737A84]">R$</span>
+        <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#737A84]" />
         <Input 
           value={value} 
           onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
           inputMode="decimal" 
           placeholder="0,00" 
-          className="h-10 pl-9 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
+          className="h-11 pl-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
         />
       </div>
     </div>
   );
 }
 
-function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleRow({ label, checked, onChange, icon }: { label: string; checked: boolean; onChange: (v: boolean) => void; icon?: React.ReactNode }) {
   return (
-    <label className="flex items-center justify-between rounded-md border border-[#282D33] bg-[#121519] px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-[#22262B]">
-      <span className="font-medium text-[#F1F3F5]">{label}</span>
+    <label className="flex items-center justify-between rounded-xl border border-[#282D33] bg-[#121519] px-4 py-3.5 text-sm cursor-pointer transition-all hover:bg-[#1B1E22] group">
+      <div className="flex items-center gap-2.5">
+        {icon && <div className="text-[#737A84] group-hover:text-primary transition-colors">{icon}</div>}
+        <span className="text-xs font-bold text-[#F1F3F5]">{label}</span>
+      </div>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
   );
@@ -633,23 +691,26 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     onChange(await fileToDataUrl(f));
   };
   return (
-    <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
-      <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#22262B]">
-          {value ? (
-            <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-          ) : (
-            <ImagePlus className="h-6 w-6 text-[#737A84] transition-colors group-hover:text-[#F1F3F5]" />
-          )}
-          <input type="file" accept="image/*" className="hidden" onChange={onFile} />
-        </label>
+    <div className="mt-1 flex items-center gap-4">
+      <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6] hover:bg-[#1B1E22]">
+        {value ? (
+          <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        ) : (
+          <div className="flex flex-col items-center gap-1">
+            <ImagePlus className="h-5 w-5 text-[#737A84] transition-colors group-hover:text-primary" />
+            <span className="text-[8px] font-bold uppercase text-[#737A84]">Upload</span>
+          </div>
+        )}
+        <input type="file" accept="image/*" className="hidden" onChange={onFile} />
+      </label>
+      <div className="flex-1 space-y-1.5">
         <Input 
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
+          className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
         />
+        <p className="text-[10px] text-[#737A84]">Formatos aceitos: JPG, PNG, WEBP. Máx 4MB.</p>
       </div>
     </div>
   );

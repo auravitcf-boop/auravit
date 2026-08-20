@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Em admin/configuracoes refazer do zero a secao "Modelos de Mensagem" com tema charcoal
+ * Execute esta instrucao no projeto: Em admin/produtos refazer do zero "Novo produto" deixando algo funcional e profissional igual em admin/pedidos "novo pedido"
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
