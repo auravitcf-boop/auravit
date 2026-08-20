@@ -178,89 +178,144 @@ export function RoutesTab() {
       </div>
 
       {editing && (
-        <div className="bg-card border border-border space-y-5 rounded-xl p-5 shadow-sm">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <Label>Entregador</Label>
-              <select className={selectCls} value={delivererId} onChange={(e) => setDelivererId(e.target.value)}>
+        <div className="bg-card/50 backdrop-blur-xl border border-border/40 space-y-8 rounded-2xl p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+          <div className="flex items-center justify-between border-b border-border/40 pb-6">
+            <h3 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Truck className="h-5 w-5" />
+              </div>
+              Configuração da Rota
+            </h3>
+            <Button variant="ghost" size="icon" onClick={() => setEditing(null)} className="rounded-xl hover:bg-muted/50">
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-3">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Entregador Responsável</Label>
+              <select className={cn(selectCls, "h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20")} value={delivererId} onChange={(e) => setDelivererId(e.target.value)}>
                 <option value="">Selecione…</option>
                 {activeDeliverers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </div>
-            <div>
-              <Label>Nome da rota</Label>
-              <Input className="bg-muted/20 border-border rounded-lg" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rota Centro" />
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Nome da Rota</Label>
+              <Input className="h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Rota Sul - Manhã" />
             </div>
-            <div>
-              <Label>Data</Label>
-              <Input className="bg-muted/20 border-border rounded-lg" type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Data Prevista</Label>
+              <Input className="h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20" type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border/50 bg-muted/10 px-3 py-1.5 text-xs text-muted-foreground transition-all hover:bg-muted/20">
-            <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
-            Liberar rota para o entregador
-          </label>
+          <div className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 flex items-center justify-between transition-all hover:border-primary/20">
+            <div className="flex items-center gap-4">
+              <div className={cn(
+                "h-10 w-10 rounded-xl flex items-center justify-center transition-all",
+                released ? "bg-emerald-500/10 text-emerald-500" : "bg-muted/30 text-muted-foreground/40"
+              )}>
+                <Shield className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="text-sm font-bold text-foreground block">Liberar Rota</span>
+                <p className="text-[10px] font-medium text-muted-foreground/60">Disponibilizar acesso imediato para o entregador</p>
+              </div>
+            </div>
+            <Switch checked={released} onCheckedChange={setReleased} />
+          </div>
 
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold">Entregas da rota</h3>
-              <Button size="sm" className="bg-muted/30 hover:bg-muted/50 text-foreground border-border rounded-lg" variant="outline" onClick={addManualStop}>
-                <Plus className="mr-1 h-3.5 w-3.5" /> Entrega manual
+          <div className="space-y-6">
+            <div className="flex items-center justify-between border-b border-border/40 pb-4">
+              <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Entregas da Rota</h3>
+              <Button size="sm" className="h-9 px-4 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all" variant="outline" onClick={addManualStop}>
+                <Plus className="mr-1.5 h-3.5 w-3.5" /> Entrega Manual
               </Button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-xl border border-border/50 bg-muted/5 p-3 transition-all hover:border-primary/10">
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <Input className="bg-muted/20 border-border rounded-lg" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
-                    <Input className="bg-muted/20 border-border rounded-lg" value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
+                <div key={i} className="group relative overflow-hidden rounded-2xl border border-border/40 bg-muted/5 p-6 transition-all hover:border-border hover:shadow-md animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Cliente</Label>
+                      <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">WhatsApp</Label>
+                      <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
+                    </div>
                   </div>
-                  <Input className="mt-2 bg-muted/20 border-border rounded-lg" value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" />
-                  <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                    <Input className="bg-muted/20 border-border rounded-lg" type="number" step="0.01" value={s.amount}
-                      onChange={(e) => patchStop(i, { amount: Number(e.target.value) })} placeholder="Valor a cobrar" />
-                    <select className={selectCls} value={s.paymentMethod ?? ""}
-                      onChange={(e) => patchStop(i, { paymentMethod: (e.target.value || null) as PaymentMethod | null })}>
-                      <option value="">Forma de pagamento…</option>
-                      <option value="pix">📱 Pix</option>
-                      <option value="cartao">💳 Crédito</option>
-                      <option value="débito">💳 Débito</option>
-                      <option value="boleto">📄 Boleto</option>
-                      <option value="transferencia">🏦 Transferência</option>
-                    </select>
-                    <Button variant="ghost" size="icon" onClick={() => removeStop(i)} aria-label="Remover entrega">
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                  <div className="mt-4 space-y-2">
+                    <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Endereço de Entrega</Label>
+                    <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" />
+                  </div>
+                  <div className="mt-4 grid gap-6 md:grid-cols-3 items-end">
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Valor (R$)</Label>
+                      <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20 num" type="number" step="0.01" value={s.amount}
+                        onChange={(e) => patchStop(i, { amount: Number(e.target.value) })} placeholder="0,00" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Pagamento</Label>
+                      <select className={cn(selectCls, "h-11 bg-card border-border/60 rounded-xl font-bold transition-all focus:ring-2 focus:ring-primary/20")} value={s.paymentMethod ?? ""}
+                        onChange={(e) => patchStop(i, { paymentMethod: (e.target.value || null) as PaymentMethod | null })}>
+                        <option value="">Forma de pagamento…</option>
+                        <option value="pix">📱 Pix</option>
+                        <option value="cartao">💳 Crédito</option>
+                        <option value="debito">💳 Débito</option>
+                        <option value="boleto">📄 Boleto</option>
+                        <option value="transferencia">🏦 Transferência</option>
+                      </select>
+                    </div>
+                    <Button variant="ghost" size="icon" onClick={() => removeStop(i)} className="h-11 w-full md:w-11 rounded-xl text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all border border-transparent hover:border-destructive/20">
+                      <Trash2 className="h-5 w-5" />
                     </Button>
                   </div>
                 </div>
               ))}
               {stops.length === 0 && (
-                <p className="text-xs text-muted-foreground">Nenhuma entrega adicionada ainda.</p>
+                <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-border/40 bg-muted/5">
+                  <Truck className="h-10 w-10 text-muted-foreground/20 mb-3" />
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Nenhuma entrega adicionada</p>
+                </div>
               )}
             </div>
           </div>
 
-          <div>
-            <h3 className="mb-2 font-display text-sm font-semibold">Adicionar a partir de pedidos</h3>
-            <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+          <div className="space-y-6 pt-4 border-t border-border/20">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-primary" />
+              Importar Pedidos em Aberto
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
               {candidateOrders.map((o) => (
                 <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-muted/30 px-3 py-2 text-left text-xs transition hover:bg-muted/50 text-muted-foreground">
-                  <span className="truncate">{o.clientName} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
-                  <span className="shrink-0 tabular-nums">{brl(o.total)}</span>
+                  className="group flex flex-col items-start gap-2 rounded-xl border border-border/40 bg-card p-4 text-left transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-md">
+                  <div className="w-full flex justify-between items-start">
+                    <span className="text-[11px] font-bold text-foreground tracking-tight truncate max-w-[120px]">{o.clientName}</span>
+                    <span className="num text-[11px] font-bold text-primary">{brl(o.total)}</span>
+                  </div>
+                  <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40 group-hover:text-muted-foreground/60 transition-colors">
+                    {new Date(o.createdAt).toLocaleDateString("pt-BR")}
+                  </div>
                 </button>
               ))}
-              {candidateOrders.length === 0 && <p className="text-xs text-muted-foreground">Nenhum pedido em aberto.</p>}
+              {candidateOrders.length === 0 && (
+                <div className="col-span-full py-6 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
+                  Nenhum pedido disponível
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={submit} disabled={save.isPending} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg rounded-md transition-all border-none">
-              {save.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
-              Salvar rota
+          <div className="flex flex-wrap justify-between items-center gap-6 pt-8 border-t border-border/40">
+            <Button variant="ghost" onClick={() => setEditing(null)} className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/50 rounded-xl transition-all">
+              Descartar
+            </Button>
+            <Button onClick={submit} disabled={save.isPending} className="h-11 px-12 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-[0.2em] rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95 border-none">
+              {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+              {editing?.id ? "Salvar Alterações" : "Finalizar Rota"}
             </Button>
           </div>
         </div>
