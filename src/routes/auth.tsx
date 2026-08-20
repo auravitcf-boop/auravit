@@ -49,7 +49,7 @@ function AuthPage() {
   const { mode: initialMode } = Route.useSearch();
   const { showAlert } = useAlert();
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup" | "deliverer">(initialMode ?? "login");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
