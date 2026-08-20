@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 import {
   Check, ChevronDown, ImagePlus, Package, Pencil, PackagePlus,
-  Search, Trash2, X,
+  Search, Trash2, X, AlertCircle, LayoutList, FileText, Info,
+  Calculator, ArrowRight, CheckCircle2, ShoppingBag, Truck, DollarSign, Tag, Globe, Star
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
