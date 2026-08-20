@@ -80,6 +80,6 @@ export function AuthHeader({
 
 export function AuthLegal({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">{children}</p>
+    <p className="mt-6 text-center text-[11px] leading-relaxed text-[#5b6b7c]">{children}</p>
   );
 }
