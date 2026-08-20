@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: ## CORREÇÃO DEFINITIVA — APLIQUE O CHARCOAL DARK REAL
+ * Execute esta instrucao no projeto: Implementar testes visuais (snapshot/screenshot) para /admin e /rotas, garantindo que todos os componentes sigam o Charcoal Dark sem regressões.
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
