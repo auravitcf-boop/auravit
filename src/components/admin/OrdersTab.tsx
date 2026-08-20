@@ -64,31 +64,31 @@ function parseDateInput(s: string, fallback: Date): number {
 
 
 function StepIndicator({ current }: { current: number }) {
-  const steps = ["Cliente", "Itens", "Entrega", "Resumo"];
+  const steps = ["Cliente", "Produtos", "Entrega", "Pagamento", "Resumo"];
   return (
-    <div className="flex items-center justify-between px-2 mb-10">
+    <div className="flex items-center justify-between px-2 mb-12">
       {steps.map((step, i) => (
         <div key={step} className="flex flex-1 items-center">
           <div className="flex flex-col items-center gap-2 relative z-10">
             <div className={cn(
-              "h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-300 shadow-sm",
-              i < current ? "bg-primary text-primary-foreground" : 
-              i === current ? "border-2 border-primary text-primary bg-primary/5 shadow-primary/10" : 
-              "bg-muted text-muted-foreground border border-border"
+              "h-9 w-9 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300",
+              i < current ? "bg-[#2f806f] text-white" : 
+              i === current ? "bg-[#2f806f] text-white ring-4 ring-[#2f806f]/20" : 
+              "bg-[#202428] text-[#8d99a6] border border-[#292e33]"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
             <span className={cn(
-              "text-[10px] font-bold uppercase tracking-[0.2em] absolute -bottom-6 whitespace-nowrap",
-              i === current ? "text-primary" : "text-muted-foreground/60"
+              "text-[10px] font-bold uppercase tracking-widest absolute -bottom-6 whitespace-nowrap",
+              i === current ? "text-[#f5f7f8]" : "text-[#8d99a6]/60"
             )}>
               {step}
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className="flex-1 h-[2px] mx-4 bg-border relative top-[-12px]">
+            <div className="flex-1 h-[1px] mx-2 bg-[#292e33] relative top-[-12px]">
               <div className={cn(
-                "h-full bg-primary transition-all duration-500 shadow-[0_0_8px_var(--primary)]",
+                "h-full bg-[#2f806f] transition-all duration-500",
                 i < current ? "w-full" : "w-0"
               )} />
             </div>
@@ -251,71 +251,57 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-xl shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
-                      <div className="flex flex-col p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex-shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-muted/50 border border-border font-bold text-xs text-muted-foreground">
-                              {o.clientName.slice(0, 1).toUpperCase()}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
-                              <div className="num mt-0.5 text-[10px] text-muted-foreground/50 whitespace-nowrap">
-                                {formatDate(o.createdAt)}
-                              </div>
-                            </div>
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-[#171a1d] border border-[#292e33] rounded-xl transition-all hover:border-[#2f806f]/40">
+                      <div className="flex flex-col p-6">
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-[#8d99a6]/60 mb-1">#AV{o.id.slice(0, 6).toUpperCase()}</div>
+                            <div className="truncate text-sm font-bold text-[#f5f7f8]">{o.clientName}</div>
                           </div>
-                          <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right rounded-lg" />
-                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-muted-foreground">
+                          <div className="flex flex-shrink-0 items-center gap-3">
+                            <StatusBadge status={o.status} className="scale-90 origin-right" />
+                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-[#8d99a6] hover:text-[#f5f7f8] transition-colors">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-border/20 pt-3">
-                          <div className="num text-xs font-bold text-foreground">
-                            {brl(o.total)}
-                            {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-muted-foreground/60">−{brl(o.discountAmount)}</span>}
+
+                        <div className="flex items-center justify-between py-4 border-y border-[#292e33]/50">
+                          <div className="space-y-1">
+                            <p className="text-[9px] font-bold uppercase tracking-widest text-[#8d99a6]/40">Valor Total</p>
+                            <div className="num text-sm font-bold text-[#f5f7f8]">
+                              {brl(o.total)}
+                              {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-[#ff6464]">−{brl(o.discountAmount)}</span>}
+                            </div>
                           </div>
-                          <div className="num text-[10px] font-medium text-muted-foreground">
-                            Lucro {brl(profit)}
+                          <div className="text-right space-y-1">
+                            <p className="text-[9px] font-bold uppercase tracking-widest text-[#8d99a6]/40">Data do Pedido</p>
+                            <div className="num text-[10px] font-medium text-[#8d99a6]">
+                              {formatDate(o.createdAt)}
+                            </div>
                           </div>
                         </div>
 
-                        {o.deliveryDate && (
-                          <div className="mt-2 text-[10px] text-muted-foreground italic">
-                            Entrega {formatDeliveryLabel(o.deliveryDate)}
-                          </div>
-                        )}
-
-                        <div className="mt-4 flex items-center gap-2 overflow-x-hidden">
-                          <WhatsAppButton
-                            phone={o.clientPhone}
-                            className="h-9 w-9 shrink-0 rounded-lg border border-border bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                          />
-                          <div className="flex items-center gap-0.5">
-                            {o.origin === 'link' && o.status === 'waiting_client' && (
-                              <button onClick={() => setLinkOrder(o)} className="rounded-xl p-1.5 text-primary transition hover:bg-primary/10" title="Link do Pedido">
-                                <Link className="h-4 w-4" />
-                              </button>
-                            )}
+                        <div className="mt-6 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <WhatsAppButton
+                              phone={o.clientPhone}
+                              className="h-9 w-9 shrink-0 rounded-lg bg-[#202428] text-[#8d99a6] hover:text-[#36d98b] hover:bg-[#36d98b]/10 transition-all border border-[#292e33]"
+                            />
                             <OrderMessageDropdown order={o} />
-                            <button onClick={() => setHistoryFor(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Histórico">
-                              <History className="h-4 w-4" />
-                            </button>
-                            <button onClick={() => setMessageFor(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Mensagem">
-                              <MessageSquareText className="h-4 w-4" />
-                            </button>
-                            <button onClick={() => setEditing(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground" title="Editar">
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#202428] hover:text-[#f5f7f8]" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
-                            <button onClick={() => setToDelete(o)} className="rounded-xl p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
+                            <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#ff6464]/10 hover:text-[#ff6464]" title="Excluir">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
                         </div>
                       </div>
+
 
 
                       {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
