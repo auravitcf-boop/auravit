@@ -1341,10 +1341,10 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
         </div>
       ) : (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-lg border border-white/10 bg-[#1B1E22] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-popover p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h3 className="font-display text-xl text-[#f1f3f5]">{selectedProduct.name}</h3>
+                <h3 className="font-display text-xl text-foreground">{selectedProduct.name}</h3>
                 <p className="text-[10px] text-[#8b9198] uppercase tracking-wider mt-1">{selectedProduct.brand}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-lg hover:bg-white/10">
