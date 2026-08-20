@@ -221,7 +221,6 @@ function AuthPage() {
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
             </div>
-          )}
 
           {/* Buttons Group */}
           <div className="flex flex-col sm:flex-row gap-4 pt-6">
