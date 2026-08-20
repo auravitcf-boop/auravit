@@ -75,25 +75,26 @@
   Used for: /admin, /rotas
 */
 .dark {
-  --background: #15171a;
+  --background: #111316;
   --foreground: #f1f3f5;
-  --card: #1b1e22;
+  --card: #15181c;
   --card-foreground: #f1f3f5;
-  --popover: #1b1e22;
+  --popover: #181b20;
   --popover-foreground: #f1f3f5;
-  --primary: #3b82f6; /* Modern Blue for Admin Actions */
+  --primary: #3b82f6;
   --primary-foreground: #ffffff;
-  --secondary: #282d33;
+  --secondary: #1e2229;
   --secondary-foreground: #f1f3f5;
-  --muted: #282d33;
-  --muted-foreground: #adb5bd;
-  --accent: #282d33;
+  --muted: #1e2229;
+  --muted-foreground: #8a9199;
+  --accent: #1e2229;
   --accent-foreground: #f1f3f5;
   --destructive: #fa5252;
   --destructive-foreground: #ffffff;
-  --border: #282d33;
-  --input: #282d33;
+  --border: #24292f;
+  --input: #181b20;
   --ring: #3b82f6;
+  --radius: 0.5rem;
   --success: 152 70% 45%;
   --warning: 45 93% 47%;
 }
