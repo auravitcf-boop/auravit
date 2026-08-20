@@ -424,101 +424,113 @@ export function ProductsTab() {
             </Section>
 
             {/* COMERCIAL & PREÇOS */}
-            <Section title="Comercial & Preços" description="Gestão de custos e valores de venda">
-              <div className="space-y-6">
-                <div className="rounded-xl border border-border bg-[bg-muted/20]/30 p-5 space-y-6">
-
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <ShoppingBag className="h-4 w-4 text-primary" />
-                      <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">Venda por Caixa (Padrão)</h4>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <MoneyField label="Custo da Caixa" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
-                      <MoneyField label="Preço de Venda" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
-                    </div>
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 border-b border-border/40 pb-4">
+                <DollarSign className="h-4 w-4 text-emerald-500" />
+                <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Comercial & Preços</h3>
+              </div>
+              
+              <div className="bg-muted/5 border border-border/40 rounded-2xl p-8 shadow-inner space-y-8">
+                <div className="space-y-6">
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="h-4 w-4 text-primary" />
+                    <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Venda por Caixa (Padrão)</h4>
                   </div>
-                  
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-[bg-muted/20]/50 border border-border">
-                    <div className="flex items-center gap-3">
-                      <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
-                      <div className="flex flex-col">
-                        <span className="text-sm font-bold text-white tracking-tight">Venda por Ampola</span>
-                        <span className="text-[10px] text-[var(--muted-foreground)]">Habilitar venda fracionada do produto</span>
-                      </div>
-                    </div>
-                    {form.hasAmpoule && <Tag className="h-4 w-4 text-emerald-400" />}
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <MoneyField label="Custo da Caixa (R$)" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
+                    <MoneyField label="Preço de Venda (R$)" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
                   </div>
-
-                  {form.hasAmpoule && (
-                    <div className="animate-in fade-in slide-in-from-top-2 pt-2 space-y-4">
-                      <div className="flex items-center gap-2">
-                        <LayoutList className="h-4 w-4 text-emerald-400" />
-                        <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">Venda Fracionada</h4>
-                      </div>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <MoneyField label="Custo da Ampola" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
-                        <MoneyField label="Preço da Ampola" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
-                      </div>
-                    </div>
-                  )}
                 </div>
                 
-                <CostAssistant
-                  productId={editing?.id}
-                  hasBox={form.hasAmpoule}
-                  unitsPerBox={form.unitsPerBox}
-                  onApply={(b: CostBreakdown) => setForm((f) => ({
-                    ...f,
-                    costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
-                    shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
-                    ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
-                    ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
-                  }))}
-                />
-              </div>
-            </Section>
-
-            {/* LOGÍSTICA & ESTOQUE */}
-            <Section title="Logística & Estoque" description="Disponibilidade e visibilidade na loja">
-              <div className="grid gap-6">
-                <div className="rounded-xl border border-border bg-[bg-muted/20]/30 p-5 space-y-6">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Disponibilidade</Label>
-                      <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
-                        <SelectTrigger className="h-11 bg-[bg-muted/20] border-border text-foreground focus:border-primary rounded-lg">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-popover border-border text-foreground">
-                          <SelectItem value="ready" className="focus:bg-accent focus:text-foreground">Pronta Entrega</SelectItem>
-                          <SelectItem value="preorder" className="focus:bg-accent focus:text-foreground">Sob Encomenda</SelectItem>
-                        </SelectContent>
-                      </Select>
+                <div className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 flex items-center justify-between transition-all hover:border-primary/20">
+                  <div className="flex items-center gap-4">
+                    <div className={cn(
+                      "h-10 w-10 rounded-xl flex items-center justify-center transition-all",
+                      form.hasAmpoule ? "bg-emerald-500/10 text-emerald-500" : "bg-muted/30 text-muted-foreground/40"
+                    )}>
+                      <Tag className="h-5 w-5" />
                     </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Qtd. Estoque (Caixas)</Label>
-                      <div className="relative">
-                        <Input 
-                          value={form.stockQuantity} 
-                          onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} 
-                          inputMode="numeric" 
-                          placeholder="0" 
-                          className="h-11 bg-[bg-muted/20] border-border text-foreground focus:border-primary pl-10 rounded-lg transition-all" 
-                        />
-                        <Package className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--muted-foreground)]" />
-                      </div>
+                    <div>
+                      <span className="text-sm font-bold text-foreground block">Venda por Ampola</span>
+                      <p className="text-[10px] font-medium text-muted-foreground/60">Habilitar venda fracionada do produto</p>
                     </div>
                   </div>
+                  <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
+                </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border pt-6">
-                    <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} icon={<Globe className="h-3.5 w-3.5" />} />
-                    <ToggleRow label="Destaque" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} icon={<Star className="h-3.5 w-3.5" />} />
-                    <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} icon={<CheckCircle2 className="h-3.5 w-3.5" />} />
+                {form.hasAmpoule && (
+                  <div className="animate-in fade-in slide-in-from-top-4 duration-500 space-y-6 pt-4 border-t border-border/20">
+                    <div className="flex items-center gap-2">
+                      <LayoutList className="h-4 w-4 text-emerald-400" />
+                      <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Venda Fracionada</h4>
+                    </div>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <MoneyField label="Custo da Ampola (R$)" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
+                      <MoneyField label="Preço da Ampola (R$)" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
+                    </div>
                   </div>
+                )}
+                
+                <div className="pt-4 border-t border-border/20">
+                  <CostAssistant
+                    productId={editing?.id}
+                    hasBox={form.hasAmpoule}
+                    unitsPerBox={form.unitsPerBox}
+                    onApply={(b: CostBreakdown) => setForm((f) => ({
+                      ...f,
+                      costPrice: b.costPerBox > 0 ? String(b.costPerBox).replace(".", ",") : f.costPrice,
+                      shippingCost: b.shipPerBox > 0 ? String(b.shipPerBox).replace(".", ",") : f.shippingCost,
+                      ampouleCostPrice: f.hasAmpoule && b.costPerAmpoule > 0 ? String(b.costPerAmpoule).replace(".", ",") : f.ampouleCostPrice,
+                      ampouleShippingCost: f.hasAmpoule && b.shipPerAmpoule > 0 ? String(b.shipPerAmpoule).replace(".", ",") : f.ampouleShippingCost,
+                    }))}
+                  />
                 </div>
               </div>
-            </Section>
+            </div>
+
+            {/* LOGÍSTICA & ESTOQUE */}
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 border-b border-border/40 pb-4">
+                <Truck className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Logística & Estoque</h3>
+              </div>
+              
+              <div className="bg-muted/5 border border-border/40 rounded-2xl p-8 shadow-inner space-y-8">
+                <div className="grid gap-8 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Tipo de Disponibilidade</Label>
+                    <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
+                      <SelectTrigger className="h-12 bg-card border-border/60 text-sm font-bold rounded-xl focus:ring-2 focus:ring-primary/20 transition-all">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-popover border-border rounded-xl">
+                        <SelectItem value="ready" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Pronta Entrega</SelectItem>
+                        <SelectItem value="preorder" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Sob Encomenda</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Estoque Atual (Caixas)</Label>
+                    <div className="relative group">
+                      <Input 
+                        value={form.stockQuantity} 
+                        onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })} 
+                        inputMode="numeric" 
+                        placeholder="0" 
+                        className="h-12 bg-card border-border/60 pl-10 text-sm font-bold rounded-xl focus:ring-2 focus:ring-primary/20 transition-all shadow-inner" 
+                      />
+                      <Package className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <ToggleRow label="Visível na Loja" checked={form.publicVisible} onChange={(v) => setForm({ ...form, publicVisible: v })} icon={<Globe className="h-4 w-4" />} />
+                  <ToggleRow label="Destaque Home" checked={form.featured} onChange={(v) => setForm({ ...form, featured: v })} icon={<Star className="h-4 w-4" />} />
+                  <ToggleRow label="Produto Ativo" checked={form.available} onChange={(v) => setForm({ ...form, available: v })} icon={<CheckCircle2 className="h-4 w-4" />} />
+                </div>
+              </div>
+            </div>
           </div>
 
           <DialogFooter className="flex items-center justify-between gap-3 border-t border-border bg-card p-6">
