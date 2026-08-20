@@ -69,10 +69,11 @@ export function AuthHeader({
         <BrandBadge>Área exclusiva para clientes</BrandBadge>
       </div>
 
-      <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+      <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-[#0f2740] sm:text-[28px]">
         {title}
       </h1>
-      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
+      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#5b6b7c]">{subtitle}</p>
+
     </div>
   );
 }
