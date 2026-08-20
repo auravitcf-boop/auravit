@@ -395,7 +395,7 @@ function CheckoutPage() {
                     <div className="relative">
                       <Input id="ck-cep" value={cep} inputMode="numeric" autoComplete="postal-code"
                         onChange={(e) => onCepChange(e.target.value)}
-                        onBlur={(e) => void lookupCep(e.target.value)} placeholder="00000-000" />
+                        placeholder="00000-000" />
                       {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
                     </div>
                     <p className="mt-1 text-[11px] text-muted-foreground">Digite o CEP e preenchemos o endereço automaticamente.</p>

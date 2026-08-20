@@ -202,7 +202,8 @@ function OrderLinkPage() {
                       value={cep} 
                       onChange={e => {
                         const v = e.target.value.replace(/\D/g, "").slice(0, 8);
-                        setCep(v.length === 8 ? v.replace(/(\d{5})(\d{3})/, "$1-$2") : v);
+                        const masked = v.length > 5 ? `${v.slice(0, 5)}-${v.slice(5)}` : v;
+                        setCep(masked);
                         if (v.length === 8) {
                           fetch(`https://viacep.com.br/ws/${v}/json/`)
                             .then(r => r.json())
