@@ -683,23 +683,26 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
     onChange(await fileToDataUrl(f));
   };
   return (
-    <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[#737A84]">Imagem do Produto</Label>
-      <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6]/50 hover:bg-[#22262B]">
-          {value ? (
-            <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-          ) : (
-            <ImagePlus className="h-6 w-6 text-[#737A84] transition-colors group-hover:text-[#F1F3F5]" />
-          )}
-          <input type="file" accept="image/*" className="hidden" onChange={onFile} />
-        </label>
+    <div className="mt-1 flex items-center gap-4">
+      <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6] hover:bg-[#1B1E22]">
+        {value ? (
+          <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        ) : (
+          <div className="flex flex-col items-center gap-1">
+            <ImagePlus className="h-5 w-5 text-[#737A84] transition-colors group-hover:text-primary" />
+            <span className="text-[8px] font-bold uppercase text-[#737A84]">Upload</span>
+          </div>
+        )}
+        <input type="file" accept="image/*" className="hidden" onChange={onFile} />
+      </label>
+      <div className="flex-1 space-y-1.5">
         <Input 
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5] focus:bg-[#121519]" 
+          className="h-11 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
         />
+        <p className="text-[10px] text-[#737A84]">Formatos aceitos: JPG, PNG, WEBP. Máx 4MB.</p>
       </div>
     </div>
   );
