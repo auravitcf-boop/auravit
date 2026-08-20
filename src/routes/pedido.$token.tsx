@@ -40,6 +40,8 @@ function OrderLinkPage() {
   const [step, setStep] = useState<StepId | 'success'>('summary');
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const { data: settings } = useAppSettings();
+  const { data: products = [] } = useProducts(true);
+
 
   // Client Data
   const [name, setName] = useState('');
