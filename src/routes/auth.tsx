@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { LogIn, Mail, Phone, ShieldCheck, UserPlus } from "lucide-react";
 
-
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,11 +26,9 @@ const signupSchema = z.object({
   password: z.string().min(1, "Informe a senha").max(200, "Senha muito longa"),
 });
 
-
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { mode?: "login" | "signup" } => ({
     mode: (search.mode as "login" | "signup") || undefined,
-
   }),
   head: () => ({
     meta: [
@@ -61,7 +58,6 @@ function AuthPage() {
     navigate({ to: "/", replace: true });
   }, [session, loading, navigate]);
 
-
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
     if (m.includes("invalid login credentials")) return "Email ou senha incorretos.";
@@ -72,7 +68,6 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validação + sanitização (trim/max) antes de qualquer chamada.
     let clean: any = {};
 
     const parsed = mode === "login"
@@ -89,7 +84,6 @@ function AuthPage() {
     }
     clean = parsed.data;
 
-
     setBusy(true);
     try {
       if (mode === "login") {
@@ -98,7 +92,6 @@ function AuthPage() {
         });
         if (error) throw error;
       } else {
-
         const { error } = await supabase.auth.signUp({
           email: clean.email,
           password: clean.password,
@@ -108,142 +101,114 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        // Sincroniza com Google Contatos (background)
-        syncToGoogleContacts({ 
-          data: { 
-            name: clean.name ?? "Novo Usuário", 
+        syncToGoogleContacts({
+          data: {
+            name: clean.name ?? "Novo Usuário",
             email: clean.email,
             phone: clean.phone ? digitsOnly(clean.phone) : undefined
-          } 
+          }
         }).catch(console.error);
-        // Sucesso silencioso, o useEffect redireciona.
-
       }
-
     } catch (err: any) {
       showAlert({
         title: "Falha na autenticação",
         description: translateError(err?.message ?? "Falha ao autenticar"),
         type: "error"
       });
-
     } finally {
       setBusy(false);
     }
-
   };
 
   return (
     <div className="page-aurora flex min-h-screen items-center justify-center p-4 font-sans">
-      <div className="glass-strong w-full max-w-[490px] rounded-[32px] p-8 sm:p-14 animate-fade-in flex flex-col items-center text-center">
+      <div className="glass-strong w-full max-w-[440px] rounded-[28px] p-8 sm:p-12 animate-fade-in flex flex-col items-center text-center">
+        {/* Header */}
+        <div className="mb-8 flex flex-col items-center">
+          <Logo size={44} tagline={true} />
 
-        {/* Header with Logo */}
-        <div className="mb-10 flex flex-col items-center">
-          <div className="flex items-center gap-3.5">
-            <div className="flex items-center justify-center bg-[#0870C9] rounded-full p-2.5 w-[52px] h-[52px] shadow-sm">
-              <Logo size={32} tagline={false} className="!gap-0 !p-0" />
-            </div>
-            <div className="flex flex-col items-start leading-tight">
-              <span className="font-display text-[24px] font-bold text-[#0f172a] tracking-tight">Auravit</span>
-              <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#94a3b8]">
-                SAÚDE & PERFORMANCE
-              </span>
-            </div>
-          </div>
-          
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#e0f2fe] px-5 py-2 text-[11px] font-bold text-[#0870C9] border border-[#bae6fd]/40">
-            <ShieldCheck className="h-4 w-4" /> Área exclusiva para clientes
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-[11px] font-bold text-primary border border-primary/20">
+            <ShieldCheck className="h-3.5 w-3.5" /> Área exclusiva
           </div>
         </div>
 
-        {/* Title & Description */}
-        <h1 className="font-display text-[28px] leading-tight font-bold text-[#0f172a] tracking-tight">
-          {mode === "signup" ? "Crie sua conta para acessar" : "Acesse sua conta"}
+        {/* Title */}
+        <h1 className="font-display text-2xl leading-tight font-bold text-foreground tracking-tight">
+          {mode === "signup" ? "Criar conta" : "Acessar conta"}
         </h1>
-        
-        <p className="mt-4 text-[15px] leading-relaxed text-[#64748b] max-w-[360px]">
+
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground max-w-[320px]">
           {mode === "signup"
-            ? "Para explorar o catálogo, favoritar produtos e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
-            : "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."}
+            ? "Cadastre-se para favoritar produtos e enviar pedidos pelo WhatsApp."
+            : "Entre para acompanhar seus pedidos e produtos favoritos."}
         </p>
 
-
-        {/* Auth Form */}
-        <form onSubmit={submit} className="mt-10 w-full space-y-5">
-            <div className="space-y-5 text-left">
-
-              {mode === "signup" && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Nome</Label>
-                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required 
-                      className="h-[52px] rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Telefone / WhatsApp</Label>
-                    <div className="relative group">
-                      <Phone className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#cbd5e1] group-focus-within:text-[#0870C9] transition-colors" />
-                      <Input id="phone" value={phone} inputMode="tel"
-                        onChange={(e) => setPhone(maskPhone(e.target.value))}
-                        placeholder="(11) 99999-9999" className="h-[52px] pl-12 rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" required />
-                    </div>
-                  </div>
-                </>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Email</Label>
+        {/* Form */}
+        <form onSubmit={submit} className="mt-8 w-full space-y-4 text-left">
+          {mode === "signup" && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="name" className="text-[11px] font-bold text-muted-foreground ml-1 uppercase tracking-wider">Nome</Label>
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required
+                  className="h-12 rounded-xl bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-primary transition-all text-foreground text-[15px]" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="phone" className="text-[11px] font-bold text-muted-foreground ml-1 uppercase tracking-wider">Telefone / WhatsApp</Label>
                 <div className="relative group">
-                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#cbd5e1] group-focus-within:text-[#0870C9] transition-colors" />
-                  <Input id="email" type="email" autoFocus={mode !== "signup"} value={email}
-                    onChange={(e) => setEmail(e.target.value)} className="h-[52px] pl-12 rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" required />
+                  <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60 group-focus-within:text-primary transition-colors" />
+                  <Input id="phone" value={phone} inputMode="tel"
+                    onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    placeholder="(11) 99999-9999" className="h-12 pl-11 rounded-xl bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-primary transition-all text-foreground text-[15px]" required />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Senha</Label>
-                <Input id="password" type="password" value={password}
-                  onChange={(e) => setPassword(e.target.value)} required
-                  minLength={1}
-                  className="h-[52px] rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]"
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"} />
-              </div>
+            </>
+          )}
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-[11px] font-bold text-muted-foreground ml-1 uppercase tracking-wider">Email</Label>
+            <div className="relative group">
+              <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60 group-focus-within:text-primary transition-colors" />
+              <Input id="email" type="email" autoFocus={mode !== "signup"} value={email}
+                onChange={(e) => setEmail(e.target.value)} className="h-12 pl-11 rounded-xl bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-primary transition-all text-foreground text-[15px]" required />
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-[11px] font-bold text-muted-foreground ml-1 uppercase tracking-wider">Senha</Label>
+            <Input id="password" type="password" value={password}
+              onChange={(e) => setPassword(e.target.value)} required
+              minLength={1}
+              className="h-12 rounded-xl bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-primary transition-all text-foreground text-[15px]"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+          </div>
 
-
-          {/* Buttons Group */}
-          <div className="flex flex-col sm:flex-row gap-4 pt-6">
-            <Button 
-              type="submit" 
-              disabled={busy} 
-              className="flex-1 h-[52px] bg-gradient-to-r from-[#0870C9] to-[#0ea5e9] text-white hover:opacity-90 active:scale-[0.98] transition-all font-bold text-[15px] shadow-[0_8px_20px_rgba(8,112,201,0.25)] rounded-full gap-2.5 border-0"
+          {/* Buttons */}
+          <div className="flex flex-col gap-3 pt-4">
+            <Button
+              type="submit"
+              disabled={busy}
+              className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-[var(--primary-glow)] text-primary-foreground hover:opacity-90 active:scale-[0.98] transition-all font-bold text-[15px] shadow-lg shadow-primary/20 gap-2 border-0"
             >
               {mode === "login" ? <><LogIn className="h-5 w-5" /> Entrar</> :
                 <><UserPlus className="h-5 w-5" /> Criar conta</>}
-
             </Button>
-            
-            <Button 
-              type="button" 
+
+            <Button
+              type="button"
               variant="outline"
               onClick={() => setMode(prev => prev === "signup" ? "login" : "signup")}
-              className="flex-1 h-[52px] rounded-full border-[#e2e8f0] text-[#0f172a] font-bold text-[15px] gap-2.5 hover:bg-[#f8fafc] active:scale-[0.98] transition-all shadow-sm"
+              className="h-12 w-full rounded-full border-border text-foreground font-semibold text-[15px] gap-2 hover:bg-secondary active:scale-[0.98] transition-all shadow-sm"
             >
               {mode === "signup" ? (
-                <><LogIn className="h-5 w-5 text-[#94a3b8]" /> Já tenho conta</>
+                <><LogIn className="h-4 w-4 text-muted-foreground" /> Já tenho conta</>
               ) : (
-                <><UserPlus className="h-5 w-5 text-[#94a3b8]" /> Criar conta</>
+                <><UserPlus className="h-4 w-4 text-muted-foreground" /> Criar conta</>
               )}
             </Button>
           </div>
 
-          {/* Footer LGPD */}
-          <div className="pt-8">
-            <p className="text-center text-[12px] leading-relaxed text-[#64748b] px-4">
-              Ao criar sua conta você concorda com o tratamento dos seus dados de acordo com a LGPD.
-            </p>
-            
-
-
-          </div>
+          {/* LGPD */}
+          <p className="pt-4 text-center text-[11px] leading-relaxed text-muted-foreground px-2">
+            Ao continuar você concorda com o tratamento dos seus dados conforme a LGPD.
+          </p>
         </form>
       </div>
     </div>
