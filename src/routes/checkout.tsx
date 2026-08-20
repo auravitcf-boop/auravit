@@ -696,7 +696,7 @@ function CheckoutPage() {
                     icon={CreditCard}
                     title="Cartão de crédito"
                     description="Parcele em até 12x"
-                    right={isCredit && creditSurcharge > 0 ? `+ ${brl(creditSurcharge)}` : undefined}
+                    
                   />
                 </div>
 
