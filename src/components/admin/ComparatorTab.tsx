@@ -28,16 +28,16 @@ export function ComparatorTab() {
   const [sub, setSub] = useState<SubTab>("dashboard");
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 ">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-[#282D33] bg-[#121519] p-1.5 ">
         {TABS.map((t) => {
           const active = sub === t.id;
           const Icon = t.icon;
           return (
             <button key={t.id} onClick={() => setSub(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium transition ${
                 active
-                  ? "bg-white/10 text-white shadow-lg ring-1 ring-white/20"
-                  : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
+                  ? "bg-[#3B82F6] text-white shadow-lg"
+                  : "text-[#8B9198] hover:bg-[#22262B] hover:text-[#F1F3F5]"
               }`}>
               <Icon className="h-4 w-4" /> {t.label}
             </button>
@@ -94,7 +94,7 @@ function ComparatorDashboard({ onGo }: { onGo: (t: SubTab) => void }) {
           const Icon = c.icon;
           return (
             <button key={c.label} onClick={() => onGo(c.go)}
-              className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant">
+              className="group surface flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 hover:shadow-elegant !bg-[#1B1E22] !border-[#282D33] !rounded-lg">
               <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/5 text-white/40">
                 <Icon className="h-5 w-5" />
               </div>
