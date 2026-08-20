@@ -166,15 +166,13 @@ function AuthPage() {
         {/* Title & Description */}
         <div className="space-y-3">
           <h1 className="font-display text-[30px] leading-tight font-bold text-[#0f172a] tracking-tight">
-            {mode === "signup" ? "Crie sua conta para acessar" : mode === "login" ? "Acesse sua conta" : "Acesso Entregador"}
+            {mode === "signup" ? "Crie sua conta para acessar" : "Acesse sua conta"}
           </h1>
           
           <p className="text-[15px] leading-relaxed text-[#64748b] max-w-[380px] font-medium">
             {mode === "signup"
               ? "Para explorar o catálogo e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
-              : mode === "login"
-                ? "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."
-                : "Entre com seu telefone para acessar suas rotas de entrega e pedidos."}
+              : "Para acompanhar seus pedidos e produtos favoritos, acesse sua conta Auravit."}
           </p>
         </div>
 
