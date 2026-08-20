@@ -134,14 +134,15 @@ function AdminPage() {
 
   return (
     <SidebarProvider>
-      <div className="admin-shell flex min-h-screen w-full">
+      <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} />
 
-        <div className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center px-4 sm:px-8">
-            <div className="flex h-12 w-full items-center gap-3 rounded-lg border border-border bg-card px-4 shadow-sm">
-              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-              <div className="hidden h-4 w-px bg-border sm:block" />
+        <main className="flex min-h-screen flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border/40 bg-background/80 px-6 backdrop-blur-md sm:px-8">
+            <div className="flex w-full items-center gap-4">
+              <SidebarTrigger className="text-muted-foreground transition-colors hover:text-foreground" />
+              <div className="h-4 w-px bg-border/40" />
+              
               <nav aria-label="breadcrumb" className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <button
                   onClick={() => setTab("dashboard")}
@@ -149,23 +150,28 @@ function AdminPage() {
                 >
                   Admin
                 </button>
-                <span className="text-muted-foreground/30">/</span>
+                <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
                 <span className="text-foreground">{meta.title}</span>
               </nav>
-              <div className="ml-auto flex items-center gap-2">
+
+              <div className="ml-auto flex items-center gap-3">
+                <CommandKHint />
                 <button
                   onClick={() => setTab("settings")}
-                  className={`flex h-9 w-9 items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground transition hover:border-border/80 hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "bg-muted text-foreground ring-1 ring-border" : ""}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
                   title="Configurações do sistema"
                 >
                   <Settings2 className="h-4 w-4" />
                 </button>
-                <Link to="/" className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-3 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-border/80 hover:bg-muted/50 hover:text-foreground">
+                <Link 
+                  to="/" 
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground"
+                >
                   Loja <ArrowUpRight className="h-3 w-3" />
                 </Link>
                 <button
                   onClick={logout}
-                  className="flex h-9 w-9 items-center justify-center rounded-md border border-destructive/20 bg-destructive/5 text-destructive/70 transition hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-destructive/20 bg-destructive/5 text-destructive transition-all hover:bg-destructive/10"
                   title="Sair do sistema"
                 >
                   <LogOut className="h-4 w-4" />
@@ -182,46 +188,50 @@ function AdminPage() {
             onViewStore={goStore}
           />
 
-          <div className="px-4 pt-3 sm:px-8">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border/50 pb-4">
-              <div className="min-w-0">
-                <div className="flex items-baseline gap-3">
-                  <h1 className="font-display text-[22px] leading-tight tracking-tight text-foreground sm:text-[26px]">
-                    {meta.title}
-                  </h1>
-                  <TabCount tab={tab} />
+          <div className="flex-1 overflow-y-auto custom-scrollbar">
+            <div className="mx-auto max-w-7xl px-6 py-8 sm:px-8">
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-border/40 pb-6">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-3">
+                    <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                      {meta.title}
+                    </h1>
+                    <TabCount tab={tab} />
+                  </div>
+                  <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{meta.subtitle}</p>
                 </div>
-                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">{meta.subtitle}</p>
+                
+                <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  <span>Sistema Online</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                </span>
-                <span>Sistema operando</span>
+
+              <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <Suspense fallback={
+                  <div className="grid min-h-[40vh] place-items-center">
+                    <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground/40" />
+                  </div>
+                }>
+                  {tab === "dashboard" && <DashboardTab />}
+                  {tab === "operation" && <OperationTab />}
+                  {tab === "products" && <ProductsTab />}
+                  {tab === "categories" && <CategoriesTab />}
+                  {tab === "clients" && <ClientsTab />}
+                  {tab === "orders" && <OrdersTab />}
+                  {tab === "routes" && <RoutesTab />}
+                  {tab === "followups" && <FollowUpsTab />}
+                  {tab === "expenses" && <ExpensesTab />}
+                  {tab === "comparator" && <ComparatorTab />}
+                  {tab === "settings" && <SettingsTab />}
+                </Suspense>
               </div>
             </div>
           </div>
-
-          <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
-            <div className="mx-auto max-w-7xl animate-fade-in p-0 sm:p-2">
-              <Suspense fallback={<div className="grid min-h-[40vh] place-items-center text-sm text-muted-foreground">Carregando…</div>}>
-                {tab === "dashboard" && <DashboardTab />}
-                {tab === "operation" && <OperationTab />}
-                {tab === "products" && <ProductsTab />}
-                {tab === "categories" && <CategoriesTab />}
-                {tab === "clients" && <ClientsTab />}
-                {tab === "orders" && <OrdersTab />}
-                {tab === "routes" && <RoutesTab />}
-                {tab === "followups" && <FollowUpsTab />}
-                {tab === "expenses" && <ExpensesTab />}
-                {tab === "comparator" && <ComparatorTab />}
-                {tab === "settings" && <SettingsTab />}
-              </Suspense>
-            </div>
-          </main>
-
-        </div>
+        </main>
       </div>
     </SidebarProvider>
   );
