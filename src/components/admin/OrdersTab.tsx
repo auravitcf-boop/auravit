@@ -208,7 +208,7 @@ export function OrdersTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-[#292e33] pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#292e33] pb-5 sm:gap-6 sm:pb-6">
         <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d99a6]/50" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
