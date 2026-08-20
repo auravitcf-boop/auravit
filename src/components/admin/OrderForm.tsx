@@ -168,21 +168,21 @@ export function OrderForm({
           {!selectedClient ? (
             <div className="space-y-5">
               <div className="relative group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 transition-colors group-focus-within:text-primary" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8d99a6]/40 transition-colors group-focus-within:text-[#2f806f]" />
                 <Input 
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder="Pesquisar por nome ou WhatsApp..."
-                  className="h-12 pl-12 bg-card border-border/60 rounded-xl focus:ring-2 focus:ring-primary/20 transition-all text-sm placeholder:text-muted-foreground/30"
+                  className="h-12 pl-12 bg-[#171a1d] border-[#292e33] rounded-xl focus:ring-2 focus:ring-[#2f806f]/20 transition-all text-sm text-[#f5f7f8] placeholder:text-[#8d99a6]/30"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-50 w-full mt-2 bg-popover border border-border rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                  <div className="absolute top-full z-50 w-full mt-2 bg-[#171a1d] border border-[#292e33] rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
                     <div className="p-2 space-y-1 max-h-72 overflow-y-auto custom-scrollbar">
                       {filteredClients.map(c => (
                         <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} 
-                          className="w-full text-left p-3 hover:bg-muted/50 rounded-lg transition-colors border-b border-border/10 last:border-0">
-                          <div className="font-bold text-sm text-foreground">{c.name}</div>
-                          <div className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-0.5">{c.whatsapp}</div>
+                          className="w-full text-left p-3 hover:bg-[#202428] rounded-lg transition-colors border-b border-[#292e33]/30 last:border-0">
+                          <div className="font-bold text-sm text-[#f5f7f8]">{c.name}</div>
+                          <div className="text-[10px] font-bold text-[#8d99a6]/60 uppercase tracking-widest mt-0.5">{c.whatsapp}</div>
                         </button>
                       ))}
                     </div>
@@ -306,7 +306,7 @@ export function OrderForm({
           
           <div className="space-y-4">
             {items.map((item, idx) => (
-              <div key={idx} className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 transition-all hover:border-border hover:shadow-md animate-in fade-in slide-in-from-right-4 duration-300">
+              <div key={idx} className="group relative overflow-hidden rounded-xl border border-[#292e33] bg-[#171a1d] p-5 transition-all hover:border-[#2f806f]/20 hover:shadow-lg animate-in fade-in slide-in-from-right-4 duration-300">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted/30 border border-border/40 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20 transition-all">
@@ -448,8 +448,8 @@ export function OrderForm({
 
           <div className="bg-primary/5 rounded-2xl p-6 border border-primary/20 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Total Final do Pedido</div>
-              <div className="num font-display text-3xl font-bold tracking-tight text-foreground">{brl(totals.total)}</div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Total Final do Pedido</div>
+              <div className="num font-display text-3xl font-bold tracking-tight text-[#f5f7f8]">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
               <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-right">
@@ -473,9 +473,9 @@ export function OrderForm({
         </div>
       </div>
 
-      <div className="border-t border-border/40 p-8 flex flex-wrap justify-between items-center gap-6 bg-card/50 backdrop-blur-xl">
+      <div className="border-t border-[#292e33] p-8 flex flex-wrap justify-between items-center gap-6 bg-[#0f1113]">
         <div className="flex items-center gap-4">
-          <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Forma de Pagamento</label>
+          <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Forma de Pagamento</label>
           <Select 
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
