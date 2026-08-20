@@ -47,6 +47,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartCount = useCartCount();
   const { isAdmin } = useAuth();
   const { data: products = [], isLoading } = useProducts(true);
 
