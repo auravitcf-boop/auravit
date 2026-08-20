@@ -127,10 +127,10 @@ export function FollowUpsTab() {
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-sm font-bold uppercase tracking-widest text-foreground">Gestão de Contatos</h2>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-[#282D33] bg-[#15171A] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5] rounded-md">
+          <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4 rounded-md shadow-lg shadow-blue-500/10 transition-all">
+          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-4 rounded-md shadow-lg shadow-primary/10 transition-all border-none">
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>
@@ -214,7 +214,7 @@ function Section({
     <div className="space-y-3">
       <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{title}</h3>
       {items.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-input rounded-lg">{emptyLabel}</div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-[#121519]/40 rounded-lg">{emptyLabel}</div>
       ) : (
         <ul className="space-y-2.5">
           {items.map((r) => (
@@ -270,7 +270,7 @@ function RowItem({
 
 
   return (
-    <li className={`surface surface-hover !bg-[#15181C] !border-border p-4 ${muted ? "opacity-60" : ""}`}>
+    <li className={`surface surface-hover !bg-card !border-border p-4 ${muted ? "opacity-60" : ""}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -278,14 +278,14 @@ function RowItem({
               status === 'overdue' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
               status === 'due' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
               status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' :
-              'bg-[#121519] text-[#A7ADB5] border border-[#282D33]'
+              'bg-[#121519] text-muted-foreground border border-border'
             }`}>
               <AlarmClock className="h-3 w-3" /> {label}
             </span>
 
             <span className="truncate text-sm font-bold text-foreground">{name}</span>
             {!isOrder && (
-              <span className="rounded-md bg-[#121519] border border-[#282D33] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#A7ADB5]">
+              <span className="rounded-md bg-[#121519] border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                 manual
               </span>
             )}
@@ -318,7 +318,7 @@ function RowItem({
           {waDisabled ? (
             <span
               title="Cliente sem WhatsApp válido"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8b9198]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
             >
               <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
             </span>
@@ -326,7 +326,7 @@ function RowItem({
               <div className="flex overflow-hidden rounded-md shadow-lg border border-border">
               <a
                 href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-[#3B82F6] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#3B82F6]/90 transition-colors border-none"
+                className="inline-flex h-9 items-center gap-1.5 bg-primary px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-primary/90 transition-colors border-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
@@ -339,9 +339,10 @@ function RowItem({
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 border border-[#282D33] bg-[#1B1E22] rounded-md p-1">
-                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-[#737A84] px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
+                <DropdownMenuContent align="end" className="w-64 border border-border bg-popover rounded-md p-1">
+                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-border mx-1" />
+
                   {templates.map((t) => {
                     const href = waLink(phoneRaw, renderTemplate(t.message, vars));
                     if (!href) return null;
@@ -353,7 +354,7 @@ function RowItem({
                       </DropdownMenuItem>
                     );
                   })}
-                  <DropdownMenuSeparator className="bg-[#282D33] mx-1" />
+                  <DropdownMenuSeparator className="bg-border mx-1" />
                   <DropdownMenuItem asChild className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
                     <a href={emptyHref!} target="_blank" rel="noopener noreferrer" className="w-full">
                       Sem modelo (vazia)
@@ -386,7 +387,7 @@ function RowItem({
                   <ChevronDown className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="border border-[#282D33] bg-[#1B1E22] rounded-md p-1">
+              <DropdownMenuContent align="end" className="border border-border bg-popover rounded-md p-1">
                 <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-[#22262B] focus:text-[#F1F3F5] rounded-md text-xs cursor-pointer">
                   <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
                 </DropdownMenuItem>
