@@ -5,7 +5,9 @@ import { RefreshCw } from "lucide-react";
 const ClientsTab = lazy(() => import("@/components/admin/ClientsTab").then((m) => ({ default: m.ClientsTab })));
 
 export const Route = createFileRoute("/admin/clientes")({
-  loader: () => import("@/components/admin/ClientsTab"),
+  loader: async () => {
+    await import("@/components/admin/ClientsTab");
+  },
   component: Page,
 });
 
