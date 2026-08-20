@@ -131,28 +131,29 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
-      <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden font-sans">
+      <div className="flex-1 overflow-y-auto p-8 space-y-10 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-card border border-border/40 p-5 rounded-xl space-y-4 shadow-sm transition-all hover:border-border">
+          <div className="group relative overflow-hidden rounded-2xl border border-border/40 bg-card p-6 transition-all hover:border-border hover:shadow-lg">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Link className="h-4 w-4" />
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shadow-sm transition-transform group-hover:scale-110">
+                  <Link className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-sm font-bold block">Pedido por Link</span>
-                  <p className="text-[10px] font-medium text-muted-foreground/60 tracking-wide">
+                  <span className="text-base font-bold tracking-tight block text-foreground">Pedido por Link</span>
+                  <p className="text-xs font-medium text-muted-foreground/60 leading-relaxed">
                     {createViaLink 
-                      ? "O cliente preenche os dados via link seguro."
-                      : "Você gerencia todos os dados manualmente."}
+                      ? "O cliente preenche os dados via link seguro e criptografado."
+                      : "Gerenciamento manual de dados e informações do cliente."}
                   </p>
                 </div>
               </div>
               <Switch 
                 checked={createViaLink}
                 onCheckedChange={setCreateViaLink}
+                className="scale-110"
               />
             </div>
           </div>
@@ -160,46 +161,52 @@ export function OrderForm({
 
         {/* CLIENTE */}
         {/* CLIENTE */}
-        <div className="space-y-4">
-          <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cliente</h3>
+        <div className="space-y-6">
+          <div className="border-b border-border/40 pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Identificação do Cliente</h3>
+          </div>
+          
           {!selectedClient ? (
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground/60" />
+            <div className="space-y-5">
+              <div className="relative group">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 transition-colors group-focus-within:text-primary" />
                 <Input 
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
-                  placeholder="Buscar por nome ou telefone..."
-                  className="pl-9 bg-muted/20 border-border rounded-lg"
+                  placeholder="Pesquisar por nome ou WhatsApp..."
+                  className="h-12 pl-12 bg-card border-border/60 rounded-xl focus:ring-2 focus:ring-primary/20 transition-all text-sm placeholder:text-muted-foreground/30"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-md overflow-hidden shadow-xl max-h-60 overflow-y-auto">
-                    {filteredClients.map(c => (
-                      <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
-                        <div className="font-bold text-foreground">{c.name}</div>
-                        <div className="text-[10px] text-muted-foreground">{c.whatsapp}</div>
-                      </button>
-                    ))}
+                  <div className="absolute top-full z-50 w-full mt-2 bg-popover border border-border rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                    <div className="p-2 space-y-1 max-h-72 overflow-y-auto custom-scrollbar">
+                      {filteredClients.map(c => (
+                        <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} 
+                          className="w-full text-left p-3 hover:bg-muted/50 rounded-lg transition-colors border-b border-border/10 last:border-0">
+                          <div className="font-bold text-sm text-foreground">{c.name}</div>
+                          <div className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-0.5">{c.whatsapp}</div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
               
-              <details className="group/new-client">
-                <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-md cursor-pointer hover:bg-muted/20 transition-all list-none">
-                  <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <Plus className="h-4 w-4 text-primary" />
+              <details className="group/new-client overflow-hidden rounded-xl border border-dashed border-border/60 transition-all hover:border-primary/40">
+                <summary className="flex items-center justify-between p-5 bg-muted/10 cursor-pointer hover:bg-muted/20 transition-all list-none">
+                  <div className="flex items-center gap-4">
+                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-sm group-hover/new-client:scale-110 transition-transform">
+                      <Plus className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold">Cadastrar Novo Cliente</div>
-                      <div className="text-[10px] text-muted-foreground/60">Se o cliente não existir, clique aqui</div>
+                      <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">Clique para cadastrar rapidamente</div>
                     </div>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-muted-foreground/60 group-open/new-client:rotate-180 transition-transform" />
+                  <ChevronDown className="h-4 w-4 text-muted-foreground/40 group-open/new-client:rotate-180 transition-transform" />
                 </summary>
 
-                <div className="p-6 pt-2 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="grid grid-cols-2 gap-4">
+                <div className="p-6 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Nome Completo</label>
                       <Input 
@@ -252,15 +259,15 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="bg-muted/10 border border-border/50 p-4 rounded-xl flex items-center justify-between group shadow-sm transition-all hover:border-primary/20">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-muted/50 flex items-center justify-center">
-                  <User className="h-5 w-5 text-muted-foreground/50" />
+            <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/5 p-6 flex items-center justify-between transition-all hover:border-primary/40 shadow-sm">
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-xl bg-card border border-border/40 flex items-center justify-center text-primary shadow-inner transition-transform group-hover:scale-105">
+                  <User className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="font-bold text-sm text-foreground">{selectedClient.name}</div>
-                  <div className="text-[10px] text-muted-foreground flex items-center gap-1.5">
-                    <Phone className="h-2.5 w-2.5" />
+                  <div className="font-bold text-base tracking-tight text-foreground">{selectedClient.name}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 flex items-center gap-2 mt-1">
+                    <Phone className="h-3 w-3 text-primary/60" />
                     {selectedClient.whatsapp}
                   </div>
                 </div>
@@ -269,9 +276,9 @@ export function OrderForm({
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setSelectedClient(null)}
-                className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                className="h-9 px-4 rounded-lg text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all border border-transparent hover:border-destructive/20"
               >
-                Alterar
+                Alterar Cliente
               </Button>
             </div>
           )}
