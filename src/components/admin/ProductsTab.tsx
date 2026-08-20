@@ -25,8 +25,8 @@ import {
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("space-y-6", className)}>
-      <div className="border-b border-[#282D33] pb-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
+      <div className="border-b border-border pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">{title}</h3>
         {description && <p className="mt-1 text-xs text-[#A7ADB5]">{description}</p>}
       </div>
       <div className="grid gap-4">
@@ -242,11 +242,11 @@ export function ProductsTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar produtos, categorias, marcas..."
-            className="h-9 border-white/10 bg-white/5 text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 pl-9 text-sm" />
+            className="h-9 border-border bg-input text-foreground placeholder:text-muted-foreground/50 focus:bg-input pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>
-          <Button onClick={openNew} className="h-9 bg-white/10 hover:bg-white/15 text-white border border-white/10 rounded-lg">
+          <Button onClick={openNew} className="h-9 bg-accent hover:bg-accent/80 text-foreground border border-border rounded-lg">
             <PackagePlus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         </div>
@@ -275,28 +275,28 @@ export function ProductsTab() {
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                     {p.stock === "preorder" ? (
-                      <span className="rounded-md bg-[#121519]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">Encomenda</span>
+                      <span className="rounded-md bg-input px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">Encomenda</span>
                     ) : (
-                      <span className="rounded-md bg-[#121519]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500 border border-emerald-500/20">Pronta entrega</span>
+                      <span className="rounded-md bg-input px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500 border border-emerald-500/20">Pronta entrega</span>
                     )}
                     {p.stockQuantity != null && (
                       <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
                         p.stockQuantity <= 0 ? "bg-red-500/20 text-red-500 border-red-500/30"
                           : p.stockQuantity <= 3 ? "bg-amber-500/20 text-amber-500 border-amber-500/30"
-                          : "bg-[#121519]/90 text-white border-[#282D33]"}`}>
+                          : "bg-input text-foreground border-border"}`}>
                         {p.stockQuantity} un
                       </span>
                     )}
                     {!p.publicVisible && (
-                      <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white border border-white/20 backdrop-blur-sm">Oculto</span>
+                      <span className="rounded-md bg-accent/50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-foreground border border-border backdrop-blur-sm">Oculto</span>
                     )}
                   </div>
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-white tracking-tight">{p.name}</div>
-                      <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#737A84] truncate mt-0.5">
+                      <div className="truncate text-sm font-bold text-foreground tracking-tight">{p.name}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground truncate mt-0.5">
                         {p.category}{p.subcategory ? ` › ${p.subcategory}` : ""}{p.brand ? ` · ${p.brand}` : ""}
 
                       </div>
@@ -305,14 +305,14 @@ export function ProductsTab() {
                   </div>
 
                   <dl className="rounded-xl bg-input/50 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
-                    <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#737A84] flex items-center justify-between">
+                    <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center justify-between">
                       <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
                       <Package className="h-3 w-3" />
                     </div>
-                    <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Custo</dt><dd className="num text-white">{brl(p.costPrice)}</dd></div>
-                    <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Venda</dt><dd className="num text-white">{brl(p.price)}</dd></div>
+                    <div className="flex justify-between items-center"><dt className="text-muted-foreground">Custo</dt><dd className="num text-foreground">{brl(p.costPrice)}</dd></div>
+                    <div className="flex justify-between items-center"><dt className="text-muted-foreground">Venda</dt><dd className="num text-foreground">{brl(p.price)}</dd></div>
                     <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
-                      <dt className="text-[#A7ADB5] font-bold uppercase text-[9px]">Lucro</dt>
+                      <dt className="text-muted-foreground font-bold uppercase text-[9px]">Lucro</dt>
                       <dd className={`num font-bold ${profit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(profit)}</dd>
                     </div>
 
@@ -322,10 +322,10 @@ export function ProductsTab() {
                           <span>Ampola</span>
                           <Tag className="h-3 w-3" />
                         </div>
-                        <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Custo</dt><dd className="num text-white">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
-                        <div className="flex justify-between items-center"><dt className="text-[#A7ADB5]">Venda</dt><dd className="num text-white">{brl(p.ampoulePrice)}</dd></div>
+                        <div className="flex justify-between items-center"><dt className="text-muted-foreground">Custo</dt><dd className="num text-foreground">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
+                        <div className="flex justify-between items-center"><dt className="text-muted-foreground">Venda</dt><dd className="num text-foreground">{brl(p.ampoulePrice)}</dd></div>
                         <div className="col-span-2 flex justify-between items-center pt-1 border-t border-[#282D33]/30">
-                          <dt className="text-[#A7ADB5] font-bold uppercase text-[9px]">Lucro</dt>
+                          <dt className="text-muted-foreground font-bold uppercase text-[9px]">Lucro</dt>
                           <dd className={`num font-bold ${ampouleProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(ampouleProfit)}</dd>
                         </div>
                       </>
@@ -333,7 +333,7 @@ export function ProductsTab() {
                   </dl>
 
                   <div className="flex items-center justify-between border-t border-[#282D33] pt-4">
-                    <span className="num text-[10px] font-medium text-[#737A84] uppercase tracking-wider">
+                    <span className="num text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                       {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/amp</>}
                       {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
                       {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/d</>}
