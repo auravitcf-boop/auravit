@@ -635,7 +635,7 @@ function CheckoutPage() {
                                 aria-checked={selected}
                                 onClick={() => setInstallments(n)}
                                 className={`flex items-center rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
-                                  selected ? "border-primary bg-primary/5" : "border-transparent hover:bg-muted/60"
+                                  selected ? "border-primary/40 bg-primary/8" : "border-white/70 bg-white/60 hover:bg-white"
                                 }`}
                               >
                                 <span className="tabular-nums text-foreground">
