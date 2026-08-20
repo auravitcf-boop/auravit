@@ -89,6 +89,8 @@ function CheckoutPage() {
   
   const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [mobileSummary, setMobileSummary] = useState(false);
+
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao" | "debito" | "dinheiro">("pix");
   const [installments, setInstallments] = useState(1);
