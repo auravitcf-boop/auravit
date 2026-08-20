@@ -227,7 +227,6 @@ export function RoutesTab() {
                       <option value="cartao">💳 Crédito</option>
                       <option value="débito">💳 Débito</option>
                       <option value="boleto">📄 Boleto</option>
-                      <option value="dinheiro">💵 Dinheiro</option>
                       <option value="transferencia">🏦 Transferência</option>
                     </select>
                     <Button variant="ghost" size="icon" onClick={() => removeStop(i)} aria-label="Remover entrega">
