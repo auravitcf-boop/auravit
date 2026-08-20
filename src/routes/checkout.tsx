@@ -352,20 +352,32 @@ function CheckoutPage() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Checkout</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
+      <main className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
+              <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
+            </span>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Finalizar pedido</h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para concluir a compra.</p>
+          </div>
+        </div>
 
         {lines.length === 0 ? (
-          <div className="glass-surface mt-8 rounded-3xl p-10 text-center">
-            <p className="font-display text-lg text-foreground">Seu carrinho está vazio</p>
-            <Button asChild className="mt-4"><Link to="/">Ver catálogo</Link></Button>
+          <div className="glass-surface mt-8 rounded-3xl p-12 text-center">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5 ring-1 ring-primary/10">
+              <ShieldCheck className="h-9 w-9 text-primary/40" />
+            </div>
+            <p className="font-display text-lg font-bold text-foreground">Seu carrinho está vazio</p>
+            <p className="mt-1 text-sm text-muted-foreground">Adicione produtos ao carrinho para continuar.</p>
+            <Button asChild className="mt-6 h-12 rounded-full px-8 font-bold"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
-              <section className="glass-surface space-y-3 rounded-3xl p-6">
-                <h2 className="font-display text-base font-semibold text-foreground">Dados do comprador</h2>
+              <section className="glass-surface space-y-4 rounded-3xl p-6 sm:p-7">
+                <SectionHeader step={1} icon={UserRound} title="Dados do comprador" description="Usamos estes dados para confirmar o pedido no WhatsApp." />
+
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
                   <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" className="rounded-md" />
