@@ -183,7 +183,7 @@ export function CompareSection() {
                     : "bg-[#1B1E22] border border-white/5"
                 }`}>
                 <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-lg font-black ${
-                  isBest ? "bg-white/10 text-white" : "bg-[#1B1E22] text-white/40"
+                  isBest ? "bg-primary/10 text-primary border border-primary/20" : "bg-[#121519] text-muted-foreground border border-border"
                 }`}>
 
                   {medal}
