@@ -468,39 +468,39 @@ function ManageTemplatesDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Modelos de mensagem</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-2">
-          {templates.map((t) => (
-            <div key={t.id} className="surface flex items-start justify-between gap-3 p-3">
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-foreground">{t.name}</div>
-                <div className="mt-0.5 line-clamp-2 text-[12px] text-muted-foreground">{t.message}</div>
+        <DialogContent className="admin-shell-content max-w-lg border border-[#282D33] bg-[#15171A]">
+          <DialogHeader className="border-b border-[#282D33] p-6">
+            <DialogTitle className="text-white">Modelos de mensagem</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 p-6">
+            {templates.map((t) => (
+              <div key={t.id} className="rounded-lg border border-[#282D33] bg-[#191D22] p-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-white">{t.name}</div>
+                  <div className="mt-0.5 line-clamp-2 text-[12px] text-[#A7ADB5]">{t.message}</div>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <Button size="sm" variant="ghost" className="hover:bg-[#282D33] text-[#A7ADB5] hover:text-white" onClick={() => onEdit(t)}>
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    size="sm" variant="ghost"
+                    className="text-rose-500 hover:text-rose-400 hover:bg-rose-500/10"
+                    onClick={() => onDelete(t.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
-              <div className="flex shrink-0 gap-1">
-                <Button size="sm" variant="ghost" onClick={() => onEdit(t)}>
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  size="sm" variant="ghost"
-                  className="text-red-600 hover:text-red-700"
-                  onClick={() => onDelete(t.id)}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <DialogFooter className="flex-row justify-between sm:justify-between">
-          <Button variant="ghost" size="sm" onClick={onReset}>Restaurar padrões</Button>
-          <Button size="sm" onClick={onNew}>
-            <Plus className="mr-1 h-4 w-4" /> Novo modelo
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+            ))}
+          </div>
+          <DialogFooter className="border-t border-[#282D33] p-6 flex-row justify-between sm:justify-between">
+            <Button variant="ghost" size="sm" className="text-[#A7ADB5] hover:text-white" onClick={onReset}>Restaurar padrões</Button>
+            <Button size="sm" className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-4" onClick={onNew}>
+              <Plus className="mr-1 h-4 w-4" /> Novo modelo
+            </Button>
+          </DialogFooter>
+        </DialogContent>
     </Dialog>
   );
 }
