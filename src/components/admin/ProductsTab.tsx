@@ -27,7 +27,7 @@ function Section({ title, description, children, className }: { title: string; d
     <div className={cn("space-y-6", className)}>
       <div className="border-b border-border pb-4">
         <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">{title}</h3>
-        {description && <p className="mt-1 text-xs text-[#A7ADB5]">{description}</p>}
+        {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
       </div>
       <div className="grid gap-4">
         {children}
@@ -242,7 +242,7 @@ export function ProductsTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar produtos, categorias, marcas..."
-            className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
+            className="h-9 border-border bg-muted/20 text-foreground placeholder:text-muted-foreground focus:bg-muted/30 pl-9 text-sm" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{filtered.length} de {products.length}</span>

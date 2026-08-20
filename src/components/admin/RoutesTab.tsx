@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-md border border-border/50 bg-muted/10 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring transition-all duration-200 hover:bg-muted/20 [&>option]:bg-popover [&>option]:text-foreground";
+  "h-10 w-full rounded-lg border border-border/50 bg-muted/20 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary/20 transition-all duration-200 hover:bg-muted/30 [&>option]:bg-popover [&>option]:text-foreground";
 
 
 function extractAddress(notes?: string | null) {

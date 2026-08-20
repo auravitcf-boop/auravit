@@ -209,7 +209,7 @@ export function CategoriesTab() {
               const subList = subsByCategory.get(r.name) ?? [];
               return (
                 <li key={r.name}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition-all hover:bg-accent/20">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition-all hover:bg-muted/10">
                     <button onClick={() => toggleExpand(r.name)}
                       className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
                       aria-label={isOpen ? "Recolher" : "Expandir"}>
