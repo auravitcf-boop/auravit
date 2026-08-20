@@ -190,7 +190,7 @@ function ProductPage() {
                 {product.dosesPerUnit > 0 && (
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-primary" />
-                    {product.dosesPerUnit} dose{product.dosesPerUnit > 1 ? "s" : ""} por unidade
+                    Até {product.dosesPerUnit} doses por ampola
                   </li>
                 )}
                 {product.weeksPerDose > 0 && (
