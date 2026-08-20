@@ -151,7 +151,7 @@ export function OrderMessageDropdown({
                     <span className="truncate flex-1">{t.name}</span>
                   </DropdownMenuItem>
                   
-                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-card rounded-lg p-0.5 border border-border shadow-sm">
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-popover rounded-lg p-0.5 border border-border shadow-sm">
                     <button 
                       onClick={(e) => { e.stopPropagation(); setEditingTemplate(t); }}
                       className="p-1.5 text-muted-foreground hover:text-primary transition-colors"
@@ -262,7 +262,7 @@ export function OrderMessageDropdown({
               Cancelar
             </Button>
             <Button 
-              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98]" 
+              className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none" 
               onClick={() => {
                 if (isAdding) {
                   addTemplate(newName, newContent);
