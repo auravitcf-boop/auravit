@@ -1346,14 +1346,14 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-display text-xl text-foreground">{selectedProduct.name}</h3>
-                <p className="text-[10px] text-[#8b9198] uppercase tracking-wider mt-1">{selectedProduct.brand}</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">{selectedProduct.brand}</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-lg hover:bg-white/10">
+              <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(null)} className="rounded-lg hover:bg-muted">
                 <X className="h-4 w-4" />
               </Button>
             </div>
 
-            <p className="text-xs font-bold text-[#8b9198] uppercase tracking-widest mb-4">Selecione a apresentação</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4">Selecione a apresentação</p>
             
             <div className="space-y-3 mb-8">
               <label className="relative flex cursor-pointer items-center justify-between rounded-lg border border-border bg-muted/10 p-4 transition-all hover:bg-muted/20 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
@@ -1363,7 +1363,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                   </div>
                   <div>
                     <div className="text-sm font-bold text-foreground">Caixa</div>
-                    <div className="text-[10px] text-[#8b9198]">1 unidade</div>
+                    <div className="text-[10px] text-muted-foreground">1 unidade</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -1382,7 +1382,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
                     </div>
                     <div>
                       <div className="text-sm font-bold text-foreground">Ampola</div>
-                      <div className="text-[10px] text-[#8b9198]">1 unidade</div>
+                      <div className="text-[10px] text-muted-foreground">1 unidade</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
