@@ -524,27 +524,41 @@ function TemplateEditorDialog({
 
   return (
     <Dialog open={!!template} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}</DialogTitle>
+      <DialogContent className="admin-shell-content max-w-lg border border-[#282D33] bg-[#15171A]">
+        <DialogHeader className="border-b border-[#282D33] p-6">
+          <DialogTitle className="text-white">
+            {template && templateIsExisting(template) ? "Editar modelo" : "Novo modelo"}
+          </DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
-          <div>
-            <Label>Nome</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Reposição de tratamento" />
+        <div className="space-y-4 p-6">
+          <div className="space-y-1.5">
+            <Label className="text-[#A7ADB5]">Nome</Label>
+            <Input 
+              value={name} 
+              onChange={(e) => setName(e.target.value)} 
+              placeholder="Ex.: Reposição de tratamento" 
+              className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] transition-colors"
+            />
           </div>
-          <div>
-            <Label>Mensagem</Label>
-            <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)}
-              placeholder="Olá {primeiro_nome}, ..." />
-            <p className="mt-1 text-[11px] text-muted-foreground">
+          <div className="space-y-1.5">
+            <Label className="text-[#A7ADB5]">Mensagem</Label>
+            <Textarea 
+              rows={5} 
+              value={message} 
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Olá {primeiro_nome}, ..." 
+              className="bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] transition-colors resize-none"
+            />
+            <p className="mt-1 text-[11px] text-[#A7ADB5]">
               Use variáveis entre chaves. Clique para inserir:
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1">
               {TEMPLATE_VARS.map((v) => (
                 <button
-                  key={v.key} type="button" onClick={() => insertVar(v.key)}
-                  className="rounded-md border border-border/60 bg-secondary/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  key={v.key} 
+                  type="button" 
+                  onClick={() => insertVar(v.key)}
+                  className="rounded border border-[#282D33] bg-[#1B1E22] px-2 py-0.5 text-[10px] text-[#A7ADB5] hover:border-[#3B82F6] hover:text-white transition-all"
                   title={v.label}
                 >
                   {`{${v.key}}`}
@@ -553,9 +567,11 @@ function TemplateEditorDialog({
             </div>
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-          <Button onClick={() => template && onSave({ ...template, name, message })}>Salvar</Button>
+        <DialogFooter className="border-t border-[#282D33] p-6">
+          <Button variant="ghost" className="text-[#A7ADB5] hover:text-white" onClick={onClose}>Cancelar</Button>
+          <Button className="bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-bold px-6" onClick={() => template && onSave({ ...template, name, message })}>
+            Salvar
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
