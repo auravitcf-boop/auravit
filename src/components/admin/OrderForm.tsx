@@ -130,11 +130,11 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden rounded-lg">
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden rounded-md">
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-card border border-border p-4 rounded-lg space-y-3">
+          <div className="bg-card border border-border p-4 rounded-md space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Link className="h-4 w-4 text-[#3B82F6]" />
@@ -168,7 +168,7 @@ export function OrderForm({
           {!selectedClient ? (
             <div className="space-y-4">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-[#8b9198]" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground/60" />
                 <Input 
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
@@ -176,7 +176,7 @@ export function OrderForm({
                   className="pl-9 bg-muted/30 border-border"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-lg overflow-hidden shadow-xl max-h-60 overflow-y-auto">
+                  <div className="absolute top-full z-20 w-full mt-1 bg-popover border border-border rounded-md overflow-hidden shadow-xl max-h-60 overflow-y-auto">
                     {filteredClients.map(c => (
                       <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} className="w-full text-left p-3 hover:bg-white/5 border-b border-white/5 last:border-0 text-sm">
                         <div className="font-bold text-foreground">{c.name}</div>
@@ -188,14 +188,14 @@ export function OrderForm({
               </div>
               
               <details className="group/new-client">
-                <summary className="flex items-center justify-between p-4 bg-muted/30 border border-border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors list-none">
+                <summary className="flex items-center justify-between p-4 bg-muted/30 border border-border rounded-md cursor-pointer hover:bg-muted/50 transition-colors list-none">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
                       <Plus className="h-4 w-4 text-[#3B82F6]" />
                     </div>
                     <div>
                       <div className="text-sm font-bold">Cadastrar Novo Cliente</div>
-                      <div className="text-[10px] text-[#8b9198]">Se o cliente não existir, clique aqui</div>
+                      <div className="text-[10px] text-muted-foreground/60">Se o cliente não existir, clique aqui</div>
                     </div>
                   </div>
                   <ChevronDown className="h-4 w-4 text-[#8b9198] group-open/new-client:rotate-180 transition-transform" />
@@ -204,7 +204,7 @@ export function OrderForm({
                 <div className="p-6 pt-2 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Nome Completo</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Nome Completo</label>
                       <Input 
                         className="bg-muted/30 border-border text-sm h-10" 
 
@@ -213,7 +213,7 @@ export function OrderForm({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">WhatsApp</label>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">WhatsApp</label>
                       <Input 
                         className="bg-muted/30 border-border text-sm h-10" 
                         placeholder="Ex: 22988367127" 
@@ -254,7 +254,7 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="bg-card border border-border p-4 rounded-lg flex items-center justify-between group">
+            <div className="bg-card border border-border p-4 rounded-md flex items-center justify-between group">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-muted/50 flex items-center justify-center">
                   <User className="h-5 w-5 text-muted-foreground/50" />
