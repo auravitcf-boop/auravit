@@ -44,13 +44,13 @@ export const Route = createFileRoute("/privacidade")({
 
 function PrivacyPage() {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-white/90 backdrop-blur-md">
+    <div className="page-aurora min-h-screen">
+      <header className="glass-surface sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link to="/"><Logo /></Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-medium text-muted-foreground hover:text-foreground shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/60 px-3.5 py-2 text-xs font-medium text-muted-foreground backdrop-blur transition hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Catálogo
           </Link>
@@ -72,12 +72,12 @@ function PrivacyPage() {
           </div>
         </div>
 
-        <p className="mb-8 rounded-lg border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
+        <p className="glass-surface mb-8 rounded-2xl p-4 text-xs text-muted-foreground">
           Este documento é mantido pela {CONTROLLER.name} para explicar, de forma clara, como
           tratamos seus dados pessoais. Última atualização: {LAST_UPDATED}.
         </p>
 
-        <div className="bg-card space-y-8 rounded-lg border border-border p-6 sm:p-8 text-[15px] leading-relaxed text-foreground/85 shadow-sm">
+        <div className="glass-strong space-y-8 rounded-[28px] p-6 sm:p-8 text-[15px] leading-relaxed text-foreground/85">
           <Section title="1. Quem é o controlador">
             <p>
               O controlador dos seus dados pessoais é <strong>{CONTROLLER.name}</strong>. Para

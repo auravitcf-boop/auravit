@@ -85,7 +85,7 @@ function ObrigadoPage() {
             </p>
 
             {(order || formattedTotal) && (
-              <div className="mt-6 inline-flex flex-col items-center gap-1 rounded-lg border border-border bg-muted/30 px-6 py-4">
+              <div className="glass-surface mt-6 inline-flex flex-col items-center gap-1 rounded-2xl px-6 py-4">
                 {order && (
                   <span className="text-xs uppercase tracking-wider text-muted-foreground">
                     Nº do pedido
@@ -104,7 +104,7 @@ function ObrigadoPage() {
               </div>
             )}
 
-            <div className="mt-8 rounded-lg border border-primary/20 bg-primary/5 p-5 text-left">
+            <div className="mt-8 rounded-2xl border border-primary/15 bg-primary/5 p-5 text-left">
               <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
                 <MessageCircle className="h-5 w-5 text-primary" />
                 Próximos passos
@@ -128,12 +128,12 @@ function ObrigadoPage() {
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <Button
                 onClick={() => navigate({ to: "/minha-conta" })}
-                className="bg-primary text-primary-foreground shadow-md hover:bg-primary/90"
+                className="h-12 rounded-full bg-primary text-primary-foreground shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] hover:bg-primary/90"
               >
                 <User className="mr-1.5 h-4 w-4" />
                 Ver meu pedido
               </Button>
-              <Button variant="outline" onClick={() => navigate({ to: "/" })}>
+              <Button variant="outline" className="h-12 rounded-full border-white/70 bg-white/60 backdrop-blur" onClick={() => navigate({ to: "/" })}>
                 <ShoppingBag className="mr-1.5 h-4 w-4" />
                 Continuar comprando
               </Button>
