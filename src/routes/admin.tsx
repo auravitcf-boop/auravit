@@ -367,14 +367,7 @@ function AdminSidebar({
         ))}
       </SidebarContent>
 
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
+
 
       <SidebarFooter className="border-t border-[#292e33] p-4 bg-[#14171a]">
         {!collapsed && email && (
