@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Em admin/follow-ups refazer do zero o Modelos de mensagem com o tema charcoal
+ * Execute esta instrucao no projeto: Em admin/despesas refazer do zero "Nova Despesa" com visual tema charcoal
  * 
  * Faça agora uma **auditoria visual e estrutural completa** de todas as telas de `/admin` e `/rotas`.
  * 
