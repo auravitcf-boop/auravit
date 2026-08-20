@@ -245,7 +245,7 @@ function ProfileForm({
       </div>
       <div>
         <Label htmlFor="ad-name">Nome</Label>
-        <Input id="ad-name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input id="ad-name" value={name} onChange={(e) => setName(e.target.value)} className="!text-foreground dark:!text-white" />
       </div>
       <div>
         <Label htmlFor="ad-phone">WhatsApp</Label>
@@ -255,6 +255,7 @@ function ProfileForm({
           onChange={(e) => setPhone(maskPhone(e.target.value))}
           placeholder="(11) 99999-9999"
           inputMode="tel"
+          className="!text-foreground dark:!text-white"
         />
       </div>
       <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
