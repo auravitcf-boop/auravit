@@ -37,6 +37,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   useOrders, useOrderMutations, useProducts, useClients, useClientMutations, useAppSettings, useDeliveryBase, useDeliveryRules
 } from "@/hooks/useDb";
+import { OrderLinkDialog } from "./OrderLinkDialog";
 
 import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderForm } from "./OrderForm";
