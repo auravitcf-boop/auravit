@@ -567,45 +567,112 @@ function CheckoutPage() {
               </section>
             </div>
 
-            <aside className="lg:sticky lg:top-6 lg:h-fit">
-              <div className="glass-strong rounded-3xl p-6">
-                <h2 className="font-display text-base font-semibold text-foreground">Resumo do pedido</h2>
-                <ul className="mt-3 space-y-2">
-                  {lines.map((l) => (
-                    <li key={l.key} className="flex items-start justify-between gap-3 text-sm">
-                      <span className="min-w-0 text-foreground/80"><span className="tabular-nums text-muted-foreground">{l.qty}x</span> {l.displayName}</span>
-                      <span className="shrink-0 font-display font-semibold tabular-nums text-foreground/90">{brl(l.unitPrice * l.qty)}</span>
-                    </li>
-                  ))}
-                </ul>
+            <aside className="lg:sticky lg:top-24 lg:h-fit">
+              <div className="glass-strong relative overflow-hidden rounded-3xl p-6">
+                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-[radial-gradient(420px_150px_at_20%_100%,rgba(8,112,201,0.16),transparent_70%)]" />
+                <div className="relative">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-base font-bold text-foreground">Resumo do pedido</h2>
+                    <span className="rounded-full bg-primary/8 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
+                      {lines.reduce((s, l) => s + l.qty, 0)} {lines.reduce((s, l) => s + l.qty, 0) === 1 ? "item" : "itens"}
+                    </span>
+                  </div>
 
-                <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
-                  {insurance && (
-                    <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums text-foreground/80">{brl(insuranceFee)}</span></div>
+                  <ul className="mt-4 space-y-2.5">
+                    {lines.map((l) => (
+                      <li key={l.key} className="flex items-start justify-between gap-3 text-sm">
+                        <span className="min-w-0 text-foreground/80">
+                          <span className="mr-1.5 inline-flex h-5 min-w-[22px] items-center justify-center rounded-md bg-white/70 px-1 text-[10px] font-bold tabular-nums text-muted-foreground ring-1 ring-white/60">
+                            {l.qty}x
+                          </span>
+                          {l.displayName}
+                        </span>
+                        <span className="shrink-0 font-display font-semibold tabular-nums text-foreground/90">{brl(l.unitPrice * l.qty)}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-5 space-y-2 border-t border-white/60 pt-4 text-sm">
+                    <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums text-foreground/80">{brl(subtotal)}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">{shippingMethod === "motoboy" ? "Frete motoboy" : "Frete padrão"}</span><span className="tabular-nums text-foreground/80">{shippingMethod === "motoboy" && shipping === 0 ? "Consulte" : (shipping === 0 ? "Grátis" : brl(shipping))}</span></div>
+                    {insurance && (
+                      <div className="flex justify-between"><span className="text-muted-foreground">Seguro de envio (10%)</span><span className="tabular-nums text-foreground/80">{brl(insuranceFee)}</span></div>
+                    )}
+                    <div className="mt-3 flex items-end justify-between rounded-2xl bg-white/60 px-4 py-3 ring-1 ring-white/70">
+                      <span className="text-sm font-semibold text-muted-foreground">Total</span>
+                      <div className="text-right">
+                        <span className="font-display text-2xl font-bold tabular-nums text-foreground">{brl(total)}</span>
+                        {paymentMethod === "cartao" && installments > 1 && (
+                          <p className="text-[11px] text-muted-foreground">em até {installments}x</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {!session && !authLoading ? (
+                    <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="mt-5 h-12 w-full rounded-full border-white/70 bg-white/60 font-bold backdrop-blur hover:bg-white">
+                      Entrar / criar conta
+                    </Button>
+                  ) : (
+                    <Button onClick={submit} disabled={busy} className="mt-5 h-12 w-full rounded-full text-base font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] transition hover:scale-[1.01] active:scale-[0.99]">
+                      {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
+                      Finalizar via WhatsApp
+                    </Button>
                   )}
-                  <div className="flex items-center justify-between border-t border-border pt-2">
-                    <span className="font-medium text-muted-foreground">Total</span>
-                    <span className="font-display text-xl font-bold tabular-nums text-foreground">{brl(total)}</span>
+
+                  <div className="mt-5 grid gap-2 border-t border-white/60 pt-4 text-[11px] font-medium text-muted-foreground">
+                    <span className="inline-flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-primary/70" /> Dados protegidos e criptografados</span>
+                    <span className="inline-flex items-center gap-2"><Truck className="h-3.5 w-3.5 text-primary/70" /> Código de rastreio em até 48h</span>
+                    <span className="inline-flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5 text-primary/70" /> Atendimento humano no WhatsApp</span>
                   </div>
                 </div>
-
-                {!session && !authLoading ? (
-                  <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="mt-4 h-12 w-full rounded-full border-white/70 bg-white/60 backdrop-blur">
-                    Entrar / criar conta
-                  </Button>
-                ) : (
-                  <Button onClick={submit} disabled={busy} className="mt-4 h-12 w-full rounded-full text-base font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]">
-                    {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
-                    Finalizar via WhatsApp
-                  </Button>
-                )}
               </div>
             </aside>
           </div>
         )}
       </main>
+
+      {lines.length > 0 && (
+        <>
+          <div className="h-24 lg:hidden" />
+          <div className="glass-strong fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 !rounded-none !border-x-0 !border-b-0 px-4 py-3 lg:hidden">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
+              <p className="font-display text-lg font-bold tabular-nums text-foreground">{brl(total)}</p>
+            </div>
+            {!session && !authLoading ? (
+              <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="ml-auto h-12 rounded-full border-white/70 bg-white/60 px-6 font-bold">
+                Entrar
+              </Button>
+            ) : (
+              <Button onClick={submit} disabled={busy} className="ml-auto h-12 flex-1 rounded-full text-sm font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)]">
+                {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <MessageCircle className="mr-1.5 h-4 w-4" />}
+                Finalizar
+              </Button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
+
+function SectionHeader({ step, title, description, icon: Icon }: {
+  step: number; title: string; description?: string; icon: React.ElementType;
+}) {
+  return (
+    <div className="flex items-start gap-3 border-b border-white/60 pb-4">
+      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+        <Icon className="h-4.5 w-4.5" />
+        <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+          {step}
+        </span>
+      </span>
+      <div className="min-w-0">
+        <h2 className="font-display text-base font-bold leading-tight text-foreground">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
