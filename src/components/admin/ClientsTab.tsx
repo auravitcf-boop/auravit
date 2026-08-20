@@ -121,11 +121,30 @@ export function ClientsTab() {
     const parsed = schema.safeParse(form);
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
     try {
-      await upsert.mutateAsync({ id: editing?.id, ...parsed.data });
+      const saved: any = await upsert.mutateAsync({ id: editing?.id, ...parsed.data });
+      if (!editing && saved?.existed) {
+        toast.warning(`Já existe um cliente cadastrado com este WhatsApp: ${saved.name}. Usamos o cadastro existente.`);
+        setEditing(saved as Client);
+        setForm({
+          name: saved.name || "",
+          whatsapp: saved.whatsapp || "",
+          email: saved.email || "",
+          cpf: saved.cpf || "",
+          cep: saved.cep || "",
+          street: saved.street || "",
+          number: saved.number || "",
+          complement: saved.complement || "",
+          neighborhood: saved.neighborhood || "",
+          city: saved.city || "",
+          state: saved.state || "",
+        });
+        return;
+      }
       toast.success(editing ? "Cliente atualizado" : "Cliente cadastrado");
       setOpen(false);
     } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
   };
+
 
   const confirmDelete = async () => {
     if (!toDelete) return;
