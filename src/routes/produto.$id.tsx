@@ -1,10 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, Plus, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/Logo";
-import { CartDrawer } from "@/components/catalog/CartDrawer";
+const CartDrawer = lazy(() =>
+  import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })),
+);
 import { cartStorage } from "@/services/storage";
 import { cartKey, hasAmpouleVariant } from "@/types";
 import { brl } from "@/utils/format";
@@ -197,7 +199,11 @@ function ProductPage() {
         </div>
       </div>
 
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      {cartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
