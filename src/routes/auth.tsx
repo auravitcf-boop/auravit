@@ -2,10 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAlert } from "@/components/ui/AlertProvider";
 import { z } from "zod";
-import { useServerFn } from "@tanstack/react-start";
-import { loginDeliverer } from "@/lib/deliverer-auth.functions";
 
-import { LogIn, Mail, Phone, ShieldCheck, UserPlus, Truck } from "lucide-react";
+import { LogIn, Mail, Phone, ShieldCheck, UserPlus } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -30,8 +28,8 @@ const signupSchema = z.object({
 
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "login" | "signup" | "deliverer" } => ({
-    mode: (search.mode as "login" | "signup" | "deliverer") || undefined,
+  validateSearch: (search: Record<string, unknown>): { mode?: "login" | "signup" } => ({
+    mode: (search.mode as "login" | "signup") || undefined,
   }),
   head: () => ({
     meta: [
@@ -49,23 +47,17 @@ function AuthPage() {
   const { mode: initialMode } = Route.useSearch();
   const { showAlert } = useAlert();
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup" | "deliverer">(initialMode ?? "login");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode ?? "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
-  const authDeliverer = useServerFn(loginDeliverer);
 
   useEffect(() => {
     if (loading || !session) return;
-    // Entregadores vão para /rotas; demais usuários para a loja.
-    if (mode === "deliverer") {
-      window.location.href = "/rotas";
-      return;
-    }
     navigate({ to: "/", replace: true });
-  }, [session, loading, navigate, mode]);
+  }, [session, loading, navigate]);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
@@ -80,18 +72,7 @@ function AuthPage() {
     // Validação + sanitização (trim/max) antes de qualquer chamada.
     let clean: any = {};
     
-    if (mode === "deliverer") {
-      const cleanPhone = digitsOnly(phone);
-      if (cleanPhone.length < 10) {
-        showAlert({ 
-          title: "Verifique os dados", 
-          description: "Telefone inválido.",
-          type: "warning"
-        });
-        return;
-      }
-      clean = { phone: cleanPhone };
-    } else {
+    {
       const parsed = mode === "login"
         ? loginSchema.safeParse({ email, password })
         : signupSchema.safeParse({ name, phone, email, password });
@@ -114,37 +95,6 @@ function AuthPage() {
           email: clean.email, password: clean.password,
         });
         if (error) throw error;
-      } else if (mode === "deliverer") {
-        const cleanPhone = digitsOnly(phone);
-        if (cleanPhone.length < 10) {
-          throw new Error("Telefone inválido.");
-        }
-
-        const response = await authDeliverer({ data: { phone: cleanPhone } });
-        
-        if (!response || !response.email) {
-          throw new Error("Não foi possível validar o acesso.");
-        }
-
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: response.email,
-          password: cleanPhone,
-        });
-        
-        if (signInError) throw signInError;
-        
-        // Garante que a sessão foi persistida localmente antes do redirecionamento
-        const { data: { session: newSession } } = await supabase.auth.getSession();
-        
-        if (newSession) {
-          window.location.href = "/rotas";
-        } else {
-          // Fallback caso a sessão demore a registrar
-          setTimeout(() => {
-            window.location.href = "/rotas";
-          }, 500);
-        }
-        return;
       } else {
         const { error } = await supabase.auth.signUp({
           email: clean.email,
@@ -191,29 +141,15 @@ function AuthPage() {
         </div>
 
         <h1 className="font-display text-2xl">
-          {mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Acesso Entregador"}
+          {mode === "login" ? "Entrar" : "Criar conta"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "login"
             ? "Acesse sua conta para acompanhar pedidos e favoritos."
-            : mode === "signup"
-              ? "Crie sua conta para pedir, favoritar e acompanhar o status."
-              : "Entre com seu telefone para acessar suas rotas."}
+            : "Crie sua conta para pedir, favoritar e acompanhar o status."}
         </p>
 
         <div className="mt-6 space-y-4">
-          {mode === "deliverer" ? (
-            <div>
-              <Label htmlFor="phone">Telefone cadastrado</Label>
-              <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="phone" value={phone} inputMode="tel"
-                  onChange={(e) => setPhone(maskPhone(e.target.value))}
-                  placeholder="(11) 99999-9999" className="pl-9" required />
-              </div>
-            </div>
-          ) : (
-            <>
               {mode === "signup" && (
                 <>
                   <div>
@@ -246,13 +182,10 @@ function AuthPage() {
                   minLength={1}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
-            </>
-          )}
 
           <Button type="submit" disabled={busy} className="w-full gradient-brand text-primary-foreground">
             {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
-              mode === "signup" ? <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</> :
-                <><Truck className="mr-1.5 h-4 w-4" /> Acessar Rotas</>}
+              <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</>}
           </Button>
 
           {mode === "signup" && (
@@ -267,16 +200,10 @@ function AuthPage() {
 
           <button
             type="button"
-            onClick={() => {
-              if (mode === "deliverer") {
-                setMode("login");
-              } else {
-                setMode(mode === "login" ? "signup" : "login");
-              }
-            }}
+            onClick={() => setMode(mode === "login" ? "signup" : "login")}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
-            {mode === "deliverer" ? "Voltar para o Login" : (mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar")}
+            {mode === "login" ? "Não tenho conta — criar" : "Já tenho conta — entrar"}
           </button>
 
 
