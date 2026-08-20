@@ -184,7 +184,10 @@ export function ClientsTab() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-bold text-foreground">{c.name}</div>
-                  <div className="num mt-0.5 text-[10px] text-muted-foreground">{c.whatsapp}</div>
+                  <div className="num mt-0.5 text-[10px] text-muted-foreground">
+                    {maskPhone(c.whatsapp || "")}
+                    {(c as any).city ? ` | ${(c as any).city}${(c as any).state ? `/${(c as any).state}` : ""}` : ""}
+                  </div>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
