@@ -128,7 +128,7 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="flex flex-wrap divide-x divide-[#292e33] rounded-xl border border-[#292e33] bg-[#171a1d] overflow-hidden shadow-sm">
+      <section className="grid grid-cols-2 divide-[#292e33] rounded-xl border border-[#292e33] bg-[#171a1d] overflow-hidden shadow-sm sm:flex sm:flex-wrap sm:divide-x">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
         <MiniStat label="Despesas" value={brl(expensesMonth)} />
@@ -137,10 +137,10 @@ export function DashboardTab() {
 
       <section className="grid gap-5">
         <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-5 sm:p-8 shadow-sm transition-all hover:shadow-md">
-          <header className="mb-8 flex items-end justify-between border-b border-[#292e33] pb-6">
+          <header className="mb-6 flex flex-col gap-3 border-b border-[#292e33] pb-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#8d99a6]/40">Recentes</p>
-              <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#f5f7f8]">Últimos pedidos</h3>
+              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#f5f7f8] sm:text-2xl">Últimos pedidos</h3>
             </div>
             <Link
               to="/admin/pedidos"
@@ -166,7 +166,7 @@ export function DashboardTab() {
           ) : (
             <ul className="divide-y divide-border/20">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="group flex items-center justify-between gap-4 py-4 transition-all hover:bg-muted/30 px-2 rounded-lg">
+                <li key={o.id} className="group flex flex-col gap-2 rounded-lg px-2 py-4 transition-all hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary shadow-sm group-hover:scale-110 transition-transform">
                       {o.clientName.slice(0, 1).toUpperCase()}

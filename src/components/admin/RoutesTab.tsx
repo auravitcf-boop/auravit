@@ -168,7 +168,7 @@ export function RoutesTab() {
 
 
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
              <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Logística & Entregas</h2>
@@ -178,7 +178,7 @@ export function RoutesTab() {
             Gerencie e despache rotas de entrega para seus motoristas.
           </p>
         </div>
-        <Button onClick={openNew} className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
+        <Button onClick={openNew} className="h-11 w-full sm:h-10 sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
           <Plus className="mr-2 h-4 w-4" /> Nova rota
         </Button>
       </div>
@@ -312,7 +312,7 @@ export function RoutesTab() {
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-between items-center gap-6 pt-8 border-t border-border/40">
+          <div className="flex flex-col gap-3 pt-6 border-t border-border/40 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6 sm:pt-8">
             <Button variant="ghost" onClick={() => setEditing(null)} className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/50 rounded-xl transition-all">
               Descartar
             </Button>
