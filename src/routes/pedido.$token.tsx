@@ -1,14 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getOrderByToken, confirmOrderLink } from '@/services/order-links';
 import type { Order, PaymentMethod } from '@/types';
 import { brl } from '@/utils/format';
 import { Logo } from '@/components/brand/Logo';
-import { Package, MapPin, CreditCard, ChevronRight, CheckCircle2, User, Phone, Mail, Building } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, CreditCard, Lock, QrCode, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,
   SelectContent,
@@ -23,11 +22,22 @@ export const Route = createFileRoute('/pedido/$token')({
   component: OrderLinkPage,
 });
 
+const STEPS = [
+  { id: 'summary', label: 'Resumo' },
+  { id: 'data', label: 'Dados' },
+  { id: 'payment', label: 'Pagamento' },
+] as const;
+
+type StepId = (typeof STEPS)[number]['id'];
+
+const inputCls = "h-12 rounded-xl border-slate-200 bg-white text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
+
 function OrderLinkPage() {
   const { token } = Route.useParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState<'summary' | 'data' | 'payment' | 'success'>('summary');
+  const [step, setStep] = useState<StepId | 'success'>('summary');
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const { data: settings } = useAppSettings();
 
   // Client Data
@@ -42,7 +52,7 @@ function OrderLinkPage() {
   const [neighborhood, setNeighborhood] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
-  
+
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [installments, setInstallments] = useState(1);
 
@@ -57,23 +67,34 @@ function OrderLinkPage() {
     });
   }, [token]);
 
+  const isCredit = paymentMethod === 'cartao';
+
+  const installmentValue = useMemo(() => {
+    if (!order || !isCredit || !settings) return 0;
+    const feeKey = `feeCredit${installments}x` as keyof typeof settings;
+    const fee = Number(settings[feeKey] ?? 0);
+    return (order.total * (1 + fee / 100)) / installments;
+  }, [order, isCredit, settings, installments]);
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F9FA]">
-        <div className="animate-pulse text-[#3B82F6] font-bold">Carregando pedido...</div>
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] font-sans">
+        <p className="animate-pulse text-sm font-semibold text-muted-foreground">Carregando pedido…</p>
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F9FA] p-6 text-center">
-        <Logo size={40} className="mb-8" />
-        <h1 className="text-2xl font-bold text-[#15171A]">Pedido não encontrado</h1>
-        <p className="text-[#A1A7AE] mt-2">O link pode ter expirado ou o código está incorreto.</p>
-        <Button className="mt-6 bg-[#3B82F6]" onClick={() => window.location.href = '/'}>
-          Ir para o início
-        </Button>
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] px-4 font-sans">
+        <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
+          <Logo size={32} className="mx-auto" />
+          <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
+          <p className="mt-2 text-sm text-muted-foreground">O link pode ter expirado ou o código está incorreto.</p>
+          <Button className="mt-6 h-12 w-full rounded-full font-semibold" onClick={() => (window.location.href = '/')}>
+            Ir para o início
+          </Button>
+        </div>
       </div>
     );
   }
@@ -93,249 +114,382 @@ function OrderLinkPage() {
     }
   };
 
+  const stepIndex = STEPS.findIndex((s) => s.id === step);
+  const currentStep = STEPS[stepIndex] ?? STEPS[STEPS.length - 1];
+
+  const summaryRows = (
+    <div className="space-y-3 text-sm">
+      <SummaryRow label="Subtotal" value={brl(order.subtotal)} />
+      {order.discountAmount > 0 && <SummaryRow label="Desconto" value={`-${brl(order.discountAmount)}`} muted />}
+      {order.deliveryFee > 0 && <SummaryRow label="Frete" value={brl(order.deliveryFee)} />}
+      <div className="border-t border-slate-200 pt-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[15px] font-bold text-foreground">Total</span>
+          <span className="text-[15px] font-bold tabular-nums text-foreground">{brl(order.total)}</span>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] pb-20">
-      <header className="bg-white border-b border-[#E9ECEF] py-4 px-6 flex justify-center sticky top-0 z-50">
-        <Logo size={32} />
-      </header>
+    <div className="min-h-screen bg-white font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      {/* ============ Resumo ============ */}
+      <aside className="border-b border-slate-200 bg-[#f6f8fa] lg:border-b-0 lg:border-r">
+        <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
+          {/* Mobile */}
+          <div className="lg:hidden">
+            <div className="flex items-center justify-between px-4 py-3.5">
+              <Logo size={26} />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+                <Lock className="h-3 w-3 text-primary" /> Pedido seguro
+              </span>
+            </div>
 
-      <main className="max-w-2xl mx-auto p-6 space-y-6">
-        {step !== 'success' && (
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex flex-col items-center gap-1">
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'summary' ? 'bg-[#3B82F6] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>1</div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A7AE]">Resumo</span>
-            </div>
-            <div className="h-px flex-1 bg-[#E9ECEF] mx-4 mb-4" />
-            <div className="flex flex-col items-center gap-1">
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'data' ? 'bg-[#3B82F6] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>2</div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A7AE]">Dados</span>
-            </div>
-            <div className="h-px flex-1 bg-[#E9ECEF] mx-4 mb-4" />
-            <div className="flex flex-col items-center gap-1">
-              <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${step === 'payment' ? 'bg-[#3B82F6] text-white' : 'bg-[#E9ECEF] text-[#A1A7AE]'}`}>3</div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A7AE]">Pagamento</span>
-            </div>
-          </div>
-        )}
+            <button
+              type="button"
+              onClick={() => setMobileSummaryOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 border-t border-slate-200 px-4 py-3.5 text-left"
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Total do pedido
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileSummaryOpen ? "rotate-180" : ""}`} />
+                </span>
+                <span className="mt-0.5 block font-display text-[26px] font-bold leading-none tabular-nums text-foreground">{brl(order.total)}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-muted-foreground ring-1 ring-slate-200">
+                {mobileSummaryOpen ? "Ocultar" : "Detalhes"}
+              </span>
+            </button>
 
-        {step === 'summary' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-4">
-              <div className="flex items-center gap-2 text-[#15171A]">
-                <Package className="h-5 w-5 text-[#3B82F6]" />
-                <h2 className="text-lg font-bold">Itens do Pedido</h2>
+            {mobileSummaryOpen && (
+              <div className="border-t border-slate-200 px-4 py-4">
+                {summaryRows}
+                <ul className="mt-4 space-y-2 border-t border-slate-200 pt-4">
+                  {order.items.map((item, idx) => (
+                    <li key={idx} className="flex items-start justify-between gap-3 text-[13px]">
+                      <span className="min-w-0 text-muted-foreground">
+                        <span className="mr-1.5 font-semibold text-foreground">{item.quantity}x</span>
+                        {item.name} · {item.variant === 'unit' ? 'Ampola' : 'Caixa'}
+                      </span>
+                      <span className="shrink-0 tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="space-y-3">
-                {order.items.map((item, idx) => (
-                  <div key={idx} className="flex justify-between py-2 border-b border-[#F1F3F5] last:border-0">
-                    <div>
-                      <div className="text-sm font-bold text-[#15171A]">{item.name}</div>
-                      <div className="text-xs text-[#A1A7AE]">{item.quantity}x {item.variant === 'unit' ? 'Ampola' : 'Caixa'}</div>
-                    </div>
-                    <div className="text-sm font-bold text-[#15171A]">{brl(item.lineTotal || 0)}</div>
+            )}
+          </div>
+
+          {/* Desktop */}
+          <div className="hidden lg:block">
+            <Logo size={30} />
+
+            <p className="mt-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Total do pedido</p>
+            <p className="mt-1.5 font-display text-[44px] font-bold leading-none tabular-nums tracking-tight text-foreground">
+              {brl(order.total)}
+            </p>
+            {isCredit && installmentValue > 0 && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {installments}x de <span className="font-semibold text-foreground">{brl(installmentValue)}</span>
+              </p>
+            )}
+
+            <div className="mt-8 border-t border-slate-200 pt-6">{summaryRows}</div>
+
+            <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6">
+              {order.items.map((item, idx) => (
+                <li key={idx} className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-medium text-foreground">{item.name}</p>
+                    <p className="text-[11px] text-muted-foreground">{item.variant === 'unit' ? 'Ampola' : 'Caixa'} · {item.quantity}x</p>
                   </div>
+                  <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="hidden lg:flex lg:items-center lg:gap-2 lg:pt-10">
+            <ShieldCheck className="h-4 w-4 text-primary" />
+            <span className="text-[13px] text-muted-foreground">Pedido seguro · Auravit</span>
+          </div>
+        </div>
+      </aside>
+
+      {/* ============ Painel de ação ============ */}
+      <main className="bg-white">
+        <div className="mx-auto flex min-h-full w-full max-w-[540px] flex-col px-4 py-8 sm:px-8 lg:px-14 lg:py-14">
+          {step !== 'success' && (
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Etapa {stepIndex + 1} de {STEPS.length}
+                </p>
+                <p className="text-[13px] font-semibold text-foreground">{currentStep.label}</p>
+              </div>
+              <div className="mt-2.5 flex gap-1.5">
+                {STEPS.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => { if (i < stepIndex) setStep(s.id); }}
+                    disabled={i > stepIndex}
+                    aria-label={s.label}
+                    aria-current={i === stepIndex ? "step" : undefined}
+                    className={`h-1 flex-1 rounded-full transition-colors ${i <= stepIndex ? "bg-primary" : "bg-slate-200"} ${i < stepIndex ? "cursor-pointer" : "cursor-default"}`}
+                  />
                 ))}
               </div>
             </div>
+          )}
 
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-4">
-              <div className="flex justify-between text-sm">
-                <span className="text-[#A1A7AE]">Subtotal</span>
-                <span className="font-bold text-[#15171A]">{brl(order.subtotal)}</span>
-              </div>
-              {order.discountAmount > 0 && (
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#A1A7AE]">Desconto</span>
-                  <span className="font-bold text-green-500">-{brl(order.discountAmount)}</span>
+          <div key={step} className="mt-9 flex-1 animate-in fade-in duration-300">
+            {/* ---------- Resumo ---------- */}
+            {step === 'summary' && (
+              <>
+                <SectionHeader title="Itens do pedido" subtitle="Confira os produtos antes de continuar." />
+                <div className="mt-7 overflow-hidden rounded-2xl border border-slate-200">
+                  {order.items.map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 last:border-b-0">
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px] font-semibold text-foreground">{item.name}</p>
+                        <p className="text-[12px] text-muted-foreground">{item.quantity}x {item.variant === 'unit' ? 'Ampola' : 'Caixa'}</p>
+                      </div>
+                      <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
+                    </div>
+                  ))}
                 </div>
-              )}
-              {order.deliveryFee > 0 && (
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#A1A7AE]">Frete</span>
-                  <span className="font-bold text-[#15171A]">{brl(order.deliveryFee)}</span>
-                </div>
-              )}
-              <div className="h-px bg-[#F1F3F5]" />
-              <div className="flex justify-between items-center pt-2">
-                <span className="text-base font-bold text-[#15171A]">Total</span>
-                <span className="text-2xl font-bold text-[#3B82F6]">{brl(order.total)}</span>
-              </div>
-            </div>
 
-            <Button className="w-full h-14 rounded-2xl bg-[#3B82F6] text-white font-bold text-lg shadow-lg" onClick={() => setStep('data')}>
-              Confirmar Itens e Continuar
-            </Button>
+                <div className="mt-6 rounded-2xl border border-slate-200 px-4 py-4">{summaryRows}</div>
+
+                <StepActions nextLabel="Confirmar itens e continuar" onNext={() => setStep('data')} />
+              </>
+            )}
+
+            {/* ---------- Dados ---------- */}
+            {step === 'data' && (
+              <>
+                <SectionHeader title="Seus dados" subtitle="Usamos essas informações para identificar seu pedido." />
+                <div className="mt-7 space-y-4">
+                  <Field id="pl-name" label="Nome completo">
+                    <Input id="pl-name" value={name} onChange={e => setName(e.target.value)} className={inputCls} />
+                  </Field>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field id="pl-phone" label="WhatsApp">
+                      <Input id="pl-phone" value={whatsapp} inputMode="tel" onChange={e => setWhatsapp(e.target.value)} className={inputCls} />
+                    </Field>
+                    <Field id="pl-cpf" label="CPF">
+                      <Input id="pl-cpf" value={cpf} inputMode="numeric" onChange={e => setCpf(e.target.value)} className={inputCls} />
+                    </Field>
+                  </div>
+                  <Field id="pl-email" label="E-mail">
+                    <Input id="pl-email" type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputCls} />
+                  </Field>
+                </div>
+
+                <p className="mt-9 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Endereço de entrega</p>
+                <div className="mt-3 space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
+                    <Field id="pl-cep" label="CEP">
+                      <Input
+                        id="pl-cep"
+                        value={cep}
+                        inputMode="numeric"
+                        placeholder="00000-000"
+                        onChange={e => {
+                          const v = e.target.value.replace(/\D/g, "").slice(0, 8);
+                          const masked = v.length > 5 ? `${v.slice(0, 5)}-${v.slice(5)}` : v;
+                          setCep(masked);
+                          if (v.length === 8) {
+                            fetch(`https://viacep.com.br/ws/${v}/json/`)
+                              .then(r => r.json())
+                              .then(j => {
+                                if (j.erro) return;
+                                setStreet(j.logradouro || "");
+                                setNeighborhood(j.bairro || "");
+                                setCity(j.localidade || "");
+                                setState(j.uf || "");
+                              });
+                          }
+                        }}
+                        className={inputCls}
+                      />
+                    </Field>
+                    <Field id="pl-number" label="Número">
+                      <Input id="pl-number" value={number} onChange={e => setNumber(e.target.value)} className={inputCls} />
+                    </Field>
+                  </div>
+                  <Field id="pl-street" label="Rua / Logradouro">
+                    <Input id="pl-street" value={street} onChange={e => setStreet(e.target.value)} className={inputCls} />
+                  </Field>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field id="pl-comp" label="Complemento" hint="Opcional">
+                      <Input id="pl-comp" value={complement} onChange={e => setComplement(e.target.value)} className={inputCls} />
+                    </Field>
+                    <Field id="pl-district" label="Bairro">
+                      <Input id="pl-district" value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className={inputCls} />
+                    </Field>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
+                    <Field id="pl-city" label="Cidade">
+                      <Input id="pl-city" value={city} onChange={e => setCity(e.target.value)} className={inputCls} />
+                    </Field>
+                    <Field id="pl-uf" label="Estado">
+                      <Input id="pl-uf" value={state} maxLength={2} onChange={e => setState(e.target.value.toUpperCase())} className={inputCls} />
+                    </Field>
+                  </div>
+                </div>
+
+                <StepActions onBack={() => setStep('summary')} onNext={() => setStep('payment')} />
+              </>
+            )}
+
+            {/* ---------- Pagamento ---------- */}
+            {step === 'payment' && (
+              <>
+                <SectionHeader title="Forma de pagamento" subtitle="Escolha como prefere pagar." />
+
+                <div className="mt-7 overflow-hidden rounded-2xl border border-slate-200">
+                  <OptionRow
+                    selected={paymentMethod === 'pix'}
+                    onSelect={() => setPaymentMethod('pix')}
+                    icon={QrCode}
+                    title="Pix"
+                    description="Pagamento instantâneo"
+                    right="Sem juros"
+                    free
+                  />
+                  <OptionRow
+                    selected={isCredit}
+                    onSelect={() => setPaymentMethod('cartao')}
+                    icon={CreditCard}
+                    title="Cartão de crédito"
+                    description="Até 12x com taxas"
+                  />
+                </div>
+
+                {isCredit && settings && (
+                  <div className="mt-5 space-y-2">
+                    <Label className="text-[13px] font-semibold text-foreground">Parcelas</Label>
+                    <Select value={String(installments)} onValueChange={(v) => setInstallments(Number(v))}>
+                      <SelectTrigger className="h-12 rounded-xl border-slate-200 bg-white text-[15px] text-foreground">
+                        <SelectValue placeholder="Selecione o número de parcelas" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-slate-200 bg-white">
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
+                          const feeKey = `feeCredit${n}x` as keyof typeof settings;
+                          const fee = Number(settings[feeKey] ?? 0);
+                          const parcelTotal = (order.total * (1 + fee / 100)) / n;
+                          const label = n === 1 ? "À vista" : `${n}x`;
+                          return (
+                            <SelectItem key={n} value={String(n)} className="text-sm">
+                              {label} de {brl(parcelTotal)}
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <StepActions nextLabel="Finalizar pedido" onBack={() => setStep('data')} onNext={handleConfirm} />
+              </>
+            )}
+
+            {/* ---------- Sucesso ---------- */}
+            {step === 'success' && (
+              <div className="flex flex-col items-center py-6 text-center animate-in fade-in zoom-in-95">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="h-8 w-8" />
+                </span>
+                <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-foreground">Pedido confirmado!</h1>
+                <p className="mt-2 text-sm text-muted-foreground">O vendedor foi notificado e entrará em contato em breve.</p>
+
+                <div className="mt-8 w-full rounded-2xl border border-slate-200 px-4 py-5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Código do pedido</p>
+                  <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-foreground">#{order.id.slice(0, 8).toUpperCase()}</p>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-
-        {step === 'data' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-6">
-              <div className="flex items-center gap-2 text-[#15171A]">
-                <User className="h-5 w-5 text-[#3B82F6]" />
-                <h2 className="text-lg font-bold">Dados do Comprador</h2>
-              </div>
-              <div className="grid gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-[#A1A7AE]">NOME COMPLETO</Label>
-                  <Input value={name} onChange={e => setName(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">WHATSAPP</Label>
-                    <Input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">CPF</Label>
-                    <Input value={cpf} onChange={e => setCpf(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-[#A1A7AE]">E-MAIL</Label>
-                  <Input value={email} onChange={e => setEmail(e.target.value)} type="email" className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-6">
-              <div className="flex items-center gap-2 text-[#15171A]">
-                <MapPin className="h-5 w-5 text-[#3B82F6]" />
-                <h2 className="text-lg font-bold">Endereço de Entrega</h2>
-              </div>
-              <div className="grid gap-4">
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="col-span-1 space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">CEP</Label>
-                    <Input 
-                      value={cep} 
-                      onChange={e => {
-                        const v = e.target.value.replace(/\D/g, "").slice(0, 8);
-                        const masked = v.length > 5 ? `${v.slice(0, 5)}-${v.slice(5)}` : v;
-                        setCep(masked);
-                        if (v.length === 8) {
-                          fetch(`https://viacep.com.br/ws/${v}/json/`)
-                            .then(r => r.json())
-                            .then(j => {
-                              if (j.erro) return;
-                              setStreet(j.logradouro || "");
-                              setNeighborhood(j.bairro || "");
-                              setCity(j.localidade || "");
-                              setState(j.uf || "");
-                            });
-                        }
-                      }} 
-                      placeholder="00000-000"
-                      className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" 
-                    />
-                  </div>
-                  <div className="col-span-2 space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">CIDADE</Label>
-                    <Input value={city} onChange={e => setCity(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="col-span-2 space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">RUA</Label>
-                    <Input value={street} onChange={e => setStreet(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                  <div className="col-span-1 space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">NÚMERO</Label>
-                    <Input value={number} onChange={e => setNumber(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">BAIRRO</Label>
-                    <Input value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-[#A1A7AE]">ESTADO (UF)</Label>
-                    <Input value={state} onChange={e => setState(e.target.value)} maxLength={2} className="h-12 border-[#E9ECEF] rounded-xl focus:ring-[#1683F7]" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <Button variant="outline" className="flex-1 h-14 rounded-2xl border-[#E9ECEF]" onClick={() => setStep('summary')}>Voltar</Button>
-              <Button className="flex-2 h-14 rounded-2xl bg-[#3B82F6] text-white font-bold px-10 shadow-lg" onClick={() => setStep('payment')}>Ir para Pagamento</Button>
-            </div>
-          </div>
-        )}
-
-        {step === 'payment' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] space-y-6">
-              <div className="flex items-center gap-2 text-[#15171A]">
-                <CreditCard className="h-5 w-5 text-[#3B82F6]" />
-                <h2 className="text-lg font-bold">Forma de Pagamento</h2>
-              </div>
-              <RadioGroup value={paymentMethod} onValueChange={(v: any) => setPaymentMethod(v)} className="grid grid-cols-2 gap-4">
-                <div className={`border-2 rounded-2xl p-4 cursor-pointer transition-all ${paymentMethod === 'pix' ? 'border-[#1683F7] bg-[#3B82F6]/5' : 'border-[#E9ECEF]'}`} onClick={() => setPaymentMethod('pix')}>
-                  <RadioGroupItem value="pix" id="pix" className="sr-only" />
-                  <Label htmlFor="pix" className="cursor-pointer font-bold flex flex-col items-center gap-2">
-                    <span className="text-[#3B82F6]">Pix</span>
-                    <span className="text-[10px] text-[#A1A7AE]">Pagamento instantâneo</span>
-                  </Label>
-                </div>
-                <div className={`border-2 rounded-2xl p-4 cursor-pointer transition-all ${paymentMethod === 'cartao' ? 'border-[#1683F7] bg-[#3B82F6]/5' : 'border-[#E9ECEF]'}`} onClick={() => setPaymentMethod('cartao')}>
-                  <RadioGroupItem value="cartao" id="cartao" className="sr-only" />
-                  <Label htmlFor="cartao" className="cursor-pointer font-bold flex flex-col items-center gap-2">
-                    <span className="text-[#3B82F6]">Cartão de Crédito</span>
-                    <span className="text-[10px] text-[#A1A7AE]">Até 12x com taxas</span>
-                  </Label>
-                </div>
-              </RadioGroup>
-
-              {paymentMethod === 'cartao' && settings && (
-                <div className="space-y-3 p-4 bg-[#F8F9FA] rounded-2xl border border-[#E9ECEF]">
-                  <Label className="text-xs font-bold text-[#A1A7AE] uppercase">Escolha as Parcelas</Label>
-                  <Select value={String(installments)} onValueChange={(v) => setInstallments(Number(v))}>
-                    <SelectTrigger className="h-12 rounded-xl border-[#E9ECEF] bg-white text-[#15171A]">
-                      <SelectValue placeholder="Selecione o número de parcelas" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-xl border-[#E9ECEF] bg-white">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
-                        const feeKey = `feeCredit${n}x` as keyof typeof settings;
-                        const fee = Number(settings[feeKey] ?? 0);
-                        const parcelTotal = (order.total * (1 + fee / 100)) / n;
-                        const label = n === 1 ? "À vista" : `${n}x`;
-                        return (
-                          <SelectItem key={n} value={String(n)} className="text-sm">
-                            {label} de {brl(parcelTotal)}
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-            </div>
-
-            <div className="flex gap-4">
-              <Button variant="outline" className="flex-1 h-14 rounded-2xl border-[#E9ECEF]" onClick={() => setStep('data')}>Voltar</Button>
-              <Button className="flex-2 h-14 rounded-2xl bg-[#3B82F6] text-white font-bold px-10 shadow-lg" onClick={handleConfirm}>Finalizar Pedido</Button>
-            </div>
-          </div>
-        )}
-
-        {step === 'success' && (
-          <div className="flex flex-col items-center justify-center py-12 space-y-6 animate-in zoom-in-95 fade-in">
-            <div className="h-20 w-20 rounded-full bg-green-100 flex items-center justify-center">
-              <CheckCircle2 className="h-12 w-12 text-green-500" />
-            </div>
-            <div className="text-center space-y-2">
-              <h1 className="text-2xl font-bold text-[#15171A]">Pedido Confirmado!</h1>
-              <p className="text-[#A1A7AE]">O vendedor foi notificado e entrará em contato em breve.</p>
-            </div>
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-[#E9ECEF] w-full max-w-sm text-center">
-              <div className="text-xs text-[#A1A7AE] uppercase font-bold tracking-widest mb-1">CÓDIGO DO PEDIDO</div>
-              <div className="text-xl font-bold text-[#3B82F6]">#{order.id.slice(0, 8).toUpperCase()}</div>
-            </div>
-          </div>
-        )}
+        </div>
       </main>
+    </div>
+  );
+}
+
+function SectionHeader({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div>
+      <h2 className="font-display text-[22px] font-bold leading-tight tracking-tight text-foreground">{title}</h2>
+      <p className="mt-1.5 text-[13px] text-muted-foreground">{subtitle}</p>
+    </div>
+  );
+}
+
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={id} className="text-[13px] font-semibold text-foreground">{label}</Label>
+        {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function StepActions({ onBack, onNext, nextLabel = "Continuar" }: { onBack?: () => void; onNext: () => void; nextLabel?: string }) {
+  return (
+    <div className="mt-8 space-y-3">
+      <Button onClick={onNext} className="h-13 w-full rounded-full text-[15px] font-bold shadow-none">
+        {nextLabel}
+      </Button>
+      {onBack && (
+        <button type="button" onClick={onBack} className="w-full py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground">
+          Voltar
+        </button>
+      )}
+    </div>
+  );
+}
+
+function OptionRow({ selected, onSelect, icon: Icon, title, description, right, free }: {
+  selected: boolean; onSelect: () => void; icon: React.ElementType;
+  title: string; description: string; right?: string; free?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`flex w-full items-center gap-3 border-b border-slate-200 px-4 py-4 text-left transition-colors last:border-b-0 ${
+        selected ? "bg-primary/6" : "bg-white hover:bg-slate-50"
+      }`}
+    >
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-slate-100 text-muted-foreground"}`}>
+        <Icon className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-semibold text-foreground">{title}</span>
+        <span className="block truncate text-[12px] text-muted-foreground">{description}</span>
+      </span>
+      {right && (
+        <span className={`shrink-0 text-[13px] font-bold tabular-nums ${free ? "text-emerald-600" : "text-foreground"}`}>{right}</span>
+      )}
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary" : "border-slate-300"}`}>
+        {selected && <Check className="h-3 w-3 text-primary-foreground" />}
+      </span>
+    </button>
+  );
+}
+
+function SummaryRow({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={`font-medium tabular-nums ${muted ? "text-emerald-600" : "text-foreground"}`}>{value}</span>
     </div>
   );
 }
