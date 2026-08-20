@@ -361,7 +361,7 @@ export function CostAssistant(props: {
                 <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Tipo de rateio
                 </Label>
-                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-[#282D33] bg-[#15171A] p-1 text-[11px]">
+                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/10 p-1 text-[11px]">
                   {(
                     [
                       ["fixed_order", "Fixo por encomenda"],
@@ -375,8 +375,8 @@ export function CostAssistant(props: {
                       onClick={() => setFreightMode(k)}
                       className={`rounded-lg px-2 py-1.5 font-semibold transition ${
                         freightMode === k
-                      ? "bg-[#3B82F6] text-white shadow-sm rounded-md"
-                          : "text-[#8b9198] hover:text-white"
+                      ? "bg-primary text-primary-foreground shadow-sm rounded-md"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {lbl}
@@ -411,7 +411,7 @@ export function CostAssistant(props: {
                   type="button"
                   size="sm"
                   onClick={() => onApply(breakdown)}
-                  className="h-7 bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white font-semibold rounded-md px-3 transition-all"
+                  className="h-7 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg px-3 transition-all"
                 >
                   Aplicar aos campos
                 </Button>

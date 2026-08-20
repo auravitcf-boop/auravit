@@ -443,12 +443,12 @@ function MiniStat({ label, value, tone }: { label: string; value: number; tone: 
   const cls = { 
     danger: "text-rose-500", 
     warn: "text-amber-500", 
-    brand: "text-[#1683f7]", 
+    brand: "text-primary", 
     leaf: "text-emerald-500" 
   }[tone];
   
   return (
-    <div className="surface !bg-[#15181C] p-4 flex flex-col items-center justify-center text-center">
+    <div className="surface !bg-muted/10 p-4 flex flex-col items-center justify-center text-center">
       <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
       <div className={`num mt-2 text-2xl font-bold leading-none ${cls}`}>{value}</div>
     </div>
@@ -484,23 +484,23 @@ function ManageTemplatesDialog({
           {templates.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 border border-dashed border-border">
-                <MessageCircle className="h-8 w-8 text-[#A7ADB5]/20" />
+                <MessageCircle className="h-8 w-8 text-muted-foreground/20" />
               </div>
-              <p className="text-sm text-[#A7ADB5]">Nenhum modelo cadastrado.</p>
+              <p className="text-sm text-muted-foreground">Nenhum modelo cadastrado.</p>
             </div>
           ) : (
             <div className="grid gap-3">
               {templates.map((t) => (
                 <div 
                   key={t.id} 
-                  className="group relative rounded-xl border border-border bg-[#121519]/30 p-4 transition-all hover:bg-accent/40"
+                  className="group relative rounded-xl border border-border bg-muted/5 p-4 transition-all hover:bg-accent/40"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-white transition-colors group-hover:text-primary">
                         {t.name}
                       </h4>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#A7ADB5]">
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                         {t.message}
                       </p>
                     </div>

@@ -448,15 +448,15 @@ function BrandsPanel({
       ) : (
         <ul className="flex flex-wrap gap-2 p-4">
           {rows.map((r) => (
-            <li key={r.name} className="group flex items-center gap-1 rounded-md border border-border bg-[#121519] px-3 py-1.5 text-xs transition-colors hover:bg-accent/40">
+            <li key={r.name} className="group flex items-center gap-1 rounded-md border border-border bg-muted/20 px-3 py-1.5 text-xs transition-colors hover:bg-accent/40">
               <span className="font-medium text-foreground">{r.name}</span>
               <span className="num text-muted-foreground">· {r.count}</span>
               <button onClick={() => { setEditing(r.name); setName(r.name); }}
-                className="ml-1 rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-white">
+                className="ml-1 rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-foreground">
                 <Pencil className="h-3 w-3" />
               </button>
               <button onClick={() => setToDelete(r.name)}
-                className="rounded p-0.5 text-[#8b9198] opacity-0 transition group-hover:opacity-100 hover:text-red-400">
+                className="rounded p-0.5 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive">
                 <Trash2 className="h-3 w-3" />
               </button>
             </li>
@@ -471,11 +471,11 @@ function BrandsPanel({
 
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-[#121519] border-border text-foreground rounded-md" />
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Eli Lilly" className="bg-muted/20 border-border text-foreground rounded-lg" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
-            <Button variant="ghost" onClick={() => setCreating(false)} className="text-[#A7ADB5] hover:text-[#F1F3F5] hover:bg-[#282D33] rounded-md">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setCreating(false)} className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg">Cancelar</Button>
             <Button onClick={doCreate} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all border-none">Criar</Button>
           </DialogFooter>
         </DialogContent>
@@ -487,12 +487,12 @@ function BrandsPanel({
           <div className="p-6 bg-card space-y-4">
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Novo nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-border text-foreground" />
-              <p className="mt-1 text-[10px] text-[#8B9198]">Todos os produtos serão atualizados.</p>
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-muted/20 border-border text-foreground rounded-lg" />
+              <p className="mt-1 text-[10px] text-muted-foreground">Todos os produtos serão atualizados.</p>
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="text-[#8B9198] hover:text-[#F1F3F5] hover:bg-white/5">Cancelar</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)} className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg">Cancelar</Button>
             <Button onClick={doRename} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-lg transition-all border-none">Salvar</Button>
           </DialogFooter>
         </DialogContent>

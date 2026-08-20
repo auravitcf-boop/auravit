@@ -361,8 +361,9 @@ export function RoutesTab() {
                         <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
                       )}
                     </Button>
-                    <Button size="sm" variant="ghost" className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]" onClick={() => openEdit(r.id)}>Editar</Button>
-                    <Button size="sm" variant="ghost" className="rounded-md border border-[#282D33] bg-[#121519] text-[#A7ADB5] hover:bg-[#22262B] hover:text-[#F1F3F5]" onClick={() => setExpanded(open ? null : r.id)}>
+                    <Button size="sm" variant="ghost" className="rounded-lg border border-border bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
+                    <Button size="sm" variant="ghost" className="rounded-lg border border-border bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>
+
                       {open ? "Ocultar" : "Ver entregas"}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => {
@@ -512,7 +513,7 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
               ))}
               {deliverers.length === 0 && (
                 <div className="py-10 text-center rounded-xl border border-dashed border-border bg-[#121519]/30">
-                  <UserCog className="h-8 w-8 text-[#A7ADB5]/20 mx-auto mb-2" />
+                  <UserCog className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
                   <p className="text-[11px] font-medium text-muted-foreground">Nenhum entregador cadastrado.</p>
                 </div>
               )}
