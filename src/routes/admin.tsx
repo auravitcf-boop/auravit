@@ -344,8 +344,8 @@ function AdminSidebar({
                         onClick={() => handleSelect(item.id)}
                         className={cn(
                           "relative flex h-10 items-center gap-0 rounded-xl !p-0 text-sm font-medium transition-colors duration-200",
-                          collapsed ? "w-10" : "w-full",
-                          active
+                          collapsed ? "w-10 mx-auto" : "w-full pl-2",
+
                             ? "!bg-[#171a1d] !text-[#f5f7f8]"
                             : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]",
                         )}
