@@ -113,7 +113,7 @@ export function OperationTab() {
       )}
 
       {/* Resumo de Rotas simplificado */}
-      <section className="surface !bg-card !border-border !rounded-lg p-5">
+      <section className="rounded-lg border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <RouteIcon className="h-4 w-4 text-muted-foreground" />
@@ -155,10 +155,10 @@ const KPI_TONE: Record<string, string> = {
 
 function Kpi({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string | number; tone: string }) {
   return (
-    <div className="surface !bg-card !border-border !rounded-lg p-4 transition-all duration-300">
+    <div className="rounded-lg border border-border bg-card p-4 transition-all duration-300 hover:border-primary/10">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">{label}</span>
-        <span className="icon-tile !h-7 !w-7 !rounded-lg bg-card border border-border transition-colors" data-tone={KPI_TONE[tone] ?? "brand"}>{icon}</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">{label}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/20 text-muted-foreground">{icon}</span>
       </div>
       <div className="num mt-2 text-2xl font-bold tracking-tight text-foreground">{value}</div>
     </div>
@@ -175,10 +175,10 @@ function Column({
   nextStatus: OrderStatus; nextLabel: string;
 }) {
   return (
-    <section className="surface !bg-card !border-border !rounded-lg p-4">
+    <section className="rounded-lg border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-card border border-border text-muted-foreground">{icon}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground">{icon}</span>
           <h3 className="font-display text-sm text-foreground">{title}</h3>
         </div>
         <span className="num text-xs text-muted-foreground">{orders.length}</span>
@@ -210,7 +210,7 @@ function OrderCard({
   const activeDeliverers = deliverers.filter((d) => d.active || d.id === order.delivererId);
 
   return (
-    <li className="rounded-lg border border-border bg-card p-3 shadow-inner transition-all hover:bg-accent/40">
+    <li className="rounded-lg border border-border bg-card p-3 shadow-sm transition-all hover:border-primary/20 hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-foreground">{order.clientName}</div>
@@ -231,7 +231,7 @@ function OrderCard({
             value={order.delivererId ?? "none"}
             onValueChange={(v) => assignDeliverer.mutate({ id: order.id, delivererId: v === "none" ? null : v })}
           >
-            <SelectTrigger className="h-8 border-border bg-card text-xs text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
+            <SelectTrigger className="h-8 border-border/50 bg-muted/10 text-xs text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Entregador" />
             </SelectTrigger>
             <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">
@@ -258,7 +258,7 @@ function OrderCard({
             value={order.paymentMethod ?? "none"}
             onValueChange={(v) => markPayment.mutate({ id: order.id, received: !!order.paymentReceived, method: v === "none" ? null : (v as PaymentMethod) })}
           >
-            <SelectTrigger className="h-7 w-[110px] border-border bg-card text-[11px] text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
+            <SelectTrigger className="h-7 w-[110px] border-border/50 bg-muted/10 text-[11px] text-foreground rounded-md transition-all hover:bg-accent focus:ring-1 focus:ring-ring">
               <SelectValue placeholder="Pagamento" />
             </SelectTrigger>
             <SelectContent className="border-border bg-popover rounded-md p-1 shadow-2xl">

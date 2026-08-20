@@ -134,7 +134,7 @@ export function OrderForm({
       <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="bg-card border border-border p-4 rounded-md space-y-3">
+          <div className="bg-muted/5 border border-border/50 p-4 rounded-md space-y-3 shadow-sm transition-all hover:border-primary/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Link className="h-4 w-4 text-[#3B82F6]" />
@@ -188,7 +188,7 @@ export function OrderForm({
               </div>
               
               <details className="group/new-client">
-                <summary className="flex items-center justify-between p-4 bg-muted/30 border border-border rounded-md cursor-pointer hover:bg-muted/50 transition-colors list-none">
+                <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-md cursor-pointer hover:bg-muted/20 transition-all list-none">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
                       <Plus className="h-4 w-4 text-[#3B82F6]" />
@@ -254,7 +254,7 @@ export function OrderForm({
               </details>
             </div>
           ) : (
-            <div className="bg-card border border-border p-4 rounded-md flex items-center justify-between group">
+            <div className="bg-muted/10 border border-border/50 p-4 rounded-md flex items-center justify-between group shadow-sm transition-all hover:border-primary/20">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-muted/50 flex items-center justify-center">
                   <User className="h-5 w-5 text-muted-foreground/50" />
@@ -301,7 +301,7 @@ export function OrderForm({
             }} />
           </div>
           {items.map((item, idx) => (
-            <div key={idx} className="bg-card p-3 rounded-lg border border-border flex items-center gap-3 group">
+            <div key={idx} className="bg-muted/5 p-3 rounded-lg border border-border/50 flex items-center gap-3 group transition-all hover:border-primary/10 shadow-sm">
               <Package className="h-4 w-4 text-muted-foreground/30" />
               <div className="flex-1">
                 <div className="text-sm font-medium">{item.name} <span className="text-[10px] text-[#A1A7AE] ml-2">({item.variant === 'unit' ? 'Ampola' : 'Caixa'})</span></div>
@@ -346,7 +346,7 @@ export function OrderForm({
 
 
         {/* RESUMO */}
-        <div className="bg-card border border-border p-4 rounded-lg space-y-4">
+        <div className="bg-muted/5 border border-border/50 p-4 rounded-lg space-y-4 shadow-inner">
           <div className="flex justify-between text-xs text-[#A1A7AE]">
             <span>Subtotal</span>
             <span>{brl(totals.subtotal)}</span>

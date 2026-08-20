@@ -35,7 +35,7 @@ import { StopCard } from "@/components/routes/StopCard";
 
 
 const selectCls =
-  "h-10 w-full rounded-md border border-border bg-muted/30 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring transition-all duration-200 hover:bg-muted/50 [&>option]:bg-popover [&>option]:text-foreground";
+  "h-10 w-full rounded-md border border-border/50 bg-muted/10 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring transition-all duration-200 hover:bg-muted/20 [&>option]:bg-popover [&>option]:text-foreground";
 
 
 function extractAddress(notes?: string | null) {
@@ -197,7 +197,7 @@ export function RoutesTab() {
             </div>
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
+          <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-border/50 bg-muted/10 px-3 py-1.5 text-xs text-muted-foreground transition-all hover:bg-muted/20">
             <input type="checkbox" checked={released} onChange={(e) => setReleased(e.target.checked)} />
             Liberar rota para o entregador
           </label>
@@ -212,7 +212,7 @@ export function RoutesTab() {
 
             <div className="space-y-3">
               {stops.map((s, i) => (
-                <div key={i} className="rounded-md border border-border bg-muted/30 p-3">
+                <div key={i} className="rounded-md border border-border/50 bg-muted/5 p-3 transition-all hover:border-primary/10">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input className="bg-muted/30 border-border rounded-md" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
                     <Input className="bg-muted/30 border-border rounded-md" value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
@@ -280,7 +280,7 @@ export function RoutesTab() {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             return (
-              <div key={r.id} className="bg-card border border-border rounded-lg p-5">
+              <div key={r.id} className="bg-card border border-border/50 rounded-lg p-5 shadow-sm transition-all hover:border-primary/20">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export function RoutesTab() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/30 p-1">
+                    <div className="flex items-center gap-1.5 rounded-md border border-border/50 bg-muted/10 p-1">
                       <Button size="sm" variant="ghost" className="h-8 rounded-md px-2.5 text-[11px] text-muted-foreground hover:bg-muted/50 hover:text-foreground" onClick={() => {
                         const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
                         navigator.clipboard.writeText(url);

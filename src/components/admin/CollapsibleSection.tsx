@@ -24,18 +24,18 @@ export function CollapsibleSection({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg border border-border bg-card transition-all",
+        "relative overflow-hidden rounded-lg border border-border bg-card transition-all shadow-sm hover:shadow-md",
         className
       )}
     >
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-colors hover:bg-accent/40"
+        className="flex w-full items-center justify-between gap-4 p-6 text-left transition-all hover:bg-accent/20"
       >
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground border border-border shadow-inner">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted/20 text-muted-foreground border border-border/50">
               {icon}
             </div>
           )}
@@ -48,7 +48,7 @@ export function CollapsibleSection({
         </div>
         <div
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-transform duration-300 shadow-sm",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/50 bg-muted/10 text-muted-foreground transition-all duration-300 shadow-sm",
             isOpen && "rotate-180"
           )}
         >
@@ -63,7 +63,7 @@ export function CollapsibleSection({
         )}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-border p-6 bg-card/20">{children}</div>
+          <div className="border-t border-border/20 p-6 bg-card/30">{children}</div>
         </div>
       </div>
     </div>

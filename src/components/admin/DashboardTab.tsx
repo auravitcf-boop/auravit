@@ -21,29 +21,26 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-border bg-card p-6 transition-all duration-300">
+    <div className="group relative overflow-hidden rounded-lg border border-border bg-card p-6 transition-all duration-300 hover:border-primary/20">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">{label}</p>
           <div className="num mt-2 text-3xl font-bold tracking-tight text-foreground">
             {value}
           </div>
           <div className="mt-2 flex items-center gap-2">
             {trend && (
-              <span className={`text-[10px] font-bold ${trend.pos ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
-
+              <span className={cn("text-[10px] font-bold", trend.pos ? 'text-success' : 'text-destructive')}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+            {hint && <span className="text-[11px] text-muted-foreground/60 font-medium">{hint}</span>}
           </div>
         </div>
-        <div className="icon-tile !h-10 !w-10 !rounded-md bg-input border border-border text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-foreground" data-tone={tone}>
+        <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary" data-tone={tone}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
-      {/* Subtle top edge highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
     </div>
   );
 }
@@ -121,12 +118,12 @@ export function DashboardTab() {
       <section className="flex flex-wrap divide-x divide-border rounded-lg border border-border bg-card overflow-hidden">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Clientes" value={String(clients.length)} />
-        <MiniStat label="Despesas do mês" value={brl(expensesMonth)} />
-        <MiniStat label="Resultado do mês" value={brl(netMonth)} />
+        <MiniStat label="Despesas" value={brl(expensesMonth)} />
+        <MiniStat label="Resultado" value={brl(netMonth)} />
       </section>
 
       <section className="grid gap-5">
-        <div className="rounded-lg border border-border bg-card p-8">
+        <div className="rounded-lg border border-border bg-card p-8 shadow-sm transition-all hover:shadow-md">
           <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Atividade</p>
@@ -154,11 +151,11 @@ export function DashboardTab() {
               </Link>
             </div>
           ) : (
-            <ul className="divide-y divide-border/50">
+            <ul className="divide-y divide-border/20">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-accent/30">
+                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-all hover:bg-accent/20">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-input border border-border text-xs font-semibold text-muted-foreground">
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/20 border border-border/50 text-xs font-semibold text-muted-foreground">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -173,7 +170,7 @@ export function DashboardTab() {
                     <div className="flex items-center gap-2">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border bg-input text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
                       />
                       <OrderMessageDropdown order={o} />
                       <StatusBadge status={o.status} />
@@ -186,18 +183,18 @@ export function DashboardTab() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-lg border border-border bg-card p-6">
+          <div className="rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
             <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Catálogo</p>
                 <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-foreground">Categorias</h3>
               </div>
-              <span className="rounded-md bg-input border border-border px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{products.length} itens</span>
+              <span className="rounded-md bg-muted/20 border border-border/50 px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{products.length} itens</span>
             </header>
             <CategoryBars products={products} />
           </div>
 
-          <div className="flex flex-col justify-center items-center text-center space-y-4 rounded-lg border border-border bg-card p-6">
+          <div className="flex flex-col justify-center items-center text-center space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
              <div className="num text-4xl font-bold text-foreground">{clients.length}</div>
              <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total de Clientes</p>
@@ -226,7 +223,7 @@ function CategoryBars({ products }: { products: Product[] }) {
             <span className="text-muted-foreground">{cat}</span>
             <span className="num text-muted-foreground/60">{n}</span>
           </div>
-          <div className="h-1 rounded-md bg-input">
+          <div className="h-1 rounded-md bg-muted/20">
             <div className="h-full rounded-md bg-primary/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
           </div>
         </li>
@@ -246,7 +243,8 @@ export function StatusBadge({ status, className }: { status: string; className?:
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-input px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} 
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border/50 bg-muted/10 px-2 sm:px-3 py-1 text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em]", className)} 
+
       style={{
         color: it.tone === "success" ? "hsl(var(--success))" : 
                it.tone === "warn" ? "hsl(var(--warning))" : 

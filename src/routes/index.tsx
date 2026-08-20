@@ -1,5 +1,14 @@
 /**
- * Execute esta instrucao no projeto: Melhore a estética da interface usando princípios modernos de design (espaçamento, cores harmônicas e tipografia) para um visual de software premium.
+ * Execute esta instrucao no projeto: Melhore toda a estética da interface, aplicando princípios modernos de UI/UX para criar uma experiência visual premium, sofisticada, limpa e profissional.
+ *
+ * ### REGRA PRINCIPAL — MANTER CHARCOAL DARK
+ * O sistema deve continuar obrigatoriamente no design system Charcoal Dark atual.
+ * Não quero: Tema azul, Tema roxo, Tema preto puro, Gradientes coloridos, Visual neon, Visual glassmorphism exagerado, Cards excessivamente arredondados, Interface genérica de SaaS, Retorno ao modelo visual antigo.
+ * A evolução deve acontecer dentro do Charcoal Dark, não através da criação de outro tema.
+ *
+ * ### DIREÇÃO VISUAL
+ * Refine a interface utilizando: Espaçamento mais consistente e bem distribuído, Hierarquia visual clara, Tipografia moderna e elegante, Pesos tipográficos bem definidos, Contraste equilibrado, Bordas sutis, Sombras discretas, Ícones consistentes, Alinhamentos precisos, Densidade visual profissional, Estados de hover, focus, active e disabled bem definidos, Componentes visualmente coerentes entre si.
+ * O resultado deve transmitir a sensação de um software premium, maduro e bem projetado, sem parecer exageradamente decorativo.
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";

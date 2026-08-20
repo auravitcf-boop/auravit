@@ -199,7 +199,7 @@ export function CategoriesTab() {
         </div>
       </div>
 
-      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
+      <div className="surface overflow-hidden !bg-card !border-border !rounded-lg shadow-sm">
         {rows.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">Nenhuma categoria encontrada.</div>
         ) : (
@@ -209,7 +209,7 @@ export function CategoriesTab() {
               const subList = subsByCategory.get(r.name) ?? [];
               return (
                 <li key={r.name}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition hover:bg-accent/40">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-5 py-3.5 transition-all hover:bg-accent/20">
                     <button onClick={() => toggleExpand(r.name)}
                       className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
                       aria-label={isOpen ? "Recolher" : "Expandir"}>
@@ -243,7 +243,7 @@ export function CategoriesTab() {
                           {subList.map((s) => {
                             const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
                             return (
-                              <li key={s.id} className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2 text-sm border border-border">
+                              <li key={s.id} className="flex items-center justify-between rounded-md bg-muted/10 px-3 py-2 text-sm border border-border/50 shadow-sm transition-all hover:border-primary/20">
                                 <div>
                                   <span className="font-medium text-foreground">{s.name}</span>
                                   <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
