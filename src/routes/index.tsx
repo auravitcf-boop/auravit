@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Remova o botão de Buscar Ctrl K
+ * Execute esta instrucao no projeto: Substitua completamente o verde atual (#2F8878) pelo azul #0870C9.
  *
  * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
  * As seguintes rotas DEVEM utilizar exclusivamente o tema claro da AuraVit:
