@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.confirm_order_by_token(text, text, text, text, integer, text);
