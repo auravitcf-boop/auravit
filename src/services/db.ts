@@ -644,9 +644,28 @@ export async function updateMyClient(patch: Partial<Client>): Promise<Client> {
     if (!existing) throw new Error("Ficha de cliente não encontrada");
     return existing;
   }
+
+  // Garante que a ficha exista (usuários criados antes do cadastro completo).
+  const current = await getMyClient();
+  if (!current) {
+    const { data: created, error: insErr } = await supabase
+      .from("clients")
+      .insert({
+        ...row,
+        user_id: user.id,
+        name: row.name ?? sanitizeName(user.email?.split("@")[0] ?? "Cliente"),
+        whatsapp: row.whatsapp ?? "",
+      })
+      .select()
+      .single();
+    if (insErr) throw insErr;
+    return mapClient(created);
+  }
+
   const { data, error } = await supabase.from("clients").update(row).eq("user_id", user.id).select().single();
   if (error) throw error;
   return mapClient(data);
+
 }
 
 /** Garante que o usuário logado tenha uma ficha de cliente; cria se não existir. */
