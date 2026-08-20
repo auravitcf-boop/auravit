@@ -1024,7 +1024,7 @@ function OrderFormDialog({
                             <div className="space-y-4">
                               <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">CEP</Label>
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">CEP</Label>
                                   <Input 
                                     value={cep} 
                                     onChange={(e) => {
@@ -1045,23 +1045,23 @@ function OrderFormDialog({
                                       }
                                     }} 
                                     placeholder="00000-000" 
-                                    className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" 
+                                    className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80"
 
                                   />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Rua</Label>
-                                  <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Logradouro" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Rua</Label>
+                                  <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Logradouro" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                 </div>
                               </div>
                               <div className="grid gap-4 sm:grid-cols-3">
                                 <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Número</Label>
-                                  <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Número</Label>
+                                  <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="123" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                 </div>
                                 <div className="space-y-2 sm:col-span-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Bairro</Label>
-                                  <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" />
+                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Bairro</Label>
+                                  <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Bairro" className="h-11 border-[#292e33] bg-[#202428] text-[#f5f7f8] transition-all focus:bg-[#202428]/80" />
                                 </div>
                               </div>
                             </div>
@@ -1076,27 +1076,27 @@ function OrderFormDialog({
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
-                        <div className="rounded-xl border border-border bg-muted/5 p-6 shadow-2xl space-y-4">
+                        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-[var(--muted-foreground)]">Subtotal</span>
-                            <span className="num font-bold text-[text-foreground]">{brl(totals.subtotal)}</span>
+                            <span className="text-[#8d99a6]">Subtotal</span>
+                            <span className="num font-bold text-[#f5f7f8]">{brl(totals.subtotal)}</span>
                           </div>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-[var(--muted-foreground)]">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                            <span className="num font-bold text-[text-foreground]">{brl(deliveryFee)}</span>
+                            <span className="text-[#8d99a6]">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
+                            <span className="num font-bold text-[#f5f7f8]">{brl(deliveryFee)}</span>
                           </div>
                           
-                          <div className="pt-4 border-t border-white/5 space-y-4">
+                          <div className="pt-4 border-t border-[#292e33] space-y-4">
                             <div className="flex items-center justify-between">
-                              <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Aplicar Desconto</Label>
+                              <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Aplicar Desconto</Label>
                               <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-                                <SelectTrigger className="h-8 w-32 border-border bg-muted/20 text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg">
+                                <SelectTrigger className="h-8 w-32 border-[#292e33] bg-[#202428] text-[10px] uppercase font-bold tracking-wider text-[#f5f7f8] rounded-lg">
                                   <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-border bg-popover ">
-                                  <SelectItem value="none" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sem desconto</SelectItem>
-                                  <SelectItem value="amount" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Valor Fixo (R$)</SelectItem>
-                                  <SelectItem value="percent" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Percentual (%)</SelectItem>
+                                <SelectContent className="border-[#292e33] bg-[#14171a] ">
+                                  <SelectItem value="none" className="text-xs focus:bg-[#202428] focus:text-[#f5f7f8] rounded-lg text-[#8d99a6]">Sem desconto</SelectItem>
+                                  <SelectItem value="amount" className="text-xs focus:bg-[#202428] focus:text-[#f5f7f8] rounded-lg text-[#8d99a6]">Valor Fixo (R$)</SelectItem>
+                                  <SelectItem value="percent" className="text-xs focus:bg-[#202428] focus:text-[#f5f7f8] rounded-lg text-[#8d99a6]">Percentual (%)</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
