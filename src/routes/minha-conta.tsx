@@ -216,7 +216,7 @@ function MyAccountPage() {
               <TabsContent value="orders" className="mt-0 space-y-6 focus-visible:outline-none">
                 <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                   <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h1>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h1>
                     <p className="text-sm text-muted-foreground">Acompanhe o status e histórico de suas compras.</p>
                   </div>
                   <div className="glass-surface flex items-center gap-2 rounded-full px-3 py-1.5">
@@ -250,7 +250,7 @@ function MyAccountPage() {
               {/* FAVORITES CONTENT */}
               <TabsContent value="favorites" className="mt-0 space-y-6 focus-visible:outline-none">
                  <header className="mb-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">Meus Favoritos</h1>
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Meus Favoritos</h2>
                   <p className="text-sm text-muted-foreground">Produtos que você salvou para comprar depois.</p>
                 </header>
 
@@ -279,7 +279,7 @@ function MyAccountPage() {
               {/* PROFILE CONTENT */}
               <TabsContent value="profile" className="mt-0 space-y-6 focus-visible:outline-none">
                 <header className="mb-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">Minhas Informações</h1>
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Minhas Informações</h2>
                   <p className="text-sm text-muted-foreground">Gerencie seus dados de contato e endereço de entrega.</p>
                 </header>
 
