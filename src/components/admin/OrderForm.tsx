@@ -386,9 +386,8 @@ export function OrderForm({
                   <button 
                     onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
                     className="text-[10px] text-[#3B82F6] hover:underline flex items-center gap-1"
-                    disabled={isGeocoding}
                   >
-                    {isGeocoding ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <MapPin className="h-2.5 w-2.5" />}
+                    <MapPin className="h-2.5 w-2.5" />
                     Recalcular
                   </button>
                 )}
