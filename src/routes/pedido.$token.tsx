@@ -291,23 +291,24 @@ function OrderLinkPage() {
               {paymentMethod === 'cartao' && settings && (
                 <div className="space-y-3 p-4 bg-[#F8F9FA] rounded-2xl border border-[#E9ECEF]">
                   <Label className="text-xs font-bold text-[#A1A7AE] uppercase">Escolha as Parcelas</Label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
-                      const feeKey = `feeCredit${n}x` as keyof typeof settings;
-                      const fee = Number(settings[feeKey] ?? 0);
-                      const parcelTotal = (order.total * (1 + fee / 100)) / n;
-                      return (
-                        <button
-                          key={n}
-                          onClick={() => setInstallments(n)}
-                          className={`p-2 rounded-xl text-center border transition-all ${installments === n ? 'bg-[#3B82F6] text-white border-transparent' : 'bg-white text-[#15171A] border-[#E9ECEF]'}`}
-                        >
-                          <div className="text-[10px] font-bold">{n}x</div>
-                          <div className="text-[9px]">{brl(parcelTotal)}</div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <Select value={String(installments)} onValueChange={(v) => setInstallments(Number(v))}>
+                    <SelectTrigger className="h-12 rounded-xl border-[#E9ECEF] bg-white text-[#15171A]">
+                      <SelectValue placeholder="Selecione o número de parcelas" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl border-[#E9ECEF] bg-white">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
+                        const feeKey = `feeCredit${n}x` as keyof typeof settings;
+                        const fee = Number(settings[feeKey] ?? 0);
+                        const parcelTotal = (order.total * (1 + fee / 100)) / n;
+                        const label = n === 1 ? "À vista" : `${n}x`;
+                        return (
+                          <SelectItem key={n} value={String(n)} className="text-sm">
+                            {label} de {brl(parcelTotal)}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
             </div>
