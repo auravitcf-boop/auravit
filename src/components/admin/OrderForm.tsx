@@ -357,14 +357,16 @@ export function OrderForm({
             )}
           </div>
           {items.length > 0 && selectedClient && !initial && (
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Método Sugerido:</span>
-              <span className={cn(
-                "px-2 py-0.5 rounded text-[10px] font-bold uppercase",
-                shippingMethod === "motoboy" ? "bg-primary/20 text-primary" : "bg-muted/30 text-muted-foreground/60"
+            <div className="flex items-center gap-3 mt-4 animate-in fade-in slide-in-from-left-2 duration-300">
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Logística Recomendada:</span>
+              <div className={cn(
+                "flex items-center gap-2 px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest border transition-all",
+                shippingMethod === "motoboy" 
+                  ? "bg-primary/10 text-primary border-primary/20 shadow-sm shadow-primary/5" 
+                  : "bg-muted/30 text-muted-foreground border-border/40"
               )}>
-                {shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Transportadora"}
-              </span>
+                {shippingMethod === "motoboy" ? <><Truck className="h-3 w-3" /> Entrega via Motoboy</> : <><Package className="h-3 w-3" /> Transportadora / Envio</>}
+              </div>
             </div>
           )}
         </div>
