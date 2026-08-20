@@ -134,8 +134,9 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-[#f3f7fa] font-sans">
-      <div className="w-full max-w-[490px] rounded-[32px] p-8 sm:p-14 bg-white shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] animate-fade-in flex flex-col items-center text-center">
+    <div className="page-aurora flex min-h-screen items-center justify-center p-4 font-sans">
+      <div className="glass-strong w-full max-w-[490px] rounded-[32px] p-8 sm:p-14 animate-fade-in flex flex-col items-center text-center">
+
         {/* Header with Logo */}
         <div className="mb-10 flex flex-col items-center">
           <div className="flex items-center gap-3.5">
