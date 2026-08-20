@@ -1,27 +1,46 @@
-# Plano: 2 produtos por linha no catálogo mobile
+# Checkout no estilo InfinitePay (tema claro)
 
-## Objetivo
-Alterar o grid do catálogo na homepage para exibir **2 produtos por linha em telas mobile**, mantendo a responsividade e a estética atual.
+Refazer só a camada visual de `/checkout`, mantendo 100% da lógica atual (4 etapas, frete por bairro, parcelas no crédito, finalização via WhatsApp). Nenhum dado novo é pedido — nada de cartão, CPF ou campos extras.
 
-## Alterações previstas
+## Layout (referência InfinitePay, invertida para tema claro)
 
-1. **Grid do catálogo (`src/routes/index.tsx`)**
-   - Mudar o grid de `grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` para `grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4` (ou similar).
-   - Reduzir levemente o gap no mobile (`gap-3`) para otimizar o espaço.
+Tela dividida em duas colunas em desktop, com uma linha divisória fina:
 
-2. **Ajustes no card de produto (`src/components/catalog/ProductCard.tsx`)**
-   - Reduzir padding interno no mobile (`p-2` vs `sm:p-3.5`).
-   - Ajustar tamanhos de fonte e espaçamentos para cards mais estreitos:
-     - título: `text-[13px]` no mobile, mantendo `sm:text-[15px]`.
-     - preço: `text-[15px]` no mobile, mantendo `sm:text-[20px]`.
-     - botão CTA: altura `h-9` no mobile, texto `text-[11px]`.
-   - Garantir que o botão de favorito e as badges não quebrem o layout em larguras pequenas.
+```text
++---------------------------+-------------------------------+
+|  PAINEL RESUMO (fixo)     |  PAINEL DE AÇÃO (etapas)      |
+|                           |                               |
+|  logo Auravit             |  --- Etapa 3 de 4 ---         |
+|                           |                               |
+|  R$ 990,00   <- destaque  |  [ cartões de escolha ]       |
+|  ─────────────            |  [ campos da etapa ]          |
+|  Subtotal    R$ 990,00    |                               |
+|  Frete       grátis       |  [ botão principal ]          |
+|  Taxa        R$ 0,00      |                               |
+|  Total       R$ 990,00    |  Pagamento e envio seguros    |
+|                           |                               |
+|  NOME DO CLIENTE          |                               |
+|  itens do pedido          |                               |
++---------------------------+-------------------------------+
+```
 
-3. **Skeleton de carregamento (`src/components/catalog/ProductCardSkeleton.tsx`)**
-   - Verificar se o skeleton reflete o novo grid de 2 colunas e ajustar se necessário.
+- Esquerda: fundo branco levemente frio, valor total em tipografia grande (~44px), linhas de resumo discretas, nome do comprador em caixa alta pequena e lista compacta dos itens. Fica sticky no desktop.
+- Direita: fundo branco puro, conteúdo centralizado com largura máxima confortável; é onde vivem as 4 etapas.
+- Mobile: painel de resumo vira um cabeçalho compacto colapsável no topo (total sempre visível), e as etapas ocupam a tela inteira; barra inferior com total + botão da etapa.
 
-## Critérios de aceitação
-- Em viewports ≤ 640px, o catálogo mostra exatamente 2 cards por linha.
-- Os cards permanecem legíveis e bem alinhados.
-- Nenhum estouro horizontal ou quebra de layout.
-- Temas claro/escuro e identidade visual preservados.
+## Estilo visual
+
+- Paleta clara: fundo `#F6F8FA`/branco, texto grafite, azul da marca como único acento, verde/teal apenas em confirmações.
+- Nada de gradientes chamativos nem sombras pesadas: bordas de 1px muito suaves, cantos `rounded-2xl`, muito espaço em branco — sóbrio como a referência.
+- Botões: pílula sólida em azul da marca (largura total no painel de ação), botão secundário só texto.
+- Campos: altura confortável, fundo cinza-claro, borda que vira azul no foco, rótulo acima em peso semibold pequeno.
+- Opções (entrega, pagamento, parcelas): linhas clicáveis com ícone à esquerda e chevron/check à direita — o mesmo padrão de lista da referência, em vez de cards grandes.
+- Indicador de etapas: barra fina de progresso + "Etapa X de 4" com o nome da etapa, sem os círculos grandes atuais.
+- Rodapé de confiança discreto com selo "Pedido seguro · Auravit".
+
+## Escopo técnico
+
+- Único arquivo alterado: `src/routes/checkout.tsx` (reescrita do JSX e das subcomponentes visuais `StepTitle`/`StepActions`; podem virar `SectionHeader`, `OptionRow`, `Field`, `SummaryPanel`).
+- Estado, validações, cálculo de frete/parcelas, persistência em localStorage e geração da mensagem do WhatsApp permanecem exatamente iguais.
+- Tokens semânticos do tema claro público; sem cores fixas fora do design system.
+- Verificação: build limpo e passagem pelas 4 etapas em desktop (1280px) e mobile (390px) via Playwright.
