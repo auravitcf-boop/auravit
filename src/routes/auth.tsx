@@ -181,16 +181,16 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl p-8 bg-card border border-border shadow-2xl animate-fade-in">
+    <div className="flex min-h-screen items-center justify-center p-4 bg-background">
+      <form onSubmit={submit} className="w-full max-w-md rounded-lg p-8 sm:p-12 bg-card border border-border shadow-xl animate-fade-in">
         <div className="mb-6 flex flex-col items-center gap-3">
           <Logo size={44} />
-          <div className="mt-1 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">
+          <div className="mt-1 flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary border border-border">
             <ShieldCheck className="h-3 w-3" /> Sua conta Auravit
           </div>
         </div>
 
-        <h1 className="font-display text-2xl">
+        <h1 className="font-display text-2xl font-bold text-foreground">
           {mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Acesso Entregador"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -249,7 +249,7 @@ function AuthPage() {
             </>
           )}
 
-          <Button type="submit" disabled={busy} className="w-full bg-primary text-primary-foreground hover:opacity-90 transition-all font-bold">
+          <Button type="submit" disabled={busy} className="w-full h-12 bg-primary text-primary-foreground hover:opacity-90 transition-all font-bold text-base shadow-lg shadow-primary/20 rounded-md">
             {mode === "login" ? <><LogIn className="mr-1.5 h-4 w-4" /> Entrar</> :
               mode === "signup" ? <><UserPlus className="mr-1.5 h-4 w-4" /> Criar conta</> :
                 <><Truck className="mr-1.5 h-4 w-4" /> Acessar Rotas</>}
