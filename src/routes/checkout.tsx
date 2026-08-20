@@ -351,26 +351,29 @@ function CheckoutPage() {
         </div>
       </header>
 
-      <main className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
-              <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
-            </span>
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Finalizar pedido</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para concluir a compra.</p>
-          </div>
-
-          <ol className="glass-surface flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-[11px] font-semibold text-muted-foreground sm:gap-3 sm:px-4">
+      <div className="sticky top-[69px] z-20 border-b border-white/50 bg-white/55 backdrop-blur-xl">
+        <div className="container mx-auto max-w-6xl px-4 py-2.5">
+          <ol className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground sm:justify-start sm:gap-3">
             {["Dados", "Endereço", "Pagamento"].map((label, i) => (
-              <li key={label} className="flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary ring-1 ring-primary/15">{i + 1}</span>
-                <span className="whitespace-nowrap">{label}</span>
-                {i < 2 && <span className="hidden h-px w-5 bg-foreground/10 sm:block" />}
+              <li key={label} className="flex min-w-0 items-center gap-2">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary ring-1 ring-primary/15">{i + 1}</span>
+                <span className="truncate">{label}</span>
+                {i < 2 && <span className="hidden h-px w-6 bg-foreground/10 sm:block" />}
               </li>
             ))}
           </ol>
         </div>
+      </div>
+
+      <main className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/12">
+            <ShieldCheck className="h-3.5 w-3.5" /> Ambiente seguro
+          </span>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Finalizar pedido</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para concluir a compra.</p>
+        </div>
+
 
         {lines.length === 0 ? (
           <div className="glass-surface mt-8 rounded-3xl p-12 text-center">
