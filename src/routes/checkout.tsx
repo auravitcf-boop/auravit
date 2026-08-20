@@ -230,10 +230,11 @@ function CheckoutPage() {
   const total = subtotal + shipping;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
-  const creditFeeRate = useMemo(() => {
-    const rate = Number((appSettings as any)?.[`feeCredit${installments}x`] ?? 0);
+  const feeRateFor = (n: number) => {
+    const rate = Number((appSettings as any)?.[`feeCredit${n}x`] ?? 0);
     return Number.isFinite(rate) ? rate : 0;
-  }, [appSettings]);
+  };
+  const creditFeeRate = useMemo(() => feeRateFor(installments), [appSettings, installments]);
 
   const isCredit = paymentMethod === "cartao";
   const payableTotal = useMemo(() => {
@@ -242,6 +243,13 @@ function CheckoutPage() {
   }, [isCredit, creditFeeRate, total]);
   const creditSurcharge = Math.max(0, payableTotal - total);
   const installmentValue = payableTotal / Math.max(1, installments);
+
+  /** Simulação de parcelas com a taxa da operadora configurada em Configurações → Taxas. */
+  const priceFor = (n: number) => {
+    const rate = feeRateFor(n);
+    const t = rate > 0 ? total / (1 - rate / 100) : total;
+    return { rate, totalWithFee: t, perInstallment: t / n };
+  };
 
   const shippingLabel = shippingMethod === "motoboy" ? "Entrega por motoboy" : "Envio por transportadora";
   const shippingEta = shippingMethod === "motoboy" ? "Combinado no WhatsApp" : "Rastreio em até 48h após a confirmação";
