@@ -276,16 +276,22 @@ function OrderLinkPage() {
               <>
                 <SectionHeader title="Itens do pedido" subtitle="Confira os produtos antes de continuar." />
                 <div className="mt-7 overflow-hidden rounded-2xl border border-slate-200">
-                  {order.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 last:border-b-0">
-                      <div className="min-w-0">
-                        <p className="truncate text-[14px] font-semibold text-foreground">{item.name}</p>
-                        <p className="text-[12px] text-muted-foreground">{item.quantity}x {item.variant === 'unit' ? 'Ampola' : 'Caixa'}</p>
+                  {enrichedItems.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 last:border-b-0">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                        {item.product?.image ? (
+                          <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                        ) : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[14px] font-semibold text-foreground">{item.productName}</p>
+                        <p className="text-[12px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
                       </div>
                       <span className="shrink-0 text-[13px] font-bold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
                     </div>
                   ))}
                 </div>
+
 
                 <div className="mt-6 rounded-2xl border border-slate-200 px-4 py-4">{summaryRows}</div>
 
