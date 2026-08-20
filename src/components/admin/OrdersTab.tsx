@@ -1198,7 +1198,7 @@ function OrderFormDialog({
             </div>
           </div>
 
-          <DialogFooter className="sticky bottom-0 z-10 border-t border-white/10 bg-[#1B1E22] px-6 py-5 ">
+          <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-card px-6 py-5 ">
             <div className="flex w-full items-center justify-between">
               <Button 
                 variant="ghost" 
@@ -1282,7 +1282,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
               value={term} 
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-14 w-full border-white/10 bg-white/5 pl-12 pr-10 text-base text-[#f1f3f5] placeholder:text-[#8b9198] focus:bg-white/10 focus:ring-0 rounded-lg transition-all"
+              className="h-14 w-full border-border bg-muted/20 pl-12 pr-10 text-base text-foreground placeholder:text-muted-foreground focus:bg-muted/30 focus:ring-0 rounded-lg transition-all"
 
               autoFocus
             />
@@ -1297,7 +1297,7 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
           </div>
 
           {term && (
-            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-lg border border-white/10 bg-[#1B1E22] shadow-2xl animate-in fade-in slide-in-from-top-2">
+            <div className="absolute left-0 top-full z-[100] mt-2 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-2xl animate-in fade-in slide-in-from-top-2">
               <ul ref={scrollRef} className="max-h-[300px] overflow-y-auto py-2">
                 {filtered.map((p, i) => (
                   <li 
