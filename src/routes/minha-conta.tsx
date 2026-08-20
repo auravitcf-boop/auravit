@@ -133,20 +133,44 @@ function MyAccountPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Hero */}
+        <section className="glass-strong relative mb-8 overflow-hidden rounded-3xl p-6 sm:p-8">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_240px_at_8%_-30%,rgba(8,112,201,0.18),transparent_65%),radial-gradient(520px_220px_at_95%_0%,rgba(45,212,191,0.14),transparent_65%)]" />
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                <span className="font-display text-xl font-bold">{initials}</span>
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Área do cliente</span>
+                <h1 className="truncate font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  Olá, {firstName || "Cliente"}
+                </h1>
+                <p className="truncate text-sm text-muted-foreground">{session.user?.email}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: "Pedidos", value: orders.length },
+                { label: "Favoritos", value: favProducts.length },
+                { label: "Investido", value: brl(orders.reduce((s, o) => s + Number(o.total ?? 0), 0)) },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl bg-white/60 px-4 py-3 text-center ring-1 ring-white/70">
+                  <p className="font-display text-base font-bold tabular-nums text-foreground sm:text-lg">{s.value}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
           
           {/* Sidebar Navigation */}
           <aside className="space-y-6">
-            <div className="glass-strong rounded-3xl p-6">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/5 text-primary ring-1 ring-primary/10">
-                  <span className="text-lg font-bold">{initials}</span>
-                </div>
-                <div className="min-w-0">
-                  <h2 className="truncate text-base font-bold text-foreground">Olá, {firstName || "Cliente"}</h2>
-                  <p className="truncate text-xs text-muted-foreground">{session.user?.email}</p>
-                </div>
-              </div>
+            <div className="glass-strong rounded-3xl p-5 lg:sticky lg:top-24">
+              <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Navegação</p>
+
 
               <nav className="space-y-1">
                 <NavButton 
@@ -170,19 +194,20 @@ function MyAccountPage() {
                   label="Dados Pessoais"
                 />
               </nav>
+
+              <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">Suporte prioritário</h3>
+                <p className="mb-3 text-xs leading-relaxed text-primary/70">Dúvidas sobre pedidos ou produtos? Estamos aqui para ajudar.</p>
+                <Button
+                  size="sm"
+                  className="w-full rounded-full font-semibold shadow-[0_14px_28px_-18px_rgba(8,112,201,0.95)]"
+                  onClick={() => window.open("https://wa.me/5522988367127", "_blank")}
+                >
+                  Falar no WhatsApp
+                </Button>
+              </div>
             </div>
 
-            <div className="rounded-3xl border border-primary/15 bg-primary/5 p-6 backdrop-blur">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Suporte Prioritário</h3>
-              <p className="text-xs text-primary/70 mb-4 leading-relaxed">Dúvidas sobre seus pedidos ou produtos? Estamos aqui para ajudar.</p>
-              <Button 
-                size="sm" 
-                className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white shadow-md"
-                onClick={() => window.open('https://wa.me/5522988367127', '_blank')}
-              >
-                Falar no WhatsApp
-              </Button>
-            </div>
           </aside>
 
           {/* Content Area */}
@@ -192,7 +217,7 @@ function MyAccountPage() {
               <TabsContent value="orders" className="mt-0 space-y-6 focus-visible:outline-none">
                 <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
                   <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h1>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h2>
                     <p className="text-sm text-muted-foreground">Acompanhe o status e histórico de suas compras.</p>
                   </div>
                   <div className="glass-surface flex items-center gap-2 rounded-full px-3 py-1.5">
@@ -226,7 +251,7 @@ function MyAccountPage() {
               {/* FAVORITES CONTENT */}
               <TabsContent value="favorites" className="mt-0 space-y-6 focus-visible:outline-none">
                  <header className="mb-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">Meus Favoritos</h1>
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Meus Favoritos</h2>
                   <p className="text-sm text-muted-foreground">Produtos que você salvou para comprar depois.</p>
                 </header>
 
@@ -255,7 +280,7 @@ function MyAccountPage() {
               {/* PROFILE CONTENT */}
               <TabsContent value="profile" className="mt-0 space-y-6 focus-visible:outline-none">
                 <header className="mb-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground">Minhas Informações</h1>
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Minhas Informações</h2>
                   <p className="text-sm text-muted-foreground">Gerencie seus dados de contato e endereço de entrega.</p>
                 </header>
 
