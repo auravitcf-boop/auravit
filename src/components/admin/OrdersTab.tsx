@@ -454,66 +454,6 @@ function OrderStatusHistoryDialog({
   );
 }
 
-function OrderLinkDialog({
-  open, order, onClose
-}: {
-  open: boolean;
-  order: Order | null;
-  onClose: () => void;
-}) {
-  const [copied, setCopied] = useState(false);
-  if (!order) return null;
-
-  const orderLink = `${window.location.origin}/pedido/${order.secureToken}`;
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(orderLink);
-    setCopied(true);
-    toast.success("Link copiado!");
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const shareViaWhatsApp = () => {
-    const text = encodeURIComponent(`Olá ${order.clientName}, criei um pedido para você! 🛍️\n\nPor favor, acesse o link abaixo para conferir os itens, preencher seus dados de entrega e escolher a forma de pagamento:\n\n${orderLink}\n\nAguardamos sua confirmação! 🙏`);
-    window.open(`https://wa.me/${digitsOnly(order.clientPhone)}?text=${text}`, "_blank");
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="admin-shell-content bg-[#1B1E22] border border-white/5 max-w-md rounded-lg shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="font-display flex items-center gap-2">
-            <Link className="h-5 w-5 text-[#3B82F6]" />
-            Link do Pedido
-          </DialogTitle>
-        </DialogHeader>
-        
-        <div className="mt-6 space-y-6">
-          <div className="bg-white/5 border border-white/5 p-4 rounded-lg space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b9198]">Link de acesso exclusivo</div>
-            <div className="flex gap-2">
-              <div className="flex-1 bg-[#15171A] border border-white/5 rounded-lg px-3 py-2 text-[10px] text-[#F1F3F5] truncate select-all">
-                {orderLink}
-              </div>
-              <Button size="icon" variant="ghost" onClick={copyToClipboard} className="h-8 w-8 text-[#3B82F6] hover:bg-[#3B82F6]/10">
-                {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <Button onClick={shareViaWhatsApp} className="w-full bg-[#25D366] hover:bg-[#25D366]/90 text-white font-bold h-11 rounded-lg shadow-lg border-none transition-all">
-              Enviar via WhatsApp
-            </Button>
-            <Button variant="ghost" onClick={onClose} className="w-full text-[#A1A7AE] hover:text-[#F1F3F5] hover:bg-white/5 rounded-lg">
-              Fechar
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 // ---------- Expanded order (edit discounts) ----------
 function OrderExpanded({
