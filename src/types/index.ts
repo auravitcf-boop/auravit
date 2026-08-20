@@ -46,6 +46,8 @@ export type Client = {
   neighborhood?: string;
   city?: string;
   state?: string;
+  googleContactId?: string | null;
+  googleSyncedAt?: number | null;
 };
 
 
