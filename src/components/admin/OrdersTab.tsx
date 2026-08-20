@@ -60,7 +60,7 @@ function parseDateInput(s: string, fallback: Date): number {
   return isNaN(d.getTime()) ? fallback.getTime() : d.getTime();
 }
 
-// Helper for link dialog is defined below
+
 
 
 function StepIndicator({ current }: { current: number }) {
