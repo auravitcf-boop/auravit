@@ -177,7 +177,7 @@ function AuthPage() {
                   <div className="space-y-2">
                     <Label htmlFor="name" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Nome</Label>
                     <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required 
-                      className="h-[52px] rounded-[14px] bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" />
+                      className="h-[52px] rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-wider">Telefone / WhatsApp</Label>
@@ -185,7 +185,7 @@ function AuthPage() {
                       <Phone className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#cbd5e1] group-focus-within:text-[#0870C9] transition-colors" />
                       <Input id="phone" value={phone} inputMode="tel"
                         onChange={(e) => setPhone(maskPhone(e.target.value))}
-                        placeholder="(11) 99999-9999" className="h-[52px] pl-12 rounded-[14px] bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" required />
+                        placeholder="(11) 99999-9999" className="h-[52px] pl-12 rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" required />
                     </div>
                   </div>
                 </>
@@ -195,7 +195,7 @@ function AuthPage() {
                 <div className="relative group">
                   <Mail className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#cbd5e1] group-focus-within:text-[#0870C9] transition-colors" />
                   <Input id="email" type="email" autoFocus={mode !== "signup"} value={email}
-                    onChange={(e) => setEmail(e.target.value)} className="h-[52px] pl-12 rounded-[14px] bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" required />
+                    onChange={(e) => setEmail(e.target.value)} className="h-[52px] pl-12 rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]" required />
                 </div>
               </div>
               <div className="space-y-2">
@@ -203,7 +203,7 @@ function AuthPage() {
                 <Input id="password" type="password" value={password}
                   onChange={(e) => setPassword(e.target.value)} required
                   minLength={1}
-                  className="h-[52px] rounded-[14px] bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]"
+                  className="h-[52px] rounded-[14px] bg-white/60 border-white/70 focus:bg-white focus:ring-1 focus:ring-[#0870C9] transition-all text-[#0f172a] text-[15px]"
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} />
               </div>
             </div>
