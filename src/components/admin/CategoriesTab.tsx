@@ -189,11 +189,11 @@ export function CategoriesTab() {
         <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar categorias..." className="h-9 border-border bg-[#121519] text-foreground placeholder:text-muted-foreground focus:bg-[#121519] pl-9 text-sm" />
+            placeholder="Buscar categorias..." className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:bg-muted/50 pl-9 text-sm rounded-md" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">{rows.length} categorias</span>
-          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg rounded-md transition-all border-none">
+          <Button onClick={() => { setCreating(true); setNewName(""); }} className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 shadow-lg rounded-md transition-all border-none">
             <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
           </Button>
         </div>
@@ -243,7 +243,7 @@ export function CategoriesTab() {
                           {subList.map((s) => {
                             const count = subCounts.get(`${r.name}::${s.name}`) ?? 0;
                             return (
-                              <li key={s.id} className="flex items-center justify-between rounded-md bg-input px-3 py-2 text-sm border border-border">
+                              <li key={s.id} className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2 text-sm border border-border">
                                 <div>
                                   <span className="font-medium text-foreground">{s.name}</span>
                                   <span className="ml-2 num text-[11px] text-muted-foreground">{count} produto(s)</span>
@@ -281,14 +281,14 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
 
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
+              <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: Tirzepatida" className="bg-muted/30 border-border text-foreground rounded-md focus:border-primary" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
 
             <Button variant="ghost" onClick={() => setCreating(false)} className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-md">Cancelar</Button>
 
-            <Button onClick={doCreate} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all border-none">Criar</Button>
+            <Button onClick={doCreate} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg rounded-md transition-all border-none">Criar</Button>
 
           </DialogFooter>
         </DialogContent>
@@ -303,14 +303,14 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Novo nome</Label>
 
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-muted/30 border-border text-foreground rounded-md focus:border-primary" />
               <p className="mt-1 text-[10px] text-muted-foreground">Todos os produtos e subcategorias serão atualizados.</p>
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
 
             <Button variant="ghost" onClick={() => setEditing(null)} className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-md">Cancelar</Button>
-            <Button onClick={doRename} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all border-none">Salvar</Button>
+            <Button onClick={doRename} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg rounded-md transition-all border-none">Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -325,13 +325,13 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome</Label>
 
-              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
+              <Input value={newSubName} onChange={(e) => setNewSubName(e.target.value)} placeholder="Ex.: 5 mg" className="bg-muted/30 border-border text-foreground rounded-md focus:border-primary" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
 
             <Button variant="ghost" onClick={() => setAddSubFor(null)} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">Cancelar</Button>
-            <Button onClick={doCreateSub} className="bg-primary hover:bg-primary/90 text-white font-bold px-8 shadow-lg rounded-md transition-all border-none">Criar</Button>
+            <Button onClick={doCreateSub} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg rounded-md transition-all border-none">Criar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -345,7 +345,7 @@ export function CategoriesTab() {
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Novo nome</Label>
 
-              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-[#121519] border-border text-foreground rounded-md focus:border-primary" />
+              <Input value={subName} onChange={(e) => setSubName(e.target.value)} className="bg-muted/30 border-border text-foreground rounded-md focus:border-primary" />
             </div>
           </div>
           <DialogFooter className="px-6 py-4 border-t border-border bg-card">
