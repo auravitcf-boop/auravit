@@ -857,10 +857,10 @@ function OrderFormDialog({
                                         pickClient(c.id);
                                         setQ("");
                                       }}
-                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-white/5 transition-colors"
+                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-accent/50 transition-colors"
                                     >
                                       <div>
-                                        <div className="text-sm font-bold text-[#f1f3f5]">{c.name}</div>
+                                        <div className="text-sm font-bold text-foreground">{c.name}</div>
                                         <div className="text-[10px] text-[#8b9198]">{maskPhone(c.whatsapp)}</div>
                                       </div>
                                       <ChevronRight className="h-3 w-3 text-[#8b9198]" />
@@ -880,9 +880,9 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-lg bg-[#3B82F6]/5 border border-[#3B82F6]/20 p-4 transition-all">
+                          <div className="flex items-center justify-between rounded-lg bg-primary/5 border border-primary/20 p-4 transition-all">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 text-white/40">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50 text-muted-foreground/60">
                                 <User className="h-5 w-5" />
                               </div>
                               <div>
@@ -890,11 +890,11 @@ function OrderFormDialog({
                                 <div className="text-[10px] text-[#8b9198]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8b9198] hover:bg-white/5 hover:text-[#F1F3F5] rounded-lg">Alterar</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">Alterar</Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
-                            <summary className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/5 rounded-lg cursor-pointer hover:bg-white/5 list-none">
+                            <summary className="flex items-center justify-between p-4 bg-muted/10 border border-border/50 rounded-lg cursor-pointer hover:bg-muted/20 list-none transition-all">
                               <div className="flex items-center gap-3">
                                 <div className="h-8 w-8 rounded-lg bg-[#3B82F6]/10 flex items-center justify-center">
                                   <Plus className="h-4 w-4 text-[#3B82F6]" />
