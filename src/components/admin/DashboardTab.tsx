@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { OrderStatusPicker } from "./OrderStatusPicker";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import {
   AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp,
@@ -185,7 +186,7 @@ export function DashboardTab() {
                         className="h-8 w-8 shrink-0 rounded-lg shadow-sm border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
                       />
                       <OrderMessageDropdown order={o} />
-                      <StatusBadge status={o.status} className="h-6 rounded-lg" />
+                      <OrderStatusPicker orderId={o.id} status={o.status} />
                     </div>
                   </div>
                 </li>
