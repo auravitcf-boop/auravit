@@ -265,11 +265,11 @@ function AuthPage() {
                   <><Truck className="h-4 w-4" /> Acessar Rotas</>}
             </Button>
             
-            {((mode as string) === "login" || mode === "deliverer") && (
+            {(mode === "login" || mode === "deliverer") && (
               <Button 
                 type="button" 
                 variant="outline"
-                onClick={() => setMode(mode === "signup" ? "login" : "signup")}
+                onClick={() => setMode(prev => prev === "login" ? "signup" : "login")}
                 className="flex-1 h-13 rounded-full border-[#e2e8f0] text-[#0f172a] font-semibold text-[15px] gap-2"
               >
                 <LogIn className="h-4 w-4 text-muted-foreground" />
