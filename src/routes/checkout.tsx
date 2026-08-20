@@ -156,17 +156,7 @@ function CheckoutPage() {
       setCity(j.localidade || "");
       setUf((j.uf || "").toUpperCase());
 
-      // Attempt to get coordinates for better delivery calculation
-      const address = `${j.logradouro}, ${j.localidade}, ${j.uf}`;
-      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
-        .then(res => res.json())
-        .then(geoData => {
-          if (geoData && geoData[0]) {
-            setCustomerLat(Number(geoData[0].lat));
-            setCustomerLng(Number(geoData[0].lon));
-          }
-        })
-        .catch(() => {});
+      // Geocoding removed as per new Motoboy delivery logic (city-based only)
     } catch {
       // Silence errors
     } finally { setCepLoading(false); }
@@ -195,98 +185,18 @@ function CheckoutPage() {
 
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   
-  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  };
 
-  const [customerLat, setCustomerLat] = useState<number | null>(null);
-  const [customerLng, setCustomerLng] = useState<number | null>(null);
-  const [isGeocoding, setIsGeocoding] = useState(false);
-
-  // Update customer coordinates when address changes
-  useEffect(() => {
-    const d = digitsOnly(cep);
-    if (d.length !== 8) return;
-    
-    const lookupCoords = async () => {
-      if (!street || !city || !uf) return;
-      setIsGeocoding(true);
-      try {
-        const address = `${street}, ${number || ""}, ${district}, ${city}, ${uf}, Brasil`;
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
-        const data = await res.json();
-        
-        if (data && data[0]) {
-          setCustomerLat(Number(data[0].lat));
-          setCustomerLng(Number(data[0].lon));
-        } else {
-          // Try without number if specific fails
-          const res2 = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(`${street}, ${city}, ${uf}, Brasil`)}&limit=1`);
-          const data2 = await res2.json();
-          if (data2 && data2[0]) {
-            setCustomerLat(Number(data2[0].lat));
-            setCustomerLng(Number(data2[0].lon));
-          }
-        }
-      } catch (e) {
-        console.error("Geocoding error:", e);
-      } finally {
-        setIsGeocoding(false);
-      }
-    };
-
-    const timer = setTimeout(lookupCoords, 1000);
-    return () => clearTimeout(timer);
-  }, [cep, street, number, district, city, uf]);
+  const motoboyRule = useMemo(() => {
+    const normalizedCity = normalizeText(city);
+    if (!normalizedCity) return null;
+    return deliveryRules.find(r => r.isActive && normalizeText(r.city) === normalizedCity);
+  }, [deliveryRules, city]);
 
   const motoboyFee = useMemo(() => {
-    const normalizedCity = normalizeText(city);
-    const normalizedDistrict = normalizeText(district);
-    const fullAddressText = normalizeText(`${street} ${district} ${city}`);
-    
-    if (!normalizedCity) return 0;
+    return motoboyRule ? motoboyRule.fee : 0;
+  }, [motoboyRule]);
 
-    const activeRules = deliveryRules.filter(r => r.isActive);
-    
-    // 1. Priority: Specific Regional Overrides (Bairro/Região)
-    const regionalOverride = activeRules
-      .filter(r => r.region)
-      .find(r => {
-        const reg = normalizeText(r.region!);
-        if (normalizeText(r.city) !== normalizedCity) return false;
-        return fullAddressText.includes(reg) || normalizedDistrict.includes(reg);
-      });
-
-    if (regionalOverride) return regionalOverride.fee;
-
-    // 2. Distance-based Calculation (Base + KM * Distance)
-    if (deliveryBase?.latitude && deliveryBase?.longitude && customerLat && customerLng) {
-      const distance = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, customerLat, customerLng);
-      const estimatedRoadDistance = distance * 1.3;
-      const calcFee = (deliveryBase.baseFee || 0) + (estimatedRoadDistance * (deliveryBase.kmRate || 0));
-      return Math.max(calcFee, deliveryBase.minFee || 0);
-    }
-
-    // 3. Fallback: Fixed City-wide Rule
-    const cityRule = activeRules.find(r => normalizeText(r.city) === normalizedCity && !r.region);
-    if (cityRule) return cityRule.fee;
-
-    return 0;
-  }, [deliveryRules, deliveryBase, city, district, street, customerLat, customerLng]);
-
-  const motoboyAvailable = useMemo(() => {
-    const normalizedCity = normalizeText(city);
-    const hasCityRule = deliveryRules.some(r => r.isActive && normalizeText(r.city) === normalizedCity);
-    const hasDistanceConfig = !!(deliveryBase?.latitude && deliveryBase?.longitude && deliveryBase.kmRate > 0);
-    return motoboyFee > 0 || hasCityRule || (hasDistanceConfig && isGeocoding);
-  }, [motoboyFee, deliveryRules, city, deliveryBase, isGeocoding]);
+  const motoboyAvailable = useMemo(() => !!motoboyRule, [motoboyRule]);
 
 
   useEffect(() => {
@@ -562,12 +472,14 @@ function CheckoutPage() {
                       >
                         <div className="text-left">
                           <div className="flex items-center gap-1.5 text-sm font-medium text-foreground/80">
-                            <Truck className="h-4 w-4 text-muted-foreground" /> 🏍️ Motoboy
+                            🚴 Entrega por Motoboy
                           </div>
-                          <div className="text-xs text-muted-foreground">Disponível para {city}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {motoboyFee > 0 ? `Disponível para ${city}` : "Consulte o valor da taxa de entrega"}
+                          </div>
                         </div>
                         <div className="font-display text-sm font-semibold tabular-nums text-foreground/80">
-                          {motoboyFee === 0 ? "Grátis" : brl(motoboyFee)}
+                          {motoboyFee === 0 ? "" : brl(motoboyFee)}
                         </div>
                       </button>
                     )}

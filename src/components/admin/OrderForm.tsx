@@ -43,75 +43,22 @@ export function OrderForm({
   const [createViaLink, setCreateViaLink] = useState(false);
   const [shippingMethod, setShippingMethod] = useState<"motoboy" | "standard">("motoboy");
 
-  const [isGeocoding, setIsGeocoding] = useState(false);
-
-  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  };
-
   const calculateMotoboyFee = useCallback(async (clientData: any) => {
     const city = normalizeText(clientData.city || "");
-    const district = normalizeText(clientData.neighborhood || "");
-    const street = normalizeText(clientData.street || "");
     
     if (!city) return { fee: 50, method: "standard" };
 
     const activeRules = deliveryRules.filter(r => r.isActive);
     
-    // 1. Regional Override
-    const regionalOverride = activeRules
-      .filter(r => r.region)
-      .find(r => {
-        const reg = normalizeText(r.region!);
-        if (normalizeText(r.city) !== city) return false;
-        return district.includes(reg) || street.includes(reg);
-      });
-
-    if (regionalOverride) return { fee: regionalOverride.fee, method: "motoboy" };
-
-    // 2. Distance-based
-    if (deliveryBase?.latitude && deliveryBase?.longitude) {
-      setIsGeocoding(true);
-      try {
-        const address = `${clientData.street}, ${clientData.number || ""}, ${clientData.neighborhood}, ${clientData.city}, ${clientData.state}, Brasil`;
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
-        const data = await res.json();
-        
-        let lat = data[0]?.lat;
-        let lon = data[0]?.lon;
-
-        if (!lat) {
-          const res2 = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(`${clientData.street}, ${clientData.city}, Brasil`)}&limit=1`);
-          const data2 = await res2.json();
-          lat = data2[0]?.lat;
-          lon = data2[0]?.lon;
-        }
-
-        if (lat && lon) {
-          const dist = calculateDistance(deliveryBase.latitude, deliveryBase.longitude, Number(lat), Number(lon));
-          const fee = Math.max((deliveryBase.baseFee || 0) + (dist * 1.3 * (deliveryBase.kmRate || 0)), deliveryBase.minFee || 0);
-          return { fee, method: "motoboy" };
-        }
-      } catch (e) {
-        console.error("Geocoding error:", e);
-      } finally {
-        setIsGeocoding(false);
-      }
+    // City Match
+    const cityMatch = activeRules.find(r => normalizeText(r.city) === city);
+    
+    if (cityMatch) {
+      return { fee: cityMatch.fee, method: "motoboy" };
     }
 
-    // 3. Fallback City
-    const cityMatch = activeRules.find(r => normalizeText(r.city) === city && !r.region);
-    if (cityMatch) return { fee: cityMatch.fee, method: "motoboy" };
-
     return { fee: 50, method: "standard" };
-  }, [deliveryRules, deliveryBase]);
+  }, [deliveryRules]);
 
   // Effect to auto-calculate delivery fee when client is selected
   useEffect(() => {
@@ -439,9 +386,8 @@ export function OrderForm({
                   <button 
                     onClick={() => calculateMotoboyFee(selectedClient).then(({ fee }) => setDeliveryFee(fee))}
                     className="text-[10px] text-[#3B82F6] hover:underline flex items-center gap-1"
-                    disabled={isGeocoding}
                   >
-                    {isGeocoding ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <MapPin className="h-2.5 w-2.5" />}
+                    <MapPin className="h-2.5 w-2.5" />
                     Recalcular
                   </button>
                 )}
