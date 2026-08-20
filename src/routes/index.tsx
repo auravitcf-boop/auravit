@@ -72,6 +72,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { useEffect, useState } from "react";
+import { ShoppingBag } from "lucide-react";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 
