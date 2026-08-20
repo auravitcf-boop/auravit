@@ -16,10 +16,10 @@ O tema de /admin e /rotas é separado desses acima, esses acima você deve criar
  * ## 3. REGRA ABSOLUTA
  * Não misture os dois temas. O preto, grafite e superfícies escuras NÃO devem aparecer nas páginas públicas.
  */
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { useEffect, useState, useMemo } from "react";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import { LgpdBanner } from "@/components/lgpd/LgpdBanner";
 import { CartDrawer } from "@/components/catalog/CartDrawer";
 import { useProducts } from "@/hooks/useDb";
