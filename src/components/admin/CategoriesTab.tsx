@@ -468,7 +468,7 @@ function BrandsPanel({
   };
 
   return (
-    <div className="surface overflow-hidden !bg-card !border-border !rounded-lg">
+    <div className="surface overflow-hidden !rounded-xl !border-border !bg-card shadow-sm xl:sticky xl:top-4">
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 bg-card">
         <div className="flex items-center gap-2">
           <Tag className="h-4 w-4 text-muted-foreground" />
