@@ -74,7 +74,7 @@ function StepIndicator({ current }: { current: number }) {
               "h-9 w-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-300",
               i < current ? "bg-[#3B82F6] text-white" : 
               i === current ? "border-2 border-[#3B82F6] text-[#3B82F6] bg-[#3B82F6]/5" : 
-              "bg-[#121519] text-muted-foreground border border-border"
+              "bg-muted text-muted-foreground border border-border"
             )}>
               {i < current ? <Check className="h-4 w-4" /> : i + 1}
             </div>
@@ -86,7 +86,7 @@ function StepIndicator({ current }: { current: number }) {
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className="flex-1 h-[2px] mx-2 bg-[#282D33] relative top-[-10px]">
+            <div className="flex-1 h-[2px] mx-2 bg-border relative top-[-10px]">
               <div className={cn(
                 "h-full bg-[#3B82F6] transition-all duration-500",
                 i < current ? "w-full" : "w-0"
@@ -106,7 +106,7 @@ function Section({ title, description, children, className }: { title: string; d
     <div className={cn("space-y-6", className)}>
       <div>
         <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">{title}</h3>
-        {description && <p className="mt-1 text-[11px] text-[#8b9198]/80">{description}</p>}
+        {description && <p className="mt-1 text-[11px] text-muted-foreground/80">{description}</p>}
         <div className="mt-3 h-px bg-border/50" />
       </div>
       <div className="space-y-4">
@@ -215,7 +215,7 @@ export function OrdersTab() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por cliente ou telefone..."
-            className="h-9 border-border bg-muted/30 text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm" />
+            className="h-9 border-border bg-card text-foreground placeholder:text-muted-foreground/50 focus:bg-muted/50 pl-9 text-sm rounded-md" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", ...STATUSES] as const).map((s) => (
@@ -239,7 +239,7 @@ export function OrdersTab() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-muted/30 !rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="surface p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
           {Object.entries(groupedOrders).map(([week, weekOrders]) => (
@@ -255,7 +255,7 @@ export function OrdersTab() {
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
                   return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col !bg-card !border-border !rounded-lg">
+                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-lg shadow-sm">
                       <div className="flex flex-col p-4">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -270,7 +270,7 @@ export function OrdersTab() {
                             </div>
                           </div>
                           <div className="flex flex-shrink-0 items-center gap-2">
-                            <StatusBadge status={o.status} className="scale-90 origin-right !rounded-md" />
+                            <StatusBadge status={o.status} className="scale-90 origin-right rounded-md" />
                             <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-muted-foreground">
                               <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                             </button>
