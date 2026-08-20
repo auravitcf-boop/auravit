@@ -270,7 +270,7 @@ export function ProductsTab() {
             const profit = productProfit(p);
             const ampouleProfit = productAmpouleProfit(p);
             return (
-              <div key={p.id} className="surface surface-hover overflow-hidden rounded-lg animate-fade-in border border-border bg-card">
+              <div key={p.id} className="surface surface-hover overflow-hidden rounded-xl animate-fade-in border border-border bg-card">
                 <div className="relative aspect-[4/3] overflow-hidden bg-input">
                   <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1">
@@ -304,7 +304,7 @@ export function ProductsTab() {
                     <span className="num text-sm font-bold text-primary">{brl(p.price)}</span>
                   </div>
 
-                  <dl className="rounded-lg bg-muted/30 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
+                  <dl className="rounded-xl bg-muted/30 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
                     <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center justify-between">
                       <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
                       <Package className="h-3 w-3" />
@@ -583,7 +583,7 @@ function ProductImage({ value, onChange }: { value: string; onChange: (v: string
           value={value} 
           onChange={(e) => onChange(e.target.value)}
           placeholder="ou cole uma URL de imagem direta" 
-          className="h-10 bg-[#121519] border-border text-foreground focus:bg-[#121519]" 
+          className="h-10 bg-muted/20 border-border text-foreground focus:bg-muted/30" 
 
         />
       </div>
@@ -599,7 +599,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button"
-          className="flex h-11 w-full items-center justify-between rounded-lg border border-border bg-[#121519] px-3.5 py-2 text-sm transition-all hover:bg-accent focus:border-primary focus:outline-none shadow-sm">
+          className="flex h-11 w-full items-center justify-between rounded-xl border border-border bg-muted/20 px-3.5 py-2 text-sm transition-all hover:bg-accent focus:border-primary focus:outline-none shadow-sm">
           <span className={value ? "text-foreground font-medium" : "text-muted-foreground"}>{value || placeholder}</span>
           <ChevronDown className="h-4 w-4 text-[#737A84]" />
         </button>
@@ -609,7 +609,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           placeholder="Buscar ou criar..." 
           value={term} 
           onChange={(e) => setTerm(e.target.value)} 
-          className="h-10 border-border bg-[#121519] text-sm text-foreground focus:border-primary rounded-lg" 
+          className="h-10 border-border bg-muted/20 text-sm text-foreground focus:border-primary rounded-xl" 
         />
 
 
@@ -639,7 +639,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
 
 function FormSection({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-md border border-border bg-[#121519] p-5">
+    <section className="rounded-xl border border-border bg-muted/20 p-5">
       <header className="mb-4 flex items-center gap-2">
         <span className="grid h-6 w-6 place-items-center rounded-sm bg-card text-[10px] font-bold text-foreground border border-border">{index}</span>
         <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{title}</h3>
@@ -660,7 +660,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
           onChange={(e) => onChange(e.target.value.replace(/[^0-9,.]/g, ""))}
           inputMode="decimal" 
           placeholder="0,00" 
-          className="h-11 pl-10 bg-[#121519] border-[#282D33] text-white focus:border-[#3B82F6] rounded-lg transition-all" 
+          className="h-11 pl-10 bg-muted/30 border-border text-foreground focus:border-primary rounded-xl transition-all" 
         />
       </div>
     </div>
@@ -669,7 +669,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: string; 
 
 function ToggleRow({ label, checked, onChange, icon }: { label: string; checked: boolean; onChange: (v: boolean) => void; icon?: React.ReactNode }) {
   return (
-    <label className="flex items-center justify-between rounded-xl border border-[#282D33] bg-[#121519] px-4 py-3.5 text-sm cursor-pointer transition-all hover:bg-[#1B1E22] group">
+    <label className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-4 py-3.5 text-sm cursor-pointer transition-all hover:bg-accent group">
       <div className="flex items-center gap-2.5">
         {icon && <div className="text-[#737A84] group-hover:text-primary transition-colors">{icon}</div>}
         <span className="text-xs font-bold text-[#F1F3F5]">{label}</span>
@@ -695,13 +695,13 @@ function ImageField({ value, onChange }: { value: string; onChange: (v: string) 
   };
   return (
     <div className="mt-1 flex items-center gap-4">
-      <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-[#282D33] bg-[#121519] transition-all hover:border-[#3B82F6] hover:bg-[#1B1E22]">
+      <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/20 transition-all hover:border-primary hover:bg-accent">
         {value ? (
           <img src={value} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
         ) : (
           <div className="flex flex-col items-center gap-1">
-            <ImagePlus className="h-5 w-5 text-[#737A84] transition-colors group-hover:text-primary" />
-            <span className="text-[8px] font-bold uppercase text-[#737A84]">Upload</span>
+            <ImagePlus className="h-5 w-5 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+            <span className="text-[8px] font-bold uppercase text-muted-foreground/60">Upload</span>
           </div>
         )}
         <input type="file" accept="image/*" className="hidden" onChange={onFile} />
