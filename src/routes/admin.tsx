@@ -241,8 +241,12 @@ function TabCount({ tab }: { tab: Tab }) {
 function AdminSidebar({
   tab, setTab, email,
 }: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string }) {
-  const { state } = useSidebar();
-  const collapsed = state === "collapsed";
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const collapsed = state === "collapsed" && !isMobile;
+  const handleSelect = (id: Tab) => {
+    setTab(id);
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar
