@@ -20,24 +20,32 @@ function KpiCard({
   tone?: "brand" | "success" | "warn" | "gold" | "danger";
   trend?: { val: string; pos: boolean };
 }) {
+  const tones = {
+    brand: "text-primary bg-primary/10 border-primary/20",
+    success: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+    warn: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+    gold: "text-yellow-500 bg-yellow-500/10 border-yellow-500/20",
+    danger: "text-rose-500 bg-rose-500/10 border-rose-500/20",
+  };
+
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-border bg-card p-6 transition-all duration-300 hover:border-primary/20">
+    <div className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-6 transition-all duration-300 hover:border-border hover:shadow-md">
       <div className="flex items-start justify-between">
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">{label}</p>
-          <div className="num mt-2 text-3xl font-bold tracking-tight text-foreground">
+        <div className="min-w-0 space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">{label}</p>
+          <div className="num text-3xl font-bold tracking-tight text-foreground">
             {value}
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {trend && (
-              <span className={cn("text-[10px] font-bold", trend.pos ? 'text-success' : 'text-destructive')}>
+              <span className={cn("text-[10px] font-bold", trend.pos ? 'text-emerald-500' : 'text-rose-500')}>
                 {trend.pos ? '↑' : '↓'} {trend.val}
               </span>
             )}
-            {hint && <span className="text-[11px] text-muted-foreground/60 font-medium">{hint}</span>}
+            {hint && <span className="text-[11px] font-medium text-muted-foreground/40">{hint}</span>}
           </div>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary" data-tone={tone}>
+        <div className={cn("flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm transition-transform duration-300 group-hover:scale-110", tones[tone])}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -47,9 +55,9 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-6 py-5 transition-colors hover:bg-accent">
-      <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
-      <div className="num mt-1 truncate text-base font-bold text-foreground">{value}</div>
+    <div className="group min-w-0 flex-1 px-8 py-6 transition-colors hover:bg-muted/30">
+      <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/50">{label}</p>
+      <div className="num mt-2 truncate text-lg font-bold text-foreground">{value}</div>
     </div>
   );
 }
