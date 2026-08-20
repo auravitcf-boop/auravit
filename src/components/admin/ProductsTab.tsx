@@ -607,7 +607,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-[#282D33] ${value === o ? "bg-[#3B82F6] font-bold text-white" : "text-[#A7ADB5]"}`}>
+                className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition-all hover:bg-[#282D33] ${value === o ? "bg-[#3B82F6] font-bold text-white shadow-md shadow-primary/20" : "text-[#A7ADB5]"}`}>
                 {o}
               </button>
             </li>
@@ -615,10 +615,11 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {term.trim() && !filtered.some((o) => o.toLowerCase() === term.toLowerCase()) && (
             <li>
               <button type="button" onClick={() => { onChange(term.trim()); setOpen(false); }}
-                className="w-full rounded-md bg-[#3B82F6] px-3 py-2 text-left text-xs font-bold text-white hover:bg-[#3B82F6]/90">
+                className="w-full rounded-lg bg-[#3B82F6] px-3 py-2.5 text-left text-sm font-bold text-white hover:bg-[#3B82F6]/90 shadow-lg shadow-primary/20">
                 Criar "{term.trim()}"
               </button>
             </li>
+
           )}
         </ul>
       </PopoverContent>
