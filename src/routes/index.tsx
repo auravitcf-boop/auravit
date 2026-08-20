@@ -1,5 +1,5 @@
 /**
- * Execute esta instrucao no projeto: Melhore a barra de rolar do menu
+ * Execute esta instrucao no projeto: Refaça a pagina /auth nesse estilo
  *
  * ## 1. PÁGINAS COM TEMA CLARO — AURAVIT BLUE
  * As seguintes rotas DEVEM utilizar exclusivamente o tema claro da AuraVit:
