@@ -448,8 +448,8 @@ export function ProductsTab() {
                       <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
                         <SelectTrigger className="h-10 bg-[#121519] border-[#282D33] text-[#F1F3F5]"><SelectValue /></SelectTrigger>
                         <SelectContent className="bg-[#22262B] border-[#282D33] rounded-md p-1 shadow-2xl">
-                          <SelectItem value="ready" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Pronta Entrega</SelectItem>
-                          <SelectItem value="preorder" className="text-xs focus:bg-white/10 focus:text-white rounded-lg">Sob Encomenda</SelectItem>
+                          <SelectItem value="ready" className="text-xs focus:bg-[#282D33] focus:text-[#F1F3F5] rounded-md">Pronta Entrega</SelectItem>
+                          <SelectItem value="preorder" className="text-xs focus:bg-[#282D33] focus:text-[#F1F3F5] rounded-md">Sob Encomenda</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -471,8 +471,8 @@ export function ProductsTab() {
 
           <DialogFooter className="px-6 py-5 border-t border-[#282D33] bg-[#15171A] shrink-0">
             <div className="flex w-full items-center justify-between">
-              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#737A84] hover:bg-white/5 hover:text-[#F1F3F5] rounded-md">Cancelar</Button>
-              <Button onClick={save} className="h-10 min-w-[180px] rounded-md bg-[#3B82F6] font-bold text-white shadow-lg border border-[#282D33] hover:bg-[#3B82F6]/90 transition-all">
+              <Button variant="ghost" onClick={() => setOpen(false)} className="text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5] rounded-md">Cancelar</Button>
+              <Button onClick={save} className="h-10 min-w-[180px] rounded-md bg-[#3B82F6] font-bold text-white shadow-lg hover:bg-[#3B82F6]/90 transition-all">
                 <Check className="mr-2 h-4 w-4" />
                 {editing ? "Salvar alterações" : "Cadastrar produto"}
               </Button>
@@ -488,8 +488,8 @@ export function ProductsTab() {
             <AlertDialogDescription>Essa ação não pode ser desfeita e removerá o produto do catálogo.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-lg">Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600 rounded-lg">Excluir</AlertDialogAction>
+            <AlertDialogCancel className="rounded-md bg-[#22262B] border-[#282D33] text-[#A7ADB5] hover:bg-[#282D33] hover:text-[#F1F3F5]">Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600 rounded-md text-white font-bold">Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -560,7 +560,7 @@ function CategoryPicker({ value, options, onChange, placeholder = "Escolha ou di
           {filtered.map((o) => (
             <li key={o}>
               <button type="button" onClick={() => { onChange(o); setOpen(false); }}
-                className={`w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-[#3B82F6]/10 ${value === o ? "bg-[#3B82F6] font-bold text-white" : "text-[#A7ADB5]"}`}>
+                className={`w-full rounded-md px-3 py-2 text-left text-xs transition-colors hover:bg-[#282D33] ${value === o ? "bg-[#3B82F6] font-bold text-white" : "text-[#A7ADB5]"}`}>
                 {o}
               </button>
             </li>
