@@ -747,7 +747,7 @@ function CheckoutPage() {
                     Total · {itemCount} {itemCount === 1 ? "item" : "itens"}
                     <ChevronDown className={`h-3 w-3 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
                   </p>
-                  <p className="brand-text font-display text-lg font-bold tabular-nums">{brl(payableTotal)}</p>
+                  <p className="brand-text-animated font-display text-lg font-bold tabular-nums">{brl(payableTotal)}</p>
                   {isCredit && <p className="text-[10px] text-muted-foreground">{installments}x de {brl(installmentValue)}</p>}
                 </div>
               </button>
