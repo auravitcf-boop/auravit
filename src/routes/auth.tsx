@@ -178,20 +178,6 @@ function AuthPage() {
 
         {/* Auth Form */}
         <form onSubmit={submit} className="mt-10 w-full space-y-6">
-          {mode === "deliverer" ? (
-            <div className="text-left space-y-2">
-              <Label htmlFor="phone" className="text-[11px] font-bold text-[#94a3b8] ml-1 uppercase tracking-widest">Telefone cadastrado</Label>
-              <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94a3b8] group-focus-within:text-[#0870C9] transition-colors duration-300">
-                  <Phone size={18} />
-                </div>
-                <Input id="phone" value={phone} inputMode="tel"
-                  onChange={(e) => setPhone(maskPhone(e.target.value))}
-                  placeholder="(11) 99999-9999" 
-                  className="h-[56px] pl-12 rounded-[18px] bg-[#f8fafc] border-[#e2e8f0] focus:bg-white focus:ring-2 focus:ring-[#0870C9]/10 focus:border-[#0870C9] transition-all duration-300 text-[#0f172a] text-[15px] font-medium placeholder:text-[#cbd5e1]" required />
-              </div>
-            </div>
-          ) : (
             <div className="space-y-6 text-left">
               {mode === "signup" && (
                 <>
