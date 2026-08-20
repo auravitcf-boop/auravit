@@ -357,18 +357,18 @@ function CheckoutPage() {
         <p className="mt-1 text-sm text-muted-foreground">Confirme seus dados e o endereço de entrega para finalizar.</p>
 
         {lines.length === 0 ? (
-          <div className="surface mt-8 rounded-3xl p-10 text-center border-dashed border-border bg-card">
+          <div className="mt-8 rounded-lg p-10 text-center border border-dashed border-border bg-card">
             <p className="font-display text-lg text-foreground">Seu carrinho está vazio</p>
             <Button asChild className="mt-4"><Link to="/">Ver catálogo</Link></Button>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="space-y-6">
-              <section className="surface space-y-3 rounded-3xl p-5 border border-border bg-card shadow-sm">
+              <section className="space-y-3 rounded-lg p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Dados do comprador</h2>
                 <div>
                   <Label htmlFor="ck-name">Nome completo</Label>
-                  <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" />
+                  <Input id="ck-name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} placeholder="Seu nome completo" className="rounded-md" />
                 </div>
                 <div>
                   <Label htmlFor="ck-email">E-mail</Label>
@@ -387,7 +387,7 @@ function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="surface space-y-3 rounded-3xl p-5 border border-border bg-card shadow-sm">
+              <section className="space-y-3 rounded-lg p-5 border border-border bg-card shadow-sm">
                 <h2 className="font-display text-base font-semibold text-foreground">Endereço de entrega</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -398,7 +398,7 @@ function CheckoutPage() {
                         placeholder="00000-000" />
                       {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground">Digite o CEP e preenchemos o endereço automaticamente.</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground font-medium uppercase tracking-wider">Digite o CEP e preenchemos o endereço automaticamente.</p>
                   </div>
                   <div>
                     <Label htmlFor="ck-number">Número</Label>
