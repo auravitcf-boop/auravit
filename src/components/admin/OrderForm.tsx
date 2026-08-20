@@ -131,19 +131,19 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex flex-col h-full bg-card/30 backdrop-blur-xl text-foreground overflow-hidden font-sans">
-      <div className="flex-1 overflow-y-auto p-8 space-y-10 custom-scrollbar">
+    <div className="flex h-full flex-col bg-[#0f1113] text-[#f5f7f8] overflow-hidden">
+      <div className="flex-1 overflow-y-auto px-8 py-10 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="group relative overflow-hidden rounded-2xl border border-border/40 bg-card p-6 transition-all hover:border-border hover:shadow-lg">
+          <div className="group relative overflow-hidden rounded-2xl border border-[#292e33] bg-[#171a1d] p-6 transition-all hover:border-[#2f806f]/20 mb-10">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shadow-sm transition-transform group-hover:scale-110">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4c9aff]/10 border border-[#4c9aff]/20 text-[#4c9aff] shadow-sm transition-transform group-hover:scale-110">
                   <Link className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-base font-bold tracking-tight block text-foreground">Pedido por Link</span>
-                  <p className="text-xs font-medium text-muted-foreground/60 leading-relaxed">
+                  <span className="text-base font-bold tracking-tight block text-[#f5f7f8]">Pedido por Link</span>
+                  <p className="text-xs font-medium text-[#8d99a6] leading-relaxed">
                     {createViaLink 
                       ? "O cliente preenche os dados via link seguro e criptografado."
                       : "Gerenciamento manual de dados e informações do cliente."}
@@ -159,8 +159,6 @@ export function OrderForm({
           </div>
         )}
 
-    <div className="flex h-full flex-col bg-[#0f1113] text-[#f5f7f8]">
-      <div className="flex-1 overflow-y-auto px-8 py-10 custom-scrollbar">
         {/* CLIENTE */}
         <div className="space-y-6">
           <div className="border-b border-[#292e33] pb-4">
