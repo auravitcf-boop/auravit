@@ -98,7 +98,51 @@ export function ClientsTab() {
     });
   }, [clients, q]);
 
-  const openNew = () => { 
+  function buildGoogleContactUrl(client: Client) {
+    if (client.googleContactId) {
+      return `https://contacts.google.com/person/${encodeURIComponent(client.googleContactId)}`;
+    }
+    const address = [
+      [client.street, client.number].filter(Boolean).join(", "),
+      client.complement,
+      client.neighborhood,
+      [client.city, client.state].filter(Boolean).join("/"),
+      client.cep,
+    ]
+      .filter(Boolean)
+      .join(" - ");
+
+    const params = new URLSearchParams();
+    if (client.name) params.set("name", client.name);
+    if (client.whatsapp) params.set("phone", client.whatsapp);
+    if (client.email) params.set("email", client.email);
+    if (address) params.set("address", address);
+    return `https://contacts.google.com/new?${params.toString()}`;
+  }
+
+  async function handleGoogleContact(client: Client) {
+    window.open(buildGoogleContactUrl(client), "_blank", "noopener,noreferrer");
+    if (client.googleSyncedAt) return;
+    try {
+      await setClientGoogleContact(client.id, Date.now());
+      qc.invalidateQueries({ queryKey: ["clients"] });
+      toast.success("Cliente marcado como salvo no Google Contatos");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao marcar contato");
+    }
+  }
+
+  async function handleToggleGoogleContact(client: Client, mark: boolean) {
+    try {
+      await setClientGoogleContact(client.id, mark ? Date.now() : null);
+      qc.invalidateQueries({ queryKey: ["clients"] });
+      toast.success(mark ? "Cliente marcado como salvo no Google Contatos" : "Marcação removida");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao alterar marcação");
+    }
+  }
+
+  const openNew = () => {
     setEditing(null); 
     setForm({ 
       name: "", 
