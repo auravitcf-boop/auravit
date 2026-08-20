@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  listRoutes, saveRoute, deleteRoute, setRouteReleased, setStopDone, getMyDeliverer, updateRouteSecurity,
+  listRoutes, saveRoute, deleteRoute, setRouteReleased, setRouteArchived, setStopDone, getMyDeliverer, updateRouteSecurity,
   updateStopPayment, type RouteInput, type StopInput,
 } from "@/services/routes";
 import { mapRoute } from "@/services/routes";
@@ -28,6 +28,10 @@ export function useRouteMutations(ctx?: { routeId?: string; token?: string }) {
       onSuccess: invalidate,
     }),
     remove: useMutation({ mutationFn: (id: string) => deleteRoute(id), onSuccess: invalidate }),
+    archive: useMutation({
+      mutationFn: ({ id, archived }: { id: string; archived: boolean }) => setRouteArchived(id, archived),
+      onSuccess: invalidate,
+    }),
     release: useMutation({
       mutationFn: ({ id, released }: { id: string; released: boolean }) => setRouteReleased(id, released),
       onSuccess: invalidate,

@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.sync_route_completion() FROM PUBLIC, anon, authenticated;

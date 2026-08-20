@@ -369,7 +369,7 @@ function TokenRoutesView({ routeId, token }: { routeId: string; token: string })
           <RefreshCw className="h-4 w-4 animate-spin text-[#0870C9]" /> Sincronizando rotas...
         </div>
       ) : routes.length === 0 ? (
-        <EmptyState title="Nenhuma rota ativa" description="Não há rotas liberadas para este link no momento." />
+        <EmptyState title="Rota finalizada ou indisponível" description="Todas as entregas desta rota foram concluídas ou o acesso foi bloqueado pelo administrador." />
       ) : (
         <RouteList
           routes={routes}
