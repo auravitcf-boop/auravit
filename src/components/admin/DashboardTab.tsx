@@ -161,27 +161,27 @@ export function DashboardTab() {
           ) : (
             <ul className="divide-y divide-border/20">
               {orders.slice(0, 10).map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-3 py-3.5 transition-all hover:bg-accent/20">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted/20 border border-border/50 text-xs font-semibold text-muted-foreground">
+                <li key={o.id} className="group flex items-center justify-between gap-4 py-4 transition-all hover:bg-muted/30 px-2 rounded-lg">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary shadow-sm group-hover:scale-110 transition-transform">
                       {o.clientName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
-                      <div className="num mt-0.5 text-[11px] text-muted-foreground">
+                      <div className="truncate text-sm font-bold text-foreground group-hover:text-primary transition-colors">{o.clientName}</div>
+                      <div className="num mt-1 text-[11px] font-medium text-muted-foreground/60">
                         {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
                       </div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-4">
                     <div className="num text-sm font-bold text-foreground">{brl(o.total)}</div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <WhatsAppButton
                         phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-md shadow-none border border-border/50 bg-muted/10 text-muted-foreground hover:bg-accent hover:text-foreground transition-all"
+                        className="h-8 w-8 shrink-0 rounded-lg shadow-sm border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
                       />
                       <OrderMessageDropdown order={o} />
-                      <StatusBadge status={o.status} />
+                      <StatusBadge status={o.status} className="h-6 rounded-lg" />
                     </div>
                   </div>
                 </li>

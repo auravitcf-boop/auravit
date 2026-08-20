@@ -25,11 +25,11 @@ import {
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("space-y-6", className)}>
-      <div className="border-b border-border pb-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">{title}</h3>
-        {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+      <div className="border-b border-border/40 pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
+        {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
       </div>
-      <div className="grid gap-4">
+      <div className="grid gap-5">
         {children}
       </div>
     </div>
