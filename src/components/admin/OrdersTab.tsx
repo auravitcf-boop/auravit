@@ -1186,7 +1186,7 @@ function OrderFormDialog({
                               type="datetime-local" 
                               value={orderDate} 
                               onChange={(e) => setOrderDate(e.target.value)}
-                              className="h-11 border-white/10 bg-white/5 text-[#f1f3f5]" 
+                              className="h-11 border-border bg-muted/10 text-foreground transition-all focus:bg-muted/20" 
                             />
                           </div>
                         </div>
