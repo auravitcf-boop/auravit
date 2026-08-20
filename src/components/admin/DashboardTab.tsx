@@ -189,7 +189,7 @@ export function DashboardTab() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Catálogo</p>
                 <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-foreground">Categorias</h3>
               </div>
-              <span className="rounded-md bg-input border border-border px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{products.length} itens</span>
+              <span className="rounded-md bg-muted/20 border border-border/50 px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{products.length} itens</span>
             </header>
             <CategoryBars products={products} />
           </div>
