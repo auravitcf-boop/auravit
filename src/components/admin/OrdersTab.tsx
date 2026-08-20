@@ -1204,7 +1204,7 @@ function OrderFormDialog({
               <Button 
                 variant="ghost" 
                 onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
-                className="text-[#8b9198] hover:bg-white/5 hover:text-[#f1f3f5]"
+                className="text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
               >
                 {currentStep === 0 ? "Cancelar" : "Voltar"}
               </Button>
