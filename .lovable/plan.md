@@ -26,6 +26,6 @@ O comportamento de marcação continua igual: ao usar a ação o cliente é marc
 
 ## Detalhes técnicos
 
-- `src/components/admin/ClientsTab.tsx`: substituir o bloco de 5 botões por `WhatsAppButton` + `DropdownMenu` (`@/components/ui/dropdown-menu`) com os 4 itens; manter `setHistoryOf`, `openEdit`, `setToDelete` e a invalidação de `["clients"]`.
+- `src/components/admin/ClientsTab.tsx`: substituir o bloco de 5 botões por `WhatsAppButton` + `Popover` (`@/components/ui/popover`) acionado por `MoreVertical`, contendo uma fila de 4 botões-ícone com `Tooltip`; manter `setHistoryOf`, `openEdit`, `setToDelete` e a invalidação de `["clients"]`.
 - `src/components/admin/GoogleContactButton.tsx`: expor a lógica como itens de menu (nova variante `asMenuItems` ou componente irmão) e trocar a URL `contacts.google.com/new?...` por geração de vCard 3.0 (`FN`, `N`, `TEL;TYPE=CELL`, `EMAIL`, `ADR`) via `Blob` + download, mantendo a abertura do Google Contatos e a chamada a `setClientGoogleContact`.
 - Nenhuma mudança de banco de dados.
