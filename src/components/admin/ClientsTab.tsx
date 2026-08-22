@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User, MoreVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
@@ -35,6 +35,7 @@ import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations } from "@/hooks/useDb";
 import { GoogleContactButton } from "./GoogleContactButton";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Pencil as PencilIcon } from "lucide-react";
 
@@ -203,19 +204,34 @@ export function ClientsTab() {
                     {(c as any).city ? ` | ${(c as any).city}${(c as any).state ? `/${(c as any).state}` : ""}` : ""}
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5">
-                  <WhatsAppButton phone={c.whatsapp} className="mr-1 hover:bg-accent" />
-                  <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
-                  <button onClick={() => setHistoryOf(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                    aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
-                  <button onClick={() => openEdit(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                    aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => setToDelete(c)}
-                    className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
-                    aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
+                <div className="flex items-center gap-1">
+                  <WhatsAppButton phone={c.whatsapp} className="hover:bg-accent" />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        aria-label="Mais ações"
+                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" side="left" className="w-auto rounded-xl border-border bg-popover p-1.5">
+                      <div className="flex items-center gap-0.5">
+                        <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
+                        <button onClick={() => setHistoryOf(c)}
+                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                          aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
+                        <button onClick={() => openEdit(c)}
+                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                          aria-label="Editar" title="Editar"><Pencil className="h-4 w-4" /></button>
+                        <button onClick={() => setToDelete(c)}
+                          className="rounded-lg p-2 text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Excluir" title="Excluir"><Trash2 className="h-4 w-4" /></button>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
                 </div>
+
 
               </li>
             ))}
