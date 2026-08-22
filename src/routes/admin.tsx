@@ -336,7 +336,7 @@ function AdminSidebar({
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="custom-scrollbar overflow-y-auto px-2 py-6">
+      <SidebarContent className={cn("custom-scrollbar overflow-y-auto py-6", collapsed ? "px-1" : "px-2")}>
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className={cn("p-0", collapsed ? "mb-4" : "mb-6")}>
             {!collapsed && (
@@ -357,7 +357,7 @@ function AdminSidebar({
                         onClick={() => handleSelect(item.id)}
                         className={cn(
                           "relative flex h-10 items-center gap-0 rounded-xl !p-0 text-sm font-medium transition-colors duration-200",
-                          collapsed ? "w-10 mr-auto group-data-[collapsible=icon]:!size-10" : "w-full",
+                          collapsed ? "w-10 mx-auto justify-center group-data-[collapsible=icon]:!size-10" : "w-full",
                           active
 
                             ? "!bg-[#171a1d] !text-[#f5f7f8]"
