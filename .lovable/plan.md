@@ -10,13 +10,13 @@ Novo formato, apenas 2 elementos visíveis por linha:
 [ WhatsApp ]  [ ⋮ ]
 ```
 
-O botão de 3 pontos abre um menu de atalho rápido com:
-- Salvar no Google Contatos (com indicação de "já salvo" e opção de desmarcar)
-- Ver histórico
-- Editar
-- Excluir (em vermelho, separado dos demais)
+O botão de 3 pontos abre um popover compacto com apenas ícones (sem texto), em linha:
 
-O menu usa o componente de dropdown já existente no projeto, com o visual charcoal escuro do admin. Todas as ações continuam abrindo exatamente os mesmos diálogos de hoje.
+```text
+[ Google Contatos ]  [ Histórico ]  [ Editar ]  [ Excluir ]
+```
+
+Cada ícone tem tooltip/aria-label para acessibilidade, o de excluir em vermelho. O ícone do Google mostra o selo de "já salvo" e permite desmarcar. Visual charcoal escuro do admin, cantos arredondados, e todas as ações abrem exatamente os mesmos diálogos de hoje.
 
 ## 2. Corrigir o preenchimento do nome no Google Contatos
 
