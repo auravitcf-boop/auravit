@@ -10,26 +10,45 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-function buildContactUrl(client: Client) {
-  if (client.googleContactId) {
-    return `https://contacts.google.com/person/${encodeURIComponent(client.googleContactId)}`;
-  }
-  const address = [
-    [client.street, client.number].filter(Boolean).join(", "),
-    client.complement,
-    client.neighborhood,
-    [client.city, client.state].filter(Boolean).join("/"),
-    client.cep,
-  ]
-    .filter(Boolean)
-    .join(" - ");
+function esc(v: string) {
+  return v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+}
 
-  const params = new URLSearchParams();
-  if (client.name) params.set("name", client.name);
-  if (client.whatsapp) params.set("phone", client.whatsapp);
-  if (client.email) params.set("email", client.email);
-  if (address) params.set("address", address);
-  return `https://contacts.google.com/new?${params.toString()}`;
+function buildVCard(client: Client) {
+  const parts = (client.name || "").trim().split(/\s+/);
+  const first = parts[0] ?? "";
+  const last = parts.slice(1).join(" ");
+  const street = [client.street, client.number, client.complement].filter(Boolean).join(", ");
+
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N:${esc(last)};${esc(first)};;;`,
+    `FN:${esc(client.name || "")}`,
+  ];
+  if (client.whatsapp) lines.push(`TEL;TYPE=CELL:${esc(client.whatsapp)}`);
+  if (client.email) lines.push(`EMAIL;TYPE=INTERNET:${esc(client.email)}`);
+  if (street || client.city || client.state || client.cep || client.neighborhood) {
+    lines.push(
+      `ADR;TYPE=HOME:;${esc(client.neighborhood ?? "")};${esc(street)};${esc(client.city ?? "")};${esc(
+        client.state ?? "",
+      )};${esc(client.cep ?? "")};Brasil`,
+    );
+  }
+  lines.push("END:VCARD");
+  return lines.join("\r\n");
+}
+
+function downloadVCard(client: Client) {
+  const blob = new Blob([buildVCard(client)], { type: "text/vcard;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${(client.name || "contato").replace(/[^\p{L}\p{N}\s-]/gu, "").trim() || "contato"}.vcf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 export function GoogleContactButton({
@@ -47,7 +66,12 @@ export function GoogleContactButton({
     : "Salvar no Google Contatos";
 
   const handleOpen = () => {
-    window.open(buildContactUrl(client), "_blank", "noopener,noreferrer");
+    downloadVCard(client);
+    const url = client.googleContactId
+      ? `https://contacts.google.com/person/${encodeURIComponent(client.googleContactId)}`
+      : "https://contacts.google.com/";
+    window.open(url, "_blank", "noopener,noreferrer");
+    toast.success("Cartão de contato baixado — importe no Google Contatos");
   };
 
   const handleToggle = async (e: React.MouseEvent) => {
@@ -92,7 +116,7 @@ export function GoogleContactButton({
         <TooltipContent side="top">
           {label}
           <span className="block text-[10px] opacity-70">
-            Clique para abrir no Google Contatos. Clique direito para marcar/desmarcar.
+            Clique para baixar o contato e abrir o Google. Clique direito para marcar/desmarcar.
           </span>
         </TooltipContent>
       </Tooltip>
