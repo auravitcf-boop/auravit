@@ -410,6 +410,14 @@ export function OrdersTab() {
         onClose={() => setHistoryFor(null)}
       />
 
+      <OrderSummaryDialog
+        open={!!viewing}
+        order={viewing}
+        client={viewing ? (clients as Client[]).find((c) => c.id === viewing.clientId) ?? null : null}
+        onClose={() => setViewing(null)}
+      />
+
+
     </div>
   );
 }
