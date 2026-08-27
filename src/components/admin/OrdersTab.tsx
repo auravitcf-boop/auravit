@@ -310,6 +310,9 @@ export function OrdersTab() {
                             )}
                           </div>
                           <div className="flex items-center gap-1">
+                            <button onClick={() => setViewing(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#202428] hover:text-[#f5f7f8]" title="Ver resumo completo">
+                              <Eye className="h-4 w-4" />
+                            </button>
                             <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#202428] hover:text-[#f5f7f8]" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
@@ -317,6 +320,7 @@ export function OrdersTab() {
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
+
                         </div>
                       </div>
 
