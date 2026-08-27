@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { 
   ChevronDown, History, MessageSquareText, Pencil, Percent, Plus, Search, Trash2, X, Package, 
   UserPlus, Minus, User, Phone, CreditCard, Mail, MapPin, Building, ChevronRight, Check,
-  AlertCircle, ArrowRight, LayoutList, Link, Copy, CheckCircle2, ShoppingBag, Truck, FileText
+  AlertCircle, ArrowRight, LayoutList, Link, Copy, CheckCircle2, ShoppingBag, Truck, FileText, Eye
 } from "lucide-react";
+
 
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,8 @@ import { OrderLinkDialog } from "./OrderLinkDialog";
 import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderForm } from "./OrderForm";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
+import { OrderSummaryDialog } from "./OrderSummaryDialog";
+
 
 const STATUSES: OrderStatus[] = [
   "pending", "confirmed", "delivering", "delivered", "cancelled",
@@ -140,6 +143,8 @@ export function OrdersTab() {
   const [messageFor, setMessageFor] = useState<Order | null>(null);
   const [linkOrder, setLinkOrder] = useState<Order | null>(null);
   const [historyFor, setHistoryFor] = useState<Order | null>(null);
+  const [viewing, setViewing] = useState<Order | null>(null);
+
 
   const handleCreateSubmit = useCallback(async (input: OrderInput) => {
     try {
@@ -310,6 +315,9 @@ export function OrdersTab() {
                             )}
                           </div>
                           <div className="flex items-center gap-1">
+                            <button onClick={() => setViewing(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#202428] hover:text-[#f5f7f8]" title="Ver resumo completo">
+                              <Eye className="h-4 w-4" />
+                            </button>
                             <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-[#8d99a6] transition hover:bg-[#202428] hover:text-[#f5f7f8]" title="Editar">
                               <Pencil className="h-4 w-4" />
                             </button>
@@ -317,6 +325,7 @@ export function OrdersTab() {
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
+
                         </div>
                       </div>
 
@@ -400,6 +409,14 @@ export function OrdersTab() {
         order={historyFor}
         onClose={() => setHistoryFor(null)}
       />
+
+      <OrderSummaryDialog
+        open={!!viewing}
+        order={viewing}
+        client={viewing ? (clients as Client[]).find((c) => c.id === viewing.clientId) ?? null : null}
+        onClose={() => setViewing(null)}
+      />
+
 
     </div>
   );
