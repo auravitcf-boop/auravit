@@ -266,35 +266,64 @@ function CheckoutPage() {
     ? "A consultar"
     : shipping === 0 ? "Grátis" : brl(shipping);
 
-  const openWhatsApp = (message: string) => {
+  const waUrl = (message: string) => {
     const text = encodeURIComponent(message);
     const target = STORE_WHATSAPP ? digitsOnly(STORE_WHATSAPP) : "";
-    window.open(target ? `https://wa.me/${target}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
+    return target ? `https://wa.me/${target}?text=${text}` : `https://wa.me/?text=${text}`;
   };
 
   const validateStep = (s: number): boolean => {
     const next: Errors = {};
     if (s === 1) {
-      if (name.trim().length < 2) next.name = "Informe seu nome completo";
-      if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "E-mail inválido";
-      if (digitsOnly(phone).length < 10) next.phone = "Telefone inválido";
-      if (!isValidCPF(cpf)) next.cpf = "CPF inválido";
+      if (!name.trim()) next.name = "Informe seu nome completo";
+      else if (name.trim().length < 2) next.name = "Nome muito curto";
+      if (!email.trim()) next.email = "Informe seu e-mail";
+      else if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "E-mail inválido";
+      if (!digitsOnly(phone)) next.phone = "Informe seu telefone";
+      else if (digitsOnly(phone).length < 10) next.phone = "Telefone inválido";
+      if (!digitsOnly(cpf)) next.cpf = "Informe seu CPF";
+      else if (!isValidCPF(cpf)) next.cpf = "CPF inválido";
     }
     if (s === 2) {
-      if (digitsOnly(cep).length !== 8) next.cep = "CEP inválido";
+      if (!digitsOnly(cep)) next.cep = "Informe o CEP";
+      else if (digitsOnly(cep).length !== 8) next.cep = "CEP inválido";
+      if (!street.trim()) next.street = "Informe a rua/logradouro";
+      else if (street.trim().length < 3) next.street = "Endereço muito curto";
       if (!number.trim()) next.number = "Informe o número";
-      if (street.trim().length < 3) next.street = "Informe a rua";
-      if (district.trim().length < 2) next.district = "Informe o bairro";
-      if (city.trim().length < 2) next.city = "Informe a cidade";
-      if (uf.trim().length !== 2) next.state = "UF inválida";
+      if (!district.trim()) next.district = "Informe o bairro";
+      if (!city.trim()) next.city = "Informe a cidade";
+      if (!uf.trim()) next.state = "Informe o estado";
+      else if (uf.trim().length !== 2) next.state = "UF inválida";
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    const keys = Object.keys(next);
+    if (keys.length > 0) {
+      const order = s === 1
+        ? ["name", "email", "phone", "cpf"]
+        : ["cep", "number", "street", "district", "city", "state"];
+      const firstKey = order.find((k) => keys.includes(k)) ?? keys[0];
+      const idMap: Record<string, string> = {
+        name: "ck-name", email: "ck-email", phone: "ck-phone", cpf: "ck-cpf",
+        cep: "ck-cep", number: "ck-number", street: "ck-street",
+        district: "ck-district", city: "ck-city", state: "ck-uf",
+      };
+      if (typeof window !== "undefined") {
+        window.setTimeout(() => {
+          const el = document.getElementById(idMap[firstKey] ?? "");
+          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+          (el as HTMLInputElement | null)?.focus({ preventScroll: true });
+        }, 60);
+      }
+      return false;
+    }
+    return true;
   };
 
   const goTo = (s: number) => {
     setStep(s);
     setErrors({});
+    setSubmitError(null);
+    setPendingWaUrl(null);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -306,11 +335,18 @@ function CheckoutPage() {
   const submit = async () => {
     if (authLoading) return;
     if (!session) { navigate({ to: "/auth" }); return; }
-    if (!validateStep(1)) { goTo(1); return; }
-    if (!validateStep(2)) { goTo(2); return; }
+    setSubmitError(null);
+    setPendingWaUrl(null);
+    if (!validateStep(1)) { setStep(1); setSubmitError("Preencha os campos obrigatórios de \"Seus dados\"."); return; }
+    if (!validateStep(2)) { setStep(2); setSubmitError("Preencha os campos obrigatórios do endereço."); return; }
     const parsed = schema.safeParse({ name, email, phone, cpf, cep, street, number, complement, reference, district, city, state: uf });
-    if (!parsed.success) return;
-    if (lines.length === 0) return;
+    if (!parsed.success) {
+      setSubmitError(parsed.error.issues[0]?.message ?? "Revise os dados informados.");
+      return;
+    }
+    if (lines.length === 0) { setSubmitError("Seu carrinho está vazio."); return; }
+    // Abre a aba já no clique para não ser bloqueada pelo navegador
+    const waWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
     setBusy(true);
     try {
       const client = myClient ?? await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
