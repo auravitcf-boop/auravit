@@ -446,11 +446,21 @@ function CheckoutPage() {
         ].join("\n");
       }
 
-      openWhatsApp(message);
-      cartStorage.set({});
-      navigate({ to: "/minha-conta" });
+      const url = waUrl(message);
+      if (waWindow && !waWindow.closed) {
+        waWindow.location.href = url;
+        cartStorage.set({});
+        navigate({ to: "/minha-conta" });
+      } else {
+        // Aba bloqueada pelo navegador: oferece o link na própria tela
+        setPendingWaUrl(url);
+        cartStorage.set({});
+      }
     } catch (e: any) {
       console.error("Checkout error:", e);
+      if (waWindow && !waWindow.closed) waWindow.close();
+      const detail = typeof e?.message === "string" ? e.message : "";
+      setSubmitError(`Não foi possível finalizar agora.${detail ? ` (${detail})` : ""} Tente novamente em instantes.`);
       toast.error("Não foi possível finalizar agora. Tente novamente em instantes.");
     } finally { setBusy(false); }
   };
