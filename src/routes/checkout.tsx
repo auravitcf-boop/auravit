@@ -633,18 +633,19 @@ function CheckoutPage() {
             {step === 1 && (
               <>
                 <SectionHeader title="Seus dados" subtitle="Usamos essas informações para identificar seu pedido." />
+                <ErrorBanner show={Object.keys(errors).length > 0} message={submitError ?? "Preencha os campos obrigatórios para continuar."} />
                 <div className="mt-7 space-y-4">
-                  <Field id="ck-name" label="Nome completo" error={errors.name}>
+                  <Field id="ck-name" label="Nome completo" required error={errors.name}>
                     <Input id="ck-name" value={name} autoComplete="name" placeholder="Como consta no documento" onChange={(e) => setName(e.target.value)} className={inputCls(!!errors.name)} />
                   </Field>
-                  <Field id="ck-email" label="E-mail" error={errors.email}>
+                  <Field id="ck-email" label="E-mail" required error={errors.email}>
                     <Input id="ck-email" type="email" value={email} autoComplete="email" placeholder="voce@email.com" onChange={(e) => setEmail(e.target.value)} className={inputCls(!!errors.email)} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field id="ck-phone" label="Telefone" error={errors.phone}>
+                    <Field id="ck-phone" label="Telefone" required error={errors.phone}>
                       <Input id="ck-phone" value={phone} inputMode="tel" autoComplete="tel" placeholder="(00) 00000-0000" onChange={(e) => setPhone(maskPhone(e.target.value))} className={inputCls(!!errors.phone)} />
                     </Field>
-                    <Field id="ck-cpf" label="CPF" error={errors.cpf}>
+                    <Field id="ck-cpf" label="CPF" required error={errors.cpf}>
                       <Input id="ck-cpf" value={cpf} inputMode="numeric" placeholder="000.000.000-00" onChange={(e) => setCpf(maskCPF(e.target.value))} className={inputCls(!!errors.cpf)} />
                     </Field>
                   </div>
