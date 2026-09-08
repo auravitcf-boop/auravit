@@ -659,26 +659,27 @@ function CheckoutPage() {
             {step === 2 && (
               <>
                 <SectionHeader title="Endereço de entrega" subtitle="Informe onde deseja receber seu pedido." />
+                <ErrorBanner show={Object.keys(errors).length > 0} message={submitError ?? "Preencha os campos obrigatórios para continuar."} />
                 <div className="mt-7 space-y-4">
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
-                    <Field id="ck-cep" label="CEP" error={errors.cep}>
+                    <Field id="ck-cep" label="CEP" required error={errors.cep}>
                       <div className="relative">
                         <Input id="ck-cep" value={cep} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" onChange={(e) => onCepChange(e.target.value)} className={inputCls(!!errors.cep)} />
                         {cepLoading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-primary" />}
                       </div>
                     </Field>
-                    <Field id="ck-number" label="Número" error={errors.number}>
+                    <Field id="ck-number" label="Número" required error={errors.number}>
                       <Input id="ck-number" value={number} placeholder="123" onChange={(e) => setNumber(e.target.value)} className={inputCls(!!errors.number)} />
                     </Field>
                   </div>
-                  <Field id="ck-street" label="Rua / Logradouro" error={errors.street}>
+                  <Field id="ck-street" label="Rua / Logradouro" required error={errors.street}>
                     <Input id="ck-street" value={street} placeholder="Av. Brasil" onChange={(e) => setStreet(e.target.value)} className={inputCls(!!errors.street)} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field id="ck-comp" label="Complemento" hint="Opcional">
                       <Input id="ck-comp" value={complement} placeholder="Apto, bloco..." onChange={(e) => setComplement(e.target.value)} className={inputCls(false)} />
                     </Field>
-                    <Field id="ck-district" label="Bairro" error={errors.district}>
+                    <Field id="ck-district" label="Bairro" required error={errors.district}>
                       <Input id="ck-district" value={district} placeholder="Centro" onChange={(e) => setDistrict(e.target.value)} className={inputCls(!!errors.district)} />
                     </Field>
                   </div>
@@ -686,10 +687,10 @@ function CheckoutPage() {
                     <Input id="ck-ref" value={reference} placeholder="Próximo à praça, portão azul..." onChange={(e) => setReference(e.target.value)} className={inputCls(false)} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
-                    <Field id="ck-city" label="Cidade" error={errors.city}>
+                    <Field id="ck-city" label="Cidade" required error={errors.city}>
                       <Input id="ck-city" value={city} placeholder="Sua cidade" onChange={(e) => setCity(e.target.value)} className={inputCls(!!errors.city)} />
                     </Field>
-                    <Field id="ck-uf" label="Estado" error={errors.state}>
+                    <Field id="ck-uf" label="Estado" required error={errors.state}>
                       <Input id="ck-uf" value={uf} maxLength={2} placeholder="UF" onChange={(e) => setUf(e.target.value.toUpperCase())} className={inputCls(!!errors.state)} />
                     </Field>
                   </div>
