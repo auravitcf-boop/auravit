@@ -454,7 +454,6 @@ function CheckoutPage() {
       } else {
         // Aba bloqueada pelo navegador: oferece o link na própria tela
         setPendingWaUrl(url);
-        cartStorage.set({});
       }
     } catch (e: any) {
       console.error("Checkout error:", e);
