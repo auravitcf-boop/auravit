@@ -106,6 +106,8 @@ function CheckoutPage() {
 
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Errors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [pendingWaUrl, setPendingWaUrl] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
