@@ -806,6 +806,19 @@ function CheckoutPage() {
 
                 <div className="mt-5 rounded-2xl bg-[#f6f8fa] p-5">{summaryRows}</div>
 
+                <ErrorBanner show={!!submitError} message={submitError ?? ""} />
+                {pendingWaUrl && (
+                  <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
+                    <p className="font-semibold">Pedido criado com sucesso!</p>
+                    <p className="mt-1">O navegador bloqueou a abertura automática do WhatsApp.</p>
+                    <Button asChild className="mt-3 h-10 w-full rounded-full bg-emerald-600 text-[13px] font-bold text-white hover:bg-emerald-700">
+                      <a href={pendingWaUrl} target="_blank" rel="noreferrer" onClick={() => { cartStorage.set({}); }}>
+                        <MessageCircle className="mr-2 h-4 w-4" /> Abrir WhatsApp
+                      </a>
+                    </Button>
+                  </div>
+                )}
+
                 <div className="mt-8 space-y-3">
                   {!session && !authLoading ? (
                     <Button onClick={() => navigate({ to: "/auth" })} variant="outline" className="h-13 w-full rounded-full text-[15px] font-semibold">
