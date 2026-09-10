@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   Bike,
   Check,
@@ -863,13 +864,30 @@ function FootNote({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Field({ id, label, hint, error, children }: {
-  id: string; label: string; hint?: string; error?: string; children: React.ReactNode;
+function ErrorBanner({ show, message }: { show: boolean; message: string }) {
+  if (!show) return null;
+  return (
+    <div
+      role="alert"
+      className="mt-5 flex items-start gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive animate-in fade-in duration-200"
+    >
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+function Field({ id, label, hint, error, required, children }: {
+  id: string; label: string; hint?: string; error?: string; required?: boolean; children: React.ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="text-[13px] font-semibold text-foreground">{label}</Label>
+        <Label htmlFor={id} className="text-[13px] font-semibold text-foreground">
+          {label}
+          {required && <span className="ml-0.5 text-destructive" aria-hidden>*</span>}
+        </Label>
+        {!required && !hint && <span className="text-[11px] text-muted-foreground">Opcional</span>}
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
