@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tan
 import { useEffect, useState } from "react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
-  AlarmClock, Activity, BarChart3, FolderTree, LogOut, Package,
+  AlarmClock, Activity, BarChart3, Calculator, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
   ChevronRight, PanelLeft, PanelLeftClose,
 } from "lucide-react";
@@ -21,7 +21,7 @@ import {
 } from "@/hooks/useDb";
 type AdminTab =
   | "dashboard" | "operation" | "clients" | "products"
-  | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "settings";
+  | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "feeCalculator" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -47,6 +47,7 @@ export const TAB_PATH: Record<Tab, string> = {
   followups: "/admin/follow-ups",
   expenses: "/admin/despesas",
   comparator: "/admin/comparador",
+  feeCalculator: "/admin/calculadora",
   settings: "/admin/configuracoes",
 };
 
@@ -71,6 +72,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
     { id: "comparator", label: "Comparador", icon: Scale },
+    { id: "feeCalculator", label: "Calculadora de Taxas", icon: Calculator },
   ]},
   { group: "Comercial", items: [
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
@@ -93,6 +95,7 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos programados para reengajar clientes no momento certo." },
   expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento do mês." },
   comparator:{ eyebrow: "Financeiro",  title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros para achar a melhor combinação." },
+  feeCalculator: { eyebrow: "Financeiro", title: "Calculadora de Taxas", subtitle: "Informe quanto quer receber e veja o valor a cobrar do cliente de 1x a 12x." },
   settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Taxas de parcelamento e cálculo de entrega por KM ou região." },
 };
 
