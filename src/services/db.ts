@@ -4,6 +4,7 @@ import type {
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 import { digitsOnly } from "@/utils/format";
+import type { CustomFollowUp } from "@/utils/customFollowUps";
 
 
 export type Favorite = { id: string; productId: string; createdAt: number };
@@ -583,6 +584,46 @@ export async function updateOrderStatus(id: string, status: Order["status"]) {
 
 export async function updateOrderFollowUp(id: string, done: boolean) {
   const { error } = await supabase.from("orders").update({ follow_up_done: done }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function listCustomFollowUps(): Promise<CustomFollowUp[]> {
+  const { data, error } = await supabase.from("custom_follow_ups").select("*").order("due_at");
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    clientId: r.client_id,
+    clientName: r.client_name,
+    clientPhone: r.client_phone,
+    dueAt: new Date(r.due_at).getTime(),
+    note: r.note ?? undefined,
+    templateId: r.template_id ?? undefined,
+    done: r.done,
+    createdAt: new Date(r.created_at).getTime(),
+  }));
+}
+
+export async function upsertCustomFollowUp(f: CustomFollowUp): Promise<void> {
+  const { error } = await supabase.from("custom_follow_ups").upsert({
+    id: f.id,
+    client_id: f.clientId ?? null,
+    client_name: f.clientName.trim(),
+    client_phone: digitsOnly(f.clientPhone),
+    due_at: new Date(f.dueAt).toISOString(),
+    note: f.note?.trim() || null,
+    template_id: f.templateId || null,
+    done: !!f.done,
+  });
+  if (error) throw error;
+}
+
+export async function deleteCustomFollowUp(id: string): Promise<void> {
+  const { error } = await supabase.from("custom_follow_ups").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function updateCustomFollowUpDone(id: string, done: boolean): Promise<void> {
+  const { error } = await supabase.from("custom_follow_ups").update({ done }).eq("id", id);
   if (error) throw error;
 }
 
