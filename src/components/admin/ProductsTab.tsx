@@ -360,7 +360,7 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content max-w-4xl overflow-hidden border border-border bg-card p-0 shadow-2xl rounded-2xl">
+        <DialogContent className="admin-shell-content flex max-h-[92svh] max-w-4xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border border-border bg-card p-0 shadow-2xl rounded-2xl">
           <DialogHeader className="border-b border-border/40 bg-card/50 backdrop-blur-xl p-5 sm:p-8">
             <div className="flex items-center justify-between">
               <DialogTitle className="flex items-center gap-4 text-2xl font-bold tracking-tight text-foreground">
@@ -372,7 +372,7 @@ export function ProductsTab() {
             </div>
           </DialogHeader>
 
-          <div className="max-h-[75vh] overflow-y-auto px-10 py-10 space-y-12 custom-scrollbar">
+          <div className="min-h-0 overflow-y-auto px-6 py-8 sm:px-10 sm:py-10 space-y-12 custom-scrollbar">
             {/* INFORMAÇÕES BÁSICAS */}
             <div className="space-y-6">
               <div className="flex items-center gap-3 border-b border-border/40 pb-4">
@@ -441,9 +441,19 @@ export function ProductsTab() {
                     <ShoppingBag className="h-4 w-4 text-primary" />
                     <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Venda por Caixa (Padrão)</h4>
                   </div>
-                  <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
                     <MoneyField label="Custo da Caixa (R$)" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
                     <MoneyField label="Preço de Venda (R$)" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Quantidade por Caixa</Label>
+                      <Input
+                        value={form.unitsPerBox}
+                        onChange={(e) => updateBoxCost({ unitsPerBox: e.target.value.replace(/[^0-9]/g, "") })}
+                        inputMode="numeric"
+                        placeholder="Ex: 4"
+                        className="h-12 bg-card border-border/60 text-sm font-bold rounded-xl focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
+                      />
+                    </div>
                   </div>
                 </div>
                 
@@ -538,7 +548,7 @@ export function ProductsTab() {
             </div>
           </div>
 
-          <DialogFooter className="border-t border-border/40 p-8 flex flex-wrap justify-between items-center gap-6 bg-card/50 backdrop-blur-xl">
+          <DialogFooter className="shrink-0 border-t border-border/40 p-5 sm:p-8 flex flex-wrap justify-between items-center gap-4 sm:gap-6 bg-card/95 backdrop-blur-xl">
             <Button 
               variant="ghost" 
               onClick={() => setOpen(false)} 

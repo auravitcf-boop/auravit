@@ -241,9 +241,9 @@ export function ClientsTab() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content bg-card border-border max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
-          <div className="flex max-h-[92vh] flex-col">
+          <div className="flex max-h-[92vh] min-h-0 flex-col">
             <DialogHeader className="sticky top-0 z-10 border-b border-border bg-card px-6 py-5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50">
                     <User className="h-5 w-5 text-muted-foreground" />
@@ -253,13 +253,10 @@ export function ClientsTab() {
                     <p className="mt-0.5 text-xs text-muted-foreground">Cadastre todas as informações de contato e endereço</p>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setOpen(false)} className="rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground">
-                  <X className="h-4 w-4" />
-                </Button>
               </div>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto bg-card px-6 py-8">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-card px-6 py-8 pb-10 custom-scrollbar">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
                 <Section title="Dados Pessoais" description="Informações de identificação básica">
