@@ -124,6 +124,18 @@ export type Order = {
   delivererName?: string | null;
   paymentReceived?: boolean;
   paymentMethod?: PaymentMethod | null;
+  installments?: number | null;
+  deliveryType?: "standard" | "motoboy" | null;
+  clientEmail?: string;
+  clientCpf?: string;
+  deliveryCep?: string;
+  deliveryStreet?: string;
+  deliveryNumber?: string;
+  deliveryComplement?: string;
+  deliveryNeighborhood?: string;
+  deliveryCity?: string;
+  deliveryState?: string;
+  deliveryReference?: string;
   statusHistory?: OrderStatusHistory[];
   whatsapp_template?: string | null;
   secureToken?: string;
@@ -140,11 +152,12 @@ export type Deliverer = {
 };
 
 
-export type PaymentMethod = "pix" | "cartao";
+export type PaymentMethod = "pix" | "cartao" | "dinheiro";
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   pix: "Pix",
   cartao: "Crédito",
+  dinheiro: "Dinheiro",
 };
 
 export type Expense = {

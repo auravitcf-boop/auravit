@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tan
 import { useEffect, useState } from "react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
-  AlarmClock, Activity, BarChart3, Calculator, FolderTree, LogOut, Package,
+  AlarmClock, BarChart3, Calculator, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
   ChevronRight, PanelLeft, PanelLeftClose,
 } from "lucide-react";
@@ -20,7 +20,7 @@ import {
   useProducts, useClients, useOrders, useCategories, useExpenses,
 } from "@/hooks/useDb";
 type AdminTab =
-  | "dashboard" | "operation" | "clients" | "products"
+  | "dashboard" | "clients" | "products"
   | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "feeCalculator" | "settings";
 
 export const Route = createFileRoute("/admin")({
@@ -38,7 +38,6 @@ type Tab = AdminTab;
 /** Cada seção do admin tem sua própria URL. */
 export const TAB_PATH: Record<Tab, string> = {
   dashboard: "/admin",
-  operation: "/admin/operacao",
   orders: "/admin/pedidos",
   clients: "/admin/clientes",
   products: "/admin/produtos",
@@ -58,7 +57,6 @@ const PATH_TAB: Record<string, Tab> = Object.fromEntries(
 const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
   { group: "Operacional", items: [
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
-    { id: "operation", label: "Operação do Dia", icon: Activity },
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
   ]},
   { group: "Gestão", items: [
@@ -86,7 +84,6 @@ const NAV_ICON_SLOT = "flex h-10 w-10 shrink-0 items-center justify-center";
 
 export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: { eyebrow: "Visão geral", title: "Dashboard", subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje." },
-  operation: { eyebrow: "Visão geral", title: "Operação do Dia", subtitle: "Acompanhe em tempo real os pedidos, entregadores e pagamentos de hoje." },
   products:  { eyebrow: "Catálogo",    title: "Produtos", subtitle: "Cadastre pelo preço da caixa; a ampola é opcional e você pode ativar se desejar fracionar." },
   categories:{ eyebrow: "Catálogo",    title: "Categorias", subtitle: "Agrupe o catálogo para facilitar a busca na loja e no admin." },
   clients:   { eyebrow: "Vendas",      title: "Clientes", subtitle: "Base de contatos com histórico de pedidos e WhatsApp." },
@@ -240,7 +237,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: cats = [] } = useCategories();
   const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, operation: null, followups: null, comparator: null, feeCalculator: null, settings: null, routes: null,
+    dashboard: null, followups: null, comparator: null, feeCalculator: null, settings: null, routes: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,

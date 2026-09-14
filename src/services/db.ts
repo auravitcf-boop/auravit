@@ -24,6 +24,7 @@ export type AppSettings = {
   feeCredit12x: number;
   feeDebit: number;
   whatsappTemplate: string | null;
+  orderLinkTemplate: string | null;
   updatedAt: string | null;
 };
 
@@ -172,6 +173,18 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     delivererName: r.deliverers?.name ?? null,
     paymentReceived: !!r.payment_received,
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
+    installments: r.installments ?? null,
+    deliveryType: r.delivery_type ?? null,
+    clientEmail: r.client_email ?? "",
+    clientCpf: r.client_cpf ?? "",
+    deliveryCep: r.delivery_cep ?? "",
+    deliveryStreet: r.delivery_street ?? "",
+    deliveryNumber: r.delivery_number ?? "",
+    deliveryComplement: r.delivery_complement ?? "",
+    deliveryNeighborhood: r.delivery_neighborhood ?? "",
+    deliveryCity: r.delivery_city ?? "",
+    deliveryState: r.delivery_state ?? "",
+    deliveryReference: r.delivery_reference ?? "",
     statusHistory: history,
     whatsapp_template: r.whatsapp_template ?? null,
     secureToken: r.secure_token,
@@ -467,6 +480,18 @@ export type OrderInput = {
   status?: Order["status"];
   notes?: string;
   paymentMethod?: PaymentMethod | null;
+  installments?: number | null;
+  deliveryType?: "standard" | "motoboy" | null;
+  clientEmail?: string;
+  clientCpf?: string;
+  deliveryCep?: string;
+  deliveryStreet?: string;
+  deliveryNumber?: string;
+  deliveryComplement?: string;
+  deliveryNeighborhood?: string;
+  deliveryCity?: string;
+  deliveryState?: string;
+  deliveryReference?: string;
   createdAt?: number | null;
   deliveryDate?: string | null;
   whatsapp_template?: string | null;
@@ -498,6 +523,18 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
+    installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
+    delivery_type: input.deliveryType ?? null,
+    client_email: input.clientEmail ?? "",
+    client_cpf: input.clientCpf ?? "",
+    delivery_cep: input.deliveryCep ?? "",
+    delivery_street: input.deliveryStreet ?? "",
+    delivery_number: input.deliveryNumber ?? "",
+    delivery_complement: input.deliveryComplement ?? "",
+    delivery_neighborhood: input.deliveryNeighborhood ?? "",
+    delivery_city: input.deliveryCity ?? "",
+    delivery_state: input.deliveryState ?? "",
+    delivery_reference: input.deliveryReference ?? "",
     delivery_date: input.deliveryDate ?? null,
     whatsapp_template: (await getAppSettings()).whatsappTemplate,
     origin: input.origin ?? 'site',
@@ -577,6 +614,18 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     delivery_fee: deliveryFee,
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
+    installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
+    delivery_type: input.deliveryType ?? null,
+    client_email: input.clientEmail ?? "",
+    client_cpf: input.clientCpf ?? "",
+    delivery_cep: input.deliveryCep ?? "",
+    delivery_street: input.deliveryStreet ?? "",
+    delivery_number: input.deliveryNumber ?? "",
+    delivery_complement: input.deliveryComplement ?? "",
+    delivery_neighborhood: input.deliveryNeighborhood ?? "",
+    delivery_city: input.deliveryCity ?? "",
+    delivery_state: input.deliveryState ?? "",
+    delivery_reference: input.deliveryReference ?? "",
     delivery_date: input.deliveryDate ?? null,
     origin: input.origin ?? 'site',
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
@@ -847,6 +896,7 @@ export async function getAppSettings(): Promise<AppSettings> {
     feeCredit12x: Number(d.fee_credit_12x ?? 0),
     feeDebit: Number(d.fee_debit ?? 0),
     whatsappTemplate: d.whatsapp_template ?? null,
+    orderLinkTemplate: d.order_link_template ?? null,
     updatedAt: d.updated_at,
   };
 }
@@ -867,6 +917,7 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.feeCredit12x !== undefined) row.fee_credit_12x = patch.feeCredit12x;
   if (patch.feeDebit !== undefined) row.fee_debit = patch.feeDebit;
   if (patch.whatsappTemplate !== undefined) row.whatsapp_template = patch.whatsappTemplate;
+  if (patch.orderLinkTemplate !== undefined) row.order_link_template = patch.orderLinkTemplate;
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;
