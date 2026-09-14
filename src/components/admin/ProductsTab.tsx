@@ -360,7 +360,7 @@ export function ProductsTab() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content flex max-h-[92svh] max-w-4xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border border-border bg-card p-0 shadow-2xl rounded-2xl">
+        <DialogContent className="admin-shell-content grid max-h-[92svh] max-w-4xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden border border-border bg-card p-0 shadow-2xl rounded-2xl">
           <DialogHeader className="border-b border-border/40 bg-card/50 backdrop-blur-xl p-5 sm:p-8">
             <div className="flex items-center justify-between">
               <DialogTitle className="flex items-center gap-4 text-2xl font-bold tracking-tight text-foreground">
