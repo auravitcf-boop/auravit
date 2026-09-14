@@ -34,6 +34,7 @@ import {
 import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
+import { calculateCreditCharge } from "@/utils/payment-fees";
 import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAppSettings } from "@/hooks/useDb";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -242,25 +243,19 @@ function CheckoutPage() {
   const total = subtotal + shipping;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
-  const feeRateFor = (n: number) => {
-    const rate = Number((appSettings as any)?.[`feeCredit${n}x`] ?? 0);
-    return Number.isFinite(rate) ? rate : 0;
-  };
-  const creditFeeRate = useMemo(() => feeRateFor(installments), [appSettings, installments]);
-
   const isCredit = paymentMethod === "cartao";
-  const payableTotal = useMemo(() => {
-    if (!isCredit || creditFeeRate <= 0) return total;
-    return total / (1 - creditFeeRate / 100);
-  }, [isCredit, creditFeeRate, total]);
-  const creditSurcharge = Math.max(0, payableTotal - total);
-  const installmentValue = payableTotal / Math.max(1, installments);
+  const selectedCreditCharge = useMemo(
+    () => calculateCreditCharge(total, installments, appSettings as unknown as Record<string, unknown>),
+    [appSettings, installments, total],
+  );
+  const payableTotal = isCredit ? selectedCreditCharge.charge : total;
+  const creditSurcharge = isCredit ? selectedCreditCharge.feeAmount : 0;
+  const installmentValue = isCredit ? selectedCreditCharge.perInstallment : total;
 
   /** Simulação de parcelas com a taxa da operadora configurada em Configurações → Taxas. */
   const priceFor = (n: number) => {
-    const rate = feeRateFor(n);
-    const t = rate > 0 ? total / (1 - rate / 100) : total;
-    return { rate, totalWithFee: t, perInstallment: t / n };
+    const result = calculateCreditCharge(total, n, appSettings as unknown as Record<string, unknown>);
+    return { rate: result.rate, totalWithFee: result.charge, perInstallment: result.perInstallment };
   };
 
   const shippingLabel = shippingMethod === "motoboy" ? "Entrega por motoboy" : "Envio por transportadora";
