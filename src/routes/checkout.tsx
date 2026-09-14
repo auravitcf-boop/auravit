@@ -368,20 +368,6 @@ function CheckoutPage() {
         state: parsed.data.state,
       });
 
-      const address =
-        `${parsed.data.street}, ${parsed.data.number}` +
-        `${parsed.data.complement ? ` - ${parsed.data.complement}` : ""}` +
-        ` - ${parsed.data.district}, ${parsed.data.city}/${parsed.data.state} - CEP ${parsed.data.cep}` +
-        `${parsed.data.reference ? ` (Ref.: ${parsed.data.reference})` : ""}`;
-
-      const notes = [
-        `E-mail: ${parsed.data.email}`,
-        `CPF: ${parsed.data.cpf}`,
-        `Endereço: ${address}`,
-        `Frete: ${shippingMethod === "motoboy" ? "🏍️ Motoboy" : "📦 Padrão"} (${shippingPriceLabel})`,
-        ...(isCredit && creditSurcharge > 0 ? [`Acréscimo cartão (${installments}x): ${brl(creditSurcharge)}`, `Total no crédito: ${brl(payableTotal)}`] : []),
-      ].join("\n");
-
       const created = await createOrder({
         clientId: client.id,
         clientName: parsed.data.name,
@@ -389,9 +375,21 @@ function CheckoutPage() {
         discountType: "none",
         discountValue: 0,
         deliveryFee: shipping,
-        notes,
+        notes: "",
         status: "confirmed",
         paymentMethod: paymentMethod === "cartao" ? "cartao" : (paymentMethod as any),
+        installments: isCredit ? installments : null,
+        deliveryType: shippingMethod,
+        clientEmail: parsed.data.email,
+        clientCpf: parsed.data.cpf,
+        deliveryCep: parsed.data.cep,
+        deliveryStreet: parsed.data.street,
+        deliveryNumber: parsed.data.number,
+        deliveryComplement: parsed.data.complement ?? "",
+        deliveryNeighborhood: parsed.data.district,
+        deliveryCity: parsed.data.city,
+        deliveryState: parsed.data.state,
+        deliveryReference: parsed.data.reference ?? "",
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
           return {

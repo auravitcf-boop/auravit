@@ -30,7 +30,7 @@ const schema = z.object({
   quantity: z.number().positive("Quantidade inválida"),
   unitValue: z.number().nonnegative("Valor inválido"),
   supplier: z.string().trim().max(120).optional().transform((v) => v ?? ""),
-  paymentMethod: z.enum(["pix", "cartao"]),
+  paymentMethod: z.enum(["pix", "cartao", "dinheiro"]),
   purchasedAt: z.string().min(1),
   notes: z.string().max(400).optional().transform((v) => v ?? ""),
 });
