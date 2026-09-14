@@ -52,6 +52,7 @@ import { buildOrderLink } from "@/lib/public-url";
 const STATUSES: OrderStatus[] = [
   "pending", "waiting_client", "confirmed", "delivering", "delivered", "cancelled",
 ];
+const FILTER_STATUSES = STATUSES.filter((status) => status !== "pending");
 const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
@@ -227,7 +228,7 @@ export function OrdersTab() {
             className="h-10 border-[#292e33] bg-[#202428] text-[#f5f7f8] placeholder:text-[#8d99a6]/40 focus:ring-2 focus:ring-[#0870C9]/20 pl-10 text-sm rounded-lg transition-all" />
         </div>
         <div className="-mx-1 flex w-full items-center gap-2 overflow-x-auto px-1 pb-1 custom-scrollbar sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
-          {(["all", ...STATUSES] as const).map((s) => (
+          {(["all", ...FILTER_STATUSES] as const).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
               className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3 text-[10.5px] font-bold uppercase tracking-widest transition-all sm:px-4 ${
                 filter === s ? "bg-[#171a1d] text-[#f5f7f8] border border-[#0870C9]"
