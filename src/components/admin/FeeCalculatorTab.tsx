@@ -73,10 +73,11 @@ export function FeeCalculatorTab() {
         </div>
 
         <div className="mt-6 max-w-xs">
-          <Label className="text-[13px] font-medium text-foreground">Valor que você quer receber</Label>
+          <Label htmlFor="net-value" className="text-[13px] font-medium text-foreground">Valor que você quer receber</Label>
           <div className="relative mt-2">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">R$</span>
             <Input
+              id="net-value"
               type="text"
               inputMode="decimal"
               placeholder="0,00"
