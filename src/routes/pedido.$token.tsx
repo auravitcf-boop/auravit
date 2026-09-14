@@ -20,6 +20,15 @@ import { useAppSettings, useProducts } from '@/hooks/useDb';
 
 
 export const Route = createFileRoute('/pedido/$token')({
+  head: () => ({ meta: [
+    { title: 'Confirmar pedido — Auravit' },
+    { name: 'description', content: 'Confira seu pedido, informe os dados de entrega e escolha o pagamento.' },
+    { property: 'og:title', content: 'Confirmar pedido — Auravit' },
+    { property: 'og:description', content: 'Confira seu pedido, informe os dados de entrega e escolha o pagamento.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary' },
+    { name: 'robots', content: 'noindex, nofollow' },
+  ] }),
   component: OrderLinkPage,
 });
 
@@ -89,7 +98,7 @@ function OrderLinkPage() {
     if (!order || !isCredit || !settings) return 0;
     const feeKey = `feeCredit${installments}x` as keyof typeof settings;
     const fee = Number(settings[feeKey] ?? 0);
-    return (order.total * (1 + fee / 100)) / installments;
+    return (fee >= 100 ? order.total : order.total / (1 - fee / 100)) / installments;
   }, [order, isCredit, settings, installments]);
 
   if (loading) {
@@ -416,7 +425,7 @@ function OrderLinkPage() {
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
                           const feeKey = `feeCredit${n}x` as keyof typeof settings;
                           const fee = Number(settings[feeKey] ?? 0);
-                          const parcelTotal = (order.total * (1 + fee / 100)) / n;
+                          const parcelTotal = (fee >= 100 ? order.total : order.total / (1 - fee / 100)) / n;
                           const label = n === 1 ? "À vista" : `${n}x`;
                           return (
                             <SelectItem key={n} value={String(n)} className="text-sm">
