@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus, X, Check, MapPin, Building, Mail, Phone, User, MoreVertical } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus, Check, MapPin, Building, Mail, Phone, User, MoreVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
