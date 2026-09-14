@@ -425,6 +425,11 @@ function CheckoutPage() {
           .replace(/{taxa_cartao}/g, isCredit && creditSurcharge > 0 ? brl(creditSurcharge) : brl(0))
           .replace(/{forma_de_pagamento}/g, paymentLabel);
       } else {
+        const address =
+          `${parsed.data.street}, ${parsed.data.number}` +
+          `${parsed.data.complement ? ` - ${parsed.data.complement}` : ""}` +
+          ` - ${parsed.data.district}, ${parsed.data.city}/${parsed.data.state} - CEP ${parsed.data.cep}` +
+          `${parsed.data.reference ? ` (Ref.: ${parsed.data.reference})` : ""}`;
         message = [
           "Quero finalizar meu pedido! 🛍️",
           "",

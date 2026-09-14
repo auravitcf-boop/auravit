@@ -108,26 +108,36 @@ export function OrderLinkDialog({
                 <div className="flex items-center justify-end">
                   {editingTemplate ? (
                     <div className="flex items-center gap-1">
-                      <button
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={cancelEditTemplate}
-                        className="text-[11px] font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-md hover:bg-accent"
+                        className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
                       >
                         Cancelar
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={persistTemplate}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-primary/80 px-2 py-1 rounded-md hover:bg-primary/10"
+                        disabled={update.isPending}
+                        className="h-8 text-[11px] font-semibold text-primary hover:text-primary"
                       >
                         <Save className="h-3 w-3" /> Salvar
-                      </button>
+                      </Button>
                     </div>
                   ) : (
-                    <button
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => { setDraftTemplate(template); setEditingTemplate(true); }}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:underline"
+                      className="h-8 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
                     >
                       <Pencil className="h-3 w-3" /> Editar modelo
-                    </button>
+                    </Button>
                   )}
                 </div>
 
