@@ -10,7 +10,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client } from "@/types";
+import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client, PaymentMethod } from "@/types";
 import type { OrderInput } from "@/services/db";
 import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
@@ -49,7 +49,7 @@ import { buildOrderLink } from "@/lib/public-url";
 
 
 const STATUSES: OrderStatus[] = [
-  "pending", "confirmed", "delivering", "delivered", "cancelled",
+  "pending", "waiting_client", "confirmed", "delivering", "delivered", "cancelled",
 ];
 const LABEL = ORDER_STATUS_LABEL;
 
@@ -193,16 +193,19 @@ export function OrdersTab() {
   }, [orders, filter, q]);
 
   const groupedOrders = useMemo(() => {
-    const groups: Record<string, Order[]> = {};
+    const groups: Record<string, { label: string; orders: Order[]; current: boolean }> = {};
+    const now = new Date();
     filtered.forEach((o) => {
       const date = new Date(o.createdAt);
-      const startOfWeek = new Date(date);
-      startOfWeek.setDate(date.getDate() - date.getDay());
-      const weekLabel = `Semana de ${startOfWeek.toLocaleDateString("pt-BR")}`;
-      if (!groups[weekLabel]) groups[weekLabel] = [];
-      groups[weekLabel].push(o);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      if (!groups[key]) groups[key] = {
+        label: date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+        orders: [],
+        current: date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth(),
+      };
+      groups[key].orders.push(o);
     });
-    return groups;
+    return Object.entries(groups).sort(([a], [b]) => b.localeCompare(a));
   }, [filtered]);
 
   const confirmDelete = async () => {
@@ -245,15 +248,17 @@ export function OrdersTab() {
         <div className="surface p-8 sm:p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
       ) : (
         <div className="space-y-8">
-          {Object.entries(groupedOrders).map(([week, weekOrders]) => (
-            <div key={week} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-border/50" />
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{week}</h3>
-                <div className="h-px flex-1 bg-border/50" />
-              </div>
+          {groupedOrders.map(([monthKey, group]) => (
+            <details key={monthKey} open={group.current} className="group/month space-y-4 rounded-xl border border-[#292e33] bg-[#14171a] p-3 sm:p-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 py-2 text-[#f5f7f8]">
+                <div>
+                  <h3 className="text-sm font-bold capitalize">{group.current ? `Mês atual · ${group.label}` : `Arquivo · ${group.label}`}</h3>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8d99a6]">{group.orders.length} pedidos · {brl(group.orders.reduce((sum, order) => sum + order.total, 0))}</p>
+                </div>
+                <ChevronDown className="h-4 w-4 text-[#8d99a6] transition-transform group-open/month:rotate-180" />
+              </summary>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {weekOrders.map((o) => {
+                {group.orders.map((o) => {
                   const open = expanded === o.id;
                   const { profit, margin } = computeOrderProfit(o, products);
                   const profitTone = "text-white/60";
@@ -297,7 +302,7 @@ export function OrdersTab() {
                               className="h-9 w-9 shrink-0 rounded-lg bg-[#202428] text-[#8d99a6] hover:text-[#36d98b] hover:bg-[#36d98b]/10 transition-all border border-[#292e33]"
                             />
                             <OrderMessageDropdown order={o} />
-                            {o.status === 'pending' && o.secureToken && (
+                            {o.origin === "link" && o.secureToken && (
                               <button
                                 onClick={async () => {
                                   const url = buildOrderLink(o.secureToken!);
@@ -337,7 +342,7 @@ export function OrdersTab() {
                   );
                 })}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
       )}
@@ -586,6 +591,9 @@ function OrderFormDialog({
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
   const [deliveryDate, setDeliveryDate] = useState<string>("");
   const [createViaLink, setCreateViaLink] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
+  const [installments, setInstallments] = useState(1);
+  const { data: appSettings } = useAppSettings();
 
 
 
@@ -603,6 +611,7 @@ function OrderFormDialog({
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
     setCreateViaLink(false);
+    setPaymentMethod("pix"); setInstallments(1);
   };
 
 
@@ -623,6 +632,20 @@ function OrderFormDialog({
       setNotes(initial.notes ?? "");
       setOrderDate(toLocalDateTimeInput(new Date(initial.createdAt)));
       setDeliveryDate(initial.deliveryDate ?? "");
+      setPaymentMethod(initial.paymentMethod ?? "pix");
+      setInstallments(initial.installments ?? 1);
+      setDeliveryType(initial.deliveryType ?? "standard");
+      const linkedClient = clients.find((c) => c.id === initial.clientId);
+      setEmail(initial.clientEmail || linkedClient?.email || "");
+      setCpf(initial.clientCpf || linkedClient?.cpf || "");
+      setCep(initial.deliveryCep || linkedClient?.cep || "");
+      setStreet(initial.deliveryStreet || linkedClient?.street || "");
+      setNumber(initial.deliveryNumber || linkedClient?.number || "");
+      setComplement(initial.deliveryComplement || linkedClient?.complement || "");
+      setReference(initial.deliveryReference || linkedClient?.reference || "");
+      setNeighborhood(initial.deliveryNeighborhood || linkedClient?.neighborhood || "");
+      setCity(initial.deliveryCity || linkedClient?.city || "");
+      setState(initial.deliveryState || linkedClient?.state || "");
 
 
     } else {
@@ -772,6 +795,10 @@ function OrderFormDialog({
         city: city?.trim() || "",
         state: state?.trim() || "",
       } as any);
+      if (savedClient.existed && !clientId) {
+        toast.info(`Cliente já cadastrado como ${savedClient.name}. O cadastro existente será utilizado.`);
+        setClientId(savedClient.id);
+      }
 
       const payload: OrderInput = {
         clientId: savedClient?.id ?? clientId ?? null,
@@ -783,12 +810,20 @@ function OrderFormDialog({
         deliveryFee,
         status: createViaLink ? "waiting_client" : status,
         origin: createViaLink ? "link" : "site",
-        notes: [
-          deliveryType === "motoboy" ? "Entrega: 🏍️ Motoboy" : "Entrega: 🚚 Transportadora",
-          complement?.trim() ? `Complemento: ${complement.trim()}` : "",
-          reference?.trim() ? `Referência: ${reference.trim()}` : "",
-          notes?.trim()
-        ].filter(Boolean).join("\n"),
+        notes: notes?.trim() || "",
+        paymentMethod: createViaLink ? null : paymentMethod,
+        installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
+        deliveryType,
+        clientEmail: email.trim(),
+        clientCpf: digitsOnly(cpf),
+        deliveryCep: digitsOnly(cep),
+        deliveryStreet: street.trim(),
+        deliveryNumber: number.trim(),
+        deliveryComplement: complement.trim(),
+        deliveryNeighborhood: neighborhood.trim(),
+        deliveryCity: city.trim(),
+        deliveryState: state.trim(),
+        deliveryReference: reference.trim(),
         createdAt: parseDateInput(orderDate, new Date()),
         deliveryDate: deliveryDate || null,
       };
@@ -1196,6 +1231,33 @@ function OrderFormDialog({
                             className="h-24 bg-[#202428] border-[#292e33] text-[#f5f7f8] transition-all focus:bg-[#202428]/80 resize-none" 
                           />
                         </div>
+
+                        {!createViaLink && (
+                          <div className="space-y-3 rounded-xl border border-[#292e33] bg-[#171a1d] p-4">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Forma de pagamento</Label>
+                            <div className="grid grid-cols-3 gap-2">
+                              {(["pix", "cartao", "dinheiro"] as PaymentMethod[]).map((method) => (
+                                <Button key={method} type="button" variant={paymentMethod === method ? "default" : "outline"} onClick={() => setPaymentMethod(method)}>
+                                  {method === "pix" ? "Pix" : method === "cartao" ? "Cartão" : "Dinheiro"}
+                                </Button>
+                              ))}
+                            </div>
+                            {paymentMethod === "cartao" && (
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
+                                  const rate = Number((appSettings as any)?.[`feeCredit${count}x`] ?? 0);
+                                  const charge = rate >= 100 ? totals.total : totals.total / (1 - rate / 100);
+                                  return (
+                                    <Button key={count} type="button" variant={installments === count ? "default" : "outline"} className="h-auto flex-col py-2" onClick={() => setInstallments(count)}>
+                                      <span>{count}x de {brl(charge / count)}</span>
+                                      <span className="text-[9px] opacity-70">Cobrar {brl(charge)}</span>
+                                    </Button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
