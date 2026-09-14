@@ -45,6 +45,7 @@ import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderForm } from "./OrderForm";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import { OrderSummaryDialog } from "./OrderSummaryDialog";
+import { buildOrderLink } from "@/lib/public-url";
 
 
 const STATUSES: OrderStatus[] = [
