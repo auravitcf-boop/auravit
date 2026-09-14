@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { Calculator, CreditCard } from "lucide-react";
+import { AlertCircle, Calculator, CreditCard, Loader2, RotateCcw } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppSettings } from "@/hooks/useDb";
@@ -8,26 +9,53 @@ import { brl } from "@/utils/format";
 
 const INSTALLMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
+function parseCurrency(value: string) {
+  const sanitized = value.replace(/[^\d,.]/g, "");
+  if (!sanitized) return 0;
+
+  const lastComma = sanitized.lastIndexOf(",");
+  const lastDot = sanitized.lastIndexOf(".");
+  const decimalSeparator = lastComma > lastDot ? "," : ".";
+  const separatorIndex = sanitized.lastIndexOf(decimalSeparator);
+  const hasDecimalSeparator = separatorIndex >= 0;
+  const integerPart = hasDecimalSeparator ? sanitized.slice(0, separatorIndex) : sanitized;
+  const decimalPart = hasDecimalSeparator ? sanitized.slice(separatorIndex + 1) : "";
+  const normalized = `${integerPart.replace(/\D/g, "")}.${decimalPart.replace(/\D/g, "").slice(0, 2)}`;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatCurrencyInput(value: number) {
+  return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 export function FeeCalculatorTab() {
-  const { data: appSettings } = useAppSettings();
+  const { data: appSettings, isLoading, isError, refetch } = useAppSettings();
   const [net, setNet] = useState<string>("");
 
-  const netValue = Number(String(net).replace(",", ".")) || 0;
+  const netValue = parseCurrency(net);
+  const hasValue = netValue > 0;
 
   const rows = useMemo(() => {
+    if (!appSettings || !hasValue) return [];
+
     return INSTALLMENTS.map((n) => {
-      const fee = Number((appSettings as any)?.[`feeCredit${n}x`] ?? 0);
+      const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
+      const configuredFee = Number(appSettings[feeKey] ?? 0);
+      const fee = Number.isFinite(configuredFee) ? configuredFee : 0;
       const factor = 1 - fee / 100;
-      const charge = factor > 0 ? netValue / factor : 0;
+      const isValid = factor > 0;
+      const charge = isValid ? netValue / factor : 0;
       return {
         n,
         fee,
+        isValid,
         charge,
         perInstallment: charge / n,
         feeAmount: charge - netValue,
       };
     });
-  }, [appSettings, netValue]);
+  }, [appSettings, hasValue, netValue]);
 
   return (
     <div className="flex flex-col gap-6 max-w-4xl mx-auto">
@@ -49,16 +77,21 @@ export function FeeCalculatorTab() {
           <div className="relative mt-2">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">R$</span>
             <Input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
               inputMode="decimal"
               placeholder="0,00"
               value={net}
-              onChange={(e) => setNet(e.target.value)}
+              onChange={(e) => setNet(e.target.value.replace(/[^\d,.]/g, ""))}
+              onBlur={() => {
+                if (hasValue) setNet(formatCurrencyInput(netValue));
+              }}
+              aria-describedby="net-value-hint"
               className="bg-muted/30 border-border pl-9 text-right text-foreground focus:border-primary rounded-md"
             />
           </div>
+          <p id="net-value-hint" className="mt-2 text-[11px] text-muted-foreground">
+            Valor líquido que deve restar após o desconto da taxa.
+          </p>
         </div>
       </div>
 
@@ -68,25 +101,56 @@ export function FeeCalculatorTab() {
           <span className="text-sm font-semibold text-foreground">Valor a cobrar do cliente</span>
         </div>
 
-        <div className="divide-y divide-border/50">
-          {rows.map((r) => (
-            <div key={r.n} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
-              <div className="min-w-[120px]">
-                <p className="text-[14px] font-medium text-foreground">
-                  {r.n === 1 ? "À vista (1x)" : `Crédito ${r.n}x`}
-                </p>
-                <p className="text-[11px] text-muted-foreground">Taxa {r.fee.toLocaleString("pt-BR")}%</p>
-              </div>
-              <div className="text-right">
-                <p className="text-[15px] font-bold text-foreground">{brl(r.charge)}</p>
-                <p className="text-[11px] text-muted-foreground">
-                  {r.n > 1 ? `${r.n}x de ${brl(r.perInstallment)} · ` : ""}
-                  taxa {brl(r.feeAmount)}
-                </p>
-              </div>
+        {isLoading ? (
+          <div className="flex min-h-48 items-center justify-center gap-2 px-6 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Carregando taxas configuradas…
+          </div>
+        ) : isError ? (
+          <div className="flex min-h-48 flex-col items-center justify-center gap-3 px-6 text-center">
+            <AlertCircle className="h-6 w-6 text-destructive" />
+            <div>
+              <p className="text-sm font-semibold text-foreground">Não foi possível carregar as taxas</p>
+              <p className="mt-1 text-xs text-muted-foreground">Tente novamente antes de fazer o cálculo.</p>
             </div>
-          ))}
-        </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+              <RotateCcw className="h-4 w-4" />
+              Tentar novamente
+            </Button>
+          </div>
+        ) : !hasValue ? (
+          <div className="flex min-h-48 items-center justify-center px-6 text-center">
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Digite um valor maior que zero para comparar todas as opções de parcelamento.
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-border/50">
+            {rows.map((r) => (
+              <div key={r.n} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6">
+                <div className="min-w-0">
+                  <p className="text-[14px] font-medium text-foreground">
+                    {r.n === 1 ? "À vista (1x)" : `Crédito ${r.n}x`}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">Taxa {r.fee.toLocaleString("pt-BR")}%</p>
+                </div>
+                <div className="min-w-0 text-right">
+                  {r.isValid ? (
+                    <>
+                      <p className="text-[15px] font-bold text-foreground">{brl(r.charge)}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {r.n > 1 ? `${r.n}x de ${brl(r.perInstallment)} · ` : ""}
+                        taxa {brl(r.feeAmount)}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs font-medium text-destructive">Taxa inválida</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <p className="text-[11px] text-muted-foreground">

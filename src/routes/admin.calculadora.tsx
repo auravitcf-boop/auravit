@@ -7,6 +7,17 @@ const FeeCalculatorTab = lazy(() =>
 );
 
 export const Route = createFileRoute("/admin/calculadora")({
+  head: () => ({
+    meta: [
+      { title: "Calculadora de Taxas — Auravit" },
+      { name: "description", content: "Calcule o valor a cobrar no cartão de 1x a 12x com as taxas configuradas na Auravit." },
+      { property: "og:title", content: "Calculadora de Taxas — Auravit" },
+      { property: "og:description", content: "Calcule o valor a cobrar no cartão de 1x a 12x com as taxas configuradas na Auravit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   loader: async () => {
     await import("@/components/admin/FeeCalculatorTab");
   },
