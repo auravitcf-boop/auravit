@@ -14,6 +14,7 @@ import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client, Paym
 import type { OrderInput } from "@/services/db";
 import { computeLineTotal, computeOrderProfit, computeOrderTotals, hasAmpouleVariant, ORDER_STATUS_LABEL } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
+import { calculateCreditCharge } from "@/utils/payment-fees";
 import { StatusBadge } from "./DashboardTab";
 import { OrderStatusPicker } from "./OrderStatusPicker";
 import { Input } from "@/components/ui/input";
@@ -1245,8 +1246,7 @@ function OrderFormDialog({
                             {paymentMethod === "cartao" && (
                               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                 {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
-                                  const rate = Number((appSettings as any)?.[`feeCredit${count}x`] ?? 0);
-                                  const charge = rate >= 100 ? totals.total : totals.total / (1 - rate / 100);
+                                  const charge = calculateCreditCharge(totals.total, count, appSettings as unknown as Record<string, unknown>).charge;
                                   return (
                                     <Button key={count} type="button" variant={installments === count ? "default" : "outline"} className="h-auto flex-col py-2" onClick={() => setInstallments(count)}>
                                       <span>{count}x de {brl(charge / count)}</span>

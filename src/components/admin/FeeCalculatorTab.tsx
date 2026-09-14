@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
+import { calculateCreditCharge } from "@/utils/payment-fees";
 
 const INSTALLMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -40,20 +41,8 @@ export function FeeCalculatorTab() {
     if (!appSettings || !hasValue) return [];
 
     return INSTALLMENTS.map((n) => {
-      const feeKey = `feeCredit${n}x` as keyof typeof appSettings;
-      const configuredFee = Number(appSettings[feeKey] ?? 0);
-      const fee = Number.isFinite(configuredFee) ? configuredFee : 0;
-      const factor = 1 - fee / 100;
-      const isValid = factor > 0;
-      const charge = isValid ? netValue / factor : 0;
-      return {
-        n,
-        fee,
-        isValid,
-        charge,
-        perInstallment: charge / n,
-        feeAmount: charge - netValue,
-      };
+      const result = calculateCreditCharge(netValue, n, appSettings as unknown as Record<string, unknown>);
+      return { n, fee: result.rate, isValid: result.isValid, charge: result.charge, perInstallment: result.perInstallment, feeAmount: result.feeAmount };
     });
   }, [appSettings, hasValue, netValue]);
 

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getOrderByToken, confirmOrderLink } from '@/services/order-links';
 import type { Order, PaymentMethod } from '@/types';
 import { brl } from '@/utils/format';
+import { calculateCreditCharge } from '@/utils/payment-fees';
 import { Logo } from '@/components/brand/Logo';
 import { Check, CheckCircle2, ChevronDown, CreditCard, Lock, QrCode, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -96,9 +97,7 @@ function OrderLinkPage() {
 
   const installmentValue = useMemo(() => {
     if (!order || !isCredit || !settings) return 0;
-    const feeKey = `feeCredit${installments}x` as keyof typeof settings;
-    const fee = Number(settings[feeKey] ?? 0);
-    return (fee >= 100 ? order.total : order.total / (1 - fee / 100)) / installments;
+    return calculateCreditCharge(order.total, installments, settings as unknown as Record<string, unknown>).perInstallment;
   }, [order, isCredit, settings, installments]);
 
   if (loading) {
@@ -423,9 +422,7 @@ function OrderLinkPage() {
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-slate-200 bg-white">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
-                          const feeKey = `feeCredit${n}x` as keyof typeof settings;
-                          const fee = Number(settings[feeKey] ?? 0);
-                          const parcelTotal = (fee >= 100 ? order.total : order.total / (1 - fee / 100)) / n;
+                          const parcelTotal = calculateCreditCharge(order.total, n, settings as unknown as Record<string, unknown>).perInstallment;
                           const label = n === 1 ? "À vista" : `${n}x`;
                           return (
                             <SelectItem key={n} value={String(n)} className="text-sm">

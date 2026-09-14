@@ -3,6 +3,7 @@ import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
 import { cn } from "@/lib/utils";
+import { calculateCreditCharge } from "@/utils/payment-fees";
 import { Label } from "@/components/ui/label";
 import {
   DropdownMenu,
@@ -48,8 +49,9 @@ export function StopCard({
 }) {
   const { data: fees } = useAppSettings();
 
-  const payLabel = paymentMethod
-    ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
+  const visiblePaymentMethod = paymentMethod === "dinheiro" ? null : paymentMethod;
+  const payLabel = visiblePaymentMethod
+    ? (PAYMENT_LABELS[visiblePaymentMethod as PaymentMethod] ?? String(visiblePaymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
     : "A combinar";
 
   return (
@@ -99,7 +101,7 @@ export function StopCard({
 
                 <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#292e33] bg-[#14171a] p-1 shadow-2xl">
                   <div className="px-2.5 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Alterar Pagamento</div>
-                  {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((m) => (
+                  {(["pix", "cartao"] as PaymentMethod[]).map((m) => (
                     <DropdownMenuItem
                       key={m}
                       onClick={() => onUpdatePayment?.(m)}
@@ -117,7 +119,7 @@ export function StopCard({
             </div>
           </div>
 
-          {paymentMethod === "cartao" && (
+          {visiblePaymentMethod === "cartao" && (
             <div className="mt-5 overflow-hidden rounded-xl border border-[#292e33] bg-[#202428]/20 p-4">
               <Label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
                 {installments ? `Parcelas: ${installments}x` : "Configurar Parcelamento"}
@@ -131,9 +133,7 @@ export function StopCard({
                 </SelectTrigger>
                 <SelectContent className="rounded-lg border-[#292e33] bg-[#171a1d] text-[#8d99a6]">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
-                    const feeKey = `feeCredit${parcela}x` as keyof typeof fees;
-                    const feeRate = (fees as any)?.[feeKey] ?? 0;
-                    const totalComTaxa = amount / (1 - (feeRate / 100));
+                    const totalComTaxa = calculateCreditCharge(amount, parcela, fees as unknown as Record<string, unknown>).charge;
                     const label = parcela === 1 ? "À vista" : `${parcela}x`;
                     return (
                       <SelectItem
