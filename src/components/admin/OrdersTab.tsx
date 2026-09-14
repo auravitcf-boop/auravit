@@ -196,19 +196,31 @@ export function OrdersTab() {
   }, [orders, filter, q]);
 
   const groupedOrders = useMemo(() => {
-    const groups: Record<string, { label: string; orders: Order[]; current: boolean }> = {};
+    const groups: Record<string, { label: string; orders: Order[]; open: boolean }> = {};
     const now = new Date();
     filtered.forEach((o) => {
       const date = new Date(o.createdAt);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const isCurrentMonth = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+      const isCurrentDelivered = isCurrentMonth && o.status === "delivered";
+      const key = isCurrentDelivered ? `${monthKey}-delivered` : monthKey;
       if (!groups[key]) groups[key] = {
-        label: date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+        label: isCurrentDelivered
+          ? `Entregues · ${date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`
+          : isCurrentMonth
+            ? `Mês atual · ${date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`
+            : `Arquivo · ${date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`,
         orders: [],
-        current: date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth(),
+        open: isCurrentMonth && !isCurrentDelivered,
       };
       groups[key].orders.push(o);
     });
-    return Object.entries(groups).sort(([a], [b]) => b.localeCompare(a));
+    return Object.entries(groups).sort(([a], [b]) => {
+      const aMonth = a.replace("-delivered", "");
+      const bMonth = b.replace("-delivered", "");
+      if (aMonth !== bMonth) return bMonth.localeCompare(aMonth);
+      return a.endsWith("-delivered") ? 1 : -1;
+    });
   }, [filtered]);
 
   const confirmDelete = async () => {
@@ -252,10 +264,10 @@ export function OrdersTab() {
       ) : (
         <div className="space-y-8">
           {groupedOrders.map(([monthKey, group]) => (
-            <details key={monthKey} open={group.current} className="group/month space-y-4 rounded-xl border border-[#292e33] bg-[#14171a] p-3 sm:p-4">
+            <details key={monthKey} open={group.open} className="group/month space-y-4 rounded-xl border border-[#292e33] bg-[#14171a] p-3 sm:p-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 py-2 text-[#f5f7f8]">
                 <div>
-                  <h3 className="text-sm font-bold capitalize">{group.current ? `Mês atual · ${group.label}` : `Arquivo · ${group.label}`}</h3>
+                  <h3 className="text-sm font-bold capitalize">{group.label}</h3>
                   <p className="mt-1 text-[10px] uppercase tracking-wider text-[#8d99a6]">{group.orders.length} pedidos · {brl(group.orders.reduce((sum, order) => sum + order.total, 0))}</p>
                 </div>
                 <ChevronDown className="h-4 w-4 text-[#8d99a6] transition-transform group-open/month:rotate-180" />
