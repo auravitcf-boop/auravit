@@ -49,8 +49,9 @@ export function StopCard({
 }) {
   const { data: fees } = useAppSettings();
 
-  const payLabel = paymentMethod
-    ? (PAYMENT_LABELS[paymentMethod as PaymentMethod] ?? String(paymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
+  const visiblePaymentMethod = paymentMethod === "dinheiro" ? null : paymentMethod;
+  const payLabel = visiblePaymentMethod
+    ? (PAYMENT_LABELS[visiblePaymentMethod as PaymentMethod] ?? String(visiblePaymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
     : "A combinar";
 
   return (
@@ -118,7 +119,7 @@ export function StopCard({
             </div>
           </div>
 
-          {paymentMethod === "cartao" && (
+          {visiblePaymentMethod === "cartao" && (
             <div className="mt-5 overflow-hidden rounded-xl border border-[#292e33] bg-[#202428]/20 p-4">
               <Label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
                 {installments ? `Parcelas: ${installments}x` : "Configurar Parcelamento"}
