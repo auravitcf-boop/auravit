@@ -29,6 +29,7 @@ import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configura
 import { Route as AdminComparadorRouteImport } from './routes/admin.comparador'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
 import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
+import { Route as AdminCalculadoraRouteImport } from './routes/admin.calculadora'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -131,6 +132,11 @@ const AdminCategoriasRoute = AdminCategoriasRouteImport.update({
   path: '/categorias',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCalculadoraRoute = AdminCalculadoraRouteImport.update({
+  id: '/calculadora',
+  path: '/calculadora',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   id: '/api/public/test-route',
   path: '/api/public/test-route',
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/minha-conta': typeof MinhaContaRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/comparador': typeof AdminComparadorRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/minha-conta': typeof MinhaContaRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/comparador': typeof AdminComparadorRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/minha-conta': typeof MinhaContaRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/comparador': typeof AdminComparadorRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/minha-conta'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
     | '/admin/comparador'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/minha-conta'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
     | '/admin/comparador'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/minha-conta'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
     | '/admin/comparador'
@@ -432,6 +444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriasRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/calculadora': {
+      id: '/admin/calculadora'
+      path: '/calculadora'
+      fullPath: '/admin/calculadora'
+      preLoaderRoute: typeof AdminCalculadoraRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/public/test-route': {
       id: '/api/public/test-route'
       path: '/api/public/test-route'
@@ -443,6 +462,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminCalculadoraRoute: typeof AdminCalculadoraRoute
   AdminCategoriasRoute: typeof AdminCategoriasRoute
   AdminClientesRoute: typeof AdminClientesRoute
   AdminComparadorRoute: typeof AdminComparadorRoute
@@ -457,6 +477,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCalculadoraRoute: AdminCalculadoraRoute,
   AdminCategoriasRoute: AdminCategoriasRoute,
   AdminClientesRoute: AdminClientesRoute,
   AdminComparadorRoute: AdminComparadorRoute,
