@@ -240,9 +240,8 @@ export function ClientsTab() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="admin-shell-content bg-card border-border max-h-[92vh] max-w-2xl overflow-hidden p-0 rounded-lg shadow-2xl">
-          <div className="flex max-h-[92vh] min-h-0 flex-col">
-            <DialogHeader className="sticky top-0 z-10 border-b border-border bg-card px-6 py-5">
+        <DialogContent className="admin-shell-content grid max-h-[92svh] max-w-2xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden border-border bg-card p-0 rounded-lg shadow-2xl">
+            <DialogHeader className="shrink-0 border-b border-border bg-card px-6 py-5 pr-14">
               <div className="flex items-center">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50">
@@ -256,7 +255,7 @@ export function ClientsTab() {
               </div>
             </DialogHeader>
 
-            <div className="min-h-0 flex-1 overflow-y-auto bg-card px-6 py-8 pb-10 custom-scrollbar">
+            <div className="min-h-0 overflow-y-auto bg-card px-6 py-8 pb-12 custom-scrollbar">
               <div className="mx-auto max-w-xl space-y-12">
                 {/* DADOS PESSOAIS */}
                 <Section title="Dados Pessoais" description="Informações de identificação básica">
@@ -365,7 +364,7 @@ export function ClientsTab() {
               </div>
             </div>
 
-            <DialogFooter className="sticky bottom-0 z-10 border-t border-border bg-card px-6 py-5">
+            <DialogFooter className="shrink-0 border-t border-border bg-card px-6 py-5">
               <div className="flex w-full items-center justify-between">
                 <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
                   Cancelar
@@ -378,7 +377,6 @@ export function ClientsTab() {
                 </Button>
               </div>
             </DialogFooter>
-          </div>
         </DialogContent>
       </Dialog>
 

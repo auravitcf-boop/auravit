@@ -441,19 +441,9 @@ export function ProductsTab() {
                     <ShoppingBag className="h-4 w-4 text-primary" />
                     <h4 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Venda por Caixa (Padrão)</h4>
                   </div>
-                  <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
+                  <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
                     <MoneyField label="Custo da Caixa (R$)" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
                     <MoneyField label="Preço de Venda (R$)" value={form.price} onChange={(v) => setForm({ ...form, price: v })} />
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Quantidade por Caixa</Label>
-                      <Input
-                        value={form.unitsPerBox}
-                        onChange={(e) => updateBoxCost({ unitsPerBox: e.target.value.replace(/[^0-9]/g, "") })}
-                        inputMode="numeric"
-                        placeholder="Ex: 4"
-                        className="h-12 bg-card border-border/60 text-sm font-bold rounded-xl focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
-                      />
-                    </div>
                   </div>
                 </div>
                 
@@ -511,7 +501,7 @@ export function ProductsTab() {
               </div>
               
               <div className="bg-muted/5 border border-border/40 rounded-2xl p-5 sm:p-8 shadow-inner space-y-8">
-                <div className="grid gap-5 sm:gap-8 sm:grid-cols-2">
+                <div className="grid gap-5 sm:gap-8 sm:grid-cols-3">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Tipo de Disponibilidade</Label>
                     <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
@@ -523,6 +513,19 @@ export function ProductsTab() {
                         <SelectItem value="preorder" className="rounded-lg text-[11px] font-medium focus:bg-accent transition-colors">Sob Encomenda</SelectItem>
                       </SelectContent>
                     </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Quantidade por Caixa</Label>
+                    <div className="relative group">
+                      <Input
+                        value={form.unitsPerBox}
+                        onChange={(e) => updateBoxCost({ unitsPerBox: e.target.value.replace(/[^0-9]/g, "") })}
+                        inputMode="numeric"
+                        placeholder="Ex: 4"
+                        className="h-12 bg-card border-border/60 pl-10 text-sm font-bold rounded-xl focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+                      />
+                      <Package className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Estoque Atual (Caixas)</Label>
