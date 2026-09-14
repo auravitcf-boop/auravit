@@ -1,0 +1,3 @@
+- [ ] Unificar cálculos de cartão com as taxas de Configuração de Taxas no checkout, link, rotas, Novo Pedido e calculadora.
+- [ ] Exibir Dinheiro somente no Novo Pedido do admin; ocultar no checkout, link público e rotas de entrega.
+- [ ] Validar compilação e os fluxos afetados.
