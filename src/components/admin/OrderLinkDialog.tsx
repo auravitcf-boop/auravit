@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { buildOrderLink } from "@/lib/public-url";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -57,8 +58,7 @@ export function OrderLinkDialog({
 
   const orderUrl = useMemo(() => {
     if (!order?.secureToken) return "";
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    return `${origin}/pedido/${order.secureToken}`;
+    return buildOrderLink(order.secureToken);
   }, [order?.secureToken]);
 
   const number = useMemo(() => waNumber(order?.clientPhone), [order?.clientPhone]);
