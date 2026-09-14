@@ -70,7 +70,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Financeiro", items: [
     { id: "expenses", label: "Despesas", icon: Wallet },
     { id: "comparator", label: "Comparador", icon: Scale },
-    { id: "feeCalculator", label: "Calculadoras", icon: Calculator },
+    { id: "feeCalculator", label: "Calculadora", icon: Calculator },
   ]},
   { group: "Comercial", items: [
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
