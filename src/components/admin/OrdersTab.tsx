@@ -658,23 +658,31 @@ function OrderFormDialog({
   }, [open, initial?.id, mode]);
 
 
+  const fillFromClient = (client: Client) => {
+    setClientId(client.id);
+    setClientName(client.name);
+    setClientPhone(client.whatsapp);
+    setEmail(client.email || "");
+    setCpf(client.cpf || "");
+    setCep(client.cep || "");
+    setStreet(client.street || "");
+    setNumber(client.number || "");
+    setComplement(client.complement || "");
+    setReference(client.reference || "");
+    setNeighborhood(client.neighborhood || "");
+    setCity(client.city || "");
+    setState(client.state || "");
+  };
+
+  const clearSelectedClient = () => {
+    setClientId(null); setClientName(""); setClientPhone(""); setQ("");
+    setEmail(""); setCpf(""); setCep(""); setStreet(""); setNumber("");
+    setComplement(""); setReference(""); setNeighborhood(""); setCity(""); setState("");
+  };
+
   const pickClient = (id: string) => {
-    setClientId(id);
-    const c = (clients as any).find((x: any) => x.id === id);
-    if (c) { 
-      setClientName(c.name); 
-      setClientPhone(c.whatsapp);
-      setEmail(c.email || "");
-      setCpf(c.cpf || "");
-      setCep(c.cep || "");
-      setStreet(c.street || "");
-      setNumber(c.number || "");
-      setComplement(c.complement || "");
-      setReference((c as any).reference || "");
-      setNeighborhood(c.neighborhood || "");
-      setCity(c.city || "");
-      setState(c.state || "");
-    }
+    const client = clients.find((candidate) => candidate.id === id);
+    if (client) fillFromClient(client);
   };
   
   // Refined calculation logic for motoboy in admin
@@ -800,8 +808,10 @@ function OrderFormDialog({
       } as any);
       if (savedClient.existed && !clientId) {
         toast.info(`Cliente já cadastrado como ${savedClient.name}. O cadastro existente será utilizado.`);
-        setClientId(savedClient.id);
+        fillFromClient(savedClient);
       }
+
+      const addressSource = savedClient.existed && !clientId ? savedClient : null;
 
       const payload: OrderInput = {
         clientId: savedClient?.id ?? clientId ?? null,
@@ -817,16 +827,16 @@ function OrderFormDialog({
         paymentMethod: createViaLink ? null : paymentMethod,
         installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
         deliveryType,
-        clientEmail: email.trim(),
-        clientCpf: digitsOnly(cpf),
-        deliveryCep: digitsOnly(cep),
-        deliveryStreet: street.trim(),
-        deliveryNumber: number.trim(),
-        deliveryComplement: complement.trim(),
-        deliveryNeighborhood: neighborhood.trim(),
-        deliveryCity: city.trim(),
-        deliveryState: state.trim(),
-        deliveryReference: reference.trim(),
+        clientEmail: addressSource?.email || email.trim(),
+        clientCpf: digitsOnly(addressSource?.cpf || cpf),
+        deliveryCep: digitsOnly(addressSource?.cep || cep),
+        deliveryStreet: addressSource?.street || street.trim(),
+        deliveryNumber: addressSource?.number || number.trim(),
+        deliveryComplement: addressSource?.complement || complement.trim(),
+        deliveryNeighborhood: addressSource?.neighborhood || neighborhood.trim(),
+        deliveryCity: addressSource?.city || city.trim(),
+        deliveryState: addressSource?.state || state.trim(),
+        deliveryReference: addressSource?.reference || reference.trim(),
         createdAt: parseDateInput(orderDate, new Date()),
         deliveryDate: deliveryDate || null,
       };
@@ -949,7 +959,7 @@ function OrderFormDialog({
                                 <div className="text-[10px] text-[#8d99a6]">{maskPhone(clientPhone)}</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setClientId(null); setClientName(""); setClientPhone(""); setQ(""); }} className="text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] rounded-lg">Alterar</Button>
+                            <Button variant="ghost" size="sm" onClick={clearSelectedClient} className="text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] rounded-lg">Alterar</Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
