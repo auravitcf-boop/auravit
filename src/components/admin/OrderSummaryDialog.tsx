@@ -6,6 +6,8 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import type { AppSettings } from "@/services/db";
+import { calculateCreditCharge } from "@/utils/payment-fees";
 
 const PAYMENT_LABEL: Record<string, string> = {
   pix: "Pix",
@@ -42,6 +44,24 @@ function buildOrderAddress(order: Order, client?: Client | null) {
   return snapshot || buildAddress(client);
 }
 
+function addressLines(order: Order, client?: Client | null) {
+  const hasSnapshot = Boolean(order.deliveryStreet?.trim());
+  const source = hasSnapshot ? {
+    street: order.deliveryStreet, number: order.deliveryNumber, complement: order.deliveryComplement,
+    neighborhood: order.deliveryNeighborhood, city: order.deliveryCity, state: order.deliveryState,
+    cep: order.deliveryCep, reference: order.deliveryReference,
+  } : client;
+  if (!source) return [];
+  return [
+    [source.street, source.number].filter(Boolean).join(", "),
+    source.complement,
+    source.neighborhood,
+    [source.city, source.state].filter(Boolean).join(" - "),
+    source.cep ? `CEP ${source.cep}` : "",
+    source.reference ? `Referência: ${source.reference}` : "",
+  ].filter((part) => part && String(part).trim());
+}
+
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-1.5">
@@ -52,17 +72,22 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function OrderSummaryDialog({
-  open, order, client, onClose,
+  open, order, client, settings, onClose,
 }: {
   open: boolean;
   order: Order | null;
   client?: Client | null;
+  settings?: AppSettings;
   onClose: () => void;
 }) {
   if (!order) return null;
 
   const address = buildOrderAddress(order, client);
   const payment = order.paymentMethod ? (PAYMENT_LABEL[order.paymentMethod] ?? order.paymentMethod) : "Não informado";
+  const addressParts = addressLines(order, client);
+  const credit = order.paymentMethod === "cartao"
+    ? calculateCreditCharge(order.total, order.installments ?? 1, settings as unknown as Record<string, unknown>)
+    : null;
 
   const asText = [
     `Pedido de ${order.clientName} (${maskPhone(order.clientPhone)})`,
@@ -79,7 +104,8 @@ export function OrderSummaryDialog({
     order.discountAmount ? `Desconto: -${brl(order.discountAmount)}` : "",
     order.deliveryFee ? `Frete: ${brl(order.deliveryFee)}` : "",
     `Total: ${brl(order.total)}`,
-    `Pagamento: ${payment}${order.installments ? ` em ${order.installments}x` : ""}${order.paymentReceived ? " (recebido)" : ""}`,
+    `Pagamento: ${payment}${credit ? ` em ${credit.installments}x de ${brl(credit.perInstallment)}` : ""}${order.paymentReceived ? " (recebido)" : ""}`,
+    credit ? `Valor a cobrar: ${brl(credit.charge)}` : "",
     address ? `Endereço: ${address}` : "",
     order.notes ? `Observações: ${order.notes}` : "",
   ]
@@ -119,19 +145,26 @@ export function OrderSummaryDialog({
             ))}
           </div>
 
-          <div className="mt-5 rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3">
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Valores</p>
+          <div className="mt-2 rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3">
             <Row label="Subtotal" value={brl(order.subtotal)} />
             {order.discountAmount > 0 && <Row label="Desconto" value={`- ${brl(order.discountAmount)}`} />}
             {order.deliveryFee > 0 && <Row label="Frete" value={brl(order.deliveryFee)} />}
             <Row label="Total" value={<span className="text-[15px] font-bold">{brl(order.total)}</span>} />
-            <Row label="Pagamento" value={`${payment}${order.installments ? ` · ${order.installments}x` : ""}${order.paymentReceived ? " · recebido" : ""}`} />
             {order.deliveryType && <Row label="Entrega" value={order.deliveryType === "motoboy" ? "Motoboy" : "Transportadora"} />}
           </div>
 
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Forma de pagamento</p>
+          <div className="mt-2 rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3">
+            <Row label="Forma" value={`${payment}${order.paymentReceived ? " · recebido" : ""}`} />
+            {credit && <Row label="Parcelamento" value={`${credit.installments}x de ${brl(credit.perInstallment)}`} />}
+            {credit && <Row label="Valor a cobrar" value={<span className="text-[15px] font-bold">{brl(credit.charge)}</span>} />}
+          </div>
+
           <p className="mt-5 text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Endereço de entrega</p>
-          <p className="mt-2 rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3 text-[13px] text-[#f5f7f8]">
-            {address || "Não informado"}
-          </p>
+          <div className="mt-2 rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3 text-[13px] text-[#f5f7f8]">
+            {addressParts.length ? addressParts.map((line, index) => <p key={`${line}-${index}`} className={index ? "mt-1 text-[#c8cdd2]" : "font-medium"}>{line}</p>) : "Não informado"}
+          </div>
 
           {order.notes?.trim() && (
             <>

@@ -133,6 +133,7 @@ export function OrdersTab() {
   const { data: orders = [] } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
+  const { data: appSettings } = useAppSettings();
   const { setStatus, remove, create, update, setDiscount } = useOrderMutations();
   const { upsert: upsertClient } = useClientMutations();
 
@@ -421,6 +422,7 @@ export function OrdersTab() {
         open={!!viewing}
         order={viewing}
         client={viewing ? (clients as Client[]).find((c) => c.id === viewing.clientId) ?? null : null}
+        settings={appSettings}
         onClose={() => setViewing(null)}
       />
 
