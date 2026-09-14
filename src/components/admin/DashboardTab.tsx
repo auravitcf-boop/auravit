@@ -73,23 +73,26 @@ export function DashboardTab() {
   const { data: orders = [] } = useOrders();
   const { data: expenses = [] } = useExpenses();
 
-  const pending = orders.filter((o) => o.status === "pending").length;
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+  const monthOrders = orders.filter((o) => o.createdAt >= monthStart && o.createdAt < nextMonthStart);
+  const monthClients = clients.filter((c) => c.createdAt >= monthStart && c.createdAt < nextMonthStart);
+  const pending = monthOrders.filter((o) => o.status === "pending").length;
   const active = products.filter((p) => p.available && p.publicVisible).length;
-  const revenue = orders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
-  const profit = orders.filter((o) => o.status === "delivered").reduce((s, o) => {
+  const revenue = monthOrders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
+  const profit = monthOrders.filter((o) => o.status === "delivered").reduce((s, o) => {
     return s + o.items.reduce((acc, it) => {
       const p = products.find((x) => x.id === it.productId);
       const unit = p ? productProfit(p) : 0;
       return acc + unit * it.quantity;
     }, 0);
   }, 0);
-  const followUpsDue = orders.filter((o) => {
+  const followUpsDue = monthOrders.filter((o) => {
     const s = followUpStatus(o as Order);
     return s === "due" || s === "overdue";
   }).length;
 
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const expensesMonth = expenses
     .filter((e) => new Date(e.purchasedAt).getTime() >= monthStart)
     .reduce((s, e) => s + e.totalValue, 0);
@@ -108,18 +111,16 @@ export function DashboardTab() {
       {/* Primary KPIs — o que importa todo dia */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          icon={ShoppingCart} label="Pedidos" value={orders.length}
+          icon={ShoppingCart} label="Pedidos do mês" value={monthOrders.length}
           hint={pending > 0 ? `${pending} pendentes` : "Tudo em dia"}
-          trend={{ val: "12%", pos: true }}
         />
         <KpiCard
           icon={TrendingUp} label="Receita bruta" value={brl(revenue)} tone="success"
           hint="Mês atual"
-          trend={{ val: "8.4%", pos: true }}
         />
         <KpiCard
           icon={CheckCircle2} label="Lucro entregue" value={brl(profit)} tone="gold"
-          hint="Total processado"
+          hint="Mês atual"
         />
         <KpiCard
           icon={AlarmClock} label="Follow-ups" value={followUpsDue} tone="warn"
@@ -130,7 +131,7 @@ export function DashboardTab() {
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
       <section className="grid grid-cols-2 divide-[#292e33] rounded-xl border border-[#292e33] bg-[#171a1d] overflow-hidden shadow-sm sm:flex sm:flex-wrap sm:divide-x">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
-        <MiniStat label="Clientes" value={String(clients.length)} />
+        <MiniStat label="Novos clientes" value={String(monthClients.length)} />
         <MiniStat label="Despesas" value={brl(expensesMonth)} />
         <MiniStat label="Resultado" value={brl(netMonth)} />
       </section>
@@ -149,7 +150,7 @@ export function DashboardTab() {
               Ver todos <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
             </Link>
           </header>
-          {orders.length === 0 ? (
+          {monthOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">
               <div className="mb-4 rounded-md bg-input border border-border p-4 text-muted-foreground">
                 <ShoppingCart size={40} />
@@ -165,7 +166,7 @@ export function DashboardTab() {
             </div>
           ) : (
             <ul className="divide-y divide-border/20">
-              {orders.slice(0, 10).map((o) => (
+              {monthOrders.slice(0, 10).map((o) => (
                 <li key={o.id} className="group flex flex-col gap-2 rounded-lg px-2 py-4 transition-all hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary shadow-sm group-hover:scale-110 transition-transform">

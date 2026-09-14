@@ -30,6 +30,18 @@ function buildAddress(client?: Client | null) {
     .join(" | ");
 }
 
+function buildOrderAddress(order: Order, client?: Client | null) {
+  const snapshot = [
+    [order.deliveryStreet, order.deliveryNumber].filter(Boolean).join(", "),
+    order.deliveryComplement,
+    order.deliveryNeighborhood,
+    [order.deliveryCity, order.deliveryState].filter(Boolean).join(" - "),
+    order.deliveryCep,
+    order.deliveryReference ? `Ref.: ${order.deliveryReference}` : "",
+  ].filter((part) => part && String(part).trim()).join(" | ");
+  return snapshot || buildAddress(client);
+}
+
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-1.5">
@@ -49,7 +61,7 @@ export function OrderSummaryDialog({
 }) {
   if (!order) return null;
 
-  const address = buildAddress(client);
+  const address = buildOrderAddress(order, client);
   const payment = order.paymentMethod ? (PAYMENT_LABEL[order.paymentMethod] ?? order.paymentMethod) : "Não informado";
 
   const asText = [
@@ -67,7 +79,7 @@ export function OrderSummaryDialog({
     order.discountAmount ? `Desconto: -${brl(order.discountAmount)}` : "",
     order.deliveryFee ? `Frete: ${brl(order.deliveryFee)}` : "",
     `Total: ${brl(order.total)}`,
-    `Pagamento: ${payment}${order.paymentReceived ? " (recebido)" : ""}`,
+    `Pagamento: ${payment}${order.installments ? ` em ${order.installments}x` : ""}${order.paymentReceived ? " (recebido)" : ""}`,
     address ? `Endereço: ${address}` : "",
     order.notes ? `Observações: ${order.notes}` : "",
   ]
@@ -112,7 +124,8 @@ export function OrderSummaryDialog({
             {order.discountAmount > 0 && <Row label="Desconto" value={`- ${brl(order.discountAmount)}`} />}
             {order.deliveryFee > 0 && <Row label="Frete" value={brl(order.deliveryFee)} />}
             <Row label="Total" value={<span className="text-[15px] font-bold">{brl(order.total)}</span>} />
-            <Row label="Pagamento" value={`${payment}${order.paymentReceived ? " · recebido" : ""}`} />
+            <Row label="Pagamento" value={`${payment}${order.installments ? ` · ${order.installments}x` : ""}${order.paymentReceived ? " · recebido" : ""}`} />
+            {order.deliveryType && <Row label="Entrega" value={order.deliveryType === "motoboy" ? "Motoboy" : "Transportadora"} />}
           </div>
 
           <p className="mt-5 text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Endereço de entrega</p>

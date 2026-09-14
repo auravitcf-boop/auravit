@@ -10,14 +10,12 @@ import type { Order, OrderItem } from "@/types";
 import {
   daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt,
 } from "@/utils/followup";
-import { useOrders, useOrderMutations, useClients } from "@/hooks/useDb";
+import { useOrders, useOrderMutations, useClients, useCustomFollowUps } from "@/hooks/useDb";
 import {
   useFollowUpTemplates, renderTemplate, newTemplateId,
   TEMPLATE_VARS, type FollowUpTemplate,
 } from "@/utils/followupTemplates";
-import {
-  useCustomFollowUps, newCustomFollowUpId, type CustomFollowUp,
-} from "@/utils/customFollowUps";
+import { newCustomFollowUpId, type CustomFollowUp } from "@/utils/customFollowUps";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,7 +99,7 @@ export function FollowUpsTab() {
     if (r.kind === "order") {
       await setFollowUp.mutateAsync({ id: r.id, done: true });
     } else {
-      setCFDone(r.id, true);
+      await setCFDone.mutateAsync({ id: r.id, done: true });
     }
     toast.success("Follow-up concluído");
   };
@@ -109,7 +107,7 @@ export function FollowUpsTab() {
     if (r.kind === "order") {
       await setFollowUp.mutateAsync({ id: r.id, done: false });
     } else {
-      setCFDone(r.id, false);
+      await setCFDone.mutateAsync({ id: r.id, done: false });
     }
   };
 
@@ -143,21 +141,21 @@ export function FollowUpsTab() {
           templates={templates}
           onDone={markDone} onReopen={reopen}
           onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-          onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+           onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
           emptyLabel="Nenhum follow-up pendente 🎉"
         />
         <Section
           title="Próximos follow-ups" items={buckets.upcoming} templates={templates}
           onDone={markDone} onReopen={reopen}
           onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-          onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+           onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
           emptyLabel="Nada agendado por enquanto."
         />
         <Section
           title="Concluídos" items={buckets.done} templates={templates}
           onDone={markDone} onReopen={reopen}
           onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-          onDeleteCustom={(id) => { removeCF(id); toast.success("Follow-up removido"); }}
+           onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
           emptyLabel="—" muted
         />
       </div>
@@ -188,8 +186,8 @@ export function FollowUpsTab() {
         onOpenChange={(v) => { setNewFuOpen(v); if (!v) setEditingFu(null); }}
         initial={editingFu}
         templates={templates}
-        onSave={(f) => {
-          saveCF(f);
+         onSave={async (f) => {
+           await saveCF.mutateAsync(f);
           setNewFuOpen(false);
           setEditingFu(null);
           toast.success(editingFu ? "Follow-up atualizado" : "Follow-up criado");

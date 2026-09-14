@@ -8,12 +8,14 @@ import {
   listClients, upsertClient, deleteClient,
   listOrders, createOrder, updateOrder, updateOrderStatus, updateOrderFollowUp,
   deleteOrder, updateOrderDiscount, type OrderInput,
+  listCustomFollowUps, upsertCustomFollowUp, deleteCustomFollowUp, updateCustomFollowUpDone,
 
   listExpenses, upsertExpense, deleteExpense,
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
 } from "@/services/db";
 import type { Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product } from "@/types";
+import type { CustomFollowUp } from "@/utils/customFollowUps";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
@@ -162,6 +164,19 @@ export function useOrderMutations() {
         updateOrderDiscount(input.id, input.items, input.discountType, input.discountValue),
       onSuccess: invalidate,
     }),
+  };
+}
+
+export function useCustomFollowUps() {
+  const qc = useQueryClient();
+  const query = useQuery({ queryKey: ["custom-follow-ups"], queryFn: listCustomFollowUps, staleTime: 15_000 });
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["custom-follow-ups"] });
+  return {
+    customFollowUps: query.data ?? [],
+    isLoading: query.isLoading,
+    save: useMutation({ mutationFn: (f: CustomFollowUp) => upsertCustomFollowUp(f), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: deleteCustomFollowUp, onSuccess: invalidate }),
+    setDone: useMutation({ mutationFn: ({ id, done }: { id: string; done: boolean }) => updateCustomFollowUpDone(id, done), onSuccess: invalidate }),
   };
 }
 

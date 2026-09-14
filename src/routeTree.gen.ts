@@ -22,7 +22,6 @@ import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
 import { Route as AdminRotasRouteImport } from './routes/admin.rotas'
 import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
-import { Route as AdminOperacaoRouteImport } from './routes/admin.operacao'
 import { Route as AdminFollowUpsRouteImport } from './routes/admin.follow-ups'
 import { Route as AdminDespesasRouteImport } from './routes/admin.despesas'
 import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
@@ -97,11 +96,6 @@ const AdminPedidosRoute = AdminPedidosRouteImport.update({
   path: '/pedidos',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminOperacaoRoute = AdminOperacaoRouteImport.update({
-  id: '/operacao',
-  path: '/operacao',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminFollowUpsRoute = AdminFollowUpsRouteImport.update({
   id: '/follow-ups',
   path: '/follow-ups',
@@ -158,7 +152,6 @@ export interface FileRoutesByFullPath {
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/despesas': typeof AdminDespesasRoute
   '/admin/follow-ups': typeof AdminFollowUpsRoute
-  '/admin/operacao': typeof AdminOperacaoRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/rotas': typeof AdminRotasRoute
@@ -181,7 +174,6 @@ export interface FileRoutesByTo {
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/despesas': typeof AdminDespesasRoute
   '/admin/follow-ups': typeof AdminFollowUpsRoute
-  '/admin/operacao': typeof AdminOperacaoRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/rotas': typeof AdminRotasRoute
@@ -206,7 +198,6 @@ export interface FileRoutesById {
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/despesas': typeof AdminDespesasRoute
   '/admin/follow-ups': typeof AdminFollowUpsRoute
-  '/admin/operacao': typeof AdminOperacaoRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/rotas': typeof AdminRotasRoute
@@ -232,7 +223,6 @@ export interface FileRouteTypes {
     | '/admin/configuracoes'
     | '/admin/despesas'
     | '/admin/follow-ups'
-    | '/admin/operacao'
     | '/admin/pedidos'
     | '/admin/produtos'
     | '/admin/rotas'
@@ -255,7 +245,6 @@ export interface FileRouteTypes {
     | '/admin/configuracoes'
     | '/admin/despesas'
     | '/admin/follow-ups'
-    | '/admin/operacao'
     | '/admin/pedidos'
     | '/admin/produtos'
     | '/admin/rotas'
@@ -279,7 +268,6 @@ export interface FileRouteTypes {
     | '/admin/configuracoes'
     | '/admin/despesas'
     | '/admin/follow-ups'
-    | '/admin/operacao'
     | '/admin/pedidos'
     | '/admin/produtos'
     | '/admin/rotas'
@@ -395,13 +383,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPedidosRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/operacao': {
-      id: '/admin/operacao'
-      path: '/operacao'
-      fullPath: '/admin/operacao'
-      preLoaderRoute: typeof AdminOperacaoRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/follow-ups': {
       id: '/admin/follow-ups'
       path: '/follow-ups'
@@ -469,7 +450,6 @@ interface AdminRouteChildren {
   AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminDespesasRoute: typeof AdminDespesasRoute
   AdminFollowUpsRoute: typeof AdminFollowUpsRoute
-  AdminOperacaoRoute: typeof AdminOperacaoRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
   AdminProdutosRoute: typeof AdminProdutosRoute
   AdminRotasRoute: typeof AdminRotasRoute
@@ -484,7 +464,6 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminDespesasRoute: AdminDespesasRoute,
   AdminFollowUpsRoute: AdminFollowUpsRoute,
-  AdminOperacaoRoute: AdminOperacaoRoute,
   AdminPedidosRoute: AdminPedidosRoute,
   AdminProdutosRoute: AdminProdutosRoute,
   AdminRotasRoute: AdminRotasRoute,

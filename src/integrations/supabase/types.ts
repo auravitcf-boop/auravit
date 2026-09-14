@@ -30,6 +30,7 @@ export type Database = {
           fee_credit_9x: number | null
           fee_debit: number | null
           id: number
+          order_link_template: string | null
           updated_at: string | null
           whatsapp_template: string | null
         }
@@ -48,6 +49,7 @@ export type Database = {
           fee_credit_9x?: number | null
           fee_debit?: number | null
           id?: number
+          order_link_template?: string | null
           updated_at?: string | null
           whatsapp_template?: string | null
         }
@@ -66,6 +68,7 @@ export type Database = {
           fee_credit_9x?: number | null
           fee_debit?: number | null
           id?: number
+          order_link_template?: string | null
           updated_at?: string | null
           whatsapp_template?: string | null
         }
@@ -324,6 +327,56 @@ export type Database = {
             columns: ["city_id"]
             isOneToOne: false
             referencedRelation: "comp_cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      custom_follow_ups: {
+        Row: {
+          client_id: string | null
+          client_name: string
+          client_phone: string
+          created_at: string
+          created_by: string
+          done: boolean
+          due_at: string
+          id: string
+          note: string | null
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          client_id?: string | null
+          client_name: string
+          client_phone: string
+          created_at?: string
+          created_by?: string
+          done?: boolean
+          due_at: string
+          id?: string
+          note?: string | null
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string | null
+          client_name?: string
+          client_phone?: string
+          created_at?: string
+          created_by?: string
+          done?: boolean
+          due_at?: string
+          id?: string
+          note?: string | null
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_follow_ups_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
             referencedColumns: ["id"]
           },
         ]
@@ -747,18 +800,30 @@ export type Database = {
       }
       orders: {
         Row: {
+          client_cpf: string | null
+          client_email: string | null
           client_id: string | null
           client_name: string
           client_phone: string
           created_at: string
           deliverer_id: string | null
+          delivery_cep: string | null
+          delivery_city: string | null
+          delivery_complement: string | null
           delivery_date: string | null
           delivery_fee: number
+          delivery_neighborhood: string | null
+          delivery_number: string | null
+          delivery_reference: string | null
+          delivery_state: string | null
+          delivery_street: string | null
+          delivery_type: string | null
           discount_amount: number
           discount_type: Database["public"]["Enums"]["discount_type"]
           discount_value: number
           follow_up_done: boolean
           id: string
+          installments: number | null
           notes: string | null
           origin: string | null
           payment_method: string | null
@@ -771,18 +836,30 @@ export type Database = {
           whatsapp_template: string | null
         }
         Insert: {
+          client_cpf?: string | null
+          client_email?: string | null
           client_id?: string | null
           client_name: string
           client_phone?: string
           created_at?: string
           deliverer_id?: string | null
+          delivery_cep?: string | null
+          delivery_city?: string | null
+          delivery_complement?: string | null
           delivery_date?: string | null
           delivery_fee?: number
+          delivery_neighborhood?: string | null
+          delivery_number?: string | null
+          delivery_reference?: string | null
+          delivery_state?: string | null
+          delivery_street?: string | null
+          delivery_type?: string | null
           discount_amount?: number
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
           follow_up_done?: boolean
           id?: string
+          installments?: number | null
           notes?: string | null
           origin?: string | null
           payment_method?: string | null
@@ -795,18 +872,30 @@ export type Database = {
           whatsapp_template?: string | null
         }
         Update: {
+          client_cpf?: string | null
+          client_email?: string | null
           client_id?: string | null
           client_name?: string
           client_phone?: string
           created_at?: string
           deliverer_id?: string | null
+          delivery_cep?: string | null
+          delivery_city?: string | null
+          delivery_complement?: string | null
           delivery_date?: string | null
           delivery_fee?: number
+          delivery_neighborhood?: string | null
+          delivery_number?: string | null
+          delivery_reference?: string | null
+          delivery_state?: string | null
+          delivery_street?: string | null
+          delivery_type?: string | null
           discount_amount?: number
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
           follow_up_done?: boolean
           id?: string
+          installments?: number | null
           notes?: string | null
           origin?: string | null
           payment_method?: string | null
