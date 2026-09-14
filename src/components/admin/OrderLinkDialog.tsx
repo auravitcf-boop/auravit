@@ -57,8 +57,7 @@ export function OrderLinkDialog({
 
   const orderUrl = useMemo(() => {
     if (!order?.secureToken) return "";
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    return `${origin}/pedido/${order.secureToken}`;
+    return buildOrderLink(order.secureToken);
   }, [order?.secureToken]);
 
   const number = useMemo(() => waNumber(order?.clientPhone), [order?.clientPhone]);

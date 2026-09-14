@@ -299,7 +299,7 @@ export function OrdersTab() {
                             {o.status === 'pending' && o.secureToken && (
                               <button
                                 onClick={async () => {
-                                  const url = `${window.location.origin}/pedido/${o.secureToken}`;
+                                  const url = buildOrderLink(o.secureToken);
                                   try {
                                     await navigator.clipboard.writeText(url);
                                     toast.success("Link copiado!");
