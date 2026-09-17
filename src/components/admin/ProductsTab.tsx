@@ -190,7 +190,7 @@ export function ProductsTab() {
       price: num(form.price), costPrice: num(form.costPrice), shippingCost: num(form.shippingCost),
       dosesPerUnit: num(form.dosesPerUnit), weeksPerDose: num(form.weeksPerDose),
     });
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique");
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os campos obrigatórios");
 
     const ampouleFields: Partial<Product> = form.hasAmpoule ? {
       ampoulePrice: num(form.ampoulePrice) || 0,
@@ -560,11 +560,19 @@ export function ProductsTab() {
               Descartar
             </Button>
             <Button 
-              onClick={save} 
+              type="button"
+              onClick={() => void save()}
+              disabled={create.isPending || update.isPending}
               className="h-11 px-12 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-[0.2em] rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95 border-none"
             >
-              <Check className="mr-2 h-4 w-4" />
-              {editing ? "Salvar Alterações" : "Finalizar Cadastro"}
+              {create.isPending || update.isPending ? (
+                <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+              ) : (
+                <Check className="mr-2 h-4 w-4" />
+              )}
+              {create.isPending || update.isPending
+                ? "Salvando..."
+                : editing ? "Salvar Alterações" : "Finalizar Cadastro"}
             </Button>
           </DialogFooter>
         </DialogContent>

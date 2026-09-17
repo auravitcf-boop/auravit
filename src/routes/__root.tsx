@@ -174,10 +174,10 @@ function RootComponent() {
         <AuthGate>
           <Outlet />
         </AuthGate>
-        {/* Sonner remains present but its calls are intercepted by AlertProvider's useSonnerInterceptor */}
         <Toaster 
           position="top-center"
-          className="hidden" // Hiding it visually as we use the central Alert Dialog
+          richColors
+          closeButton
         />
       </AlertProvider>
     </QueryClientProvider>
