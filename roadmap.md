@@ -6,3 +6,4 @@
 - [x] Bloquear detalhes e ações da rota para o entregador antes do início.
 - [x] Exibir rotas de hoje somente na Operação do dia, mantendo controles administrativos.
 - [x] Validar os fluxos de rotas no desktop e celular.
+- [x] Remover a Operação do Dia e restaurar todas as rotas ativas em uma lista única.

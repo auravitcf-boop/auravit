@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { 
-  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X, Play, Route as RouteIcon, CircleCheck,
+  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
   CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
@@ -83,13 +83,6 @@ export function RoutesTab() {
   const [showArchived, setShowArchived] = useState(false);
   const activeRoutes = useMemo(() => routes.filter((r) => r.status !== "archived"), [routes]);
   const archivedRoutes = useMemo(() => routes.filter((r) => r.status === "archived"), [routes]);
-  const todayRoutes = useMemo(() => routes.filter((r) => r.routeDate === today() && r.status !== "archived"), [routes]);
-  const otherActiveRoutes = useMemo(() => activeRoutes.filter((r) => r.routeDate !== today()), [activeRoutes]);
-  const todaySummary = useMemo(() => ({
-    waiting: todayRoutes.filter((r) => !r.startedAt && r.status !== "completed").length,
-    active: todayRoutes.filter((r) => !!r.startedAt && r.status !== "completed").length,
-    completed: todayRoutes.filter((r) => r.status === "completed").length,
-  }), [todayRoutes]);
 
   const [editing, setEditing] = useState<null | { id?: string }>(null);
   const [delivererId, setDelivererId] = useState("");
@@ -231,52 +224,14 @@ export function RoutesTab() {
 
 
     <div className="space-y-8">
-      <section className="space-y-4" aria-labelledby="today-operation-title">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Operação do dia</p>
-          <h2 id="today-operation-title" className="mt-1 font-display text-xl font-bold text-foreground">Rotas de hoje</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            { label: "Aguardando início", value: todaySummary.waiting, icon: Play, tone: "text-amber-400 bg-amber-500/10" },
-            { label: "Em andamento", value: todaySummary.active, icon: RouteIcon, tone: "text-primary bg-primary/10" },
-            { label: "Concluídas", value: todaySummary.completed, icon: CircleCheck, tone: "text-emerald-400 bg-emerald-500/10" },
-          ].map((item) => (
-            <div key={item.label} className="flex items-center gap-4 rounded-lg border border-border/50 bg-card p-4">
-              <div className={cn("grid h-10 w-10 place-items-center rounded-lg", item.tone)}><item.icon className="h-5 w-5" /></div>
-              <div><div className="num text-2xl font-bold text-foreground">{item.value}</div><div className="text-xs text-muted-foreground">{item.label}</div></div>
-            </div>
-          ))}
-        </div>
-        {todayRoutes.length > 0 ? (
-          <div className="divide-y divide-border/40 overflow-hidden rounded-lg border border-border/50 bg-card">
-            {todayRoutes.map((route) => {
-              const done = route.stops.filter((stop) => stop.done).length;
-              const total = route.stops.reduce((sum, stop) => sum + stop.amount, 0);
-              const state = route.status === "completed" ? "Concluída" : route.startedAt ? "Em andamento" : "Aguardando início";
-              return (
-                <div key={route.id} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2"><span className="truncate font-semibold text-foreground">{route.name}</span><span className="rounded-md bg-muted/40 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{state}</span></div>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span>{route.delivererName ?? "Sem entregador"}</span><span>{done}/{route.stops.length} entregas</span><span>{brl(total)}</span></div>
-                  </div>
-                   <div className="sm:justify-self-end">{routeActions(route, expanded === route.id)}</div>
-                  {expanded === route.id && <div className="space-y-3 border-t border-border/40 pt-4 sm:col-span-2">{route.stops.map((stop, index) => <StopCard key={stop.id} index={index} clientName={stop.clientName} whatsapp={stop.whatsapp} address={stop.address} amount={stop.amount} paymentMethod={stop.paymentMethod} installments={stop.installments ?? undefined} done={stop.done} onToggleDone={() => stopDone.mutate({ id: stop.id, done: !stop.done })} />)}</div>}
-                </div>
-              );
-            })}
-          </div>
-        ) : <div className="rounded-lg border border-dashed border-border/60 bg-card/40 px-5 py-8 text-center text-sm text-muted-foreground">Nenhuma rota programada para hoje.</div>}
-      </section>
-
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Outras rotas</h2>
+             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Rotas de Entrega</h2>
              <DelivererManager deliverers={deliverers} />
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Consulte e gerencie rotas de outras datas.
+            Crie, libere e acompanhe todas as rotas de entrega.
           </p>
         </div>
         <Button onClick={openNew} className="h-11 w-full sm:h-10 sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
@@ -427,7 +382,7 @@ export function RoutesTab() {
 
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
-      ) : otherActiveRoutes.length === 0 && archivedRoutes.length === 0 ? (
+      ) : activeRoutes.length === 0 && archivedRoutes.length === 0 ? (
         <div className="bg-card border border-border rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
@@ -435,7 +390,7 @@ export function RoutesTab() {
         </div>
       ) : (
         <div className="space-y-3">
-          {otherActiveRoutes.map((r) => {
+          {activeRoutes.map((r) => {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             const finished = r.status === "completed";
