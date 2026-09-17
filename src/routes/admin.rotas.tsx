@@ -5,6 +5,17 @@ import { RefreshCw } from "lucide-react";
 const RoutesTab = lazy(() => import("@/components/admin/RoutesTab").then((m) => ({ default: m.RoutesTab })));
 
 export const Route = createFileRoute("/admin/rotas")({
+  head: () => ({
+    meta: [
+      { title: "Rotas de Entrega — Auravit" },
+      { name: "description", content: "Operação diária e gestão das rotas de entrega da Auravit." },
+      { property: "og:title", content: "Rotas de Entrega — Auravit" },
+      { property: "og:description", content: "Operação diária e gestão das rotas de entrega da Auravit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   loader: async () => {
     await import("@/components/admin/RoutesTab");
   },
