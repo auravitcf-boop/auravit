@@ -224,20 +224,34 @@ export function RoutesTab() {
 
 
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Rotas de Entrega</h2>
-             <DelivererManager deliverers={deliverers} />
+      <section className="border-b border-border/40 pb-7 pt-1 sm:pb-8 sm:pt-3">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Rotas de Entrega
+              </h1>
+              <div className="flex shrink-0 items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                Sistema Online
+              </div>
+            </div>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Crie, libere e acompanhe todas as rotas de entrega. Monte a jornada dos entregadores e compartilhe links de acompanhamento.
+            </p>
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Crie, libere e acompanhe todas as rotas de entrega.
-          </p>
+
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <DelivererManager deliverers={deliverers} />
+            <Button onClick={openNew} className="h-11 w-full rounded-xl border-none bg-primary px-7 font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 sm:w-auto">
+              <Plus className="mr-2 h-4 w-4" /> Nova rota
+            </Button>
+          </div>
         </div>
-        <Button onClick={openNew} className="h-11 w-full sm:h-10 sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
-          <Plus className="mr-2 h-4 w-4" /> Nova rota
-        </Button>
-      </div>
+      </section>
 
       {editing && (
         <div className="bg-card/50 backdrop-blur-xl border border-border/40 space-y-8 rounded-2xl p-5 sm:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
