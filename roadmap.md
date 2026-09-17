@@ -3,3 +3,6 @@
 - [x] Validar compilação e os fluxos afetados.
 - [x] Adicionar início de rota pelo entregador e atualizar os pedidos vinculados para Saiu para entrega.
 - [x] Adicionar uma operação do dia simples com as rotas de hoje em Rotas de Entrega.
+- [ ] Bloquear detalhes e ações da rota para o entregador antes do início.
+- [ ] Exibir rotas de hoje somente na Operação do dia, mantendo controles administrativos.
+- [ ] Validar os fluxos de rotas no desktop e celular.
