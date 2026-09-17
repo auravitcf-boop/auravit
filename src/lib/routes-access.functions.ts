@@ -51,7 +51,12 @@ export const listRoutesByPhone = createServerFn({ method: "POST" })
 
     if (error) throw new Error("Não foi possível carregar as rotas.");
 
-    return { delivererName: deliverer.name as string, routes: routes ?? [] };
+    const protectedRoutes = (routes ?? []).map((route) => ({
+      ...route,
+      delivery_route_stops: route.started_at ? route.delivery_route_stops : [],
+    }));
+
+    return { delivererName: deliverer.name as string, routes: protectedRoutes };
   });
 
 /** Inicia uma rota liberada do entregador e coloca seus pedidos em entrega. */
@@ -92,11 +97,16 @@ export const setStopDoneByPhone = createServerFn({ method: "POST" })
 
     const { data: stop, error } = await supabaseAdmin
       .from("delivery_route_stops")
-      .select("id, route_id, order_id, delivery_routes!inner(deliverer_id)")
+      .select("id, route_id, order_id, delivery_routes!inner(deliverer_id, started_at)")
       .eq("id", data.stopId)
       .maybeSingle();
 
-    if (error || !stop || (stop as any).delivery_routes?.deliverer_id !== deliverer.id) {
+    if (
+      error ||
+      !stop ||
+      (stop as any).delivery_routes?.deliverer_id !== deliverer.id ||
+      !(stop as any).delivery_routes?.started_at
+    ) {
       throw new Error(ACCESS_ERROR);
     }
 
@@ -131,11 +141,16 @@ export const setStopPaymentByPhone = createServerFn({ method: "POST" })
 
     const { data: stop, error } = await supabaseAdmin
       .from("delivery_route_stops")
-      .select("id, route_id, delivery_routes!inner(deliverer_id)")
+      .select("id, route_id, delivery_routes!inner(deliverer_id, started_at)")
       .eq("id", data.stopId)
       .maybeSingle();
 
-    if (error || !stop || (stop as any).delivery_routes?.deliverer_id !== deliverer.id) {
+    if (
+      error ||
+      !stop ||
+      (stop as any).delivery_routes?.deliverer_id !== deliverer.id ||
+      !(stop as any).delivery_routes?.started_at
+    ) {
       throw new Error(ACCESS_ERROR);
     }
 

@@ -84,6 +84,7 @@ export function RoutesTab() {
   const activeRoutes = useMemo(() => routes.filter((r) => r.status !== "archived"), [routes]);
   const archivedRoutes = useMemo(() => routes.filter((r) => r.status === "archived"), [routes]);
   const todayRoutes = useMemo(() => routes.filter((r) => r.routeDate === today() && r.status !== "archived"), [routes]);
+  const otherActiveRoutes = useMemo(() => activeRoutes.filter((r) => r.routeDate !== today()), [activeRoutes]);
   const todaySummary = useMemo(() => ({
     waiting: todayRoutes.filter((r) => !r.startedAt && r.status !== "completed").length,
     active: todayRoutes.filter((r) => !!r.startedAt && r.status !== "completed").length,
@@ -178,6 +179,54 @@ export function RoutesTab() {
     [orders],
   );
 
+  const routeActions = (r: (typeof routes)[number], open: boolean) => {
+    const finished = r.status === "completed";
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => {
+          const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
+          navigator.clipboard.writeText(url);
+          toast.success("Link da rota copiado!");
+        }} title="Copiar link da rota"><Copy className="mr-1.5 h-3.5 w-3.5" /> Link</Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Segurança do link"><Shield className="h-3.5 w-3.5" /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 rounded-md border border-border bg-popover">
+            <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Segurança do Link</DropdownMenuLabel>
+            <DropdownMenuSeparator className="mx-1 bg-border" />
+            <DropdownMenuItem className="rounded-md text-xs text-rose-400 focus:bg-accent focus:text-rose-300" onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}>
+              <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
+            </DropdownMenuItem>
+            <div className="px-2 py-2">
+              <Label className="mb-1.5 block text-[10px] font-bold uppercase text-muted-foreground">Expiração</Label>
+              <select className="h-8 w-full rounded-md border border-border bg-muted/30 px-2 text-[11px] text-foreground outline-none transition-all hover:bg-muted/50" value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""} onChange={(e) => {
+                const val = e.target.value;
+                updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: val ? new Date(val).toISOString() : null });
+              }}>
+                <option value="">Sem expiração</option>
+                {[1, 6, 12, 24, 48].map((hours) => {
+                  const date = new Date();
+                  date.setHours(date.getHours() + hours);
+                  return <option key={hours} value={date.toISOString().slice(0, 16)}>Em {hours}h</option>;
+                })}
+              </select>
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button size="sm" variant="ghost" disabled={finished} title={finished ? "Rota finalizada" : undefined} className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40" onClick={() => release.mutate({ id: r.id, released: !r.released })}>
+          {release.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : r.released ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</> : <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>}
+        </Button>
+        {finished && <Button size="sm" variant="ghost" className="h-8 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300" onClick={() => archive.mutate({ id: r.id, archived: true })}><Archive className="mr-1.5 h-3.5 w-3.5" /> Arquivar</Button>}
+        <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
+        <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>{open ? "Ocultar" : "Ver entregas"}</Button>
+        <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => { if (confirm("Excluir esta rota?")) remove.mutate(r.id); }} aria-label="Excluir rota"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+      </div>
+    );
+  };
+
   return (
 
 
@@ -211,7 +260,7 @@ export function RoutesTab() {
                     <div className="flex flex-wrap items-center gap-2"><span className="truncate font-semibold text-foreground">{route.name}</span><span className="rounded-md bg-muted/40 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{state}</span></div>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span>{route.delivererName ?? "Sem entregador"}</span><span>{done}/{route.stops.length} entregas</span><span>{brl(total)}</span></div>
                   </div>
-                  <Button type="button" size="sm" variant="outline" onClick={() => setExpanded(expanded === route.id ? null : route.id)} className="w-full sm:w-auto">{expanded === route.id ? "Ocultar entregas" : "Ver entregas"}</Button>
+                   <div className="sm:justify-self-end">{routeActions(route, expanded === route.id)}</div>
                   {expanded === route.id && <div className="space-y-3 border-t border-border/40 pt-4 sm:col-span-2">{route.stops.map((stop, index) => <StopCard key={stop.id} index={index} clientName={stop.clientName} whatsapp={stop.whatsapp} address={stop.address} amount={stop.amount} paymentMethod={stop.paymentMethod} installments={stop.installments ?? undefined} done={stop.done} onToggleDone={() => stopDone.mutate({ id: stop.id, done: !stop.done })} />)}</div>}
                 </div>
               );
@@ -223,11 +272,11 @@ export function RoutesTab() {
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Logística & Entregas</h2>
+             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Outras rotas</h2>
              <DelivererManager deliverers={deliverers} />
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Gerencie e despache rotas de entrega para seus motoristas.
+            Consulte e gerencie rotas de outras datas.
           </p>
         </div>
         <Button onClick={openNew} className="h-11 w-full sm:h-10 sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
@@ -378,7 +427,7 @@ export function RoutesTab() {
 
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
-      ) : activeRoutes.length === 0 && archivedRoutes.length === 0 ? (
+      ) : otherActiveRoutes.length === 0 && archivedRoutes.length === 0 ? (
         <div className="bg-card border border-border rounded-lg p-10 text-center">
           <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
@@ -386,7 +435,7 @@ export function RoutesTab() {
         </div>
       ) : (
         <div className="space-y-3">
-          {activeRoutes.map((r) => {
+          {otherActiveRoutes.map((r) => {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const open = expanded === r.id;
             const finished = r.status === "completed";
@@ -412,106 +461,7 @@ export function RoutesTab() {
                       <span className="tabular-nums">A cobrar: {brl(total)}</span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-                      onClick={() => {
-                        const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
-                        navigator.clipboard.writeText(url);
-                        toast.success("Link da rota copiado!");
-                      }}
-                      title="Copiar link da rota"
-                    >
-                      <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
-                    </Button>
-
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >
-                          <Shield className="h-3.5 w-3.5" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-56 rounded-md border border-border bg-popover">
-                        <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Segurança do Link</DropdownMenuLabel>
-                        <DropdownMenuSeparator className="mx-1 bg-border" />
-                        <DropdownMenuItem
-                          className="rounded-md text-xs text-rose-400 focus:bg-accent focus:text-rose-300"
-                          onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}
-                        >
-                          <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
-                        </DropdownMenuItem>
-
-                        <div className="px-2 py-2">
-                          <Label className="mb-1.5 block text-[10px] font-bold uppercase text-muted-foreground">Expiração</Label>
-                          <select
-                            className="h-8 w-full rounded-md border border-border bg-muted/30 px-2 text-[11px] text-foreground outline-none transition-all hover:bg-muted/50"
-                            value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: val ? new Date(val).toISOString() : null });
-                            }}
-                          >
-                            <option value="">Sem expiração</option>
-                            {[1, 6, 12, 24, 48].map(h => {
-                              const d = new Date();
-                              d.setHours(d.getHours() + h);
-                              return <option key={h} value={d.toISOString().slice(0, 16)}>Em {h}h</option>;
-                            })}
-                          </select>
-                        </div>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={finished}
-                      title={finished ? "Rota finalizada" : undefined}
-                      className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
-                      onClick={() => {
-                        release.mutate({ id: r.id, released: !r.released });
-                      }}
-                    >
-                      {release.isPending ? (
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                      ) : r.released ? (
-                        <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</>
-                      ) : (
-                        <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>
-                      )}
-                    </Button>
-                    {finished && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300"
-                        onClick={() => archive.mutate({ id: r.id, archived: true })}
-                      >
-                        <Archive className="mr-1.5 h-3.5 w-3.5" /> Arquivar
-                      </Button>
-                    )}
-                    <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
-                    <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>
-                      {open ? "Ocultar" : "Ver entregas"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
-                      onClick={() => {
-                        if (confirm("Excluir esta rota?")) remove.mutate(r.id);
-                      }}
-                      aria-label="Excluir rota"
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
+                  {routeActions(r, open)}
                 </div>
 
                 {open && (
