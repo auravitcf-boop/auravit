@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { toast as sonnerToast } from "sonner";
 
 interface AlertOptions {
   title: string;
@@ -28,15 +27,6 @@ export const AlertProvider = ({ children }: { children: React.ReactNode }) => {
   const showAlert = useCallback((opts: AlertOptions) => {
     setOptions(opts);
     setOpen(true);
-  }, []);
-
-  useEffect(() => {
-    const wrapper = (message: any) => "alert-id";
-    wrapper.success = (m: any) => "alert-id";
-    wrapper.error = (m: any) => { console.error(m); return "alert-id"; };
-    wrapper.info = (m: any) => "alert-id";
-    wrapper.warning = (m: any) => "alert-id";
-    Object.assign(sonnerToast, wrapper);
   }, []);
 
   return (
