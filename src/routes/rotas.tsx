@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck } from "lucide-react";
+import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -141,6 +141,7 @@ function RouteList({
   return (
     <div className="space-y-8">
       {routes.map((r) => {
+        const started = Boolean(r.startedAt);
         const total = r.stops.reduce((s, x) => s + x.amount, 0);
         const doneCount = r.stops.filter((s) => s.done).length;
         return (
@@ -154,12 +155,12 @@ function RouteList({
                       <CalendarDays className="h-3.5 w-3.5 text-[#0870C9]" />
                       {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                     </span>
-                    <span className="rounded-lg bg-[#36d98b]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#36d98b] ring-1 ring-[#36d98b]/20">
-                      {doneCount}/{r.stops.length} concluídas
+                    <span className={started ? "rounded-lg bg-[#36d98b]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#36d98b] ring-1 ring-[#36d98b]/20" : "rounded-lg bg-[#f5b942]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#f5b942] ring-1 ring-[#f5b942]/20"}>
+                      {started ? `${doneCount}/${r.stops.length} concluídas` : "Aguardando início"}
                     </span>
                   </div>
                 <div className="mt-5 border-t border-[#292e33] pt-5">
-                  {r.startedAt ? (
+                  {started ? (
                     <div className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#36d98b]/20 bg-[#36d98b]/10 px-4 text-xs font-bold text-[#36d98b]">
                       <CircleCheck className="h-4 w-4" /> Rota em andamento
                     </div>
@@ -176,15 +177,18 @@ function RouteList({
                   )}
                 </div>
                 </div>
-                <div className="sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Total a Cobrar</p>
-                  <div className="num font-display text-2xl font-bold text-[#f5f7f8] sm:text-3xl">{brl(total)}</div>
-                </div>
+                {started && (
+                  <div className="sm:text-right">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Total a Cobrar</p>
+                    <div className="num font-display text-2xl font-bold text-[#f5f7f8] sm:text-3xl">{brl(total)}</div>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="space-y-px bg-[#292e33]/10 p-3 sm:p-8">
-              {[...r.stops]
+            {started ? (
+              <div className="space-y-px bg-[#292e33]/10 p-3 sm:p-8">
+                {[...r.stops]
                 .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1))
                 .map((s, i) => (
                   <StopCard
@@ -201,8 +205,17 @@ function RouteList({
                     onUpdatePayment={(method) => onUpdatePayment(s.id, method, s.installments)}
                     onUpdateInstallments={(n) => onUpdatePayment(s.id, (s.paymentMethod as any) || "pix", n)}
                   />
-                ))}
-            </div>
+                  ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center border-t border-[#292e33] bg-[#121518] px-6 py-10 text-center sm:py-14">
+                <div className="grid h-14 w-14 place-items-center rounded-xl border border-[#f5b942]/20 bg-[#f5b942]/10 text-[#f5b942]">
+                  <LockKeyhole className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 font-display text-base font-bold text-[#f5f7f8]">Entregas bloqueadas</h3>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#8d99a6]">Inicie a rota para liberar os endereços, contatos, valores e ações das entregas.</p>
+              </div>
+            )}
           </section>
         );
       })}
