@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { 
-  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
+  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X, Play, Route as RouteIcon, CircleCheck,
   CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
@@ -63,7 +63,14 @@ function clientAddress(c?: { street?: string; number?: string; complement?: stri
 }
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
 }
 
 export function RoutesTab() {
@@ -76,6 +83,12 @@ export function RoutesTab() {
   const [showArchived, setShowArchived] = useState(false);
   const activeRoutes = useMemo(() => routes.filter((r) => r.status !== "archived"), [routes]);
   const archivedRoutes = useMemo(() => routes.filter((r) => r.status === "archived"), [routes]);
+  const todayRoutes = useMemo(() => routes.filter((r) => r.routeDate === today() && r.status !== "archived"), [routes]);
+  const todaySummary = useMemo(() => ({
+    waiting: todayRoutes.filter((r) => !r.startedAt && r.status !== "completed").length,
+    active: todayRoutes.filter((r) => !!r.startedAt && r.status !== "completed").length,
+    completed: todayRoutes.filter((r) => r.status === "completed").length,
+  }), [todayRoutes]);
 
   const [editing, setEditing] = useState<null | { id?: string }>(null);
   const [delivererId, setDelivererId] = useState("");
@@ -169,6 +182,44 @@ export function RoutesTab() {
 
 
     <div className="space-y-8">
+      <section className="space-y-4" aria-labelledby="today-operation-title">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Operação do dia</p>
+          <h2 id="today-operation-title" className="mt-1 font-display text-xl font-bold text-foreground">Rotas de hoje</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { label: "Aguardando início", value: todaySummary.waiting, icon: Play, tone: "text-amber-400 bg-amber-500/10" },
+            { label: "Em andamento", value: todaySummary.active, icon: RouteIcon, tone: "text-primary bg-primary/10" },
+            { label: "Concluídas", value: todaySummary.completed, icon: CircleCheck, tone: "text-emerald-400 bg-emerald-500/10" },
+          ].map((item) => (
+            <div key={item.label} className="flex items-center gap-4 rounded-lg border border-border/50 bg-card p-4">
+              <div className={cn("grid h-10 w-10 place-items-center rounded-lg", item.tone)}><item.icon className="h-5 w-5" /></div>
+              <div><div className="num text-2xl font-bold text-foreground">{item.value}</div><div className="text-xs text-muted-foreground">{item.label}</div></div>
+            </div>
+          ))}
+        </div>
+        {todayRoutes.length > 0 ? (
+          <div className="divide-y divide-border/40 overflow-hidden rounded-lg border border-border/50 bg-card">
+            {todayRoutes.map((route) => {
+              const done = route.stops.filter((stop) => stop.done).length;
+              const total = route.stops.reduce((sum, stop) => sum + stop.amount, 0);
+              const state = route.status === "completed" ? "Concluída" : route.startedAt ? "Em andamento" : "Aguardando início";
+              return (
+                <div key={route.id} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2"><span className="truncate font-semibold text-foreground">{route.name}</span><span className="rounded-md bg-muted/40 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{state}</span></div>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span>{route.delivererName ?? "Sem entregador"}</span><span>{done}/{route.stops.length} entregas</span><span>{brl(total)}</span></div>
+                  </div>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setExpanded(expanded === route.id ? null : route.id)} className="w-full sm:w-auto">{expanded === route.id ? "Ocultar entregas" : "Ver entregas"}</Button>
+                  {expanded === route.id && <div className="space-y-3 border-t border-border/40 pt-4 sm:col-span-2">{route.stops.map((stop, index) => <StopCard key={stop.id} index={index} clientName={stop.clientName} whatsapp={stop.whatsapp} address={stop.address} amount={stop.amount} paymentMethod={stop.paymentMethod} installments={stop.installments ?? undefined} done={stop.done} onToggleDone={() => stopDone.mutate({ id: stop.id, done: !stop.done })} />)}</div>}
+                </div>
+              );
+            })}
+          </div>
+        ) : <div className="rounded-lg border border-dashed border-border/60 bg-card/40 px-5 py-8 text-center text-sm text-muted-foreground">Nenhuma rota programada para hoje.</div>}
+      </section>
+
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">

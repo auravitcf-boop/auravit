@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listRoutes, saveRoute, deleteRoute, setRouteReleased, setRouteArchived, setStopDone, getMyDeliverer, updateRouteSecurity,
   updateStopPayment, type RouteInput, type StopInput,
+  startRouteByToken,
 } from "@/services/routes";
 import { mapRoute } from "@/services/routes";
-import { listRoutesByPhone, setStopDoneByPhone, setStopPaymentByPhone } from "@/lib/routes-access.functions";
+import { listRoutesByPhone, setStopDoneByPhone, setStopPaymentByPhone, startRouteByPhone } from "@/lib/routes-access.functions";
 import { PaymentMethod } from "@/types";
 
 export function useRoutes(id?: string, token?: string) {
@@ -49,6 +50,10 @@ export function useRouteMutations(ctx?: { routeId?: string; token?: string }) {
       mutationFn: ({ id, token, expiresAt }: { id: string; token: string | null; expiresAt: string | null }) => updateRouteSecurity(id, token, expiresAt),
       onSuccess: invalidate,
     }),
+    start: useMutation({
+      mutationFn: ({ routeId, token }: { routeId: string; token: string }) => startRouteByToken(routeId, token),
+      onSuccess: invalidate,
+    }),
   };
 }
 
@@ -71,6 +76,11 @@ export function usePhoneRouteMutations(phone?: string) {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["delivery-routes-phone"] });
   return {
+    start: useMutation({
+      mutationFn: ({ routeId }: { routeId: string }) =>
+        startRouteByPhone({ data: { phone: phone ?? "", routeId } }),
+      onSuccess: invalidate,
+    }),
     stopDone: useMutation({
       mutationFn: ({ id, done }: { id: string; done: boolean }) =>
         setStopDoneByPhone({ data: { phone: phone!, stopId: id, done } }),

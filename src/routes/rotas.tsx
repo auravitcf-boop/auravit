@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight } from "lucide-react";
+import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -127,10 +127,14 @@ function EmptyState({ title, description }: { title: string; description: string
 
 function RouteList({
   routes,
+  onStart,
+  startingRouteId,
   onToggleDone,
   onUpdatePayment,
 }: {
   routes: DeliveryRoute[];
+  onStart: (routeId: string) => void;
+  startingRouteId?: string;
   onToggleDone: (stopId: string, done: boolean) => void;
   onUpdatePayment: (stopId: string, method: any, installments?: number | null) => void;
 }) {
@@ -154,6 +158,23 @@ function RouteList({
                       {doneCount}/{r.stops.length} concluídas
                     </span>
                   </div>
+                <div className="mt-5 border-t border-[#292e33] pt-5">
+                  {r.startedAt ? (
+                    <div className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#36d98b]/20 bg-[#36d98b]/10 px-4 text-xs font-bold text-[#36d98b]">
+                      <CircleCheck className="h-4 w-4" /> Rota em andamento
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={() => onStart(r.id)}
+                      disabled={startingRouteId === r.id}
+                      className="h-11 rounded-xl bg-[#0870C9] px-6 font-bold text-white hover:bg-[#0870C9]/90"
+                    >
+                      {startingRouteId === r.id ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
+                      {startingRouteId === r.id ? "Iniciando…" : "Iniciar rota"}
+                    </Button>
+                  )}
+                </div>
                 </div>
                 <div className="sm:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Total a Cobrar</p>
@@ -299,7 +320,7 @@ function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
 
 function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => void }) {
   const { data, isLoading, isError } = useRoutesByPhone(phone);
-  const { stopDone, updatePayment } = usePhoneRouteMutations(phone);
+  const { start, stopDone, updatePayment } = usePhoneRouteMutations(phone);
 
   const routes = data?.routes ?? [];
 
@@ -327,6 +348,8 @@ function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => v
       ) : (
         <RouteList
           routes={routes}
+          onStart={(routeId) => start.mutate({ routeId })}
+          startingRouteId={start.isPending ? start.variables?.routeId : undefined}
           onToggleDone={(id, done) => stopDone.mutate({ id, done })}
           onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
         />
@@ -339,7 +362,7 @@ function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => v
 
 function TokenRoutesView({ routeId, token }: { routeId: string; token: string }) {
   const { data: allRoutes = [], isLoading } = useRoutes(routeId, token);
-  const { stopDone, updatePayment } = useRouteMutations({ routeId, token });
+  const { start, stopDone, updatePayment } = useRouteMutations({ routeId, token });
 
   const routes = useMemo(() => allRoutes.filter((r) => r.released && r.id === routeId), [allRoutes, routeId]);
 
@@ -373,6 +396,8 @@ function TokenRoutesView({ routeId, token }: { routeId: string; token: string })
       ) : (
         <RouteList
           routes={routes}
+          onStart={(id) => start.mutate({ routeId: id, token })}
+          startingRouteId={start.isPending ? routeId : undefined}
           onToggleDone={(id, done) => stopDone.mutate({ id, done })}
           onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
         />

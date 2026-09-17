@@ -27,6 +27,7 @@ export type DeliveryRoute = {
   notes?: string;
   secureToken?: string | null;
   expiresAt?: string | null;
+  startedAt?: string | null;
   createdAt: number;
   stops: RouteStop[];
 };
@@ -60,6 +61,7 @@ export function mapRoute(r: any): DeliveryRoute {
     notes: r.notes ?? "",
     secureToken: r.secure_token ?? null,
     expiresAt: r.expires_at ?? null,
+    startedAt: r.started_at ?? null,
     createdAt: new Date(r.created_at).getTime(),
     stops: (r.delivery_route_stops ?? []).map(mapStop).sort((a: RouteStop, b: RouteStop) => a.position - b.position),
   };
@@ -168,6 +170,16 @@ export async function setRouteReleased(id: string, released: boolean) {
     console.error("Supabase error updating route:", error);
     throw error;
   }
+}
+
+/** Inicia uma rota por link seguro. A operação é idempotente no banco. */
+export async function startRouteByToken(routeId: string, token: string) {
+  const { data, error } = await (supabase as any).rpc("start_route_by_token", {
+    _route_id: routeId,
+    _token: token,
+  });
+  if (error) throw error;
+  return data as string;
 }
 
 /** Arquiva/desarquiva uma rota finalizada. */
