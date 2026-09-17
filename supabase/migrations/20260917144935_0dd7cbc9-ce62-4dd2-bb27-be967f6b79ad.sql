@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION private.start_route_impl(uuid,text,text) TO service_role;
