@@ -11,6 +11,7 @@ const paymentSchema = z.object({
   method: z.string().min(1).max(30),
   installments: z.number().int().min(1).max(12).nullable().optional(),
 });
+const startSchema = z.object({ phone: phoneSchema, routeId: z.string().uuid() });
 
 const ACCESS_ERROR = "Não foi possível validar o acesso.";
 
@@ -51,6 +52,36 @@ export const listRoutesByPhone = createServerFn({ method: "POST" })
     if (error) throw new Error("Não foi possível carregar as rotas.");
 
     return { delivererName: deliverer.name as string, routes: routes ?? [] };
+  });
+
+/** Inicia uma rota liberada do entregador e coloca seus pedidos em entrega. */
+export const startRouteByPhone = createServerFn({ method: "POST" })
+  .inputValidator((data) => startSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { deliverer, supabaseAdmin } = await findActiveDeliverer(data.phone);
+
+    const { data: route, error: routeError } = await supabaseAdmin
+      .from("delivery_routes")
+      .select("id, deliverer_id, released, status")
+      .eq("id", data.routeId)
+      .maybeSingle();
+
+    if (
+      routeError ||
+      !route ||
+      route.deliverer_id !== deliverer.id ||
+      !route.released ||
+      route.status === "archived"
+    ) {
+      throw new Error(ACCESS_ERROR);
+    }
+
+    const { data: startedAt, error } = await supabaseAdmin.rpc("start_route_by_phone", {
+      _route_id: data.routeId,
+      _phone: data.phone,
+    });
+    if (error) throw new Error("Não foi possível iniciar a rota.");
+    return { ok: true, startedAt: startedAt as string };
   });
 
 /** Marca/desmarca uma parada como entregue, apenas em rotas do próprio entregador. */

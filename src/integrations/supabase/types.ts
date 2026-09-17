@@ -575,6 +575,7 @@ export type Database = {
           released: boolean
           route_date: string
           secure_token: string | null
+          started_at: string | null
           status: string
           updated_at: string
         }
@@ -588,6 +589,7 @@ export type Database = {
           released?: boolean
           route_date?: string
           secure_token?: string | null
+          started_at?: string | null
           status?: string
           updated_at?: string
         }
@@ -601,6 +603,7 @@ export type Database = {
           released?: boolean
           route_date?: string
           secure_token?: string | null
+          started_at?: string | null
           status?: string
           updated_at?: string
         }
@@ -1185,6 +1188,14 @@ export type Database = {
       route_token_valid: {
         Args: { _route_id: string; _token: string }
         Returns: boolean
+      }
+      start_route_by_phone: {
+        Args: { _phone: string; _route_id: string }
+        Returns: string
+      }
+      start_route_by_token: {
+        Args: { _route_id: string; _token: string }
+        Returns: string
       }
       stop_done_by_token: {
         Args: {
