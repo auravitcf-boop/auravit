@@ -251,7 +251,7 @@ export function RoutesTab() {
             </Button>
           </div>
         </div>
-      </div>
+      </section>
 
       {editing && (
         <div className="bg-card/50 backdrop-blur-xl border border-border/40 space-y-8 rounded-2xl p-5 sm:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
