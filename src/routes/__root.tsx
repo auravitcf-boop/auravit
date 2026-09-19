@@ -150,12 +150,11 @@ function RootComponent() {
   const router = useRouter();
   const { session, loading } = useAuth();
 
-  // Determine theme based on current route (o gate de login sempre usa tema claro)
+  // O tema escuro é exclusivo do painel administrativo.
   const isDarkTheme = useMemo(() => {
     const path = router.state.location.pathname;
-    const isAdminArea = path.startsWith("/admin") || path.startsWith("/rotas");
+    const isAdminArea = path.startsWith("/admin");
     if (!isAdminArea) return false;
-    if (path.startsWith("/rotas")) return true;
     return Boolean(session) && !loading;
   }, [router.state.location.pathname, session, loading]);
 
