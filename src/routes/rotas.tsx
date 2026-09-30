@@ -1,16 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole } from "lucide-react";
+import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole, Moon, Sun } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { brl, maskPhone } from "@/utils/format";
 import { useRoutes, useRouteMutations, useRoutesByPhone, usePhoneRouteMutations } from "@/hooks/useRoutes";
 import { StopCard } from "@/components/routes/StopCard";
 import type { DeliveryRoute } from "@/services/routes";
 
 const PHONE_KEY = "auravit:deliverer-phone";
+const THEME_KEY = "auravit:routes-theme";
+type RoutesTheme = "light" | "dark";
 
 export const Route = createFileRoute("/rotas")({
   validateSearch: (search: Record<string, unknown>): { id?: string; token?: string } => ({
@@ -37,19 +40,37 @@ function RotasPage() {
 
   const [phone, setPhone] = useState<string | undefined>(undefined);
   const [ready, setReady] = useState(false);
+  const [theme, setTheme] = useState<RoutesTheme>("light");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const saved = window.localStorage.getItem(PHONE_KEY);
+    const savedTheme = window.localStorage.getItem(THEME_KEY);
     if (saved) setPhone(saved);
+    if (savedTheme === "dark") setTheme("dark");
     setReady(true);
   }, []);
 
-  if (isTokenView && routeId && secureToken) return <TokenRoutesView routeId={routeId} token={secureToken} />;
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    return () => document.documentElement.classList.remove("dark");
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((current) => {
+      const next = current === "light" ? "dark" : "light";
+      window.localStorage.setItem(THEME_KEY, next);
+      return next;
+    });
+  };
+
   if (!ready) return <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Carregando…</div>;
+  if (isTokenView && routeId && secureToken) return <TokenRoutesView routeId={routeId} token={secureToken} theme={theme} onToggleTheme={toggleTheme} />;
   if (!phone) {
     return (
       <PhoneGate
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onSuccess={(p) => {
           window.localStorage.setItem(PHONE_KEY, p);
           setPhone(p);
@@ -61,6 +82,8 @@ function RotasPage() {
   return (
     <PhoneRoutesView
       phone={phone}
+      theme={theme}
+      onToggleTheme={toggleTheme}
       onLogout={() => {
         window.localStorage.removeItem(PHONE_KEY);
         setPhone(undefined);
@@ -71,7 +94,30 @@ function RotasPage() {
 
 /* ------------------------------- Shell ------------------------------- */
 
-function Shell({ name, onLogout, children }: { name?: string; onLogout?: () => void; children: React.ReactNode }) {
+function ThemeToggle({ theme, onToggle }: { theme: RoutesTheme; onToggle: () => void }) {
+  const label = theme === "light" ? "Usar tema escuro" : "Usar tema claro";
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={onToggle}
+            aria-label={label}
+            className="h-10 w-10 rounded-lg text-muted-foreground hover:text-foreground"
+          >
+            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+function Shell({ name, onLogout, theme, onToggleTheme, children }: { name?: string; onLogout?: () => void; theme: RoutesTheme; onToggleTheme: () => void; children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-secondary font-sans text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 py-3 shadow-subtle backdrop-blur-md sm:px-6 sm:py-4">
@@ -85,6 +131,7 @@ function Shell({ name, onLogout, children }: { name?: string; onLogout?: () => v
             <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card shadow-sm">
               <UserRound className="h-5 w-5 text-muted-foreground" />
             </div>
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             {onLogout && (
               <Button
                 type="button"
@@ -157,13 +204,13 @@ function RouteList({
                       <CalendarDays className="h-3.5 w-3.5 text-primary" />
                       {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                     </span>
-                    <span className={started ? "rounded-lg bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-700 ring-1 ring-emerald-200" : "rounded-lg bg-amber-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-700 ring-1 ring-amber-200"}>
+                    <span className={started ? "rounded-lg bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25" : "rounded-lg bg-amber-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25"}>
                       {started ? `${doneCount}/${r.stops.length} concluídas` : "Aguardando início"}
                     </span>
                   </div>
                 <div className="mt-5 border-t border-border pt-5">
                   {started ? (
-                    <div className="inline-flex h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-emerald-700">
+                    <div className="inline-flex h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
                       <CircleCheck className="h-4 w-4" /> Rota em andamento
                     </div>
                   ) : (
@@ -211,7 +258,7 @@ function RouteList({
               </div>
             ) : (
               <div className="flex flex-col items-center border-t border-border bg-muted px-6 py-10 text-center sm:py-14">
-                <div className="grid h-14 w-14 place-items-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700">
+                <div className="grid h-14 w-14 place-items-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
                   <LockKeyhole className="h-6 w-6" />
                 </div>
                 <h3 className="mt-4 font-display text-base font-bold text-foreground">Entregas bloqueadas</h3>
@@ -227,7 +274,7 @@ function RouteList({
 
 /* --------------------------- Acesso por telefone --------------------------- */
 
-function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
+function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: string) => void; theme: RoutesTheme; onToggleTheme: () => void }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -251,7 +298,10 @@ function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
   const isValid = rawPhone.length >= 11;
 
   return (
-    <div className="grid min-h-screen place-items-center bg-secondary px-6 py-10 font-sans text-foreground">
+    <div className="relative grid min-h-screen place-items-center bg-secondary px-6 py-10 font-sans text-foreground">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+      </div>
       <div className="w-full max-w-md">
 
 
@@ -292,7 +342,7 @@ function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-300">
+              <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -323,7 +373,7 @@ function PhoneGate({ onSuccess }: { onSuccess: (phone: string) => void }) {
   );
 }
 
-function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => void }) {
+function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: string; onLogout: () => void; theme: RoutesTheme; onToggleTheme: () => void }) {
   const { data, isLoading, isError } = useRoutesByPhone(phone);
   const { start, stopDone, updatePayment } = usePhoneRouteMutations(phone);
 
@@ -331,7 +381,7 @@ function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => v
 
   if (isError) {
     return (
-      <Shell onLogout={onLogout}>
+      <Shell onLogout={onLogout} theme={theme} onToggleTheme={onToggleTheme}>
         <div className="rounded-lg border border-border bg-card p-12 text-center shadow-subtle">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h2 className="mt-4 font-display text-xl font-bold">Acesso não autorizado</h2>
@@ -343,7 +393,7 @@ function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => v
   }
 
   return (
-    <Shell name={data?.delivererName} onLogout={onLogout}>
+    <Shell name={data?.delivererName} onLogout={onLogout} theme={theme} onToggleTheme={onToggleTheme}>
       {isLoading ? (
         <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground shadow-subtle">
           <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Sincronizando rotas...
@@ -365,7 +415,7 @@ function PhoneRoutesView({ phone, onLogout }: { phone: string; onLogout: () => v
 
 /* --------------------------- Acesso por link seguro --------------------------- */
 
-function TokenRoutesView({ routeId, token }: { routeId: string; token: string }) {
+function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: string; token: string; theme: RoutesTheme; onToggleTheme: () => void }) {
   const { data: allRoutes = [], isLoading } = useRoutes(routeId, token);
   const { start, stopDone, updatePayment } = useRouteMutations({ routeId, token });
 
@@ -379,7 +429,10 @@ function TokenRoutesView({ routeId, token }: { routeId: string; token: string })
 
   if (hasExpired) {
     return (
-      <div className="grid min-h-screen place-items-center bg-secondary p-6 text-center text-foreground">
+      <div className="relative grid min-h-screen place-items-center bg-secondary p-6 text-center text-foreground">
+        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        </div>
         <div className="max-w-sm rounded-lg border border-border bg-card p-10 shadow-card">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
@@ -391,7 +444,7 @@ function TokenRoutesView({ routeId, token }: { routeId: string; token: string })
   }
 
   return (
-    <Shell>
+    <Shell theme={theme} onToggleTheme={onToggleTheme}>
       {isLoading ? (
         <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground shadow-subtle">
           <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Sincronizando rotas...

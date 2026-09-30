@@ -78,7 +78,7 @@
 
 /* 
   CHARCOAL DARK THEME
-  Used for: /admin, /rotas
+  Used for: /admin and the optional saved dark mode in /rotas
 */
 .dark {
   --background: #0f1113;

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep `/rotas` light by default and persist its independent light/dark choice in `auravit:routes-theme`, because delivery visibility must adapt to daylight without affecting `/admin`.
