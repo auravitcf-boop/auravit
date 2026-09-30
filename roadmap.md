@@ -8,3 +8,4 @@
 - [x] Validar os fluxos de rotas no desktop e celular.
 - [x] Remover a Operação do Dia e restaurar todas as rotas ativas em uma lista única.
 - [x] Aplicar tema claro e alto contraste em toda a área do entregador em /rotas.
+- [x] Adicionar alternância claro/escuro em /rotas, com tema claro padrão e preferência salva no aparelho.
