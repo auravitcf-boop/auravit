@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep `/rotas` light by default and persist its independent light/dark choice in `auravit:routes-theme`, because delivery visibility must adapt to daylight without affecting `/admin`.
+- Read shared orders through the token-scoped `get_order_by_token` RPC instead of direct table access, so links work independently of the visitor session without broad public reads.
