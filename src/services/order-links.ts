@@ -3,18 +3,21 @@ import { mapOrder, mapOrderItem } from "./db";
 import type { Order } from "@/types";
 
 export async function getOrderByToken(token: string): Promise<Order | null> {
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*, order_items(*)")
-    .eq("secure_token", token)
-    .maybeSingle();
+  const normalizedToken = token.trim();
+  if (!normalizedToken) return null;
+
+  const { data, error } = await supabase.rpc("get_order_by_token", {
+    _token: normalizedToken,
+  });
 
   if (error) throw error;
   if (!data) return null;
 
+  const row = data as unknown as Record<string, any>;
+
   return mapOrder(
-    data, 
-    (data.order_items ?? []).map(mapOrderItem)
+    row,
+    ((row.order_items as any[]) ?? []).map(mapOrderItem)
   );
 }
 
