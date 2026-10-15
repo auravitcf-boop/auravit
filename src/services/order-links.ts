@@ -2,13 +2,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { mapOrder, mapOrderItem } from "./db";
 import type { Order } from "@/types";
 
-export async function getOrderByToken(token: string): Promise<Order | null> {
+export async function getOrderByToken(token: string, signal?: AbortSignal): Promise<Order | null> {
   const normalizedToken = token.trim();
   if (!normalizedToken) return null;
 
-  const { data, error } = await supabase.rpc("get_order_by_token", {
+  const request = supabase.rpc("get_order_by_token", {
     _token: normalizedToken,
   });
+  const { data, error } = await (signal ? request.abortSignal(signal) : request);
 
   if (error) throw error;
   if (!data) return null;
