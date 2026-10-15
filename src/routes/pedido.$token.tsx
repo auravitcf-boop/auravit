@@ -47,6 +47,8 @@ function OrderLinkPage() {
   const { token } = Route.useParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [step, setStep] = useState<StepId | 'success'>('summary');
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const { data: settings } = useAppSettings();
@@ -71,15 +73,43 @@ function OrderLinkPage() {
   const [installments, setInstallments] = useState(1);
 
   useEffect(() => {
-    getOrderByToken(token).then(o => {
-      if (o) {
-        setOrder(o);
-        setName(o.clientName || '');
-        setWhatsapp(o.clientPhone || '');
-      }
+    const controller = new AbortController();
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
+    setOrder(null);
+
+    const timeout = window.setTimeout(() => {
+      if (!active) return;
+      active = false;
+      controller.abort();
+      setLoadError(true);
       setLoading(false);
-    });
-  }, [token]);
+    }, 15000);
+
+    getOrderByToken(token, controller.signal)
+      .then(o => {
+        if (!active) return;
+        setOrder(o);
+        if (o) {
+          setName(o.clientName || '');
+          setWhatsapp(o.clientPhone || '');
+        }
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      })
+      .finally(() => {
+        window.clearTimeout(timeout);
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [token, loadAttempt]);
 
   const enrichedItems = useMemo(() => {
     if (!order) return [];
@@ -104,6 +134,21 @@ function OrderLinkPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] font-sans">
         <p className="animate-pulse text-sm font-semibold text-muted-foreground">Carregando pedido…</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
+        <div className="w-full max-w-sm rounded-lg border border-border bg-card p-8 text-center" role="alert">
+          <Logo size={32} className="mx-auto" />
+          <h1 className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Verifique sua conexão e tente novamente. Seu pedido não foi alterado.</p>
+          <Button className="mt-6 h-12 w-full font-semibold" onClick={() => setLoadAttempt(attempt => attempt + 1)}>
+            Tentar novamente
+          </Button>
+        </div>
       </div>
     );
   }

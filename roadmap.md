@@ -10,3 +10,5 @@
 - [x] Aplicar tema claro e alto contraste em toda a área do entregador em /rotas.
 - [x] Adicionar alternância claro/escuro em /rotas, com tema claro padrão e preferência salva no aparelho.
 - [x] Corrigir a abertura pública de pedidos por link para funcionar com ou sem uma conta conectada.
+- [x] Corrigir carregamento infinito do pedido por link e validar recuperação após falha de conexão.
+- [ ] Publicar a versão corrigida para substituir a consulta antiga em auravit.site (aguarda publicação).

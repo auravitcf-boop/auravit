@@ -12,8 +12,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isPublic = PUBLIC_PATHS.has(pathname) || PUBLIC_PATHS_PREFIXES.some(prefix => pathname.startsWith(prefix));
 
+  if (isPublic) return <>{children}</>;
   if (loading) return <div className="page-aurora min-h-screen" />;
-  if (session || isPublic) return <>{children}</>;
+  if (session) return <>{children}</>;
 
   return (
     <AuthShell>
