@@ -9,6 +9,23 @@ export type AuthState = {
   loading: boolean;
 };
 
+// Compartilha a checagem de papel entre todos os componentes que usam useAuth,
+// evitando uma consulta ao banco por componente montado.
+const adminCache = new Map<string, Promise<boolean>>();
+function fetchIsAdmin(userId: string): Promise<boolean> {
+  let p = adminCache.get(userId);
+  if (!p) {
+    p = Promise.resolve(
+      supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
+    ).then(({ data, error }) => {
+      if (error) { adminCache.delete(userId); return false; }
+      return !!data;
+    });
+    adminCache.set(userId, p);
+  }
+  return p;
+}
+
 export function useAuth(): AuthState {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -32,14 +49,9 @@ export function useAuth(): AuthState {
       if (!initial && !userChanged) return;
 
       if (s?.user) {
-        const { data } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", s.user.id)
-          .eq("role", "admin")
-          .maybeSingle();
+        const admin = await fetchIsAdmin(s.user.id);
         if (!mounted) return;
-        setIsAdmin(!!data);
+        setIsAdmin(admin);
       } else {
         setIsAdmin(false);
       }
