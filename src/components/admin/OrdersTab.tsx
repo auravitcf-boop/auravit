@@ -310,6 +310,30 @@ export function OrdersTab() {
                           </div>
                         </div>
 
+                        <div className="mt-4 rounded-lg border border-[#292e33] bg-[#14171a] p-3">
+                          <p className="mb-2 text-[9px] font-bold uppercase tracking-widest text-[#8d99a6]/60">Separação · {o.items.reduce((s, it) => s + it.quantity, 0)} un.</p>
+                          <ul className="space-y-1.5">
+                            {o.items.map((it, i) => (
+                              <li key={it.id ?? i} className="flex items-center gap-2 text-[12px]">
+                                <span className="num flex h-6 min-w-6 items-center justify-center rounded-md bg-[#0870C9]/15 px-1.5 text-[11px] font-bold text-[#4da3ff]">{it.quantity}x</span>
+                                <span className="min-w-0 flex-1 truncate text-[#f5f7f8]">{it.name}</span>
+                                <span className="shrink-0 text-[10px] uppercase text-[#8d99a6]">{it.variant === "unit" ? "ampola" : "caixa"}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#292e33]/60 pt-2 text-[10px] font-semibold text-[#c8cdd2]">
+                            <span className="rounded bg-[#202428] px-2 py-1">
+                              {o.deliveryType === "motoboy" ? "Motoboy" : o.deliveryType ? "Transportadora" : "Entrega a definir"}
+                              {o.deliveryCity ? ` · ${o.deliveryCity}` : ""}
+                            </span>
+                            <span className="rounded bg-[#202428] px-2 py-1">
+                              {o.paymentMethod === "pix" ? "Pix" : o.paymentMethod === "cartao" ? `Cartão ${o.installments ?? 1}x` : o.paymentMethod === "dinheiro" ? "Dinheiro" : "Pagamento a definir"}
+                              {o.paymentReceived ? " · pago" : ""}
+                            </span>
+                          </div>
+                        </div>
+
+
                         <div className="mt-6 flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <WhatsAppButton
