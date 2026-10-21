@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
 import type { Client, Order } from "@/types";
 import { ORDER_STATUS_LABEL } from "@/types";
@@ -80,7 +82,11 @@ export function OrderSummaryDialog({
   settings?: AppSettings;
   onClose: () => void;
 }) {
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  useEffect(() => { setPicked(new Set()); }, [order?.id]);
   if (!order) return null;
+  const togglePick = (i: number) => setPicked((p) => { const n = new Set(p); n.has(i) ? n.delete(i) : n.add(i); return n; });
+  const totalUnits = order.items.reduce((s, it) => s + it.quantity, 0);
 
   const address = buildOrderAddress(order, client);
   const payment = order.paymentMethod ? (PAYMENT_LABEL[order.paymentMethod] ?? order.paymentMethod) : "Não informado";
@@ -128,21 +134,28 @@ export function OrderSummaryDialog({
             {order.deliveryDate && <Row label="Data de entrega" value={order.deliveryDate} />}
           </div>
 
-          <p className="mt-5 text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Itens</p>
+          <div className="mt-5 flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Separação</p>
+            <span className="text-[11px] font-semibold text-[#8d99a6]">{picked.size}/{order.items.length} itens · {totalUnits} un.</span>
+          </div>
           <div className="mt-2 overflow-hidden rounded-xl border border-[#292e33]">
-            {order.items.map((it, i) => (
-              <div key={it.id ?? i} className="flex items-center justify-between gap-3 border-b border-[#292e33] px-4 py-3 last:border-b-0">
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-[#f5f7f8]">{it.name}</p>
-                  <p className="text-[11px] text-[#8d99a6]">
-                    {it.variant === "unit" ? "Ampola" : "Caixa"} · {it.quantity}x · {brl(it.price)}
-                  </p>
-                </div>
-                <span className="num shrink-0 text-[13px] font-semibold text-[#f5f7f8]">
-                  {brl(it.lineTotal ?? it.price * it.quantity)}
-                </span>
-              </div>
-            ))}
+            {order.items.map((it, i) => {
+              const done = picked.has(i);
+              return (
+                <button type="button" key={it.id ?? i} onClick={() => togglePick(i)}
+                  className={`flex w-full items-center gap-3 border-b border-[#292e33] px-4 py-3 text-left last:border-b-0 transition-colors ${done ? "bg-[#36d98b]/10" : "hover:bg-[#15171a]"}`}>
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${done ? "border-[#36d98b] bg-[#36d98b] text-[#0f1113]" : "border-[#4a525a]"}`}>
+                    {done && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                  <span className="num shrink-0 text-[18px] font-bold text-[#4da3ff]">{it.quantity}x</span>
+                  <div className="min-w-0 flex-1">
+                    <p className={`truncate text-[13px] font-medium ${done ? "text-[#8d99a6] line-through" : "text-[#f5f7f8]"}`}>{it.name}</p>
+                    <p className="text-[11px] uppercase text-[#8d99a6]">{it.variant === "unit" ? "Ampola" : "Caixa"} · {brl(it.price)}</p>
+                  </div>
+                  <span className="num shrink-0 text-[13px] font-semibold text-[#f5f7f8]">{brl(it.lineTotal ?? it.price * it.quantity)}</span>
+                </button>
+              );
+            })}
           </div>
 
           <p className="mt-5 text-[11px] font-bold uppercase tracking-widest text-[#8d99a6]">Valores</p>
