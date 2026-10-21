@@ -83,3 +83,15 @@ export function normalizeText(v: string | null | undefined): string {
     .trim()
     .replace(/\s+/g, " ");
 }
+
+const NAME_PARTICLES = new Set(["da", "de", "do", "das", "dos", "e"]);
+/** "ana FREITAS da silva" -> "Ana Freitas da Silva" */
+export function formatPersonName(name: string): string {
+  return (name || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("pt-BR")
+    .split(" ")
+    .map((w, i) => (i > 0 && NAME_PARTICLES.has(w) ? w : w.charAt(0).toLocaleUpperCase("pt-BR") + w.slice(1)))
+    .join(" ");
+}
