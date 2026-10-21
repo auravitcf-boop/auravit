@@ -85,18 +85,6 @@ function round2(n: number) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
-function freightTypeToMode(t: CompFreightType): FreightMode {
-  if (t === "fixed") return "fixed_order";
-  if (t === "per_product") return "per_box";
-  return "per_unit";
-}
-
-function labelFreight(t: CompFreightType) {
-  if (t === "fixed") return "fixo/encomenda";
-  if (t === "per_product") return "por caixa";
-  return "por unidade";
-}
-
 export function CostAssistant(props: {
   productId?: string;
   hasBox: boolean;
@@ -311,33 +299,6 @@ export function CostAssistant(props: {
 }
 
 /* -------------------- pequenos componentes -------------------- */
-
-function SourceTab({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-bold transition ${
-        active
-          ? "bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:text-foreground hover:bg-accent"
-      }`}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
 
 function Card({
   icon,

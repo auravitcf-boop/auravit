@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
   AlarmClock, BarChart3, Calculator, FolderTree, LogOut, Package,
-  ShoppingCart, Users, ArrowUpRight, Wallet, Scale, Route as RouteIcon, Settings2,
+  ShoppingCart, Users, ArrowUpRight, Route as RouteIcon, Settings2,
   ChevronRight, PanelLeft, PanelLeftClose,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,11 +17,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
-  useProducts, useClients, useOrders, useCategories, useExpenses,
+  useProducts, useClients, useOrders, useCategories,
 } from "@/hooks/useDb";
 type AdminTab =
   | "dashboard" | "clients" | "products"
-  | "categories" | "orders" | "routes" | "followups" | "expenses" | "comparator" | "feeCalculator" | "settings";
+  | "categories" | "orders" | "routes" | "followups" | "feeCalculator" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -44,8 +44,6 @@ export const TAB_PATH: Record<Tab, string> = {
   categories: "/admin/categorias",
   routes: "/admin/rotas",
   followups: "/admin/follow-ups",
-  expenses: "/admin/despesas",
-  comparator: "/admin/comparador",
   feeCalculator: "/admin/calculadora",
   settings: "/admin/configuracoes",
 };
@@ -68,8 +66,6 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "routes", label: "Rotas de Entrega", icon: RouteIcon },
   ]},
   { group: "Financeiro", items: [
-    { id: "expenses", label: "Despesas", icon: Wallet },
-    { id: "comparator", label: "Comparador", icon: Scale },
     { id: "feeCalculator", label: "Calculadora", icon: Calculator },
   ]},
   { group: "Comercial", items: [
@@ -90,8 +86,6 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   orders:    { eyebrow: "Vendas",      title: "Pedidos", subtitle: "Crie, edite e acompanhe o status de cada pedido — com lucro calculado." },
   routes:    { eyebrow: "Logística",   title: "Rotas de Entrega", subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento." },
   followups: { eyebrow: "Vendas",      title: "Follow-ups", subtitle: "Retornos programados para reengajar clientes no momento certo." },
-  expenses:  { eyebrow: "Financeiro",  title: "Despesas", subtitle: "Compras, fornecedores e formas de pagamento do mês." },
-  comparator:{ eyebrow: "Financeiro",  title: "Comparador de custos", subtitle: "Compare preços entre cidades, lojas e freteiros para achar a melhor combinação." },
   feeCalculator: { eyebrow: "Financeiro", title: "Calculadora de Taxas", subtitle: "Informe quanto quer receber e veja o valor a cobrar do cliente de 1x a 12x." },
   settings:  { eyebrow: "Sistema",     title: "Configurações", subtitle: "Taxas de parcelamento e cálculo de entrega por KM ou região." },
 };
@@ -237,13 +231,11 @@ function TabCount({ tab }: { tab: Tab }) {
   const { data: clients = [] } = useClients();
   const { data: orders = [] } = useOrders();
   const { data: cats = [] } = useCategories();
-  const { data: expenses = [] } = useExpenses();
   const map: Record<Tab, number | null> = {
-    dashboard: null, followups: null, comparator: null, feeCalculator: null, settings: null, routes: null,
+    dashboard: null, followups: null, feeCalculator: null, settings: null, routes: null,
     products: products.length, clients: clients.length,
     orders: orders.length,
     categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
-    expenses: expenses.length,
   };
   const n = map[tab];
   if (n == null) return null;
