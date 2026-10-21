@@ -379,7 +379,7 @@ export async function upsertClient(
   c: Partial<Client> & { name: string; whatsapp: string }
 ): Promise<UpsertClientResult> {
   const payload = {
-    name: c.name,
+    name: formatPersonName(c.name),
     whatsapp: c.whatsapp,
     email: c.email || "",
     cpf: c.cpf || "",
@@ -513,7 +513,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
 
   const orderRow = {
     client_id: input.clientId ?? null,
-    client_name: input.clientName,
+    client_name: formatPersonName(input.clientName),
     client_phone: input.clientPhone,
     status: (input.status ?? "pending") as any,
     subtotal, 
@@ -645,7 +645,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
 
   const { error } = await supabase.from("orders").update({
     client_id: input.clientId ?? null,
-    client_name: input.clientName,
+    client_name: formatPersonName(input.clientName),
     client_phone: input.clientPhone,
     status: (input.status ?? "pending") as any,
     subtotal, total,
@@ -1094,3 +1094,51 @@ export async function updateDeliveryBase(base: Partial<DeliveryBase>): Promise<D
   return mapDeliveryBase(data);
 }
 
+
+// ---------- Carriers (transportadoras) ----------
+export type Carrier = { id: string; name: string; fee: number; active: boolean };
+export async function listCarriers(): Promise<Carrier[]> {
+  const { data, error } = await (supabase as any).from("carriers").select("*").order("name");
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ id: r.id, name: r.name, fee: Number(r.fee) || 0, active: !!r.active }));
+}
+export async function upsertCarrier(c: Partial<Carrier> & { name: string; fee: number }) {
+  const row = { name: c.name.trim(), fee: c.fee, active: c.active ?? true };
+  const q = c.id
+    ? (supabase as any).from("carriers").update(row).eq("id", c.id)
+    : (supabase as any).from("carriers").insert(row);
+  const { error } = await q;
+  if (error) throw error;
+}
+export async function deleteCarrier(id: string) {
+  const { error } = await (supabase as any).from("carriers").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---------- Duplicate clients ----------
+export async function listDuplicateIgnores(): Promise<string[]> {
+  const { data, error } = await (supabase as any).from("client_duplicate_ignores").select("group_key");
+  if (error) throw error;
+  return (data ?? []).map((r: any) => r.group_key as string);
+}
+export async function ignoreDuplicateGroup(key: string) {
+  const { error } = await (supabase as any).from("client_duplicate_ignores").upsert({ group_key: key });
+  if (error) throw error;
+}
+/** Completa campos vazios do principal com dados dos demais e funde os cadastros. */
+export async function mergeClients(primary: Client, others: Client[]) {
+  const fields = ["email", "cpf", "cep", "street", "number", "complement", "reference", "neighborhood", "city", "state"] as const;
+  const patch: Record<string, string> = {};
+  for (const k of fields) {
+    if (!(primary as any)[k]) {
+      const v = others.map((o) => (o as any)[k]).find((x) => x && String(x).trim());
+      if (v) patch[k] = v;
+    }
+  }
+  if (Object.keys(patch).length) {
+    const { error } = await supabase.from("clients").update(patch as any).eq("id", primary.id);
+    if (error) throw error;
+  }
+  const { error } = await (supabase as any).rpc("merge_clients", { _primary: primary.id, _others: others.map((o) => o.id) });
+  if (error) throw error;
+}
