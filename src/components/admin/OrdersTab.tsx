@@ -316,7 +316,7 @@ export function OrdersTab() {
                             {o.items.map((it, i) => (
                               <li key={it.id ?? i} className="flex items-center gap-2 text-[12px]">
                                 <span className="num flex h-6 min-w-6 items-center justify-center rounded-md bg-[#0870C9]/15 px-1.5 text-[11px] font-bold text-[#4da3ff]">{it.quantity}x</span>
-                                <span className="min-w-0 flex-1 truncate text-[#f5f7f8]">{it.name}</span>
+                                <span className="min-w-0 flex-1 truncate text-[#f5f7f8]">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</span>
                                 <span className="shrink-0 text-[10px] uppercase text-[#8d99a6]">{it.variant === "unit" ? "ampola" : "caixa"}</span>
                               </li>
                             ))}
@@ -376,7 +376,7 @@ export function OrdersTab() {
 
 
 
-                      {open && <OrderExpanded order={o} products={products} onSaveDiscount={(items, dt, dv) => setDiscount.mutateAsync({ id: o.id, items, discountType: dt, discountValue: dv }).then(() => toast.success("Descontos atualizados"))} />}
+                      {/* Expandir mostra apenas a separação (sem carrinho) */}
                     </li>
                   );
                 })}
