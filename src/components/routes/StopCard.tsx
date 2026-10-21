@@ -1,4 +1,7 @@
-import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink, QrCode } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { PixQrDialog } from "./PixQrDialog";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";

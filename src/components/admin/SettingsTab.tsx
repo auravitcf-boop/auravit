@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
 import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
 import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
+import { PixSettingsSection } from "@/components/admin/PixSettingsSection";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,6 +89,8 @@ export function SettingsTab() {
             </Button>
           </div>
       </CollapsibleSection>
+
+      <PixSettingsSection />
 
       <DeliveryAreasSection />
 
