@@ -101,10 +101,12 @@ export function OrderSummaryDialog({
     `Data: ${formatDate(order.createdAt)}`,
     order.deliveryDate ? `Entrega: ${order.deliveryDate}` : "",
     "",
+    `SEPARAÇÃO (${totalUnits} un.)`,
     ...order.items.map(
       (it) =>
-        `${it.quantity}x ${it.name}${it.variant === "unit" ? " (ampola)" : " (caixa)"} — ${brl(it.lineTotal ?? it.price * it.quantity)}`,
+        `[ ] ${it.quantity}x ${it.name}${it.variant === "unit" ? " (ampola)" : " (caixa)"} — ${brl(it.lineTotal ?? it.price * it.quantity)}`,
     ),
+    order.deliveryType ? `Entrega: ${order.deliveryType === "motoboy" ? "Motoboy" : "Transportadora"}` : "",
     "",
     `Subtotal: ${brl(order.subtotal)}`,
     order.discountAmount ? `Desconto: -${brl(order.discountAmount)}` : "",
