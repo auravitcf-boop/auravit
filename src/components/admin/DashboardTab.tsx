@@ -9,7 +9,7 @@ import {
 import { brl, formatDate } from "@/utils/format";
 import { productProfit, type Product, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
-import { useProducts, useClients, useOrders, useExpenses } from "@/hooks/useDb";
+import { useProducts, useClients, useOrders } from "@/hooks/useDb";
 import { HelpHint } from "@/components/admin/HelpHint";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +71,6 @@ export function DashboardTab() {
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
   const { data: orders = [] } = useOrders();
-  const { data: expenses = [] } = useExpenses();
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -93,16 +92,12 @@ export function DashboardTab() {
     return s === "due" || s === "overdue";
   }).length;
 
-  const expensesMonth = expenses
-    .filter((e) => new Date(e.purchasedAt).getTime() >= monthStart)
-    .reduce((s, e) => s + e.totalValue, 0);
-  const netMonth = revenue - expensesMonth;
+  const netMonth = revenue;
 
   const steps = [
     { done: products.length > 0, label: "Cadastrar seus produtos", to: "products" as const, hint: "A venda padrão é sempre por caixa." },
     { done: clients.length > 0, label: "Registrar seus clientes", to: "clients" as const, hint: "Nome e WhatsApp são o essencial." },
     { done: orders.length > 0, label: "Criar o primeiro pedido", to: "orders" as const, hint: "Use o formulário simplificado." },
-    { done: expenses.length > 0, label: "Lançar as despesas", to: "expenses" as const, hint: "Para ver o lucro real do mês." },
   ];
   const remaining = steps.filter((s) => !s.done);
 
@@ -132,7 +127,6 @@ export function DashboardTab() {
       <section className="grid grid-cols-2 divide-[#292e33] rounded-xl border border-[#292e33] bg-[#171a1d] overflow-hidden shadow-sm sm:flex sm:flex-wrap sm:divide-x">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Novos clientes" value={String(monthClients.length)} />
-        <MiniStat label="Despesas" value={brl(expensesMonth)} />
         <MiniStat label="Resultado" value={brl(netMonth)} />
       </section>
 

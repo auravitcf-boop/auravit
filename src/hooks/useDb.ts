@@ -180,18 +180,6 @@ export function useCustomFollowUps() {
   };
 }
 
-// -------- Expenses --------
-export function useExpenses() {
-  return useQuery({ queryKey: ["expenses"], queryFn: listExpenses, staleTime: 15_000 });
-}
-export function useExpenseMutations() {
-  const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["expenses"] });
-  return {
-    upsert: useMutation({ mutationFn: (e: Partial<Expense> & { item: string }) => upsertExpense(e), onSuccess: invalidate }),
-    remove: useMutation({ mutationFn: (id: string) => deleteExpense(id), onSuccess: invalidate }),
-  };
-}
 
 // -------- Cliente logado --------
 import {

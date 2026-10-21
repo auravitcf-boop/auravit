@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
+  Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 import { digitsOnly, formatPersonName } from "@/utils/format";
@@ -235,20 +235,6 @@ export function mapOrderItem(r: any): OrderItem {
   };
 }
 
-function mapExpense(r: any): Expense {
-  return {
-    id: r.id,
-    item: r.item,
-    quantity: Number(r.quantity ?? 1),
-    unitValue: Number(r.unit_value ?? 0),
-    totalValue: Number(r.total_value ?? 0),
-    supplier: r.supplier ?? "",
-    paymentMethod: (r.payment_method ?? "pix") as PaymentMethod,
-    notes: r.notes ?? "",
-    purchasedAt: r.purchased_at,
-    createdAt: new Date(r.created_at).getTime(),
-  };
-}
 
 function mapDeliveryConfig(r: any): DeliveryConfig {
   return {
@@ -727,36 +713,6 @@ export async function updateOrderDiscount(
   }
 }
 
-// ---------- Expenses ----------
-export async function listExpenses(): Promise<Expense[]> {
-  const { data, error } = await supabase.from("expenses").select("*").order("purchased_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map(mapExpense);
-}
-export async function upsertExpense(e: Partial<Expense> & { item: string }): Promise<Expense> {
-  const row = {
-    item: e.item,
-    quantity: e.quantity ?? 1,
-    unit_value: e.unitValue ?? 0,
-    total_value: (e.quantity ?? 1) * (e.unitValue ?? 0),
-    supplier: e.supplier ?? "",
-    payment_method: e.paymentMethod ?? "pix",
-    notes: e.notes ?? "",
-    purchased_at: e.purchasedAt ?? new Date().toISOString().slice(0, 10),
-  };
-  if (e.id) {
-    const { data, error } = await supabase.from("expenses").update(row).eq("id", e.id).select().single();
-    if (error) throw error;
-    return mapExpense(data);
-  }
-  const { data, error } = await supabase.from("expenses").insert(row).select().single();
-  if (error) throw error;
-  return mapExpense(data);
-}
-export async function deleteExpense(id: string) {
-  const { error } = await supabase.from("expenses").delete().eq("id", id);
-  if (error) throw error;
-}
 
 // ---------- Área do cliente logado ----------
 export async function getMyClient(): Promise<Client | null> {
