@@ -13,7 +13,7 @@ function deliveryLabel(order: Order) {
 }
 
 function paymentLabel(order: Order) {
-  switch (order.paymentMethod) {
+  switch (order.paymentMethod as string | null | undefined) {
     case "pix": return "Pix";
     case "cartao":
     case "credito": return `Cartão ${order.installments ?? 1}x`;
@@ -35,7 +35,7 @@ export function OrderSummaryDialog({
   if (!order) return null;
 
   const code = `#AV${order.id.slice(0, 6).toUpperCase()}`;
-  const variant = (v: string) => (v === "unit" ? "AMPOLA" : "CAIXA");
+  const variant = (v?: string) => (v === "unit" ? "AMPOLA" : "CAIXA");
   const delivery = deliveryLabel(order);
   const payment = paymentLabel(order);
 
