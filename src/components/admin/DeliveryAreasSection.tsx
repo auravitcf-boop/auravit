@@ -10,6 +10,7 @@ import {
   useDeliveryRules, useDeliveryRuleMutations
 } from "@/hooks/useDb";
 import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
+import { CarriersSection } from "@/components/admin/CarriersSection";
 import { brl } from "@/utils/format";
 import type { DeliveryRule } from "@/services/db";
 
@@ -368,6 +369,7 @@ export function DeliveryAreasSection() {
             )}
           </div>
         </div>
+        <CarriersSection />
       </div>
     </CollapsibleSection>
   );
