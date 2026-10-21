@@ -3,7 +3,7 @@ import type {
   Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
-import { digitsOnly } from "@/utils/format";
+import { digitsOnly, formatPersonName } from "@/utils/format";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
 
 
