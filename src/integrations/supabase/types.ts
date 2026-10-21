@@ -31,6 +31,9 @@ export type Database = {
           fee_debit: number | null
           id: number
           order_link_template: string | null
+          pix_city: string | null
+          pix_key: string | null
+          pix_name: string | null
           updated_at: string | null
           whatsapp_template: string | null
         }
@@ -50,6 +53,9 @@ export type Database = {
           fee_debit?: number | null
           id?: number
           order_link_template?: string | null
+          pix_city?: string | null
+          pix_key?: string | null
+          pix_name?: string | null
           updated_at?: string | null
           whatsapp_template?: string | null
         }
@@ -69,6 +75,9 @@ export type Database = {
           fee_debit?: number | null
           id?: number
           order_link_template?: string | null
+          pix_city?: string | null
+          pix_key?: string | null
+          pix_name?: string | null
           updated_at?: string | null
           whatsapp_template?: string | null
         }

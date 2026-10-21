@@ -1,4 +1,7 @@
-import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink, QrCode } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { PixQrDialog } from "./PixQrDialog";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
@@ -49,6 +52,7 @@ export function StopCard({
   onUpdateInstallments?: (n: number) => void;
 }) {
   const { data: fees } = useAppSettings();
+  const [pixOpen, setPixOpen] = useState(false);
 
   const visiblePaymentMethod = paymentMethod === "dinheiro" ? null : paymentMethod;
   const payLabel = visiblePaymentMethod
@@ -92,7 +96,27 @@ export function StopCard({
               </div>
             </div>
             <div className="text-right">
-               <div className="num font-display text-2xl font-bold tracking-tight text-foreground">{brl(amount)}</div>
+               <div className="flex items-center justify-end gap-2">
+                 {visiblePaymentMethod === "pix" && (
+                   <button
+                     type="button"
+                     aria-label="Gerar QR Code Pix"
+                     title="Gerar QR Code Pix"
+                     onClick={() => {
+                       if (!fees?.pixKey || !fees?.pixName || !fees?.pixCity) return toast.error("Cadastre a chave Pix em Configurações");
+                       setPixOpen(true);
+                     }}
+                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400"
+                   >
+                     <QrCode className="h-5 w-5" />
+                   </button>
+                 )}
+                 <div className="num font-display text-2xl font-bold tracking-tight text-foreground">{brl(amount)}</div>
+               </div>
+               {pixOpen && fees && (
+                 <PixQrDialog open={pixOpen} onClose={() => setPixOpen(false)} amount={amount} clientName={clientName}
+                   pixKey={fees.pixKey} pixName={fees.pixName} pixCity={fees.pixCity} />
+               )}
               
               <DropdownMenu>
                 <DropdownMenuTrigger className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground outline-none transition hover:text-primary">
