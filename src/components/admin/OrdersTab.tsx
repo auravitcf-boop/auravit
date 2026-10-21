@@ -310,7 +310,7 @@ export function OrdersTab() {
                           </div>
                         </div>
 
-                        <div className="mt-4 rounded-lg border border-[#292e33] bg-[#14171a] p-3">
+                        {open && (<div className="mt-4 rounded-lg border border-[#292e33] bg-[#14171a] p-3">
                           <p className="mb-2 text-[9px] font-bold uppercase tracking-widest text-[#8d99a6]/60">Separação · {o.items.reduce((s, it) => s + it.quantity, 0)} un.</p>
                           <ul className="space-y-1.5">
                             {o.items.map((it, i) => (
@@ -331,7 +331,7 @@ export function OrdersTab() {
                               {o.paymentReceived ? " · pago" : ""}
                             </span>
                           </div>
-                        </div>
+                        </div>)}
 
 
                         <div className="mt-6 flex items-center justify-between">
