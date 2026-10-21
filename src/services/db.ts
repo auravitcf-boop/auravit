@@ -26,6 +26,9 @@ export type AppSettings = {
   feeDebit: number;
   whatsappTemplate: string | null;
   orderLinkTemplate: string | null;
+  pixKey: string;
+  pixName: string;
+  pixCity: string;
   updatedAt: string | null;
 };
 
@@ -938,6 +941,9 @@ export async function getAppSettings(): Promise<AppSettings> {
     feeDebit: Number(d.fee_debit ?? 0),
     whatsappTemplate: d.whatsapp_template ?? null,
     orderLinkTemplate: d.order_link_template ?? null,
+    pixKey: d.pix_key ?? "",
+    pixName: d.pix_name ?? "",
+    pixCity: d.pix_city ?? "",
     updatedAt: d.updated_at,
   };
 }
@@ -959,6 +965,9 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.feeDebit !== undefined) row.fee_debit = patch.feeDebit;
   if (patch.whatsappTemplate !== undefined) row.whatsapp_template = patch.whatsappTemplate;
   if (patch.orderLinkTemplate !== undefined) row.order_link_template = patch.orderLinkTemplate;
+  if (patch.pixKey !== undefined) row.pix_key = patch.pixKey;
+  if (patch.pixName !== undefined) row.pix_name = patch.pixName;
+  if (patch.pixCity !== undefined) row.pix_city = patch.pixCity;
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;
