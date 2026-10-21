@@ -10,12 +10,11 @@ import {
   deleteOrder, updateOrderDiscount, type OrderInput,
   listCustomFollowUps, upsertCustomFollowUp, deleteCustomFollowUp, updateCustomFollowUpDone,
 
-  listExpenses, upsertExpense, deleteExpense,
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
   listCarriers, upsertCarrier, deleteCarrier, listDuplicateIgnores, ignoreDuplicateGroup, mergeClients,
 } from "@/services/db";
-import type { Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product } from "@/types";
+import type { Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -181,18 +180,6 @@ export function useCustomFollowUps() {
   };
 }
 
-// -------- Expenses --------
-export function useExpenses() {
-  return useQuery({ queryKey: ["expenses"], queryFn: listExpenses, staleTime: 15_000 });
-}
-export function useExpenseMutations() {
-  const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["expenses"] });
-  return {
-    upsert: useMutation({ mutationFn: (e: Partial<Expense> & { item: string }) => upsertExpense(e), onSuccess: invalidate }),
-    remove: useMutation({ mutationFn: (id: string) => deleteExpense(id), onSuccess: invalidate }),
-  };
-}
 
 // -------- Cliente logado --------
 import {

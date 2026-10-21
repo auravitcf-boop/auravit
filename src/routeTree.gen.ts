@@ -20,9 +20,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCalculadoraRouteImport } from './routes/admin.calculadora'
 import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
-import { Route as AdminComparadorRouteImport } from './routes/admin.comparador'
 import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
-import { Route as AdminDespesasRouteImport } from './routes/admin.despesas'
 import { Route as AdminFollowUpsRouteImport } from './routes/admin.follow-ups'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
 import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
@@ -86,19 +84,9 @@ const AdminClientesRoute = AdminClientesRouteImport.update({
   path: '/clientes',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminComparadorRoute = AdminComparadorRouteImport.update({
-  id: '/comparador',
-  path: '/comparador',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
   id: '/configuracoes',
   path: '/configuracoes',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminDespesasRoute = AdminDespesasRouteImport.update({
-  id: '/despesas',
-  path: '/despesas',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminFollowUpsRoute = AdminFollowUpsRouteImport.update({
@@ -148,9 +136,7 @@ export interface FileRoutesByFullPath {
   '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
-  '/admin/comparador': typeof AdminComparadorRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
-  '/admin/despesas': typeof AdminDespesasRoute
   '/admin/follow-ups': typeof AdminFollowUpsRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/produtos': typeof AdminProdutosRoute
@@ -170,9 +156,7 @@ export interface FileRoutesByTo {
   '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
-  '/admin/comparador': typeof AdminComparadorRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
-  '/admin/despesas': typeof AdminDespesasRoute
   '/admin/follow-ups': typeof AdminFollowUpsRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/produtos': typeof AdminProdutosRoute
@@ -194,9 +178,7 @@ export interface FileRoutesById {
   '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
-  '/admin/comparador': typeof AdminComparadorRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
-  '/admin/despesas': typeof AdminDespesasRoute
   '/admin/follow-ups': typeof AdminFollowUpsRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/produtos': typeof AdminProdutosRoute
@@ -219,9 +201,7 @@ export interface FileRouteTypes {
     | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
-    | '/admin/comparador'
     | '/admin/configuracoes'
-    | '/admin/despesas'
     | '/admin/follow-ups'
     | '/admin/pedidos'
     | '/admin/produtos'
@@ -241,9 +221,7 @@ export interface FileRouteTypes {
     | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
-    | '/admin/comparador'
     | '/admin/configuracoes'
-    | '/admin/despesas'
     | '/admin/follow-ups'
     | '/admin/pedidos'
     | '/admin/produtos'
@@ -264,9 +242,7 @@ export interface FileRouteTypes {
     | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
-    | '/admin/comparador'
     | '/admin/configuracoes'
-    | '/admin/despesas'
     | '/admin/follow-ups'
     | '/admin/pedidos'
     | '/admin/produtos'
@@ -369,25 +345,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminClientesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/comparador': {
-      id: '/admin/comparador'
-      path: '/comparador'
-      fullPath: '/admin/comparador'
-      preLoaderRoute: typeof AdminComparadorRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/configuracoes': {
       id: '/admin/configuracoes'
       path: '/configuracoes'
       fullPath: '/admin/configuracoes'
       preLoaderRoute: typeof AdminConfiguracoesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/despesas': {
-      id: '/admin/despesas'
-      path: '/despesas'
-      fullPath: '/admin/despesas'
-      preLoaderRoute: typeof AdminDespesasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/follow-ups': {
@@ -446,9 +408,7 @@ interface AdminRouteChildren {
   AdminCalculadoraRoute: typeof AdminCalculadoraRoute
   AdminCategoriasRoute: typeof AdminCategoriasRoute
   AdminClientesRoute: typeof AdminClientesRoute
-  AdminComparadorRoute: typeof AdminComparadorRoute
   AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
-  AdminDespesasRoute: typeof AdminDespesasRoute
   AdminFollowUpsRoute: typeof AdminFollowUpsRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
   AdminProdutosRoute: typeof AdminProdutosRoute
@@ -460,9 +420,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCalculadoraRoute: AdminCalculadoraRoute,
   AdminCategoriasRoute: AdminCategoriasRoute,
   AdminClientesRoute: AdminClientesRoute,
-  AdminComparadorRoute: AdminComparadorRoute,
   AdminConfiguracoesRoute: AdminConfiguracoesRoute,
-  AdminDespesasRoute: AdminDespesasRoute,
   AdminFollowUpsRoute: AdminFollowUpsRoute,
   AdminPedidosRoute: AdminPedidosRoute,
   AdminProdutosRoute: AdminProdutosRoute,
