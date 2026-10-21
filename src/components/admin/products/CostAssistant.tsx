@@ -12,13 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { brl } from "@/utils/format";
-import {
-  useCompCities,
-  useCompStores,
-  useCompFreighters,
-  useCompPrices,
-} from "@/hooks/useComparator";
-import type { CompFreightType } from "@/services/comparator";
 
 type FreightMode = "fixed_order" | "per_box" | "per_unit";
 
@@ -112,16 +105,8 @@ export function CostAssistant(props: {
 }) {
   const { productId, hasBox, unitsPerBox, onApply } = props;
   const [expanded, setExpanded] = useState(false);
-  const [source, setSource] = useState<"manual" | "comparator">("manual");
   const [autoApply, setAutoApply] = useState(true);
 
-  const { data: cities = [] } = useCompCities();
-  const { data: stores = [] } = useCompStores();
-  const { data: freighters = [] } = useCompFreighters();
-  const { data: prices = [] } = useCompPrices(productId);
-
-  const [storeId, setStoreId] = useState("");
-  const [freighterId, setFreighterId] = useState("");
 
   const [ampoulesQty, setAmpoulesQty] = useState("");
   const [boxesQty, setBoxesQty] = useState("");
@@ -130,39 +115,6 @@ export function CostAssistant(props: {
   const [freightMode, setFreightMode] = useState<FreightMode>("fixed_order");
   const [freightValue, setFreightValue] = useState("");
 
-  const cityName = (id?: string | null) =>
-    id ? cities.find((c) => c.id === id)?.name ?? "" : "";
-
-  const activeStores = useMemo(
-    () => stores.filter((s) => s.active !== false),
-    [stores],
-  );
-  const activeFreighters = useMemo(
-    () => freighters.filter((f) => f.active !== false),
-    [freighters],
-  );
-
-  // Preenche custo com o preço do Comparador quando escolhe loja
-  useEffect(() => {
-    if (source !== "comparator" || !storeId || !productId) return;
-    const p = prices.find((pr) => pr.store_id === storeId);
-    if (p) {
-      setAmpoulesQty((q) => q || "1");
-      setTotalAmpouleCost(fmt(p.price));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, storeId, productId, prices.length]);
-
-  // Preenche frete quando escolhe freteiro
-  useEffect(() => {
-    if (source !== "comparator" || !freighterId) return;
-    const f = freighters.find((x) => x.id === freighterId);
-    if (f) {
-      setFreightMode(freightTypeToMode(f.freight_type));
-      setFreightValue(fmt(Number(f.freight_value)));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, freighterId]);
 
   const breakdown = useMemo(
     () =>
@@ -232,93 +184,12 @@ export function CostAssistant(props: {
         <div className="space-y-4 border-t border-border bg-muted/5 p-4">
           {/* Origem */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-lg border border-border bg-muted/20 p-1 text-[10px] uppercase font-bold tracking-wider">
-              <SourceTab
-                active={source === "manual"}
-                onClick={() => setSource("manual")}
-                icon={<Calculator className="h-3.5 w-3.5" />}
-                label="Manual"
-              />
-              <SourceTab
-                active={source === "comparator"}
-                onClick={() => setSource("comparator")}
-                icon={<Link2 className="h-3.5 w-3.5" />}
-                label="Puxar"
-              />
-            </div>
             <label className="inline-flex items-center gap-2 text-[11px] text-muted-foreground">
               Aplicar automaticamente
               <Switch checked={autoApply} onCheckedChange={setAutoApply} />
             </label>
           </div>
 
-          {source === "comparator" && (
-            <Card icon={<Store className="h-3.5 w-3.5" />} title="Origem no Comparador">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={`Fornecedor (loja) · ${activeStores.length}`}>
-                  <Select
-                    value={storeId || undefined}
-                    onValueChange={(v) => {
-                      setStoreId(v);
-                      setFreighterId("");
-                    }}
-                  >
-                    <SelectTrigger className="h-9 w-full">
-                      <SelectValue placeholder="Selecione uma loja…" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {activeStores.length === 0 && (
-                        <div className="px-3 py-2 text-xs text-muted-foreground">
-                          Nenhuma loja cadastrada em Comparador → Lojas.
-                        </div>
-                      )}
-                      {activeStores.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          <span className="font-medium">{s.name}</span>
-                          {s.city_id && (
-                            <span className="ml-1 text-muted-foreground">
-                              · {cityName(s.city_id)}
-                            </span>
-                          )}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field label={`Freteiro · ${activeFreighters.length}`}>
-                  <Select
-                    value={freighterId || undefined}
-                    onValueChange={setFreighterId}
-                  >
-                    <SelectTrigger className="h-9 w-full">
-                      <SelectValue placeholder="Selecione um freteiro…" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {activeFreighters.length === 0 && (
-                        <div className="px-3 py-2 text-xs text-muted-foreground">
-                          Nenhum freteiro cadastrado em Comparador → Freteiros.
-                        </div>
-                      )}
-                      {activeFreighters.map((f) => (
-                        <SelectItem key={f.id} value={f.id}>
-                          <span className="font-medium">{f.name}</span>
-                          <span className="ml-1 text-muted-foreground">
-                            · {brl(Number(f.freight_value))} · {labelFreight(f.freight_type)}
-                            {f.city_id ? ` · ${cityName(f.city_id)}` : ""}
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-              </div>
-              {storeId && productId && !prices.find((p) => p.store_id === storeId) && (
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  Nenhum preço cadastrado no Comparador para esta loja / produto.
-                </p>
-              )}
-            </Card>
-          )}
 
           {/* Compra */}
           <Card icon={<Package className="h-3.5 w-3.5" />} title="Compra desta encomenda">
