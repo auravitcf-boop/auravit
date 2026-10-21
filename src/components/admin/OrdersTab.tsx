@@ -38,7 +38,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 
 import {
-  useOrders, useOrderMutations, useProducts, useClients, useClientMutations, useAppSettings, useDeliveryBase, useDeliveryRules,
+  useOrders, useOrderMutations, useProducts, useClients, useClientMutations, useAppSettings, useDeliveryBase, useDeliveryRules, useCarriers,
 } from "@/hooks/useDb";
 import { OrderLinkDialog } from "./OrderLinkDialog";
 
