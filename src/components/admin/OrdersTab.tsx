@@ -602,6 +602,7 @@ function OrderFormDialog({
   const [dv, setDv] = useState(0);
   const [deliveryType, setDeliveryType] = useState<"standard" | "motoboy">("standard");
   const [deliveryFee, setDeliveryFee] = useState(0);
+  const { data: carriers = [] } = useCarriers();
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
@@ -1069,6 +1070,25 @@ function OrderFormDialog({
                             <span className="text-xs font-bold uppercase tracking-wider">Transportadora</span>
                           </button>
                         </div>
+
+                        {deliveryType === "standard" && carriers.some((c) => c.active) && (
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8d99a6]">Transportadora</Label>
+                            <select
+                              defaultValue=""
+                              onChange={(e) => {
+                                const c = carriers.find((x) => x.id === e.target.value);
+                                if (c) setDeliveryFee(c.fee);
+                              }}
+                              className="h-11 w-full rounded-lg border border-[#292e33] bg-[#202428] px-3 text-sm text-[#f5f7f8]"
+                            >
+                              <option value="">Selecionar transportadora…</option>
+                              {carriers.filter((c) => c.active).map((c) => (
+                                <option key={c.id} value={c.id}>{c.name} — {brl(c.fee)}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
 
                         <div className="space-y-4 rounded-xl bg-[#171a1d] p-4 sm:p-6 border border-[#292e33] shadow-inner">
                           <div className="flex items-center justify-between mb-2">
