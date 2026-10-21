@@ -15,13 +15,12 @@ export function crc16(payload: string): string {
 const clean = (s: string, max: number) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").trim().toUpperCase().slice(0, max);
 
-/** Normaliza a chave: telefone vira +55..., CPF/CNPJ só dígitos; e-mail/aleatória como estão. */
+/** Normaliza a chave: telefone deve vir com +55, CPF/CNPJ só dígitos; e-mail/aleatória como estão. */
 export function normalizePixKey(key: string): string {
   const k = key.trim();
   if (k.includes("@") || /^[0-9a-f-]{32,36}$/i.test(k)) return k;
   const digits = k.replace(/\D/g, "");
   if (k.startsWith("+")) return "+" + digits;
-  if (/^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$/.test(k) && digits.length === 11 && !/[.]/.test(k)) return "+55" + digits;
   return digits || k;
 }
 
