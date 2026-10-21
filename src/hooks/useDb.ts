@@ -13,6 +13,7 @@ import {
   listExpenses, upsertExpense, deleteExpense,
   listDeliverers, upsertDeliverer, deleteDeliverer,
   assignOrderDeliverer, markOrderPayment,
+  listCarriers, upsertCarrier, deleteCarrier, listDuplicateIgnores, ignoreDuplicateGroup, mergeClients,
 } from "@/services/db";
 import type { Client, Deliverer, DiscountType, Expense, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
@@ -372,3 +373,33 @@ export function useDeliveryBaseMutation() {
 
 
 
+
+// -------- Carriers --------
+export function useCarriers() {
+  return useQuery({ queryKey: ["carriers"], queryFn: listCarriers, staleTime: 60_000 });
+}
+export function useCarrierMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["carriers"] }); };
+  return {
+    upsert: useMutation({ mutationFn: upsertCarrier, onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => deleteCarrier(id), onSuccess: invalidate }),
+  };
+}
+
+// -------- Duplicate clients --------
+export function useDuplicateIgnores() {
+  return useQuery({ queryKey: ["client-duplicate-ignores"], queryFn: listDuplicateIgnores, staleTime: 60_000 });
+}
+export function useDuplicateMutations() {
+  const qc = useQueryClient();
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["clients"] });
+    void qc.invalidateQueries({ queryKey: ["orders"] });
+    void qc.invalidateQueries({ queryKey: ["client-duplicate-ignores"] });
+  };
+  return {
+    ignore: useMutation({ mutationFn: ignoreDuplicateGroup, onSuccess: refresh }),
+    merge: useMutation({ mutationFn: ({ primary, others }: { primary: Client; others: Client[] }) => mergeClients(primary, others), onSuccess: refresh }),
+  };
+}

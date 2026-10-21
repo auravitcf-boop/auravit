@@ -92,6 +92,33 @@ export type Database = {
         }
         Relationships: []
       }
+      carriers: {
+        Row: {
+          active: boolean
+          created_at: string
+          fee: number
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          fee?: number
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          fee?: number
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -107,6 +134,21 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+        }
+        Relationships: []
+      }
+      client_duplicate_ignores: {
+        Row: {
+          created_at: string
+          group_key: string
+        }
+        Insert: {
+          created_at?: string
+          group_key: string
+        }
+        Update: {
+          created_at?: string
+          group_key?: string
         }
         Relationships: []
       }
@@ -1186,6 +1228,10 @@ export type Database = {
         Returns: boolean
       }
       is_my_deliverer: { Args: { _user_id: string }; Returns: boolean }
+      merge_clients: {
+        Args: { _others: string[]; _primary: string }
+        Returns: undefined
+      }
       route_token_valid: {
         Args: { _route_id: string; _token: string }
         Returns: boolean

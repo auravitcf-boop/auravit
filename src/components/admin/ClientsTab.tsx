@@ -33,7 +33,9 @@ import {
 import { digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
-import { useClients, useClientMutations } from "@/hooks/useDb";
+import { useClients, useClientMutations, useDuplicateIgnores } from "@/hooks/useDb";
+import { DuplicateClientsDialog, findDuplicateGroups } from "./DuplicateClientsDialog";
+import { AlertTriangle } from "lucide-react";
 import { GoogleContactButton } from "./GoogleContactButton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQueryClient } from "@tanstack/react-query";
@@ -60,6 +62,9 @@ export function ClientsTab() {
   const qc = useQueryClient();
   const { data: clients = [] } = useClients();
   const { upsert, remove } = useClientMutations();
+  const { data: ignoredDups = [] } = useDuplicateIgnores();
+  const dupGroups = useMemo(() => findDuplicateGroups(clients, ignoredDups), [clients, ignoredDups]);
+  const [dupOpen, setDupOpen] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
@@ -170,6 +175,7 @@ export function ClientsTab() {
 
   return (
     <div className="space-y-6">
+      <DuplicateClientsDialog open={dupOpen} onClose={() => setDupOpen(false)} groups={dupGroups} />
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 border-b border-border/40 pb-5 sm:pb-6">
         <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
@@ -178,6 +184,13 @@ export function ClientsTab() {
             className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
         </div>
         <div className="flex items-center gap-3">
+          {dupGroups.length > 0 && (
+            <button onClick={() => setDupOpen(true)} title="Clientes duplicados" aria-label="Ver clientes duplicados"
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20">
+              <AlertTriangle className="h-5 w-5" />
+              <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-black">{dupGroups.length}</span>
+            </button>
+          )}
           <span className="rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-[11px] font-bold text-muted-foreground shadow-inner">{filtered.length} de {clients.length}</span>
           <Button onClick={openNew} className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
             <Plus className="mr-2 h-4 w-4" /> Novo cliente
