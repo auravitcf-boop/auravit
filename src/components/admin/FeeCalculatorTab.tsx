@@ -102,9 +102,22 @@ export function FeeCalculatorTab() {
       </div>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-        <div className="flex items-center gap-2 border-b border-border/60 px-6 py-4">
-          <CreditCard className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-semibold text-foreground">Valor a cobrar do cliente</span>
+        <div className="flex items-center justify-between gap-2 border-b border-border/60 px-6 py-4">
+          <div className="flex items-center gap-2">
+            <CreditCard className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-semibold text-foreground">Valor a cobrar do cliente</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!hasValue}
+            onClick={() => void handleCopy()}
+            className="admin-shell gap-2"
+          >
+            <ClipboardCopy className="h-4 w-4" />
+            Copiar
+          </Button>
         </div>
 
         {isLoading ? (
