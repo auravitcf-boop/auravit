@@ -15,10 +15,14 @@ export function orderFollowUpAt(order: Order): number | null {
   return order.createdAt + alertDays * DAY;
 }
 
+/** Duração máxima: caixa = 6 meses (180 dias), ampola = 1 mês e meio (45 dias), por unidade comprada. */
+export const BOX_DURATION_DAYS = 180;
+export const AMPOULE_DURATION_DAYS = 45;
+
 export function itemDurationDays(it: OrderItem): number {
-  const doses = (it.dosesPerUnit ?? 1) * (it.quantity ?? 1);
-  const weeks = doses * (it.weeksPerDose ?? 1);
-  return Math.round(weeks * 7);
+  const qty = Math.max(1, it.quantity ?? 1);
+  const perUnit = it.variant === "unit" ? AMPOULE_DURATION_DAYS : BOX_DURATION_DAYS;
+  return qty * perUnit;
 }
 
 export function itemEndsAt(order: Order, it: OrderItem): number {
