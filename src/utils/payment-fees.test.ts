@@ -14,10 +14,10 @@ describe("payment-fees", () => {
   it("mensagem copiável lista 1x–12x e termina com a pergunta", () => {
     const msg = buildInstallmentMessage(900, settings, brl);
     const lines = msg.split("\n");
-    expect(lines).toHaveLength(15); // 12 opções + linha em branco + pergunta
+    expect(lines).toHaveLength(14); // 12 opções + linha em branco + pergunta
     expect(lines[0]).toBe("1x de R$ 900,00");
     expect(lines[1]).toBe(`2x de ${brl(1000)}`);
-    expect(lines[14]).toBe("Qual opção de parcelamento fica melhor?");
+    expect(lines[13]).toBe("Qual opção de parcelamento fica melhor?");
   });
 
   it("mensagem vazia quando o valor é inválido", () => {
