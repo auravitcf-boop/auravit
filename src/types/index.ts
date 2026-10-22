@@ -160,19 +160,6 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   dinheiro: "Dinheiro",
 };
 
-export type Expense = {
-  id: string;
-  item: string;
-  quantity: number;
-  unitValue: number;
-  totalValue: number;
-  supplier: string;
-  paymentMethod: PaymentMethod;
-  notes?: string;
-  purchasedAt: string; // YYYY-MM-DD
-  createdAt: number;
-};
-
 export type CartItem = {
   productId: string;
   quantity: number;

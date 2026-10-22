@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
   AlarmClock, BarChart3, Calculator, FolderTree, LogOut, Package,
@@ -16,9 +17,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
-import {
-  useProducts, useClients, useOrders, useCategories,
-} from "@/hooks/useDb";
+import type { Client, Order, Product } from "@/types";
 type AdminTab =
   | "dashboard" | "clients" | "products"
   | "categories" | "orders" | "routes" | "followups" | "feeCalculator" | "settings";
@@ -27,6 +26,11 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Painel administrativo — Auravit" },
+      { name: "description", content: "Gestão Auravit de pedidos, clientes, produtos e entregas." },
+      { property: "og:title", content: "Painel administrativo — Auravit" },
+      { property: "og:description", content: "Gestão Auravit de pedidos, clientes, produtos e entregas." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -135,7 +139,6 @@ function AdminLayout() {
     toast.success("Sessão encerrada");
     navigate({ to: "/auth" });
   };
-  const goStore = () => navigate({ to: "/" });
 
   return (
     <SidebarProvider>
@@ -227,10 +230,11 @@ function AdminLayout() {
 }
 
 function TabCount({ tab }: { tab: Tab }) {
-  const { data: products = [] } = useProducts();
-  const { data: clients = [] } = useClients();
-  const { data: orders = [] } = useOrders();
-  const { data: cats = [] } = useCategories();
+  // Observe only the data already loaded by each page; the header must not fetch private lists.
+  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["products", "all"], enabled: false });
+  const { data: clients = [] } = useQuery<Client[]>({ queryKey: ["clients"], enabled: false });
+  const { data: orders = [] } = useQuery<Order[]>({ queryKey: ["orders"], enabled: false });
+  const { data: cats = [] } = useQuery<string[]>({ queryKey: ["categories"], enabled: false });
   const map: Record<Tab, number | null> = {
     dashboard: null, followups: null, feeCalculator: null, settings: null, routes: null,
     products: products.length, clients: clients.length,

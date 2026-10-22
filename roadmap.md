@@ -12,3 +12,5 @@
 - [x] Corrigir a abertura pública de pedidos por link para funcionar com ou sem uma conta conectada.
 - [x] Corrigir carregamento infinito do pedido por link e validar recuperação após falha de conexão.
 - [ ] Publicar a versão corrigida para substituir a consulta antiga em auravit.site (aguarda publicação).
+- [ ] Remover código comprovadamente sem uso e carregamentos desnecessários, preservando registros comerciais.
+- [ ] Validar catálogo, calculadora e navegação após a limpeza.

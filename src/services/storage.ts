@@ -1,6 +1,6 @@
 /**
  * Storage local — mantido apenas para o carrinho anônimo do visitante.
- * Todo o resto (produtos, clientes, pedidos, categorias, despesas)
+ * Os registros comerciais (produtos, clientes, pedidos e categorias)
  * agora vive no Lovable Cloud.
  */
 
