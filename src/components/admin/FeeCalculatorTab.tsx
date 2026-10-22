@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
-import { AlertCircle, Calculator, CreditCard, Loader2, RotateCcw } from "lucide-react";
+import { AlertCircle, Calculator, ClipboardCopy, CreditCard, Loader2, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
-import { calculateCreditCharge } from "@/utils/payment-fees";
+import { buildInstallmentMessage, calculateCreditCharge } from "@/utils/payment-fees";
 
 const INSTALLMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
