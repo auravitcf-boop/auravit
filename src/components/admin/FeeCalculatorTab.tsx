@@ -47,6 +47,21 @@ export function FeeCalculatorTab() {
     });
   }, [appSettings, hasValue, netValue]);
 
+  const installmentMessage = useMemo(() => {
+    if (!appSettings || !hasValue) return "";
+    return buildInstallmentMessage(netValue, appSettings as unknown as Record<string, unknown>, brl);
+  }, [appSettings, hasValue, netValue]);
+
+  const handleCopy = async () => {
+    if (!installmentMessage) return;
+    try {
+      await navigator.clipboard.writeText(installmentMessage);
+      toast.success("Opções de parcelamento copiadas! Cole no WhatsApp.");
+    } catch {
+      toast.error("Falha ao copiar. Tente novamente.");
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6 max-w-4xl mx-auto">
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
