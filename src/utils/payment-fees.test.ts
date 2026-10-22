@@ -20,7 +20,7 @@ describe("payment-fees", () => {
     expect(lines[14]).toBe("Qual opção de parcelamento fica melhor?");
   });
 
-  it("mensagem vazia quando nenhuma taxa é válida", () => {
-    expect(buildInstallmentMessage(900, null, brl)).toBe("");
+  it("mensagem vazia quando o valor é inválido", () => {
+    expect(buildInstallmentMessage(-1, settings, brl)).toBe("");
   });
 });
