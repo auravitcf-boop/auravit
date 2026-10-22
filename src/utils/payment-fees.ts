@@ -9,6 +9,21 @@ export type CreditCharge = {
   feeAmount: number;
 };
 
+export function buildInstallmentMessage(
+  netAmount: number,
+  settings: CreditFeeSettings,
+  format: (value: number) => string,
+): string {
+  const lines: string[] = [];
+  for (let n = 1; n <= 12; n++) {
+    const result = calculateCreditCharge(netAmount, n, settings);
+    if (!result.isValid) continue;
+    lines.push(`${n}x de ${format(result.charge)}`);
+  }
+  if (!lines.length) return "";
+  return `${lines.join("\n")}\n\nQual opção de parcelamento fica melhor?`;
+}
+
 export function calculateCreditCharge(
   netAmount: number,
   installments: number,
