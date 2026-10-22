@@ -15,7 +15,7 @@ describe("payment-fees", () => {
     const msg = buildInstallmentMessage(900, settings, brl);
     const lines = msg.split("\n");
     expect(lines).toHaveLength(14); // 12 opções + linha em branco + pergunta
-    expect(lines[0]).toBe("1x de R$ 900,00");
+    expect(lines[0]).toBe(`1x de ${brl(900)}`);
     expect(lines[1]).toBe(`2x de ${brl(1000)}`);
     expect(lines[13]).toBe("Qual opção de parcelamento fica melhor?");
   });
