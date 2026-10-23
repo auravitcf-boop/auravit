@@ -14,6 +14,7 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
+import heroGirlStanding from "@/assets/hero-girl-standing.png";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { ArrowDown, ShieldCheck, ShoppingBag, Sparkle, Truck, MessageCircle, UserRound, HeartHandshake } from "lucide-react";
 const CartDrawer = lazy(() =>
@@ -124,25 +125,42 @@ function Index() {
       <main className="flex-1">
         {/* Hero compacto */}
         <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary to-[var(--primary-glow)] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-            <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-card/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-card/10 blur-3xl" />
-            <div className="relative flex flex-col items-center text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-card/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
-                <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial
-              </span>
-              <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Saúde e performance em poucos cliques.
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
-                Produtos originais, lacrados e com atendimento próprio. Faça seu pedido pelo WhatsApp.
-              </p>
-              <a
-                href="#catalogo"
-                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-card/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-card active:scale-[0.98]"
-              >
-                Ver catálogo <ArrowDown className="h-4 w-4" />
-              </a>
+          <div className="brand-gradient relative overflow-hidden rounded-[28px] px-6 pt-10 text-primary-foreground sm:px-10 lg:px-14 lg:pt-0">
+            <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
+            <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary-foreground/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
+            <div className="pointer-events-none absolute left-[52%] top-9 hidden h-14 w-14 rotate-12 rounded-[18px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md lg:block" />
+            <div className="pointer-events-none absolute right-6 top-6 h-12 w-12 rotate-12 rounded-[16px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md lg:hidden" />
+            <div className="relative grid items-end gap-6 lg:grid-cols-[1.15fr_1fr]">
+              <div className="lg:py-14">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur-md">
+                  <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial
+                </span>
+                <h1 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
+                  Saúde e performance em poucos cliques.
+                </h1>
+                <svg aria-hidden="true" viewBox="0 0 210 12" className="mt-2 h-3 w-44 text-primary-foreground/80" fill="none">
+                  <path d="M3 8.5C40 3.2 104 2.2 207 6.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
+                  Produtos originais, lacrados e com atendimento próprio. Faça seu pedido pelo WhatsApp.
+                </p>
+                <a
+                  href="#catalogo"
+                  className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-card/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-card active:scale-[0.98]"
+                >
+                  Ver catálogo <ArrowDown className="h-4 w-4" />
+                </a>
+              </div>
+              <img
+                src={heroGirlStanding}
+                alt="Ilustração de uma cliente Auravit sorrindo com o celular"
+                width={857}
+                height={1184}
+                loading="eager"
+                decoding="async"
+                className="mx-auto h-60 w-auto object-contain drop-shadow-2xl sm:h-72 lg:h-[22rem]"
+              />
             </div>
           </div>
         </section>
