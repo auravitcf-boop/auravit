@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import helloImg from "@/assets/login-hello.png";
+import heroGirlImg from "@/assets/login-hero-girl.png";
 import { BrandMark } from "@/components/auth/AuthCard";
 import { digitsOnly, maskPhone } from "@/utils/format";
 
@@ -118,7 +118,7 @@ function AuthPage() {
         {view === "welcome" ? (
           <div className="flex flex-col items-center text-center">
             <BrandMark />
-            <img src={helloImg} alt="" width={816} height={816} className="mt-4 h-60 w-60 object-contain drop-shadow-xl sm:h-72 sm:w-72" />
+            <img src={heroGirlImg} alt="" width={712} height={996} className="mt-4 h-56 w-auto object-contain drop-shadow-xl sm:h-64" />
             <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground">Olá!</h1>
             <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
               Acesse sua conta Auravit para acompanhar seus pedidos e finalizar compras com mais rapidez.
