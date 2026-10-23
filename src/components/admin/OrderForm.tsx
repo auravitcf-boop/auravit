@@ -95,15 +95,9 @@ export function OrderForm({
     let clientId = selectedClient?.id || null;
 
     if (createViaLink && !selectedClient) {
-      const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
-      const phoneInput = document.getElementById('new-client-phone') as HTMLInputElement;
-      clientName = nameInput?.value || "";
-      clientPhone = phoneInput?.value || "";
-
-      if (!clientName || !clientPhone) {
-        toast.error("Preencha nome e WhatsApp para o pedido por link.");
-        return;
-      }
+      // O cliente preenche nome e WhatsApp ao abrir o link.
+      clientName = "";
+      clientPhone = "";
     }
 
     if (items.length === 0) {
@@ -190,72 +184,6 @@ export function OrderForm({
                 )}
               </div>
               
-              <details className="group/new-client overflow-hidden rounded-xl border border-dashed border-border transition-all hover:border-primary/40">
-                <summary className="flex items-center justify-between p-5 bg-secondary/40 cursor-pointer hover:bg-secondary transition-all list-none">
-                  <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-sm group-hover/new-client:scale-110 transition-transform">
-                      <Plus className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">Clique para cadastrar rapidamente</div>
-                    </div>
-                  </div>
-                  <ChevronDown className="h-4 w-4 text-muted-foreground/40 group-open/new-client:rotate-180 transition-transform" />
-                </summary>
-
-                <div className="p-6 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Nome Completo</label>
-                      <Input 
-                        className="bg-muted/30 border-border text-sm h-10" 
-
-                        placeholder="Ex: João Silva" 
-                        id="new-client-name"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">WhatsApp</label>
-                      <Input 
-                        className="bg-muted/20 border-border text-sm h-10 rounded-lg" 
-
-                        placeholder="Ex: 22988367127" 
-                        id="new-client-phone"
-                      />
-                    </div>
-                  </div>
-
-                  <Button 
-                    variant="outline" 
-                    className="w-full border-dashed border-border hover:border-border/80 hover:bg-muted/30 text-xs h-10 font-bold"
-                    onClick={async (e) => {
-                      e.preventDefault();
-                      const nameInput = document.getElementById('new-client-name') as HTMLInputElement;
-                      const phoneInput = document.getElementById('new-client-phone') as HTMLInputElement;
-                      const name = nameInput?.value;
-                      const phone = phoneInput?.value;
-                      
-                      if (!name || !phone) {
-                        toast.error("Preencha nome e WhatsApp do novo cliente.");
-                        return;
-                      }
-                      
-                      setSelectedClient({
-                        id: `temp-${Date.now()}`,
-                        name,
-                        whatsapp: phone,
-                        createdAt: Date.now()
-                      });
-                      
-                      if (nameInput) nameInput.value = "";
-                      if (phoneInput) phoneInput.value = "";
-                    }}
-                  >
-                    Confirmar e Selecionar
-                  </Button>
-                </div>
-              </details>
             </div>
           ) : (
             <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/5 p-6 flex items-center justify-between transition-all hover:border-primary/40 shadow-sm">
