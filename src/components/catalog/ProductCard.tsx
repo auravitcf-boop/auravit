@@ -72,7 +72,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     >
       {/* Media */}
       <div
-        className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-primary/15 via-primary/10 to-primary/20"
+        className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-card"
         style={{ backgroundImage: "radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px)", backgroundSize: "14px 14px" }}
       >
         {/* Badges */}
@@ -114,7 +114,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
           sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-          className="h-full w-full object-contain p-4 mix-blend-multiply drop-shadow-xl transition-transform duration-500 group-hover:scale-[1.04]"
+          className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-[1.04]"
         />
 
         {!product.available && (
