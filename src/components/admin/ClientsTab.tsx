@@ -426,7 +426,7 @@ export function ClientsTab() {
       </Dialog>
 
 
-      <ClientHistoryDialog client={historyOf} onClose={() => setHistoryOf(null)} />
+      <ClientHistoryDialog client={historyOf} onClose={() => setHistoryOf(null)} onEdit={(c) => { setHistoryOf(null); openEdit(c); }} />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
