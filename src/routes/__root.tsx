@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Auravit" },
       { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0060c0" },
+      { name: "theme-color", content: "#16130f" },
       { name: "format-detection", content: "telephone=no" },
     ],
     links: [
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500&family=JetBrains+Mono:wght@500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap",
       },
     ],
     scripts: [
@@ -151,12 +151,11 @@ function RootComponent() {
   const router = useRouter();
   const { session, loading } = useAuth();
 
-  // O tema escuro é exclusivo do painel administrativo.
+  // Tema "Vidro Âmbar" em todo o site, exceto /rotas.
   const isDarkTheme = useMemo(() => {
     const path = router.state.location.pathname;
-    const isAdminArea = path.startsWith("/admin");
-    if (!isAdminArea) return false;
-    return Boolean(session) && !loading;
+    // /rotas controla o próprio tema (claro por padrão).
+    return !path.startsWith("/rotas");
   }, [router.state.location.pathname, session, loading]);
 
   useEffect(() => {
