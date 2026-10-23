@@ -1283,9 +1283,10 @@ function OrderFormDialog({
                               </div>
                             )}
                           </div>
+                        )}
                   </div>
                   <div className="rounded-xl bg-background p-3 text-foreground space-y-3">
-                          <div className="pt-4 border-t border-border space-y-4">
+                          <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Aplicar Desconto</Label>
                               <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
@@ -1327,6 +1328,7 @@ function OrderFormDialog({
                                 <span className="num font-bold">-{brl(totals.discountAmount)}</span>
                               </div>
                             )}
+                          </div>
                   </div>
                   <Button onClick={submit} disabled={saving} className="h-12 w-full rounded-2xl bg-primary-foreground text-base font-bold text-primary hover:bg-primary-foreground/90">
                     <Save className="mr-2 h-4 w-4" />{saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
