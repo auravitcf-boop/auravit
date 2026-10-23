@@ -281,10 +281,8 @@
 @keyframes auth-sparkle { 0%,100% { opacity: 0; transform: scale(.4) translateY(0); } 50% { opacity: 1; transform: scale(1) translateY(-10px); } }
 @keyframes auth-blob { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(18px,-22px) scale(1.12); } }
 @keyframes auth-shine { 0% { transform: translateX(-120%) skewX(-20deg); } 60%,100% { transform: translateX(260%) skewX(-20deg); } }
-@keyframes auth-wave { 0%,100% { transform: rotate(0deg); } 20% { transform: rotate(-3deg); } 40% { transform: rotate(2deg); } }
 .auth-girl-enter { animation: auth-pop .9s cubic-bezier(.2,.8,.2,1) both; }
 .auth-girl { animation: auth-float 4.5s ease-in-out infinite; transform-origin: 50% 90%; }
-.auth-girl-wave { animation: auth-wave 3s ease-in-out infinite; transform-origin: 50% 100%; }
 .auth-shadow { animation: auth-shadow 4.5s ease-in-out infinite; }
 .auth-rise { animation: auth-rise .7s cubic-bezier(.2,.8,.2,1) both; }
 .auth-sparkle { animation: auth-sparkle 2.8s ease-in-out infinite; }
@@ -295,6 +293,3 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-girl-enter, .auth-girl, .auth-shadow, .auth-rise, .auth-sparkle, .auth-blob, .auth-btn-shine::after { animation: none !important; }
 }
-@keyframes auth-hand-wave { 0%,55%,100% { transform: rotate(0deg); } 10% { transform: rotate(-14deg); } 20% { transform: rotate(10deg); } 30% { transform: rotate(-12deg); } 40% { transform: rotate(8deg); } }
-.auth-hand { transform-origin: 16% 51.5%; animation: auth-hand-wave 2.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .auth-hand { animation: none !important; } }
