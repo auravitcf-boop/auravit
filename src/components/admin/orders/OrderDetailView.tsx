@@ -148,40 +148,46 @@ export function OrderDetailView({
     catch { toast.error("Falha ao copiar link"); }
   };
 
+  const payLabel = o.paymentMethod === "pix" ? "Pix" : o.paymentMethod === "cartao" ? `Cartão ${o.installments ?? 1}x` : o.paymentMethod === "dinheiro" ? "Dinheiro" : "A definir";
+
   return (
     <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
       {list}
 
-      <div className="space-y-4">
+      <div className="mx-auto w-full max-w-3xl space-y-4 pb-24">
         <Link to="/admin/pedidos" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Voltar para pedidos
         </Link>
 
-        <section className="glass-strong relative overflow-hidden rounded-[26px] p-5 sm:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-bold text-foreground">{initials(o.clientName)}</span>
-              <div className="min-w-0">
-                <h2 className="truncate font-display text-xl font-bold text-foreground sm:text-2xl">{o.clientName}</h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <button
-                    type="button"
-                    onClick={() => { void navigator.clipboard.writeText(orderCode(o)); toast.success("Código copiado"); }}
-                    className="inline-flex items-center gap-1 hover:text-foreground"
-                  >
-                    {orderCode(o)} <Copy className="h-3 w-3" />
-                  </button>
-                  <span>·</span>
-                  <span>{formatDate(o.createdAt)}</span>
-                </div>
-                <div className="mt-2"><OrderStatusPicker orderId={o.id} status={o.status} /></div>
-              </div>
+        <section className="glass-strong rounded-[26px] p-5 sm:p-8">
+          <div className="flex items-start justify-between gap-3 text-xs text-muted-foreground">
+            <div>
+              <p>Pedido</p>
+              <button
+                type="button"
+                onClick={() => { void navigator.clipboard.writeText(orderCode(o)); toast.success("Código copiado"); }}
+                className="mt-0.5 inline-flex items-center gap-1.5 font-display text-lg font-bold text-foreground hover:text-primary"
+              >
+                {orderCode(o)} <Copy className="h-3.5 w-3.5" />
+              </button>
             </div>
-            <div className="sm:text-right">
-              <p className="text-xs text-muted-foreground">Valor do pedido</p>
-              <p className="num font-display text-3xl font-extrabold text-foreground sm:text-4xl">{brl(o.total)}</p>
+            <div className="flex flex-col items-end gap-2">
+              <span>{formatDate(o.createdAt)}</span>
+              <OrderStatusPicker orderId={o.id} status={o.status} />
             </div>
+          </div>
+
+          <div className="mt-4 text-center">
+            <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{o.clientName}</h2>
+            {o.clientEmail && <p className="mt-1 text-sm text-muted-foreground">{o.clientEmail}</p>}
+            {o.clientPhone && <p className="num text-sm text-muted-foreground">{o.clientPhone}</p>}
+          </div>
+
+          <div className="my-6 border-t border-dashed border-border" />
+
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground">Total do pedido</p>
+            <p className="num font-display text-4xl font-extrabold text-primary sm:text-5xl">{brl(o.total)}</p>
           </div>
 
           {o.status !== "cancelled" && (
@@ -191,9 +197,9 @@ export function OrderDetailView({
                 const h = historyFor(s);
                 return (
                   <li key={s} className="relative flex flex-col items-center text-center">
-                    {i > 0 && <span className={cn("absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2", flowIndex >= i ? "bg-primary" : "bg-border")} />}
-                    <span className={cn("relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2", done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>
-                      {done ? <Check className="h-4 w-4" /> : <span className="text-[11px] font-bold">{i + 1}</span>}
+                    {i > 0 && <span className={cn("absolute right-1/2 top-3 h-0.5 w-full -translate-y-1/2", flowIndex >= i ? "bg-primary" : "bg-border")} />}
+                    <span className={cn("relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2", done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>
+                      {done && <Check className="h-3.5 w-3.5" />}
                     </span>
                     <span className={cn("mt-2 text-[11px] font-semibold leading-tight", done ? "text-foreground" : "text-muted-foreground")}>{ORDER_STATUS_LABEL[s]}</span>
                     <span className="text-[10px] text-muted-foreground">{h ? formatDate(h.createdAt) : "—"}</span>
@@ -202,9 +208,47 @@ export function OrderDetailView({
               })}
             </ol>
           )}
+
+          <div className="mt-7">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-4 border-b border-border/60 pb-2 text-xs text-muted-foreground">
+              <span>Produto</span><span className="w-10 text-center">Qtd.</span><span className="w-24 text-right">Total</span>
+            </div>
+            <ul className="divide-y divide-border/40">
+              {o.items.map((it, i) => (
+                <li key={it.id ?? i} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 py-3 text-sm">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-foreground">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</span>
+                    <span className="text-[11px] uppercase text-muted-foreground">{it.variant === "unit" ? "Ampola" : "Caixa"}</span>
+                  </span>
+                  <span className="num w-10 text-center text-foreground">{it.quantity}</span>
+                  <span className="num w-24 text-right font-semibold text-foreground">{brl(computeLineTotal(it))}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <dl className="mt-3 space-y-2 border-t border-border/60 pt-4 text-sm">
+            <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd className="num text-foreground">{brl(o.subtotal)}</dd></div>
+            {o.discountAmount > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Desconto</dt><dd className="num text-destructive">−{brl(o.discountAmount)}</dd></div>}
+            <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num text-foreground">{brl(o.deliveryFee)}</dd></div>
+            <div className="flex justify-between pt-1 text-base font-bold"><dt className="text-foreground">Total do pedido</dt><dd className="num text-primary">{brl(o.total)}</dd></div>
+          </dl>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4 text-sm">
+            <span className="text-muted-foreground">Forma de pagamento</span>
+            <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+              <CreditCard className="h-4 w-4 text-primary" /> {payLabel}
+              {o.paymentReceived && <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">Pago</span>}
+            </span>
+          </div>
+          {credit?.isValid && (
+            <div className="mt-2 flex justify-between text-sm"><span className="text-muted-foreground">Valor a cobrar</span>
+              <span className="num text-right text-foreground">{brl(credit.charge)}{(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}</span>
+            </div>
+          )}
         </section>
 
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Card title="Cliente" icon={User}>
             <div className="space-y-3">
               <Row icon={User}>{o.clientName}</Row>
@@ -229,53 +273,17 @@ export function OrderDetailView({
               </Row>
             </div>
           </Card>
-
-          <Card title={`Produtos (${o.items.length})`} icon={FileText}>
-            <ul className="space-y-3">
-              {o.items.map((it, i) => (
-                <li key={it.id ?? i} className="flex items-center gap-3 text-sm">
-                  <span className="num flex h-8 min-w-8 items-center justify-center rounded-lg bg-primary/15 px-2 text-xs font-bold text-primary">{it.quantity}x</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-foreground">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</span>
-                    <span className="text-[11px] uppercase text-muted-foreground">{it.variant === "unit" ? "Ampola" : "Caixa"}</span>
-                  </span>
-                  <span className="num font-semibold text-foreground">{brl(computeLineTotal(it))}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card title="Valores e pagamento" icon={CreditCard}>
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd className="num text-foreground">{brl(o.subtotal)}</dd></div>
-              {o.discountAmount > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Desconto</dt><dd className="num text-destructive">−{brl(o.discountAmount)}</dd></div>}
-              <div className="flex justify-between"><dt className="text-muted-foreground">Frete</dt><dd className="num text-foreground">{brl(o.deliveryFee)}</dd></div>
-              <div className="flex justify-between border-t border-border/60 pt-2 text-base font-bold"><dt className="text-foreground">Total</dt><dd className="num text-primary">{brl(o.total)}</dd></div>
-              <div className="flex justify-between pt-2"><dt className="text-muted-foreground">Pagamento</dt>
-                <dd className="text-right font-semibold text-foreground">
-                  {o.paymentMethod === "pix" ? "Pix" : o.paymentMethod === "cartao" ? `Cartão ${o.installments ?? 1}x` : o.paymentMethod === "dinheiro" ? "Dinheiro" : "A definir"}
-                  {o.paymentReceived ? " · pago" : ""}
-                </dd>
-              </div>
-              {credit?.isValid && (
-                <div className="flex justify-between"><dt className="text-muted-foreground">Valor a cobrar</dt>
-                  <dd className="num text-right text-foreground">{brl(credit.charge)}{(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}</dd>
-                </div>
-              )}
-            </dl>
-          </Card>
-
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button variant="ghost" onClick={() => onDelete(o)} className="gap-2 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive">
+        <div className="sticky bottom-3 z-20 grid grid-cols-2 gap-2 rounded-2xl border border-border bg-card/90 p-2 backdrop-blur sm:grid-cols-4">
+          <Button variant="ghost" onClick={() => onDelete(o)} className="gap-2 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive">
             <Trash2 className="h-4 w-4" /> Excluir
           </Button>
-          {o.secureToken && (
-            <Button variant="outline" onClick={() => void copyLink()} className="gap-2 rounded-full"><LinkIcon className="h-4 w-4" /> Copiar link</Button>
-          )}
-          <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-full"><Pencil className="h-4 w-4" /> Editar</Button>
-          <WhatsAppButton phone={o.clientPhone} className="h-10 w-10 rounded-full border-primary bg-primary text-primary-foreground hover:bg-primary/90" />
+          <Button variant="outline" disabled={!o.secureToken} onClick={() => void copyLink()} className="gap-2 rounded-xl"><LinkIcon className="h-4 w-4" /> Copiar link</Button>
+          <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-xl"><Pencil className="h-4 w-4" /> Editar</Button>
+          <a href={waLink(o.clientPhone || "")} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+            <MessageCircle className="h-4 w-4" /> WhatsApp
+          </a>
         </div>
       </div>
     </div>
