@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Check, Copy, CreditCard, Link as LinkIcon, MapPin, Pencil, Phone, Mail, Trash2, Truck, User, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,29 @@ export function OrderDetailView({
   onEdit: (o: Order) => void;
   onDelete: (o: Order) => void;
 }) {
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [delivererName, setDelivererName] = useState<string | null>(null);
+  const orderId = order?.id;
+  const fallbackDelivererId = order?.delivererId;
+  useEffect(() => {
+    let cancelled = false;
+    setDelivererName(null);
+    if (!orderId) return;
+    (async () => {
+      const { data } = await supabase
+        .from("delivery_route_stops")
+        .select("created_at, delivery_routes(deliverers(name))")
+        .eq("order_id", orderId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      let name = (data?.[0] as { delivery_routes?: { deliverers?: { name?: string } | null } | null } | undefined)?.delivery_routes?.deliverers?.name ?? null;
+      if (!name && fallbackDelivererId) {
+        const { data: d } = await supabase.from("deliverers").select("name").eq("id", fallbackDelivererId).maybeSingle();
+        name = d?.name ?? null;
+      }
+      if (!cancelled) setDelivererName(name);
+    })();
+    return () => { cancelled = true; };
+  }, [orderId, fallbackDelivererId]);
 
   const list = (
     <aside className="glass-surface hidden max-h-[calc(100vh-9rem)] flex-col overflow-hidden rounded-[24px] lg:flex">
@@ -118,7 +141,6 @@ export function OrderDetailView({
     : null;
   const addressLine = [o.deliveryStreet, o.deliveryNumber].filter(Boolean).join(", ");
   const cityLine = [o.deliveryNeighborhood, [o.deliveryCity, o.deliveryState].filter(Boolean).join(" - ")].filter(Boolean).join(", ");
-  const doneCount = o.items.filter((_, i) => checked[i]).length;
 
   const copyLink = async () => {
     if (!o.secureToken) return;
@@ -194,7 +216,7 @@ export function OrderDetailView({
 
           <Card title="Entrega" icon={Truck}>
             <div className="space-y-3">
-              <Row icon={Truck}>{o.deliveryType === "motoboy" ? "Motoboy" : o.deliveryType ? "Transportadora" : "A definir"}{o.deliveryDate ? ` · ${o.deliveryDate.split("-").reverse().join("/")}` : ""}</Row>
+              <Row icon={Truck}>{o.deliveryType === "motoboy" ? "Motoboy" : o.deliveryType ? "Transportadora" : "A definir"}{o.deliveryType === "motoboy" && delivererName ? ` · ${delivererName}` : ""}{o.deliveryDate ? ` · ${o.deliveryDate.split("-").reverse().join("/")}` : ""}</Row>
               <Row icon={MapPin}>
                 {addressLine || cityLine ? (
                   <>
@@ -243,21 +265,6 @@ export function OrderDetailView({
             </dl>
           </Card>
 
-          <Card title="Checklist de separação" icon={Check} className="xl:col-span-2">
-            <p className="-mt-2 mb-3 text-[11px] text-muted-foreground">{doneCount}/{o.items.length} separados</p>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {o.items.map((it, i) => (
-                <li key={it.id ?? i}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-secondary/40 px-3 py-2.5 text-sm text-foreground">
-                    <input type="checkbox" checked={!!checked[i]} onChange={(e) => setChecked((c) => ({ ...c, [i]: e.target.checked }))} className="h-4 w-4 accent-primary" />
-                    <span className={cn(checked[i] && "text-muted-foreground line-through")}>
-                      {it.quantity}x {it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")} — {it.variant === "unit" ? "ampola" : "caixa"}
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
