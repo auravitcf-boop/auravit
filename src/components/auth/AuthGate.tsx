@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { LogIn, UserPlus } from "lucide-react";
-import { AuthCard, AuthHeader, AuthLegal, AuthShell } from "@/components/auth/AuthCard";
+import { AuthCard, AuthHeader, AuthLegal, AuthPromo, AuthShell } from "@/components/auth/AuthCard";
+import heroGirlStanding from "@/assets/hero-girl-standing.png";
 import { useAuth } from "@/hooks/useAuth";
 
 const PUBLIC_PATHS_PREFIXES = ["/pedido/"];
@@ -17,8 +18,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (session) return <>{children}</>;
 
   return (
-    <AuthShell>
-      <AuthCard>
+    <AuthShell wide>
+      <AuthCard aside={<AuthPromo girlSrc={heroGirlStanding} className="hidden lg:flex" />}>
+        <img
+          src={heroGirlStanding}
+          alt=""
+          width={857}
+          height={1184}
+          className="mx-auto mb-2 h-40 w-auto object-contain drop-shadow-xl lg:hidden"
+        />
         <AuthHeader
           title="Crie sua conta para acessar"
           subtitle="Para explorar o catálogo, favoritar produtos e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
