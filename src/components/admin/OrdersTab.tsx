@@ -283,7 +283,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
       <WhatsAppButton phone={o.clientPhone} className="h-8 w-8 rounded-full border-transparent p-0 text-muted-foreground hover:bg-secondary hover:text-foreground" />
       <OrderMessageDropdown order={o} />
-      {o.origin === "link" && o.secureToken ? (
+      {o.secureToken ? (
         <button onClick={() => void copyLink(o)} className={iconBtn} title="Copiar link do pedido"><Link className="h-4 w-4" /></button>
       ) : (
         <span className="inline-block h-8 w-8" aria-hidden />
