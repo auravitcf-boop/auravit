@@ -39,6 +39,8 @@ import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAp
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
+import { resolvePaymentMode, type PaymentMode } from "@/utils/payment-modes";
+import { createPaymentLink } from "@/lib/infinitepay.functions";
 import { SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
 
 export const Route = createFileRoute("/checkout")({
@@ -131,6 +133,8 @@ function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
   const [installments, setInstallments] = useState(1);
+  const [payModeWanted, setPayModeWanted] = useState<PaymentMode>("online");
+  const payMode = resolvePaymentMode(shippingMethod, payModeWanted);
 
   // Persistência dos dados do comprador
   useEffect(() => {
@@ -344,7 +348,7 @@ function CheckoutPage() {
     }
     if (lines.length === 0) { setSubmitError("Seu carrinho está vazio."); return; }
     // Abre a aba já no clique para não ser bloqueada pelo navegador
-    const waWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
+    const waWindow = payMode === "online" ? null : (typeof window !== "undefined" ? window.open("", "_blank") : null);
     setBusy(true);
     try {
       const client = myClient ?? await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone });
@@ -371,9 +375,9 @@ function CheckoutPage() {
         discountValue: 0,
         deliveryFee: shipping,
         notes: "",
-        status: "confirmed",
-        paymentMethod: paymentMethod === "cartao" ? "cartao" : (paymentMethod as any),
-        installments: isCredit ? installments : null,
+        status: payMode === "online" ? "pending" : "confirmed",
+        paymentMethod: payMode === "online" ? null : paymentMethod === "cartao" ? "cartao" : (paymentMethod as any),
+        installments: payMode === "online" ? null : isCredit ? installments : null,
         deliveryType: shippingMethod,
         clientEmail: parsed.data.email,
         clientCpf: parsed.data.cpf,
@@ -400,6 +404,16 @@ function CheckoutPage() {
           };
         }),
       });
+
+      if (payMode === "online") {
+        if (!created?.id) throw new Error("Pedido não criado");
+        const r = await createPaymentLink({ data: { orderId: created.id } });
+        if (!r.url) { setSubmitError(r.error ?? "Não foi possível gerar o pagamento."); return; }
+        cartStorage.set({});
+        window.location.href = r.url;
+        return;
+      }
+
 
 
       const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
@@ -726,6 +740,27 @@ function CheckoutPage() {
                   )}
                 </div>
 
+                <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Quando pagar</p>
+                <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
+                  <OptionRow
+                    selected={payMode === "online"}
+                    onSelect={() => setPayModeWanted("online")}
+                    icon={CreditCard}
+                    title="Pagar agora"
+                    description={shippingMethod === "motoboy" ? "Pix ou cartão em até 12x no site" : "Obrigatório para envio por transportadora"}
+                  />
+                  {shippingMethod === "motoboy" && (
+                    <OptionRow
+                      selected={payMode === "on_delivery"}
+                      onSelect={() => setPayModeWanted("on_delivery")}
+                      icon={Bike}
+                      title="Pagar na entrega"
+                      description="Pix ou cartão ao receber"
+                    />
+                  )}
+                </div>
+
+                {payMode === "on_delivery" && (<>
                 <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Pagamento</p>
                 <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
                   <OptionRow
@@ -769,8 +804,10 @@ function CheckoutPage() {
                   </div>
                 )}
 
+                </>)}
+
                 <StepActions onBack={() => goTo(2)} onNext={nextStep} />
-                <FootNote>Não pedimos dados de cartão aqui. O pagamento é combinado com nosso time pelo WhatsApp.</FootNote>
+                <FootNote>{payMode === "online" ? "Ao finalizar, você será levado ao pagamento seguro da InfinitePay (Pix ou cartão em até 12x)." : "Você paga ao receber o pedido, com Pix ou cartão."}</FootNote>
               </>
             )}
 
