@@ -15,5 +15,5 @@
 - [ ] Publicar a versão corrigida para substituir a consulta antiga em auravit.site (aguarda publicação).
 - [ ] Remover código comprovadamente sem uso e carregamentos desnecessários, preservando registros comerciais.
 - [ ] Validar catálogo, calculadora e navegação após a limpeza.
-- [ ] Detalhe do pedido: modelo Recibo
-- [ ] Clientes: modelo escolhido (image-165)
+- [x] Detalhe do pedido: modelo Recibo
+- [x] Clientes: modelo escolhido (image-165)
