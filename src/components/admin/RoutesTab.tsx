@@ -629,10 +629,14 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
     if (!open) return;
     let cancel = false;
     void import("@/integrations/supabase/client").then(async ({ supabase }) => {
-      const { data } = await supabase.from("delivery_route_stops").select("delivery_routes!inner(deliverer_id)").eq("done", true);
-      if (cancel || !data) return;
+      const [{ data: routes }, { data: stops }] = await Promise.all([
+        supabase.from("delivery_routes").select("id, deliverer_id"),
+        supabase.from("delivery_route_stops").select("route_id").eq("done", true),
+      ]);
+      if (cancel || !routes || !stops) return;
+      const owner = new Map((routes as { id: string; deliverer_id: string | null }[]).map((r) => [r.id, r.deliverer_id]));
       const m: Record<string, number> = {};
-      for (const r of data as unknown as { delivery_routes: { deliverer_id: string | null } }[]) { const id = r.delivery_routes?.deliverer_id; if (id) m[id] = (m[id] ?? 0) + 1; }
+      for (const st of stops as { route_id: string }[]) { const id = owner.get(st.route_id); if (id) m[id] = (m[id] ?? 0) + 1; }
       setCounts(m);
     });
     return () => { cancel = true; };
