@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
+
+/** When true, sections render only their content (used inside settings dialogs). */
+export const BareSectionContext = createContext(false);
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +23,8 @@ export function CollapsibleSection({
   className,
 }: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const bare = useContext(BareSectionContext);
+  if (bare) return <>{children}</>;
 
   return (
     <div
