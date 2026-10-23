@@ -14,7 +14,7 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
-import heroGirlStanding from "@/assets/login-hero-girl.png";
+import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { ArrowDown, ShieldCheck, ShoppingBag, Sparkle, Truck, MessageCircle, UserRound, HeartHandshake } from "lucide-react";
 const CartDrawer = lazy(() =>

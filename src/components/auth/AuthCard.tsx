@@ -1,7 +1,7 @@
 import type { ElementType, ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
-import heroGirlImg from "@/assets/login-hero-girl.png";
+import heroGirlImg from "@/assets/login-hero-girl.webp";
 
 /** Boneca estática usada na tela de entrada. */
 export function HeroGirl({ className = "" }: { className?: string }) {
