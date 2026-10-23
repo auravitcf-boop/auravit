@@ -1222,7 +1222,7 @@ function OrderFormDialog({
                 </div>
               </div>
               <aside className="lg:sticky lg:top-0">
-                <div className="space-y-5 rounded-[24px] bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground shadow-[0_20px_50px_-20px_var(--primary)]">
+                <div className="space-y-5 rounded-[24px] bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-bold">Resumo do pedido</h3>
                     {items.length > 0 && <button type="button" onClick={() => setItems([])} className="flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground"><Trash2 className="h-3.5 w-3.5" /> Limpar tudo</button>}

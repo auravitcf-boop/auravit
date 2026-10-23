@@ -192,6 +192,8 @@ export function AuthScreen({ initialMode, redirectOnLogin = true }: { initialMod
                 {isSignup ? "Entrar" : "Criar conta"}
               </button>
             </p>
+            </div>
+           </div>
             <p className="mt-auto pt-6 text-center text-[11px] text-muted-foreground">
               Seus dados são tratados conforme a <span className="font-semibold text-primary">LGPD</span>.
             </p>
