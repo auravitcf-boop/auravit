@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listRoutes, saveRoute, deleteRoute, setRouteReleased, setRouteArchived, setStopDone, getMyDeliverer, updateRouteSecurity,
@@ -45,6 +46,7 @@ export function useRouteMutations(ctx?: { routeId?: string; token?: string }) {
       mutationFn: ({ id, method, installments }: { id: string; method: PaymentMethod; installments?: number | null }) => 
         updateStopPayment(id, method, installments, ctx),
       onSuccess: invalidate,
+      onError: (e: any) => { toast.error(e?.message || "Não foi possível salvar o pagamento"); invalidate(); },
     }),
     updateSecurity: useMutation({
       mutationFn: ({ id, token, expiresAt }: { id: string; token: string | null; expiresAt: string | null }) => updateRouteSecurity(id, token, expiresAt),
@@ -90,6 +92,7 @@ export function usePhoneRouteMutations(phone?: string) {
       mutationFn: ({ id, method, installments }: { id: string; method: PaymentMethod; installments?: number | null }) =>
         setStopPaymentByPhone({ data: { phone: phone!, stopId: id, method, installments: installments ?? null } }),
       onSuccess: invalidate,
+      onError: (e: any) => { toast.error(e?.message || "Não foi possível salvar o pagamento"); invalidate(); },
     }),
   };
 }
