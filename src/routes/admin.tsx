@@ -93,7 +93,7 @@ function AdminLayout() {
   const { session, isAdmin, loading, user } = useAuth();
   const location = useRouterState({ select: (s) => s.location });
   const pathname = location.pathname.replace(/\/$/, "") || "/admin";
-  const tab: Tab = PATH_TAB[pathname] ?? "dashboard";
+  const tab: Tab = PATH_TAB[pathname] ?? (pathname.startsWith("/admin/pedidos/") ? "pedidos" : "dashboard");
   const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
