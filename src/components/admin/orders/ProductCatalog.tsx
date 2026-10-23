@@ -28,16 +28,16 @@ export function ProductCatalog({
 
   return (
     <div className="space-y-4">
-      <div className="relative">
+      <div className="relative sm:ml-auto sm:w-72">
         <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Buscar produto..."
-          className="h-11 rounded-xl border-border bg-secondary/60 pl-10"
+          className="h-10 rounded-xl border-border bg-secondary/60 pl-10"
         />
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 max-h-[520px] overflow-y-auto custom-scrollbar pr-1">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:snap-x sm:overflow-x-auto sm:pb-2 custom-scrollbar">
         {list.map((p) => {
           const options: { id: Variant; label: string; price: number; hint: string }[] = [
             {
@@ -61,7 +61,7 @@ export function ProductCatalog({
                 <button
                   type="button"
                   className={cn(
-                    "group relative flex flex-col overflow-hidden rounded-2xl border bg-card/60 text-left transition-all hover:-translate-y-0.5 hover:border-primary/60",
+                    "group relative flex flex-col overflow-hidden rounded-2xl border bg-card/60 sm:w-[190px] sm:shrink-0 sm:snap-start text-left transition-all hover:-translate-y-0.5 hover:border-primary/60",
                     count > 0 ? "border-primary ring-1 ring-primary/40" : "border-border",
                   )}
                 >
@@ -70,7 +70,10 @@ export function ProductCatalog({
                       {count}
                     </span>
                   )}
-                  <div className="grid aspect-square place-items-center bg-secondary/40 p-3">
+                  <span className="absolute left-2 top-2 z-10 rounded-md bg-background/80 px-2 py-0.5 text-[10px] font-semibold text-foreground backdrop-blur">
+                    {hasAmpouleVariant(p) ? "Caixa · Ampola" : "Caixa"}
+                  </span>
+                  <div className="grid aspect-[4/3] place-items-center bg-secondary/40 p-3">
                     {p.image ? (
                       <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain" />
                     ) : (
