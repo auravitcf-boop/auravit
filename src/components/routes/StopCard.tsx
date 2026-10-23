@@ -1,5 +1,5 @@
 import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Navigation, QrCode, CreditCard } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PixQrDialog } from "./PixQrDialog";
 import { useAppSettings } from "@/hooks/useDb";
@@ -45,7 +45,12 @@ export function StopCard({
   const isOpen = open ?? localOpen;
   const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setLocalOpen(v));
 
-  const method = paymentMethod === "pix" || paymentMethod === "cartao" ? paymentMethod : null;
+  const [localMethod, setLocalMethod] = useState<string | null | undefined>(paymentMethod);
+  const [localInst, setLocalInst] = useState<number | undefined>(installments);
+  useEffect(() => { setLocalMethod(paymentMethod); }, [paymentMethod]);
+  useEffect(() => { setLocalInst(installments); }, [installments]);
+  const method = localMethod === "pix" || localMethod === "cartao" ? localMethod : null;
+  installments = localInst;
   const shortLabel = method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
 
   const handleDone = () => {
@@ -88,7 +93,7 @@ export function StopCard({
                 <p className="mb-2 text-xs font-semibold text-muted-foreground">Forma de pagamento</p>
                 <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
                   {(["pix", "cartao"] as PaymentMethod[]).map((m) => (
-                    <button key={m} type="button" onClick={() => onUpdatePayment?.(m)}
+                    <button key={m} type="button" onClick={() => { setLocalMethod(m); if (m === "pix") setLocalInst(undefined); onUpdatePayment?.(m); }}
                       className={cn("flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition",
                         method === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
                       {m === "pix" ? <QrCode className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
@@ -117,7 +122,7 @@ export function StopCard({
                       const charge = calculateCreditCharge(amount, n, fees as unknown as Record<string, unknown>).charge;
                       const sel = installments === n;
                       return (
-                        <button key={n} type="button" onClick={() => onUpdateInstallments?.(n)}
+                        <button key={n} type="button" onClick={() => { setLocalMethod("cartao"); setLocalInst(n); onUpdateInstallments?.(n); }}
                           className={cn("rounded-xl border px-1 py-2 text-center transition",
                             sel ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-primary/40")}>
                           <div className="text-sm font-bold">{n}x</div>
