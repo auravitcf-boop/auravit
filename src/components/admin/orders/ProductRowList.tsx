@@ -5,6 +5,7 @@ import { hasAmpouleVariant } from "@/types";
 import { brl } from "@/utils/format";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type Variant = "box" | "unit";
 
@@ -19,6 +20,7 @@ export function ProductRowList({
   onPick: (id: string, v: Variant) => void;
 }) {
   const [term, setTerm] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
   const t = term.trim().toLowerCase();
   const list = products.filter(
     (p) => p.available && (!t || p.name.toLowerCase().includes(t) || (p.brand ?? "").toLowerCase().includes(t)),
@@ -35,45 +37,55 @@ export function ProductRowList({
           className="h-11 rounded-xl border-border bg-secondary/60 pl-10"
         />
       </div>
-      <ul className="max-h-[360px] divide-y divide-border/60 overflow-y-auto rounded-2xl border border-border bg-card/40 custom-scrollbar">
+      <div className="flex gap-4 overflow-x-auto rounded-2xl border border-border bg-card/40 p-4 custom-scrollbar">
         {list.map((p) => {
           const count = counts[p.id] ?? 0;
           const opts: { id: Variant; label: string; price: number }[] = [{ id: "box", label: "Caixa", price: p.price }];
           if (hasAmpouleVariant(p)) opts.push({ id: "unit", label: "Ampola", price: p.ampoulePrice! });
           return (
-            <li key={p.id} className={cn("flex items-center gap-3 px-3 py-2.5", count > 0 && "bg-primary/5")}>
-              <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary/60">
-                {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain" /> : <Package className="h-5 w-5 text-muted-foreground" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-foreground">{p.name}</span>
-                <span className="block truncate text-[11px] text-muted-foreground">
-                  {p.brand || "—"}
-                  {p.stockQuantity != null && <> · <span className={p.stockQuantity > 0 ? "text-success" : "text-destructive"}>{p.stockQuantity > 0 ? `${p.stockQuantity} em estoque` : "Sem estoque"}</span></>}
-                </span>
-              </span>
-              {count > 0 && <span className="num grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{count}</span>}
-              <span className="flex shrink-0 gap-1.5">
-                {opts.map((o) => (
-                  <button
-                    key={o.id}
-                    type="button"
-                    onClick={() => onPick(p.id, o.id)}
-                    className="flex items-center gap-1.5 rounded-xl border border-border bg-secondary/50 px-2.5 py-1.5 text-left transition hover:border-primary hover:bg-primary/10"
+            <Popover key={p.id} open={openId === p.id} onOpenChange={(o) => setOpenId(o ? p.id : null)}>
+              <PopoverTrigger asChild>
+                <button type="button" className="group flex w-24 shrink-0 flex-col items-center gap-2 text-center">
+                  <span
+                    className={cn(
+                      "relative grid h-20 w-20 place-items-center rounded-full border-2 bg-secondary/60 transition-all group-hover:border-primary/60",
+                      openId === p.id || count > 0 ? "border-primary ring-2 ring-primary/30" : "border-border",
+                    )}
                   >
-                    <span>
-                      <span className="block text-[10px] font-semibold uppercase text-muted-foreground">{o.label}</span>
-                      <span className="num block text-xs font-bold text-foreground">{brl(o.price)}</span>
+                    <span className="grid h-full w-full place-items-center overflow-hidden rounded-full">
+                      {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-1.5" /> : <Package className="h-6 w-6 text-muted-foreground" />}
                     </span>
-                    <Plus className="h-3.5 w-3.5 text-primary" />
-                  </button>
-                ))}
-              </span>
-            </li>
+                    {count > 0 && (
+                      <span className="num absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{count}</span>
+                    )}
+                  </span>
+                  <span className="line-clamp-2 text-xs font-semibold text-foreground">{p.name}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56 rounded-2xl p-2" align="center">
+                <div className="px-2 pb-2 pt-1 text-xs font-bold text-muted-foreground">{p.name}</div>
+                <div className="space-y-1.5">
+                  {opts.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => { onPick(p.id, o.id); setOpenId(null); }}
+                      className="flex w-full items-center justify-between rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-left transition hover:border-primary hover:bg-primary/10"
+                    >
+                      <span>
+                        <span className="block text-sm font-bold text-foreground">{o.label}</span>
+                        <span className="num block text-xs text-muted-foreground">{brl(o.price)}</span>
+                      </span>
+                      <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary text-primary-foreground"><Plus className="h-4 w-4" /></span>
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
           );
         })}
-        {list.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">Nenhum produto encontrado</li>}
-      </ul>
+        {list.length === 0 && <div className="w-full py-10 text-center text-sm text-muted-foreground">Nenhum produto encontrado</div>}
+      </div>
     </div>
   );
 }
