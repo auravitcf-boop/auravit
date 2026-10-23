@@ -533,20 +533,21 @@ export function RoutesTab() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium text-foreground">{r.name}</span>
-                        <span className="rounded-md bg-muted/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Arquivada</span>
+                        <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">Arquivada</span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1"><Truck className="h-3.5 w-3.5" /> {r.delivererName ?? "—"}</span>
                         <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}</span>
                         <span>{r.stops.length} entrega(s)</span>
-                        <span className="tabular-nums">Total: {brl(total)}</span>
+                        <span className="num">Total: {brl(total)}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                        className="h-8 rounded-full border border-primary/30 bg-primary/10 px-2.5 text-[11px] text-primary hover:bg-primary/20 hover:text-primary"
+
                         onClick={() => archive.mutate({ id: r.id, archived: false })}
                       >
                         <ArchiveRestore className="mr-1.5 h-3.5 w-3.5" /> Desarquivar
