@@ -740,6 +740,27 @@ function CheckoutPage() {
                   )}
                 </div>
 
+                <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Quando pagar</p>
+                <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
+                  <OptionRow
+                    selected={payMode === "online"}
+                    onSelect={() => setPayModeWanted("online")}
+                    icon={CreditCard}
+                    title="Pagar agora"
+                    description={shippingMethod === "motoboy" ? "Pix ou cartão em até 12x no site" : "Obrigatório para envio por transportadora"}
+                  />
+                  {shippingMethod === "motoboy" && (
+                    <OptionRow
+                      selected={payMode === "on_delivery"}
+                      onSelect={() => setPayModeWanted("on_delivery")}
+                      icon={Bike}
+                      title="Pagar na entrega"
+                      description="Pix ou cartão ao receber"
+                    />
+                  )}
+                </div>
+
+                {payMode === "on_delivery" && (<>
                 <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Pagamento</p>
                 <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
                   <OptionRow
@@ -783,8 +804,10 @@ function CheckoutPage() {
                   </div>
                 )}
 
+                </>)}
+
                 <StepActions onBack={() => goTo(2)} onNext={nextStep} />
-                <FootNote>Não pedimos dados de cartão aqui. O pagamento é combinado com nosso time pelo WhatsApp.</FootNote>
+                <FootNote>{payMode === "online" ? "Ao finalizar, você será levado ao pagamento seguro da InfinitePay (Pix ou cartão em até 12x)." : "Você paga ao receber o pedido, com Pix ou cartão."}</FootNote>
               </>
             )}
 
