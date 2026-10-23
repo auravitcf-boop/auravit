@@ -6,7 +6,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-background px-4 py-10 font-sans text-foreground sm:px-6">
       <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-teal-400/10 blur-[130px]" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-primary-glow/15 blur-[130px]" />
+      <div className="pointer-events-none absolute left-[8%] top-[18%] h-24 w-24 rounded-[28px] border border-primary/15 bg-card/40 backdrop-blur-md rotate-12" />
+      <div className="pointer-events-none absolute bottom-[14%] right-[10%] h-16 w-16 rounded-full border border-primary/20 bg-card/40 backdrop-blur-md" />
       <div className="relative z-10 w-full max-w-[480px]">{children}</div>
     </div>
   );
@@ -14,7 +16,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
 export function AuthCard({ children }: { children: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[26px] border border-white/70 bg-card/85 p-7 shadow-[0_36px_90px_-48px_rgba(13,38,76,0.45)] backdrop-blur-xl sm:p-10">
+    <div className="glass-strong relative overflow-hidden rounded-[32px] p-7 sm:p-10">
       <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
       {children}
     </div>
@@ -69,7 +71,7 @@ export function AuthHeader({
         <BrandBadge>Área exclusiva para clientes</BrandBadge>
       </div>
 
-      <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+      <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
         {title}
       </h1>
       <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
