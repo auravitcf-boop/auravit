@@ -44,26 +44,26 @@
 
 /* Light — padrão de /rotas (luz do dia) */
 :root {
-  --background: #f6f1ec;
-  --foreground: #1f1a16;
-  --card: #fffaf5;
-  --card-foreground: #1f1a16;
-  --popover: #fffaf5;
-  --popover-foreground: #1f1a16;
-  --primary: #f26b1d;
-  --primary-glow: #ff9a3c;
+  --background: #f5f8fc;
+  --foreground: #0f2740;
+  --card: #ffffff;
+  --card-foreground: #0f2740;
+  --popover: #ffffff;
+  --popover-foreground: #0f2740;
+  --primary: #0870C9;
+  --primary-glow: #0ea5e9;
   --primary-foreground: #ffffff;
-  --secondary: #efe6dd;
-  --secondary-foreground: #1f1a16;
-  --muted: #efe6dd;
-  --muted-foreground: #6e625a;
-  --accent: #efe6dd;
-  --accent-foreground: #1f1a16;
+  --secondary: #eef3f9;
+  --secondary-foreground: #0f2740;
+  --muted: #eef3f9;
+  --muted-foreground: #5b6b7c;
+  --accent: #eef3f9;
+  --accent-foreground: #0f2740;
   --destructive: #e5484d;
   --destructive-foreground: #ffffff;
-  --border: #e3d6ca;
-  --input: #fffaf5;
-  --ring: #f26b1d;
+  --border: #e2e8f0;
+  --input: #ffffff;
+  --ring: #0870C9;
   --radius: 1rem;
   --success: 142 72% 40%;
   --warning: 38 92% 50%;
@@ -77,8 +77,8 @@
   --card-foreground: #f4ede6;
   --popover: #2a2521;
   --popover-foreground: #f4ede6;
-  --primary: #ff7a1a;
-  --primary-glow: #ffa84a;
+  --primary: #2b8be6;
+  --primary-glow: #4db3ff;
   --primary-foreground: #ffffff;
   --secondary: rgba(255, 240, 225, 0.08);
   --secondary-foreground: #f4ede6;
@@ -90,7 +90,7 @@
   --destructive-foreground: #ffffff;
   --border: rgba(255, 240, 225, 0.12);
   --input: rgba(255, 240, 225, 0.06);
-  --ring: #ff7a1a;
+  --ring: #2b8be6;
   --radius: 1rem;
   --success: 152 70% 45%;
   --warning: 45 93% 50%;
@@ -115,17 +115,17 @@
 
 /* GLASS SYSTEM — vidro fumê */
 :root {
-  --glass-surface: rgba(255, 250, 245, 0.8);
-  --glass-surface-strong: rgba(255, 250, 245, 0.92);
-  --glass-border: rgba(120, 90, 60, 0.14);
-  --glass-shadow: 0 24px 60px -30px rgba(90, 50, 20, 0.3);
-  --glass-shadow-lg: 0 40px 90px -40px rgba(90, 50, 20, 0.4);
+  --glass-surface: rgba(255, 255, 255, 0.78);
+  --glass-surface-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(15, 39, 64, 0.08);
+  --glass-shadow: 0 24px 60px -30px rgba(8, 60, 110, 0.3);
+  --glass-shadow-lg: 0 40px 90px -40px rgba(8, 60, 110, 0.4);
   --glass-blur: 18px;
-  --page-glow: radial-gradient(900px 500px at 15% -10%, rgba(255, 122, 26, 0.12), transparent 60%), radial-gradient(800px 480px at 95% 10%, rgba(255, 168, 74, 0.1), transparent 62%), #f6f1ec;
-  --brand-gradient: linear-gradient(120deg, #ff6a13 0%, #ff8a2a 50%, #ffb04f 100%);
-  --brand-gradient-soft: linear-gradient(120deg, rgba(255, 106, 19, 0.16), rgba(255, 176, 79, 0.12));
-  --brand-glow: 0 18px 40px -16px rgba(255, 106, 19, 0.65);
-  --brand-gradient-animated: linear-gradient(135deg, #ff6a13 0%, #ff9a3c 50%, #ff6a13 100%);
+  --page-glow: radial-gradient(900px 500px at 15% -10%, rgba(8, 112, 201, 0.12), transparent 60%), radial-gradient(800px 480px at 95% 10%, rgba(14, 165, 233, 0.1), transparent 62%), #f5f8fc;
+  --brand-gradient: linear-gradient(120deg, #0870C9 0%, #0ea5e9 50%, #38bdf8 100%);
+  --brand-gradient-soft: linear-gradient(120deg, rgba(8, 112, 201, 0.16), rgba(56, 189, 248, 0.12));
+  --brand-glow: 0 18px 40px -16px rgba(8, 112, 201, 0.65);
+  --brand-gradient-animated: linear-gradient(135deg, #0870C9 0%, #0ea5e9 50%, #0870C9 100%);
 }
 .dark {
   --glass-surface: rgba(62, 56, 50, 0.55);
@@ -133,7 +133,7 @@
   --glass-border: rgba(255, 240, 225, 0.13);
   --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
   --glass-shadow-lg: 0 40px 90px -36px rgba(0, 0, 0, 0.8);
-  --page-glow: radial-gradient(1000px 600px at 10% -10%, rgba(255, 122, 26, 0.22), transparent 60%), radial-gradient(900px 600px at 100% 30%, rgba(255, 168, 74, 0.12), transparent 60%), radial-gradient(800px 500px at 40% 110%, rgba(120, 70, 30, 0.35), transparent 60%), #16130f;
+  --page-glow: radial-gradient(1000px 600px at 10% -10%, rgba(8, 112, 201, 0.22), transparent 60%), radial-gradient(900px 600px at 100% 30%, rgba(14, 165, 233, 0.12), transparent 60%), radial-gradient(800px 500px at 40% 110%, rgba(120, 70, 30, 0.35), transparent 60%), #16130f;
 }
 
 @utility glass-surface {
@@ -209,7 +209,7 @@
   transition: background-position 500ms ease, transform 200ms ease, box-shadow 300ms ease;
   &:hover {
     background-position: 100% 50%;
-    box-shadow: 0 30px 65px -22px rgba(255, 106, 19, 0.8);
+    box-shadow: 0 30px 65px -22px rgba(8, 112, 201, 0.8);
   }
 }
 
@@ -229,7 +229,7 @@
 @utility option-tile-active {
   border-color: color-mix(in oklab, var(--primary) 60%, transparent);
   background-image: var(--brand-gradient-soft);
-  box-shadow: 0 20px 40px -24px rgba(255, 106, 19, 0.6);
+  box-shadow: 0 20px 40px -24px rgba(8, 112, 201, 0.6);
 }
 
 @layer utilities {

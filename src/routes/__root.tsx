@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Auravit" },
       { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#16130f" },
+      { name: "theme-color", content: "#0870C9" },
       { name: "format-detection", content: "telephone=no" },
     ],
     links: [
@@ -134,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className="dark" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -154,8 +154,8 @@ function RootComponent() {
   // Tema "Vidro Âmbar" em todo o site, exceto /rotas.
   const isDarkTheme = useMemo(() => {
     const path = router.state.location.pathname;
-    // /rotas controla o próprio tema (claro por padrão).
-    return !path.startsWith("/rotas");
+    // Tema escuro "Vidro" só no painel; demais páginas mantêm fundo claro.
+    return path.startsWith("/admin");
   }, [router.state.location.pathname, session, loading]);
 
   useEffect(() => {
