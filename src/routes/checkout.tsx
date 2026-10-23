@@ -14,7 +14,7 @@ import {
   QrCode,
   ShieldCheck,
   ShoppingBag,
-  Truck,, MapPin, UserRound } from 'lucide-react';
+  Truck, MapPin, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
