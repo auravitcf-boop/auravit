@@ -37,7 +37,7 @@ export function ProductCatalog({
           className="h-11 rounded-xl border-border bg-secondary/60 pl-10"
         />
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 max-h-[520px] overflow-y-auto custom-scrollbar pr-1">
         {list.map((p) => {
           const options: { id: Variant; label: string; price: number; hint: string }[] = [
             {
