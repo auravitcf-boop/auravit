@@ -18,4 +18,4 @@
 - [x] Detalhe do pedido: modelo Recibo
 - [x] Clientes: modelo escolhido (image-165)
 - [x] Seletor de produtos do Novo Pedido: círculos viraram cartões quadrados com nome e marca alinhados.
-- [ ] Perfil do cliente: modelo faixa azul + KPIs + histórico timeline (image-184)
+- [x] Perfil do cliente: modelo faixa azul + KPIs + histórico timeline (image-184)
