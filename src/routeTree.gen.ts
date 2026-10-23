@@ -14,7 +14,6 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as MinhaContaRouteImport } from './routes/minha-conta'
-import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as RotasRouteImport } from './routes/rotas'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -29,7 +28,6 @@ import { Route as AdminRotasRouteImport } from './routes/admin.rotas'
 import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
-import { Route as ApiPublicInfinitepayWebhookRouteImport } from './routes/api/public/infinitepay/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,11 +52,6 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const MinhaContaRoute = MinhaContaRouteImport.update({
   id: '/minha-conta',
   path: '/minha-conta',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PagamentoRoute = PagamentoRouteImport.update({
-  id: '/pagamento',
-  path: '/pagamento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RotasRoute = RotasRouteImport.update({
@@ -131,12 +124,6 @@ const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   path: '/api/public/test-route',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicInfinitepayWebhookRoute =
-  ApiPublicInfinitepayWebhookRouteImport.update({
-    id: '/api/public/infinitepay/webhook',
-    path: '/api/public/infinitepay/webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -144,7 +131,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
-  '/pagamento': typeof PagamentoRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
@@ -159,14 +145,12 @@ export interface FileRoutesByFullPath {
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
-  '/api/public/infinitepay/webhook': typeof ApiPublicInfinitepayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
-  '/pagamento': typeof PagamentoRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
@@ -181,7 +165,6 @@ export interface FileRoutesByTo {
   '/produto/$id': typeof ProdutoIdRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
-  '/api/public/infinitepay/webhook': typeof ApiPublicInfinitepayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,7 +173,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
-  '/pagamento': typeof PagamentoRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
@@ -205,7 +187,6 @@ export interface FileRoutesById {
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
-  '/api/public/infinitepay/webhook': typeof ApiPublicInfinitepayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,7 +196,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
-    | '/pagamento'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/calculadora'
@@ -230,14 +210,12 @@ export interface FileRouteTypes {
     | '/produto/$id'
     | '/admin/'
     | '/api/public/test-route'
-    | '/api/public/infinitepay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/checkout'
     | '/minha-conta'
-    | '/pagamento'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/calculadora'
@@ -252,7 +230,6 @@ export interface FileRouteTypes {
     | '/produto/$id'
     | '/admin'
     | '/api/public/test-route'
-    | '/api/public/infinitepay/webhook'
   id:
     | '__root__'
     | '/'
@@ -260,7 +237,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
-    | '/pagamento'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/calculadora'
@@ -275,7 +251,6 @@ export interface FileRouteTypes {
     | '/produto/$id'
     | '/admin/'
     | '/api/public/test-route'
-    | '/api/public/infinitepay/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -284,13 +259,11 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
   MinhaContaRoute: typeof MinhaContaRoute
-  PagamentoRoute: typeof PagamentoRoute
   RotasRoute: typeof RotasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PedidoTokenRoute: typeof PedidoTokenRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicTestRouteRoute: typeof ApiPublicTestRouteRoute
-  ApiPublicInfinitepayWebhookRoute: typeof ApiPublicInfinitepayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -328,13 +301,6 @@ declare module '@tanstack/react-router' {
       path: '/minha-conta'
       fullPath: '/minha-conta'
       preLoaderRoute: typeof MinhaContaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pagamento': {
-      id: '/pagamento'
-      path: '/pagamento'
-      fullPath: '/pagamento'
-      preLoaderRoute: typeof PagamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rotas': {
@@ -435,13 +401,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTestRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/infinitepay/webhook': {
-      id: '/api/public/infinitepay/webhook'
-      path: '/api/public/infinitepay/webhook'
-      fullPath: '/api/public/infinitepay/webhook'
-      preLoaderRoute: typeof ApiPublicInfinitepayWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -477,13 +436,11 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
   MinhaContaRoute: MinhaContaRoute,
-  PagamentoRoute: PagamentoRoute,
   RotasRoute: RotasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PedidoTokenRoute: PedidoTokenRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicTestRouteRoute: ApiPublicTestRouteRoute,
-  ApiPublicInfinitepayWebhookRoute: ApiPublicInfinitepayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
