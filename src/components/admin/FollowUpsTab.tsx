@@ -268,11 +268,11 @@ function RowItem({
 
 
   return (
-    <li className={`group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 transition-all duration-300 hover:border-border hover:shadow-md ${muted ? "opacity-50 grayscale" : ""}`}>
+    <li className={`group relative rounded-xl border border-border/40 bg-card p-5 transition-all duration-300 hover:border-border hover:shadow-md ${muted ? "opacity-50 grayscale" : ""}`}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-              <span className={`status-pill h-6 px-2 text-[10px] font-bold uppercase tracking-wider ${
+              <span className={`status-pill inline-flex min-h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] leading-none font-bold uppercase tracking-wider ${
               status === 'overdue' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
               status === 'due' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
               status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' :
@@ -290,7 +290,7 @@ function RowItem({
           </div>
           {isOrder ? (
             <>
-              <div className="num mt-1.5 text-[11px] text-muted-foreground/80">
+              <div className="num mt-2.5 text-[11px] leading-relaxed text-muted-foreground/80">
                 Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-bold text-foreground">{brl(row.o.total)}</span>
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -303,7 +303,7 @@ function RowItem({
             </>
           ) : (
             <>
-              <div className="num mt-1.5 text-[11px] text-muted-foreground/80">
+              <div className="num mt-2.5 text-[11px] leading-relaxed text-muted-foreground/80">
                 Agendado para {formatDate(row.c.dueAt)} · {maskPhone(row.c.clientPhone)}
               </div>
               {row.c.note && (

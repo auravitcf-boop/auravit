@@ -69,8 +69,6 @@ export function FeeCalculatorTab() {
     if (!appSettings || !hasValue) return "";
     return buildInstallmentMessage(netValue, appSettings as unknown as Record<string, unknown>, brl, { header, footer });
   }, [appSettings, hasValue, netValue, header, footer]);
-  const _unused = useMemo(() => {
-  }, [appSettings, hasValue, netValue]);
 
   const handleCopy = async () => {
     if (!installmentMessage) return;

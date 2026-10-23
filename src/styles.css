@@ -69,27 +69,27 @@
   --warning: 38 92% 50%;
 }
 
-/* Vidro Âmbar — tema principal do site e do admin */
+/* Painel escuro — grafite neutro */
 .dark {
-  --background: #16130f;
-  --foreground: #f4ede6;
-  --card: rgba(58, 52, 47, 0.62);
-  --card-foreground: #f4ede6;
-  --popover: #2a2521;
-  --popover-foreground: #f4ede6;
+  --background: #0f1113;
+  --foreground: #f5f7f8;
+  --card: rgba(30, 34, 39, 0.72);
+  --card-foreground: #f5f7f8;
+  --popover: #1a1d21;
+  --popover-foreground: #f5f7f8;
   --primary: #2b8be6;
   --primary-glow: #4db3ff;
   --primary-foreground: #ffffff;
-  --secondary: rgba(255, 240, 225, 0.08);
-  --secondary-foreground: #f4ede6;
-  --muted: rgba(255, 240, 225, 0.07);
-  --muted-foreground: #b3a89e;
-  --accent: rgba(255, 240, 225, 0.1);
-  --accent-foreground: #f4ede6;
+  --secondary: rgba(255, 255, 255, 0.06);
+  --secondary-foreground: #f5f7f8;
+  --muted: rgba(255, 255, 255, 0.05);
+  --muted-foreground: #9aa4ae;
+  --accent: rgba(255, 255, 255, 0.08);
+  --accent-foreground: #f5f7f8;
   --destructive: #ff6b6b;
   --destructive-foreground: #ffffff;
-  --border: rgba(255, 240, 225, 0.12);
-  --input: rgba(255, 240, 225, 0.06);
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.05);
   --ring: #2b8be6;
   --radius: 1rem;
   --success: 152 70% 45%;
@@ -121,19 +121,19 @@
   --glass-shadow: 0 24px 60px -30px rgba(8, 60, 110, 0.3);
   --glass-shadow-lg: 0 40px 90px -40px rgba(8, 60, 110, 0.4);
   --glass-blur: 18px;
-  --page-glow: radial-gradient(900px 500px at 15% -10%, rgba(8, 112, 201, 0.12), transparent 60%), radial-gradient(800px 480px at 95% 10%, rgba(14, 165, 233, 0.1), transparent 62%), #f5f8fc;
+  --page-glow: radial-gradient(rgba(8, 112, 201, 0.07) 1px, transparent 1px) 0 0 / 22px 22px, radial-gradient(900px 520px at 12% -8%, rgba(8, 112, 201, 0.16), transparent 60%), radial-gradient(760px 480px at 96% 12%, rgba(14, 165, 233, 0.14), transparent 62%), radial-gradient(900px 600px at 50% 115%, rgba(56, 189, 248, 0.14), transparent 60%), linear-gradient(180deg, #eef5fd 0%, #f7fafd 45%, #ffffff 100%);
   --brand-gradient: linear-gradient(120deg, #0870C9 0%, #0ea5e9 50%, #38bdf8 100%);
   --brand-gradient-soft: linear-gradient(120deg, rgba(8, 112, 201, 0.16), rgba(56, 189, 248, 0.12));
   --brand-glow: 0 18px 40px -16px rgba(8, 112, 201, 0.65);
   --brand-gradient-animated: linear-gradient(135deg, #0870C9 0%, #0ea5e9 50%, #0870C9 100%);
 }
 .dark {
-  --glass-surface: rgba(62, 56, 50, 0.55);
-  --glass-surface-strong: rgba(48, 43, 38, 0.78);
-  --glass-border: rgba(255, 240, 225, 0.13);
+  --glass-surface: rgba(32, 36, 41, 0.6);
+  --glass-surface-strong: rgba(24, 27, 31, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
   --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
   --glass-shadow-lg: 0 40px 90px -36px rgba(0, 0, 0, 0.8);
-  --page-glow: radial-gradient(1000px 600px at 10% -10%, rgba(8, 112, 201, 0.22), transparent 60%), radial-gradient(900px 600px at 100% 30%, rgba(14, 165, 233, 0.12), transparent 60%), radial-gradient(800px 500px at 40% 110%, rgba(120, 70, 30, 0.35), transparent 60%), #16130f;
+  --page-glow: radial-gradient(1000px 600px at 10% -10%, rgba(8, 112, 201, 0.22), transparent 60%), radial-gradient(900px 600px at 100% 30%, rgba(14, 165, 233, 0.12), transparent 60%), #0f1113;
 }
 
 @utility glass-surface {
@@ -262,5 +262,5 @@
 .dark [data-slot="card"], .dark [role="dialog"] { backdrop-filter: blur(16px); }
 @media (prefers-reduced-motion: reduce), (max-width: 640px) and (pointer: coarse) {
   body { background-attachment: scroll; }
-  .dark [data-slot="card"] { backdrop-filter: none; background: #2b2622; }
+  .dark [data-slot="card"] { backdrop-filter: none; background: #1a1d21; }
 }
