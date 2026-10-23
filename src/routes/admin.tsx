@@ -225,10 +225,11 @@ function AdminLayout() {
 
 function TabCount({ tab }: { tab: Tab }) {
   // Observe only the data already loaded by each page; the header must not fetch private lists.
-  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["products", "all"], enabled: false });
-  const { data: clients = [] } = useQuery<Client[]>({ queryKey: ["clients"], enabled: false });
-  const { data: orders = [] } = useQuery<Order[]>({ queryKey: ["orders"], enabled: false });
-  const { data: cats = [] } = useQuery<string[]>({ queryKey: ["categories"], enabled: false });
+  const { data: products = [] } = useQuery<Product[]>({ queryKey: ["products", "all"], enabled: false, queryFn: async () => [] });
+  const { data: clients = [] } = useQuery<Client[]>({ queryKey: ["clients"], enabled: false, queryFn: async () => [] });
+  const { data: orders = [] } = useQuery<Order[]>({ queryKey: ["orders"], enabled: false, queryFn: async () => [] });
+  const { data: cats = [] } = useQuery<string[]>({ queryKey: ["categories"], enabled: false, queryFn: async () => [] });
+
   const map: Record<Tab, number | null> = {
     dashboard: null, followups: null, feeCalculator: null, settings: null, routes: null,
     products: products.length, clients: clients.length,
