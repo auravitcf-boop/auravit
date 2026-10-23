@@ -49,32 +49,6 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
   );
 }
 
-function DayBars({ orders, year, month }: { orders: Order[]; year: number; month: number }) {
-  const days = new Date(year, month + 1, 0).getDate();
-  const counts = Array.from({ length: days }, () => 0);
-  orders.forEach((o) => { counts[new Date(o.createdAt).getDate() - 1]++; });
-  const max = Math.max(1, ...counts);
-  return (
-    <svg viewBox={`0 0 ${days * 5} 28`} className="h-7 w-40" preserveAspectRatio="none" aria-hidden>
-      {counts.map((c, i) => {
-        const h = c ? Math.max(4, (c / max) * 28) : 2;
-        return <rect key={i} x={i * 5} y={28 - h} width={3} height={h} rx={1} className={c ? "fill-primary" : "fill-muted-foreground/25"} />;
-      })}
-    </svg>
-  );
-}
-
-function Ring({ pct }: { pct: number }) {
-  const r = 16, c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 40 40" className="h-10 w-10 -rotate-90">
-      <circle cx="20" cy="20" r={r} strokeWidth="4" fill="none" className="stroke-secondary" />
-      <circle cx="20" cy="20" r={r} strokeWidth="4" fill="none" strokeLinecap="round" className="stroke-primary"
-        strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
-      <text x="20" y="20" textAnchor="middle" dominantBaseline="central" transform="rotate(90 20 20)" className="fill-foreground text-[10px] font-bold">{pct}%</text>
-    </svg>
-  );
-}
 
 export function MonthFolder({
   monthKey, label, orders, defaultOpen, renderCard,
@@ -82,8 +56,7 @@ export function MonthFolder({
   const [open, setOpen] = useState(defaultOpen);
   const [y, m] = monthKey.split("-").map(Number);
   const total = orders.reduce((s, o) => s + o.total, 0);
-  const delivered = orders.filter((o) => o.status === "delivered").length;
-  const pct = orders.length ? Math.round((delivered / orders.length) * 100) : 0;
+
   return (
     <div className="glass-surface overflow-hidden rounded-[24px]">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
@@ -91,7 +64,6 @@ export function MonthFolder({
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-bold capitalize text-foreground">{label}</h3>
         </div>
-        <div className="hidden md:block"><DayBars orders={orders} year={y} month={m - 1} /></div>
         <div className="hidden w-20 text-right sm:block">
           <p className="num text-sm font-bold text-foreground">{orders.length}</p>
           <p className="text-[11px] text-muted-foreground">pedidos</p>
@@ -99,13 +71,6 @@ export function MonthFolder({
         <div className="w-28 text-right">
           <p className="num text-sm font-bold text-foreground">{brl(total)}</p>
           <p className="text-[11px] text-muted-foreground">total</p>
-        </div>
-        <div className="hidden items-center gap-2 lg:flex">
-          <Ring pct={pct} />
-          <div className="w-16">
-            <p className="text-xs font-semibold text-foreground">Entregues</p>
-            <p className="text-[11px] text-muted-foreground">{delivered} de {orders.length}</p>
-          </div>
         </div>
       </button>
       {open && (
