@@ -48,12 +48,12 @@ export function ProductRowList({
                 <button type="button" aria-label={p.name} title={p.name} className="group flex w-[150px] shrink-0 flex-col gap-2 text-left">
                   <span
                     className={cn(
-                      "relative block aspect-square w-full rounded-2xl border-2 bg-secondary/60 transition-all group-hover:border-primary/60",
-                      openId === p.id || count > 0 ? "border-primary" : "border-border",
+                      "relative block aspect-square w-full rounded-2xl border-2 bg-tile transition-all group-hover:border-primary/60",
+                      openId === p.id || count > 0 ? "border-primary" : "border-transparent",
                     )}
                   >
                     <span className="grid h-full w-full place-items-center overflow-hidden rounded-[14px]">
-                      {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-3" /> : <Package className="h-7 w-7 text-muted-foreground" />}
+                      {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-2" /> : <Package className="h-7 w-7 text-muted-foreground" />}
                     </span>
                     {count > 0 && (
                       <span className="num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{count}</span>
