@@ -29,6 +29,7 @@ export type AppSettings = {
   pixKey: string;
   pixName: string;
   pixCity: string;
+  infinitepayHandle: string;
   updatedAt: string | null;
 };
 
@@ -193,6 +194,8 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     whatsapp_template: r.whatsapp_template ?? null,
     secureToken: r.secure_token,
     origin: r.origin,
+    paymentMode: r.payment_mode ?? null,
+    paymentStatus: r.payment_status ?? "unpaid",
   };
 }
 
@@ -900,6 +903,7 @@ export async function getAppSettings(): Promise<AppSettings> {
     pixKey: d.pix_key ?? "",
     pixName: d.pix_name ?? "",
     pixCity: d.pix_city ?? "",
+    infinitepayHandle: d.infinitepay_handle ?? "",
     updatedAt: d.updated_at,
   };
 }
@@ -924,6 +928,7 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.pixKey !== undefined) row.pix_key = patch.pixKey;
   if (patch.pixName !== undefined) row.pix_name = patch.pixName;
   if (patch.pixCity !== undefined) row.pix_city = patch.pixCity;
+  if (patch.infinitepayHandle !== undefined) row.infinitepay_handle = patch.infinitepayHandle.trim().replace(/^\$/, "");
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;
