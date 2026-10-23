@@ -114,7 +114,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
           sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="h-full w-full object-contain p-4 mix-blend-multiply drop-shadow-xl transition-transform duration-500 group-hover:scale-[1.04]"
         />
 
         {!product.available && (
