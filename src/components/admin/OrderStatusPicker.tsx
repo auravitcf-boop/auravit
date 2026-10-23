@@ -56,7 +56,7 @@ export function OrderStatusPicker({
           onClick={(e) => e.stopPropagation()}
           title="Alterar status"
           className={cn(
-            "relative inline-flex shrink-0 rounded-full transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0870C9]/50",
+            "relative inline-flex shrink-0 rounded-full transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
             pending && "opacity-60",
             className,
           )}
@@ -93,7 +93,7 @@ export function OrderStatusPicker({
               )}
             >
               <Badge status={s} />
-              {active && <Check className="h-3.5 w-3.5 text-[#0870C9]" />}
+              {active && <Check className="h-3.5 w-3.5 text-primary" />}
             </button>
           );
         })}

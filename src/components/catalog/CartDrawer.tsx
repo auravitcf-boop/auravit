@@ -71,7 +71,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     <div className="fixed inset-0 z-[60] flex justify-end">
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-slate-950/35 backdrop-blur-[4px] animate-in fade-in duration-300"
+        className="absolute inset-0 bg-foreground/35 backdrop-blur-[4px] animate-in fade-in duration-300"
         aria-hidden
       />
       <aside
@@ -96,7 +96,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <button
               onClick={onClose}
               aria-label="Fechar carrinho"
-              className="rounded-full border border-white/60 bg-white/60 p-2 text-muted-foreground transition hover:bg-white hover:text-foreground"
+              className="rounded-full border border-white/60 bg-card/60 p-2 text-muted-foreground transition hover:bg-card hover:text-foreground"
             >
               <X size={18} />
             </button>
@@ -114,7 +114,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <Button
                 variant="outline"
                 onClick={onClose}
-                className="mt-6 h-11 rounded-full border-white/70 bg-white/60 px-6 font-semibold backdrop-blur hover:bg-white"
+                className="mt-6 h-11 rounded-full border-white/70 bg-card/60 px-6 font-semibold backdrop-blur hover:bg-card"
               >
                 Ver catálogo
               </Button>
@@ -125,7 +125,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 key={l.key}
                 className="glass-surface group relative flex gap-4 rounded-2xl p-3 transition duration-300 hover:shadow-[var(--glass-shadow-lg)]"
               >
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/70 ring-1 ring-white/60">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-card/70 ring-1 ring-white/60">
                   <img src={l.product.image} alt={l.name} loading="lazy" className="h-full w-full object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     {l.variantLabel}
                   </span>
                   <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 p-0.5">
+                    <div className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-card/70 p-0.5">
                       <button
                         onClick={() => setQty(l.key, l.qty - 1)}
                         aria-label="Diminuir quantidade"
@@ -172,7 +172,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
 
         {lines.length > 0 && (
-          <footer className="space-y-4 border-t border-white/50 bg-white/40 p-6 backdrop-blur-xl">
+          <footer className="space-y-4 border-t border-white/50 bg-card/40 p-6 backdrop-blur-xl">
             <div className="space-y-1.5 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Subtotal</span>

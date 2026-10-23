@@ -62,7 +62,7 @@ export function OrderSummaryDialog({
               <div key={it.id ?? i} className="flex items-center gap-3 border-b border-[#292e33] px-4 py-3 last:border-b-0">
                 <span className="num shrink-0 text-[18px] font-bold text-[#4da3ff]">{it.quantity}x</span>
                 <p className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#f5f7f8]">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</p>
-                <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold tracking-wider ${it.variant === "unit" ? "bg-[#f5a623]/15 text-[#f5a623]" : "bg-[#0870C9]/15 text-[#4da3ff]"}`}>
+                <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold tracking-wider ${it.variant === "unit" ? "bg-[#f5a623]/15 text-[#f5a623]" : "bg-primary/15 text-[#4da3ff]"}`}>
                   {variant(it.variant)}
                 </span>
               </div>

@@ -74,7 +74,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
             to="/"
             onClick={onClose}
             aria-label="Ir para a página inicial"
-            className="group flex items-center gap-2 rounded-full p-1 -m-1 transition hover:bg-white/60"
+            className="group flex items-center gap-2 rounded-full p-1 -m-1 transition hover:bg-card/60"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full gradient-brand text-primary-foreground shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.55)] ring-1 ring-white/60 transition group-hover:scale-105">
               <UserRound className="h-5 w-5" />
@@ -92,7 +92,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
           <button
             aria-label="Fechar"
             onClick={onClose}
-            className="rounded-full p-2 text-muted-foreground hover:bg-white/70"
+            className="rounded-full p-2 text-muted-foreground hover:bg-card/70"
           >
             <X className="h-5 w-5" />
           </button>

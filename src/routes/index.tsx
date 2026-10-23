@@ -97,7 +97,7 @@ function Index() {
             <Link
               to="/minha-conta"
               aria-label="Minha conta"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/70 hover:text-foreground"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-card/70 hover:text-foreground"
             >
               <UserRound className="h-5 w-5" />
             </Link>
@@ -125,10 +125,10 @@ function Index() {
         {/* Hero compacto */}
         <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary to-[var(--primary-glow)] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-            <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
+            <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-card/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-card/10 blur-3xl" />
             <div className="relative flex flex-col items-center text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-card/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
                 <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial
               </span>
               <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -139,7 +139,7 @@ function Index() {
               </p>
               <a
                 href="#catalogo"
-                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-white/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-white active:scale-[0.98]"
+                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-card/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-card active:scale-[0.98]"
               >
                 Ver catálogo <ArrowDown className="h-4 w-4" />
               </a>

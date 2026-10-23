@@ -289,7 +289,7 @@ function AdminSidebar({
                       active ? "bg-[#171a1d] text-[#f5f7f8]" : "text-[#8d99a6]/70 active:bg-[#171a1d]",
                     )}
                   >
-                    {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />}
+                    {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary" />}
                     <Icon className={NAV_ICON} />
 
                   </button>
@@ -325,7 +325,7 @@ function AdminSidebar({
               if (placeholder) placeholder.style.display = 'flex';
             }}
           />
-          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0870C9] text-white font-bold">A</div>
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white font-bold">A</div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">Auravit</div>
@@ -363,7 +363,7 @@ function AdminSidebar({
                         )}
                       >
                         {active && (
-                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />
+                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary" />
                         )}
 
                         <span className={cn(NAV_ICON_SLOT, !collapsed && "ml-2")}>

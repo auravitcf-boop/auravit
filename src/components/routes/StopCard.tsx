@@ -134,7 +134,7 @@ export function StopCard({
                     >
                       <div className="flex items-center gap-3">
                         {m === 'pix' && <span className="flex h-5 w-5 items-center justify-center rounded bg-emerald-500/10 text-[10px]">📱</span>}
-                        {m === 'cartao' && <span className="flex h-5 w-5 items-center justify-center rounded bg-blue-500/10 text-[10px]">💳</span>}
+                        {m === 'cartao' && <span className="flex h-5 w-5 items-center justify-center rounded bg-primary/10 text-[10px]">💳</span>}
                         {PAYMENT_LABELS[m]}
                       </div>
                     </DropdownMenuItem>
@@ -182,7 +182,7 @@ export function StopCard({
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
               <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-sky-500/20 bg-sky-500/5 px-4 text-[10px] font-bold uppercase tracking-widest text-sky-500 transition-all hover:bg-sky-500/10 active:scale-95 shadow-sm shadow-sky-500/5">
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-4 text-[10px] font-bold uppercase tracking-widest text-primary transition-all hover:bg-primary/10 active:scale-95 shadow-sm shadow-primary/5">
                 <ExternalLink className="h-3.5 w-3.5" /> Maps
               </a>
             </div>
