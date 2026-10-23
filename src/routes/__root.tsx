@@ -9,7 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -173,11 +173,7 @@ function RootComponent() {
         <AuthGate>
           <Outlet />
         </AuthGate>
-        <Toaster 
-          position="top-center"
-          richColors
-          closeButton
-        />
+        <Toaster />
       </AlertProvider>
     </QueryClientProvider>
   );
