@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { 
-  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
+  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Search, Shield, Trash2, Truck, UserCog, X,
   CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
