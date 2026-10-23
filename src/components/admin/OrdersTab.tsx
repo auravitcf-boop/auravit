@@ -1261,10 +1261,10 @@ function OrderFormDialog({
                           <div className="space-y-3">
                             <div className="grid grid-cols-3 gap-2">
                               {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard],["dinheiro","Dinheiro","Pagamento na entrega",Banknote]] as const).map(([method,label,sub,Icon]) => (
-                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary-foreground bg-primary-foreground" : "border-transparent bg-background/90 hover:bg-background")}>
                                   {paymentMethod === method && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
                                   <Icon className={cn("mb-2 h-7 w-7", paymentMethod === method ? "text-primary" : "text-muted-foreground")} />
-                                  <span className="text-sm font-bold text-foreground">{label}</span>
+                                  <span className={cn("text-sm font-bold", paymentMethod === method ? "text-primary" : "text-foreground")}>{label}</span>
                                   <span className={cn("text-xs", paymentMethod === method ? "text-primary" : "text-muted-foreground")}>{sub}</span>
                                 </button>
                               ))}
