@@ -1,0 +1,1 @@
+ALTER TABLE public.app_settings ADD COLUMN IF NOT EXISTS fee_message_header text, ADD COLUMN IF NOT EXISTS fee_message_footer text;

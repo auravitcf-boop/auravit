@@ -1,13 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Textarea } from "@/components/ui/textarea";
 import { AlertCircle, Calculator, ClipboardCopy, CreditCard, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAppSettings } from "@/hooks/useDb";
+import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
-import { buildInstallmentMessage, calculateCreditCharge } from "@/utils/payment-fees";
+import { DEFAULT_INSTALLMENT_FOOTER, buildInstallmentMessage, calculateCreditCharge } from "@/utils/payment-fees";
 
 const INSTALLMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -34,6 +35,23 @@ function formatCurrencyInput(value: number) {
 export function FeeCalculatorTab() {
   const { data: appSettings, isLoading, isError, refetch } = useAppSettings();
   const [net, setNet] = useState<string>("");
+  const { update } = useSettingsMutations();
+  const [header, setHeader] = useState("");
+  const [footer, setFooter] = useState(DEFAULT_INSTALLMENT_FOOTER);
+  useEffect(() => {
+    if (!appSettings) return;
+    setHeader(appSettings.feeMessageHeader ?? "");
+    setFooter(appSettings.feeMessageFooter ?? DEFAULT_INSTALLMENT_FOOTER);
+  }, [appSettings]);
+  const textsDirty = !!appSettings && (header !== (appSettings.feeMessageHeader ?? "") || footer !== (appSettings.feeMessageFooter ?? DEFAULT_INSTALLMENT_FOOTER));
+  const saveTexts = async () => {
+    try {
+      await update.mutateAsync({ feeMessageHeader: header.trim() || null, feeMessageFooter: footer.trim() || null });
+      toast.success("Mensagem salva.");
+    } catch {
+      toast.error("Não foi possível salvar a mensagem.");
+    }
+  };
 
   const netValue = parseCurrency(net);
   const hasValue = netValue > 0;
@@ -49,8 +67,8 @@ export function FeeCalculatorTab() {
 
   const installmentMessage = useMemo(() => {
     if (!appSettings || !hasValue) return "";
-    return buildInstallmentMessage(netValue, appSettings as unknown as Record<string, unknown>, brl);
-  }, [appSettings, hasValue, netValue]);
+    return buildInstallmentMessage(netValue, appSettings as unknown as Record<string, unknown>, brl, { header, footer });
+  }, [appSettings, hasValue, netValue, header, footer]);
 
   const handleCopy = async () => {
     if (!installmentMessage) return;
@@ -98,6 +116,29 @@ export function FeeCalculatorTab() {
           <p id="net-value-hint" className="mt-2 text-[11px] text-muted-foreground">
             Valor líquido que deve restar após o desconto da taxa.
           </p>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        <h3 className="text-sm font-semibold text-foreground">Mensagem copiada para o WhatsApp</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">O cabeçalho vem antes da lista de parcelas e o rodapé depois.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="fee-header" className="text-[13px] font-medium text-foreground">Cabeçalho</Label>
+            <Textarea id="fee-header" rows={3} maxLength={500} value={header} onChange={(e) => setHeader(e.target.value)} placeholder="Ex.: Olá! Seguem as opções no cartão:" className="mt-2" />
+          </div>
+          <div>
+            <Label htmlFor="fee-footer" className="text-[13px] font-medium text-foreground">Rodapé</Label>
+            <Textarea id="fee-footer" rows={3} maxLength={500} value={footer} onChange={(e) => setFooter(e.target.value)} className="mt-2" />
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={() => { setHeader(""); setFooter(DEFAULT_INSTALLMENT_FOOTER); }} className="gap-2">
+            <RotateCcw className="h-4 w-4" /> Restaurar padrão
+          </Button>
+          <Button type="button" size="sm" disabled={!textsDirty || update.isPending} onClick={() => void saveTexts()}>
+            {update.isPending ? "Salvando..." : "Salvar mensagem"}
+          </Button>
         </div>
       </div>
 

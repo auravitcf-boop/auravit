@@ -503,9 +503,9 @@ function CheckoutPage() {
   );
 
   return (
-    <div className="min-h-screen bg-card font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="min-h-screen font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ============ Painel de resumo ============ */}
-      <aside className="border-b border-border bg-secondary lg:border-b-0 lg:border-r">
+      <aside className="glass-surface border-x-0 border-t-0 lg:border-b-0 lg:border-r">
         <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
           {/* Mobile: barra compacta */}
           <div className="lg:hidden">
@@ -601,32 +601,45 @@ function CheckoutPage() {
       </aside>
 
       {/* ============ Painel de ação ============ */}
-      <main className="bg-card">
-        <div className="mx-auto flex min-h-full w-full max-w-[540px] flex-col px-4 py-8 sm:px-8 lg:px-14 lg:py-14">
+      <main className="px-3 py-4 sm:px-6 lg:px-10 lg:py-10">
+        <div className="mx-auto w-full max-w-[560px] overflow-hidden rounded-[32px] shadow-[var(--glass-shadow-lg)]">
           {/* Progresso */}
-          <div>
+          <div className="brand-gradient px-6 pb-14 pt-7 text-primary-foreground sm:px-10">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] opacity-80">
                 Etapa {step} de {STEPS.length}
               </p>
-              <p className="text-[13px] font-semibold text-foreground">{currentStep.label}</p>
+              <p className="text-[13px] font-semibold">{currentStep.label}</p>
             </div>
-            <div className="mt-2.5 flex gap-1.5">
-              {STEPS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => { if (s.id < step) goTo(s.id); }}
-                  disabled={s.id > step}
-                  aria-label={s.label}
-                  aria-current={s.id === step ? "step" : undefined}
-                  className={`h-1 flex-1 rounded-full transition-colors ${s.id <= step ? "bg-primary" : "bg-secondary"} ${s.id < step ? "cursor-pointer" : "cursor-default"}`}
-                />
+            <div className="mt-6 flex items-center">
+              {STEPS.map((s, i) => (
+                <div key={s.id} className={`flex items-center ${i < STEPS.length - 1 ? "flex-1" : ""}`}>
+                  <button
+                    type="button"
+                    onClick={() => { if (s.id < step) goTo(s.id); }}
+                    disabled={s.id > step}
+                    aria-label={s.label}
+                    aria-current={s.id === step ? "step" : undefined}
+                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold transition-all ${
+                      s.id === step
+                        ? "scale-110 bg-card text-primary shadow-lg"
+                        : s.id < step
+                          ? "cursor-pointer bg-primary-foreground/25 text-primary-foreground ring-1 ring-primary-foreground/40"
+                          : "cursor-default bg-primary-foreground/10 text-primary-foreground/70"
+                    }`}
+                  >
+                    {s.id}
+                  </button>
+                  {i < STEPS.length - 1 && (
+                    <span className={`mx-2 h-0.5 flex-1 rounded-full ${s.id < step ? "bg-primary-foreground/80" : "bg-primary-foreground/25"}`} />
+                  )}
+                </div>
               ))}
             </div>
           </div>
 
-          <div key={step} className="mt-9 flex-1 animate-in fade-in duration-300">
+        <div className="-mt-8 flex min-h-full w-full flex-col rounded-t-[32px] bg-card px-5 pb-8 pt-8 sm:px-10">
+          <div key={step} className="flex-1 animate-in fade-in duration-300">
             {/* ---------- Etapa 1 ---------- */}
             {step === 1 && (
               <>
@@ -844,6 +857,7 @@ function CheckoutPage() {
             <ShieldCheck className="h-3.5 w-3.5 text-primary" />
             <span className="text-[11px] text-muted-foreground">Pedido seguro · Auravit</span>
           </div>
+        </div>
         </div>
       </main>
     </div>

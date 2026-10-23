@@ -20,6 +20,14 @@ describe("payment-fees", () => {
     expect(lines[13]).toBe("Qual opção de parcelamento fica melhor?");
   });
 
+  it("usa cabeçalho e rodapé personalizados", () => {
+    const msg = buildInstallmentMessage(900, settings, brl, { header: "Olá!", footer: "Qual prefere?" });
+    const lines = msg.split("\n");
+    expect(lines[0]).toBe("Olá!");
+    expect(lines[2]).toBe(`1x de ${brl(900)}`);
+    expect(lines[lines.length - 1]).toBe("Qual prefere?");
+  });
+
   it("mensagem vazia quando o valor é inválido", () => {
     expect(buildInstallmentMessage(-1, settings, brl)).toBe("");
   });
