@@ -124,9 +124,9 @@ export function StopCard({
                       return (
                         <button key={n} type="button" onClick={() => { setLocalMethod("cartao"); setLocalInst(n); onUpdateInstallments?.(n); }}
                           className={cn("rounded-xl border px-1 py-2 text-center transition",
-                            sel ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-primary/40")}>
+                            sel ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary/40")}>
                           <div className="text-sm font-bold">{n}x</div>
-                          <div className="num text-[11px] text-muted-foreground">{brl(charge / n)}</div>
+                          <div className={cn("num text-[11px]", sel ? "text-primary-foreground/85" : "text-muted-foreground")}>{brl(charge / n)}</div>
                         </button>
                       );
                     })}
