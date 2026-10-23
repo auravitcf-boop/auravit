@@ -50,8 +50,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductCatalog } from "./orders/ProductCatalog";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Bike, Banknote, CreditCard, QrCode, Phone, ShoppingCart, Save } from "lucide-react";
+import { Bike, Banknote, QrCode, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
 
