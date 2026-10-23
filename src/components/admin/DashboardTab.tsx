@@ -109,6 +109,7 @@ function initials(name: string) {
 }
 
 export function DashboardTab() {
+  const navigate = useNavigate();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
   const { data: orders = [] } = useOrders();
