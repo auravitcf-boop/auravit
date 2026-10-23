@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Check, Plus, ShoppingBag } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, FlaskConical, Minus, Package, Plus, ShoppingBag, ShoppingCart, Syringe } from "lucide-react";
 import { useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
@@ -86,6 +86,7 @@ function ProductPage() {
   const navigate = useNavigate();
   const [cartOpen, setCartOpen] = useState(false);
   const [variant, setVariant] = useState<"unit" | "box">("box");
+  const [qty, setQty] = useState(1);
   const cartCount = useCartCount();
 
   const { data: products = [], isLoading } = useProducts(true);
