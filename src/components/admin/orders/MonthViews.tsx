@@ -15,7 +15,7 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
     { icon: Users, value: clients, label: "Clientes" },
   ];
   return (
-    <div className="relative overflow-hidden rounded-[26px] brand-gradient p-6 text-primary-foreground shadow-xl shadow-primary/20">
+    <div className="relative overflow-hidden rounded-[26px] brand-gradient p-6 text-primary-foreground">
       <div className="promo-grain pointer-events-none absolute inset-0 opacity-40" />
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
