@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { Loader2, Percent, Save, MessageSquare } from "lucide-react";
+import { Loader2, Percent, Save, MessageSquare, QrCode, Bike, ArrowRight } from "lucide-react";
 import { MessageTemplateSection } from "@/components/admin/MessageTemplateSection";
 import { toast } from "sonner";
-import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
+import { useAppSettings, useSettingsMutations, useDeliveryRules } from "@/hooks/useDb";
 import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
-import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
+import { BareSectionContext } from "@/components/admin/CollapsibleSection";
 import { PixSettingsSection } from "@/components/admin/PixSettingsSection";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { Label } from "@/components/ui/label";
 export function SettingsTab() {
   const { data: appSettings } = useAppSettings();
   const { update: updateFees } = useSettingsMutations();
+  const { data: rules = [] } = useDeliveryRules();
+  const [open, setOpen] = useState<string | null>(null);
 
 
 
@@ -53,63 +56,91 @@ export function SettingsTab() {
     }
   }, [appSettings]);
 
-  return (
-    <div className="flex flex-col gap-8 max-w-4xl mx-auto">
-      <CollapsibleSection
-        icon={<Percent className="h-5 w-5 text-muted-foreground" />}
-        title="Configuração de Taxas"
-        description="Defina as taxas para pagamentos via Cartão."
-      >
-        <div className="flex flex-col gap-4">
-            
+  const configuredFees = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((n) => Number((appSettings as any)?.[`feeCredit${n}x`]) > 0).length;
+  const activeAreas = rules.filter((r: any) => r.isActive ?? r.is_active ?? true).length;
+  const hasPix = !!appSettings?.pixKey?.trim();
+  const hasTemplate = !!appSettings?.whatsappTemplate?.trim();
+
+  const blocks: { id: string; icon: React.ReactNode; title: string; description: string; status: string; ok: boolean; content: React.ReactNode }[] = [
+    {
+      id: "fees", icon: <Percent className="h-6 w-6" />, title: "Configuração de Taxas",
+      description: "Defina as taxas para pagamentos via cartão.",
+      status: configuredFees ? `${configuredFees} parcelas configuradas` : "Nenhuma taxa configurada", ok: configuredFees > 0,
+      content: (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="flex items-center justify-between gap-4 p-4 rounded-md bg-muted/5 border border-border/50 shadow-sm transition-all hover:border-primary/20">
-                <Label className="text-[14px] text-foreground font-medium">Crédito {n}x</Label>
-                <div className="relative w-32">
-                  <Input
-                    type="number" step="0.01"
-                    value={(fees as any)[`feeCredit${n}x`]}
+              <div key={n} className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">{n}x</Label>
+                <div className="relative">
+                  <Input type="number" step="0.01" value={(fees as any)[`feeCredit${n}x`]}
                     onChange={(e) => setFees(f => ({ ...f, [`feeCredit${n}x`]: Number(e.target.value) }))}
-                    className="bg-muted/30 border-border pr-8 text-right text-foreground focus:border-primary rounded-md"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">%</span>
+                    className="pr-8 text-right" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
                 </div>
               </div>
             ))}
           </div>
-
-          <div className="mt-8 flex justify-end">
-            <Button
-              className="rounded-lg px-8 h-10 bg-primary hover:bg-primary/90 text-white font-bold shadow-lg transition-all border-none"
+          <div className="mt-6 flex justify-end">
+            <Button className="h-10 rounded-lg px-8 font-bold"
               onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
-              disabled={updateFees.isPending}
-            >
+              disabled={updateFees.isPending}>
               {updateFees.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              Salvar Taxas
+              Salvar taxas
             </Button>
           </div>
-      </CollapsibleSection>
+        </>
+      ),
+    },
+    {
+      id: "pix", icon: <QrCode className="h-6 w-6" />, title: "Chave Pix",
+      description: "Usada para gerar o QR Code Pix com o valor da entrega em Rotas.",
+      status: hasPix ? "Chave cadastrada" : "Sem chave", ok: hasPix, content: <PixSettingsSection />,
+    },
+    {
+      id: "areas", icon: <Bike className="h-6 w-6" />, title: "Áreas de entrega — Motoboy",
+      description: "Gerencie as cidades e bairros atendidos pelo motoboy.",
+      status: activeAreas ? `${activeAreas} ${activeAreas === 1 ? "área ativa" : "áreas ativas"}` : "Nenhuma área", ok: activeAreas > 0, content: <DeliveryAreasSection />,
+    },
+    {
+      id: "messages", icon: <MessageSquare className="h-6 w-6" />, title: "Modelo de Mensagens",
+      description: "Personalize a mensagem de finalização de pedido no WhatsApp.",
+      status: hasTemplate ? "Modelo personalizado" : "Modelo padrão", ok: hasTemplate,
+      content: (
+        <MessageTemplateSection initialValue={appSettings?.whatsappTemplate || ""}
+          onSave={async (val) => { await updateFees.mutateAsync({ whatsappTemplate: val }); }}
+          isSaving={updateFees.isPending} />
+      ),
+    },
+  ];
+  const current = blocks.find((b) => b.id === open);
 
-      <PixSettingsSection />
+  return (
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-5 md:grid-cols-2">
+      {blocks.map((b) => (
+        <div key={b.id} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground">{b.icon}</span>
+          <h3 className="mt-5 font-display text-lg font-bold text-foreground">{b.title}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{b.description}</p>
+          <div className="mt-4 flex items-center gap-2 text-sm text-foreground">
+            <span className={`h-2.5 w-2.5 rounded-full ${b.ok ? "bg-success" : "bg-muted-foreground/50"}`} />
+            {b.status}
+          </div>
+          <Button variant="secondary" onClick={() => setOpen(b.id)} className="mt-5 h-11 w-full gap-2 rounded-xl bg-primary/15 font-semibold text-foreground hover:bg-primary/25">
+            Abrir <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
+      ))}
 
-      <DeliveryAreasSection />
-
-      <CollapsibleSection
-        icon={<MessageSquare className="h-5 w-5 text-muted-foreground" />}
-        title="Modelo de Mensagens"
-        description="Personalize a mensagem automática de finalização de pedido no WhatsApp."
-      >
-        <MessageTemplateSection
-          initialValue={appSettings?.whatsappTemplate || ""}
-          onSave={async (val) => {
-             await updateFees.mutateAsync({ whatsappTemplate: val });
-          }}
-          isSaving={updateFees.isPending}
-        />
-      </CollapsibleSection>
-
-
+      <Dialog open={!!current} onOpenChange={(o) => !o && setOpen(null)}>
+        <DialogContent className="admin-shell-content max-h-[90svh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{current?.title}</DialogTitle>
+            <DialogDescription>{current?.description}</DialogDescription>
+          </DialogHeader>
+          <BareSectionContext.Provider value={true}>{current?.content}</BareSectionContext.Provider>
+        </DialogContent>
+      </Dialog>
     </div>
-
   );
 }
