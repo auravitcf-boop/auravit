@@ -331,31 +331,28 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
       <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
-      <div className="w-full max-w-md">
-
-
-
+      <div className="w-full max-w-4xl">
+        <div className="grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-2">
+          <div className="relative flex flex-col justify-center gap-4 bg-primary p-8 text-primary-foreground sm:p-12" style={{ backgroundImage: "radial-gradient(color-mix(in oklab, var(--primary-foreground) 22%, transparent) 1.5px, transparent 1.5px)", backgroundSize: "22px 22px" }}>
+            <Truck className="h-12 w-12 sm:h-16 sm:w-16" />
+            <h2 className="font-display text-3xl font-bold leading-tight sm:text-4xl">Área do entregador</h2>
+            <p className="max-w-xs text-sm leading-relaxed text-primary-foreground/85 sm:text-base">Acesse suas rotas, confira entregas e mantenha tudo em dia, de forma rápida e segura.</p>
+          </div>
         <form
           onSubmit={submit}
-          className="overflow-hidden rounded-lg border border-border bg-card p-8 shadow-card sm:p-10"
+          className="flex flex-col justify-center p-8 sm:p-12"
         >
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-6">
-              <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 shadow-sm">
-                <Truck className="h-9 w-9 text-primary" />
-              </div>
-            </div>
-
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">Área do Entregador</p>
-            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Acesso às rotas
             </h1>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Digite o número de telefone cadastrado para visualizar suas entregas do dia.
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Informe o telefone cadastrado para acessar suas entregas.
             </p>
           </div>
 
           <div className="mt-8 space-y-4">
+            <label className="-mb-2 block text-sm font-semibold text-foreground">Telefone</label>
             <div className="relative">
               <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
                 <Phone className="h-4 w-4 text-muted-foreground" />
@@ -393,6 +390,7 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
             Problemas com o acesso? Entre em contato com o administrador da Auravit.
           </p>
         </form>
+        </div>
 
         <p className="mt-8 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
           Acesso exclusivo para entregadores autorizados
