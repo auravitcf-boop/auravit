@@ -516,19 +516,20 @@ export function RoutesTab() {
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
-            className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left"
+            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-accent/40"
           >
             <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               <Archive className="h-3.5 w-3.5" /> Arquivadas ({archivedRoutes.length})
             </span>
-            <span className="text-[11px] text-muted-foreground">{showArchived ? "Ocultar" : "Mostrar"}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-secondary/50 px-3 py-1 text-[11px] text-muted-foreground">{showArchived ? "Ocultar" : "Mostrar"}</span>
           </button>
           {showArchived && (
             <div className="space-y-2 border-t border-border/50 p-4">
               {archivedRoutes.map((r) => {
                 const total = r.stops.reduce((s, x) => s + x.amount, 0);
                 return (
-                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border/40 bg-muted/10 px-4 py-3">
+                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/40 bg-secondary/30 px-4 py-3">
+
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium text-foreground">{r.name}</span>
