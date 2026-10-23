@@ -4,11 +4,13 @@ import { z } from "zod";
 
 import { Eye, EyeOff, Loader2, Lock, LogIn, Mail, Phone, ShieldAlert, User, UserPlus } from "lucide-react";
 
-import { AuthCard, AuthHeader, AuthLegal, AuthShell } from "@/components/auth/AuthCard";
+import { AuthCard, AuthLegal, AuthShell } from "@/components/auth/AuthCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import helloImg from "@/assets/login-hello.png";
+import { BrandMark } from "@/components/auth/AuthCard";
 import { digitsOnly, maskPhone } from "@/utils/format";
 
 const loginSchema = z.object({
@@ -54,6 +56,7 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<"welcome" | "form">(initialMode ? "form" : "welcome");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -112,14 +115,31 @@ function AuthPage() {
   return (
     <AuthShell>
       <AuthCard>
-        <AuthHeader
-          title={isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
-          subtitle={
-            isSignup
-              ? "Para explorar o catálogo, favoritar produtos e enviar pedidos, é preciso ter uma conta Auravit. Leva menos de 1 minuto."
-              : "Entre para acompanhar seus pedidos, favoritos e finalizar compras com mais rapidez."
-          }
-        />
+        {view === "welcome" ? (
+          <div className="flex flex-col items-center text-center">
+            <BrandMark />
+            <img src={helloImg} alt="" width={816} height={816} className="mt-4 h-60 w-60 object-contain drop-shadow-xl sm:h-72 sm:w-72" />
+            <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground">Olá!</h1>
+            <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+              Acesse sua conta Auravit para acompanhar seus pedidos e finalizar compras com mais rapidez.
+            </p>
+            <div className="mt-8 grid w-full grid-cols-2 gap-3">
+              <button type="button" onClick={() => { setMode("login"); setView("form"); }} className="brand-cta inline-flex h-12 items-center justify-center rounded-full text-[15px] font-bold">Entrar</button>
+              <button type="button" onClick={() => { setMode("signup"); setView("form"); }} className="inline-flex h-12 items-center justify-center rounded-full border-2 border-foreground/80 bg-card/60 text-[15px] font-bold text-foreground transition hover:bg-card">Criar conta</button>
+            </div>
+            <AuthLegal>
+              Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
+              <span className="font-semibold text-primary">LGPD</span>.
+            </AuthLegal>
+          </div>
+        ) : (<>
+        <div className="text-left">
+          <button type="button" onClick={() => setView("welcome")} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← Voltar</button>
+          <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
+            {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">{isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}</p>
+        </div>
 
         <form onSubmit={submit} className="mt-8 space-y-6 text-left">
           {isSignup && (
@@ -212,6 +232,7 @@ function AuthPage() {
           Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
           <span className="font-semibold text-primary">LGPD</span>.
         </AuthLegal>
+        </>)}
       </AuthCard>
     </AuthShell>
   );
