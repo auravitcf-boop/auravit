@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole, Moon, Sun } from "lucide-react";
+import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole, Moon, Sun, Package, Wallet } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -149,15 +149,51 @@ function Shell({ name, onLogout, theme, onToggleTheme, children }: { name?: stri
       </header>
 
       <main className="container mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-16">
-        <div className="mb-8 space-y-2 sm:mb-12">
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Logística & Entregas</p>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">Minhas rotas</h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Acompanhe suas entregas, detalhes de cobrança e contatos dos clientes em tempo real.
-          </p>
+        <div className="mb-8 space-y-2 text-center sm:mb-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-primary">Logística & Entregas</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Minhas rotas</h1>
         </div>
         {children}
       </main>
+    </div>
+  );
+}
+
+function RoutesOverview({ routes, onRefresh, refreshing, emptyTitle, emptyText }: { routes: { name?: string | null; routeDate?: string | null; stops: { done: boolean; amount: number }[] }[]; onRefresh: () => void; refreshing?: boolean; emptyTitle: string; emptyText: string }) {
+  const todayIso = new Date().toLocaleDateString("en-CA");
+  const stops = routes.flatMap((r) => r.stops);
+  const todayStops = routes.filter((r) => !r.routeDate || r.routeDate === todayIso).flatMap((r) => r.stops);
+  const done = stops.filter((s) => s.done).length;
+  const toReceive = stops.filter((s) => !s.done).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+  const has = routes.length > 0;
+  return (
+    <div className="mb-8 space-y-4">
+      <section className="relative overflow-hidden rounded-[24px] brand-gradient p-6 text-primary-foreground shadow-none sm:p-10">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40" style={{ backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(to left, black, transparent)" }} />
+        <div className="relative">
+          <Truck className="h-12 w-12 sm:h-14 sm:w-14" />
+          <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">{has ? (routes.length === 1 ? routes[0].name || "Rota ativa" : `${routes.length} rotas ativas`) : emptyTitle}</h2>
+          <p className="mt-1 text-sm opacity-90 sm:text-base">{has ? `${done} de ${stops.length} entregas concluídas` : emptyText}</p>
+          <Button type="button" variant="secondary" onClick={onRefresh} disabled={refreshing} className="mt-6 h-11 rounded-full bg-background px-6 font-semibold text-primary hover:bg-background/90">
+            <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
+          </Button>
+        </div>
+      </section>
+      <div className="grid grid-cols-2 gap-4">
+        {[
+          { icon: Package, label: "Hoje", value: String(todayStops.length), sub: "entregas" },
+          { icon: Wallet, label: "A receber", value: brl(toReceive), sub: "" },
+        ].map((c) => (
+          <div key={c.label} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 sm:gap-4 sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-12 sm:w-12"><c.icon className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <p className="text-sm text-muted-foreground">{c.label}</p>
+              <p className="num truncate font-display text-xl font-bold text-foreground sm:text-3xl">{c.value}</p>
+              {c.sub && <p className="text-sm text-muted-foreground">{c.sub}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -374,7 +410,7 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
 }
 
 function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: string; onLogout: () => void; theme: RoutesTheme; onToggleTheme: () => void }) {
-  const { data, isLoading, isError } = useRoutesByPhone(phone);
+  const { data, isLoading, isError, refetch, isFetching } = useRoutesByPhone(phone);
   const { start, stopDone, updatePayment } = usePhoneRouteMutations(phone);
 
   const routes = data?.routes ?? [];
@@ -398,16 +434,17 @@ function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: str
         <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground shadow-subtle">
           <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Sincronizando rotas...
         </div>
-      ) : routes.length === 0 ? (
-        <EmptyState title="Nenhuma rota ativa" description="Não há rotas liberadas para você no momento. Aguarde o despacho." />
       ) : (
-        <RouteList
+        <>
+        <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Nenhuma rota ativa" emptyText="Aguarde o despacho" />
+        {routes.length > 0 && <RouteList
           routes={routes}
           onStart={(routeId) => start.mutate({ routeId })}
           startingRouteId={start.isPending ? start.variables?.routeId : undefined}
           onToggleDone={(id, done) => stopDone.mutate({ id, done })}
           onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
-        />
+        />}
+        </>
       )}
     </Shell>
   );
@@ -416,7 +453,7 @@ function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: str
 /* --------------------------- Acesso por link seguro --------------------------- */
 
 function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: string; token: string; theme: RoutesTheme; onToggleTheme: () => void }) {
-  const { data: allRoutes = [], isLoading } = useRoutes(routeId, token);
+  const { data: allRoutes = [], isLoading, refetch, isFetching } = useRoutes(routeId, token);
   const { start, stopDone, updatePayment } = useRouteMutations({ routeId, token });
 
   const routes = useMemo(() => allRoutes.filter((r) => r.released && r.id === routeId), [allRoutes, routeId]);
@@ -449,16 +486,17 @@ function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: st
         <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground shadow-subtle">
           <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Sincronizando rotas...
         </div>
-      ) : routes.length === 0 ? (
-        <EmptyState title="Rota finalizada ou indisponível" description="Todas as entregas desta rota foram concluídas ou o acesso foi bloqueado pelo administrador." />
       ) : (
-        <RouteList
+        <>
+        <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Rota finalizada ou indisponível" emptyText="As entregas foram concluídas ou o acesso foi bloqueado" />
+        {routes.length > 0 && <RouteList
           routes={routes}
           onStart={(id) => start.mutate({ routeId: id, token })}
           startingRouteId={start.isPending ? routeId : undefined}
           onToggleDone={(id, done) => stopDone.mutate({ id, done })}
           onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
-        />
+        />}
+        </>
       )}
     </Shell>
   );
