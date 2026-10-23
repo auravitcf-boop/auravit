@@ -36,7 +36,7 @@ export function BrandMark() {
       </div>
       <div className="text-left">
         <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
-        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#5b6b7c]">
+        <div className="text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
           Saúde &amp; Performance
         </div>
       </div>
@@ -72,7 +72,7 @@ export function AuthHeader({
       <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
         {title}
       </h1>
-      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#5b6b7c]">{subtitle}</p>
+      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
 
     </div>
   );
@@ -80,6 +80,6 @@ export function AuthHeader({
 
 export function AuthLegal({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-6 text-center text-[11px] leading-relaxed text-[#5b6b7c]">{children}</p>
+    <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">{children}</p>
   );
 }

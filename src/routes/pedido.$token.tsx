@@ -132,7 +132,7 @@ function OrderLinkPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] font-sans">
+      <div className="flex min-h-screen items-center justify-center bg-secondary font-sans">
         <p className="animate-pulse text-sm font-semibold text-muted-foreground">Carregando pedido…</p>
       </div>
     );
@@ -155,7 +155,7 @@ function OrderLinkPage() {
 
   if (!order) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] px-4 font-sans">
+      <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
         <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
           <Logo size={32} className="mx-auto" />
           <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
@@ -203,7 +203,7 @@ function OrderLinkPage() {
   return (
     <div className="min-h-screen bg-card font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ============ Resumo ============ */}
-      <aside className="border-b border-border bg-[#f6f8fa] lg:border-b-0 lg:border-r">
+      <aside className="border-b border-border bg-secondary lg:border-b-0 lg:border-r">
         <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
           {/* Mobile */}
           <div className="lg:hidden">

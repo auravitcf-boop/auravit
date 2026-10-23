@@ -22,34 +22,34 @@ function KpiCard({
   trend?: { val: string; pos: boolean };
 }) {
   const iconTones = {
-    brand: "text-[#4c9aff] bg-[#4c9aff]/10 border-[#4c9aff]/20",
+    brand: "text-primary bg-primary/10 border-primary/20",
     success: "text-[#36d98b] bg-[#36d98b]/10 border-[#36d98b]/20",
     warn: "text-[#f5b800] bg-[#f5b800]/10 border-[#f5b800]/20",
     gold: "text-[#f5b800] bg-[#f5b800]/10 border-[#f5b800]/20",
-    danger: "text-[#ff6464] bg-[#ff6464]/10 border-[#ff6464]/20",
+    danger: "text-destructive bg-destructive/10 border-destructive/20",
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-[#292e33] bg-[#171a1d] p-6 transition-all duration-300 hover:border-[#292e33]/60">
+    <div className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:border-border/60">
       <div className="flex items-start justify-between">
         <div className="min-w-0 space-y-3">
           <div className="flex items-center gap-3">
             <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm", iconTones[tone])}>
               <Icon className="h-4 w-4" />
             </div>
-            <p className="text-xs font-medium text-[#8d99a6]">{label}</p>
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
           </div>
-          <div className="num text-2xl font-bold tracking-tight text-[#f5f7f8]">
+          <div className="num text-2xl font-bold tracking-tight text-foreground">
             {value}
           </div>
           {(trend || hint) && (
             <div className="flex items-center gap-2">
               {trend && (
-                <span className={cn("text-[10px] font-bold", trend.pos ? 'text-[#36d98b]' : 'text-[#ff6464]')}>
+                <span className={cn("text-[10px] font-bold", trend.pos ? 'text-[#36d98b]' : 'text-destructive')}>
                   {trend.pos ? '↑' : '↓'} {trend.val}
                 </span>
               )}
-              {hint && <span className="text-[11px] font-medium text-[#8d99a6]/40">{hint}</span>}
+              {hint && <span className="text-[11px] font-medium text-muted-foreground/40">{hint}</span>}
             </div>
           )}
         </div>
@@ -60,9 +60,9 @@ function KpiCard({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="group min-w-0 flex-1 px-8 py-6 transition-colors hover:bg-[#202428]/30">
-      <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#8d99a6]/50">{label}</p>
-      <div className="num mt-2 truncate text-lg font-bold text-[#f5f7f8]">{value}</div>
+    <div className="group min-w-0 flex-1 px-8 py-6 transition-colors hover:bg-secondary/30">
+      <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/50">{label}</p>
+      <div className="num mt-2 truncate text-lg font-bold text-foreground">{value}</div>
     </div>
   );
 }
@@ -124,22 +124,22 @@ export function DashboardTab() {
       </section>
 
       {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="grid grid-cols-2 divide-[#292e33] rounded-xl border border-[#292e33] bg-[#171a1d] overflow-hidden shadow-sm sm:flex sm:flex-wrap sm:divide-x">
+      <section className="grid grid-cols-2 divide-border rounded-xl border border-border bg-card overflow-hidden shadow-sm sm:flex sm:flex-wrap sm:divide-x">
         <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
         <MiniStat label="Novos clientes" value={String(monthClients.length)} />
         <MiniStat label="Resultado" value={brl(netMonth)} />
       </section>
 
       <section className="grid gap-5">
-        <div className="rounded-xl border border-[#292e33] bg-[#171a1d] p-5 sm:p-8 shadow-sm transition-all hover:shadow-md">
-          <header className="mb-6 flex flex-col gap-3 border-b border-[#292e33] pb-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-8 shadow-sm transition-all hover:shadow-md">
+          <header className="mb-6 flex flex-col gap-3 border-b border-border pb-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#8d99a6]/40">Recentes</p>
-              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[#f5f7f8] sm:text-2xl">Últimos pedidos</h3>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">Recentes</p>
+              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Últimos pedidos</h3>
             </div>
             <Link
               to="/admin/pedidos"
-              className="group inline-flex items-center gap-2 rounded-lg border border-[#292e33] bg-[#202428]/40 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#8d99a6] transition-all hover:bg-[#202428]/60 hover:text-[#f5f7f8]"
+              className="group inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-secondary/60 hover:text-foreground"
             >
               Ver todos <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
             </Link>

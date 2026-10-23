@@ -131,19 +131,19 @@ export function OrderForm({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#0f1113] text-[#f5f7f8] overflow-hidden">
+    <div className="flex h-full flex-col bg-background text-foreground overflow-hidden">
       <div className="flex-1 overflow-y-auto px-8 py-10 custom-scrollbar">
         {/* CONFIGURAÇÃO DE LINK */}
         {!initial && (
-          <div className="group relative overflow-hidden rounded-2xl border border-[#292e33] bg-[#171a1d] p-6 transition-all hover:border-primary/20 mb-10">
+          <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/20 mb-10">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4c9aff]/10 border border-[#4c9aff]/20 text-[#4c9aff] shadow-sm transition-transform group-hover:scale-110">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shadow-sm transition-transform group-hover:scale-110">
                   <Link className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-base font-bold tracking-tight block text-[#f5f7f8]">Pedido por Link</span>
-                  <p className="text-xs font-medium text-[#8d99a6] leading-relaxed">
+                  <span className="text-base font-bold tracking-tight block text-foreground">Pedido por Link</span>
+                  <p className="text-xs font-medium text-muted-foreground leading-relaxed">
                     {createViaLink 
                       ? "O cliente preenche os dados via link seguro e criptografado."
                       : "Gerenciamento manual de dados e informações do cliente."}
@@ -161,28 +161,28 @@ export function OrderForm({
 
         {/* CLIENTE */}
         <div className="space-y-6">
-          <div className="border-b border-[#292e33] pb-4">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#f5f7f8]">Identificação do Cliente</h3>
+          <div className="border-b border-border pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Identificação do Cliente</h3>
           </div>
           
           {!selectedClient ? (
             <div className="space-y-5">
               <div className="relative group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8d99a6]/40 transition-colors group-focus-within:text-primary" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 transition-colors group-focus-within:text-primary" />
                 <Input 
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder="Pesquisar por nome ou WhatsApp..."
-                  className="h-12 pl-12 bg-[#171a1d] border-[#292e33] rounded-xl focus:ring-2 focus:ring-primary/20 transition-all text-sm text-[#f5f7f8] placeholder:text-[#8d99a6]/30"
+                  className="h-12 pl-12 bg-card border-border rounded-xl focus:ring-2 focus:ring-primary/20 transition-all text-sm text-foreground placeholder:text-muted-foreground/30"
                 />
                 {filteredClients.length > 0 && (
-                  <div className="absolute top-full z-50 w-full mt-2 bg-[#171a1d] border border-[#292e33] rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                  <div className="absolute top-full z-50 w-full mt-2 bg-card border border-border rounded-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
                     <div className="p-2 space-y-1 max-h-72 overflow-y-auto custom-scrollbar">
                       {filteredClients.map(c => (
                         <button key={c.id} onClick={() => { setSelectedClient(c); setClientSearch(""); }} 
-                          className="w-full text-left p-3 hover:bg-[#202428] rounded-lg transition-colors border-b border-[#292e33]/30 last:border-0">
-                          <div className="font-bold text-sm text-[#f5f7f8]">{c.name}</div>
-                          <div className="text-[10px] font-bold text-[#8d99a6]/60 uppercase tracking-widest mt-0.5">{c.whatsapp}</div>
+                          className="w-full text-left p-3 hover:bg-secondary rounded-lg transition-colors border-b border-border/30 last:border-0">
+                          <div className="font-bold text-sm text-foreground">{c.name}</div>
+                          <div className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-0.5">{c.whatsapp}</div>
                         </button>
                       ))}
                     </div>
@@ -190,18 +190,18 @@ export function OrderForm({
                 )}
               </div>
               
-              <details className="group/new-client overflow-hidden rounded-xl border border-dashed border-[#292e33] transition-all hover:border-primary/40">
-                <summary className="flex items-center justify-between p-5 bg-[#202428]/40 cursor-pointer hover:bg-[#202428] transition-all list-none">
+              <details className="group/new-client overflow-hidden rounded-xl border border-dashed border-border transition-all hover:border-primary/40">
+                <summary className="flex items-center justify-between p-5 bg-secondary/40 cursor-pointer hover:bg-secondary transition-all list-none">
                   <div className="flex items-center gap-4">
                     <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-sm group-hover/new-client:scale-110 transition-transform">
                       <Plus className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-[#f5f7f8]">Novo Cadastro</div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]/40 mt-0.5">Clique para cadastrar rapidamente</div>
+                      <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">Clique para cadastrar rapidamente</div>
                     </div>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-[#8d99a6]/40 group-open/new-client:rotate-180 transition-transform" />
+                  <ChevronDown className="h-4 w-4 text-muted-foreground/40 group-open/new-client:rotate-180 transition-transform" />
                 </summary>
 
                 <div className="p-6 space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -260,12 +260,12 @@ export function OrderForm({
           ) : (
             <div className="group relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/5 p-6 flex items-center justify-between transition-all hover:border-primary/40 shadow-sm">
               <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-xl bg-[#171a1d] border border-[#292e33] flex items-center justify-center text-primary shadow-inner transition-transform group-hover:scale-105">
+                <div className="h-12 w-12 rounded-xl bg-card border border-border flex items-center justify-center text-primary shadow-inner transition-transform group-hover:scale-105">
                   <User className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="font-bold text-base tracking-tight text-[#f5f7f8]">{selectedClient.name}</div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60 flex items-center gap-2 mt-1">
+                  <div className="font-bold text-base tracking-tight text-foreground">{selectedClient.name}</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 flex items-center gap-2 mt-1">
                     <Phone className="h-3 w-3 text-primary/60" />
                     {selectedClient.whatsapp}
                   </div>
@@ -306,30 +306,30 @@ export function OrderForm({
           
           <div className="space-y-4">
             {items.map((item, idx) => (
-              <div key={idx} className="group relative overflow-hidden rounded-xl border border-[#292e33] bg-[#171a1d] p-5 transition-all hover:border-primary/20 hover:shadow-lg animate-in fade-in slide-in-from-right-4 duration-300">
+              <div key={idx} className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/20 hover:shadow-lg animate-in fade-in slide-in-from-right-4 duration-300">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#202428] border border-[#292e33] text-[#8d99a6] group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20 transition-all">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary border border-border text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary group-hover:border-primary/20 transition-all">
                       <Package className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#f5f7f8] truncate">{item.name}</div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]/40 mt-0.5">
-                        {item.variant === "box" ? "Caixa" : "Ampola"} · <span className="num text-[#f5f7f8]/80">{brl(item.price)} cada</span>
+                      <div className="text-sm font-bold text-foreground truncate">{item.name}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mt-0.5">
+                        {item.variant === "box" ? "Caixa" : "Ampola"} · <span className="num text-foreground/80">{brl(item.price)} cada</span>
                       </div>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-6">
-                    <div className="flex items-center bg-[#202428] rounded-lg border border-[#292e33] p-1">
+                    <div className="flex items-center bg-secondary rounded-lg border border-border p-1">
                       <button 
                         onClick={() => setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, it.quantity - 1), lineTotal: it.price * Math.max(1, it.quantity - 1) } : it))}
-                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-[#171a1d] text-[#8d99a6] transition-colors"
+                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-card text-muted-foreground transition-colors"
                       >-</button>
-                      <span className="num w-8 text-center text-xs font-bold text-[#f5f7f8]">{item.quantity}</span>
+                      <span className="num w-8 text-center text-xs font-bold text-foreground">{item.quantity}</span>
                       <button 
                         onClick={() => setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1, lineTotal: it.price * (it.quantity + 1) } : it))}
-                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-[#171a1d] text-[#8d99a6] transition-colors"
+                        className="h-7 w-7 grid place-items-center rounded-md hover:bg-card text-muted-foreground transition-colors"
                       >+</button>
                     </div>
 
@@ -349,20 +349,20 @@ export function OrderForm({
             ))}
             
             {items.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-[#292e33] bg-[#171a1d]">
-                <Package className="h-10 w-10 text-[#8d99a6]/20 mb-3" />
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]/40">Nenhum item selecionado</p>
+              <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-border bg-card">
+                <Package className="h-10 w-10 text-muted-foreground/20 mb-3" />
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Nenhum item selecionado</p>
               </div>
             )}
           </div>
           {items.length > 0 && selectedClient && !initial && (
             <div className="flex items-center gap-3 mt-4 animate-in fade-in slide-in-from-left-2 duration-300">
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">Logística Recomendada:</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">Logística Recomendada:</span>
               <div className={cn(
                 "flex items-center gap-2 px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest border transition-all",
                 shippingMethod === "motoboy" 
                   ? "bg-primary/10 text-primary border-primary/20 shadow-sm shadow-primary/5" 
-                  : "bg-[#202428] text-[#8d99a6] border-[#292e33]"
+                  : "bg-secondary text-muted-foreground border-border"
               )}>
                 {shippingMethod === "motoboy" ? <><Truck className="h-3 w-3" /> Entrega via Motoboy</> : <><Package className="h-3 w-3" /> Transportadora / Envio</>}
               </div>
@@ -373,10 +373,10 @@ export function OrderForm({
 
         <div className="space-y-6">
           <div className="border-b border-border/40 pb-4">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#f5f7f8]">Resumo & Condições</h3>
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Resumo & Condições</h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-[#171a1d] border border-[#292e33] rounded-2xl p-6 shadow-inner">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-card border border-border rounded-2xl p-6 shadow-inner">
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Tipo de Desconto</label>
@@ -390,7 +390,7 @@ export function OrderForm({
                         "flex-1 h-10 rounded-xl border text-[10px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-sm",
                         discountType === t 
                           ? "bg-primary text-white border-primary shadow-primary/20" 
-                          : "bg-[#202428] text-[#8d99a6] border-[#292e33] hover:bg-[#202428]/80"
+                          : "bg-secondary text-muted-foreground border-border hover:bg-secondary/80"
                       )}
                     >
                       {t === "none" ? "Sem" : t === "amount" ? "R$" : "%"}
@@ -401,17 +401,17 @@ export function OrderForm({
 
               {discountType !== "none" && (
                 <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">
+                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
                     Valor do Desconto {discountType === "percent" ? "(%)" : "(R$)"}
                   </label>
                   <div className="relative group">
                     <Input 
                       type="number" 
-                      className="h-12 bg-[#202428] border-[#292e33] pl-10 rounded-xl font-bold num text-sm text-[#f5f7f8] focus:ring-2 focus:ring-primary/20 transition-all" 
+                      className="h-12 bg-secondary border-border pl-10 rounded-xl font-bold num text-sm text-foreground focus:ring-2 focus:ring-primary/20 transition-all" 
                       value={discountValue} 
                       onChange={(e) => setDiscountValue(Number(e.target.value))} 
                     />
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8d99a6]/40 font-bold">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/40 font-bold">
                       {discountType === "percent" ? "%" : "$"}
                     </div>
                   </div>
@@ -422,7 +422,7 @@ export function OrderForm({
             <div className="space-y-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Taxa de Entrega (R$)</label>
+                  <label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Taxa de Entrega (R$)</label>
                   {selectedClient && (
                     <button 
                       type="button"
@@ -436,11 +436,11 @@ export function OrderForm({
                 <div className="relative group">
                   <Input 
                     type="number" 
-                    className="h-12 bg-[#202428] border-[#292e33] pl-10 rounded-xl font-bold num text-sm text-[#f5f7f8] focus:ring-2 focus:ring-primary/20 transition-all" 
+                    className="h-12 bg-secondary border-border pl-10 rounded-xl font-bold num text-sm text-foreground focus:ring-2 focus:ring-primary/20 transition-all" 
                     value={deliveryFee} 
                     onChange={(e) => setDeliveryFee(Number(e.target.value))} 
                   />
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8d99a6]/40 font-bold">$</div>
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground/40 font-bold">$</div>
                 </div>
               </div>
             </div>
@@ -448,8 +448,8 @@ export function OrderForm({
 
           <div className="bg-primary/5 rounded-2xl p-6 border border-primary/20 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Total Final do Pedido</div>
-              <div className="num font-display text-3xl font-bold tracking-tight text-[#f5f7f8]">{brl(totals.total)}</div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Total Final do Pedido</div>
+              <div className="num font-display text-3xl font-bold tracking-tight text-foreground">{brl(totals.total)}</div>
             </div>
             {totals.discountAmount > 0 && (
               <div className="bg-[#36d98b]/10 border border-[#36d98b]/20 rounded-lg px-4 py-2 text-right">
@@ -461,39 +461,39 @@ export function OrderForm({
         </div>
 
         <div className="space-y-4">
-          <div className="border-b border-[#292e33] pb-4">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#f5f7f8]">Notas Internas</h3>
+          <div className="border-b border-border pb-4">
+            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Notas Internas</h3>
           </div>
           <Textarea 
             placeholder="Observações importantes, detalhes de entrega ou restrições..."
-            className="h-32 bg-[#171a1d] border-[#292e33] text-sm text-[#f5f7f8] p-4 rounded-xl focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-[#8d99a6]/30 resize-none shadow-inner"
+            className="h-32 bg-card border-border text-sm text-foreground p-4 rounded-xl focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/30 resize-none shadow-inner"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>
       </div>
 
-      <div className="border-t border-[#292e33] p-8 flex flex-wrap justify-between items-center gap-6 bg-[#0f1113]">
+      <div className="border-t border-border p-8 flex flex-wrap justify-between items-center gap-6 bg-background">
         <div className="flex items-center gap-4">
-          <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/60">Forma de Pagamento</label>
+          <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Forma de Pagamento</label>
           <Select 
             value={paymentMethod} 
             onValueChange={(v: any) => setPaymentMethod(v)}
           >
-            <SelectTrigger className="h-10 w-48 bg-[#171a1d] border-[#292e33] text-xs font-bold text-[#f5f7f8] focus:ring-2 focus:ring-primary/20 rounded-xl shadow-sm transition-all">
+            <SelectTrigger className="h-10 w-48 bg-card border-border text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/20 rounded-xl shadow-sm transition-all">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-[#171a1d] border-[#292e33] rounded-xl p-1 shadow-2xl">
-              <SelectItem value="pix" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Pix</SelectItem>
-              <SelectItem value="cartao" className="rounded-lg text-[11px] font-medium focus:bg-[#202428] text-[#f5f7f8] transition-colors">Cartão de Crédito</SelectItem>
+            <SelectContent className="bg-card border-border rounded-xl p-1 shadow-2xl">
+              <SelectItem value="pix" className="rounded-lg text-[11px] font-medium focus:bg-secondary text-foreground transition-colors">Pix</SelectItem>
+              <SelectItem value="cartao" className="rounded-lg text-[11px] font-medium focus:bg-secondary text-foreground transition-colors">Cartão de Crédito</SelectItem>
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-4 bg-[#0f1113] border-t border-[#292e33] p-8">
+        <div className="flex items-center gap-4 bg-background border-t border-border p-8">
           <Button 
             variant="ghost" 
             onClick={onClose} 
-            className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] rounded-xl transition-all"
+            className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-secondary hover:text-foreground rounded-xl transition-all"
           >
             Descartar
           </Button>
@@ -501,7 +501,7 @@ export function OrderForm({
             className={cn(
               "h-11 px-10 font-bold text-[10px] uppercase tracking-[0.2em] shadow-xl border-none rounded-xl transition-all active:scale-95 text-white",
               createViaLink 
-                ? "bg-[#4c9aff] hover:bg-[#4c9aff]/90 shadow-[#4c9aff]/20"
+                ? "bg-primary hover:bg-primary/90 shadow-[#4c9aff]/20"
                 : "bg-primary hover:bg-primary/90 shadow-primary/20"
             )}
             onClick={handleCreateOrder}
@@ -522,40 +522,40 @@ function ProductPicker({ products, onPick }: { products: Product[]; onPick: (id:
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" className="h-8 gap-2 text-xs text-[#8d99a6] hover:bg-[#202428] hover:text-[#f5f7f8] border border-[#292e33] rounded-lg">
+        <Button variant="ghost" className="h-8 gap-2 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground border border-border rounded-lg">
           <Plus className="h-3 w-3" /> Adicionar
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-[#292e33] bg-[#171a1d] p-2 rounded-xl shadow-2xl z-[9999]">
+      <PopoverContent align="end" className="w-80 border-border bg-card p-2 rounded-xl shadow-2xl z-[9999]">
         <div className="relative mb-2">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8d99a6]/60" />
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
           <input 
             placeholder="Buscar produto..." 
             value={term} 
             onChange={(e) => setTerm(e.target.value)} 
-            className="h-10 w-full border border-[#292e33] bg-[#202428] pl-10 pr-4 text-xs text-[#f5f7f8] rounded-lg focus:outline-none focus:ring-1 focus:ring-primary transition-all" 
+            className="h-10 w-full border border-border bg-secondary pl-10 pr-4 text-xs text-foreground rounded-lg focus:outline-none focus:ring-1 focus:ring-primary transition-all" 
             autoFocus 
           />
         </div>
         <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar">
           {filtered.map((p) => (
-            <li key={p.id} className="rounded-lg p-3 transition hover:bg-[#202428]">
-              <div className="text-[11px] font-bold text-[#f5f7f8]">{p.name}</div>
+            <li key={p.id} className="rounded-lg p-3 transition hover:bg-secondary">
+              <div className="text-[11px] font-bold text-foreground">{p.name}</div>
               <div className="mt-2 flex gap-2">
                 <button onClick={() => { onPick(p.id, "box"); setTerm(""); }}
-                  className="flex-1 rounded-lg bg-[#171a1d] border border-[#292e33] px-2 py-2 text-[9px] font-bold uppercase tracking-widest text-[#f5f7f8] hover:bg-primary hover:border-primary transition-all">
+                  className="flex-1 rounded-lg bg-card border border-border px-2 py-2 text-[9px] font-bold uppercase tracking-widest text-foreground hover:bg-primary hover:border-primary transition-all">
                   Caixa · {brl(p.price)}
                 </button>
                 {hasAmpouleVariant(p) && (
                   <button onClick={() => { onPick(p.id, "unit"); setTerm(""); }}
-                    className="flex-1 rounded-lg bg-[#171a1d] border border-[#292e33] px-2 py-2 text-[9px] font-bold uppercase tracking-widest text-[#8d99a6] hover:bg-primary hover:text-[#f5f7f8] hover:border-primary transition-all">
+                    className="flex-1 rounded-lg bg-card border border-border px-2 py-2 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-primary hover:text-foreground hover:border-primary transition-all">
                     Ampola · {brl(p.ampoulePrice!)}
                   </button>
                 )}
               </div>
             </li>
           ))}
-          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-[#8d99a6]/60">Nenhum produto encontrado.</li>}
+          {filtered.length === 0 && <li className="p-4 text-center text-[11px] text-muted-foreground/60">Nenhum produto encontrado.</li>}
         </ul>
       </PopoverContent>
     </Popover>

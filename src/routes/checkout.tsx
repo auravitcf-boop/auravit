@@ -469,7 +469,7 @@ function CheckoutPage() {
   /* ---------------- Empty state ---------------- */
   if (lines.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] px-4 font-sans">
+      <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
         <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/8 text-primary">
             <ShoppingBag className="h-6 w-6" />
@@ -505,7 +505,7 @@ function CheckoutPage() {
   return (
     <div className="min-h-screen bg-card font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ============ Painel de resumo ============ */}
-      <aside className="border-b border-border bg-[#f6f8fa] lg:border-b-0 lg:border-r">
+      <aside className="border-b border-border bg-secondary lg:border-b-0 lg:border-r">
         <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
           {/* Mobile: barra compacta */}
           <div className="lg:hidden">
@@ -802,7 +802,7 @@ function CheckoutPage() {
                   </ReviewRow>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-[#f6f8fa] p-5">{summaryRows}</div>
+                <div className="mt-5 rounded-2xl bg-secondary p-5">{summaryRows}</div>
 
                 <ErrorBanner show={!!submitError} message={submitError ?? ""} />
                 {pendingWaUrl && (
@@ -853,7 +853,7 @@ function CheckoutPage() {
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-12 rounded-xl border bg-[#f6f8fa] px-3.5 text-[15px] shadow-none transition-colors placeholder:text-muted-foreground/50 focus:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 ${
+  `h-12 rounded-xl border bg-secondary px-3.5 text-[15px] shadow-none transition-colors placeholder:text-muted-foreground/50 focus:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 ${
     invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-border focus:border-primary"
   }`;
 
