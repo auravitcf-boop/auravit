@@ -29,6 +29,8 @@ export type Database = {
           fee_credit_8x: number | null
           fee_credit_9x: number | null
           fee_debit: number | null
+          fee_message_footer: string | null
+          fee_message_header: string | null
           id: number
           infinitepay_handle: string | null
           order_link_template: string | null
@@ -52,6 +54,8 @@ export type Database = {
           fee_credit_8x?: number | null
           fee_credit_9x?: number | null
           fee_debit?: number | null
+          fee_message_footer?: string | null
+          fee_message_header?: string | null
           id?: number
           infinitepay_handle?: string | null
           order_link_template?: string | null
@@ -75,6 +79,8 @@ export type Database = {
           fee_credit_8x?: number | null
           fee_credit_9x?: number | null
           fee_debit?: number | null
+          fee_message_footer?: string | null
+          fee_message_header?: string | null
           id?: number
           infinitepay_handle?: string | null
           order_link_template?: string | null
