@@ -104,32 +104,36 @@ function MyAccountPage() {
   return (
     <div className="page-aurora min-h-screen">
       {/* Dynamic Header */}
-      <header className="glass-surface sticky top-0 z-40 w-full !rounded-none !border-x-0 !border-t-0">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="transition-transform hover:scale-105 active:scale-95">
-            <Logo tagline={false} />
+      <header className="sticky top-3 z-40 w-full px-3 pt-3 sm:px-6">
+        <nav className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 rounded-full border border-border bg-card py-2 pl-3 pr-2 sm:pl-5">
+          <Link to="/" aria-label="Auravit — início" className="shrink-0">
+            <Logo />
           </Link>
-          
-          <nav className="hidden md:flex items-center gap-8">
-            <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Catálogo</Link>
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+            <span className="hidden h-6 w-px bg-border sm:block" />
+            <Link to="/" className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex">Loja</Link>
+            <Link to="/minha-conta" aria-label="Minha conta" className="inline-flex h-10 items-center gap-2 rounded-full bg-muted px-3 text-sm font-medium text-foreground">
+              <UserRound className="h-5 w-5 sm:hidden" />
+              <span className="hidden sm:inline">Minha conta</span>
+            </Link>
             {isAdmin && (
-              <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
-                <ShieldCheck className="h-4 w-4" /> Admin
+              <Link to="/admin" aria-label="Painel administrativo" title="Painel administrativo"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10">
+                <ShieldCheck className="h-5 w-5" />
               </Link>
             )}
-            <button
-              onClick={handleSignOut}
-              className="text-sm font-medium text-muted-foreground hover:text-destructive transition-colors"
-            >
-              Sair
+            <button onClick={handleSignOut} aria-label="Sair" title="Sair"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-destructive">
+              <LogOut className="h-5 w-5" />
             </button>
-          </nav>
-
-          <div className="flex md:hidden items-center gap-4">
-             {isAdmin && <Link to="/admin"><ShieldCheck className="h-5 w-5 text-primary" /></Link>}
-             <button onClick={handleSignOut}><LogOut className="h-5 w-5 text-muted-foreground" /></button>
+            <span className="hidden h-6 w-px bg-border sm:block" />
+            <Link to="/"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-95 active:scale-[0.97] sm:px-5">
+              <ShoppingBag className="h-4 w-4" />
+              <span>Carrinho</span>
+            </Link>
           </div>
-        </div>
+        </nav>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
