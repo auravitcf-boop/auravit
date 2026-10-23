@@ -79,47 +79,35 @@ function Index() {
 
   return (
     <div className="page-aurora flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 w-full glass-surface !border-x-0 !border-t-0 !rounded-none">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" aria-label="Auravit — início">
+      <header className="sticky top-3 z-40 w-full px-3 pt-3 sm:px-6">
+        <nav className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 rounded-full border border-border bg-card py-2 pl-3 pr-2 sm:pl-5">
+          <Link to="/" aria-label="Auravit — início" className="shrink-0">
             <Logo />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+            <span className="hidden h-6 w-px bg-border sm:block" />
+            <Link to="/" className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex">Loja</Link>
+            <Link to="/minha-conta" aria-label="Minha conta" className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground transition hover:bg-muted">
+              <UserRound className="h-5 w-5 sm:hidden" />
+              <span className="hidden sm:inline">Minha conta</span>
+            </Link>
             {isAdmin && (
-              <Link
-                to="/admin"
-                aria-label="Painel administrativo"
-                title="Painel administrativo"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10"
-              >
+              <Link to="/admin" aria-label="Painel administrativo" title="Painel administrativo"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10">
                 <ShieldCheck className="h-5 w-5" />
               </Link>
             )}
-            <Link
-              to="/minha-conta"
-              aria-label="Minha conta"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-card/70 hover:text-foreground"
-            >
-              <UserRound className="h-5 w-5" />
-            </Link>
+            <span className="hidden h-6 w-px bg-border sm:block" />
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
-              className="relative inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:opacity-95 active:scale-[0.97]"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-95 active:scale-[0.97] sm:px-5"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span className="hidden sm:inline">Carrinho</span>
-              {cartCount > 0 && (
-                <span
-                  key={cartCount}
-                  className="absolute -right-1 -top-1 flex h-5 min-w-5 animate-in zoom-in-50 items-center justify-center rounded-full bg-background px-1 text-[10px] font-bold text-primary shadow ring-2 ring-primary/20"
-                >
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
+              <span>Carrinho{cartCount > 0 ? ` · ${cartCount > 99 ? "99+" : cartCount}` : ""}</span>
             </button>
           </div>
-        </div>
+        </nav>
       </header>
 
       <main className="flex-1">
