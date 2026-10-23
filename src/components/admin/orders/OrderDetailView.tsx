@@ -1,4 +1,4 @@
-import { orderDisplayName } from "@/utils/format";
+import { orderDisplayName, orderCode } from "@/utils/format";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
