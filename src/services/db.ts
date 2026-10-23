@@ -54,6 +54,7 @@ export type DeliveryRule = {
   ruleType: 'distance' | 'fixed';
   maxDistanceKm: number | null;
   fee: number;
+  carrierFee?: number | null;
   priority: number;
   isActive: boolean;
   createdAt: number;
@@ -488,6 +489,7 @@ export type OrderInput = {
   deliveryDate?: string | null;
   whatsapp_template?: string | null;
   origin?: 'site' | 'link';
+  couponCode?: string | null;
 };
 
 
@@ -530,6 +532,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     delivery_date: input.deliveryDate ?? null,
     whatsapp_template: (await getAppSettings()).whatsappTemplate,
     origin: input.origin ?? 'site',
+    coupon_code: input.couponCode ?? null,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
 
@@ -981,6 +984,7 @@ function mapDeliveryRule(r: any): DeliveryRule {
     ruleType: r.rule_type,
     maxDistanceKm: r.max_distance_km ? Number(r.max_distance_km) : null,
     fee: Number(r.fee),
+    carrierFee: r.carrier_fee == null ? null : Number(r.carrier_fee),
     priority: Number(r.priority),
     isActive: !!r.is_active,
     createdAt: new Date(r.created_at).getTime(),
@@ -1018,6 +1022,7 @@ export async function upsertDeliveryRule(rule: Partial<DeliveryRule>): Promise<D
     rule_type: rule.ruleType,
     max_distance_km: rule.maxDistanceKm,
     fee: rule.fee,
+    ...(rule.carrierFee !== undefined ? { carrier_fee: rule.carrierFee } : {}),
     priority: rule.priority,
     is_active: rule.isActive,
   };
@@ -1065,6 +1070,39 @@ export async function updateDeliveryBase(base: Partial<DeliveryBase>): Promise<D
   return mapDeliveryBase(data);
 }
 
+
+// ---------- Coupons ----------
+export type Coupon = { id: string; code: string; type: "free_shipping" | "amount" | "percent"; value: number; maxUses: number | null; usedCount: number; active: boolean };
+export async function listCoupons(): Promise<Coupon[]> {
+  const { data, error } = await (supabase as any).from("coupons").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ id: r.id, code: r.code, type: r.type, value: Number(r.value) || 0, maxUses: r.max_uses, usedCount: r.used_count, active: !!r.active }));
+}
+export async function upsertCoupon(c: Partial<Coupon>) {
+  const row: any = {};
+  if (c.code !== undefined) row.code = c.code.trim().toUpperCase();
+  if (c.type !== undefined) row.type = c.type;
+  if (c.value !== undefined) row.value = c.value;
+  if (c.maxUses !== undefined) row.max_uses = c.maxUses;
+  if (c.active !== undefined) row.active = c.active;
+  const q = c.id ? (supabase as any).from("coupons").update(row).eq("id", c.id) : (supabase as any).from("coupons").insert(row);
+  const { error } = await q;
+  if (error) throw error;
+}
+export async function deleteCoupon(id: string) {
+  const { error } = await (supabase as any).from("coupons").delete().eq("id", id);
+  if (error) throw error;
+}
+export async function validateCoupon(code: string): Promise<{ ok: true; code: string; type: Coupon["type"]; value: number } | { ok: false; error: string }> {
+  const { data, error } = await (supabase as any).rpc("validate_coupon", { _code: code });
+  if (error) throw error;
+  return data.ok ? { ...data, value: Number(data.value) } : data;
+}
+export async function getCarrierFee(): Promise<number | null> {
+  const { data, error } = await (supabase as any).rpc("get_carrier_fee");
+  if (error) throw error;
+  return data == null ? null : Number(data);
+}
 
 // ---------- Carriers (transportadoras) ----------
 export type Carrier = { id: string; name: string; fee: number; active: boolean };
