@@ -361,13 +361,29 @@ export function useDeliveryBaseMutation() {
 
 
 
+// -------- Coupons / carrier fee --------
+export function useCoupons() {
+  return useQuery({ queryKey: ["coupons"], queryFn: () => import("@/services/db").then((m) => m.listCoupons()) });
+}
+export function useCouponMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["coupons"] }); };
+  return {
+    upsert: useMutation({ mutationFn: (c: Partial<import("@/services/db").Coupon>) => import("@/services/db").then((m) => m.upsertCoupon(c)), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: (id: string) => import("@/services/db").then((m) => m.deleteCoupon(id)), onSuccess: invalidate }),
+  };
+}
+export function useCarrierFee() {
+  return useQuery({ queryKey: ["carrier-fee"], queryFn: () => import("@/services/db").then((m) => m.getCarrierFee()), staleTime: 60_000 });
+}
+
 // -------- Carriers --------
 export function useCarriers() {
   return useQuery({ queryKey: ["carriers"], queryFn: listCarriers, staleTime: 60_000 });
 }
 export function useCarrierMutations() {
   const qc = useQueryClient();
-  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["carriers"] }); };
+  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["carriers"] }); void qc.invalidateQueries({ queryKey: ["carrier-fee"] }); };
   return {
     upsert: useMutation({ mutationFn: upsertCarrier, onSuccess: invalidate }),
     remove: useMutation({ mutationFn: (id: string) => deleteCarrier(id), onSuccess: invalidate }),
