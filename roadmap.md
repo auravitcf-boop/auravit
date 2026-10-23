@@ -1,21 +1,3 @@
-- [x] Unificar cálculos de cartão com as taxas de Configuração de Taxas no checkout, link, rotas, Novo Pedido e calculadora.
-- [x] Exibir Dinheiro somente no Novo Pedido do admin; ocultar no checkout, link público e rotas de entrega.
-- [x] Validar compilação e os fluxos afetados.
-- [x] Adicionar início de rota pelo entregador e atualizar os pedidos vinculados para Saiu para entrega.
-- [x] Adicionar uma operação do dia simples com as rotas de hoje em Rotas de Entrega.
-- [x] Bloquear detalhes e ações da rota para o entregador antes do início.
-- [x] Exibir rotas de hoje somente na Operação do dia, mantendo controles administrativos.
-- [x] Validar os fluxos de rotas no desktop e celular.
-- [x] Remover a Operação do Dia e restaurar todas as rotas ativas em uma lista única.
-- [x] Aplicar tema claro e alto contraste em toda a área do entregador em /rotas.
-- [x] Adicionar alternância claro/escuro em /rotas, com tema claro padrão e preferência salva no aparelho.
-- [x] Corrigir a abertura pública de pedidos por link para funcionar com ou sem uma conta conectada.
-- [x] Corrigir carregamento infinito do pedido por link e validar recuperação após falha de conexão.
-- [x] Cancelar o recebimento online de pagamentos (InfinitePay) e restaurar o fluxo atual de Pix/Cartão combinados pelo WhatsApp.
-- [ ] Publicar a versão corrigida para substituir a consulta antiga em auravit.site (aguarda publicação).
-- [ ] Remover código comprovadamente sem uso e carregamentos desnecessários, preservando registros comerciais.
-- [ ] Validar catálogo, calculadora e navegação após a limpeza.
-- [x] Detalhe do pedido: modelo Recibo
-- [x] Clientes: modelo escolhido (image-165)
-- [x] Seletor de produtos do Novo Pedido: círculos viraram cartões quadrados com nome e marca alinhados.
-- [x] Perfil do cliente: modelo faixa azul + KPIs + histórico timeline (image-184)
+# Roadmap
+- [x] Otimização de velocidade
+- [x] Menu de Minha conta no celular

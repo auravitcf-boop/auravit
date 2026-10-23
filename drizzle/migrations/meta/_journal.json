@@ -85,6 +85,13 @@
       "when": 1792731405484,
       "tag": "0011_reopen_route_visible_on_undo",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792731809519,
+      "tag": "0012_perf_indexes",
+      "breakpoints": true
     }
   ]
 }
