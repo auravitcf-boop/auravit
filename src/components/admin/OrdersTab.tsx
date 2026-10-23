@@ -347,14 +347,14 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                 const s = itemsSummary(o);
                 return (
                   <div key={o.id} onClick={() => openOrder(o)} className="cursor-pointer rounded-2xl border border-border/60 bg-secondary/40 p-4 transition hover:border-primary/50">
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                      <span className="num font-semibold">{orderCode(o)} · {formatDate(o.createdAt)}</span>
-                      <div onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-right" /></div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                      <span className="num min-w-0 font-semibold">{orderCode(o)} · {formatDate(o.createdAt)}</span>
+                      <div className="shrink-0" onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} /></div>
                     </div>
                     <p className="mt-2 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
                     <p className="truncate text-xs text-muted-foreground">{s.qty} {s.qty === 1 ? "produto" : "produtos"}{s.names ? ` · ${s.names}` : ""}</p>
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                      <p className="num text-base font-bold text-foreground">{brl(o.total)}</p>
                       <Actions o={o} />
                     </div>
                   </div>

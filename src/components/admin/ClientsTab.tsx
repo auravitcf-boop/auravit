@@ -241,9 +241,9 @@ export function ClientsTab() {
           {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((c) => { const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 }; const city = (c as any).city ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}` : "—"; return (
-            <li key={c.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40">
+            <li key={c.id} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 sm:p-5">
               <div className="flex items-start gap-4">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary/20 font-display text-lg font-bold text-primary">{(c.name || "?").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("")}</span>
                 <div className="min-w-0 flex-1">
