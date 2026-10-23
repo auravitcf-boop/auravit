@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, ShieldCheck, ShoppingCart } from "lucide-react";
+import { Heart, Plus } from "lucide-react";
 import { memo, useState } from "react";
 import { toast } from "sonner";
 
@@ -68,10 +68,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     <Link
       to="/produto/$id"
       params={{ id: product.id }}
-      className="group glass-surface glass-hover relative flex flex-col overflow-hidden rounded-3xl"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card transition hover:-translate-y-0.5"
     >
       {/* Media */}
-      <div className="relative aspect-square overflow-hidden bg-muted/30">
+      <div
+        className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-primary/15 via-primary/10 to-primary/20"
+        style={{ backgroundImage: "radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px)", backgroundSize: "14px 14px" }}
+      >
         {/* Badges */}
         {badges.length > 0 && (
           <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
@@ -111,7 +114,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
           sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="h-full w-full object-contain p-4 mix-blend-multiply drop-shadow-xl transition-transform duration-500 group-hover:scale-[1.04]"
         />
 
         {!product.available && (
@@ -124,70 +127,51 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
-        <h3 className="line-clamp-2 min-h-[2.4em] font-display text-[14px] sm:text-[15px] font-semibold leading-tight text-foreground">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {product.brand && (
+          <p className="line-clamp-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            {product.brand}
+          </p>
+        )}
+        <h3 className="mt-1 line-clamp-2 font-display text-[15px] sm:text-[17px] font-bold leading-tight text-foreground">
           {product.name}
         </h3>
-        <p className="mt-0.5 line-clamp-1 text-[11px] sm:text-[12px] text-muted-foreground">
-          {[product.brand, product.subcategory].filter(Boolean).join(" · ") || product.description}
-        </p>
 
-        {/* Variant toggle - caixa é o padrão; ampola só quando disponível */}
-        <div className="mt-2 min-h-[24px]">
-          <div className="inline-flex self-start rounded-md border border-border bg-muted/50 p-0.5 text-[10.5px] font-medium">
+        <div className="mt-3 flex w-full rounded-full bg-primary/10 p-1 text-[11px] sm:text-[12.5px] font-semibold">
+          <button
+            onClick={(e) => pick(e, "box")}
+            className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "box" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"}`}
+          >
+            Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+          </button>
+          {withAmpoule && (
             <button
-              onClick={(e) => pick(e, "box")}
-              className={`rounded-md px-2.5 py-0.5 transition ${variant === "box" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+              onClick={(e) => pick(e, "unit")}
+              className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "unit" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"}`}
             >
-              Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
+              Ampola
             </button>
-            {withAmpoule && (
-              <button
-                onClick={(e) => pick(e, "unit")}
-                className={`rounded-md px-2.5 py-0.5 transition ${variant === "unit" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
-              >
-                Ampola
-              </button>
-            )}
-          </div>
+          )}
         </div>
 
-
-        {/* Price - pinned to bottom for consistent alignment */}
-        <div className="mt-auto pt-2.5">
-          <div className="flex items-baseline gap-2">
-            {variantUnavailable ? (
-              <span className="font-display text-[18px] font-semibold leading-none tracking-tight text-muted-foreground">
-                Indisponível
-              </span>
-            ) : (
-              <>
-                <span className="font-display text-[18px] sm:text-[20px] font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</span>
-                {listPrice && listPrice > activePrice && (
-                  <span className="text-[11px] sm:text-[12px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
-                )}
-              </>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+          <div className="min-w-0">
+            {listPrice && listPrice > activePrice && !variantUnavailable && (
+              <span className="block text-[11px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
             )}
+            <span className="font-display text-[18px] sm:text-[22px] font-bold leading-none tracking-tight tabular-nums text-primary">
+              {!product.available ? "Indisponível" : brl(activePrice)}
+            </span>
           </div>
-
-          <div className="mt-1 flex items-center gap-1 text-[10.5px] text-muted-foreground">
-            <ShieldCheck className="h-3 w-3 text-primary" /> Lote verificado · Lacrado
-          </div>
+          <button
+            onClick={add}
+            disabled={!product.available || variantUnavailable}
+            aria-label="Adicionar ao carrinho"
+            className="inline-flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          >
+            <Plus className="h-5 w-5" />
+          </button>
         </div>
-
-        {/* CTA */}
-        <button
-          onClick={add}
-          disabled={!product.available || variantUnavailable}
-          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary text-[12px] sm:text-[13px] font-semibold text-primary-foreground shadow-[0_12px_26px_-14px_rgba(8,112,201,0.95)] transition hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
-        >
-          <ShoppingCart className="h-4 w-4" />
-          {!product.available ? "Indisponível" : variantUnavailable ? "Ampola indisponível" : "Adicionar"}
-        </button>
-
-
-
-
       </div>
     </Link>
   );
