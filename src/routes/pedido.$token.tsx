@@ -2,10 +2,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { getOrderByToken, confirmOrderLink } from '@/services/order-links';
 import type { Order, PaymentMethod } from '@/types';
-import { brl } from '@/utils/format';
+import { brl, orderCode, waLink } from '@/utils/format';
+import { STORE_WHATSAPP } from '@/config/store';
 import { calculateCreditCharge } from '@/utils/payment-fees';
 import { Logo } from '@/components/brand/Logo';
-import { Check, CheckCircle2, ChevronDown, CreditCard, Lock, QrCode, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, ChevronDown, Copy, MessageCircle, CreditCard, Lock, QrCode, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -502,20 +503,68 @@ function OrderLinkPage() {
             )}
 
             {/* ---------- Sucesso ---------- */}
-            {step === 'success' && (
-              <div className="flex flex-col items-center py-6 text-center animate-in fade-in zoom-in-95">
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-success/15 text-success">
-                  <CheckCircle2 className="h-8 w-8" />
-                </span>
-                <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-foreground">Pedido confirmado!</h1>
-                <p className="mt-2 text-sm text-muted-foreground">O vendedor foi notificado e entrará em contato em breve.</p>
-
-                <div className="mt-8 w-full rounded-2xl border border-border px-4 py-5">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Código do pedido</p>
-                  <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-foreground">#{order.id.slice(0, 8).toUpperCase()}</p>
+            {step === 'success' && (() => {
+              const code = orderCode(order);
+              const when = new Date(order.updatedAt || order.createdAt || Date.now());
+              const whenTxt = `${when.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+              const payTxt = order.paymentMethod === 'cartao' ? `Cartão${order.installments && order.installments > 1 ? ` · ${order.installments}x` : ''}` : order.paymentMethod === 'dinheiro' ? 'Dinheiro' : 'Pix';
+              const wa = waLink(STORE_WHATSAPP, `Olá! Acabei de confirmar o pedido ${code}.`) ?? `https://wa.me/?text=${encodeURIComponent(`Pedido ${code}`)}`;
+              return (
+              <div className="animate-in fade-in zoom-in-95">
+                <div className="relative overflow-hidden rounded-[24px] brand-gradient px-6 py-10 text-center text-primary-foreground shadow-none">
+                  <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)", backgroundSize: "14px 14px", maskImage: "linear-gradient(to right, black, transparent 35%, transparent 65%, black)" }} />
+                  <div className="relative">
+                    <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-background text-primary"><Check className="h-10 w-10" strokeWidth={3} /></span>
+                    <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">Pedido confirmado!</h1>
+                    <p className="mx-auto mt-2 max-w-xs text-sm opacity-90">O vendedor foi notificado e entrará em contato em breve.</p>
+                  </div>
                 </div>
+
+                <div className="mt-6 rounded-t-2xl border border-b-0 border-border bg-card px-5 pb-8 pt-6" style={{ maskImage: "linear-gradient(black, black), radial-gradient(circle at 10px 0, transparent 0, transparent 0)", WebkitMaskImage: "linear-gradient(to bottom, black calc(100% - 12px), transparent calc(100% - 12px)), conic-gradient(from -45deg at bottom, black 90deg, transparent 0) bottom / 24px 12px repeat-x", WebkitMaskComposite: "source-over" } as React.CSSProperties}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-display text-xl font-bold text-foreground">Pedido {code}</p>
+                      <p className="mt-1 text-[13px] text-muted-foreground">{whenTxt}</p>
+                    </div>
+                    <button type="button" onClick={() => { void navigator.clipboard.writeText(code); toast.success('Código copiado'); }} className="inline-flex items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/15">
+                      <Copy className="h-4 w-4" /> Copiar
+                    </button>
+                  </div>
+                  <div className="my-5 border-t border-dashed border-border" />
+                  <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-3 text-sm">
+                    <span className="text-[12px] text-muted-foreground">Produto</span><span className="text-[12px] text-muted-foreground">Qtd.</span><span className="text-right text-[12px] text-muted-foreground">Valor</span>
+                    {enrichedItems.map((item, idx) => (
+                      <div key={idx} className="contents">
+                        <span className="min-w-0 truncate text-foreground">{item.productName} · {item.variantLabel}</span>
+                        <span className="tabular-nums text-foreground">{item.quantity} ×</span>
+                        <span className="text-right tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="my-5 border-t border-dashed border-border" />
+                  <div className="space-y-2 text-sm">
+                    <SummaryRow label="Subtotal" value={brl(order.subtotal)} />
+                    {order.discountAmount > 0 && <SummaryRow label="Desconto" value={`-${brl(order.discountAmount)}`} muted />}
+                    <SummaryRow label="Frete" value={brl(order.deliveryFee || 0)} />
+                  </div>
+                  <div className="my-5 border-t border-dashed border-border" />
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-lg font-bold text-foreground">Total</span>
+                    <span className="font-display text-2xl font-bold tabular-nums text-primary">{brl(order.total)}</span>
+                  </div>
+                  <div className="my-5 border-t border-dashed border-border" />
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Forma de pagamento</span>
+                    <span className="font-medium text-foreground">{payTxt}</span>
+                  </div>
+                </div>
+
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground transition hover:bg-primary/90">
+                  <MessageCircle className="h-5 w-5" /> Acompanhar pelo WhatsApp <ArrowRight className="h-5 w-5" />
+                </a>
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
         </div>
