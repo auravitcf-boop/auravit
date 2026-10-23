@@ -14,8 +14,7 @@ import {
   QrCode,
   ShieldCheck,
   ShoppingBag,
-  Truck,
-} from "lucide-react";
+  Truck,, MapPin, UserRound } from 'lucide-react';
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -714,7 +713,7 @@ function CheckoutPage() {
             {/* ---------- Etapa 1 ---------- */}
             {step === 1 && (
               <>
-                <SectionHeader title="Seus dados" subtitle="Usamos essas informações para identificar seu pedido." />
+                <SectionHeader icon={UserRound} title="Contato" subtitle="Seus dados para identificação e comunicação." />
                 <ErrorBanner show={Object.keys(errors).length > 0} message={submitError ?? "Preencha os campos obrigatórios para continuar."} />
                 <div className="mt-7 space-y-4">
                   <Field id="ck-name" label="Nome completo" required error={errors.name}>
@@ -740,7 +739,7 @@ function CheckoutPage() {
             {/* ---------- Etapa 2 ---------- */}
             {step === 2 && (
               <>
-                <SectionHeader title="Endereço de entrega" subtitle="Informe onde deseja receber seu pedido." />
+                <SectionHeader icon={MapPin} title="Endereço de entrega" subtitle="Informe o endereço onde deseja receber seu pedido." />
                 <ErrorBanner show={Object.keys(errors).length > 0} message={submitError ?? "Preencha os campos obrigatórios para continuar."} />
                 <div className="mt-7 space-y-4">
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
@@ -942,11 +941,14 @@ const inputCls = (invalid: boolean) =>
     invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-border focus:border-primary"
   }`;
 
-function SectionHeader({ title, subtitle }: { title: string; subtitle: string }) {
+function SectionHeader({ title, subtitle, icon: Icon }: { title: string; subtitle: string; icon?: React.ComponentType<{ className?: string }> }) {
   return (
-    <div>
-      <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-foreground">{title}</h1>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{subtitle}</p>
+    <div className="flex items-center gap-4">
+      {Icon && <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon className="h-6 w-6" /></span>}
+      <div>
+        <h2 className="font-display text-[22px] font-bold leading-tight tracking-tight text-foreground">{title}</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">{subtitle}</p>
+      </div>
     </div>
   );
 }

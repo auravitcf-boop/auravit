@@ -6,7 +6,7 @@ import { brl, orderCode, waLink } from '@/utils/format';
 import { STORE_WHATSAPP } from '@/config/store';
 import { calculateCreditCharge } from '@/utils/payment-fees';
 import { Logo } from '@/components/brand/Logo';
-import { ArrowRight, Check, CheckCircle2, ChevronDown, Copy, MessageCircle, CreditCard, Lock, QrCode, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, ChevronDown, Copy, MessageCircle, CreditCard, Lock, QrCode, ShieldCheck, MapPin, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,7 +42,7 @@ const STEPS = [
 
 type StepId = (typeof STEPS)[number]['id'];
 
-const inputCls = "h-12 rounded-xl border-border bg-card text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
+const inputCls = "h-12 rounded-xl border-transparent bg-muted focus:bg-card text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
 
 function OrderLinkPage() {
   const { token } = Route.useParams();
@@ -374,7 +374,7 @@ function OrderLinkPage() {
             {/* ---------- Dados ---------- */}
             {step === 'data' && (
               <>
-                <SectionHeader title="Seus dados" subtitle="Usamos essas informações para identificar seu pedido." />
+                <SectionHeader icon={UserRound} title="Contato" subtitle="Seus dados para identificação e comunicação." />
                 <div className="mt-7 space-y-4">
                   <Field id="pl-name" label="Nome completo">
                     <Input id="pl-name" value={name} onChange={e => setName(e.target.value)} className={inputCls} />
@@ -392,8 +392,8 @@ function OrderLinkPage() {
                   </Field>
                 </div>
 
-                <p className="mt-9 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Endereço de entrega</p>
-                <div className="mt-3 space-y-4">
+                <div className="mt-9 border-t border-border pt-8"><SectionHeader icon={MapPin} title="Endereço de entrega" subtitle="Informe o endereço onde deseja receber seu pedido." /></div>
+                <div className="mt-6 space-y-4">
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
                     <Field id="pl-cep" label="CEP">
                       <Input
@@ -574,11 +574,14 @@ function OrderLinkPage() {
   );
 }
 
-function SectionHeader({ title, subtitle }: { title: string; subtitle: string }) {
+function SectionHeader({ title, subtitle, icon: Icon }: { title: string; subtitle: string; icon?: React.ComponentType<{ className?: string }> }) {
   return (
-    <div>
-      <h2 className="font-display text-[22px] font-bold leading-tight tracking-tight text-foreground">{title}</h2>
-      <p className="mt-1.5 text-[13px] text-muted-foreground">{subtitle}</p>
+    <div className="flex items-center gap-4">
+      {Icon && <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon className="h-6 w-6" /></span>}
+      <div>
+        <h2 className="font-display text-[22px] font-bold leading-tight tracking-tight text-foreground">{title}</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">{subtitle}</p>
+      </div>
     </div>
   );
 }
