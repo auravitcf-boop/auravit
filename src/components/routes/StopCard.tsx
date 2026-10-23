@@ -1,27 +1,12 @@
-import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Calculator, ArrowRight, ExternalLink, QrCode } from "lucide-react";
+import { MapPin, MessageCircle, ChevronDown, CheckCircle2, Navigation, QrCode, CreditCard } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PixQrDialog } from "./PixQrDialog";
 import { useAppSettings } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
-import { PAYMENT_LABELS, type PaymentMethod } from "@/types";
+import { type PaymentMethod } from "@/types";
 import { cn } from "@/lib/utils";
 import { calculateCreditCharge } from "@/utils/payment-fees";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export function waLink(phone: string, text?: string) {
   const d = (phone ?? "").replace(/\D/g, "");
@@ -38,6 +23,7 @@ export function mapsLink(address: string) {
 
 export function StopCard({
   index, clientName, whatsapp, address, amount, paymentMethod, installments, done, onToggleDone, onUpdatePayment, onUpdateInstallments,
+  open, onOpenChange,
 }: {
   index: number;
   clientName: string;
@@ -50,150 +36,124 @@ export function StopCard({
   onToggleDone?: () => void;
   onUpdatePayment?: (method: PaymentMethod) => void;
   onUpdateInstallments?: (n: number) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { data: fees } = useAppSettings();
   const [pixOpen, setPixOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const isOpen = open ?? localOpen;
+  const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setLocalOpen(v));
 
-  const visiblePaymentMethod = paymentMethod === "dinheiro" ? null : paymentMethod;
-  const payLabel = visiblePaymentMethod
-    ? (PAYMENT_LABELS[visiblePaymentMethod as PaymentMethod] ?? String(visiblePaymentMethod)) + (installments && installments > 1 ? ` (${installments}x)` : "")
-    : "A combinar";
+  const method = paymentMethod === "pix" || paymentMethod === "cartao" ? paymentMethod : null;
+  const shortLabel = method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
+
+  const handleDone = () => {
+    if (!done && method === "cartao" && !installments) {
+      toast.error("Escolha o parcelamento antes de confirmar");
+      return;
+    }
+    onToggleDone?.();
+  };
 
   return (
-    <div className={cn(
-      "group relative overflow-hidden rounded-lg border border-border bg-card p-5 shadow-subtle transition-all duration-300 hover:border-primary/30 hover:shadow-card sm:p-6",
-      done && "opacity-60 grayscale-[0.2]"
-    )}>
-      {done ? (
-        <div className="flex items-center justify-between cursor-pointer" onClick={onToggleDone}>
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-primary shadow-sm">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="block truncate text-sm font-bold text-foreground">{clientName || "Cliente"}</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Entregue</span>
-            </div>
-          </div>
-          <div className="text-right">
-             <div className="num font-display text-base font-bold text-foreground">{brl(amount)}</div>
-             <div className="text-[9px] font-bold uppercase tracking-tighter text-muted-foreground">{payLabel}</div>
-          </div>
+    <div className={cn("overflow-hidden rounded-2xl border border-border bg-card transition-colors", isOpen && "border-primary/40", done && "opacity-60")}>
+      <button type="button" onClick={() => setOpen(!isOpen)} className="flex w-full items-center gap-3 p-4 text-left">
+        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold", done ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary")}>
+          {done ? <CheckCircle2 className="h-5 w-5" /> : index + 1}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-bold text-foreground">{clientName || "Cliente"}</div>
+          <div className="text-xs text-muted-foreground">{done ? "Entregue" : shortLabel}</div>
         </div>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-[11px] font-bold text-primary shadow-sm">
-                  {index + 1}
-                </span>
-                <span className="truncate text-base font-bold tracking-tight text-foreground">{clientName || "Cliente"}</span>
-              </div>
-              <div className="mt-2 flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                <p className="text-xs leading-relaxed text-muted-foreground">{address || "Endereço não informado"}</p>
-              </div>
-            </div>
-            <div className="text-right">
-               <div className="flex items-center justify-end gap-2">
-                 {visiblePaymentMethod === "pix" && (
-                   <button
-                     type="button"
-                     aria-label="Gerar QR Code Pix"
-                     title="Gerar QR Code Pix"
-                     onClick={() => {
-                       if (!fees?.pixKey || !fees?.pixName || !fees?.pixCity) return toast.error("Cadastre a chave Pix em Configurações");
-                       setPixOpen(true);
-                     }}
-                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-400"
-                   >
-                     <QrCode className="h-5 w-5" />
-                   </button>
-                 )}
-                 <div className="num font-display text-2xl font-bold tracking-tight text-foreground">{brl(amount)}</div>
-               </div>
-               {pixOpen && fees && (
-                 <PixQrDialog open={pixOpen} onClose={() => setPixOpen(false)} amount={amount} clientName={clientName}
-                   pixKey={fees.pixKey} pixName={fees.pixName} pixCity={fees.pixCity} />
-               )}
-              
-              <DropdownMenu>
-                <DropdownMenuTrigger className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground outline-none transition hover:text-primary">
-                  {payLabel}
-                  <ChevronDown className="h-3 w-3" />
-                </DropdownMenuTrigger>
+        <div className="num font-display text-base font-bold text-foreground">{brl(amount)}</div>
+        <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
+      </button>
 
-                <DropdownMenuContent align="end" className="w-56 rounded-lg border-border bg-popover p-1 shadow-card">
-                  <div className="px-2.5 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Alterar Pagamento</div>
-                  {(["pix", "cartao"] as PaymentMethod[]).map((m) => (
-                    <DropdownMenuItem
-                      key={m}
-                      onClick={() => onUpdatePayment?.(m)}
-                      className="cursor-pointer rounded-lg py-2.5 text-xs font-medium text-popover-foreground transition-colors focus:bg-accent focus:text-accent-foreground"
-                    >
-                      <div className="flex items-center gap-3">
-                        {m === 'pix' && <span className="flex h-5 w-5 items-center justify-center rounded bg-emerald-500/10 text-[10px]">📱</span>}
-                        {m === 'cartao' && <span className="flex h-5 w-5 items-center justify-center rounded bg-primary/10 text-[10px]">💳</span>}
-                        {PAYMENT_LABELS[m]}
-                      </div>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+      {isOpen && (
+        <div className="space-y-5 border-t border-border p-4 sm:p-5">
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+            <p className="text-sm leading-relaxed text-muted-foreground">{address || "Endereço não informado"}</p>
           </div>
 
-          {visiblePaymentMethod === "cartao" && (
-            <div className="mt-5 overflow-hidden rounded-lg border border-border bg-muted p-4">
-              <Label className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                {installments ? `Parcelas: ${installments}x` : "Configurar Parcelamento"}
-              </Label>
-              <Select
-                value={installments ? String(installments) : undefined}
-                onValueChange={(v) => onUpdateInstallments?.(Number(v))}
-              >
-                <SelectTrigger className="mt-3 h-11 rounded-lg border-border bg-background text-foreground focus:ring-primary/30">
-                  <SelectValue placeholder="Selecione o total a cobrar" />
-                </SelectTrigger>
-                <SelectContent className="rounded-lg border-border bg-popover text-popover-foreground">
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((parcela) => {
-                    const totalComTaxa = calculateCreditCharge(amount, parcela, fees as unknown as Record<string, unknown>).charge;
-                    const label = parcela === 1 ? "À vista" : `${parcela}x`;
-                    return (
-                      <SelectItem
-                        key={parcela}
-                        value={String(parcela)}
-                        className="text-xs focus:bg-accent focus:text-accent-foreground"
-                      >
-                        {label}: {brl(totalComTaxa)}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Valor a cobrar</p>
+            <p className="num font-display text-3xl font-bold text-foreground">{brl(amount)}</p>
+          </div>
+
+          {!done && (
+            <>
+              <div>
+                <p className="mb-2 text-xs font-semibold text-muted-foreground">Forma de pagamento</p>
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+                  {(["pix", "cartao"] as PaymentMethod[]).map((m) => (
+                    <button key={m} type="button" onClick={() => onUpdatePayment?.(m)}
+                      className={cn("flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition",
+                        method === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+                      {m === "pix" ? <QrCode className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
+                      {m === "pix" ? "Pix" : "Crédito"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {method === "pix" && (
+                <button type="button"
+                  onClick={() => {
+                    if (!fees?.pixKey || !fees?.pixName || !fees?.pixCity) return toast.error("Cadastre a chave Pix em Configurações");
+                    setPixOpen(true);
+                  }}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted">
+                  <QrCode className="h-4 w-4" /> Mostrar QR Code Pix
+                </button>
+              )}
+
+              {method === "cartao" && (
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">Número de parcelas</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => {
+                      const charge = calculateCreditCharge(amount, n, fees as unknown as Record<string, unknown>).charge;
+                      const sel = installments === n;
+                      return (
+                        <button key={n} type="button" onClick={() => onUpdateInstallments?.(n)}
+                          className={cn("rounded-xl border px-1 py-2 text-center transition",
+                            sel ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:border-primary/40")}>
+                          <div className="text-sm font-bold">{n}x</div>
+                          <div className="num text-[11px] text-muted-foreground">{brl(charge / n)}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-            <div className="flex items-center gap-2">
-              <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 text-[10px] font-bold uppercase tracking-widest text-emerald-500 transition-all hover:bg-emerald-500/10 active:scale-95 shadow-sm shadow-emerald-500/5">
-                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-              </a>
-              <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-4 text-[10px] font-bold uppercase tracking-widest text-primary transition-all hover:bg-primary/10 active:scale-95 shadow-sm shadow-primary/5">
-                <ExternalLink className="h-3.5 w-3.5" /> Maps
-              </a>
-            </div>
+          <div className="flex items-center gap-3 pt-1">
+            <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <MessageCircle className="h-5 w-5" />
+            </a>
+            <a href={mapsLink(address)} target="_blank" rel="noopener noreferrer" aria-label="Maps"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-muted text-primary">
+              <Navigation className="h-5 w-5" />
+            </a>
             {onToggleDone && (
-              <Button onClick={onToggleDone}
-                className="h-9 rounded-lg px-6 text-[10px] font-bold uppercase tracking-widest shadow-sm">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Entregue
-              </Button>
+              <button type="button" onClick={handleDone}
+                className={cn("flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition",
+                  done ? "border border-border text-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90")}>
+                <CheckCircle2 className="h-5 w-5" /> {done ? "Desfazer entrega" : "Marcar como entregue"}
+              </button>
             )}
           </div>
-        </>
+        </div>
+      )}
+
+      {pixOpen && fees && (
+        <PixQrDialog open={pixOpen} onClose={() => setPixOpen(false)} amount={amount} clientName={clientName}
+          pixKey={fees.pixKey} pixName={fees.pixName} pixCity={fees.pixCity} />
       )}
     </div>
   );
