@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { Eye, EyeOff, Loader2, Lock, LogIn, Mail, Phone, ShieldAlert, User, UserPlus } from "lucide-react";
 
-import { AuthCard, AuthLegal, AuthShell } from "@/components/auth/AuthCard";
+import { AuthCard, AuthLegal, AuthPromo, AuthShell } from "@/components/auth/AuthCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const inputClass =
-  "h-12 w-full rounded-none border-0 border-b-2 border-border bg-transparent pl-8 pr-2 text-[15px] text-foreground shadow-none placeholder:text-muted-foreground/50 transition-colors focus-visible:border-primary focus-visible:ring-0 focus-visible:ring-offset-0";
+  "h-12 w-full rounded-2xl border border-border/70 bg-secondary px-4 pl-11 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0";
 
 const labelClass = "text-[13px] font-bold text-foreground";
 
@@ -58,11 +58,21 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<"welcome" | "form">(initialMode ? "form" : "welcome");
   const [error, setError] = useState<string | null>(null);
+  const [isWide, setIsWide] = useState(false);
 
   useEffect(() => {
     if (loading || !session) return;
     navigate({ to: "/", replace: true });
   }, [session, loading, navigate]);
+
+  // Em telas largas a tela de entrada vira duas colunas e abre direto no formulário.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();

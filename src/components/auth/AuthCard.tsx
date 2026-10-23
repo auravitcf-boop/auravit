@@ -111,7 +111,7 @@ export function BrandMark() {
 export function BrandBadge({ children, icon: Icon = ShieldCheck }: { children: ReactNode; icon?: ElementType }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-[11px] font-semibold text-primary">
-      <Icon className="h-3.5 h-3.5 w-3.5" />
+      <Icon className="h-3.5 w-3.5" />
       {children}
     </span>
   );
