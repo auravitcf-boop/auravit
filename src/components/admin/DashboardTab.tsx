@@ -160,19 +160,10 @@ export function DashboardTab() {
   ].filter(Boolean) as { icon: any; tone: string; title: string; desc: string; to: string }[];
 
   const recent = [...orders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
-  const monthLabel = now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0 space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm text-muted-foreground">Olá!</p>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Resumo do desempenho da sua loja este mês.</p>
-          </div>
-          <span className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium capitalize text-foreground">{monthLabel}</span>
-        </header>
 
         <section className="grid gap-4 md:grid-cols-3">
           <Kpi icon={TrendingUp} label="Receita bruta" value={brl(revenue)} trend={trendPct(revenue, prevRevenue)} spark={revDaily} />
@@ -197,8 +188,6 @@ export function DashboardTab() {
 
       <aside className="min-w-0 space-y-6">
         <div className="hidden xl:block">
-          <h2 className="font-display text-2xl font-bold text-foreground">Central de atenção</h2>
-          <p className="mb-4 text-sm text-muted-foreground">Tudo o que precisa da sua atenção.</p>
           <AttentionCard alerts={alerts} />
         </div>
 
