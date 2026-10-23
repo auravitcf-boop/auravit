@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { 
-  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Shield, Trash2, Truck, UserCog, X,
+  Archive, ArchiveRestore, CalendarDays, Check, Copy, Eye, EyeOff, Loader2, Plus, RefreshCw, Search, Shield, Trash2, Truck, UserCog, X,
   CreditCard, QrCode, Receipt, Banknote, Landmark
 } from "lucide-react";
 import { toast } from "sonner";
@@ -176,7 +176,7 @@ export function RoutesTab() {
     const finished = r.status === "completed";
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => {
+        <Button size="sm" variant="ghost" className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => {
           const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
           navigator.clipboard.writeText(url);
           toast.success("Link da rota copiado!");
@@ -184,12 +184,12 @@ export function RoutesTab() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Segurança do link"><Shield className="h-3.5 w-3.5" /></Button>
+            <Button size="sm" variant="ghost" className="h-8 w-8 rounded-full border border-border/60 bg-secondary/50 p-0 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Segurança do link"><Shield className="h-3.5 w-3.5" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 rounded-md border border-border bg-popover">
             <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Segurança do Link</DropdownMenuLabel>
             <DropdownMenuSeparator className="mx-1 bg-border" />
-            <DropdownMenuItem className="rounded-md text-xs text-rose-400 focus:bg-accent focus:text-rose-300" onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}>
+            <DropdownMenuItem className="rounded-md text-xs text-destructive focus:bg-accent" onClick={() => updateSecurity.mutate({ id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: r.expiresAt ?? null })}>
               <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
             </DropdownMenuItem>
             <div className="px-2 py-2">
@@ -209,187 +209,208 @@ export function RoutesTab() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button size="sm" variant="ghost" disabled={finished} title={finished ? "Rota finalizada" : undefined} className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40" onClick={() => release.mutate({ id: r.id, released: !r.released })}>
+        <Button size="sm" variant="ghost" disabled={finished} title={finished ? "Rota finalizada" : undefined} className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40" onClick={() => release.mutate({ id: r.id, released: !r.released })}>
           {release.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : r.released ? <><EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear</> : <><Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar</>}
         </Button>
-        {finished && <Button size="sm" variant="ghost" className="h-8 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300" onClick={() => archive.mutate({ id: r.id, archived: true })}><Archive className="mr-1.5 h-3.5 w-3.5" /> Arquivar</Button>}
-        <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
-        <Button size="sm" variant="ghost" className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>{open ? "Ocultar" : "Ver entregas"}</Button>
-        <Button size="sm" variant="ghost" className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => { if (confirm("Excluir esta rota?")) remove.mutate(r.id); }} aria-label="Excluir rota"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+        {finished && <Button size="sm" variant="ghost" className="h-8 rounded-md border border-primary/40 bg-primary/10 px-2.5 text-[11px] text-primary hover:bg-primary/20" onClick={() => archive.mutate({ id: r.id, archived: true })}><Archive className="mr-1.5 h-3.5 w-3.5" /> Arquivar</Button>}
+        <Button size="sm" variant="ghost" className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => openEdit(r.id)}>Editar</Button>
+        <Button size="sm" variant="ghost" className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setExpanded(open ? null : r.id)}>{open ? "Ocultar" : "Ver entregas"}</Button>
+        <Button size="sm" variant="ghost" className="h-8 w-8 rounded-full border border-border/60 bg-secondary/50 p-0 text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => { if (confirm("Excluir esta rota?")) remove.mutate(r.id); }} aria-label="Excluir rota"><Trash2 className="h-4 w-4 text-destructive" /></Button>
       </div>
     );
   };
 
+  const todayIso = today();
+  const allStops = activeRoutes.flatMap((r) => r.stops);
+  const stats = [
+    { label: "Rotas de hoje", value: activeRoutes.filter((r) => r.routeDate === todayIso).length, icon: CalendarDays },
+    { label: "Entregas pendentes", value: allStops.filter((s) => !s.done).length, icon: Truck },
+    { label: "Rotas liberadas", value: activeRoutes.filter((r) => r.released && r.status !== "completed").length, icon: Eye },
+    { label: "Concluídas", value: activeRoutes.filter((r) => r.status === "completed").length, icon: Check },
+  ];
+  const [orderQuery, setOrderQuery] = useState("");
+  const visibleCandidates = candidateOrders.filter((o) => {
+    if (stops.some((s) => s.orderId === o.id)) return false;
+    const q = orderQuery.trim().toLowerCase();
+    return !q || o.clientName.toLowerCase().includes(q) || (o.deliveryNeighborhood ?? "").toLowerCase().includes(q);
+  });
+  const stopsTotal = stops.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const initialsOf = (n?: string | null) => (n ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "?";
+  const fieldCls = "h-12 rounded-2xl border-border/60 bg-secondary/60 text-sm font-semibold text-foreground focus:ring-2 focus:ring-primary/20";
+  const blockTitle = (n: number, title: string, hint: string) => (
+    <div className="mb-4 flex items-center gap-3">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{n}</span>
+      <div>
+        <h4 className="text-sm font-bold text-foreground">{title}</h4>
+        <p className="text-[11px] text-muted-foreground">{hint}</p>
+      </div>
+    </div>
+  );
+
   return (
-
-
-    <div className="space-y-8">
-      <section className="border-b border-border/40 pb-7 pt-1 sm:pb-8 sm:pt-3">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0 space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Rotas de Entrega
-              </h1>
-              <div className="flex shrink-0 items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-500">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                Sistema Online
-              </div>
-            </div>
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Crie, libere e acompanhe todas as rotas de entrega. Monte a jornada dos entregadores e compartilhe links de acompanhamento.
-            </p>
-          </div>
-
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <DelivererManager deliverers={deliverers} />
-            <Button onClick={openNew} className="h-11 w-full rounded-xl border-none bg-primary px-7 font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" /> Nova rota
-            </Button>
-          </div>
+    <div className="space-y-6">
+      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Rotas de Entrega</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Monte, libere e acompanhe as rotas dos entregadores.</p>
+        </div>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <DelivererManager deliverers={deliverers} />
+          <Button onClick={openNew} className="h-11 w-full rounded-full px-7 font-bold sm:w-auto">
+            <Plus className="mr-2 h-4 w-4" /> Nova rota
+          </Button>
         </div>
       </section>
 
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="glass-surface flex items-center gap-3 rounded-[22px] p-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><s.icon className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] text-muted-foreground">{s.label}</p>
+              <p className="num font-display text-2xl font-bold text-foreground">{s.value}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
       {editing && (
-        <div className="bg-card/50 backdrop-blur-xl border border-border/40 space-y-8 rounded-2xl p-5 sm:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
-          <div className="flex items-center justify-between border-b border-border/40 pb-6">
-            <h3 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Truck className="h-5 w-5" />
-              </div>
-              Configuração da Rota
-            </h3>
-            <Button variant="ghost" size="icon" onClick={() => setEditing(null)} className="rounded-xl hover:bg-muted/50">
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-
-          <div className="grid gap-5 sm:gap-8 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Entregador Responsável</Label>
-              <select className={cn(selectCls, "h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20")} value={delivererId} onChange={(e) => setDelivererId(e.target.value)}>
-                <option value="">Selecione…</option>
-                {activeDeliverers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Nome da Rota</Label>
-              <Input className="h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Rota Sul - Manhã" />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Data Prevista</Label>
-              <Input className="h-12 bg-card border-border/60 rounded-xl font-bold shadow-sm transition-all focus:ring-2 focus:ring-primary/20" type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="group relative overflow-hidden rounded-xl border border-border/40 bg-card p-5 flex items-center justify-between transition-all hover:border-primary/20">
-            <div className="flex items-center gap-4">
-              <div className={cn(
-                "h-10 w-10 rounded-xl flex items-center justify-center transition-all",
-                released ? "bg-emerald-500/10 text-emerald-500" : "bg-muted/30 text-muted-foreground/40"
-              )}>
-                <Shield className="h-5 w-5" />
-              </div>
+        <div className="glass-strong relative overflow-hidden rounded-[28px] animate-in fade-in zoom-in-95 duration-300">
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+          <div className="relative flex items-center justify-between border-b border-border/50 px-5 py-4 sm:px-7">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Truck className="h-5 w-5" /></span>
               <div>
-                <span className="text-sm font-bold text-foreground block">Liberar Rota</span>
-                <p className="text-[10px] font-medium text-muted-foreground/60">Disponibilizar acesso imediato para o entregador</p>
+                <h3 className="font-display text-lg font-bold text-foreground">{editing.id ? "Editar rota" : "Nova rota"}</h3>
+                <p className="text-[11px] text-muted-foreground">Preencha os dados, escolha os pedidos e finalize.</p>
               </div>
             </div>
-            <Switch checked={released} onCheckedChange={setReleased} />
+            <Button variant="ghost" size="icon" onClick={() => setEditing(null)} className="rounded-full" aria-label="Fechar"><X className="h-5 w-5" /></Button>
           </div>
 
-          <div className="space-y-6">
-            <div className="flex items-center justify-between border-b border-border/40 pb-4">
-              <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">Entregas da Rota</h3>
-              <Button size="sm" className="h-9 px-4 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all" variant="outline" onClick={addManualStop}>
-                <Plus className="mr-1.5 h-3.5 w-3.5" /> Entrega Manual
+          <div className="relative space-y-6 p-5 sm:p-7">
+            <section className="glass-surface rounded-[22px] p-5">
+              {blockTitle(1, "Dados da rota", "Quem entrega, nome e data prevista")}
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">Entregador</Label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                      {initialsOf(activeDeliverers.find((d) => d.id === delivererId)?.name)}
+                    </span>
+                    <select className={cn(selectCls, fieldCls, "w-full pl-12")} value={delivererId} onChange={(e) => setDelivererId(e.target.value)}>
+                      <option value="">Selecione…</option>
+                      {activeDeliverers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">Nome da rota</Label>
+                  <Input className={fieldCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Rota Sul - Manhã" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">Data prevista</Label>
+                  <Input className={fieldCls} type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
+                </div>
+              </div>
+              <label className={cn("mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition", released ? "border-primary/50 bg-primary/10" : "border-border/60 bg-secondary/40")}>
+                <div className="flex items-center gap-3">
+                  <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", released ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>
+                    {released ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-foreground">{released ? "Rota liberada" : "Liberar rota"}</p>
+                    <p className="text-[11px] text-muted-foreground">O entregador só consegue abrir a rota pelo link quando estiver liberada.</p>
+                  </div>
+                </div>
+                <Switch checked={released} onCheckedChange={setReleased} />
+              </label>
+            </section>
+
+            <section className="glass-surface rounded-[22px] p-5">
+              {blockTitle(2, "Pedidos em aberto", "Toque em um pedido para incluir na rota")}
+              <div className="relative mb-3">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={orderQuery} onChange={(e) => setOrderQuery(e.target.value)} placeholder="Buscar por cliente ou bairro…" className="h-10 rounded-full border-border/60 bg-secondary/60 pl-10 text-sm" />
+              </div>
+              <div className="custom-scrollbar grid max-h-72 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleCandidates.map((o) => (
+                  <button key={o.id} type="button" onClick={() => addOrderStop(o)}
+                    className="group flex items-center gap-3 rounded-2xl border border-border/50 bg-secondary/40 p-3 text-left transition hover:border-primary/50 hover:bg-primary/10">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-foreground">{initialsOf(o.clientName)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold text-foreground">{o.clientName}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">
+                        {o.deliveryNeighborhood || new Date(o.createdAt).toLocaleDateString("pt-BR")}
+                        {o.paymentMethod ? ` · ${PAYMENT_LABELS[o.paymentMethod] ?? o.paymentMethod}` : ""}
+                      </span>
+                    </span>
+                    <span className="text-right">
+                      <span className="num block text-[12px] font-bold text-foreground">{brl(o.total)}</span>
+                      <Plus className="ml-auto mt-0.5 h-4 w-4 text-primary opacity-60 group-hover:opacity-100" />
+                    </span>
+                  </button>
+                ))}
+                {visibleCandidates.length === 0 && (
+                  <p className="col-span-full py-6 text-center text-xs text-muted-foreground">Nenhum pedido em aberto disponível.</p>
+                )}
+              </div>
+            </section>
+
+            <section className="glass-surface rounded-[22px] p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                {blockTitle(3, `Entregas da rota (${stops.length})`, "Confira cliente, endereço, valor e pagamento")}
+                <Button size="sm" variant="outline" onClick={addManualStop} className="rounded-full">
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Entrega manual
+                </Button>
+              </div>
+              <ol className="space-y-3">
+                {stops.map((s, i) => (
+                  <li key={i} className="relative rounded-2xl border border-border/50 bg-secondary/30 p-4 pl-14 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <span className="absolute left-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <Input className={fieldCls} value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" aria-label="Cliente" />
+                      <Input className={fieldCls} value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" aria-label="WhatsApp" />
+                    </div>
+                    <Input className={cn(fieldCls, "mt-3")} value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" aria-label="Endereço" />
+                    <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
+                      <Input className={cn(fieldCls, "num")} type="number" step="0.01" value={s.amount} onChange={(e) => patchStop(i, { amount: Number(e.target.value) })} placeholder="Valor" aria-label="Valor" />
+                      <select className={cn(selectCls, fieldCls)} value={s.paymentMethod ?? ""} aria-label="Pagamento"
+                        onChange={(e) => patchStop(i, { paymentMethod: (e.target.value || null) as PaymentMethod | null })}>
+                        <option value="">Pagamento…</option>
+                        <option value="pix">Pix</option>
+                        <option value="cartao">Crédito</option>
+                      </select>
+                      <Button variant="ghost" size="icon" onClick={() => removeStop(i)} className="h-12 w-12 rounded-2xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label="Remover entrega">
+                        <Trash2 className="h-5 w-5" />
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {stops.length === 0 && (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-10 text-center">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary"><Truck className="h-7 w-7" /></span>
+                  <p className="mt-3 text-sm font-semibold text-foreground">Nenhuma entrega ainda</p>
+                  <p className="mt-1 max-w-xs text-xs text-muted-foreground">Escolha pedidos em aberto acima ou adicione uma entrega manual.</p>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t border-border/50 bg-popover/90 px-5 py-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div className="text-sm">
+              <span className="font-bold text-foreground">{stops.length} entrega(s)</span>
+              <span className="text-muted-foreground"> · a receber </span>
+              <span className="num font-bold text-primary">{brl(stopsTotal)}</span>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="ghost" onClick={() => setEditing(null)} className="h-11 flex-1 rounded-full px-6 sm:flex-none">Descartar</Button>
+              <Button onClick={submit} disabled={save.isPending} className="h-11 flex-1 rounded-full px-8 font-bold sm:flex-none">
+                {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+                {editing?.id ? "Salvar alterações" : "Finalizar rota"}
               </Button>
             </div>
-
-            <div className="space-y-4">
-              {stops.map((s, i) => (
-                <div key={i} className="group relative overflow-hidden rounded-2xl border border-border/40 bg-muted/5 p-6 transition-all hover:border-border hover:shadow-md animate-in fade-in slide-in-from-right-4 duration-300">
-                  <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Cliente</Label>
-                      <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.clientName} onChange={(e) => patchStop(i, { clientName: e.target.value })} placeholder="Nome do cliente" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">WhatsApp</Label>
-                      <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.whatsapp} onChange={(e) => patchStop(i, { whatsapp: e.target.value })} placeholder="WhatsApp" />
-                    </div>
-                  </div>
-                  <div className="mt-4 space-y-2">
-                    <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Endereço de Entrega</Label>
-                    <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20" value={s.address} onChange={(e) => patchStop(i, { address: e.target.value })} placeholder="Endereço completo" />
-                  </div>
-                  <div className="mt-4 grid gap-4 sm:gap-6 md:grid-cols-3 items-end">
-                    <div className="space-y-2">
-                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Valor (R$)</Label>
-                      <Input className="h-11 bg-card border-border/60 rounded-xl text-sm font-bold transition-all focus:ring-2 focus:ring-primary/20 num" type="number" step="0.01" value={s.amount}
-                        onChange={(e) => patchStop(i, { amount: Number(e.target.value) })} placeholder="0,00" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Pagamento</Label>
-                      <select className={cn(selectCls, "h-11 bg-card border-border/60 rounded-xl font-bold transition-all focus:ring-2 focus:ring-primary/20")} value={s.paymentMethod ?? ""}
-                        onChange={(e) => patchStop(i, { paymentMethod: (e.target.value || null) as PaymentMethod | null })}>
-                        <option value="">Forma de pagamento…</option>
-                        <option value="pix">📱 Pix</option>
-                        <option value="cartao">💳 Crédito</option>
-                      </select>
-                    </div>
-                    <Button variant="ghost" size="icon" onClick={() => removeStop(i)} className="h-11 w-full md:w-11 rounded-xl text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all border border-transparent hover:border-destructive/20">
-                      <Trash2 className="h-5 w-5" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-              {stops.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-12 rounded-2xl border border-dashed border-border/40 bg-muted/5">
-                  <Truck className="h-10 w-10 text-muted-foreground/20 mb-3" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Nenhuma entrega adicionada</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-6 pt-4 border-t border-border/20">
-            <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-primary" />
-              Importar Pedidos em Aberto
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
-              {candidateOrders.map((o) => (
-                <button key={o.id} onClick={() => addOrderStop(o)}
-                  className="group flex flex-col items-start gap-2 rounded-xl border border-border/40 bg-card p-4 text-left transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-md">
-                  <div className="w-full flex justify-between items-start">
-                    <span className="text-[11px] font-bold text-foreground tracking-tight truncate max-w-[120px]">{o.clientName}</span>
-                    <span className="num text-[11px] font-bold text-primary">{brl(o.total)}</span>
-                  </div>
-                  <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40 group-hover:text-muted-foreground/60 transition-colors">
-                    {new Date(o.createdAt).toLocaleDateString("pt-BR")}
-                  </div>
-                </button>
-              ))}
-              {candidateOrders.length === 0 && (
-                <div className="col-span-full py-6 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-                  Nenhum pedido disponível
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 pt-6 border-t border-border/40 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6 sm:pt-8">
-            <Button variant="ghost" onClick={() => setEditing(null)} className="h-11 px-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted/50 rounded-xl transition-all">
-              Descartar
-            </Button>
-            <Button onClick={submit} disabled={save.isPending} className="h-11 px-12 bg-primary hover:bg-primary/90 text-white font-bold text-[10px] uppercase tracking-[0.2em] rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95 border-none">
-              {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-              {editing?.id ? "Salvar Alterações" : "Finalizar Rota"}
-            </Button>
           </div>
         </div>
       )}
@@ -397,41 +418,49 @@ export function RoutesTab() {
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
       ) : activeRoutes.length === 0 && archivedRoutes.length === 0 ? (
-        <div className="bg-card border border-border rounded-lg p-10 text-center">
-          <Truck className="mx-auto h-8 w-8 text-muted-foreground" />
+        <div className="glass-surface rounded-[24px] p-10 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary"><Truck className="h-7 w-7" /></span>
           <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-4 xl:grid-cols-2">
           {activeRoutes.map((r) => {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
+            const doneN = r.stops.filter((s) => s.done).length;
+            const pct = r.stops.length ? Math.round((doneN / r.stops.length) * 100) : 0;
             const open = expanded === r.id;
             const finished = r.status === "completed";
             return (
-              <div key={r.id} className="bg-card border border-border/50 rounded-lg p-5 shadow-sm transition-all hover:border-primary/20">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-base font-semibold text-foreground">{r.name}</span>
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        finished
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : r.released
-                            ? "bg-primary/10 text-primary"
-                            : "bg-amber-500/10 text-amber-400"}`}>
-                        {finished ? "Finalizada" : r.released ? "Liberada" : "Bloqueada"}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1"><Truck className="h-3.5 w-3.5" /> {r.delivererName ?? "—"}</span>
-                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}</span>
-                      <span>{r.stops.length} entrega(s)</span>
-                      <span className="tabular-nums">A cobrar: {brl(total)}</span>
+              <div key={r.id} className={cn("glass-surface rounded-[24px] p-5 transition hover:border-primary/30", open && "xl:col-span-2")}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-foreground">{initialsOf(r.delivererName)}</span>
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-base font-bold text-foreground">{r.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {r.delivererName ?? "—"} · {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
+                      </p>
                     </div>
                   </div>
-                  {routeActions(r, open)}
+                  <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold",
+                    finished ? "bg-primary text-primary-foreground" : r.released ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground")}>
+                    <span className={cn("h-1.5 w-1.5 rounded-full", finished ? "bg-primary-foreground" : r.released ? "bg-primary" : "bg-muted-foreground")} />
+                    {finished ? "Concluída" : r.released ? "Liberada" : "Bloqueada"}
+                  </span>
                 </div>
+
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{doneN}/{r.stops.length} entregas</span>
+                    <span className="num font-semibold text-foreground">A cobrar {brl(total)}</span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
+                    <div className="h-full rounded-full brand-gradient transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+
+                <div className="mt-4 border-t border-border/50 pt-4">{routeActions(r, open)}</div>
 
                 {open && (
                   <div className="mt-4 space-y-3">
@@ -449,7 +478,7 @@ export function RoutesTab() {
       )}
 
       {archivedRoutes.length > 0 && (
-        <div className="rounded-lg border border-border/50 bg-card/60">
+        <div className="glass-surface overflow-hidden rounded-[24px]">
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
@@ -482,7 +511,7 @@ export function RoutesTab() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 rounded-md border border-border/60 bg-muted/10 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                        className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
                         onClick={() => archive.mutate({ id: r.id, archived: false })}
                       >
                         <ArchiveRestore className="mr-1.5 h-3.5 w-3.5" /> Desarquivar
@@ -490,7 +519,7 @@ export function RoutesTab() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 w-8 rounded-md border border-border/60 bg-muted/10 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
+                        className="h-8 w-8 rounded-full border border-border/60 bg-secondary/50 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
                         onClick={() => { if (confirm("Excluir esta rota?")) remove.mutate(r.id); }}
                         aria-label="Excluir rota"
                       >
