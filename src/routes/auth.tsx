@@ -244,10 +244,12 @@ function AuthPage() {
           </div>
         </form>
 
-        <AuthLegal>
-          Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
-          <span className="font-semibold text-primary">LGPD</span>.
-        </AuthLegal>
+        {!isWide && (
+          <AuthLegal>
+            Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
+            <span className="font-semibold text-primary">LGPD</span>.
+          </AuthLegal>
+        )}
         </>)}
       </AuthCard>
     </AuthShell>
