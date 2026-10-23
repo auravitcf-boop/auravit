@@ -123,11 +123,11 @@ function Section({ title, description, children, className }: { title: string; d
     );
   }
   return (
-    <section className={cn("glass-surface rounded-3xl border border-border/60 p-5 sm:p-7 space-y-6", className)}>
+    <section className={cn("min-w-0 space-y-4", className)}>
       <div className="flex items-center gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
+        <span className="sr-only">{n}</span>
         <div>
-          <h3 className="font-display text-base font-bold text-foreground sm:text-lg">{title}</h3>
+          <h3 className="font-display text-lg font-bold text-foreground sm:text-xl">{n}. {title}</h3>
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
       </div>
@@ -877,20 +877,20 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-6xl p-0 overflow-hidden w-[calc(100vw-1.5rem)] sm:w-[95vw] h-[92svh] max-h-[900px]">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh]">
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DialogHeader className="shrink-0 z-10 border-b border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-3 pr-8 sm:items-center">
               <div className="min-w-0">
                 <DialogTitle className="font-display text-lg text-foreground sm:text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
-                <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">Configure os detalhes da venda e logística de entrega</p>
+                <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">Selecione os produtos, informe o cliente e finalize o pedido</p>
               </div>
             </div>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
-            <div className="mx-auto grid max-w-6xl gap-6 text-foreground">
-              <div className="min-w-0 space-y-6">
+            <div className="mx-auto grid max-w-[1320px] gap-6 text-foreground">
+              <div className="min-w-0 space-y-8">
                 {(
                   <div className="space-y-6 ">
                     <Section title="Produtos">
@@ -905,22 +905,6 @@ function OrderFormDialog({
 
                 {(
                   <div className="space-y-6 ">
-                    {!isEdit && (
-                      <div className="rounded-xl border border-border bg-card p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
-                              <Link className="h-5 w-5" />
-                            </div>
-                            <div>
-                              <div className="text-sm font-bold text-foreground">Pedido por Link</div>
-                              <div className="text-[10px] text-muted-foreground">Enviar para o cliente preencher dados e pagar</div>
-                            </div>
-                          </div>
-                          <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
-                        </div>
-                      </div>
-                    )}
                     <Section title="Cliente">
                       {createViaLink && (
                         <div className="rounded-lg bg-primary/10 p-4 text-[11px] leading-relaxed text-primary border border-primary/20 mb-2">
@@ -981,6 +965,7 @@ function OrderFormDialog({
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-base font-bold text-foreground">{clientName}</div>
                               {cpf && <div className="text-xs text-muted-foreground">CPF {cpf}</div>}
+                              {(() => { const c = clients.find((x) => x.id === clientId); return c?.createdAt ? <div className="text-xs text-muted-foreground">Cliente desde {new Date(c.createdAt).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })}</div> : null; })()}
                             </div>
                             <div className="flex items-center gap-2">
                               <Phone className="h-4 w-4 text-muted-foreground" />
@@ -992,7 +977,7 @@ function OrderFormDialog({
                             <Button variant="outline" onClick={clearSelectedClient} className="rounded-xl border-border">Alterar cliente <ChevronRight className="ml-1 h-4 w-4" /></Button>
                           </div>
                         ) : (
-                          <details className="group/new-client" open={!q.trim()}>
+                          <details className="group/new-client">
                             <summary className="flex items-center justify-between p-4 bg-secondary/20 border border-border rounded-xl cursor-pointer hover:bg-secondary/40 list-none transition-all">
                               <div className="flex items-center gap-3">
                                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -1032,11 +1017,22 @@ function OrderFormDialog({
                         )}
                       </div>
                     </Section>
+                    {!isEdit && (
+                      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/40 px-4 py-2.5">
+                        <span className="flex items-center gap-2.5 text-sm">
+                          <Link className="h-4 w-4 text-primary" />
+                          <span className="font-semibold text-foreground">Pedido por link</span>
+                          <span className="hidden text-xs text-muted-foreground sm:inline">· o cliente preenche os dados</span>
+                        </span>
+                        <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
+                      </label>
+                    )}
                   </div>
                 )}
 
+                <div className="grid gap-8 lg:grid-cols-2">
                 {(
-                  <div className="space-y-6 ">
+                  <div className="min-w-0 space-y-6">
                     <Section title="Entrega">
                       <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
@@ -1045,6 +1041,7 @@ function OrderFormDialog({
                             <Bike className={cn("mb-2 h-8 w-8", deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground")} />
                             <span className="text-base font-bold text-foreground">Motoboy</span>
                             <span className={cn("text-xs", deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground")}>Entrega no mesmo dia</span>
+                            <span className="mt-2 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">Mais rápido</span>
                           </button>
                           <button type="button" onClick={() => setDeliveryType("standard")} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all", deliveryType === "standard" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
                             {deliveryType === "standard" && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
@@ -1188,9 +1185,37 @@ function OrderFormDialog({
                 )}
 
                 {(
-                  <div className="space-y-6 ">
+                  <div className="min-w-0 space-y-6">
                     <Section title="Pagamento">
                       <div className="space-y-6">
+                        {!createViaLink && (
+                          <div className="space-y-3">
+                            <div className="grid grid-cols-3 gap-2">
+                              {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard],["dinheiro","Dinheiro","Pagamento na entrega",Banknote]] as const).map(([method,label,sub,Icon]) => (
+                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                                  {paymentMethod === method && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
+                                  <Icon className={cn("mb-2 h-7 w-7", paymentMethod === method ? "text-primary" : "text-muted-foreground")} />
+                                  <span className="text-sm font-bold text-foreground">{label}</span>
+                                  <span className={cn("text-xs", paymentMethod === method ? "text-primary" : "text-muted-foreground")}>{sub}</span>
+                                </button>
+                              ))}
+                            </div>
+                            {paymentMethod === "cartao" && (
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
+                                  const charge = calculateCreditCharge(totals.total, count, appSettings as unknown as Record<string, unknown>).charge;
+                                  return (
+                                    <Button key={count} type="button" variant={installments === count ? "default" : "outline"} className="h-auto flex-col py-2" onClick={() => setInstallments(count)}>
+                                      <span>{count}x de {brl(charge / count)}</span>
+                                      <span className="text-[9px] opacity-70">Cobrar {brl(charge)}</span>
+                                    </Button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">Subtotal</span>
@@ -1261,35 +1286,6 @@ function OrderFormDialog({
                           />
                         </div>
 
-                        {!createViaLink && (
-                          <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</Label>
-                            <div className="grid grid-cols-3 gap-2">
-                              {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard],["dinheiro","Dinheiro","Pagamento na entrega",Banknote]] as const).map(([method,label,sub,Icon]) => (
-                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
-                                  {paymentMethod === method && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
-                                  <Icon className={cn("mb-2 h-7 w-7", paymentMethod === method ? "text-primary" : "text-muted-foreground")} />
-                                  <span className="text-sm font-bold text-foreground">{label}</span>
-                                  <span className={cn("text-xs", paymentMethod === method ? "text-primary" : "text-muted-foreground")}>{sub}</span>
-                                </button>
-                              ))}
-                            </div>
-                            {paymentMethod === "cartao" && (
-                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
-                                  const charge = calculateCreditCharge(totals.total, count, appSettings as unknown as Record<string, unknown>).charge;
-                                  return (
-                                    <Button key={count} type="button" variant={installments === count ? "default" : "outline"} className="h-auto flex-col py-2" onClick={() => setInstallments(count)}>
-                                      <span>{count}x de {brl(charge / count)}</span>
-                                      <span className="text-[9px] opacity-70">Cobrar {brl(charge)}</span>
-                                    </Button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        )}
-
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status do Pedido</Label>
@@ -1318,6 +1314,7 @@ function OrderFormDialog({
                     </Section>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           </div>
