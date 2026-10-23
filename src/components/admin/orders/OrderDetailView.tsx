@@ -280,7 +280,7 @@ export function OrderDetailView({
           </Button>
           <Button variant="outline" disabled={!o.secureToken} onClick={() => void copyLink()} className="gap-2 rounded-xl"><LinkIcon className="h-4 w-4" /> Copiar link</Button>
           <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-xl"><Pencil className="h-4 w-4" /> Editar</Button>
-          <a href={waLink(o.clientPhone || "")} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+          <a href={waLink(o.clientPhone) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </a>
         </div>

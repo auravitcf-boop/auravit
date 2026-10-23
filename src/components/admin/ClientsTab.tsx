@@ -30,7 +30,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { brl, digitsOnly, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, maskPhone, waLink } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations, useDuplicateIgnores, useOrders } from "@/hooks/useDb";
@@ -272,7 +272,7 @@ export function ClientsTab() {
                 <div><p>Último</p><p className={cn("num mt-0.5 text-sm font-semibold", st.last ? "text-foreground" : "text-destructive")}>{st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}</p></div>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <a href={`https://wa.me/55${digitsOnly(c.whatsapp || "")}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-success-foreground hover:opacity-90">
+                <a href={waLink(c.whatsapp) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-primary-foreground hover:opacity-90">
                   <Phone className="h-4 w-4" /> WhatsApp
                 </a>
                 <button onClick={() => setHistoryOf(c)} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-secondary/40 text-sm font-semibold text-foreground hover:bg-secondary">
