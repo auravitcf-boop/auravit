@@ -49,6 +49,7 @@ import { OrderSummaryDialog } from "./OrderSummaryDialog";
 import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
+import { ProductCatalog } from "./orders/ProductCatalog";
 
 
 const STATUSES: OrderStatus[] = [
@@ -1057,7 +1058,11 @@ function OrderFormDialog({
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-center w-full"><ProductPicker products={products} onPick={addProduct} /></div>
+                      <ProductCatalog
+                        products={products}
+                        counts={items.reduce<Record<string, number>>((acc, it) => { acc[it.productId] = (acc[it.productId] ?? 0) + it.quantity; return acc; }, {})}
+                        onPick={addProduct}
+                      />
                     </Section>
                   </div>
                 )}
