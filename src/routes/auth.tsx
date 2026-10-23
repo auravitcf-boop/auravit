@@ -179,7 +179,7 @@ function AuthPage() {
               <button type="button" onClick={() => { setError(null); setView("welcome"); }} aria-label="Voltar" className="auth-btn flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm">
                 <span aria-hidden className="text-lg">←</span>
               </button>
-              <div className="auth-girl h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-primary/25 to-primary-glow/20 ring-2 ring-card shadow-lg">
+              <div className="h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-primary/25 to-primary-glow/20 ring-2 ring-card shadow-lg">
                 <HeroGirl className="mx-auto mt-1 h-28" />
               </div>
             </div>
