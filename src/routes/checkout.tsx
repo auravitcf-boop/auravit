@@ -237,7 +237,7 @@ function CheckoutPage() {
   }, [motoboyAvailable, shippingMethod]);
 
   // Transportadora sempre cobra o frete padrão da loja, em qualquer cidade.
-  const standardShipping = SHIPPING_STANDARD;
+  const standardShipping: number = SHIPPING_STANDARD;
   const shipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
 
   const total = subtotal + shipping;
