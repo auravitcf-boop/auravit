@@ -100,6 +100,11 @@
 }
 
 @layer base {
+  select option,
+  select optgroup {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+  }
   * {
     border-color: var(--border);
   }
