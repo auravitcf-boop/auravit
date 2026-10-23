@@ -65,7 +65,6 @@ export function MonthFolder({
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-bold capitalize text-foreground">{label}</h3>
         </div>
-        <div className="hidden md:block"><DayBars orders={orders} year={y} month={m - 1} /></div>
         <div className="hidden w-20 text-right sm:block">
           <p className="num text-sm font-bold text-foreground">{orders.length}</p>
           <p className="text-[11px] text-muted-foreground">pedidos</p>
