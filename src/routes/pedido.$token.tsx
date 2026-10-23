@@ -169,6 +169,9 @@ function OrderLinkPage() {
   }
 
   const handleConfirm = async () => {
+    if (name.trim().length < 2) return toast.error("Informe seu nome");
+    const phoneDigits = whatsapp.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) return toast.error("Informe um WhatsApp válido com DDD");
     try {
       await confirmOrderLink(token, {
         name, whatsapp, email, cpf, cep, street, number, complement, reference, neighborhood, city, state,
