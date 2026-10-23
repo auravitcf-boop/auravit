@@ -44,9 +44,9 @@ export function AuthCard({ children, aside }: { children: ReactNode; aside?: Rea
 }
 
 /** Painel lateral azul da tela de entrada, usado em telas largas. */
-export function AuthPromo() {
+export function AuthPromo({ girlSrc, className = "" }: { girlSrc?: string; className?: string } = {}) {
   return (
-    <aside className="brand-gradient relative flex flex-col overflow-hidden rounded-[28px] p-7 text-primary-foreground sm:p-9">
+    <aside className={`brand-gradient relative flex ${className}`.trim()} data-promo="" data-y=" flex-col overflow-hidden rounded-[28px] p-7 text-primary-foreground sm:p-9">
       <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
       <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary-foreground/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
