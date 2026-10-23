@@ -124,8 +124,9 @@ function ProductPage() {
     if (!product.available) return;
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
-    c[key] = (c[key] ?? 0) + 1;
+    c[key] = (c[key] ?? 0) + qty;
     cartStorage.set(c);
+    setQty(1);
     setCartOpen(true);
   };
 
@@ -138,62 +139,60 @@ function ProductPage() {
           <ArrowLeft className="h-4 w-4" /> Catálogo
         </Link>
 
-        <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
-          <div className="relative overflow-hidden rounded-lg border border-border bg-muted/20">
-            <div className="aspect-square">
-              <img src={product.image} alt={product.name} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
+        <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
+          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary/15 via-primary/5 to-background">
+            <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(var(--primary)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-2/3 w-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl" />
+            <div className="relative flex aspect-square items-center justify-center p-8 sm:p-12">
+              <img src={product.image} alt={product.name} fetchPriority="high" decoding="async" className="max-h-full max-w-full rounded-2xl object-contain drop-shadow-2xl" />
             </div>
             {!product.available && (
-              <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 -[2px]">
+              <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
                 <span className="rounded-full bg-card/95 px-4 py-1.5 text-xs font-medium">Indisponível</span>
               </div>
             )}
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">{product.category}</span>
-            <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground">{product.description || "Sem descrição."}</p>
+            <span className="w-fit rounded-full bg-primary/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">{product.category}</span>
+            <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl">{product.name}</h1>
+            {product.description && <p className="mt-4 text-base leading-relaxed text-muted-foreground">{product.description}</p>}
 
-            {withAmpoule && (
-              <div className="mt-8">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Escolha uma opção</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <VariantOption active={variant === "box"} onClick={() => setVariant("box")}
-                    label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
-                    price={brl(product.price)} />
-                  <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")}
-                    label="Ampola" price={brl(product.ampoulePrice!)} />
-                </div>
+            {withAmpoule ? (
+              <div className="mt-7 grid grid-cols-2 gap-3">
+                <VariantOption active={variant === "box"} onClick={() => setVariant("box")} icon={Package}
+                  label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
+                  sub={product.unitsPerBox ? `${product.unitsPerBox} ampolas` : "Caixa completa"}
+                  price={brl(product.price)} />
+                <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")} icon={FlaskConical}
+                  label="Ampola" sub="1 ampola" price={brl(product.ampoulePrice!)} />
               </div>
+            ) : (
+              <p className="mt-7 font-display text-4xl font-extrabold tabular-nums text-foreground">{brl(activePrice)}</p>
             )}
 
-            <div className="mt-8 flex items-end justify-between border-t border-border pt-6">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Preço</p>
-                <p className="mt-1 font-display text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground">{brl(activePrice)}</p>
+            <p className="mt-6 text-sm font-medium text-foreground">Quantidade</p>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+              <div className="flex h-14 items-center justify-between rounded-2xl border border-border bg-card px-2 shadow-sm sm:w-40">
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Diminuir" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground hover:bg-muted"><Minus className="h-4 w-4" /></button>
+                <span className="num text-base font-semibold text-foreground">{qty}</span>
+                <button onClick={() => setQty((q) => q + 1)} aria-label="Aumentar" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground hover:bg-muted"><Plus className="h-4 w-4" /></button>
               </div>
               <button onClick={add} disabled={!product.available}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40">
-                <Plus className="h-4 w-4" /> Adicionar
+                className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40">
+                <ShoppingCart className="h-5 w-5" /> Adicionar ao carrinho · {brl(activePrice * qty)}
               </button>
             </div>
 
             {(product.dosesPerUnit > 0 || product.weeksPerDose > 0) && (
-              <ul className="mt-8 grid gap-2 text-sm text-muted-foreground">
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {product.dosesPerUnit > 0 && (
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    Até {product.dosesPerUnit} doses por ampola
-                  </li>
+                  <InfoCard icon={Syringe} title={`Até ${product.dosesPerUnit} doses`} sub="por ampola" />
                 )}
                 {product.weeksPerDose > 0 && (
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    {product.weeksPerDose} semana{product.weeksPerDose > 1 ? "s" : ""} entre doses
-                  </li>
+                  <InfoCard icon={CalendarDays} title={`${product.weeksPerDose} semana${product.weeksPerDose > 1 ? "s" : ""}`} sub="entre doses" />
                 )}
-              </ul>
+              </div>
             )}
           </div>
         </div>
@@ -208,13 +207,27 @@ function ProductPage() {
   );
 }
 
-function VariantOption({ active, onClick, label, price }: { active: boolean; onClick: () => void; label: string; price: string }) {
+function InfoCard({ icon: Icon, title, sub }: { icon: typeof Package; title: string; sub: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card/70 p-4 shadow-sm">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+      <span><span className="block text-sm font-bold text-foreground">{title}</span><span className="block text-sm text-muted-foreground">{sub}</span></span>
+    </div>
+  );
+}
+
+function VariantOption({ active, onClick, label, sub, price, icon: Icon }: { active: boolean; onClick: () => void; label: string; sub: string; price: string; icon: typeof Package }) {
   return (
     <button onClick={onClick}
-      className={`flex flex-col items-start rounded-lg border px-4 py-3 text-left transition ${
-        active ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-background hover:border-primary/30 shadow-sm"}`}>
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <span className="mt-1 font-display text-base font-semibold">{price}</span>
+      className={`relative flex flex-col items-start rounded-2xl border-2 p-4 text-left transition sm:p-5 ${
+        active ? "border-primary bg-card shadow-md" : "border-border bg-card/70 hover:border-primary/30"}`}>
+      <span className={`absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full border-2 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+        {active && <Check className="h-3.5 w-3.5" />}
+      </span>
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+      <span className="mt-3 text-base font-bold text-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{sub}</span>
+      <span className="mt-2 font-display text-xl font-extrabold tabular-nums text-foreground sm:text-2xl">{price}</span>
     </button>
   );
 }
