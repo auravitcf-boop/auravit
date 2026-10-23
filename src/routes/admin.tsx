@@ -9,11 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
-  SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
-  SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
-} from "@/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -101,7 +97,7 @@ function AdminLayout() {
   const pathname = location.pathname.replace(/\/$/, "") || "/admin";
   const tab: Tab = PATH_TAB[pathname] ?? "dashboard";
   const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
@@ -141,11 +137,11 @@ function AdminLayout() {
   };
 
   return (
-    <SidebarProvider>
+    <TooltipProvider delayDuration={150}>
       <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
-        <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} mobileOpen={mobileSidebarOpen} setMobileOpen={setMobileSidebarOpen} />
+        <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} mobileOpen={mobileSidebarOpen} setMobileOpen={setMobileSidebarOpen} />
 
-        <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
+        <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden md:pl-24">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
               <button
@@ -156,8 +152,7 @@ function AdminLayout() {
               >
                 {mobileSidebarOpen ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeft className="h-[18px] w-[18px]" />}
               </button>
-              <SidebarTrigger className="hidden shrink-0 text-muted-foreground transition-colors hover:text-foreground md:flex" />
-              <div className="hidden h-4 w-px shrink-0 bg-border sm:block" />
+
 
               <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
                 <Link to="/admin" className="text-muted-foreground transition hover:text-foreground">ADMIN</Link>
@@ -225,7 +220,7 @@ function AdminLayout() {
           </div>
         </main>
       </div>
-    </SidebarProvider>
+    </TooltipProvider>
   );
 }
 
@@ -251,150 +246,52 @@ function TabCount({ tab }: { tab: Tab }) {
 }
 
 function AdminSidebar({
-  tab, setTab, email, mobileOpen, setMobileOpen,
-}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; email: string; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
-  const { state, isMobile, setOpenMobile } = useSidebar();
-  const collapsed = state === "collapsed" && !isMobile;
+  tab, setTab, onLogout, mobileOpen, setMobileOpen,
+}: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
   const handleSelect = (id: Tab) => {
     setTab(id);
-    if (isMobile) {
-      setOpenMobile(false);
-      setMobileOpen(false);
-    }
+    setMobileOpen(false);
   };
 
-  if (isMobile) {
-    if (!mobileOpen) return null;
-    return (
-      <aside className="sticky top-0 z-40 flex h-screen w-16 shrink-0 flex-col border-r border-border bg-popover">
-        <div className="flex h-16 shrink-0 items-center justify-center border-b border-border">
-          <img src={logoAsset.url} alt="AuraVit" className="h-8 w-8 rounded-lg border border-border" />
-        </div>
-        <nav className="custom-scrollbar flex-1 overflow-y-auto py-3">
-          {NAV.map((g, gi) => (
-            <div key={g.group} className={cn("flex flex-col items-center gap-1.5 py-2", gi > 0 && "border-t border-border/70")}>
-              {g.items.map((item) => {
-                const active = tab === item.id;
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelect(item.id)}
-                    title={item.label}
-                    aria-label={item.label}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
-                      active ? "bg-card text-foreground" : "text-muted-foreground/70 active:bg-card",
-                    )}
-                  >
-                    {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary" />}
-                    <Icon className={NAV_ICON} />
-
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-        <div className="flex h-14 shrink-0 items-center justify-center border-t border-border">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary">
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </div>
-        </div>
-      </aside>
-    );
-  }
+  const pill = (label: string, active: boolean, onClick: () => void, Icon: any) => (
+    <Tooltip key={label}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={label}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200",
+            active
+              ? "bg-primary text-primary-foreground shadow-[0_8px_24px_-6px_color-mix(in_oklab,var(--primary)_75%,transparent)]"
+              : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          )}
+        >
+          <Icon className={NAV_ICON} />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
 
   return (
-    <Sidebar
-      collapsible="icon"
-      className="border-r border-border !bg-popover"
+    <nav
+      aria-label="Menu do painel"
+      className={cn(
+        "glass-strong fixed left-3 top-1/2 z-40 flex max-h-[calc(100dvh-6rem)] w-[68px] -translate-y-1/2 flex-col items-center gap-5 rounded-full px-2 py-4 sm:left-4",
+        mobileOpen ? "flex" : "hidden md:flex",
+      )}
     >
-
-      <SidebarHeader className={cn("border-b border-border bg-popover", collapsed ? "px-2 py-5" : "px-6 py-8")}>
-        <div className={cn("flex items-center", collapsed ? "justify-center gap-0" : "gap-3")}>
-          <img
-            src={logoAsset.url}
-            alt="Auravit"
-            className="h-8 w-8 rounded-lg border border-border"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-              const placeholder = (e.target as HTMLImageElement).nextElementSibling as HTMLElement;
-              if (placeholder) placeholder.style.display = 'flex';
-            }}
-          />
-          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white font-bold">A</div>
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <div className="font-display text-lg font-bold tracking-tight text-foreground">Auravit</div>
-            </div>
-          )}
-        </div>
-      </SidebarHeader>
-
-      <SidebarContent className={cn("custom-scrollbar overflow-y-auto py-6", collapsed ? "px-1" : "px-2")}>
+      <img src={logoAsset.url} alt="Auravit" className="h-11 w-11 shrink-0 rounded-full border border-border bg-card object-contain p-1" />
+      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto">
         {NAV.map((g) => (
-          <SidebarGroup key={g.group} className={cn("p-0", collapsed ? "mb-4" : "mb-6")}>
-            {!collapsed && (
-              <SidebarGroupLabel className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">
-                {g.group}
-              </SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-1.5">
-                {g.items.map((item) => {
-                  const active = tab === item.id;
-                  const Icon = item.icon;
-                  return (
-                    <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton
-                        isActive={active}
-                        tooltip={item.label}
-                        onClick={() => handleSelect(item.id)}
-                        className={cn(
-                          "relative flex h-10 items-center gap-0 rounded-xl !p-0 text-sm font-medium transition-colors duration-200",
-                          collapsed ? "w-10 mx-auto justify-center group-data-[collapsible=icon]:!size-10" : "w-full",
-                          active
-
-                            ? "!bg-card !text-foreground"
-                            : "!text-muted-foreground hover:!bg-card hover:!text-foreground",
-                        )}
-                      >
-                        {active && (
-                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary" />
-                        )}
-
-                        <span className={cn(NAV_ICON_SLOT, !collapsed && "ml-2")}>
-                          <Icon className={cn(NAV_ICON, active ? "text-foreground" : "text-muted-foreground/60")} />
-                        </span>
-                        {!collapsed && <span className="truncate">{item.label}</span>}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-
-
-
-      <SidebarFooter className="border-t border-border p-4 bg-popover">
-        {!collapsed && email && (
-          <div className="flex items-center gap-3 px-2">
-            <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center border border-border">
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-bold text-foreground">Administrador</div>
-              <div className="truncate text-[10px] text-muted-foreground">{email}</div>
-            </div>
+          <div key={g.group} className="flex flex-col items-center gap-2">
+            {g.items.map((item) => pill(item.label, tab === item.id, () => handleSelect(item.id), item.icon))}
           </div>
-        )}
-      </SidebarFooter>
-    </Sidebar>
+        ))}
+      </div>
+      {pill("Sair", false, onLogout, LogOut)}
+    </nav>
   );
 }
