@@ -17,3 +17,4 @@
 - [ ] Validar catálogo, calculadora e navegação após a limpeza.
 - [x] Detalhe do pedido: modelo Recibo
 - [x] Clientes: modelo escolhido (image-165)
+- [ ] Seletor de produtos do Novo Pedido: trocar círculos por cartões quadrados (mockup antes de aplicar).
