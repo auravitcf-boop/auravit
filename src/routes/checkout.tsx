@@ -406,6 +406,7 @@ function CheckoutPage() {
         clientPhone: parsed.data.phone,
         discountType: "none",
         discountValue: 0,
+        couponCode: coupon?.code ?? null,
         deliveryFee: shipping,
         notes: "",
         status: "confirmed",
@@ -450,6 +451,7 @@ function CheckoutPage() {
           .replace(/{lista_de_itens}/g, lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"))
           .replace(/{subtotal}/g, brl(subtotal))
           .replace(/{frete}/g, brl(shipping))
+          .replace(/{cupom}/g, coupon ? `${coupon.code}${couponDiscount > 0 ? ` (- ${brl(couponDiscount)})` : " (frete grátis)"}` : "")
           .replace(/{total}/g, brl(payableTotal))
           .replace(/{parcelas}/g, installmentLabel)
           .replace(/{valor_parcela}/g, isCredit ? brl(installmentValue) : brl(payableTotal))
@@ -474,6 +476,7 @@ function CheckoutPage() {
           "",
           `🚚 *Entrega:* ${shippingLabel} (${shippingPriceLabel})`,
           `💰 *Subtotal:* ${brl(subtotal)}`,
+          ...(coupon ? [`🎟️ *Cupom ${coupon.code}:* ${couponDiscount > 0 ? `- ${brl(couponDiscount)}` : "Frete grátis"}`] : []),
           `🚚 *Frete:* ${brl(shipping)}`,
           ...(isCredit && creditSurcharge > 0 ? [`💳 *Acréscimo cartão:* ${brl(creditSurcharge)}`] : []),
           ...(isCredit ? [`🧾 *Parcelamento:* ${installments}x de ${brl(installmentValue)}`] : []),
@@ -525,7 +528,33 @@ function CheckoutPage() {
   const summaryRows = (
     <div className="space-y-3 text-sm">
       <SummaryRow label="Subtotal" value={brl(subtotal)} />
+      {couponDiscount > 0 && <SummaryRow label={`Desconto (${coupon?.code})`} value={`− ${brl(couponDiscount)}`} />}
       <SummaryRow label="Frete" value={shippingPriceLabel} muted={shipping === 0} />
+      <div className="pt-1">
+        {coupon ? (
+          <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-3 py-2">
+            <span className="text-xs font-bold text-primary">🎟️ {coupon.code} aplicado</span>
+            <button type="button" aria-label="Remover cupom" onClick={() => setCoupon(null)} className="text-xs font-bold text-muted-foreground hover:text-foreground">✕</button>
+          </div>
+        ) : (
+          <div className="space-y-1">
+            <div className="flex gap-2">
+              <Input
+                value={couponInput}
+                onChange={(e) => { setCouponInput(e.target.value.toUpperCase()); setCouponError(null); }}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCouponCode(); } }}
+                placeholder="Cupom de desconto"
+                aria-label="Cupom de desconto"
+                className="h-9 text-xs"
+              />
+              <Button type="button" variant="secondary" onClick={applyCouponCode} disabled={couponLoading || !couponInput.trim()} className="h-9 px-4 text-xs font-bold">
+                {couponLoading ? "..." : "Aplicar"}
+              </Button>
+            </div>
+            {couponError && <p className="text-[11px] font-medium text-destructive">{couponError}</p>}
+          </div>
+        )}
+      </div>
       {isCredit && creditSurcharge > 0 && (
         <SummaryRow label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />
       )}
@@ -765,8 +794,8 @@ function CheckoutPage() {
                     icon={Truck}
                     title="Envio por transportadora"
                     description="Rastreio em até 48h após a confirmação"
-                    right={standardShipping === 0 ? "Grátis" : brl(standardShipping)}
-                    free={standardShipping === 0}
+                    right={carrierToConsult ? "A consultar" : standardShipping === 0 ? "Grátis" : brl(standardShipping)}
+                    free={!carrierToConsult && standardShipping === 0}
                   />
                   {motoboyAvailable && (
                     <OptionRow
