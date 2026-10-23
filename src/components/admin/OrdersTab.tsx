@@ -49,6 +49,7 @@ import { OrderSummaryDialog } from "./OrderSummaryDialog";
 import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
+import { ProductCatalog } from "./orders/ProductCatalog";
 
 
 const STATUSES: OrderStatus[] = [
@@ -814,7 +815,11 @@ function OrderFormDialog({
       itemDiscountType: "none", itemDiscountValue: 0,
       lineTotal: price,
     };
-    setItems((cur) => [...cur, item]);
+    setItems((cur) => {
+      const existing = cur.find((x) => x.productId === productId && x.variant === variant);
+      if (existing) return cur.map((x) => (x._key === existing._key ? { ...x, quantity: x.quantity + 1, lineTotal: computeLineTotal({ ...x, quantity: x.quantity + 1 }) } : x));
+      return [...cur, item];
+    });
   };
 
   const patch = (key: string, p: Partial<DraftItem>) =>
@@ -1057,7 +1062,11 @@ function OrderFormDialog({
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-center w-full"><ProductPicker products={products} onPick={addProduct} /></div>
+                      <ProductCatalog
+                        products={products}
+                        counts={items.reduce<Record<string, number>>((acc, it) => { if (it.productId) acc[it.productId] = (acc[it.productId] ?? 0) + it.quantity; return acc; }, {})}
+                        onPick={addProduct}
+                      />
                     </Section>
                   </div>
                 )}
