@@ -204,9 +204,9 @@ function OrderLinkPage() {
   );
 
   return (
-    <div className="min-h-screen bg-card font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="min-h-screen font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ============ Resumo ============ */}
-      <aside className="border-b border-border bg-secondary lg:border-b-0 lg:border-r">
+      <aside className="glass-surface border-x-0 border-t-0 lg:border-b-0 lg:border-r">
         <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
           {/* Mobile */}
           <div className="lg:hidden">
@@ -262,35 +262,38 @@ function OrderLinkPage() {
           <div className="hidden lg:block">
             <Logo size={30} />
 
-            <p className="mt-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Total do pedido</p>
-            <p className="mt-1.5 font-display text-[44px] font-bold leading-none tabular-nums tracking-tight text-foreground">
-              {brl(order.total)}
-            </p>
-            {isCredit && installmentValue > 0 && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {installments}x de <span className="font-semibold text-foreground">{brl(installmentValue)}</span>
-              </p>
-            )}
+            <div className="brand-gradient relative mt-9 overflow-hidden rounded-[28px] px-7 py-7 text-primary-foreground shadow-[var(--glass-shadow-lg)]">
+              <div className="promo-grain pointer-events-none absolute inset-y-0 right-0 w-2/5 opacity-60" aria-hidden />
+              <div className="relative">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] opacity-85">Total do pedido</p>
+                <p className="mt-2 font-display text-[44px] font-bold leading-none tabular-nums tracking-tight">{brl(order.total)}</p>
+                {isCredit && installmentValue > 0 && (
+                  <span className="mt-4 inline-flex rounded-full bg-primary-foreground/15 px-4 py-1.5 text-sm ring-1 ring-primary-foreground/25">
+                    {installments}x de <span className="ml-1 font-semibold">{brl(installmentValue)}</span>
+                  </span>
+                )}
+              </div>
+            </div>
 
-            <div className="mt-8 border-t border-border pt-6">{summaryRows}</div>
-
-            <ul className="mt-8 space-y-3 border-t border-border pt-6">
-              {enrichedItems.map((item, idx) => (
-                <li key={idx} className="flex items-center gap-3">
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
-                    {item.product?.image ? (
-                      <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-foreground">{item.productName}</p>
-                    <p className="text-[11px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
-                  </div>
-                  <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
-                </li>
-              ))}
-            </ul>
-
+            <div className="mt-5 rounded-[28px] border border-border/70 bg-card p-6 shadow-[var(--glass-shadow)]">
+              <ul className="space-y-4">
+                {enrichedItems.map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-4">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-secondary ring-1 ring-border">
+                      {item.product?.image ? (
+                        <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-semibold text-foreground">{item.productName}</p>
+                      <p className="text-[13px] text-muted-foreground">{item.variantLabel} · {item.quantity}x</p>
+                    </div>
+                    <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">{brl(item.lineTotal || 0)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 border-t border-border pt-5">{summaryRows}</div>
+            </div>
           </div>
 
           <div className="hidden lg:flex lg:items-center lg:gap-2 lg:pt-10">
@@ -301,33 +304,44 @@ function OrderLinkPage() {
       </aside>
 
       {/* ============ Painel de ação ============ */}
-      <main className="bg-card">
-        <div className="mx-auto flex min-h-full w-full max-w-[540px] flex-col px-4 py-8 sm:px-8 lg:px-14 lg:py-14">
+      <main className="px-3 py-4 sm:px-6 lg:px-10 lg:py-10">
+        <div className="mx-auto w-full max-w-[560px] overflow-hidden rounded-[32px] shadow-[var(--glass-shadow-lg)]">
           {step !== 'success' && (
-            <div>
+            <div className="brand-gradient px-6 pb-14 pt-7 text-primary-foreground sm:px-10">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  Etapa {stepIndex + 1} de {STEPS.length}
-                </p>
-                <p className="text-[13px] font-semibold text-foreground">{currentStep.label}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] opacity-80">Etapa {stepIndex + 1} de {STEPS.length}</p>
+                <p className="text-[13px] font-semibold">{currentStep.label}</p>
               </div>
-              <div className="mt-2.5 flex gap-1.5">
+              <div className="mt-6 flex items-center">
                 {STEPS.map((s, i) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => { if (i < stepIndex) setStep(s.id); }}
-                    disabled={i > stepIndex}
-                    aria-label={s.label}
-                    aria-current={i === stepIndex ? "step" : undefined}
-                    className={`h-1 flex-1 rounded-full transition-colors ${i <= stepIndex ? "bg-primary" : "bg-secondary"} ${i < stepIndex ? "cursor-pointer" : "cursor-default"}`}
-                  />
+                  <div key={s.id} className={`flex items-center ${i < STEPS.length - 1 ? "flex-1" : ""}`}>
+                    <button
+                      type="button"
+                      onClick={() => { if (i < stepIndex) setStep(s.id); }}
+                      disabled={i > stepIndex}
+                      aria-label={s.label}
+                      aria-current={i === stepIndex ? "step" : undefined}
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold transition-all ${
+                        i === stepIndex
+                          ? "scale-110 bg-card text-primary shadow-lg"
+                          : i < stepIndex
+                            ? "cursor-pointer bg-primary-foreground/25 text-primary-foreground ring-1 ring-primary-foreground/40"
+                            : "cursor-default bg-primary-foreground/10 text-primary-foreground/70"
+                      }`}
+                    >
+                      {i + 1}
+                    </button>
+                    {i < STEPS.length - 1 && (
+                      <span className={`mx-2 h-0.5 flex-1 rounded-full ${i < stepIndex ? "bg-primary-foreground/80" : "bg-primary-foreground/25"}`} />
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
           )}
 
-          <div key={step} className="mt-9 flex-1 animate-in fade-in duration-300">
+        <div className={`${step !== 'success' ? "-mt-8" : ""} flex min-h-full w-full flex-col rounded-t-[32px] bg-card px-5 pb-8 pt-8 sm:px-10`}>
+          <div key={step} className="flex-1 animate-in fade-in duration-300">
             {/* ---------- Resumo ---------- */}
             {step === 'summary' && (
               <>
@@ -490,7 +504,7 @@ function OrderLinkPage() {
             {/* ---------- Sucesso ---------- */}
             {step === 'success' && (
               <div className="flex flex-col items-center py-6 text-center animate-in fade-in zoom-in-95">
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-success/15 text-success">
                   <CheckCircle2 className="h-8 w-8" />
                 </span>
                 <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-foreground">Pedido confirmado!</h1>
@@ -503,6 +517,7 @@ function OrderLinkPage() {
               </div>
             )}
           </div>
+        </div>
         </div>
       </main>
     </div>
