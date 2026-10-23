@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   AlarmClock, CheckCircle2, ChevronDown, MessageCircle, Pencil,
-  Plus, Settings2, Trash2, UserRound,
+  Plus, Settings2, Trash2, UserRound, Search, CalendarClock, CalendarDays, Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -32,6 +32,10 @@ import {
 const DAY = 24 * 60 * 60 * 1000;
 
 type StatusKind = "upcoming" | "due" | "overdue" | "done";
+const TABS: { id: StatusKind; label: string }[] = [
+  { id: "overdue", label: "Atrasados" }, { id: "due", label: "Hoje" },
+  { id: "upcoming", label: "Próximos" }, { id: "done", label: "Concluídos" },
+];
 
 
 type OrderRow = {
@@ -69,6 +73,8 @@ export function FollowUpsTab() {
   const [editingTpl, setEditingTpl] = useState<FollowUpTemplate | null>(null);
   const [newFuOpen, setNewFuOpen] = useState(false);
   const [editingFu, setEditingFu] = useState<CustomFollowUp | null>(null);
+  const [tab, setTab] = useState<StatusKind>("overdue");
+  const [q, setQ] = useState("");
 
   const rows = useMemo<Row[]>(() => {
     const fromOrders: Row[] = orders
@@ -113,52 +119,46 @@ export function FollowUpsTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="toolbar-rail">
-        <div className="grid flex-1 gap-3 sm:grid-cols-4">
-          <MiniStat label="Atrasados" value={buckets.overdue.length} tone="danger" />
-          <MiniStat label="Para hoje" value={buckets.due.length} tone="warn" />
-          <MiniStat label="Próximos" value={buckets.upcoming.length} tone="brand" />
-          <MiniStat label="Concluídos" value={buckets.done.length} tone="leaf" />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" onClick={() => setManageOpen(true)} className="h-10 rounded-xl">
+          <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
+        </Button>
+        <Button onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-10 rounded-xl px-5 font-bold">
+          <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
+        </Button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MiniStat label="Atrasados" hint="Clientes em atraso" value={buckets.overdue.length} tone="danger" />
+        <MiniStat label="Para hoje" hint="Follow-ups previstos" value={buckets.due.length} tone="warn" />
+        <MiniStat label="Próximos" hint="Agendados" value={buckets.upcoming.length} tone="brand" />
+        <MiniStat label="Concluídos" hint="Finalizados" value={buckets.done.length} tone="leaf" />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-2xl border border-border bg-card p-1">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" onClick={() => setTab(t.id)}
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              {t.label} <span className="num ml-1 opacity-70">{buckets[t.id].length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar na lista..." className="h-10 rounded-xl pl-9" />
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-foreground">Gestão de Contatos</h2>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)} className="h-9 border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground rounded-md">
-            <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
-          </Button>
-          <Button size="sm" onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 rounded-md shadow-lg shadow-primary/10 transition-all border-none">
-            <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid gap-8">
-        <Section
-          title="Precisam de contato agora"
-          items={[...buckets.overdue, ...buckets.due]}
-          templates={templates}
-          onDone={markDone} onReopen={reopen}
-          onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-           onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
-          emptyLabel="Nenhum follow-up pendente 🎉"
-        />
-        <Section
-          title="Próximos follow-ups" items={buckets.upcoming} templates={templates}
-          onDone={markDone} onReopen={reopen}
-          onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-           onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
-          emptyLabel="Nada agendado por enquanto."
-        />
-        <Section
-          title="Concluídos" items={buckets.done} templates={templates}
-          onDone={markDone} onReopen={reopen}
-          onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-           onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
-          emptyLabel="—" muted
-        />
-      </div>
+      <Section
+        items={buckets[tab].filter((r) => { const t = q.trim().toLowerCase(); if (!t) return true; const n = r.kind === "order" ? r.o.clientName : r.c.clientName; const ph = r.kind === "order" ? r.o.clientPhone : r.c.clientPhone; return n.toLowerCase().includes(t) || (ph ?? "").includes(t); })}
+        templates={templates}
+        onDone={markDone} onReopen={reopen}
+        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+        onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
+        emptyLabel={tab === "done" ? "Nenhum follow-up concluído." : tab === "upcoming" ? "Nada agendado por enquanto." : "Nenhum follow-up pendente 🎉"}
+        muted={tab === "done"}
+      />
 
       <ManageTemplatesDialog
         open={manageOpen} onOpenChange={setManageOpen}
@@ -198,10 +198,10 @@ export function FollowUpsTab() {
 }
 
 function Section({
-  title, items, templates, onDone, onReopen, onEditCustom, onDeleteCustom,
+  items, templates, onDone, onReopen, onEditCustom, onDeleteCustom,
   emptyLabel, muted,
 }: {
-  title: string; items: Row[];
+  items: Row[];
   templates: FollowUpTemplate[];
   onDone: (r: Row) => void; onReopen: (r: Row) => void;
   onEditCustom: (c: CustomFollowUp) => void;
@@ -209,12 +209,14 @@ function Section({
   emptyLabel: string; muted?: boolean;
 }) {
   return (
-    <div className="space-y-3">
-      <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{title}</h3>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="hidden grid-cols-[minmax(0,2fr)_1fr_minmax(0,1.4fr)_1fr_1fr_auto] gap-4 border-b border-border px-5 py-3 text-xs font-medium text-muted-foreground lg:grid">
+        <span>Cliente</span><span>Último pedido</span><span>Produto</span><span>Valor</span><span>Prazo</span><span className="w-[148px] text-right">Ações</span>
+      </div>
       {items.length === 0 ? (
-        <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground border border-dashed border-border !bg-muted/10 rounded-lg">{emptyLabel}</div>
+        <div className="p-12 text-center text-sm text-muted-foreground">{emptyLabel}</div>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-border/60">
           {items.map((r) => (
             <RowItem
               key={`${r.kind}-${r.id}`} row={r} templates={templates}
@@ -267,138 +269,74 @@ function RowItem({
   const waDisabled = !emptyHref;
 
 
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
+  const pill =
+    status === "overdue" ? "bg-destructive/15 text-destructive" :
+    status === "due" ? "bg-warning/15 text-warning" :
+    status === "done" ? "bg-success/15 text-success" : "bg-primary/15 text-primary";
+  const prazo = status === "overdue" ? `há ${Math.abs(d)} dia${Math.abs(d) === 1 ? "" : "s"}` : label;
+  const iconBtn = "grid h-9 w-9 place-items-center rounded-xl border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+
   return (
-    <li className={`group relative rounded-xl border border-border/40 bg-card p-5 transition-all duration-300 hover:border-border hover:shadow-md ${muted ? "opacity-50 grayscale" : ""}`}>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-              <span className={`status-pill inline-flex min-h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] leading-none font-bold uppercase tracking-wider ${
-              status === 'overdue' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
-              status === 'due' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
-              status === 'done' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' :
-              'bg-muted/30 text-muted-foreground border border-border'
-            }`}>
-              <AlarmClock className="h-3 w-3" /> {label}
-            </span>
-
-            <span className="truncate text-sm font-bold text-foreground">{name}</span>
-            {!isOrder && (
-              <span className="rounded-md bg-muted/30 border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-                manual
-              </span>
-            )}
-          </div>
-          {isOrder ? (
-            <>
-              <div className="num mt-2.5 text-[11px] leading-relaxed text-muted-foreground/80">
-                Pedido {formatDate(row.o.createdAt)} · fim {formatDate(orderEnd(row.o))} · <span className="font-bold text-foreground">{brl(row.o.total)}</span>
-              </div>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {row.o.items.map((it, idx) => (
-                  <li key={it.id ?? idx} className="rounded-md border border-border bg-muted/30 px-2 py-0.5 text-[10px] text-muted-foreground">
-                    <span className="num font-bold text-foreground">{it.quantity}×</span> {it.name}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <>
-              <div className="num mt-2.5 text-[11px] leading-relaxed text-muted-foreground/80">
-                Agendado para {formatDate(row.c.dueAt)} · {maskPhone(row.c.clientPhone)}
-              </div>
-              {row.c.note && (
-                <p className="mt-2 text-[12px] text-muted-foreground/80 leading-relaxed">{row.c.note}</p>
+    <li className={`grid grid-cols-1 items-center gap-3 px-5 py-3.5 transition hover:bg-secondary/30 lg:grid-cols-[minmax(0,2fr)_1fr_minmax(0,1.4fr)_1fr_1fr_auto] lg:gap-4 ${muted ? "opacity-60" : ""}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{initials}</span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-2">
+            <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+            {!isOrder && <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">manual</span>}
+          </span>
+          <span className="num block truncate text-xs text-muted-foreground">{maskPhone(phone)}</span>
+        </span>
+      </div>
+      <span className="num text-sm text-foreground">{isOrder ? formatDate(row.o.createdAt).split(",")[0] : "—"}</span>
+      <span className="flex min-w-0 flex-wrap gap-1.5">
+        {isOrder ? row.o.items.slice(0, 2).map((it, idx) => (
+          <span key={it.id ?? idx} className="truncate rounded-lg bg-secondary px-2 py-1 text-[11px] text-foreground"><span className="num font-bold">{it.quantity}×</span> {it.name}</span>
+        )) : <span className="truncate text-xs text-muted-foreground">{row.c.note || "Follow-up manual"}</span>}
+      </span>
+      <span className="num text-sm font-semibold text-foreground">{isOrder ? brl(row.o.total) : "—"}</span>
+      <span><span className={`inline-flex whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold ${pill}`}>{prazo}</span></span>
+      <div className="flex w-[148px] items-center justify-end gap-1.5">
+        {waDisabled ? (
+          <span title="Cliente sem WhatsApp válido" className={iconBtn + " opacity-40"}><MessageCircle className="h-4 w-4" /></span>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button aria-label="Enviar WhatsApp" className="grid h-9 w-9 place-items-center rounded-xl bg-success text-primary-foreground transition hover:opacity-90"><MessageCircle className="h-4 w-4" /></button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64 rounded-xl p-1">
+              <DropdownMenuLabel className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Enviar com modelo</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {primaryHref && primaryTpl && (
+                <DropdownMenuItem asChild className="cursor-pointer text-xs font-semibold"><a href={primaryHref} target="_blank" rel="noopener noreferrer">{primaryTpl.name} (padrão)</a></DropdownMenuItem>
               )}
-            </>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {waDisabled ? (
-            <span
-              title="Cliente sem WhatsApp válido"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
-            >
-              <MessageCircle className="h-3.5 w-3.5" /> Sem WhatsApp
-            </span>
-          ) : (
-              <div className="flex overflow-hidden rounded-md shadow-lg border border-border">
-              <a
-                href={primaryHref ?? emptyHref!} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 bg-primary px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary/90 transition-colors border-none"
-              >
-                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-              </a>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    aria-label="Escolher modelo"
-                    className="inline-flex h-9 items-center border-l border-border bg-accent px-2 text-foreground hover:bg-accent/80 transition-colors"
-                  >
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 border border-border bg-popover rounded-md p-1">
-                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-2 py-1.5">Enviar com modelo</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-border mx-1" />
-
-                  {templates.map((t) => {
-                    const href = waLink(phoneRaw, renderTemplate(t.message, vars));
-                    if (!href) return null;
-                    return (
-                      <DropdownMenuItem key={t.id} asChild className="focus:bg-accent focus:text-foreground rounded-lg text-xs cursor-pointer">
-                        <a href={href} target="_blank" rel="noopener noreferrer" className="w-full">
-                          {t.name}
-                        </a>
-                      </DropdownMenuItem>
-                    );
-                  })}
-                  <DropdownMenuSeparator className="bg-border mx-1" />
-                  <DropdownMenuItem asChild className="focus:bg-accent focus:text-foreground rounded-lg text-xs cursor-pointer">
-                    <a href={emptyHref!} target="_blank" rel="noopener noreferrer" className="w-full">
-                      Sem modelo (vazia)
-                    </a>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          )}
-
-          {status === "done" ? (
-            <button onClick={() => onReopen(row)}
-              className="h-9 rounded-md border border-border bg-muted/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition hover:bg-muted/50 hover:text-foreground">
-              Reabrir
-            </button>
-          ) : (
-            <button onClick={() => onDone(row)}
-              className="h-9 flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Concluir
-            </button>
-          )}
-
-          {!isOrder && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  aria-label="Mais opções"
-                  className="h-9 w-9 flex items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground hover:bg-accent hover:text-foreground"
-                >
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="border border-border bg-popover rounded-md p-1">
-                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="focus:bg-accent focus:text-foreground rounded-lg text-xs cursor-pointer">
-                  <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 rounded-md text-xs cursor-pointer"
-                  onClick={() => onDeleteCustom(row.c.id)}
-                >
-                  <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+              {templates.filter((t) => t.id !== primaryTpl?.id).map((t) => {
+                const href = waLink(phoneRaw, renderTemplate(t.message, vars));
+                if (!href) return null;
+                return <DropdownMenuItem key={t.id} asChild className="cursor-pointer text-xs"><a href={href} target="_blank" rel="noopener noreferrer">{t.name}</a></DropdownMenuItem>;
+              })}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild className="cursor-pointer text-xs"><a href={emptyHref!} target="_blank" rel="noopener noreferrer">Sem modelo (vazia)</a></DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {status === "done" ? (
+          <button onClick={() => onReopen(row)} title="Reabrir" className={iconBtn}><AlarmClock className="h-4 w-4" /></button>
+        ) : (
+          <button onClick={() => onDone(row)} title="Concluir" className={iconBtn}><CheckCircle2 className="h-4 w-4" /></button>
+        )}
+        {!isOrder && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button aria-label="Mais opções" className={iconBtn}><ChevronDown className="h-4 w-4" /></button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-xl p-1">
+              <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="cursor-pointer text-xs"><Pencil className="mr-2 h-3.5 w-3.5" /> Editar</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDeleteCustom(row.c.id)} className="cursor-pointer text-xs text-destructive focus:text-destructive"><Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
     </li>
   );
@@ -437,18 +375,21 @@ function buildVars(row: Row): Record<string, string> {
   };
 }
 
-function MiniStat({ label, value, tone }: { label: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
-  const cls = { 
-    danger: "text-rose-500", 
-    warn: "text-amber-500", 
-    brand: "text-primary", 
-    leaf: "text-emerald-500" 
+function MiniStat({ label, hint, value, tone }: { label: string; hint: string; value: number; tone: "danger" | "warn" | "brand" | "leaf" }) {
+  const cfg = {
+    danger: { cls: "bg-destructive text-destructive-foreground", Icon: Clock },
+    warn: { cls: "bg-warning text-primary-foreground", Icon: CalendarClock },
+    brand: { cls: "bg-primary text-primary-foreground", Icon: CalendarDays },
+    leaf: { cls: "bg-success text-primary-foreground", Icon: CheckCircle2 },
   }[tone];
-  
   return (
-    <div className="surface !bg-muted/10 p-4 flex flex-col items-center justify-center text-center">
-      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
-      <div className={`num mt-2 text-2xl font-bold leading-none ${cls}`}>{value}</div>
+    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
+      <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${cfg.cls}`}><cfg.Icon className="h-6 w-6" /></span>
+      <div>
+        <div className="text-sm text-muted-foreground">{label}</div>
+        <div className="num text-3xl font-bold leading-tight text-foreground">{value}</div>
+        <div className="text-xs text-muted-foreground">{hint}</div>
+      </div>
     </div>
   );
 }
