@@ -1,6 +1,6 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus, Check, MapPin, Building, Mail, Phone, User, MoreVertical } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, UserPlus, Check, MapPin, Building, Mail, Phone, User, MoreVertical, Users, ShoppingCart, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
@@ -30,10 +30,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { digitsOnly, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
-import { useClients, useClientMutations, useDuplicateIgnores } from "@/hooks/useDb";
+import { useClients, useClientMutations, useDuplicateIgnores, useOrders } from "@/hooks/useDb";
 import { DuplicateClientsDialog, findDuplicateGroups } from "./DuplicateClientsDialog";
 import { AlertTriangle } from "lucide-react";
 import { GoogleContactButton } from "./GoogleContactButton";
@@ -96,6 +96,31 @@ export function ClientsTab() {
       return hay.includes(term) || (termDigits.length > 0 && phoneDigits.includes(termDigits));
     });
   }, [clients, q]);
+
+  const { data: orders = [] } = useOrders();
+  const [filter, setFilter] = useState<"all" | "with" | "without">("all");
+  const stats = useMemo(() => {
+    const byPhone = new Map(clients.map((c) => [digitsOnly(c.whatsapp || "").slice(-9), c.id]));
+    const m = new Map<string, { count: number; total: number; last: number }>();
+    for (const o of orders) {
+      if (o.status === "cancelled") continue;
+      const id = o.clientId ?? byPhone.get(digitsOnly(o.clientPhone || "").slice(-9));
+      if (!id) continue;
+      const s = m.get(id) ?? { count: 0, total: 0, last: 0 };
+      s.count++; s.total += o.total; s.last = Math.max(s.last, o.createdAt);
+      m.set(id, s);
+    }
+    return m;
+  }, [orders, clients]);
+  const kpis = useMemo(() => {
+    const now = new Date(); const ms = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const cutoff = Date.now() - 90 * 86400000;
+    let withCount = 0, boughtMonth = 0, inactive = 0;
+    for (const c of clients) { const s = stats.get(c.id); if (s) { withCount++; if (s.last >= ms) boughtMonth++; if (s.last < cutoff) inactive++; } }
+    const newMonth = clients.filter((c) => (c as any).createdAt >= ms).length;
+    return { withCount, boughtMonth, inactive, newMonth };
+  }, [clients, stats]);
+  const shown = filtered.filter((c) => filter === "all" || (filter === "with" ? stats.has(c.id) : !stats.has(c.id)));
 
   const openNew = () => { 
     setEditing(null); 
@@ -198,26 +223,45 @@ export function ClientsTab() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/40 bg-card shadow-sm transition-all hover:border-border">
-        {filtered.length === 0 ? (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ClientKpi icon={Users} tone="bg-primary" label="Total de clientes" value={clients.length} />
+        <ClientKpi icon={UserPlus} tone="bg-success" label="Novos no mês" value={kpis.newMonth} />
+        <ClientKpi icon={ShoppingCart} tone="bg-primary/70" label="Compraram este mês" value={kpis.boughtMonth} />
+        <ClientKpi icon={Clock} tone="bg-warning" label="Sem pedido há 90 dias" value={kpis.inactive} />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {([["all", `Todos (${clients.length})`], ["with", `Com pedidos (${kpis.withCount})`], ["without", `Sem pedidos (${clients.length - kpis.withCount})`]] as const).map(([id, label]) => (
+          <button key={id} type="button" onClick={() => setFilter(id)}
+            className={cn("h-10 rounded-xl border px-4 text-sm font-medium transition", filter === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground")}>{label}</button>
+        ))}
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        {shown.length === 0 ? (
           <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
           </div>
         ) : (
-          <ul className="divide-y divide-border/20">
-            {filtered.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-3.5 transition-all hover:bg-accent/20">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted/20 border border-border/50 text-sm font-bold text-muted-foreground shadow-sm">
-                  {c.name.slice(0, 1).toUpperCase()}
+          <>
+          <div className="hidden grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_0.6fr_1fr_1fr_auto] gap-4 border-b border-border px-5 py-3 text-xs font-medium text-muted-foreground lg:grid">
+            <span>Cliente</span><span>WhatsApp</span><span>Cidade</span><span>Pedidos</span><span>Total gasto</span><span>Último pedido</span><span className="w-[84px] text-right">Ações</span>
+          </div>
+          <ul className="divide-y divide-border/60">
+            {shown.map((c) => { const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 }; const city = (c as any).city ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}` : "—"; return (
+              <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 transition hover:bg-secondary/30 lg:grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_0.6fr_1fr_1fr_auto] lg:gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{c.name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("")}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">{c.name}</span>
+                    <span className="num block truncate text-xs text-muted-foreground lg:hidden">{maskPhone(c.whatsapp || "")} · {city}</span>
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-bold text-foreground">{c.name}</div>
-                  <div className="num mt-0.5 text-[10px] text-muted-foreground">
-                    {maskPhone(c.whatsapp || "")}
-                    {(c as any).city ? ` | ${(c as any).city}${(c as any).state ? `/${(c as any).state}` : ""}` : ""}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
+                <span className="num hidden text-sm text-foreground lg:block">{maskPhone(c.whatsapp || "") || "—"}</span>
+                <span className="hidden truncate text-sm text-foreground lg:block">{city}</span>
+                <span className="num hidden text-sm text-foreground lg:block">{st.count}</span>
+                <span className="num hidden text-sm text-foreground lg:block">{brl(st.total)}</span>
+                <span className={cn("num hidden text-sm lg:block", st.last ? "text-foreground" : "text-destructive")}>{st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}</span>
+                <div className="flex w-[84px] items-center justify-end gap-1">
                   <WhatsAppButton phone={c.whatsapp} className="hover:bg-accent" />
                   <Popover>
                     <PopoverTrigger asChild>
@@ -244,11 +288,10 @@ export function ClientsTab() {
                     </PopoverContent>
                   </Popover>
                 </div>
-
-
               </li>
-            ))}
+            ); })}
           </ul>
+          </>
         )}
       </div>
 
@@ -408,6 +451,18 @@ export function ClientsTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+function ClientKpi({ icon: Icon, tone, label, value }: { icon: typeof Users; tone: string; label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
+      <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-primary-foreground", tone)}><Icon className="h-6 w-6" /></span>
+      <div>
+        <div className="text-sm text-muted-foreground">{label}</div>
+        <div className="num text-3xl font-bold leading-tight text-foreground">{value}</div>
+      </div>
     </div>
   );
 }
