@@ -1,3 +1,5 @@
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreVertical } from "lucide-react";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import {
   Check, ChevronDown, ImagePlus, Package, Pencil, Plus, PackagePlus,
@@ -265,95 +267,63 @@ export function ProductsTab() {
       {filtered.length === 0 ? (
         <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((p) => {
             const profit = productProfit(p);
             const ampouleProfit = productAmpouleProfit(p);
+            const pct = p.price > 0 ? Math.max(0, Math.min(100, Math.round((profit / p.price) * 100))) : 0;
+            const C = 2 * Math.PI * 22;
             return (
-              <div key={p.id} className="surface surface-hover overflow-hidden rounded-xl animate-fade-in border border-border bg-card">
-                <div className="relative aspect-[4/3] overflow-hidden bg-input">
-                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
-                  <div className="absolute left-3 top-3 flex flex-wrap gap-1">
-                    {p.stock === "preorder" ? (
-                      <span className="rounded-md bg-input px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">Encomenda</span>
-                    ) : (
-                      <span className="rounded-md bg-input px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500 border border-emerald-500/20">Pronta entrega</span>
-                    )}
-                    {p.stockQuantity != null && (
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
-                        p.stockQuantity <= 0 ? "bg-red-500/20 text-red-500 border-red-500/30"
-                          : p.stockQuantity <= 3 ? "bg-amber-500/20 text-amber-500 border-amber-500/30"
-                          : "bg-input text-foreground border-border"}`}>
-                        {p.stockQuantity} un
-                      </span>
-                    )}
-                    {!p.publicVisible && (
-                      <span className="rounded-md bg-accent/50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-foreground border border-border backdrop-blur-sm">Oculto</span>
-                    )}
+              <div key={p.id} className="group animate-fade-in rounded-[20px] border border-border bg-card p-4 transition hover:border-primary/40">
+                <div className="flex gap-4">
+                  <div className="h-28 w-24 shrink-0 overflow-hidden rounded-2xl bg-background">
+                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-1">
+                      <div className="flex flex-wrap gap-1">
+                        {p.stock === "preorder"
+                          ? <span className="rounded-lg border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">Encomenda</span>
+                          : <span className="rounded-lg border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Pronta entrega</span>}
+                        {!p.publicVisible && <span className="rounded-lg border border-border px-2 py-0.5 text-[11px] text-muted-foreground">Oculto</span>}
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button aria-label="Ações" className="rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground"><MoreVertical className="h-4 w-4" /></button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => openEdit(p)}><Pencil className="mr-2 h-4 w-4" /> Editar</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setToDelete(p)} className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Excluir</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                    <button type="button" onClick={() => openEdit(p)} className="mt-1.5 block w-full text-left">
+                      <div className="truncate text-base font-bold text-foreground">{p.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">{[p.subcategory || p.category, p.brand].filter(Boolean).join(" · ")}</div>
+                      <div className="num mt-1.5 text-2xl font-bold text-primary">{brl(p.price)}</div>
+                    </button>
                   </div>
                 </div>
-                <div className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-foreground tracking-tight">{p.name}</div>
-                      <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground truncate mt-0.5">
-                        {p.category}{p.subcategory ? ` › ${p.subcategory}` : ""}{p.brand ? ` · ${p.brand}` : ""}
-
-                      </div>
-                    </div>
-                    <span className="num text-sm font-bold text-primary">{brl(p.price)}</span>
+                <div className="mt-4 flex items-center gap-3">
+                  <div className="grid flex-1 grid-cols-2 rounded-xl bg-secondary/50 px-3 py-2">
+                    <div><div className="text-[11px] text-muted-foreground">Custo</div><div className="num text-sm font-semibold text-foreground">{brl(p.costPrice)}</div></div>
+                    <div className="border-l border-border pl-3"><div className="text-[11px] text-muted-foreground">Lucro</div><div className={`num text-sm font-semibold ${profit >= 0 ? "text-success" : "text-destructive"}`}>{brl(profit)}</div></div>
                   </div>
-
-                  <dl className="rounded-xl bg-muted/30 border border-border grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[11px] shadow-inner">
-                    <div className="col-span-2 mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center justify-between">
-                      <span>Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
-                      <Package className="h-3 w-3" />
-                    </div>
-                    <div className="flex justify-between items-center"><dt className="text-muted-foreground">Custo</dt><dd className="num text-foreground">{brl(p.costPrice)}</dd></div>
-                    <div className="flex justify-between items-center"><dt className="text-muted-foreground">Venda</dt><dd className="num text-foreground">{brl(p.price)}</dd></div>
-                    <div className="col-span-2 flex justify-between items-center pt-1 border-t border-border/20">
-
-                      <dt className="text-muted-foreground font-bold uppercase text-[9px]">Lucro</dt>
-                      <dd className={`num font-bold ${profit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(profit)}</dd>
-                    </div>
-
-                    {p.ampoulePrice != null && (
-                      <>
-                        <div className="col-span-2 mt-3 pt-3 border-t border-border text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground flex items-center justify-between">
-                          <span>Ampola</span>
-                          <Tag className="h-3 w-3" />
-                        </div>
-                        <div className="flex justify-between items-center"><dt className="text-muted-foreground">Custo</dt><dd className="num text-foreground">{brl(p.ampouleCostPrice ?? 0)}</dd></div>
-                        <div className="flex justify-between items-center"><dt className="text-muted-foreground">Venda</dt><dd className="num text-foreground">{brl(p.ampoulePrice)}</dd></div>
-                        <div className="col-span-2 flex justify-between items-center pt-1 border-t border-border/20">
-                          <dt className="text-muted-foreground font-bold uppercase text-[9px]">Lucro</dt>
-                          <dd className={`num font-bold ${ampouleProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{brl(ampouleProfit)}</dd>
-                        </div>
-                      </>
-                    )}
-                  </dl>
-
-                  <div className="flex items-center justify-between border-t border-border pt-4">
-                    <span className="num text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-                      {p.dosesPerUnit > 0 && <>{p.dosesPerUnit} dose{p.dosesPerUnit > 1 ? "s" : ""}/amp</>}
-                      {p.dosesPerUnit > 0 && p.weeksPerDose > 0 && " · "}
-                      {p.weeksPerDose > 0 && <>{p.weeksPerDose} sem/d</>}
-                      {p.dosesPerUnit <= 0 && p.weeksPerDose <= 0 && "—"}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button onClick={() => openEdit(p)} aria-label="Editar"
-                        className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-accent hover:text-foreground border border-transparent hover:border-border">
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button onClick={() => setToDelete(p)} aria-label="Excluir"
-                        className="rounded-lg p-2 text-muted-foreground transition-all hover:bg-destructive/10 hover:text-destructive border border-transparent hover:border-destructive/20">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
+                  <div className="relative grid h-14 w-14 shrink-0 place-items-center" title="Margem">
+                    <svg viewBox="0 0 52 52" className="absolute inset-0 -rotate-90"><circle cx="26" cy="26" r="22" fill="none" strokeWidth="4" className="stroke-secondary" /><circle cx="26" cy="26" r="22" fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-success" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
+                    <span className="num text-xs font-bold text-foreground">{pct}%</span>
                   </div>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  <span className="flex items-center gap-1.5 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-foreground"><Package className="h-3.5 w-3.5 text-muted-foreground" /> Caixa{p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}</span>
+                  {p.stockQuantity != null && (
+                    <span className={`rounded-lg px-2.5 py-1.5 font-semibold ${p.stockQuantity <= 0 ? "bg-destructive/15 text-destructive" : p.stockQuantity <= 3 ? "bg-warning/15 text-warning" : "bg-secondary/50 text-foreground"}`}>Estoque {p.stockQuantity}</span>
+                  )}
+                  {p.ampoulePrice != null && (
+                    <span className="flex items-center gap-1.5 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-foreground"><Tag className="h-3.5 w-3.5 text-muted-foreground" /> Ampola <span className="num">{brl(p.ampoulePrice)}</span> · <span className={`num ${ampouleProfit >= 0 ? "text-success" : "text-destructive"}`}>{brl(ampouleProfit)}</span></span>
+                  )}
                 </div>
               </div>
-
             );
           })}
         </div>
