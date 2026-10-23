@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Heart, Plus } from "lucide-react";
 import { memo, useState } from "react";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const variantUnavailable = variant === "unit" && !withAmpoule;
   const add = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
-    if (!product.available || variantUnavailable) return;
+    if (!product.available || variantUnavailable) { toast.error("Indisponível"); return; }
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
@@ -65,15 +65,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   };
 
   return (
-    <Link
-      to="/produto/$id"
-      params={{ id: product.id }}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card transition hover:-translate-y-0.5"
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Adicionar ${product.name} ao carrinho`}
+      onClick={add}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") add(e as unknown as React.MouseEvent); }}
+      className="group cursor-pointer relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card transition hover:-translate-y-0.5"
     >
       {/* Media */}
       <div
         className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-card"
-        style={{ backgroundImage: "radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px)", backgroundSize: "14px 14px" }}
       >
         {/* Badges */}
         {badges.length > 0 && (
@@ -173,7 +175,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           </button>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
