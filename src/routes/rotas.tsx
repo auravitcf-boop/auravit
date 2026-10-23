@@ -223,56 +223,53 @@ function RouteList({
   onToggleDone: (stopId: string, done: boolean) => void;
   onUpdatePayment: (stopId: string, method: any, installments?: number | null) => void;
 }) {
+  const [openStopId, setOpenStopId] = useState<string | null>(null);
   return (
     <div className="space-y-8">
       {routes.map((r) => {
         const started = Boolean(r.startedAt);
         const total = r.stops.reduce((s, x) => s + x.amount, 0);
         const doneCount = r.stops.filter((s) => s.done).length;
+        const pct = r.stops.length ? Math.round((doneCount / r.stops.length) * 100) : 0;
         return (
-          <section key={r.id} className="animate-in fade-in slide-in-from-bottom-4 overflow-hidden rounded-lg border border-border bg-card shadow-card duration-500">
-            <div className="border-b border-border bg-card p-5 sm:p-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
-                <div className="space-y-3">
-                  <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{r.name}</h2>
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                      <CalendarDays className="h-3.5 w-3.5 text-primary" />
+          <section key={r.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="bg-primary p-5 text-primary-foreground sm:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{r.name}</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
+                      <CalendarDays className="h-3.5 w-3.5" />
                       {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
                     </span>
-                    <span className={started ? "rounded-lg bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25" : "rounded-lg bg-amber-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25"}>
+                    <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
                       {started ? `${doneCount}/${r.stops.length} concluídas` : "Aguardando início"}
                     </span>
                   </div>
-                <div className="mt-5 border-t border-border pt-5">
-                  {started ? (
-                    <div className="inline-flex h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
-                      <CircleCheck className="h-4 w-4" /> Rota em andamento
-                    </div>
-                  ) : (
-                    <Button
-                      type="button"
-                      onClick={() => onStart(r.id)}
-                      disabled={startingRouteId === r.id}
-                      className="h-11 rounded-lg px-6 font-bold"
-                    >
-                      {startingRouteId === r.id ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
-                      {startingRouteId === r.id ? "Iniciando…" : "Iniciar rota"}
-                    </Button>
-                  )}
                 </div>
-                </div>
-                {started && (
-                  <div className="sm:text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total a Cobrar</p>
-                    <div className="num font-display text-2xl font-bold text-foreground sm:text-3xl">{brl(total)}</div>
-                  </div>
+                {!started && (
+                  <Button type="button" variant="secondary" onClick={() => onStart(r.id)} disabled={startingRouteId === r.id} className="h-11 rounded-full px-6 font-bold">
+                    {startingRouteId === r.id ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
+                    {startingRouteId === r.id ? "Iniciando…" : "Iniciar rota"}
+                  </Button>
                 )}
               </div>
+              {started && (
+                <div className="mt-5">
+                  <p className="text-xs opacity-80">Total a cobrar</p>
+                  <div className="num font-display text-3xl font-bold">{brl(total)}</div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-foreground/25">
+                      <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="text-xs font-semibold">{pct}%</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {started ? (
-              <div className="space-y-3 bg-secondary p-3 sm:p-8">
+              <div className="space-y-3 bg-secondary p-3 sm:p-6">
                 {[...r.stops]
                 .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1))
                 .map((s, i) => (
@@ -286,9 +283,11 @@ function RouteList({
                     paymentMethod={s.paymentMethod}
                     installments={s.installments ?? undefined}
                     done={s.done}
-                    onToggleDone={() => onToggleDone(s.id, !s.done)}
-                    onUpdatePayment={(method) => onUpdatePayment(s.id, method, s.installments)}
-                    onUpdateInstallments={(n) => onUpdatePayment(s.id, (s.paymentMethod as any) || "pix", n)}
+                    open={openStopId === s.id}
+                    onOpenChange={(v) => setOpenStopId(v ? s.id : null)}
+                    onToggleDone={() => { onToggleDone(s.id, !s.done); setOpenStopId(null); }}
+                    onUpdatePayment={(method) => onUpdatePayment(s.id, method, method === "cartao" ? s.installments : null)}
+                    onUpdateInstallments={(n) => onUpdatePayment(s.id, "cartao", n)}
                   />
                   ))}
               </div>
