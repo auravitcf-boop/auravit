@@ -137,14 +137,18 @@ export function FollowUpsTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="flex flex-wrap items-center gap-4 rounded-[22px] bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15"><Users className="h-7 w-7" /></span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold">{needNow} cliente{needNow === 1 ? "" : "s"} precisa{needNow === 1 ? "" : "m"} de contato hoje</h2>
-          <p className="text-sm text-primary-foreground/80">Mantenha seus clientes ativos e aumente suas vendas.</p>
+      <div className="flex flex-col gap-4 rounded-[22px] bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15 sm:h-14 sm:w-14"><Users className="h-6 w-6 sm:h-7 sm:w-7" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-bold leading-tight sm:text-xl">{needNow} cliente{needNow === 1 ? "" : "s"} precisa{needNow === 1 ? "" : "m"} de contato hoje</h2>
+            <p className="text-sm text-primary-foreground/80">Mantenha seus clientes ativos e aumente suas vendas.</p>
+          </div>
         </div>
-        <Button variant="secondary" onClick={() => setManageOpen(true)} className="h-10 rounded-xl bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"><Settings2 className="mr-1.5 h-4 w-4" /> Modelos</Button>
-        <Button onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-10 rounded-xl bg-primary-foreground px-5 font-bold text-primary hover:bg-primary-foreground/90"><Plus className="mr-1.5 h-4 w-4" /> Novo follow-up</Button>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <Button variant="secondary" onClick={() => setManageOpen(true)} className="h-11 rounded-xl bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"><Settings2 className="mr-1.5 h-4 w-4" /> Modelos</Button>
+          <Button onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-11 rounded-xl bg-primary-foreground px-5 font-bold text-primary hover:bg-primary-foreground/90"><Plus className="mr-1.5 h-4 w-4" /> Novo follow-up</Button>
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">

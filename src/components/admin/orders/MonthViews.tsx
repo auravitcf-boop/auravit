@@ -68,13 +68,13 @@ export function MonthFolder({
           <p className="num text-sm font-bold text-foreground">{orders.length}</p>
           <p className="text-[11px] text-muted-foreground">pedidos</p>
         </div>
-        <div className="w-28 text-right">
+        <div className="shrink-0 text-right">
           <p className="num text-sm font-bold text-foreground">{brl(total)}</p>
           <p className="text-[11px] text-muted-foreground">total</p>
         </div>
       </button>
       {open && (
-        <div className="grid gap-3 border-t border-border/60 p-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 border-t border-border/60 p-3 sm:p-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
           {orders.map((o) => renderCard(o))}
         </div>
       )}
