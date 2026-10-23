@@ -671,11 +671,11 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
           <div className="flex gap-2">
             <label className="flex-1 rounded-xl border border-border bg-input px-3 py-2">
               <span className="block text-[11px] text-muted-foreground">Nome</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Pedro Silva" className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60" />
+              <input value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60" />
             </label>
             <label className="flex-1 rounded-xl border border-border bg-input px-3 py-2">
               <span className="block text-[11px] text-muted-foreground">Telefone</span>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="(22) 99732-6823" className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60" />
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60" />
             </label>
             <button onClick={submit} disabled={upsert.isPending} aria-label="Cadastrar entregador"
               className="grid w-14 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50">
