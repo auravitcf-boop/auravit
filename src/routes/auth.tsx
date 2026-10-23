@@ -123,9 +123,9 @@ function AuthPage() {
   const isSignup = mode === "signup";
 
   return (
-    <AuthShell>
-      <AuthCard>
-        {view === "welcome" ? (
+    <AuthShell wide={isWide}>
+      <AuthCard aside={isWide ? <AuthPromo /> : undefined}>
+        {!isWide && view === "welcome" ? (
           <div className="flex flex-col items-center text-center">
             <BrandMark />
             <img src={heroGirlImg} alt="" width={712} height={996} className="mt-4 h-56 w-auto object-contain drop-shadow-xl sm:h-64" />
@@ -144,7 +144,13 @@ function AuthPage() {
           </div>
         ) : (<>
         <div className="text-left">
-          <button type="button" onClick={() => setView("welcome")} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← Voltar</button>
+          {isWide ? (
+            <div className="mb-7">
+              <BrandMark />
+            </div>
+          ) : (
+            <button type="button" onClick={() => setView("welcome")} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← Voltar</button>
+          )}
           <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
             {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
           </h1>
