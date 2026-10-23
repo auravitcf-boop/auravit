@@ -1,70 +1,109 @@
 import { Link } from "@tanstack/react-router";
-import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { OrderStatusPicker } from "./OrderStatusPicker";
-import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import {
   AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp,
-  Wallet, ArrowRight, Circle,
+  Wallet, ArrowRight, ArrowUpRight, ArrowDownRight, Hourglass, Receipt, UserPlus, Sparkles, ChevronRight,
 } from "lucide-react";
 import { brl, formatDate } from "@/utils/format";
-import { productProfit, type Product, type Order } from "@/types";
+import { productProfit, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
-import { HelpHint } from "@/components/admin/HelpHint";
 import { cn } from "@/lib/utils";
 
+const LOW_STOCK = 3;
 
-function KpiCard({
-  icon: Icon, label, value, hint, tone = "brand", trend
-}: {
-  icon: any; label: string; value: string | number; hint?: string; 
-  tone?: "brand" | "success" | "warn" | "gold" | "danger";
-  trend?: { val: string; pos: boolean };
-}) {
-  const iconTones = {
-    brand: "text-primary bg-primary/10 border-primary/20",
-    success: "text-[#36d98b] bg-[#36d98b]/10 border-[#36d98b]/20",
-    warn: "text-[#f5b800] bg-[#f5b800]/10 border-[#f5b800]/20",
-    gold: "text-[#f5b800] bg-[#f5b800]/10 border-[#f5b800]/20",
-    danger: "text-destructive bg-destructive/10 border-destructive/20",
-  };
+function trendPct(cur: number, prev: number) {
+  if (!prev) return null;
+  return Math.round(((cur - prev) / prev) * 100);
+}
 
+function Sparkline({ values, className }: { values: number[]; className?: string }) {
+  const max = Math.max(1, ...values);
+  const w = 100, h = 32;
+  const pts = values.map((v, i) => `${(i / Math.max(1, values.length - 1)) * w},${h - (v / max) * (h - 4) - 2}`).join(" ");
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:border-border/60">
-      <div className="flex items-start justify-between">
-        <div className="min-w-0 space-y-3">
-          <div className="flex items-center gap-3">
-            <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm", iconTones[tone])}>
-              <Icon className="h-4 w-4" />
-            </div>
-            <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          </div>
-          <div className="num text-2xl font-bold tracking-tight text-foreground">
-            {value}
-          </div>
-          {(trend || hint) && (
-            <div className="flex items-center gap-2">
-              {trend && (
-                <span className={cn("text-[10px] font-bold", trend.pos ? 'text-[#36d98b]' : 'text-destructive')}>
-                  {trend.pos ? '↑' : '↓'} {trend.val}
-                </span>
-              )}
-              {hint && <span className="text-[11px] font-medium text-muted-foreground/40">{hint}</span>}
-            </div>
-          )}
-        </div>
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={cn("h-8 w-24 text-primary", className)} aria-hidden>
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function AreaChart({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values);
+  const w = 1000, h = 220;
+  const x = (i: number) => (i / Math.max(1, values.length - 1)) * w;
+  const y = (v: number) => h - (v / max) * (h - 16) - 8;
+  const line = values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join(" ");
+  const area = `${line} L${w},${h} L0,${h} Z`;
+  return (
+    <div>
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-56 w-full text-primary" aria-label="Receita diária">
+        <defs>
+          <linearGradient id="dashArea" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line key={f} x1="0" x2={w} y1={h * f} y2={h * f} className="stroke-border" strokeDasharray="4 6" vectorEffect="non-scaling-stroke" />
+        ))}
+        <path d={area} fill="url(#dashArea)" />
+        <path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="num mt-2 flex justify-between text-[10px] text-muted-foreground">
+        {values.map((_, i) => (i % 5 === 0 || i === values.length - 1 ? <span key={i}>{String(i + 1).padStart(2, "0")}</span> : null))}
       </div>
     </div>
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: string }) {
+function Kpi({ icon: Icon, label, value, trend, spark }: { icon: any; label: string; value: string; trend: number | null; spark: number[] }) {
   return (
-    <div className="group min-w-0 flex-1 px-8 py-6 transition-colors hover:bg-secondary/30">
-      <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-muted-foreground/50">{label}</p>
-      <div className="num mt-2 truncate text-lg font-bold text-foreground">{value}</div>
+    <div className="glass rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-center gap-3">
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 text-primary"><Icon className="h-4 w-4" /></div>
+        <p className="text-sm text-muted-foreground">{label}</p>
+      </div>
+      <div className="num mt-4 text-2xl font-bold tracking-tight text-foreground">{value}</div>
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <div className="text-xs">
+          {trend === null ? <span className="text-muted-foreground">Mês atual</span> : (
+            <>
+              <span className={cn("inline-flex items-center gap-0.5 font-semibold", trend >= 0 ? "text-success" : "text-destructive")}>
+                {trend >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{trend >= 0 ? "+" : ""}{trend}%
+              </span>
+              <span className="ml-1 block text-muted-foreground">vs. mês anterior</span>
+            </>
+          )}
+        </div>
+        <Sparkline values={spark} />
+      </div>
     </div>
   );
+}
+
+function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/30 p-4">
+      <Icon className="h-5 w-5 shrink-0 text-primary" />
+      <div className="min-w-0">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="num truncate text-lg font-bold text-foreground">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+const ORDER_PILL: Record<string, { label: string; cls: string }> = {
+  pending: { label: "Pendente", cls: "bg-warning/15 text-warning" },
+  waiting_client: { label: "Aguardando", cls: "bg-warning/15 text-warning" },
+  confirmed: { label: "Confirmado", cls: "bg-primary/15 text-primary" },
+  delivering: { label: "Em rota", cls: "bg-primary/15 text-primary" },
+  delivered: { label: "Entregue", cls: "bg-success/15 text-success" },
+  cancelled: { label: "Cancelado", cls: "bg-destructive/15 text-destructive" },
+};
+
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
 export function DashboardTab() {
@@ -73,170 +112,157 @@ export function DashboardTab() {
   const { data: orders = [] } = useOrders();
 
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
-  const monthOrders = orders.filter((o) => o.createdAt >= monthStart && o.createdAt < nextMonthStart);
-  const monthClients = clients.filter((c) => c.createdAt >= monthStart && c.createdAt < nextMonthStart);
-  const pending = monthOrders.filter((o) => o.status === "pending").length;
-  const active = products.filter((p) => p.available && p.publicVisible).length;
-  const revenue = monthOrders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
-  const profit = monthOrders.filter((o) => o.status === "delivered").reduce((s, o) => {
-    return s + o.items.reduce((acc, it) => {
-      const p = products.find((x) => x.id === it.productId);
-      const unit = p ? productProfit(p) : 0;
-      return acc + unit * it.quantity;
-    }, 0);
+  const y = now.getFullYear(), m = now.getMonth();
+  const monthStart = new Date(y, m, 1).getTime();
+  const nextStart = new Date(y, m + 1, 1).getTime();
+  const prevStart = new Date(y, m - 1, 1).getTime();
+  const days = new Date(y, m + 1, 0).getDate();
+
+  const inRange = (o: Order, a: number, b: number) => o.createdAt >= a && o.createdAt < b;
+  const monthOrders = orders.filter((o) => inRange(o, monthStart, nextStart));
+  const prevOrders = orders.filter((o) => inRange(o, prevStart, monthStart));
+  const valid = (list: Order[]) => list.filter((o) => o.status !== "cancelled");
+
+  const profitOf = (o: Order) => o.items.reduce((acc, it) => {
+    const p = products.find((x) => x.id === it.productId);
+    return acc + (p ? productProfit(p) : 0) * it.quantity;
   }, 0);
-  const followUpsDue = monthOrders.filter((o) => {
-    const s = followUpStatus(o as Order);
-    return s === "due" || s === "overdue";
-  }).length;
 
-  const netMonth = revenue;
+  const revenue = valid(monthOrders).reduce((s, o) => s + o.total, 0);
+  const prevRevenue = valid(prevOrders).reduce((s, o) => s + o.total, 0);
+  const delivered = monthOrders.filter((o) => o.status === "delivered");
+  const profit = delivered.reduce((s, o) => s + profitOf(o), 0);
+  const prevProfit = prevOrders.filter((o) => o.status === "delivered").reduce((s, o) => s + profitOf(o), 0);
 
-  const steps = [
-    { done: products.length > 0, label: "Cadastrar seus produtos", to: "products" as const, hint: "A venda padrão é sempre por caixa." },
-    { done: clients.length > 0, label: "Registrar seus clientes", to: "clients" as const, hint: "Nome e WhatsApp são o essencial." },
-    { done: orders.length > 0, label: "Criar o primeiro pedido", to: "orders" as const, hint: "Use o formulário simplificado." },
-  ];
-  const remaining = steps.filter((s) => !s.done);
+  const daily = (fn: (o: Order) => number, list: Order[]) => {
+    const arr = Array.from({ length: days }, () => 0);
+    for (const o of list) arr[new Date(o.createdAt).getDate() - 1] += fn(o);
+    return arr;
+  };
+  const revDaily = daily((o) => o.total, valid(monthOrders));
+  const profitDaily = daily(profitOf, delivered);
+  const countDaily = daily(() => 1, monthOrders);
+
+  const validMonth = valid(monthOrders);
+  const ticket = validMonth.length ? revenue / validMonth.length : 0;
+  const uniqueClients = new Set(validMonth.map((o) => o.clientPhone || o.clientName)).size;
+  const unitsSold = validMonth.reduce((s, o) => s + o.items.reduce((a, it) => a + it.quantity, 0), 0);
+  const newClients = clients.filter((c) => c.createdAt >= monthStart && c.createdAt < nextStart).length;
+
+  const followUps = orders.filter((o) => { const s = followUpStatus(o as Order); return s === "due" || s === "overdue"; }).length;
+  const waiting = orders.filter((o) => o.status === "waiting_client").length;
+  const lowStock = products.filter((p) => p.available && typeof p.stockQuantity === "number" && p.stockQuantity <= LOW_STOCK);
+
+  const alerts = [
+    followUps > 0 && { icon: AlarmClock, tone: "bg-primary/15 text-primary", title: `${followUps} follow-up${followUps > 1 ? "s" : ""} pendente${followUps > 1 ? "s" : ""}`, desc: "Clientes para entrar em contato.", to: "/admin/follow-ups" },
+    waiting > 0 && { icon: Hourglass, tone: "bg-warning/15 text-warning", title: `${waiting} pedido${waiting > 1 ? "s" : ""} aguardando cliente`, desc: "Esperando confirmação do cliente.", to: "/admin/pedidos" },
+    lowStock.length > 0 && { icon: Package, tone: "bg-destructive/15 text-destructive", title: `${lowStock.length} produto${lowStock.length > 1 ? "s" : ""} com estoque baixo`, desc: lowStock.slice(0, 2).map((p) => `${p.name} (${p.stockQuantity})`).join(", "), to: "/admin/produtos" },
+  ].filter(Boolean) as { icon: any; tone: string; title: string; desc: string; to: string }[];
+
+  const recent = [...orders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+  const monthLabel = now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
   return (
-    <div className="space-y-6">
-      {/* Primary KPIs — o que importa todo dia */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          icon={ShoppingCart} label="Pedidos do mês" value={monthOrders.length}
-          hint={pending > 0 ? `${pending} pendentes` : "Tudo em dia"}
-        />
-        <KpiCard
-          icon={TrendingUp} label="Receita bruta" value={brl(revenue)} tone="success"
-          hint="Mês atual"
-        />
-        <KpiCard
-          icon={CheckCircle2} label="Lucro entregue" value={brl(profit)} tone="gold"
-          hint="Mês atual"
-        />
-        <KpiCard
-          icon={AlarmClock} label="Follow-ups" value={followUpsDue} tone="warn"
-          hint={followUpsDue > 0 ? "Retornos hoje" : "Limpo"}
-        />
-      </section>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="min-w-0 space-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm text-muted-foreground">Olá!</p>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Resumo do desempenho da sua loja este mês.</p>
+          </div>
+          <span className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium capitalize text-foreground">{monthLabel}</span>
+        </header>
 
-      {/* Secondary metrics — agrupadas numa faixa só, para reduzir poluição */}
-      <section className="grid grid-cols-2 divide-border rounded-xl border border-border bg-card overflow-hidden shadow-sm sm:flex sm:flex-wrap sm:divide-x">
-        <MiniStat label="Produtos ativos" value={`${active} de ${products.length}`} />
-        <MiniStat label="Novos clientes" value={String(monthClients.length)} />
-        <MiniStat label="Resultado" value={brl(netMonth)} />
-      </section>
+        <section className="grid gap-4 md:grid-cols-3">
+          <Kpi icon={TrendingUp} label="Receita bruta" value={brl(revenue)} trend={trendPct(revenue, prevRevenue)} spark={revDaily} />
+          <Kpi icon={Wallet} label="Lucro entregue" value={brl(profit)} trend={trendPct(profit, prevProfit)} spark={profitDaily} />
+          <Kpi icon={ShoppingCart} label="Pedidos do mês" value={String(monthOrders.length)} trend={trendPct(monthOrders.length, prevOrders.length)} spark={countDaily} />
+        </section>
 
-      <section className="grid gap-5">
-        <div className="rounded-xl border border-border bg-card p-5 sm:p-8 shadow-sm transition-all hover:shadow-md">
-          <header className="mb-6 flex flex-col gap-3 border-b border-border pb-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground/40">Recentes</p>
-              <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Últimos pedidos</h3>
-            </div>
-            <Link
-              to="/admin/pedidos"
-              className="group inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-secondary/60 hover:text-foreground"
-            >
-              Ver todos <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </header>
-          {monthOrders.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <div className="mb-4 rounded-md bg-input border border-border p-4 text-muted-foreground">
-                <ShoppingCart size={40} />
-              </div>
-              <p className="text-base font-medium text-foreground">Nenhum pedido registrado ainda</p>
-              <p className="mt-1 text-sm text-muted-foreground">Comece criando seu primeiro pedido para acompanhar a operação.</p>
-              <Link
-                to="/admin/pedidos"
-                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-lg transition-all hover:scale-[1.02] hover:bg-primary/90 border-none"
-              >
-                Criar primeiro pedido <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
+        <div className="xl:hidden"><AttentionCard alerts={alerts} /></div>
+
+        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-foreground">Receita diária</h2>
+          <p className="mb-4 text-sm text-muted-foreground">Evolução da receita ao longo do mês.</p>
+          <AreaChart values={revDaily} />
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat icon={Receipt} label="Ticket médio" value={brl(ticket)} />
+            <Stat icon={Users} label="Clientes únicos" value={String(uniqueClients)} />
+            <Stat icon={Package} label="Produtos vendidos" value={String(unitsSold)} />
+            <Stat icon={UserPlus} label="Novos clientes" value={String(newClients)} />
+          </div>
+        </section>
+      </div>
+
+      <aside className="min-w-0 space-y-6">
+        <div className="hidden xl:block">
+          <h2 className="font-display text-2xl font-bold text-foreground">Central de atenção</h2>
+          <p className="mb-4 text-sm text-muted-foreground">Tudo o que precisa da sua atenção.</p>
+          <AttentionCard alerts={alerts} />
+        </div>
+
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-lg font-bold text-foreground">Últimos pedidos</h3>
+            <Link to="/admin/pedidos" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">Ver todos <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </div>
+          {recent.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido ainda.</p>
           ) : (
-            <ul className="divide-y divide-border/20">
-              {monthOrders.slice(0, 10).map((o) => (
-                <li key={o.id} className="group flex flex-col gap-2 rounded-lg px-2 py-4 transition-all hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <div className="flex min-w-0 items-center gap-4">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 border border-primary/20 text-xs font-bold text-primary shadow-sm group-hover:scale-110 transition-transform">
-                      {o.clientName.slice(0, 1).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-foreground group-hover:text-primary transition-colors">{o.clientName}</div>
-                      <div className="num mt-1 text-[11px] font-medium text-muted-foreground/60">
-                        {formatDate(o.createdAt)} · {o.items.length} {o.items.length === 1 ? "item" : "itens"}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <div className="num text-sm font-bold text-foreground">{brl(o.total)}</div>
-                    <div className="flex items-center gap-3">
-                      <WhatsAppButton
-                        phone={o.clientPhone}
-                        className="h-8 w-8 shrink-0 rounded-lg shadow-sm border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
-                      />
-                      <OrderMessageDropdown order={o} />
-                      <OrderStatusPicker orderId={o.id} status={o.status} />
-                    </div>
-                  </div>
-                </li>
-              ))}
+            <ul className="divide-y divide-border">
+              {recent.map((o) => {
+                const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
+                return (
+                  <li key={o.id}>
+                    <Link to="/admin/pedidos/$orderId" params={{ orderId: o.id }} className="flex items-center gap-3 rounded-lg px-1 py-3 transition hover:bg-secondary/40">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{initials(o.clientName)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-foreground">{o.clientName}</span>
+                        <span className="num block text-xs text-muted-foreground">{formatDate(o.createdAt)}</span>
+                      </span>
+                      <span className="flex flex-col items-end gap-1">
+                        <span className="num text-sm font-bold text-foreground">{brl(o.total)}</span>
+                        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", pill.cls)}>{pill.label}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
-            <header className="mb-6 flex items-end justify-between border-b border-border pb-4">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Catálogo</p>
-                <h3 className="mt-1 font-display text-lg font-bold tracking-tight text-foreground">Categorias</h3>
-              </div>
-              <span className="rounded-md bg-muted/20 border border-border/50 px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{products.length} itens</span>
-            </header>
-            <CategoryBars products={products} />
-          </div>
-
-          <div className="flex flex-col justify-center items-center text-center space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md">
-             <div className="num text-4xl font-bold text-foreground">{clients.length}</div>
-             <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Total de Clientes</p>
-                <p className="mt-1 text-sm text-muted-foreground">Base de clientes cadastrados</p>
-             </div>
-             <Link to="/admin/clientes" className="chip">Gerenciar Clientes</Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      </aside>
     </div>
   );
 }
 
-function CategoryBars({ products }: { products: Product[] }) {
-  const map = new Map<string, number>();
-  for (const p of products) map.set(p.category, (map.get(p.category) ?? 0) + 1);
-  const total = products.length || 1;
-  const rows = Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  if (rows.length === 0)
-    return <p className="text-sm text-muted-foreground">Cadastre produtos para ver dados.</p>;
+function AttentionCard({ alerts }: { alerts: { icon: any; tone: string; title: string; desc: string; to: string }[] }) {
   return (
-    <ul className="space-y-4">
-      {rows.map(([cat, n]) => (
-        <li key={cat}>
-          <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
-            <span className="text-muted-foreground">{cat}</span>
-            <span className="num text-muted-foreground/60">{n}</span>
-          </div>
-          <div className="h-1 rounded-md bg-muted/20">
-            <div className="h-full rounded-md bg-primary/40 transition-all duration-700" style={{ width: `${(n / total) * 100}%` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <section className="rounded-2xl border border-border bg-card p-4">
+      <h3 className="mb-3 px-1 text-base font-bold text-foreground">Precisa da sua atenção</h3>
+      {alerts.length === 0 ? (
+        <div className="flex items-center gap-3 rounded-xl bg-secondary/30 p-4">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-success/15 text-success"><Sparkles className="h-5 w-5" /></span>
+          <div><p className="font-semibold text-foreground">Tudo em dia</p><p className="text-xs text-muted-foreground">Nenhuma pendência agora.</p></div>
+        </div>
+      ) : (
+        <ul className="space-y-2">
+          {alerts.map((a) => (
+            <li key={a.title}>
+              <Link to={a.to as any} className="flex items-center gap-3 rounded-xl bg-secondary/30 p-3 transition hover:bg-secondary/60">
+                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a.tone)}><a.icon className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-foreground">{a.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{a.desc}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
