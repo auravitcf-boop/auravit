@@ -45,7 +45,7 @@ export function useProductMutations() {
 
 // -------- Categories --------
 export function useCategories() {
-  return useQuery({ queryKey: ["categories"], queryFn: listCategories, staleTime: 30_000 });
+  return useQuery({ queryKey: ["categories"], queryFn: listCategories, staleTime: 5 * 60_000 });
 }
 export function useCategoryMutations() {
   const qc = useQueryClient();
@@ -66,7 +66,7 @@ export function useCategoryMutations() {
 
 // -------- Subcategories --------
 export function useSubcategories() {
-  return useQuery({ queryKey: ["subcategories"], queryFn: listSubcategories, staleTime: 30_000 });
+  return useQuery({ queryKey: ["subcategories"], queryFn: listSubcategories, staleTime: 5 * 60_000 });
 }
 export function useSubcategoryMutations() {
   const qc = useQueryClient();
@@ -93,7 +93,7 @@ export function useSubcategoryMutations() {
 
 // -------- Brands --------
 export function useBrands() {
-  return useQuery({ queryKey: ["brands"], queryFn: listBrands, staleTime: 30_000 });
+  return useQuery({ queryKey: ["brands"], queryFn: listBrands, staleTime: 5 * 60_000 });
 }
 export function useBrandMutations() {
   const qc = useQueryClient();

@@ -106,13 +106,13 @@ function MyAccountPage() {
       {/* Dynamic Header */}
       <header className="sticky top-3 z-40 w-full px-3 pt-3 sm:px-6">
         <nav className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 rounded-full border border-border bg-card py-2 pl-3 pr-2 sm:pl-5">
-          <Link to="/" aria-label="Auravit — início" className="shrink-0">
+          <Link to="/" aria-label="Auravit — início" className="min-w-0 shrink">
             <Logo />
           </Link>
-          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span className="hidden h-6 w-px bg-border sm:block" />
             <Link to="/" className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex">Loja</Link>
-            <Link to="/minha-conta" aria-label="Minha conta" className="inline-flex h-10 items-center gap-2 rounded-full bg-muted px-3 text-sm font-medium text-foreground">
+            <Link to="/minha-conta" aria-label="Minha conta" className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-muted text-sm font-medium text-foreground sm:w-auto sm:px-3 text-sm font-medium text-foreground">
               <UserRound className="h-5 w-5 sm:hidden" />
               <span className="hidden sm:inline">Minha conta</span>
             </Link>
@@ -128,9 +128,9 @@ function MyAccountPage() {
             </button>
             <span className="hidden h-6 w-px bg-border sm:block" />
             <Link to="/"
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-95 active:scale-[0.97] sm:px-5">
+              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-95 active:scale-[0.97] sm:px-5">
               <ShoppingBag className="h-4 w-4" />
-              <span>Carrinho</span>
+              <span className="hidden min-[400px]:inline">Carrinho</span>
             </Link>
           </div>
         </nav>
