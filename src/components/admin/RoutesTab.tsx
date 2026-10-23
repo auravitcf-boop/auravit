@@ -273,7 +273,7 @@ export function RoutesTab() {
         const pct = st.length ? Math.round((doneN / st.length) * 100) : 0;
         const toReceive = st.filter((x) => !x.done).reduce((acc, x) => acc + x.amount, 0);
         return (
-          <section className="relative overflow-hidden rounded-[24px] brand-gradient p-6 text-primary-foreground sm:p-7">
+          <section className="relative overflow-hidden rounded-[24px] brand-gradient shadow-none p-6 text-primary-foreground sm:p-7">
             <div className="pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-40" style={{ backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)", backgroundSize: "14px 14px", maskImage: "linear-gradient(to left, black, transparent)" }} />
             <div className="relative grid gap-6 sm:grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr_1.4fr] md:items-center">
               <div>
@@ -390,7 +390,7 @@ export function RoutesTab() {
 
             {/* Coluna lateral: resumo fixo + pedidos em aberto */}
             <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:self-start">
-              <div className="relative overflow-hidden rounded-[22px] brand-gradient p-5 text-primary-foreground">
+              <div className="relative overflow-hidden rounded-[22px] brand-gradient shadow-none p-5 text-primary-foreground">
                 <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary-foreground/20 blur-2xl" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] opacity-80">A receber</p>
                 <p className="num mt-1 font-display text-3xl font-bold leading-none">{brl(stopsTotal)}</p>

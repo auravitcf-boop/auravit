@@ -1,0 +1,2 @@
+GRANT EXECUTE ON FUNCTION public.confirm_order_by_token(text,text,text,text,integer,text,text,text,text,text,text,text,text,text,text,text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_order_by_token(text) TO anon, authenticated;
