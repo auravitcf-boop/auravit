@@ -1,3 +1,4 @@
+import { orderDisplayName } from "@/utils/format";
 import { useEffect, useMemo, useState } from "react";
 import {
   Archive, ArchiveRestore, CalendarDays, Check, ChevronRight, Copy, Link2, MapPin, Package, Send, Eye, EyeOff, Loader2, Plus, RefreshCw, Search, Shield, Trash2, Truck, UserCog, X,
@@ -428,7 +429,7 @@ export function RoutesTab() {
                       className="group flex w-full items-center gap-3 rounded-2xl border border-border/50 bg-secondary/40 p-3 text-left transition hover:border-primary/50 hover:bg-primary/10">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-foreground">{initialsOf(o.clientName)}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-semibold text-foreground">{o.clientName}</span>
+                        <span className="block truncate text-[13px] font-semibold text-foreground">{orderDisplayName(o)}</span>
                         <span className="block truncate text-[11px] text-muted-foreground">
                           {o.deliveryNeighborhood || new Date(o.createdAt).toLocaleDateString("pt-BR")}
                           {o.paymentMethod ? ` · ${PAYMENT_LABELS[o.paymentMethod] ?? o.paymentMethod}` : ""}

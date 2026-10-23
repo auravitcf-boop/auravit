@@ -1,3 +1,4 @@
+import { orderDisplayName } from "@/utils/format";
 import { toast } from "sonner";
 import type { Client, Order } from "@/types";
 import {
@@ -40,7 +41,7 @@ export function OrderSummaryDialog({
   const payment = paymentLabel(order);
 
   const asText = [
-    `Pedido ${code} · ${order.clientName}`,
+    `Pedido ${code} · ${orderDisplayName(order)}`,
     "",
     ...order.items.map((it) => `${it.quantity}x ${it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")} — ${variant(it.variant)}`),
     "",
@@ -53,7 +54,7 @@ export function OrderSummaryDialog({
       <DialogContent className="admin-shell-content max-w-md overflow-hidden rounded-2xl border border-border bg-background p-0">
         <DialogHeader className="border-b border-border px-5 py-4">
           <DialogTitle className="font-display text-lg text-foreground">Separação do pedido</DialogTitle>
-          <p className="text-[12px] text-muted-foreground">{code} · {order.clientName}</p>
+          <p className="text-[12px] text-muted-foreground">{code} · {orderDisplayName(order)}</p>
         </DialogHeader>
 
         <div className="max-h-[65vh] overflow-y-auto px-5 py-4">
