@@ -1,7 +1,18 @@
 import type { ElementType, ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
-import heroGirlImg from "@/assets/login-hero-girl.png";
+import heroBodyImg from "@/assets/login-hero-girl-body.png";
+import heroHandImg from "@/assets/login-hero-girl-hand.png";
+
+/** Boneca em duas camadas: corpo + mão que acena (gira no pulso). */
+export function HeroGirl({ className = "" }: { className?: string }) {
+  return (
+    <div className={`relative aspect-[712/996] ${className}`}>
+      <img src={heroBodyImg} alt="" width={712} height={996} className="absolute inset-0 h-full w-full object-contain" />
+      <img src={heroHandImg} alt="" width={712} height={996} className="auth-hand absolute inset-0 h-full w-full object-contain" />
+    </div>
+  );
+}
 
 export function AuthShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
@@ -68,13 +79,10 @@ export function AuthPromo() {
         </p>
       </div>
 
-      <img
-        src={heroGirlImg}
-        alt=""
-        width={712}
-        height={996}
-        className="relative mx-auto mt-auto h-64 w-auto object-contain drop-shadow-2xl xl:h-80"
-      />
+      <div className="auth-girl relative mx-auto mt-auto">
+        <HeroGirl className="h-64 drop-shadow-2xl xl:h-80" />
+      </div>
+
 
       <p className="relative mt-3 text-center text-[11px] leading-relaxed text-primary-foreground/70">
         Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
