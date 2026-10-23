@@ -232,18 +232,41 @@ export function DeliveryAreasSection() {
                             </span>
                           </div>
 
-                          <div className="relative w-28">
-                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
-                            <Input
-                              type="number"
-                              defaultValue={group.cityRule.fee}
-                              onBlur={(e) => {
-                                const val = Number(e.target.value);
-                                if (val !== group.cityRule!.fee) upsertRule.mutate({ id: group.cityRule!.id, fee: val });
-                              }}
-                              className="h-8 pl-7 pr-2 bg-input border-border text-right text-xs font-bold text-foreground"
-                            />
+                          <div className="space-y-0.5">
+                            <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Motoboy</span>
+                            <div className="relative w-28">
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
+                              <Input
+                                type="number"
+                                defaultValue={group.cityRule.fee}
+                                onBlur={(e) => {
+                                  const val = Number(e.target.value);
+                                  if (val !== group.cityRule!.fee) upsertRule.mutate({ id: group.cityRule!.id, fee: val });
+                                }}
+                                className="h-8 pl-7 pr-2 bg-input border-border text-right text-xs font-bold text-foreground"
+                              />
+                            </div>
                           </div>
+
+                          <div className="space-y-0.5">
+                            <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Transportadora</span>
+                            <div className="relative w-28">
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
+                              <Input
+                                type="number"
+                                aria-label="Valor transportadora"
+                                defaultValue={group.cityRule.carrierFee ?? ""}
+                                placeholder="Padrão"
+                                onBlur={(e) => {
+                                  const raw = e.target.value.trim();
+                                  const val = raw === "" ? null : Number(raw.replace(",", "."));
+                                  if (val !== (group.cityRule!.carrierFee ?? null)) upsertRule.mutate({ id: group.cityRule!.id, carrierFee: val });
+                                }}
+                                className="h-8 pl-7 pr-2 bg-input border-border text-right text-xs font-bold text-foreground"
+                              />
+                            </div>
+                          </div>
+
 
                           {confirmId === group.cityRule.id ? (
                             <div className="flex items-center gap-1">

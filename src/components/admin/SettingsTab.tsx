@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Loader2, Percent, Save, MessageSquare, QrCode, Bike, ArrowRight } from "lucide-react";
+import { Loader2, Percent, Save, MessageSquare, QrCode, Bike, ArrowRight, Ticket } from "lucide-react";
 import { MessageTemplateSection } from "@/components/admin/MessageTemplateSection";
 import { toast } from "sonner";
-import { useAppSettings, useSettingsMutations, useDeliveryRules } from "@/hooks/useDb";
+import { useAppSettings, useSettingsMutations, useDeliveryRules, useCoupons } from "@/hooks/useDb";
 import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
+import { CouponsSection } from "@/components/admin/CouponsSection";
 import { BareSectionContext } from "@/components/admin/CollapsibleSection";
 import { PixSettingsSection } from "@/components/admin/PixSettingsSection";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -16,6 +17,7 @@ export function SettingsTab() {
   const { data: appSettings } = useAppSettings();
   const { update: updateFees } = useSettingsMutations();
   const { data: rules = [] } = useDeliveryRules();
+  const { data: coupons = [] } = useCoupons();
   const [open, setOpen] = useState<string | null>(null);
 
 
@@ -58,6 +60,7 @@ export function SettingsTab() {
 
   const configuredFees = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((n) => Number((appSettings as any)?.[`feeCredit${n}x`]) > 0).length;
   const activeAreas = rules.filter((r: any) => r.isActive ?? r.is_active ?? true).length;
+  const activeCoupons = coupons.filter((c) => c.active).length;
   const hasPix = !!appSettings?.pixKey?.trim();
   const hasTemplate = !!appSettings?.whatsappTemplate?.trim();
 
@@ -101,6 +104,12 @@ export function SettingsTab() {
       id: "areas", icon: <Bike className="h-6 w-6" />, title: "Áreas de entrega — Motoboy",
       description: "Gerencie as cidades e bairros atendidos pelo motoboy.",
       status: activeAreas ? `${activeAreas} ${activeAreas === 1 ? "área ativa" : "áreas ativas"}` : "Nenhuma área", ok: activeAreas > 0, content: <DeliveryAreasSection />,
+    },
+    {
+      id: "coupons", icon: <Ticket className="h-6 w-6" />, title: "Cupons de desconto",
+      description: "Crie cupons de frete grátis, desconto em R$ ou porcentagem.",
+      status: activeCoupons ? `${activeCoupons} ${activeCoupons === 1 ? "cupom ativo" : "cupons ativos"}` : "Nenhum cupom", ok: activeCoupons > 0,
+      content: <CouponsSection />,
     },
     {
       id: "messages", icon: <MessageSquare className="h-6 w-6" />, title: "Modelo de Mensagens",
