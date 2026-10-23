@@ -200,6 +200,14 @@
   animation: brand-gradient-flow 5s ease infinite;
 }
 
+@utility promo-grain {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--primary-foreground) 55%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
 @utility brand-cta {
   background-image: var(--brand-gradient);
   background-size: 200% 200%;

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { Eye, EyeOff, Loader2, Lock, LogIn, Mail, Phone, ShieldAlert, User, UserPlus } from "lucide-react";
 
-import { AuthCard, AuthLegal, AuthShell } from "@/components/auth/AuthCard";
+import { AuthCard, AuthLegal, AuthPromo, AuthShell } from "@/components/auth/AuthCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const inputClass =
-  "h-12 w-full rounded-none border-0 border-b-2 border-border bg-transparent pl-8 pr-2 text-[15px] text-foreground shadow-none placeholder:text-muted-foreground/50 transition-colors focus-visible:border-primary focus-visible:ring-0 focus-visible:ring-offset-0";
+  "h-12 w-full rounded-2xl border border-border/70 bg-secondary px-4 pl-11 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0";
 
 const labelClass = "text-[13px] font-bold text-foreground";
 
@@ -58,11 +58,21 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<"welcome" | "form">(initialMode ? "form" : "welcome");
   const [error, setError] = useState<string | null>(null);
+  const [isWide, setIsWide] = useState(false);
 
   useEffect(() => {
     if (loading || !session) return;
     navigate({ to: "/", replace: true });
   }, [session, loading, navigate]);
+
+  // Em telas largas a tela de entrada vira duas colunas e abre direto no formulário.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const translateError = (msg: string): string => {
     const m = msg.toLowerCase();
@@ -113,9 +123,9 @@ function AuthPage() {
   const isSignup = mode === "signup";
 
   return (
-    <AuthShell>
-      <AuthCard>
-        {view === "welcome" ? (
+    <AuthShell wide={isWide}>
+      <AuthCard aside={isWide ? <AuthPromo /> : undefined}>
+        {!isWide && view === "welcome" ? (
           <div className="flex flex-col items-center text-center">
             <BrandMark />
             <img src={heroGirlImg} alt="" width={712} height={996} className="mt-4 h-56 w-auto object-contain drop-shadow-xl sm:h-64" />
@@ -134,7 +144,13 @@ function AuthPage() {
           </div>
         ) : (<>
         <div className="text-left">
-          <button type="button" onClick={() => setView("welcome")} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← Voltar</button>
+          {isWide ? (
+            <div className="mb-7">
+              <BrandMark />
+            </div>
+          ) : (
+            <button type="button" onClick={() => setView("welcome")} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← Voltar</button>
+          )}
           <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
             {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
           </h1>
@@ -228,10 +244,12 @@ function AuthPage() {
           </div>
         </form>
 
-        <AuthLegal>
-          Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
-          <span className="font-semibold text-primary">LGPD</span>.
-        </AuthLegal>
+        {!isWide && (
+          <AuthLegal>
+            Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
+            <span className="font-semibold text-primary">LGPD</span>.
+          </AuthLegal>
+        )}
         </>)}
       </AuthCard>
     </AuthShell>
