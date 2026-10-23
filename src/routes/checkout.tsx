@@ -401,9 +401,6 @@ function CheckoutPage() {
         }),
       });
 
-
-
-
       const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
       const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installmentLabel})`;
 
