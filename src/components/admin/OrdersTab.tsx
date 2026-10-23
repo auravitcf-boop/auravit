@@ -50,6 +50,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductCatalog } from "./orders/ProductCatalog";
+import { Bike, Banknote, QrCode, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
 
@@ -110,7 +111,7 @@ function StepIndicator({ current }: { current: number }) {
   );
 }
 
-const SECTION_NUM: Record<string, string> = { "Dados do Cliente": "1", "Adicionar Produtos": "2", "Logística e Entrega": "3", "Resumo do Pedido": "4" };
+const SECTION_NUM: Record<string, string> = { "Produtos": "1", "Cliente": "2", "Entrega": "3", "Pagamento": "4" };
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
   const n = SECTION_NUM[title];
   if (!n) {
@@ -888,8 +889,20 @@ function OrderFormDialog({
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
-            <div className="mx-auto grid max-w-6xl gap-6 text-foreground lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="mx-auto grid max-w-6xl gap-6 text-foreground">
               <div className="min-w-0 space-y-6">
+                {(
+                  <div className="space-y-6 ">
+                    <Section title="Produtos">
+                      <ProductCatalog
+                        products={products}
+                        counts={items.reduce<Record<string, number>>((acc, it) => { if (it.productId) acc[it.productId] = (acc[it.productId] ?? 0) + it.quantity; return acc; }, {})}
+                        onPick={addProduct}
+                      />
+                    </Section>
+                  </div>
+                )}
+
                 {(
                   <div className="space-y-6 ">
                     {!isEdit && (
@@ -908,7 +921,7 @@ function OrderFormDialog({
                         </div>
                       </div>
                     )}
-                    <Section title="Dados do Cliente">
+                    <Section title="Cliente">
                       {createViaLink && (
                         <div className="rounded-lg bg-primary/10 p-4 text-[11px] leading-relaxed text-primary border border-primary/20 mb-2">
                           <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
@@ -963,17 +976,20 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex items-center justify-between rounded-lg bg-primary/5 border border-primary/20 p-4 transition-all">
-                            <div className="flex items-center gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary border border-border text-muted-foreground/60">
-                                <User className="h-5 w-5" />
-                              </div>
+                          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-secondary/40 p-4">
+                            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary text-lg font-bold text-foreground">{initials(clientName)}</span>
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-base font-bold text-foreground">{clientName}</div>
+                              {cpf && <div className="text-xs text-muted-foreground">CPF {cpf}</div>}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Phone className="h-4 w-4 text-muted-foreground" />
                               <div>
-                                <div className="text-sm font-bold text-foreground">{clientName}</div>
-                                <div className="text-[10px] text-muted-foreground">{maskPhone(clientPhone)}</div>
+                                <div className="num text-sm font-bold text-foreground">{maskPhone(clientPhone)}</div>
+                                <div className="text-[11px] text-muted-foreground">WhatsApp</div>
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={clearSelectedClient} className="text-muted-foreground hover:bg-secondary hover:text-foreground rounded-lg">Alterar</Button>
+                            <Button variant="outline" onClick={clearSelectedClient} className="rounded-xl border-border">Alterar cliente <ChevronRight className="ml-1 h-4 w-4" /></Button>
                           </div>
                         ) : (
                           <details className="group/new-client" open={!q.trim()}>
@@ -1021,57 +1037,20 @@ function OrderFormDialog({
 
                 {(
                   <div className="space-y-6 ">
-                    <Section title="Adicionar Produtos">
-                      <div className="rounded-lg border border-border bg-card overflow-hidden shadow-inner">
-                        <table className="w-full text-left text-sm">
-                          <tbody className="divide-y divide-border">
-                            {items.map((it) => (
-                              <tr key={it._key}>
-                                <td className="px-4 py-3 font-bold text-foreground">{it.name}</td>
-                                <td className="px-4 py-3"><div className="flex items-center gap-1.5 rounded-lg bg-secondary border border-border p-1 w-fit"><button onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-card text-muted-foreground/60 hover:text-foreground transition-all"><Minus className="h-3 w-3" /></button><span className="num w-5 text-center text-[11px] font-bold text-foreground">{it.quantity}</span><button onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-card text-muted-foreground/60 hover:text-foreground transition-all"><Plus className="h-3 w-3" /></button></div></td>
-                                <td className="px-4 py-3 text-right"><button onClick={() => removeItem(it._key)} className="text-muted-foreground hover:text-destructive hover:scale-110 transition-all"><Trash2 className="h-4 w-4" /></button></td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                      <ProductCatalog
-                        products={products}
-                        counts={items.reduce<Record<string, number>>((acc, it) => { if (it.productId) acc[it.productId] = (acc[it.productId] ?? 0) + it.quantity; return acc; }, {})}
-                        onPick={addProduct}
-                      />
-                    </Section>
-                  </div>
-                )}
-
-                {(
-                  <div className="space-y-6 ">
-                    <Section title="Logística e Entrega">
+                    <Section title="Entrega">
                       <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
-                          <button
-                            onClick={() => setDeliveryType("motoboy")}
-                            className={cn(
-                              "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
-                              deliveryType === "motoboy" 
-                                ? "border-primary bg-primary/10 text-primary" 
-                                : "border-border bg-card text-muted-foreground hover:bg-secondary"
-                            )}
-                          >
-                            <Truck className="h-6 w-6" />
-                            <span className="text-xs font-bold uppercase tracking-wider">Motoboy</span>
+                          <button type="button" onClick={() => setDeliveryType("motoboy")} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all", deliveryType === "motoboy" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                            {deliveryType === "motoboy" && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
+                            <Bike className={cn("mb-2 h-8 w-8", deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground")} />
+                            <span className="text-base font-bold text-foreground">Motoboy</span>
+                            <span className={cn("text-xs", deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground")}>Entrega no mesmo dia</span>
                           </button>
-                          <button
-                            onClick={() => setDeliveryType("standard")}
-                            className={cn(
-                              "flex flex-col items-center gap-2 rounded-xl border p-4 transition-all",
-                              deliveryType === "standard" 
-                                ? "border-primary bg-primary/10 text-primary" 
-                                : "border-border bg-card text-muted-foreground hover:bg-secondary"
-                            )}
-                          >
-                            <Package className="h-6 w-6" />
-                            <span className="text-xs font-bold uppercase tracking-wider">Transportadora</span>
+                          <button type="button" onClick={() => setDeliveryType("standard")} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all", deliveryType === "standard" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                            {deliveryType === "standard" && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
+                            <Package className={cn("mb-2 h-8 w-8", deliveryType === "standard" ? "text-primary" : "text-muted-foreground")} />
+                            <span className="text-base font-bold text-foreground">Transportadora</span>
+                            <span className={cn("text-xs", deliveryType === "standard" ? "text-primary" : "text-muted-foreground")}>Prazo conforme região</span>
                           </button>
                         </div>
 
@@ -1210,7 +1189,7 @@ function OrderFormDialog({
 
                 {(
                   <div className="space-y-6 ">
-                    <Section title="Resumo do Pedido">
+                    <Section title="Pagamento">
                       <div className="space-y-6">
                         <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4">
                           <div className="flex items-center justify-between text-sm">
@@ -1286,10 +1265,13 @@ function OrderFormDialog({
                           <div className="space-y-3 rounded-xl border border-border bg-card p-4">
                             <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Forma de pagamento</Label>
                             <div className="grid grid-cols-3 gap-2">
-                              {(["pix", "cartao", "dinheiro"] as PaymentMethod[]).map((method) => (
-                                <Button key={method} type="button" variant={paymentMethod === method ? "default" : "outline"} onClick={() => setPaymentMethod(method)}>
-                                  {method === "pix" ? "Pix" : method === "cartao" ? "Cartão" : "Dinheiro"}
-                                </Button>
+                              {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard],["dinheiro","Dinheiro","Pagamento na entrega",Banknote]] as const).map(([method,label,sub,Icon]) => (
+                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                                  {paymentMethod === method && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
+                                  <Icon className={cn("mb-2 h-7 w-7", paymentMethod === method ? "text-primary" : "text-muted-foreground")} />
+                                  <span className="text-sm font-bold text-foreground">{label}</span>
+                                  <span className={cn("text-xs", paymentMethod === method ? "text-primary" : "text-muted-foreground")}>{sub}</span>
+                                </button>
                               ))}
                             </div>
                             {paymentMethod === "cartao" && (
@@ -1337,48 +1319,47 @@ function OrderFormDialog({
                   </div>
                 )}
               </div>
-              <aside className="hidden lg:block">
-                <div className="glass-strong sticky top-0 space-y-4 rounded-3xl border border-border/60 p-6">
-                  <h3 className="font-display text-base font-bold">Resumo</h3>
-                  <div className="space-y-2 text-sm">
-                    {items.length === 0 && <p className="text-xs text-muted-foreground">Nenhum produto adicionado.</p>}
-                    {items.map((it) => (
-                      <div key={it._key} className="flex justify-between gap-2"><span className="truncate text-muted-foreground">{it.quantity}× {it.name}</span></div>
-                    ))}
-                  </div>
-                  <div className="space-y-2 border-t border-border/60 pt-4 text-sm">
-                    <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="num font-semibold">{brl(totals.subtotal)}</span></div>
-                    {totals.discountAmount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Desconto</span><span className="num font-semibold">-{brl(totals.discountAmount)}</span></div>}
-                    <div className="flex justify-between"><span className="text-muted-foreground">Entrega</span><span className="num font-semibold">{brl(deliveryFee)}</span></div>
-                  </div>
-                  <div className="flex items-end justify-between border-t border-border/60 pt-4">
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Total</span>
-                    <span className="num text-2xl font-bold text-primary">{brl(totals.total)}</span>
-                  </div>
-                  {!createViaLink && paymentMethod && (
-                    <p className="text-xs text-muted-foreground">Pagamento: {paymentMethod === "pix" ? "Pix" : paymentMethod === "cartao" ? `Cartão ${installments ?? 1}x` : "Dinheiro"}</p>
-                  )}
-                </div>
-              </aside>
             </div>
           </div>
 
-          <DialogFooter className="shrink-0 z-10 border-t border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
-            <div className="flex w-full flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
-              <Button 
-                variant="ghost" 
-                onClick={onClose}
-                className="text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
-              >
-                Cancelar
-              </Button>
-              
-              <Button 
-                onClick={submit}
-                disabled={saving} 
-                className="h-11 w-full rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:rounded-full disabled:opacity-60 transition-all border-none shadow-lg shadow-primary/10 sm:w-auto sm:min-w-[180px]"
-              >
-                {saving ? "Salvando..." : isEdit ? "Salvar alterações" : `Criar pedido · ${brl(totals.total)}`}
+          <DialogFooter className="shrink-0 z-10 border-t border-border bg-card/80 px-4 py-3 backdrop-blur sm:px-6">
+            <div className="flex w-full items-center gap-4">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button type="button" className="flex items-center gap-3 text-left">
+                    <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-foreground">
+                      <ShoppingCart className="h-5 w-5" />
+                      {items.length > 0 && <span className="num absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{items.reduce((a, i) => a + i.quantity, 0)}</span>}
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold text-foreground">{items.reduce((a, i) => a + i.quantity, 0)} itens</span>
+                      <span className="flex items-center text-xs font-semibold text-primary underline">Ver itens <ChevronDown className="ml-0.5 h-3 w-3 rotate-180" /></span>
+                    </span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent side="top" align="start" className="w-80 rounded-2xl p-3">
+                  {items.length === 0 ? <p className="py-4 text-center text-xs text-muted-foreground">Nenhum produto adicionado.</p> : (
+                    <ul className="space-y-2">
+                      {items.map((it) => (
+                        <li key={it._key} className="flex items-center gap-2 rounded-xl bg-secondary/50 p-2">
+                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{it.name}</span>
+                          <button type="button" onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-card"><Minus className="h-3 w-3" /></button>
+                          <span className="num w-5 text-center text-xs font-bold">{it.quantity}</span>
+                          <button type="button" onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-card"><Plus className="h-3 w-3" /></button>
+                          <button type="button" onClick={() => removeItem(it._key)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </PopoverContent>
+              </Popover>
+              <Button variant="ghost" onClick={onClose} className="hidden text-muted-foreground sm:inline-flex">Cancelar</Button>
+              <div className="ml-auto text-right">
+                <div className="text-xs text-muted-foreground">Total</div>
+                <div className="num text-xl font-bold text-foreground sm:text-2xl">{brl(totals.total)}</div>
+              </div>
+              <Button onClick={submit} disabled={saving} className="h-12 rounded-2xl px-6 font-bold shadow-lg shadow-primary/20 sm:min-w-[200px]">
+                <Save className="mr-2 h-4 w-4" />{saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
               </Button>
             </div>
           </DialogFooter>
