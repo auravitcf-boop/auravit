@@ -858,6 +858,7 @@ function CheckoutPage() {
             <span className="text-[11px] text-muted-foreground">Pedido seguro · Auravit</span>
           </div>
         </div>
+        </div>
       </main>
     </div>
   );
