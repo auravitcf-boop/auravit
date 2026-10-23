@@ -140,8 +140,6 @@ export type Order = {
   whatsapp_template?: string | null;
   secureToken?: string;
   origin?: 'site' | 'link';
-  paymentMode?: 'online' | 'on_delivery' | null;
-  paymentStatus?: 'unpaid' | 'paid' | string;
 };
 
 export type Deliverer = {

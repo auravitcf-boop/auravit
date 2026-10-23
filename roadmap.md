@@ -11,6 +11,7 @@
 - [x] Adicionar alternância claro/escuro em /rotas, com tema claro padrão e preferência salva no aparelho.
 - [x] Corrigir a abertura pública de pedidos por link para funcionar com ou sem uma conta conectada.
 - [x] Corrigir carregamento infinito do pedido por link e validar recuperação após falha de conexão.
+- [x] Cancelar o recebimento online de pagamentos (InfinitePay) e restaurar o fluxo atual de Pix/Cartão combinados pelo WhatsApp.
 - [ ] Publicar a versão corrigida para substituir a consulta antiga em auravit.site (aguarda publicação).
 - [ ] Remover código comprovadamente sem uso e carregamentos desnecessários, preservando registros comerciais.
 - [ ] Validar catálogo, calculadora e navegação após a limpeza.

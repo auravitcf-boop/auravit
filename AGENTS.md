@@ -13,3 +13,4 @@
 - Read shared orders through the token-scoped `get_order_by_token` RPC instead of direct table access, so links work independently of the visitor session without broad public reads.
 - Render public routes independently of session initialization and bound order-link loading with cancellation, an error state, and retry, so authentication or network failures never leave visitors waiting indefinitely.
 - Admin header counters observe cached page queries without fetching lists, so opening unrelated sections does not load customers, orders, and catalog data.
+- Keep checkout free of online payment gateways (no Stripe/InfinitePay link generation): the business settles payment off-app — Pix QR Code, card on delivery, or cash — so orders must stay confirmable without a payment provider.
