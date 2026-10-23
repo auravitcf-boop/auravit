@@ -1,14 +1,19 @@
-# Minha conta: modelo Faixa azul + abas
+# Corrigir "Grátis" na transportadora + Minha conta
 
-## O que muda
-- **Topo:** uma faixa azul com pontinhos. Nela ficam a inicial em um círculo branco, "Olá, Nome" e o e-mail. À direita, dois cartões brancos: Pedidos e Favoritos, com os números reais.
-- **Abas:** "Meus pedidos", "Favoritos" e "Dados pessoais" passam a ser pílulas lado a lado. A aba escolhida fica azul. A coluna "Navegação" da esquerda sai.
-- **Conteúdo:** um cartão branco largo com o conteúdo da aba. O aviso "Nenhum pedido ainda" e o botão "Ir para o catálogo" continuam.
-- **Ajuda:** o "Suporte prioritário" vira uma faixa no rodapé, "Precisa de ajuda?", com o botão "Conversar no WhatsApp".
-- O fundo continua claro, e o seu logotipo e o menu do topo não mudam.
-- No celular, os cartões de números ficam embaixo do nome e as abas podem ser arrastadas para o lado.
+## 1. Transportadora aparecendo como Grátis (checkout)
+**Causa:** quando a cidade do cliente tem entrega por motoboy (Cabo Frio, por exemplo), o checkout zera o frete da transportadora de propósito. Por isso aparece "Grátis".
+
+**Correção:**
+- O frete da transportadora passa a ser sempre o valor padrão da loja, hoje R$ 50,00, em qualquer cidade.
+- O motoboy continua com o valor da área de entrega (R$ 15,00 em Cabo Frio).
+- O total do pedido e a mensagem do WhatsApp passam a somar esse frete.
+
+## 2. Minha conta: modelo Faixa azul + abas (já aprovado)
+- Faixa azul com pontinhos no topo, com a inicial, "Olá, Nome", o e-mail e os cartões Pedidos e Favoritos.
+- Pílulas para "Meus pedidos", "Favoritos" e "Dados pessoais". A coluna "Navegação" sai.
+- Um cartão branco largo com o conteúdo da aba e, no rodapé, a faixa "Precisa de ajuda?" com o botão do WhatsApp.
 
 ## Detalhes técnicos
-- `src/routes/minha-conta.tsx`: reescrever o cabeçalho e trocar o layout de grade com sidebar por coluna única. As abas usam o `activeTab`/`setActiveTab` que já existem; o conteúdo das abas e o link do WhatsApp continuam iguais.
-- Usar só tokens (`bg-primary`, `text-primary-foreground`, `bg-card`), sem sombras com brilho.
-- Conferir no computador e no celular.
+- `src/routes/checkout.tsx` linha 240: `const standardShipping = SHIPPING_STANDARD;` e ajustar o comentário.
+- `src/routes/minha-conta.tsx`: coluna única com as abas usando o `activeTab` atual, só com tokens.
+- Conferir o checkout com uma cidade com motoboy e outra sem.
