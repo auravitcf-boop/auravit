@@ -45,21 +45,22 @@ export function ProductRowList({
           return (
             <Popover key={p.id} open={openId === p.id} onOpenChange={(o) => setOpenId(o ? p.id : null)}>
               <PopoverTrigger asChild>
-                <button type="button" className="group flex w-24 shrink-0 flex-col items-center gap-2 text-center">
+                <button type="button" className="group flex w-[150px] shrink-0 flex-col gap-2 text-left">
                   <span
                     className={cn(
-                      "relative grid h-20 w-20 place-items-center rounded-full border-2 bg-secondary/60 transition-all group-hover:border-primary/60",
-                      openId === p.id || count > 0 ? "border-primary ring-2 ring-primary/30" : "border-border",
+                      "relative block aspect-square w-full rounded-2xl border-2 bg-secondary/60 transition-all group-hover:border-primary/60",
+                      openId === p.id || count > 0 ? "border-primary" : "border-border",
                     )}
                   >
-                    <span className="grid h-full w-full place-items-center overflow-hidden rounded-full">
-                      {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-1.5" /> : <Package className="h-6 w-6 text-muted-foreground" />}
+                    <span className="grid h-full w-full place-items-center overflow-hidden rounded-[14px]">
+                      {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-3" /> : <Package className="h-7 w-7 text-muted-foreground" />}
                     </span>
                     {count > 0 && (
-                      <span className="num absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{count}</span>
+                      <span className="num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{count}</span>
                     )}
                   </span>
-                  <span className="line-clamp-2 text-xs font-semibold text-foreground">{p.name}</span>
+                  <span className="line-clamp-2 h-8 text-xs font-semibold leading-4 text-foreground">{p.name}</span>
+                  <span className="truncate text-[11px] text-muted-foreground">{p.brand ?? "\u00a0"}</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-56 rounded-2xl p-2" align="center">
