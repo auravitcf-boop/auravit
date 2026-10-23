@@ -805,11 +805,33 @@ function OrderFormDialog({
 
   const submit = async () => {
     if (saving) return;
-    if (!clientName.trim() || !clientPhone.trim()) return toast.error("Informe o nome e o telefone do cliente");
+    if (!createViaLink && (!clientName.trim() || !clientPhone.trim())) return toast.error("Escolha o cliente do pedido");
     if (items.length === 0) return toast.error("Adicione ao menos um item");
 
     setSaving(true);
     try {
+      if (createViaLink && mode === "create") {
+        await onSubmit({
+          clientId: null,
+          clientName: "",
+          clientPhone: "",
+          items: items.map(({ _key, ...rest }) => rest),
+          discountType: dt,
+          discountValue: dv,
+          deliveryFee,
+          status: "waiting_client",
+          origin: "link",
+          notes: notes?.trim() || "",
+          paymentMethod: null,
+          installments: null,
+          deliveryType,
+          createdAt: parseDateInput(orderDate, new Date()),
+          deliveryDate: deliveryDate || null,
+        } as OrderInput);
+        reset();
+        onClose();
+        return;
+      }
       // Garante que o cliente exista no banco (cria ou atualiza) antes do pedido
       const savedClient = await upsertClient.mutateAsync({
         ...(clientId ? { id: clientId } : {}),
@@ -877,7 +899,7 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh]">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60">
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DialogHeader className="shrink-0 z-10 border-b border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-3 pr-8 sm:items-center">
@@ -907,11 +929,11 @@ function OrderFormDialog({
                   <div className="space-y-6 ">
                     <Section title="Cliente">
                       {createViaLink && (
-                        <div className="rounded-lg bg-primary/10 p-4 text-[11px] leading-relaxed text-primary border border-primary/20 mb-2">
-                          <strong>Modo Pedido por Link:</strong> Preencha apenas o <strong>Nome</strong> e o <strong>WhatsApp</strong> do cliente. O restante dos dados será preenchido pelo próprio cliente ao acessar o link.
+                        <div className="rounded-lg bg-primary/10 p-4 text-xs leading-relaxed text-primary border border-primary/20">
+                          <strong>Pedido por link:</strong> o cliente preenche nome, WhatsApp e endereço ao abrir o link.
                         </div>
                       )}
-                      <div className="space-y-4">
+                      <div className={createViaLink ? "hidden" : "space-y-4"}>
                         <div className="relative">
                           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
                           <Input 
@@ -976,45 +998,7 @@ function OrderFormDialog({
                             </div>
                             <Button variant="outline" onClick={clearSelectedClient} className="rounded-xl border-border">Alterar cliente <ChevronRight className="ml-1 h-4 w-4" /></Button>
                           </div>
-                        ) : (
-                          <details className="group/new-client">
-                            <summary className="flex items-center justify-between p-4 bg-secondary/20 border border-border rounded-xl cursor-pointer hover:bg-secondary/40 list-none transition-all">
-                              <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                                  <Plus className="h-4 w-4 text-primary" />
-                                </div>
-                                <div>
-                                  <div className="text-sm font-bold text-foreground">Novo Cadastro</div>
-                                </div>
-                              </div>
-                              <ChevronDown className="h-4 w-4 text-muted-foreground/40 group-open/new-client:rotate-180 transition-transform" />
-                            </summary>
-                            <div className="p-4 pt-4 space-y-4 animate-in fade-in sm:p-6">
-                              <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome Completo</Label>
-                                  <Input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Ex: João Silva" className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80" />
-                                </div>
-                                <div className="space-y-2">
-                                  <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">WhatsApp</Label>
-                                  <Input value={clientPhone} onChange={(e) => setClientPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80" />
-                                </div>
-                              </div>
-                              {!createViaLink && (
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                  <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">CPF</Label>
-                                    <Input value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} placeholder="000.000.000-00" className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80" />
-                                  </div>
-                                  <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">E-mail</Label>
-                                    <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="cliente@email.com" className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80" />
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </details>
-                        )}
+                        ) : null}
                       </div>
                     </Section>
                     {!isEdit && (
