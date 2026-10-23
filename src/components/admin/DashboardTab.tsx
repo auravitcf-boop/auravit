@@ -162,9 +162,9 @@ export function DashboardTab() {
   const lowStock = products.filter((p) => p.available && typeof p.stockQuantity === "number" && p.stockQuantity <= LOW_STOCK);
 
   const alerts = [
-    followUps > 0 && { icon: AlarmClock, tone: "bg-primary text-primary-foreground shadow-[0_6px_18px_-6px_var(--primary)]", title: `${followUps} follow-up${followUps > 1 ? "s" : ""} pendente${followUps > 1 ? "s" : ""}`, desc: "Clientes para entrar em contato.", to: "/admin/follow-ups" },
-    waiting > 0 && { icon: Hourglass, tone: "bg-warning text-primary-foreground shadow-[0_6px_18px_-6px_var(--warning)]", title: `${waiting} pedido${waiting > 1 ? "s" : ""} aguardando cliente`, desc: "Esperando confirmação do cliente.", to: "/admin/pedidos" },
-    lowStock.length > 0 && { icon: Package, tone: "bg-destructive text-destructive-foreground shadow-[0_6px_18px_-6px_var(--destructive)]", title: `${lowStock.length} produto${lowStock.length > 1 ? "s" : ""} com estoque baixo`, desc: lowStock.slice(0, 2).map((p) => `${p.name} (${p.stockQuantity})`).join(", "), to: "/admin/produtos" },
+    followUps > 0 && { icon: AlarmClock, tone: "bg-primary text-primary-foreground", title: `${followUps} follow-up${followUps > 1 ? "s" : ""} pendente${followUps > 1 ? "s" : ""}`, desc: "Clientes para entrar em contato.", to: "/admin/follow-ups" },
+    waiting > 0 && { icon: Hourglass, tone: "bg-warning text-primary-foreground", title: `${waiting} pedido${waiting > 1 ? "s" : ""} aguardando cliente`, desc: "Esperando confirmação do cliente.", to: "/admin/pedidos" },
+    lowStock.length > 0 && { icon: Package, tone: "bg-destructive text-destructive-foreground", title: `${lowStock.length} produto${lowStock.length > 1 ? "s" : ""} com estoque baixo`, desc: lowStock.slice(0, 2).map((p) => `${p.name} (${p.stockQuantity})`).join(", "), to: "/admin/produtos" },
   ].filter(Boolean) as { icon: any; tone: string; title: string; desc: string; to: string }[];
 
   const recent = [...monthOrders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
