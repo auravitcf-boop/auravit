@@ -815,7 +815,11 @@ function OrderFormDialog({
       itemDiscountType: "none", itemDiscountValue: 0,
       lineTotal: price,
     };
-    setItems((cur) => [...cur, item]);
+    setItems((cur) => {
+      const existing = cur.find((x) => x.productId === productId && x.variant === variant);
+      if (existing) return cur.map((x) => (x._key === existing._key ? { ...x, quantity: x.quantity + 1 } : x));
+      return [...cur, item];
+    });
   };
 
   const patch = (key: string, p: Partial<DraftItem>) =>
