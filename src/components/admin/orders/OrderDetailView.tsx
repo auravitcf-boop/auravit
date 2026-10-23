@@ -1,15 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Check, Copy, CreditCard, Link as LinkIcon, MapPin, Pencil, Phone, Mail, Trash2, Truck, User, FileText } from "lucide-react";
+import { ArrowLeft, Check, Copy, CreditCard, Link as LinkIcon, MapPin, Pencil, Phone, Mail, Trash2, Truck, User, FileText, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 import { computeLineTotal, ORDER_STATUS_LABEL } from "@/types";
-import { brl, formatDate } from "@/utils/format";
+import { brl, formatDate, waLink } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
-import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { Button } from "@/components/ui/button";
 import { OrderStatusPicker } from "../OrderStatusPicker";
 
