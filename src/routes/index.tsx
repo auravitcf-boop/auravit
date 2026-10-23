@@ -172,7 +172,8 @@ function Index() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Catálogo</p>
               <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">Produtos</h2>
             </div>
-            <div className="glass-surface rounded-full px-3.5 py-1.5 text-xs font-semibold text-muted-foreground">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary" />
               {isLoading ? "Carregando…" : `${sortedProducts.length} disponíveis`}
             </div>
           </div>
