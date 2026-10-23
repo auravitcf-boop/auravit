@@ -407,7 +407,7 @@ function buildVars(row: Row): Record<string, string> {
       primeiro_nome: o.clientName.split(" ")[0] ?? o.clientName,
       itens: o.items.map((it) => it.name).join(", "),
       total: brl(o.total),
-      data_pedido: formatDate(o.createdAt),
+      data_pedido: new Date(o.createdAt).toLocaleDateString("pt-BR"),
       fim_tratamento: formatDate(end),
       dias_restantes: String(Math.max(0, daysUntil(end))),
       nota: "",
