@@ -50,6 +50,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductCatalog } from "./orders/ProductCatalog";
+import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
 
 const STATUSES: OrderStatus[] = [
@@ -209,6 +210,22 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       .sort((a, b) => b.createdAt - a.createdAt);
   }, [orders, filter, q]);
 
+  const monthGroups = useMemo(() => {
+    const groups: Record<string, { label: string; orders: Order[]; current: boolean }> = {};
+    const n = new Date();
+    filtered.forEach((o) => {
+      const d = new Date(o.createdAt);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      groups[key] ??= {
+        label: d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+        orders: [],
+        current: d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(),
+      };
+      groups[key].orders.push(o);
+    });
+    return Object.entries(groups).sort(([a], [b]) => b.localeCompare(a));
+  }, [filtered]);
+
   const groupedOrders = useMemo(() => {
     const groups: Record<string, { label: string; orders: Order[]; open: boolean }> = {};
     const now = new Date();
@@ -287,33 +304,28 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
           onDelete={setToDelete}
         />
       ) : (<>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="glass-surface flex items-center gap-3 rounded-[22px] p-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><s.icon className="h-5 w-5" /></span>
-            <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted-foreground">{s.label}</p>
-              <p className="num font-display text-2xl font-bold text-foreground">{s.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+      <MonthHero
+        label={now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+        orders={monthOrders}
+        prevTotal={orders.filter((o) => { const d = new Date(o.createdAt); const p = new Date(now.getFullYear(), now.getMonth() - 1, 1); return d.getFullYear() === p.getFullYear() && d.getMonth() === p.getMonth(); }).reduce((s, o) => s + o.total, 0)}
+      />
 
-      <div className="glass-surface flex flex-wrap items-center gap-3 rounded-[22px] p-3">
-        <div className="relative w-full sm:max-w-sm">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative w-full lg:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por cliente ou telefone..."
             className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground" />
         </div>
-        <Select value={filter} onValueChange={(v) => setFilter(v as "all" | OrderStatus)}>
-          <SelectTrigger className="h-10 w-full rounded-full border-border bg-secondary text-sm text-foreground sm:w-52"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {(["all", ...FILTER_STATUSES] as const).map((s) => (
-              <SelectItem key={s} value={s}>{s === "all" ? "Todos os status" : LABEL[s]}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button onClick={() => setCreating(true)} className="h-10 w-full rounded-full px-6 font-bold sm:ml-auto sm:w-auto">
+        <div className="flex flex-1 gap-2 overflow-x-auto pb-1 lg:pb-0">
+          {(["all", ...FILTER_STATUSES] as const).map((s) => (
+            <button key={s} type="button" onClick={() => setFilter(s as "all" | OrderStatus)}
+              className={cn("shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition",
+                filter === s ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground")}>
+              {s === "all" ? "Todos" : LABEL[s]}
+            </button>
+          ))}
+        </div>
+        <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
           <Plus className="mr-2 h-4 w-4" /> Novo pedido
         </Button>
       </div>
@@ -321,71 +333,32 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       {filtered.length === 0 ? (
         <div className="glass-surface rounded-[22px] p-10 text-center text-sm text-muted-foreground">Nenhum pedido encontrado.</div>
       ) : (
-        <div className="space-y-5">
-          {groupedOrders.map(([monthKey, group]) => (
-            <details key={monthKey} open={group.open} className="group/month glass-surface overflow-hidden rounded-[24px]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-foreground">
-                <div>
-                  <h3 className="text-sm font-bold capitalize">{group.label}</h3>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">{group.orders.length} pedidos · {brl(group.orders.reduce((sum, order) => sum + order.total, 0))}</p>
-                </div>
-                <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open/month:rotate-180" />
-              </summary>
-
-              <div className="hidden border-t border-border/60 md:block">
-                <table className="w-full table-fixed text-sm">
-                  <colgroup>
-                    <col className="w-[130px]" /><col /><col className="w-[150px]" /><col className="w-[140px]" /><col className="w-[170px]" /><col className="w-[270px]" />
-                  </colgroup>
-                  <thead>
-                    <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                      <th className="px-5 py-3 font-semibold">Código</th>
-                      <th className="px-3 py-3 font-semibold">Cliente</th>
-                      <th className="px-3 py-3 font-semibold">Status</th>
-                      <th className="px-3 py-3 text-right font-semibold">Valor</th>
-                      <th className="py-3 pl-8 pr-3 font-semibold">Data</th>
-                      <th className="px-5 py-3 text-right font-semibold">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {group.orders.map((o) => (
-                      <tr key={o.id} onClick={() => openOrder(o)} className="cursor-pointer border-t border-border/40 transition hover:bg-secondary/40">
-                        <td className="num px-5 py-3 text-xs font-semibold text-muted-foreground">{orderCode(o)}</td>
-                        <td className="px-3 py-3">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-foreground">{initials(o.clientName)}</span>
-                            <span className="truncate font-semibold text-foreground">{o.clientName}</span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-left" /></td>
-                        <td className="num px-3 py-3 text-right font-bold text-foreground">{brl(o.total)}</td>
-                        <td className="num py-3.5 pl-8 pr-3 text-xs text-muted-foreground">{formatDate(o.createdAt)}</td>
-                        <td className="px-5 py-3"><Actions o={o} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <ul className="space-y-2 border-t border-border/60 p-3 md:hidden">
-                {group.orders.map((o) => (
-                  <li key={o.id} onClick={() => openOrder(o)} className="cursor-pointer rounded-2xl bg-secondary/40 p-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-foreground">{initials(o.clientName)}</span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-foreground">{o.clientName}</p>
-                        <p className="text-[11px] text-muted-foreground">{orderCode(o)} · {formatDate(o.createdAt)}</p>
-                      </div>
-                      <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
+        <div className="space-y-4">
+          {monthGroups.map(([monthKey, group]) => (
+            <MonthFolder
+              key={monthKey}
+              monthKey={monthKey}
+              label={group.label}
+              orders={group.orders}
+              defaultOpen={group.current}
+              renderCard={(o) => {
+                const s = itemsSummary(o);
+                return (
+                  <div key={o.id} onClick={() => openOrder(o)} className="cursor-pointer rounded-2xl border border-border/60 bg-secondary/40 p-4 transition hover:border-primary/50">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                      <span className="num font-semibold">{orderCode(o)} · {formatDate(o.createdAt)}</span>
+                      <div onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-right" /></div>
                     </div>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <div onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-left" /></div>
+                    <p className="mt-2 truncate text-base font-bold text-foreground">{o.clientName}</p>
+                    <p className="truncate text-xs text-muted-foreground">{s.qty} {s.qty === 1 ? "produto" : "produtos"}{s.names ? ` · ${s.names}` : ""}</p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
                       <Actions o={o} />
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </details>
+                  </div>
+                );
+              }}
+            />
           ))}
         </div>
       )}
