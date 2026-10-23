@@ -47,6 +47,8 @@ import { OrderForm } from "./OrderForm";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import { OrderSummaryDialog } from "./OrderSummaryDialog";
 import { buildOrderLink } from "@/lib/public-url";
+import { useNavigate } from "@tanstack/react-router";
+import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 
 
 const STATUSES: OrderStatus[] = [
@@ -130,7 +132,8 @@ function formatDeliveryLabel(iso: string): string {
 
 
 
-export function OrdersTab() {
+export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
+  const navigate = useNavigate();
   const { data: orders = [] } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
@@ -230,162 +233,147 @@ export function OrdersTab() {
     setToDelete(null);
   };
 
+  const now = new Date();
+  const monthOrders = orders.filter((o) => {
+    const d = new Date(o.createdAt);
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  });
+  const stats = [
+    { label: "Pedidos no mês", value: monthOrders.length, icon: ShoppingBag },
+    { label: "Entregues", value: monthOrders.filter((o) => o.status === "delivered").length, icon: CheckCircle2 },
+    { label: "Em andamento", value: monthOrders.filter((o) => o.status === "confirmed" || o.status === "delivering").length, icon: Truck },
+    { label: "Aguardando cliente", value: monthOrders.filter((o) => o.status === "waiting_client" || o.status === "pending").length, icon: MessageSquareText },
+  ];
+  const openOrder = (o: Order) => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } });
+  const iconBtn = "inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+  const copyLink = async (o: Order) => {
+    try { await navigator.clipboard.writeText(buildOrderLink(o.secureToken!)); toast.success("Link copiado!"); }
+    catch { toast.error("Falha ao copiar link"); }
+  };
+  const Actions = ({ o }: { o: Order }) => (
+    <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
+      <WhatsAppButton phone={o.clientPhone} className="h-8 w-8 rounded-full border-transparent p-0 text-muted-foreground hover:bg-secondary hover:text-foreground" />
+      <OrderMessageDropdown order={o} />
+      {o.origin === "link" && o.secureToken && (
+        <button onClick={() => void copyLink(o)} className={iconBtn} title="Copiar link do pedido"><Link className="h-4 w-4" /></button>
+      )}
+      <button onClick={() => setViewing(o)} className={iconBtn} title="Ver separação"><Eye className="h-4 w-4" /></button>
+      <button onClick={() => setEditing(o)} className={iconBtn} title="Editar"><Pencil className="h-4 w-4" /></button>
+      <button onClick={() => setToDelete(o)} className={cn(iconBtn, "hover:bg-destructive/10 hover:text-destructive")} title="Excluir"><Trash2 className="h-4 w-4" /></button>
+    </div>
+  );
+
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5 sm:gap-6 sm:pb-6">
-        <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por número ou cliente..."
-            className="h-10 border-border bg-secondary text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-lg transition-all" />
+      {selectedId ? (
+        <OrderDetailView
+          order={orders.find((o) => o.id === selectedId) ?? null}
+          orders={[...orders].sort((a, b) => b.createdAt - a.createdAt)}
+          settings={appSettings}
+          onEdit={setEditing}
+          onDelete={setToDelete}
+        />
+      ) : (<>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="glass-surface flex items-center gap-3 rounded-[22px] p-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><s.icon className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] text-muted-foreground">{s.label}</p>
+              <p className="num font-display text-2xl font-bold text-foreground">{s.value}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="glass-surface flex flex-wrap items-center gap-3 rounded-[22px] p-3">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por cliente ou telefone..."
+            className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground" />
         </div>
-        <div className="-mx-1 flex w-full items-center gap-2 overflow-x-auto px-1 pb-1 custom-scrollbar sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
-          {(["all", ...FILTER_STATUSES] as const).map((s) => (
-            <button key={s} onClick={() => setFilter(s)}
-              className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3 text-[10.5px] font-bold uppercase tracking-widest transition-all sm:px-4 ${
-                filter === s ? "bg-card text-foreground border border-primary"
-                  : "border border-border bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
-              {s === "all" ? "Todos os status" : LABEL[s]}
-            </button>
-          ))}
-        </div>
-        <div className="w-full sm:ml-auto sm:w-auto">
-          <Button 
-            onClick={() => setCreating(true)} 
-            className="h-11 w-full bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all px-6 border-none sm:h-10 sm:w-auto sm:px-8"
-          >
-            <Plus className="mr-2 h-4 w-4" /> Novo pedido
-          </Button>
-        </div>
+        <Select value={filter} onValueChange={(v) => setFilter(v as "all" | OrderStatus)}>
+          <SelectTrigger className="h-10 w-full rounded-full border-border bg-secondary text-sm text-foreground sm:w-52"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {(["all", ...FILTER_STATUSES] as const).map((s) => (
+              <SelectItem key={s} value={s}>{s === "all" ? "Todos os status" : LABEL[s]}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button onClick={() => setCreating(true)} className="h-10 w-full rounded-full px-6 font-bold sm:ml-auto sm:w-auto">
+          <Plus className="mr-2 h-4 w-4" /> Novo pedido
+        </Button>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="surface p-8 sm:p-12 text-center text-sm text-muted-foreground border border-dashed border-border bg-muted/30 rounded-lg">Nenhum pedido encontrado.</div>
+        <div className="glass-surface rounded-[22px] p-10 text-center text-sm text-muted-foreground">Nenhum pedido encontrado.</div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5">
           {groupedOrders.map(([monthKey, group]) => (
-            <details key={monthKey} open={group.open} className="group/month space-y-4 rounded-xl border border-border bg-popover p-3 sm:p-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 py-2 text-foreground">
+            <details key={monthKey} open={group.open} className="group/month glass-surface overflow-hidden rounded-[24px]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-foreground">
                 <div>
                   <h3 className="text-sm font-bold capitalize">{group.label}</h3>
-                  <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{group.orders.length} pedidos · {brl(group.orders.reduce((sum, order) => sum + order.total, 0))}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{group.orders.length} pedidos · {brl(group.orders.reduce((sum, order) => sum + order.total, 0))}</p>
                 </div>
                 <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open/month:rotate-180" />
               </summary>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {group.orders.map((o) => {
-                  const open = expanded === o.id;
-                  const { profit, margin } = computeOrderProfit(o, products);
-                  const profitTone = "text-white/60";
-                  return (
-                    <li key={o.id} className="surface surface-hover overflow-hidden h-full flex flex-col bg-card border border-border rounded-xl transition-all hover:border-primary/40">
-                      <div className="flex flex-col p-4 sm:p-6">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-muted-foreground/60 mb-1">#AV{o.id.slice(0, 6).toUpperCase()}</div>
-                            <div className="truncate text-sm font-bold text-foreground">{o.clientName}</div>
-                          </div>
-                          <div className="flex flex-shrink-0 items-center gap-3">
-                            <OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-right" />
-                            <button onClick={() => setExpanded(open ? null : o.id)} className="p-1 text-muted-foreground hover:text-foreground transition-colors">
-                              <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
-                            </button>
-                          </div>
-                        </div>
 
-
-                        <div className="flex items-center justify-between py-4 border-y border-border/50">
-                          <div className="space-y-1">
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Valor Total</p>
-                            <div className="num text-sm font-bold text-foreground">
-                              {brl(o.total)}
-                              {o.discountAmount > 0 && <span className="ml-2 text-[10px] font-normal text-destructive">−{brl(o.discountAmount)}</span>}
-                            </div>
+              <div className="hidden border-t border-border/60 md:block">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+                      <th className="px-5 py-3 font-semibold">Código</th>
+                      <th className="px-3 py-3 font-semibold">Cliente</th>
+                      <th className="px-3 py-3 font-semibold">Status</th>
+                      <th className="px-3 py-3 text-right font-semibold">Valor</th>
+                      <th className="px-3 py-3 font-semibold">Data</th>
+                      <th className="px-5 py-3 text-right font-semibold">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.orders.map((o) => (
+                      <tr key={o.id} onClick={() => openOrder(o)} className="cursor-pointer border-t border-border/40 transition hover:bg-secondary/40">
+                        <td className="num px-5 py-3 text-xs font-semibold text-muted-foreground">{orderCode(o)}</td>
+                        <td className="px-3 py-3">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-foreground">{initials(o.clientName)}</span>
+                            <span className="truncate font-semibold text-foreground">{o.clientName}</span>
                           </div>
-                          <div className="text-right space-y-1">
-                            <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/40">Data do Pedido</p>
-                            <div className="num text-[10px] font-medium text-muted-foreground">
-                              {formatDate(o.createdAt)}
-                            </div>
-                          </div>
-                        </div>
+                        </td>
+                        <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-left" /></td>
+                        <td className="num px-3 py-3 text-right font-bold text-foreground">{brl(o.total)}</td>
+                        <td className="num px-3 py-3 text-xs text-muted-foreground">{formatDate(o.createdAt)}</td>
+                        <td className="px-5 py-3"><Actions o={o} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-                        {open && (<div className="mt-4 rounded-lg border border-border bg-popover p-3">
-                          <p className="mb-2 text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60">Separação · {o.items.reduce((s, it) => s + it.quantity, 0)} un.</p>
-                          <ul className="space-y-1.5">
-                            {o.items.map((it, i) => (
-                              <li key={it.id ?? i} className="flex items-center gap-2 text-[12px]">
-                                <span className="num flex h-6 min-w-6 items-center justify-center rounded-md bg-primary/15 px-1.5 text-[11px] font-bold text-primary">{it.quantity}x</span>
-                                <span className="min-w-0 flex-1 truncate text-foreground">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</span>
-                                <span className="shrink-0 text-[10px] uppercase text-muted-foreground">{it.variant === "unit" ? "ampola" : "caixa"}</span>
-                              </li>
-                            ))}
-                          </ul>
-                          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border/60 pt-2 text-[10px] font-semibold text-foreground">
-                            <span className="rounded bg-secondary px-2 py-1">
-                              {o.deliveryType === "motoboy" ? "Motoboy" : o.deliveryType ? "Transportadora" : "Entrega a definir"}
-                              {o.deliveryCity ? ` · ${o.deliveryCity}` : ""}
-                            </span>
-                            <span className="rounded bg-secondary px-2 py-1">
-                              {o.paymentMethod === "pix" ? "Pix" : o.paymentMethod === "cartao" ? `Cartão ${o.installments ?? 1}x` : o.paymentMethod === "dinheiro" ? "Dinheiro" : "Pagamento a definir"}
-                              {o.paymentReceived ? " · pago" : ""}
-                            </span>
-                          </div>
-                        </div>)}
-
-
-                        <div className="mt-6 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <WhatsAppButton
-                              phone={o.clientPhone}
-                              className="h-9 w-9 shrink-0 rounded-lg bg-secondary text-muted-foreground hover:text-[#36d98b] hover:bg-[#36d98b]/10 transition-all border border-border"
-                            />
-                            <OrderMessageDropdown order={o} />
-                            {o.origin === "link" && o.secureToken && (
-                              <button
-                                onClick={async () => {
-                                  const url = buildOrderLink(o.secureToken!);
-                                  try {
-                                    await navigator.clipboard.writeText(url);
-                                    toast.success("Link copiado!");
-                                  } catch {
-                                    toast.error("Falha ao copiar link");
-                                  }
-                                }}
-                                className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-foreground flex items-center justify-center"
-                                title="Copiar link do pedido"
-                              >
-                                <Link className="h-4 w-4" />
-                              </button>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <button onClick={() => setViewing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-foreground" title="Ver resumo completo">
-                              <Eye className="h-4 w-4" />
-                            </button>
-                            <button onClick={() => setEditing(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-foreground" title="Editar">
-                              <Pencil className="h-4 w-4" />
-                            </button>
-                            <button onClick={() => setToDelete(o)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Excluir">
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-
-                        </div>
+              <ul className="space-y-2 border-t border-border/60 p-3 md:hidden">
+                {group.orders.map((o) => (
+                  <li key={o.id} onClick={() => openOrder(o)} className="cursor-pointer rounded-2xl bg-secondary/40 p-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-foreground">{initials(o.clientName)}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-foreground">{o.clientName}</p>
+                        <p className="text-[11px] text-muted-foreground">{orderCode(o)} · {formatDate(o.createdAt)}</p>
                       </div>
-
-
-
-                      {/* Expandir mostra apenas a separação (sem carrinho) */}
-                    </li>
-                  );
-                })}
+                      <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-left" /></div>
+                      <Actions o={o} />
+                    </div>
+                  </li>
+                ))}
               </ul>
             </details>
           ))}
         </div>
       )}
-
+      </>)}
       {linkOrder && (
         <OrderLinkDialog
           order={linkOrder}
