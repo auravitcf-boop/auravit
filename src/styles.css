@@ -69,8 +69,6 @@
   --input: #ffffff;
   --ring: #0870C9;
   --radius: 1rem;
-  --success: 142 72% 40%;
-  --warning: 38 92% 50%;
 }
 
 /* Painel escuro — grafite neutro */
@@ -98,8 +96,6 @@
   --input: rgba(255, 255, 255, 0.05);
   --ring: #2b8be6;
   --radius: 1rem;
-  --success: 152 70% 45%;
-  --warning: 45 93% 50%;
   color-scheme: dark;
 }
 
