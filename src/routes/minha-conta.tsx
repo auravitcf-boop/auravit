@@ -134,83 +134,56 @@ function MyAccountPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Hero */}
-        <section className="glass-strong relative mb-8 overflow-hidden rounded-3xl p-6 sm:p-8">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_240px_at_8%_-30%,rgba(8,112,201,0.18),transparent_65%),radial-gradient(520px_220px_at_95%_0%,rgba(45,212,191,0.14),transparent_65%)]" />
+        <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-primary/80 p-6 text-primary-foreground sm:p-8">
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:14px_14px] [mask-image:linear-gradient(90deg,black,transparent_40%,transparent_60%,black)]" />
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
-                <span className="font-display text-xl font-bold">{initials}</span>
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-card text-primary">
+                <span className="font-display text-3xl font-bold">{initials}</span>
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Área do cliente</span>
-                <h1 className="truncate font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <h1 className="truncate font-display text-2xl font-bold tracking-tight sm:text-3xl">
                   Olá, {firstName || "Cliente"}
                 </h1>
-                <p className="truncate text-sm text-muted-foreground">{session.user?.email}</p>
+                <p className="truncate text-sm text-primary-foreground/85">{session.user?.email}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: "Pedidos", value: orders.length },
-                { label: "Favoritos", value: favProducts.length },
+                { label: "Pedidos", value: orders.length, icon: <Package className="h-5 w-5" /> },
+                { label: favProducts.length === 1 ? "Favorito" : "Favoritos", value: favProducts.length, icon: <Heart className="h-5 w-5" /> },
               ].map((s) => (
-                <div key={s.label} className="rounded-2xl bg-card/60 px-4 py-3 text-center ring-1 ring-white/70">
-                  <p className="font-display text-base font-bold tabular-nums text-foreground sm:text-lg">{s.value}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s.label}</p>
+                <div key={s.label} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 text-foreground sm:min-w-44">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">{s.icon}</span>
+                  <div>
+                    <p className="font-display text-xl font-bold tabular-nums">{s.value}</p>
+                    <p className="text-xs text-muted-foreground">{s.label}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
-          
-          {/* Sidebar Navigation */}
-          <aside className="space-y-6">
-            <div className="glass-strong rounded-3xl p-5 lg:sticky lg:top-24">
-              <p className="mb-3 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Navegação</p>
+        <div className="grid grid-cols-1 gap-6">
+          <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            {([
+              { v: "orders", label: "Meus pedidos", icon: <Package className="h-4 w-4" /> },
+              { v: "favorites", label: "Favoritos", icon: <Heart className="h-4 w-4" /> },
+              { v: "profile", label: "Dados pessoais", icon: <UserRound className="h-4 w-4" /> },
+            ] as const).map((t) => (
+              <button
+                key={t.v}
+                type="button"
+                onClick={() => { setActiveTab(t.v as TabValue); window.history.replaceState(null, "", `?tab=${t.v}`); }}
+                className={`flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${activeTab === t.v ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/70"}`}
+              >
+                {t.icon} {t.label}
+              </button>
+            ))}
+          </nav>
 
-
-              <nav className="space-y-1">
-                <NavButton 
-                  active={activeTab === "orders"} 
-                  onClick={() => { setActiveTab("orders"); window.history.replaceState(null, "", "?tab=orders"); }}
-                  icon={<Package className="h-4 w-4" />}
-                  label="Meus Pedidos"
-                  count={orders.length}
-                />
-                <NavButton 
-                  active={activeTab === "favorites"} 
-                  onClick={() => { setActiveTab("favorites"); window.history.replaceState(null, "", "?tab=favorites"); }}
-                  icon={<Heart className="h-4 w-4" />}
-                  label="Favoritos"
-                  count={favProducts.length}
-                />
-                <NavButton 
-                  active={activeTab === "profile"} 
-                  onClick={() => { setActiveTab("profile"); window.history.replaceState(null, "", "?tab=profile"); }}
-                  icon={<UserRound className="h-4 w-4" />}
-                  label="Dados Pessoais"
-                />
-              </nav>
-
-              <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-4">
-                <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">Suporte prioritário</h3>
-                <p className="mb-3 text-xs leading-relaxed text-primary/70">Dúvidas sobre pedidos ou produtos? Estamos aqui para ajudar.</p>
-                <Button
-                  size="sm"
-                  className="w-full rounded-full font-semibold shadow-[0_14px_28px_-18px_rgba(8,112,201,0.95)]"
-                  onClick={() => window.open("https://wa.me/5522988367127", "_blank")}
-                >
-                  Falar no WhatsApp
-                </Button>
-              </div>
-            </div>
-
-          </aside>
-
-          {/* Content Area */}
-          <div className="min-w-0">
+          <div className="min-w-0 rounded-3xl border border-border bg-card p-5 sm:p-8">
             <Tabs value={activeTab} className="w-full">
               {/* ORDERS CONTENT */}
               <TabsContent value="orders" className="mt-0 space-y-6 focus-visible:outline-none">
@@ -298,6 +271,21 @@ function MyAccountPage() {
             </Tabs>
           </div>
         </div>
+
+        <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-success text-primary-foreground">
+              <MessageCircle className="h-6 w-6" />
+            </span>
+            <div>
+              <h3 className="font-display text-base font-bold text-foreground">Precisa de ajuda?</h3>
+              <p className="text-sm text-muted-foreground">Fale com a nossa equipe pelo WhatsApp.</p>
+            </div>
+          </div>
+          <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary/10" onClick={() => window.open("https://wa.me/5522988367127", "_blank")}>
+            Conversar no WhatsApp
+          </Button>
+        </section>
       </main>
     </div>
   );
