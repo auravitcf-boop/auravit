@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { 
   Heart, LogOut, Package, RefreshCw, ShieldCheck, 
   ShoppingBag, User, MapPin, CreditCard, UserRound,
-  Settings, ChevronRight, Bell, Clock, Search
+  Settings, ChevronRight, Bell, Clock, Search, MessageCircle
 } from "lucide-react";
 import { toast } from "sonner";
 
