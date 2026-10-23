@@ -179,21 +179,6 @@ function RoutesOverview({ routes, onRefresh, refreshing, emptyTitle, emptyText }
           </Button>
         </div>
       </section>
-      <div className="grid grid-cols-2 gap-4">
-        {[
-          { icon: Package, label: "Hoje", value: String(todayStops.length), sub: "entregas" },
-          { icon: Wallet, label: "A receber", value: brl(toReceive), sub: "" },
-        ].map((c) => (
-          <div key={c.label} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 sm:gap-4 sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-12 sm:w-12"><c.icon className="h-5 w-5" /></span>
-            <div className="min-w-0">
-              <p className="text-sm text-muted-foreground">{c.label}</p>
-              <p className="num truncate font-display text-xl font-bold text-foreground sm:text-3xl">{c.value}</p>
-              {c.sub && <p className="text-sm text-muted-foreground">{c.sub}</p>}
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -216,8 +201,12 @@ function RouteList({
   startingRouteId,
   onToggleDone,
   onUpdatePayment,
+  onRefresh,
+  refreshing,
 }: {
   routes: DeliveryRoute[];
+  onRefresh: () => void;
+  refreshing?: boolean;
   onStart: (routeId: string) => void;
   startingRouteId?: string;
   onToggleDone: (stopId: string, done: boolean) => void;
@@ -233,9 +222,11 @@ function RouteList({
         const pct = r.stops.length ? Math.round((doneCount / r.stops.length) * 100) : 0;
         return (
           <section key={r.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="bg-primary p-5 text-primary-foreground sm:p-7">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="relative overflow-hidden brand-gradient p-5 text-primary-foreground sm:p-7">
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40" style={{ backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(to left, black, transparent)" }} />
+              <div className="relative flex flex-wrap items-start justify-between gap-3">
                 <div>
+                  <Truck className="mb-3 h-10 w-10 sm:h-12 sm:w-12" />
                   <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{r.name}</h2>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
@@ -254,8 +245,11 @@ function RouteList({
                   </Button>
                 )}
               </div>
+              <Button type="button" variant="secondary" onClick={onRefresh} disabled={refreshing} className="relative mt-4 h-10 rounded-full bg-background px-5 font-semibold text-primary hover:bg-background/90">
+                <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
+              </Button>
               {started && (
-                <div className="mt-5">
+                <div className="relative mt-5">
                   <p className="text-xs opacity-80">Total a cobrar</p>
                   <div className="num font-display text-3xl font-bold">{brl(total)}</div>
                   <div className="mt-3 flex items-center gap-3">
@@ -435,9 +429,11 @@ function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: str
         </div>
       ) : (
         <>
-        <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Nenhuma rota ativa" emptyText="Aguarde o despacho" />
+        {routes.length === 0 && <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Nenhuma rota ativa" emptyText="Aguarde o despacho" />}
         {routes.length > 0 && <RouteList
           routes={routes}
+          onRefresh={() => void refetch()}
+          refreshing={isFetching}
           onStart={(routeId) => start.mutate({ routeId })}
           startingRouteId={start.isPending ? start.variables?.routeId : undefined}
           onToggleDone={(id, done) => stopDone.mutate({ id, done })}
@@ -487,9 +483,11 @@ function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: st
         </div>
       ) : (
         <>
-        <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Rota finalizada ou indisponível" emptyText="As entregas foram concluídas ou o acesso foi bloqueado" />
+        {routes.length === 0 && <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Rota finalizada ou indisponível" emptyText="As entregas foram concluídas ou o acesso foi bloqueado" />}
         {routes.length > 0 && <RouteList
           routes={routes}
+          onRefresh={() => void refetch()}
+          refreshing={isFetching}
           onStart={(id) => start.mutate({ routeId: id, token })}
           startingRouteId={start.isPending ? routeId : undefined}
           onToggleDone={(id, done) => stopDone.mutate({ id, done })}
