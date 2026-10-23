@@ -30,7 +30,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { brl, digitsOnly, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, maskPhone, waLink } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { useClients, useClientMutations, useDuplicateIgnores, useOrders } from "@/hooks/useDb";
@@ -236,64 +236,53 @@ export function ClientsTab() {
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        {shown.length === 0 ? (
-          <div className="p-6 sm:p-12 text-center text-sm text-muted-foreground">
-            {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
-          </div>
-        ) : (
-          <>
-          <div className="hidden grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_0.6fr_1fr_1fr_auto] gap-4 border-b border-border px-5 py-3 text-xs font-medium text-muted-foreground lg:grid">
-            <span>Cliente</span><span>WhatsApp</span><span>Cidade</span><span>Pedidos</span><span>Total gasto</span><span>Último pedido</span><span className="w-[84px] text-right">Ações</span>
-          </div>
-          <ul className="divide-y divide-border/60">
-            {shown.map((c) => { const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 }; const city = (c as any).city ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}` : "—"; return (
-              <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 transition hover:bg-secondary/30 lg:grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_0.6fr_1fr_1fr_auto] lg:gap-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{c.name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("")}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-foreground">{c.name}</span>
-                    <span className="num block truncate text-xs text-muted-foreground lg:hidden">{maskPhone(c.whatsapp || "")} · {city}</span>
-                  </span>
+      {shown.length === 0 ? (
+        <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-12">
+          {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((c) => { const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 }; const city = (c as any).city ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}` : "—"; return (
+            <li key={c.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40">
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary/20 font-display text-lg font-bold text-primary">{(c.name || "?").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("")}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-foreground">{c.name}</p>
+                  <p className="num mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground"><Phone className="h-3.5 w-3.5 text-primary" />{maskPhone(c.whatsapp || "") || "—"}</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5 text-primary" />{city}</p>
                 </div>
-                <span className="num hidden text-sm text-foreground lg:block">{maskPhone(c.whatsapp || "") || "—"}</span>
-                <span className="hidden truncate text-sm text-foreground lg:block">{city}</span>
-                <span className="num hidden text-sm text-foreground lg:block">{st.count}</span>
-                <span className="num hidden text-sm text-foreground lg:block">{brl(st.total)}</span>
-                <span className={cn("num hidden text-sm lg:block", st.last ? "text-foreground" : "text-destructive")}>{st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}</span>
-                <div className="flex w-[84px] items-center justify-end gap-1">
-                  <WhatsAppButton phone={c.whatsapp} className="hover:bg-accent" />
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button
-                        aria-label="Mais ações"
-                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent align="end" side="left" className="w-auto rounded-xl border-border bg-popover p-1.5">
-                      <div className="flex items-center gap-0.5">
-                        <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
-                        <button onClick={() => setHistoryOf(c)}
-                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                          aria-label="Histórico" title="Ver histórico"><History className="h-4 w-4" /></button>
-                        <button onClick={() => openEdit(c)}
-                          className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                          aria-label="Editar" title="Editar"><Pencil className="h-4 w-4" /></button>
-                        <button onClick={() => setToDelete(c)}
-                          className="rounded-lg p-2 text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive"
-                          aria-label="Excluir" title="Excluir"><Trash2 className="h-4 w-4" /></button>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </li>
-            ); })}
-          </ul>
-          </>
-        )}
-      </div>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button aria-label="Mais ações" className="rounded-full border border-border p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
+                      <MoreVertical className="h-4 w-4" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" side="left" className="w-auto rounded-xl border-border bg-popover p-1.5">
+                    <div className="flex items-center gap-0.5">
+                      <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
+                      <button onClick={() => openEdit(c)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground" aria-label="Editar" title="Editar"><Pencil className="h-4 w-4" /></button>
+                      <button onClick={() => setToDelete(c)} className="rounded-lg p-2 text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive" aria-label="Excluir" title="Excluir"><Trash2 className="h-4 w-4" /></button>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                <div><p>Pedidos</p><p className="num mt-0.5 text-sm font-semibold text-foreground">{st.count}</p></div>
+                <div><p>Gasto</p><p className="num mt-0.5 truncate text-sm font-semibold text-foreground">{brl(st.total)}</p></div>
+                <div><p>Último</p><p className={cn("num mt-0.5 text-sm font-semibold", st.last ? "text-foreground" : "text-destructive")}>{st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}</p></div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <a href={waLink(c.whatsapp) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-primary-foreground hover:opacity-90">
+                  <Phone className="h-4 w-4" /> WhatsApp
+                </a>
+                <button onClick={() => setHistoryOf(c)} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-secondary/40 text-sm font-semibold text-foreground hover:bg-secondary">
+                  <User className="h-4 w-4" /> Ver perfil
+                </button>
+              </div>
+            </li>
+          ); })}
+        </ul>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content grid max-h-[92svh] max-w-2xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden border-border bg-card p-0 rounded-lg shadow-2xl">
