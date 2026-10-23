@@ -236,7 +236,7 @@ export function DashboardTab() {
                   return (
                     <tr key={o.id} onClick={go} className="cursor-pointer transition hover:bg-secondary/40">
                       <td className="num py-2.5 pr-2 font-bold text-foreground">#{o.id.slice(0, 4).toUpperCase()}</td>
-                      <td className="max-w-[110px] truncate py-2.5 pr-2 text-foreground">{o.clientName.split(/\s+/).slice(0, 2).join(" ")}</td>
+                      <td className="max-w-[110px] truncate py-2.5 pr-2 text-foreground">{o.clientName.trim() ? o.clientName.split(/\s+/).slice(0, 2).join(" ") : `#${o.id.slice(0, 8).toUpperCase()}`}</td>
                       <td className="num py-2.5 pr-2 text-muted-foreground">{new Date(o.createdAt).toLocaleDateString("pt-BR")}</td>
                       <td className="py-2.5 pr-2">
                         <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium", pill.cls)}>
