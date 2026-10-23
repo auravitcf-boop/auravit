@@ -56,8 +56,7 @@ export function MonthFolder({
   const [open, setOpen] = useState(defaultOpen);
   const [y, m] = monthKey.split("-").map(Number);
   const total = orders.reduce((s, o) => s + o.total, 0);
-  const delivered = orders.filter((o) => o.status === "delivered").length;
-  const pct = orders.length ? Math.round((delivered / orders.length) * 100) : 0;
+
   return (
     <div className="glass-surface overflow-hidden rounded-[24px]">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
