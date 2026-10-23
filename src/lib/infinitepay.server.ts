@@ -1,4 +1,5 @@
-import { buildPublicUrl } from "@/lib/public-url";
+import { PUBLIC_SITE_URL } from "@/lib/public-url";
+const buildPublicUrl = (p: string) => `${PUBLIC_SITE_URL}${p}`;
 
 type Admin = any;
 
