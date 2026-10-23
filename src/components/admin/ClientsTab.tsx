@@ -30,10 +30,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { digitsOnly, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, maskPhone } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
-import { useClients, useClientMutations, useDuplicateIgnores } from "@/hooks/useDb";
+import { useClients, useClientMutations, useDuplicateIgnores, useOrders } from "@/hooks/useDb";
 import { DuplicateClientsDialog, findDuplicateGroups } from "./DuplicateClientsDialog";
 import { AlertTriangle } from "lucide-react";
 import { GoogleContactButton } from "./GoogleContactButton";
