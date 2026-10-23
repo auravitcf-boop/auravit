@@ -16,7 +16,7 @@ export function HeroGirl({ className = "" }: { className?: string }) {
 
 export function AuthShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-background px-4 py-10 font-sans text-foreground sm:px-6">
+    <div className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-10 font-sans text-foreground sm:px-6">
       <div className="pointer-events-none absolute -left-40 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[130px]" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-primary-glow/15 blur-[130px]" />
       <div className="pointer-events-none absolute left-[8%] top-[18%] h-24 w-24 rotate-12 rounded-[28px] border border-primary/15 bg-card/40 backdrop-blur-md" />
