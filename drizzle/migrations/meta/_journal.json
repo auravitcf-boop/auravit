@@ -71,6 +71,13 @@
       "when": 1792728907155,
       "tag": "0009_grant_confirm_order_impl_authenticated",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792730250893,
+      "tag": "0010_sync_stop_payment_to_order",
+      "breakpoints": true
     }
   ]
 }
