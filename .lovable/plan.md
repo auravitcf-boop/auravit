@@ -1,12 +1,14 @@
-# Corrigir o X cortado em Novo Pedido
+# Perfil do cliente: profissional e premium
 
-O botão de fechar (X) da janela Novo Pedido fica colado no canto arredondado e é cortado pela borda.
+Janela atual: nome, WhatsApp, três números (Compras, Total gasto, Freq./mês) e histórico de compras.
 
-## O que muda
-- O X é movido um pouco para dentro (mais afastado do canto e do topo).
-- Ganha um círculo de fundo discreto, para ficar inteiro e fácil de tocar.
-- Só a janela Novo Pedido muda. As outras janelas continuam iguais.
+## Passo 1 — Opções em imagem
+Criar três modelos no tema escuro do painel, com o azul da Auravit, usando apenas as informações que já existem:
+1. **Faixa azul:** topo azul com iniciais, nome, WhatsApp e botões (WhatsApp, Editar); números em cartões; histórico em linha do tempo.
+2. **Perfil + abas:** coluna esquerda com dados do cliente e números; à direita, abas Compras / Follow-ups.
+3. **Recibo:** cartão central com total gasto em destaque e histórico em lista compacta com selos de status.
 
-## Detalhes técnicos
-- `src/components/admin/OrdersTab.tsx` (DialogContent da linha 880): adicionar no className um seletor para o botão de fechar padrão, por exemplo `[&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60`.
-- Conferir com Playwright que o X aparece inteiro no desktop e no celular.
+## Passo 2 — Aplicar o modelo escolhido
+- Refazer a janela "Ver perfil" em Clientes no modelo escolhido.
+- Corrigir também o X de Novo Pedido (afastar do canto e dar fundo redondo).
+- Conferir com seus dados reais no computador e no celular.
