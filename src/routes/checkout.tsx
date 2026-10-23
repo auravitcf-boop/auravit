@@ -236,11 +236,42 @@ function CheckoutPage() {
     if (!motoboyAvailable && shippingMethod === "motoboy") setShippingMethod("standard");
   }, [motoboyAvailable, shippingMethod]);
 
-  // Transportadora sempre cobra o frete padrão da loja, em qualquer cidade.
-  const standardShipping: number = SHIPPING_STANDARD;
-  const shipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
+  // Transportadora: valor da cidade (se cadastrado) ou o valor fixo de Configurações.
+  const cityCarrierFee = useMemo(() => {
+    const n = normalizeText(city);
+    if (!n) return null;
+    return deliveryRules.find((r) => normalizeText(r.city) === n && !r.region)?.carrierFee ?? null;
+  }, [deliveryRules, city]);
+  const standardShippingRaw = resolveCarrierFee(cityCarrierFee, carrierFee);
+  const carrierToConsult = standardShippingRaw == null;
+  const standardShipping: number = standardShippingRaw ?? 0;
+  const baseShipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
 
-  const total = subtotal + shipping;
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const applyCouponCode = async () => {
+    const code = couponInput.trim();
+    if (!code) return;
+    setCouponLoading(true);
+    setCouponError(null);
+    try {
+      const res = await validateCoupon(code);
+      if (res.ok) { setCoupon({ code: res.code, type: res.type, value: res.value }); setCouponInput(""); }
+      else setCouponError(res.error);
+    } catch {
+      setCouponError("Não foi possível validar o cupom.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const couponResult = applyCoupon(subtotal, baseShipping, coupon);
+  const shipping = couponResult.shipping;
+  const couponDiscount = couponResult.discount;
+
+  const total = couponResult.total;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
   const isCredit = paymentMethod === "cartao";
@@ -260,9 +291,12 @@ function CheckoutPage() {
 
   const shippingLabel = shippingMethod === "motoboy" ? "Entrega por motoboy" : "Envio por transportadora";
   const shippingEta = shippingMethod === "motoboy" ? "Combinado no WhatsApp" : "Rastreio em até 48h após a confirmação";
-  const shippingPriceLabel = shippingMethod === "motoboy" && shipping === 0
-    ? "A consultar"
-    : shipping === 0 ? "Grátis" : brl(shipping);
+  const freeByCoupon = coupon?.type === "free_shipping";
+  const shippingPriceLabel = freeByCoupon
+    ? "Grátis (cupom)"
+    : (shippingMethod === "motoboy" && shipping === 0) || (shippingMethod === "standard" && carrierToConsult)
+      ? "A consultar"
+      : shipping === 0 ? "Grátis" : brl(shipping);
 
   const waUrl = (message: string) => {
     const text = encodeURIComponent(message);
