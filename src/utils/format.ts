@@ -96,8 +96,11 @@ export function formatPersonName(name: string): string {
     .join(" ");
 }
 
-/** Nome exibido do pedido: nome do cliente ou "Pedido #ABC123 · aguardando cliente" (pedido por link ainda não preenchido). */
+/** Código oficial do pedido, ex.: #AV876C6B. */
+export const orderCode = (o: { id: string }) => `#AV${o.id.slice(0, 6).toUpperCase()}`;
+
+/** Nome exibido do pedido: nome do cliente ou "Aguardando cliente" (pedido por link ainda não preenchido). */
 export function orderDisplayName(o: { id: string; clientName?: string | null }): string {
   const n = (o.clientName ?? "").trim();
-  return n || `Pedido #${o.id.slice(0, 8).toUpperCase()} · aguardando cliente`;
+  return n || "Aguardando cliente";
 }

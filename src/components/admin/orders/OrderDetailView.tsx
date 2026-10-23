@@ -1,4 +1,4 @@
-import { orderDisplayName } from "@/utils/format";
+import { orderDisplayName, orderCode } from "@/utils/format";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { OrderStatusPicker } from "../OrderStatusPicker";
 
-export const orderCode = (o: Order) => `#AV${o.id.slice(0, 6).toUpperCase()}`;
+export { orderCode } from "@/utils/format";
 export const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "?";
 
