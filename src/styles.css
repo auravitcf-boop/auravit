@@ -73,9 +73,9 @@
 .dark {
   --background: #0f1113;
   --foreground: #f5f7f8;
-  --card: rgba(30, 34, 39, 0.72);
+  --card: rgba(24, 30, 38, 0.78);
   --card-foreground: #f5f7f8;
-  --popover: #1a1d21;
+  --popover: #161b22;
   --popover-foreground: #f5f7f8;
   --primary: #2b8be6;
   --primary-glow: #4db3ff;
@@ -128,8 +128,8 @@
   --brand-gradient-animated: linear-gradient(135deg, #0870C9 0%, #0ea5e9 50%, #0870C9 100%);
 }
 .dark {
-  --glass-surface: rgba(32, 36, 41, 0.6);
-  --glass-surface-strong: rgba(24, 27, 31, 0.82);
+  --glass-surface: rgba(24, 30, 38, 0.62);
+  --glass-surface-strong: rgba(18, 23, 30, 0.85);
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
   --glass-shadow-lg: 0 40px 90px -36px rgba(0, 0, 0, 0.8);
@@ -250,10 +250,10 @@
   }
 
   .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255,240,225,0.15);
+    background: rgba(255,255,255,0.15);
   }
   .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255,240,225,0.3);
+    background: rgba(255,255,255,0.3);
   }
 }
 
@@ -262,5 +262,5 @@
 .dark [data-slot="card"], .dark [role="dialog"] { backdrop-filter: blur(16px); }
 @media (prefers-reduced-motion: reduce), (max-width: 640px) and (pointer: coarse) {
   body { background-attachment: scroll; }
-  .dark [data-slot="card"] { backdrop-filter: none; background: #1a1d21; }
+  .dark [data-slot="card"] { backdrop-filter: none; background: #161b22; }
 }
