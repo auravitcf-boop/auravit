@@ -44,7 +44,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <Link
             to="/auth"
             search={{ mode: "login" }}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-7 text-[15px] font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-[#f2f7fc] active:scale-[0.99] sm:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-7 text-[15px] font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-secondary active:scale-[0.99] sm:w-auto"
           >
             <LogIn className="h-4 w-4 text-primary" />
             Já tenho conta
