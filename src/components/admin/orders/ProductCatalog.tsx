@@ -81,6 +81,7 @@ export function ProductCatalog({
                     <div className="min-w-0">
                       <div className="truncate text-sm font-bold text-foreground">{p.name}</div>
                       {p.brand && <div className="truncate text-[11px] text-muted-foreground">{p.brand}</div>}
+                      <div className="num mt-1 text-sm font-bold text-foreground">{brl(p.price)}</div>
                     </div>
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-110">
                       <Plus className="h-4 w-4" />
