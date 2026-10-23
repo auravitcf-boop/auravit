@@ -29,6 +29,8 @@ export type AppSettings = {
   pixKey: string;
   pixName: string;
   pixCity: string;
+  feeMessageHeader: string | null;
+  feeMessageFooter: string | null;
   updatedAt: string | null;
 };
 
@@ -900,6 +902,8 @@ export async function getAppSettings(): Promise<AppSettings> {
     pixKey: d.pix_key ?? "",
     pixName: d.pix_name ?? "",
     pixCity: d.pix_city ?? "",
+    feeMessageHeader: d.fee_message_header ?? null,
+    feeMessageFooter: d.fee_message_footer ?? null,
     updatedAt: d.updated_at,
   };
 }
@@ -924,6 +928,8 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.pixKey !== undefined) row.pix_key = patch.pixKey;
   if (patch.pixName !== undefined) row.pix_name = patch.pixName;
   if (patch.pixCity !== undefined) row.pix_city = patch.pixCity;
+  if (patch.feeMessageHeader !== undefined) row.fee_message_header = patch.feeMessageHeader;
+  if (patch.feeMessageFooter !== undefined) row.fee_message_footer = patch.feeMessageFooter;
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;

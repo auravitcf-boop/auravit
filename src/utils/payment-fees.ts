@@ -9,10 +9,13 @@ export type CreditCharge = {
   feeAmount: number;
 };
 
+export const DEFAULT_INSTALLMENT_FOOTER = "Qual opção de parcelamento fica melhor?";
+
 export function buildInstallmentMessage(
   netAmount: number,
   settings: CreditFeeSettings,
   format: (value: number) => string,
+  texts: { header?: string | null; footer?: string | null } = {},
 ): string {
   const lines: string[] = [];
   for (let n = 1; n <= 12; n++) {
@@ -21,7 +24,9 @@ export function buildInstallmentMessage(
     lines.push(`${n}x de ${format(result.charge)}`);
   }
   if (!lines.length) return "";
-  return `${lines.join("\n")}\n\nQual opção de parcelamento fica melhor?`;
+  const header = (texts.header ?? "").trim();
+  const footer = (texts.footer ?? DEFAULT_INSTALLMENT_FOOTER).trim();
+  return [header, lines.join("\n"), footer].filter(Boolean).join("\n\n");
 }
 
 export function calculateCreditCharge(

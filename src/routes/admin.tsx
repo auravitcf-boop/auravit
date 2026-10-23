@@ -140,7 +140,7 @@ function AdminLayout() {
       <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} mobileOpen={mobileSidebarOpen} setMobileOpen={setMobileSidebarOpen} />
 
-        <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden md:pl-24">
+        <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden md:pl-[104px] lg:pl-28">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
               <button
@@ -282,7 +282,6 @@ function AdminSidebar({
         mobileOpen ? "flex" : "hidden md:flex",
       )}
     >
-      <img src={logoAsset.url} alt="Auravit" className="h-11 w-11 shrink-0 rounded-full border border-border bg-card object-contain p-1" />
       <div className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto">
         {NAV.map((g) => (
           <div key={g.group} className="flex flex-col items-center gap-2">
