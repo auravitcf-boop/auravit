@@ -264,7 +264,7 @@ export function OrderDetailView({
           <Button variant="ghost" onClick={() => onDelete(o)} className="gap-2 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive">
             <Trash2 className="h-4 w-4" /> Excluir
           </Button>
-          {o.origin === "link" && o.secureToken && (
+          {o.secureToken && (
             <Button variant="outline" onClick={() => void copyLink()} className="gap-2 rounded-full"><LinkIcon className="h-4 w-4" /> Copiar link</Button>
           )}
           <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-full"><Pencil className="h-4 w-4" /> Editar</Button>
