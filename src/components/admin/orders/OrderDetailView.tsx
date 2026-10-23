@@ -20,10 +20,10 @@ const FLOW = ["waiting_client", "confirmed", "delivering", "delivered"] as const
 
 export const STATUS_DOT: Record<string, string> = {
   pending: "bg-muted-foreground",
-  waiting_client: "bg-warning",
-  confirmed: "bg-primary",
+  waiting_client: "bg-muted-foreground/70",
+  confirmed: "bg-primary/60",
   delivering: "bg-primary-glow",
-  delivered: "bg-success",
+  delivered: "bg-primary",
   cancelled: "bg-destructive",
 };
 
@@ -268,7 +268,7 @@ export function OrderDetailView({
             <Button variant="outline" onClick={() => void copyLink()} className="gap-2 rounded-full"><LinkIcon className="h-4 w-4" /> Copiar link</Button>
           )}
           <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-full"><Pencil className="h-4 w-4" /> Editar</Button>
-          <WhatsAppButton phone={o.clientPhone} className="h-10 rounded-full bg-primary px-5 text-primary-foreground hover:bg-primary/90" />
+          <WhatsAppButton phone={o.clientPhone} className="h-10 w-10 rounded-full border-primary bg-primary text-primary-foreground hover:bg-primary/90" />
         </div>
       </div>
     </div>
