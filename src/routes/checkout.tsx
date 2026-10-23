@@ -35,7 +35,9 @@ import { cartStorage } from "@/services/storage";
 import { parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
-import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAppSettings } from "@/hooks/useDb";
+import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAppSettings, useCarrierFee } from "@/hooks/useDb";
+import { applyCoupon, resolveCarrierFee, type AppliedCoupon } from "@/utils/coupon";
+import { validateCoupon } from "@/services/db";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
@@ -93,6 +95,7 @@ function CheckoutPage() {
   const { update: updateMyClient } = useMyClientMutations();
   const { data: deliveryRules = [] } = useDeliveryRules();
   const { data: appSettings } = useAppSettings();
+  const { data: carrierFee = null } = useCarrierFee();
 
   const [cart, setCart] = useState<Record<string, number>>({});
   useEffect(() => {
