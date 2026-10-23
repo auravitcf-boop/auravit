@@ -352,7 +352,7 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
           </div>
 
           <div className="mt-8 space-y-4">
-            <label className="-mb-2 block text-sm font-semibold text-foreground">Telefone</label>
+            <label className="-mb-1 block text-sm font-semibold text-foreground">Telefone</label>
             <div className="relative">
               <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
                 <Phone className="h-4 w-4 text-muted-foreground" />
