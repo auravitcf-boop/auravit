@@ -629,10 +629,10 @@ function DelivererManager({ deliverers }: { deliverers: { id: string; name: stri
     if (!open) return;
     let cancel = false;
     void import("@/integrations/supabase/client").then(async ({ supabase }) => {
-      const { data } = await supabase.from("orders").select("deliverer_id").eq("status", "delivered").not("deliverer_id", "is", null);
+      const { data } = await supabase.from("delivery_route_stops").select("delivery_routes!inner(deliverer_id)").eq("done", true);
       if (cancel || !data) return;
       const m: Record<string, number> = {};
-      for (const r of data as { deliverer_id: string }[]) m[r.deliverer_id] = (m[r.deliverer_id] ?? 0) + 1;
+      for (const r of data as unknown as { delivery_routes: { deliverer_id: string | null } }[]) { const id = r.delivery_routes?.deliverer_id; if (id) m[id] = (m[id] ?? 0) + 1; }
       setCounts(m);
     });
     return () => { cancel = true; };
