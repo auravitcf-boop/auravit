@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlarmClock, CheckCircle2, ChevronDown, MessageCircle, Pencil,
-  Plus, Settings2, Trash2, UserRound, Search, CalendarClock, CalendarDays, Clock,
+  Plus, Settings2, Trash2, UserRound, Search, CalendarClock, CalendarDays, Clock, Users, ArrowLeft, Package, ShoppingCart, History, MapPin, Phone,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,7 +10,7 @@ import type { Order, OrderItem } from "@/types";
 import {
   daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt,
 } from "@/utils/followup";
-import { useOrders, useOrderMutations, useClients, useCustomFollowUps } from "@/hooks/useDb";
+import { useOrders, useOrderMutations, useClients, useCustomFollowUps, useProducts } from "@/hooks/useDb";
 import {
   useFollowUpTemplates, renderTemplate, newTemplateId,
   TEMPLATE_VARS, type FollowUpTemplate,
@@ -32,6 +32,13 @@ import {
 const DAY = 24 * 60 * 60 * 1000;
 
 type StatusKind = "upcoming" | "due" | "overdue" | "done";
+const GROUPS = [
+  { id: "overdue" as const, label: "Atrasados", text: "text-destructive", pill: "bg-destructive/15 text-destructive", Icon: Clock },
+  { id: "due" as const, label: "Hoje", text: "text-warning", pill: "bg-warning/15 text-warning", Icon: Clock },
+  { id: "upcoming" as const, label: "Próximos", text: "text-primary", pill: "bg-primary/15 text-primary", Icon: CalendarDays },
+  { id: "done" as const, label: "Concluídos", text: "text-success", pill: "bg-success/15 text-success", Icon: CheckCircle2 },
+];
+const initialsOf = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 const TABS: { id: StatusKind; label: string }[] = [
   { id: "overdue", label: "Atrasados" }, { id: "due", label: "Hoje" },
   { id: "upcoming", label: "Próximos" }, { id: "done", label: "Concluídos" },
@@ -101,6 +108,17 @@ export function FollowUpsTab() {
     done: rows.filter((r) => r.status === "done"),
   };
 
+  const { data: products = [] } = useProducts();
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const matchQ = (r: Row) => { const t = q.trim().toLowerCase(); if (!t) return true; const n = r.kind === "order" ? r.o.clientName : r.c.clientName; const ph = r.kind === "order" ? r.o.clientPhone : r.c.clientPhone; return n.toLowerCase().includes(t) || (ph ?? "").includes(t); };
+  const needNow = buckets.overdue.length + buckets.due.length;
+  const firstKey = (() => { const r = buckets.overdue[0] ?? buckets.due[0] ?? buckets.upcoming[0]; return r ? `${r.kind}-${r.id}` : null; })();
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => { const m = window.matchMedia("(min-width: 1024px)"); setIsDesktop(m.matches); const f = () => setIsDesktop(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  const effKey = selectedKey ?? (isDesktop ? firstKey : null);
+  const selected = rows.find((r) => `${r.kind}-${r.id}` === effKey) ?? null;
+
   const markDone = async (r: Row) => {
     if (r.kind === "order") {
       await setFollowUp.mutateAsync({ id: r.id, done: true });
@@ -119,46 +137,79 @@ export function FollowUpsTab() {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline" onClick={() => setManageOpen(true)} className="h-10 rounded-xl">
-          <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
-        </Button>
-        <Button onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-10 rounded-xl px-5 font-bold">
-          <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MiniStat label="Atrasados" hint="Clientes em atraso" value={buckets.overdue.length} tone="danger" />
-        <MiniStat label="Para hoje" hint="Follow-ups previstos" value={buckets.due.length} tone="warn" />
-        <MiniStat label="Próximos" hint="Agendados" value={buckets.upcoming.length} tone="brand" />
-        <MiniStat label="Concluídos" hint="Finalizados" value={buckets.done.length} tone="leaf" />
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl border border-border bg-card p-1">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)}
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-              {t.label} <span className="num ml-1 opacity-70">{buckets[t.id].length}</span>
-            </button>
-          ))}
+      <div className="flex flex-wrap items-center gap-4 rounded-[22px] bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15"><Users className="h-7 w-7" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-bold">{needNow} cliente{needNow === 1 ? "" : "s"} precisa{needNow === 1 ? "" : "m"} de contato hoje</h2>
+          <p className="text-sm text-primary-foreground/80">Mantenha seus clientes ativos e aumente suas vendas.</p>
         </div>
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar na lista..." className="h-10 rounded-xl pl-9" />
-        </div>
+        <Button variant="secondary" onClick={() => setManageOpen(true)} className="h-10 rounded-xl bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"><Settings2 className="mr-1.5 h-4 w-4" /> Modelos</Button>
+        <Button onClick={() => { setEditingFu(null); setNewFuOpen(true); }} className="h-10 rounded-xl bg-primary-foreground px-5 font-bold text-primary hover:bg-primary-foreground/90"><Plus className="mr-1.5 h-4 w-4" /> Novo follow-up</Button>
       </div>
 
-      <Section
-        items={buckets[tab].filter((r) => { const t = q.trim().toLowerCase(); if (!t) return true; const n = r.kind === "order" ? r.o.clientName : r.c.clientName; const ph = r.kind === "order" ? r.o.clientPhone : r.c.clientPhone; return n.toLowerCase().includes(t) || (ph ?? "").includes(t); })}
-        templates={templates}
-        onDone={markDone} onReopen={reopen}
-        onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
-        onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") }); }}
-        emptyLabel={tab === "done" ? "Nenhum follow-up concluído." : tab === "upcoming" ? "Nada agendado por enquanto." : "Nenhum follow-up pendente 🎉"}
-        muted={tab === "done"}
-      />
+      <div className="grid gap-5 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
+        <aside className={`rounded-[22px] border border-border bg-card p-4 ${selected ? "hidden lg:block" : ""}`}>
+          <div className="mb-3 flex items-center justify-between px-1">
+            <h3 className="font-bold text-foreground">Clientes para contato <span className="text-muted-foreground">({rows.filter((r) => r.status !== "done").length})</span></h3>
+          </div>
+          <div className="relative mb-3">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone..." className="h-10 rounded-xl pl-9" />
+          </div>
+          <div className="custom-scrollbar max-h-[calc(100vh-18rem)] space-y-4 overflow-y-auto pr-1">
+            {GROUPS.map((g) => {
+              const list = buckets[g.id].filter(matchQ);
+              if (list.length === 0) return null;
+              const showAll = expanded[g.id];
+              return (
+                <div key={g.id}>
+                  <div className={`mb-1 flex items-center gap-2 px-1 text-sm font-semibold ${g.text}`}><g.Icon className="h-4 w-4" /> {g.label} ({list.length})</div>
+                  <ul className="space-y-1">
+                    {(showAll ? list : list.slice(0, 5)).map((r) => {
+                      const nm = r.kind === "order" ? r.o.clientName : r.c.clientName;
+                      const dd = daysUntil(r.at);
+                      const since = r.kind === "order" ? Math.max(0, Math.floor((Date.now() - r.o.createdAt) / DAY)) : null;
+                      const badge = r.status === "overdue" ? `${Math.abs(dd)} dias` : r.status === "due" ? "Hoje" : r.status === "done" ? "Feito" : `${dd} dias`;
+                      const active = effKey === `${r.kind}-${r.id}`;
+                      return (
+                        <li key={`${r.kind}-${r.id}`}>
+                          <button type="button" onClick={() => setSelectedKey(`${r.kind}-${r.id}`)} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition ${active ? "bg-primary/15 ring-1 ring-primary/40" : "hover:bg-secondary/50"}`}>
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-foreground">{initialsOf(nm)}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-foreground">{nm}</span>
+                              <span className="block truncate text-xs text-muted-foreground">{since != null ? `Último pedido há ${since} dias` : "Follow-up manual"}</span>
+                            </span>
+                            <span className={`whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold ${g.pill}`}>{badge}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {list.length > 5 && (
+                    <button type="button" onClick={() => setExpanded((e) => ({ ...e, [g.id]: !showAll }))} className="mt-1 flex items-center gap-1 px-1 text-xs font-medium text-primary">
+                      {showAll ? "Ver menos" : `Ver mais ${list.length - 5} clientes`} <ChevronDown className={`h-3.5 w-3.5 ${showAll ? "rotate-180" : ""}`} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            {rows.filter(matchQ).length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Nenhum follow-up encontrado.</p>}
+          </div>
+        </aside>
+
+        {selected ? (
+          <FollowUpDetail
+            key={effKey!}
+            row={selected} templates={templates} orders={orders} products={products}
+            onBack={() => setSelectedKey(null)}
+            onDone={markDone} onReopen={reopen}
+            onEditCustom={(c) => { setEditingFu(c); setNewFuOpen(true); }}
+            onDeleteCustom={(id) => { removeCF.mutate(id, { onSuccess: () => { toast.success("Follow-up removido"); setSelectedKey(null); } }); }}
+          />
+        ) : (
+          <div className="hidden min-h-64 place-items-center rounded-[22px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground lg:grid">Escolha um cliente na lista.</div>
+        )}
+      </div>
 
       <ManageTemplatesDialog
         open={manageOpen} onOpenChange={setManageOpen}
@@ -796,4 +847,119 @@ function fromDateInput(s: string): number | null {
   const [y, m, day] = s.split("-").map(Number);
   if (!y || !m || !day) return null;
   return new Date(y, m - 1, day, 9, 0, 0).getTime();
+}
+
+function FollowUpDetail({
+  row, templates, orders, products, onBack, onDone, onReopen, onEditCustom, onDeleteCustom,
+}: {
+  row: Row; templates: FollowUpTemplate[]; orders: Order[]; products: import("@/types").Product[];
+  onBack: () => void; onDone: (r: Row) => void; onReopen: (r: Row) => void;
+  onEditCustom: (c: CustomFollowUp) => void; onDeleteCustom: (id: string) => void;
+}) {
+  const isOrder = row.kind === "order";
+  const name = isOrder ? row.o.clientName : row.c.clientName;
+  const phone = isOrder ? row.o.clientPhone : row.c.clientPhone;
+  const city = isOrder ? [row.o.deliveryCity, row.o.deliveryState].filter(Boolean).join(" - ") : "";
+  const digits = digitsOnly(phone || "").slice(-9);
+  const clientId = isOrder ? row.o.clientId : row.c.clientId;
+  const history = orders
+    .filter((o) => o.status !== "cancelled" && ((clientId && o.clientId === clientId) || (digits && digitsOnly(o.clientPhone || "").slice(-9) === digits)))
+    .sort((a, b) => b.createdAt - a.createdAt);
+  const total = history.reduce((s, o) => s + o.total, 0);
+  const first = history.length ? history[history.length - 1].createdAt : null;
+  const last = isOrder ? row.o : history[0];
+  const firstItem = last?.items[0];
+  const prod = firstItem ? products.find((p) => p.id === firstItem.productId) : undefined;
+
+  const vars = buildVars(row);
+  const defaultTpl = templates.find((t) => t.id === (isOrder ? undefined : row.c.templateId)) ?? templates[0];
+  const [tplId, setTplId] = useState(defaultTpl?.id ?? "");
+  const [msg, setMsg] = useState(defaultTpl ? renderTemplate(defaultTpl.message, vars) : "");
+  const href = waLink(phone, msg);
+  const done = row.status === "done";
+
+  return (
+    <section className="space-y-4 rounded-[22px] border border-border bg-card p-5">
+      <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-primary lg:hidden"><ArrowLeft className="h-4 w-4" /> Voltar</button>
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary/15 text-lg font-bold text-primary">{initialsOf(name)}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="truncate text-xl font-bold text-foreground">{name}</h3>
+            <span className={`rounded-lg px-2 py-0.5 text-xs font-semibold ${history.length ? "bg-success/15 text-success" : "bg-secondary text-muted-foreground"}`}>{history.length ? "Cliente ativo" : "Sem pedidos"}</span>
+          </div>
+          <div className="mt-1 flex flex-wrap gap-4 text-sm text-muted-foreground">
+            <span className="num flex items-center gap-1.5"><Phone className="h-4 w-4" /> {maskPhone(phone || "") || "—"}</span>
+            {city && <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {city}</span>}
+          </div>
+        </div>
+        {!isOrder && (
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => onEditCustom(row.c)} className="rounded-xl"><Pencil className="mr-1.5 h-4 w-4" /> Editar</Button>
+            <Button variant="outline" onClick={() => onDeleteCustom(row.c.id)} className="rounded-xl text-destructive"><Trash2 className="h-4 w-4" /></Button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="rounded-2xl border border-border bg-secondary/30 p-4">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"><Package className="h-4 w-4" /> Último pedido</div>
+          {last && firstItem ? (
+            <div className="flex items-center gap-4">
+              <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-background">{prod?.image ? <img src={prod.image} alt="" className="h-full w-full object-contain" /> : <Package className="h-6 w-6 text-muted-foreground" />}</span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-semibold text-foreground">{last.items.map((it) => `${it.quantity}× ${it.name}`).join(", ")}</div>
+                <div className="num mt-1 text-lg font-bold text-foreground">{brl(last.total)}</div>
+                <div className="num text-xs text-muted-foreground">Pedido em {formatDate(last.createdAt).split(",")[0]}{isOrder ? ` · fim ${formatDate(orderEnd(row.o)).split(",")[0]}` : ""}</div>
+              </div>
+            </div>
+          ) : <p className="text-sm text-muted-foreground">{!isOrder && row.c.note ? row.c.note : "Sem pedidos registrados."}</p>}
+        </div>
+        <div className="space-y-3 rounded-2xl border border-border bg-secondary/30 p-4">
+          <div className="flex items-center gap-3"><ShoppingCart className="h-5 w-5 text-muted-foreground" /><div><div className="text-xs text-muted-foreground">Total em compras</div><div className="num text-lg font-bold text-foreground">{brl(total)}</div><div className="text-xs text-muted-foreground">em {history.length} pedido{history.length === 1 ? "" : "s"}</div></div></div>
+          <div className="flex items-center gap-3 border-t border-border pt-3"><CalendarDays className="h-5 w-5 text-muted-foreground" /><div><div className="text-xs text-muted-foreground">Cliente desde</div><div className="num font-bold text-foreground">{first ? new Date(first).toLocaleDateString("pt-BR") : "—"}</div></div></div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground"><MessageCircle className="h-4 w-4" /> Mensagem para WhatsApp</div>
+          <select value={tplId} onChange={(e) => { setTplId(e.target.value); const t = templates.find((x) => x.id === e.target.value); setMsg(t ? renderTemplate(t.message, vars) : ""); }} className="h-9 rounded-xl border border-border bg-secondary px-3 text-sm text-foreground">
+            {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            <option value="">Sem modelo</option>
+          </select>
+        </div>
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_160px]">
+          <Textarea value={msg} onChange={(e) => setMsg(e.target.value)} className="min-h-32 rounded-xl bg-secondary/40" />
+          <div className="space-y-1.5">
+            <div className="text-xs text-muted-foreground">Variáveis disponíveis:</div>
+            <div className="flex flex-wrap gap-1.5">{TEMPLATE_VARS.map((v) => <span key={v.key} className="rounded-lg bg-primary/15 px-2 py-0.5 text-[11px] text-primary">{`{${v.key}}`}</span>)}</div>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-success font-bold text-primary-foreground transition hover:opacity-90"><MessageCircle className="h-5 w-5" /> Enviar no WhatsApp</a>
+          ) : <span className="flex h-12 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">Cliente sem WhatsApp válido</span>}
+          <Button variant="outline" onClick={() => (done ? onReopen(row) : onDone(row))} className="h-12 rounded-xl font-semibold">
+            {done ? <><AlarmClock className="mr-2 h-4 w-4" /> Reabrir</> : <><CheckCircle2 className="mr-2 h-4 w-4" /> Marcar como concluído</>}
+          </Button>
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground"><History className="h-4 w-4" /> Histórico de compras</div>
+        {history.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma compra registrada.</p> : (
+          <ul className="divide-y divide-border/60">
+            {history.slice(0, 8).map((o) => (
+              <li key={o.id} className="grid grid-cols-[90px_minmax(0,1fr)_auto] items-center gap-3 py-2 text-sm">
+                <span className="num flex items-center gap-2 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-primary" />{new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
+                <span className="truncate text-foreground">{o.items.map((it) => `${it.quantity}× ${it.name}`).join(", ")}</span>
+                <span className="num font-semibold text-foreground">{brl(o.total)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
 }
