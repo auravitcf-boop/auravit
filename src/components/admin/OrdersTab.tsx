@@ -810,7 +810,7 @@ function OrderFormDialog({
 
     setSaving(true);
     try {
-      if (createViaLink && !isEditMode) {
+      if (createViaLink && mode === "create") {
         await onSubmit({
           clientId: null,
           clientName: "",
