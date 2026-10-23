@@ -262,7 +262,7 @@ function AdminSidebar({
           className={cn(
             "flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200",
             active
-              ? "bg-primary text-primary-foreground shadow-[0_8px_24px_-6px_color-mix(in_oklab,var(--primary)_75%,transparent)]"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
