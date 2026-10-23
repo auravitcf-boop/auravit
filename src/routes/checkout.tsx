@@ -562,35 +562,40 @@ function CheckoutPage() {
               <Logo tagline={false} />
             </div>
 
-            <p className="mt-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Total do pedido</p>
-            <p className="mt-1.5 font-display text-[44px] font-bold leading-none tabular-nums tracking-tight text-foreground">
-              {brl(payableTotal)}
-            </p>
-            {isCredit && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {installments}x de <span className="font-semibold text-foreground">{brl(installmentValue)}</span>
-              </p>
-            )}
+            <div className="brand-gradient relative mt-9 overflow-hidden rounded-[28px] px-7 py-7 text-primary-foreground shadow-[var(--glass-shadow-lg)]">
+              <div className="promo-grain pointer-events-none absolute inset-y-0 right-0 w-2/5 opacity-60" aria-hidden />
+              <div className="relative">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] opacity-85">Total do pedido</p>
+                <p className="mt-2 font-display text-[44px] font-bold leading-none tabular-nums tracking-tight">
+                  {brl(payableTotal)}
+                </p>
+                {isCredit && (
+                  <span className="mt-4 inline-flex rounded-full bg-primary-foreground/15 px-4 py-1.5 text-sm ring-1 ring-primary-foreground/25">
+                    {installments}x de <span className="ml-1 font-semibold">{brl(installmentValue)}</span>
+                  </span>
+                )}
+              </div>
+            </div>
 
-            <div className="mt-8 border-t border-border pt-6">{summaryRows}</div>
-
-
-            <ul className="mt-8 space-y-3 border-t border-border pt-6">
-              {lines.map((l) => (
-                <li key={l.key} className="flex items-center gap-3">
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
-                    {l.product.image ? (
-                      <img src={l.product.image} alt={l.product.name} loading="lazy" className="h-full w-full object-cover" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-foreground">{l.product.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{l.variant === "box" ? "Caixa" : "Ampola"} · {l.qty}x</p>
-                  </div>
-                  <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">{brl(l.unitPrice * l.qty)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-5 rounded-[28px] border border-border/70 bg-card p-6 shadow-[var(--glass-shadow)]">
+              <ul className="space-y-4">
+                {lines.map((l) => (
+                  <li key={l.key} className="flex items-center gap-4">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-secondary ring-1 ring-border">
+                      {l.product.image ? (
+                        <img src={l.product.image} alt={l.product.name} loading="lazy" className="h-full w-full object-cover" />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-semibold text-foreground">{l.product.name}</p>
+                      <p className="text-[13px] text-muted-foreground">{l.variant === "box" ? "Caixa" : "Ampola"} · {l.qty}x</p>
+                    </div>
+                    <span className="shrink-0 text-[15px] font-bold tabular-nums text-foreground">{brl(l.unitPrice * l.qty)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 border-t border-border pt-5">{summaryRows}</div>
+            </div>
           </div>
 
           <div className="hidden lg:flex lg:items-center lg:gap-2 lg:pt-10">
