@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole, Moon, Sun } from "lucide-react";
+import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole, Moon, Sun, Package, Wallet } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
