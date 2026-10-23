@@ -41,7 +41,7 @@ import { validateCoupon } from "@/services/db";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
-import { SHIPPING_STANDARD, STORE_WHATSAPP } from "@/config/store";
+import { STORE_WHATSAPP } from "@/config/store";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
