@@ -73,13 +73,6 @@ export function MonthFolder({
           <p className="num text-sm font-bold text-foreground">{brl(total)}</p>
           <p className="text-[11px] text-muted-foreground">total</p>
         </div>
-        <div className="hidden items-center gap-2 lg:flex">
-          <Ring pct={pct} />
-          <div className="w-16">
-            <p className="text-xs font-semibold text-foreground">Entregues</p>
-            <p className="text-[11px] text-muted-foreground">{delivered} de {orders.length}</p>
-          </div>
-        </div>
       </button>
       {open && (
         <div className="grid gap-3 border-t border-border/60 p-4 md:grid-cols-2 xl:grid-cols-3">
