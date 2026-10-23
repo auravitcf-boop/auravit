@@ -9,8 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import heroGirlImg from "@/assets/login-hero-girl.png";
-import { BrandMark } from "@/components/auth/AuthCard";
+import { HeroGirl } from "@/components/auth/AuthCard";
 import { digitsOnly, maskPhone } from "@/utils/format";
 
 const loginSchema = z.object({
@@ -41,7 +40,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const inputClass =
-  "h-12 w-full rounded-2xl border border-border/70 bg-secondary px-4 pl-11 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0";
+  "h-[52px] w-full rounded-2xl border border-border/70 bg-secondary px-4 pl-12 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0";
 
 const labelClass = "text-[13px] font-bold text-foreground";
 
@@ -128,7 +127,7 @@ function AuthPage() {
     const icon = "pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-primary/70";
     const primaryBtn = "auth-btn auth-btn-shine brand-cta inline-flex h-14 w-full items-center justify-center gap-2 rounded-full text-base font-bold shadow-lg shadow-primary/30 disabled:opacity-60";
     return (
-      <main className="relative min-h-[100dvh] overflow-hidden bg-gradient-to-b from-primary/10 via-background to-background">
+      <main className="relative min-h-[100dvh] overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="auth-blob absolute -left-16 top-10 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
           <div className="auth-blob absolute -right-20 top-48 h-64 w-64 rounded-full bg-primary-glow/25 blur-3xl" style={{ animationDelay: "-4s" }} />
@@ -137,7 +136,6 @@ function AuthPage() {
 
         {view === "welcome" ? (
           <div key="welcome" className="relative mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-6 pt-6">
-            <div className="auth-rise flex justify-center"><BrandMark /></div>
             <div className="relative flex flex-1 items-center justify-center py-4">
               <div aria-hidden className="absolute h-64 w-64 rounded-full bg-gradient-to-br from-primary/30 to-primary-glow/20 blur-sm" />
               <div aria-hidden className="absolute h-72 w-72 rounded-full border border-primary/15" />
@@ -151,7 +149,7 @@ function AuthPage() {
               ))}
               <div className="auth-girl-enter relative flex flex-col items-center">
                 <div className="auth-girl">
-                  <img src={heroGirlImg} alt="" width={712} height={996} className="auth-girl-wave h-[17rem] w-auto object-contain drop-shadow-2xl" />
+                  <HeroGirl className="h-[17rem] drop-shadow-2xl" />
                 </div>
                 <div aria-hidden className="auth-shadow -mt-3 h-4 w-40 rounded-[50%] bg-foreground/30 blur-md" />
               </div>
@@ -182,24 +180,24 @@ function AuthPage() {
                 <span aria-hidden className="text-lg">←</span>
               </button>
               <div className="auth-girl h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-primary/25 to-primary-glow/20 ring-2 ring-card shadow-lg">
-                <img src={heroGirlImg} alt="" width={712} height={996} className="auth-girl-wave mx-auto mt-1 h-28 w-auto object-cover object-top" />
+                <HeroGirl className="mx-auto mt-1 h-28" />
               </div>
             </div>
             <h1 className="mt-6 font-display text-[32px] font-extrabold leading-tight tracking-tight text-foreground">
               {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
             </h1>
-            <p className="mt-1 text-[15px] text-muted-foreground">{isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}</p>
+            <p className="mt-2.5 text-[15px] text-muted-foreground">{isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}</p>
 
-            <form onSubmit={submit} className="glass-strong mt-6 space-y-5 rounded-[2rem] border border-border/60 p-5 shadow-xl">
+            <form onSubmit={submit} className="glass-strong mt-8 space-y-6 rounded-[2rem] border border-border/60 p-6 shadow-xl">
               {isSignup && (
                 <>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2.5">
                     <Label htmlFor="name" className={labelClass}>Nome</Label>
                     <div className="relative"><User className={icon} />
                       <Input id="name" value={name} disabled={busy} onChange={(e) => setName(e.target.value)} required className={mInput} placeholder="Seu nome completo" />
                     </div>
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2.5">
                     <Label htmlFor="phone" className={labelClass}>Telefone / WhatsApp</Label>
                     <div className="relative"><Phone className={icon} />
                       <Input id="phone" value={phone} inputMode="tel" required disabled={busy} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(11) 99999-9999" className={mInput} />
@@ -207,13 +205,13 @@ function AuthPage() {
                   </div>
                 </>
               )}
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
                 <Label htmlFor="email" className={labelClass}>Email</Label>
                 <div className="relative"><Mail className={icon} />
                   <Input id="email" type="email" value={email} required disabled={busy} placeholder="seu@email.com" onChange={(e) => setEmail(e.target.value)} className={mInput} autoComplete="email" />
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
                 <Label htmlFor="password" className={labelClass}>Senha</Label>
                 <div className="relative"><Lock className={icon} />
                   <Input id="password" type={showPassword ? "text" : "password"} value={password} required disabled={busy} placeholder="••••••••"
@@ -253,8 +251,7 @@ function AuthPage() {
       <AuthCard aside={isWide ? <AuthPromo /> : undefined}>
         {!isWide && view === "welcome" ? (
           <div className="flex flex-col items-center text-center">
-            <BrandMark />
-            <img src={heroGirlImg} alt="" width={712} height={996} className="mt-4 h-56 w-auto object-contain drop-shadow-xl sm:h-64" />
+            <HeroGirl className="h-56 drop-shadow-xl sm:h-64" />
             <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground">Olá!</h1>
             <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
               Acesse sua conta Auravit para acompanhar seus pedidos e finalizar compras com mais rapidez.
@@ -270,33 +267,29 @@ function AuthPage() {
           </div>
         ) : (<>
         <div className="text-left">
-          {isWide ? (
-            <div className="mb-7">
-              <BrandMark />
-            </div>
-          ) : (
+          {isWide ? null : (
             <button type="button" onClick={() => setView("welcome")} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← Voltar</button>
           )}
           <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
             {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}</p>
         </div>
 
-        <form onSubmit={submit} className="mt-8 space-y-6 text-left">
+        <form onSubmit={submit} className="mt-10 space-y-7 text-left">
           {isSignup && (
             <>
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
                 <Label htmlFor="name" className={labelClass}>Nome</Label>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+                  <User className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground/50" />
                   <Input id="name" value={name} disabled={busy} onChange={(e) => setName(e.target.value)} required className={inputClass} placeholder="Seu nome completo" />
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
                 <Label htmlFor="phone" className={labelClass}>Telefone / WhatsApp</Label>
                 <div className="relative">
-                  <Phone className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+                  <Phone className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground/50" />
                   <Input id="phone" value={phone} inputMode="tel" required disabled={busy}
                     onChange={(e) => setPhone(maskPhone(e.target.value))}
                     placeholder="(11) 99999-9999" className={inputClass} />
@@ -305,20 +298,20 @@ function AuthPage() {
             </>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <Label htmlFor="email" className={labelClass}>Email</Label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+              <Mail className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground/50" />
               <Input id="email" type="email" autoFocus={!isSignup} value={email} required disabled={busy}
                 placeholder="seu@email.com"
                 onChange={(e) => setEmail(e.target.value)} className={inputClass} />
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <Label htmlFor="password" className={labelClass}>Senha</Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+              <Lock className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground/50" />
               <Input id="password" type={showPassword ? "text" : "password"} value={password} required minLength={1}
                 disabled={busy} placeholder="••••••••"
                 onChange={(e) => setPassword(e.target.value)} className={`${inputClass} pr-12`}
@@ -341,7 +334,7 @@ function AuthPage() {
             </div>
           )}
 
-          <div className="flex flex-col items-center gap-4 pt-4">
+          <div className="flex flex-col items-center gap-5 pt-6">
             <button
               type="submit"
               disabled={busy}
