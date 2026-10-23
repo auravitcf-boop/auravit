@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertCircle, Calculator, ClipboardCopy, CreditCard, Loader2, RotateCcw } from "lucide-react";
+import { AlertCircle, Calculator, ClipboardCopy, CreditCard, Loader2, MessageSquareText, RotateCcw } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
 import { brl } from "@/utils/format";
@@ -38,6 +39,7 @@ export function FeeCalculatorTab() {
   const { update } = useSettingsMutations();
   const [header, setHeader] = useState("");
   const [footer, setFooter] = useState(DEFAULT_INSTALLMENT_FOOTER);
+  const [msgOpen, setMsgOpen] = useState(false);
   useEffect(() => {
     if (!appSettings) return;
     setHeader(appSettings.feeMessageHeader ?? "");
@@ -80,140 +82,143 @@ export function FeeCalculatorTab() {
     }
   };
 
+  const status = isLoading ? "loading" : isError ? "error" : !hasValue ? "empty" : "ready";
+
   return (
-    <div className="flex flex-col gap-6 max-w-4xl mx-auto">
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border/50 bg-muted/20 text-muted-foreground">
-            <Calculator className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="font-display text-base font-bold text-foreground">Calculadora de Taxas</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Informe quanto você quer receber e veja o valor a cobrar do cliente em cada parcelamento.
+    <div className="mx-auto flex max-w-5xl flex-col gap-5">
+      <section className="glass-strong relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-primary-glow/15 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary ring-1 ring-primary/30">
+                <Calculator className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Simulador</p>
+                <h3 className="font-display text-xl font-bold text-foreground">Calculadora de Taxas</h3>
+              </div>
+            </div>
+            <Label htmlFor="net-value" className="mt-6 block text-xs font-medium text-muted-foreground">
+              Valor que você quer receber
+            </Label>
+            <div className="mt-2 flex items-baseline gap-2 border-b border-border/70 pb-2 focus-within:border-primary">
+              <span className="font-display text-2xl font-semibold text-muted-foreground">R$</span>
+              <input
+                id="net-value"
+                type="text"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={net}
+                onChange={(e) => setNet(e.target.value.replace(/[^\d,.]/g, ""))}
+                onBlur={() => { if (hasValue) setNet(formatCurrencyInput(netValue)); }}
+                aria-describedby="net-value-hint"
+                className="w-full min-w-0 bg-transparent font-display text-4xl font-extrabold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/40 sm:text-5xl"
+              />
+            </div>
+            <p id="net-value-hint" className="mt-2 text-[11px] text-muted-foreground">
+              Valor líquido que deve restar após o desconto da taxa.
             </p>
           </div>
-        </div>
 
-        <div className="mt-6 max-w-xs">
-          <Label htmlFor="net-value" className="text-[13px] font-medium text-foreground">Valor que você quer receber</Label>
-          <div className="relative mt-2">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">R$</span>
-            <Input
-              id="net-value"
-              type="text"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={net}
-              onChange={(e) => setNet(e.target.value.replace(/[^\d,.]/g, ""))}
-              onBlur={() => {
-                if (hasValue) setNet(formatCurrencyInput(netValue));
-              }}
-              aria-describedby="net-value-hint"
-              className="bg-muted/30 border-border pl-9 text-right text-foreground focus:border-primary rounded-md"
-            />
-          </div>
-          <p id="net-value-hint" className="mt-2 text-[11px] text-muted-foreground">
-            Valor líquido que deve restar após o desconto da taxa.
-          </p>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <h3 className="text-sm font-semibold text-foreground">Mensagem copiada para o WhatsApp</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">O cabeçalho vem antes da lista de parcelas e o rodapé depois.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="fee-header" className="text-[13px] font-medium text-foreground">Cabeçalho</Label>
-            <Textarea id="fee-header" rows={3} maxLength={500} value={header} onChange={(e) => setHeader(e.target.value)} placeholder="Ex.: Olá! Seguem as opções no cartão:" className="mt-2" />
-          </div>
-          <div>
-            <Label htmlFor="fee-footer" className="text-[13px] font-medium text-foreground">Rodapé</Label>
-            <Textarea id="fee-footer" rows={3} maxLength={500} value={footer} onChange={(e) => setFooter(e.target.value)} className="mt-2" />
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={() => { setHeader(""); setFooter(DEFAULT_INSTALLMENT_FOOTER); }} className="gap-2">
-            <RotateCcw className="h-4 w-4" /> Restaurar padrão
-          </Button>
-          <Button type="button" size="sm" disabled={!textsDirty || update.isPending} onClick={() => void saveTexts()}>
-            {update.isPending ? "Salvando..." : "Salvar mensagem"}
-          </Button>
-        </div>
-      </div>
-
-      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-        <div className="flex items-center justify-between gap-2 border-b border-border/60 px-6 py-4">
           <div className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-semibold text-foreground">Valor a cobrar do cliente</span>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!hasValue}
-            onClick={() => void handleCopy()}
-            className="admin-shell gap-2"
-          >
-            <ClipboardCopy className="h-4 w-4" />
-            Copiar
-          </Button>
-        </div>
-
-        {isLoading ? (
-          <div className="flex min-h-48 items-center justify-center gap-2 px-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Carregando taxas configuradas…
-          </div>
-        ) : isError ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-3 px-6 text-center">
-            <AlertCircle className="h-6 w-6 text-destructive" />
-            <div>
-              <p className="text-sm font-semibold text-foreground">Não foi possível carregar as taxas</p>
-              <p className="mt-1 text-xs text-muted-foreground">Tente novamente antes de fazer o cálculo.</p>
-            </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
-              <RotateCcw className="h-4 w-4" />
-              Tentar novamente
+            <Dialog open={msgOpen} onOpenChange={setMsgOpen}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DialogTrigger asChild>
+                    <Button type="button" variant="outline" size="icon" aria-label="Editar mensagem" className="h-11 w-11 rounded-full">
+                      <MessageSquareText className="h-4 w-4" />
+                    </Button>
+                  </DialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Editar mensagem</TooltipContent>
+              </Tooltip>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Mensagem copiada para o WhatsApp</DialogTitle>
+                  <DialogDescription>O cabeçalho vem antes da lista de parcelas e o rodapé depois.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4">
+                  <div>
+                    <Label htmlFor="fee-header" className="text-[13px]">Cabeçalho</Label>
+                    <Textarea id="fee-header" rows={3} maxLength={500} value={header} onChange={(e) => setHeader(e.target.value)} placeholder="Ex.: Olá! Seguem as opções no cartão:" className="mt-2" />
+                  </div>
+                  <div>
+                    <Label htmlFor="fee-footer" className="text-[13px]">Rodapé</Label>
+                    <Textarea id="fee-footer" rows={3} maxLength={500} value={footer} onChange={(e) => setFooter(e.target.value)} className="mt-2" />
+                  </div>
+                </div>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => { setHeader(""); setFooter(DEFAULT_INSTALLMENT_FOOTER); }} className="gap-2">
+                    <RotateCcw className="h-4 w-4" /> Restaurar padrão
+                  </Button>
+                  <Button type="button" size="sm" disabled={!textsDirty || update.isPending} onClick={() => void saveTexts()}>
+                    {update.isPending ? "Salvando..." : "Salvar mensagem"}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <Button type="button" disabled={!hasValue} onClick={() => void handleCopy()} className="h-11 gap-2 rounded-full px-6">
+              <ClipboardCopy className="h-4 w-4" /> Copiar
             </Button>
           </div>
-        ) : !hasValue ? (
-          <div className="flex min-h-48 items-center justify-center px-6 text-center">
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Digite um valor maior que zero para comparar todas as opções de parcelamento.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border/50">
-            {rows.map((r) => (
-              <div key={r.n} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6">
-                <div className="min-w-0">
-                  <p className="text-[14px] font-medium text-foreground">
-                    {r.n === 1 ? "À vista (1x)" : `Crédito ${r.n}x`}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">Taxa {r.fee.toLocaleString("pt-BR")}%</p>
-                </div>
-                <div className="min-w-0 text-right">
-                  {r.isValid ? (
-                    <>
-                      <p className="text-[15px] font-bold text-foreground">{brl(r.charge)}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {r.n > 1 ? `${r.n}x de ${brl(r.perInstallment)} · ` : ""}
-                        taxa {brl(r.feeAmount)}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-xs font-medium text-destructive">Taxa inválida</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+        </div>
+      </section>
 
-      <p className="text-[11px] text-muted-foreground">
+      {status === "loading" ? (
+        <div className="glass-surface flex min-h-48 items-center justify-center gap-2 rounded-[24px] text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Carregando taxas configuradas…
+        </div>
+      ) : status === "error" ? (
+        <div className="glass-surface flex min-h-48 flex-col items-center justify-center gap-3 rounded-[24px] px-6 text-center">
+          <AlertCircle className="h-6 w-6 text-destructive" />
+          <div>
+            <p className="text-sm font-semibold text-foreground">Não foi possível carregar as taxas</p>
+            <p className="mt-1 text-xs text-muted-foreground">Tente novamente antes de fazer o cálculo.</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
+            <RotateCcw className="h-4 w-4" /> Tentar novamente
+          </Button>
+        </div>
+      ) : status === "empty" ? (
+        <div className="glass-surface flex min-h-48 flex-col items-center justify-center gap-3 rounded-[24px] px-6 text-center">
+          <CreditCard className="h-6 w-6 text-primary" />
+          <p className="max-w-sm text-sm text-muted-foreground">
+            Digite um valor maior que zero para comparar todas as opções de parcelamento.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {rows.map((r) => (
+            <div
+              key={r.n}
+              className={`glass-surface glass-hover relative overflow-hidden rounded-[22px] p-4 ${r.n === 1 ? "ring-1 ring-primary/40" : ""}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-display text-2xl font-extrabold text-primary">{r.n}x</span>
+                <span className="rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                  {r.fee.toLocaleString("pt-BR")}%
+                </span>
+              </div>
+              {r.isValid ? (
+                <>
+                  <p className="mt-3 font-display text-lg font-bold text-foreground">
+                    {r.n > 1 ? brl(r.perInstallment) : brl(r.charge)}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {r.n > 1 ? `Total ${brl(r.charge)}` : "À vista"} · taxa {brl(r.feeAmount)}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-3 text-xs font-medium text-destructive">Taxa inválida</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="text-center text-[11px] text-muted-foreground">
         As taxas usadas são as definidas em Configurações › Configuração de Taxas.
       </p>
     </div>
