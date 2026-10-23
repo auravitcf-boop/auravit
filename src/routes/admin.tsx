@@ -1,7 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import {
   AlarmClock, BarChart3, Calculator, FolderTree, LogOut, Package,
   ShoppingCart, Users, ArrowUpRight, Route as RouteIcon, Settings2,
