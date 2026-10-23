@@ -49,7 +49,7 @@ import { OrderSummaryDialog } from "./OrderSummaryDialog";
 import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
-import { ProductCatalog } from "./orders/ProductCatalog";
+import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, QrCode, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
@@ -889,12 +889,12 @@ function OrderFormDialog({
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
-            <div className="mx-auto grid max-w-[1320px] gap-6 text-foreground">
+            <div className="mx-auto grid max-w-[1320px] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start text-foreground">
               <div className="min-w-0 space-y-8">
                 {(
                   <div className="space-y-6 ">
                     <Section title="Produtos">
-                      <ProductCatalog
+                      <ProductRowList
                         products={products}
                         counts={items.reduce<Record<string, number>>((acc, it) => { if (it.productId) acc[it.productId] = (acc[it.productId] ?? 0) + it.quantity; return acc; }, {})}
                         onPick={addProduct}
@@ -1030,7 +1030,7 @@ function OrderFormDialog({
                   </div>
                 )}
 
-                <div className="grid gap-8 lg:grid-cols-2">
+                <div className="min-w-0 space-y-8">
                 {(
                   <div className="min-w-0 space-y-6">
                     <Section title="Entrega">
@@ -1183,19 +1183,88 @@ function OrderFormDialog({
                     </Section>
                   </div>
                 )}
+                  <div className="space-y-6">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Observações do Pedido</Label>
+                          <Textarea 
+                            value={notes} 
+                            onChange={(e) => setNotes(e.target.value)} 
+                            placeholder="Adicione observações importantes sobre o pedido ou entrega..." 
+                            className="h-24 bg-secondary border-border text-foreground transition-all focus:bg-secondary/80 resize-none" 
+                          />
+                        </div>
 
-                {(
-                  <div className="min-w-0 space-y-6">
-                    <Section title="Pagamento">
-                      <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status do Pedido</Label>
+                            <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
+                              <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="border-border bg-popover ">
+                                {STATUSES.map(s => (
+                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-secondary focus:text-foreground text-muted-foreground">{ORDER_STATUS_LABEL[s]}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Data do Pedido</Label>
+                            <Input 
+                              type="datetime-local" 
+                              value={orderDate} 
+                              onChange={(e) => setOrderDate(e.target.value)}
+                              className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80" 
+                            />
+                          </div>
+                        </div>
+                  </div>
+                </div>
+              </div>
+              <aside className="lg:sticky lg:top-0">
+                <div className="space-y-5 rounded-[24px] bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground shadow-[0_20px_50px_-20px_var(--primary)]">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold">Resumo do pedido</h3>
+                    {items.length > 0 && <button type="button" onClick={() => setItems([])} className="flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground"><Trash2 className="h-3.5 w-3.5" /> Limpar tudo</button>}
+                  </div>
+                  {items.length === 0 ? <p className="rounded-xl bg-primary-foreground/10 py-6 text-center text-xs text-primary-foreground/75">Adicione produtos ao pedido.</p> : (
+                    <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar divide-y divide-primary-foreground/15">
+                      {items.map((it) => { const prod = products.find((x) => x.id === it.productId); return (
+                        <li key={it._key} className="flex items-center gap-3 py-2">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-foreground">{prod?.image ? <img src={prod.image} alt="" className="h-full w-full object-contain" /> : null}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold">{it.name}</span>
+                            <span className="num flex items-center gap-1 text-xs text-primary-foreground/75">
+                              <button type="button" onClick={() => it.quantity > 1 ? patch(it._key, { quantity: it.quantity - 1 }) : removeItem(it._key)} className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"><Minus className="h-3 w-3" /></button>
+                              <span className="w-4 text-center font-bold text-primary-foreground">{it.quantity}</span>
+                              <button type="button" onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"><Plus className="h-3 w-3" /></button>
+                              <span className="ml-1">× {brl(it.price)}</span>
+                            </span>
+                          </span>
+                          <span className="num text-sm font-bold">{brl(computeLineTotal(it))}</span>
+                        </li>
+                      ); })}
+                    </ul>
+                  )}
+                  <div className="space-y-1.5 border-t border-primary-foreground/20 pt-3 text-sm">
+                    <div className="flex justify-between text-primary-foreground/80"><span>Subtotal</span><span className="num font-semibold text-primary-foreground">{brl(totals.subtotal)}</span></div>
+                    <div className="flex justify-between text-primary-foreground/80"><span>Frete ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span><span className="num font-semibold text-primary-foreground">{brl(deliveryFee)}</span></div>
+                    {totals.discountAmount > 0 && <div className="flex justify-between text-primary-foreground/80"><span>Desconto</span><span className="num font-semibold text-primary-foreground">-{brl(totals.discountAmount)}</span></div>}
+                  </div>
+                  <div className="flex items-end justify-between border-t border-primary-foreground/20 pt-3">
+                    <span className="text-sm font-semibold">Total do pedido</span>
+                    <span className="num text-3xl font-extrabold">{brl(totals.total)}</span>
+                  </div>
+                  <div className="space-y-3 border-t border-primary-foreground/20 pt-4">
+                    <h4 className="text-sm font-bold">Forma de pagamento</h4>
                         {!createViaLink && (
                           <div className="space-y-3">
                             <div className="grid grid-cols-3 gap-2">
                               {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard],["dinheiro","Dinheiro","Pagamento na entrega",Banknote]] as const).map(([method,label,sub,Icon]) => (
-                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                                <button key={method} type="button" onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-4 text-left transition-all", paymentMethod === method ? "border-primary-foreground bg-primary-foreground" : "border-transparent bg-background/90 hover:bg-background")}>
                                   {paymentMethod === method && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
                                   <Icon className={cn("mb-2 h-7 w-7", paymentMethod === method ? "text-primary" : "text-muted-foreground")} />
-                                  <span className="text-sm font-bold text-foreground">{label}</span>
+                                  <span className={cn("text-sm font-bold", paymentMethod === method ? "text-primary" : "text-foreground")}>{label}</span>
                                   <span className={cn("text-xs", paymentMethod === method ? "text-primary" : "text-muted-foreground")}>{sub}</span>
                                 </button>
                               ))}
@@ -1215,18 +1284,9 @@ function OrderFormDialog({
                             )}
                           </div>
                         )}
-
-                        <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4">
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Subtotal</span>
-                            <span className="num font-bold text-foreground">{brl(totals.subtotal)}</span>
-                          </div>
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Entrega ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                            <span className="num font-bold text-foreground">{brl(deliveryFee)}</span>
-                          </div>
-                          
-                          <div className="pt-4 border-t border-border space-y-4">
+                  </div>
+                  <div className="rounded-xl bg-background p-3 text-foreground space-y-3">
+                          <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Aplicar Desconto</Label>
                               <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
@@ -1269,97 +1329,16 @@ function OrderFormDialog({
                               </div>
                             )}
                           </div>
-
-                          <div className="pt-4 border-t border-primary/20 flex items-center justify-between">
-                            <span className="text-base font-bold text-foreground">Total Final</span>
-                            <span className="num text-2xl font-bold text-primary">{brl(totals.total)}</span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Observações do Pedido</Label>
-                          <Textarea 
-                            value={notes} 
-                            onChange={(e) => setNotes(e.target.value)} 
-                            placeholder="Adicione observações importantes sobre o pedido ou entrega..." 
-                            className="h-24 bg-secondary border-border text-foreground transition-all focus:bg-secondary/80 resize-none" 
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status do Pedido</Label>
-                            <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                              <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent className="border-border bg-popover ">
-                                {STATUSES.map(s => (
-                                  <SelectItem key={s} value={s} className="text-xs rounded-lg focus:bg-secondary focus:text-foreground text-muted-foreground">{ORDER_STATUS_LABEL[s]}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Data do Pedido</Label>
-                            <Input 
-                              type="datetime-local" 
-                              value={orderDate} 
-                              onChange={(e) => setOrderDate(e.target.value)}
-                              className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80" 
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </Section>
                   </div>
-                )}
+                  <Button onClick={submit} disabled={saving} className="h-12 w-full rounded-2xl bg-primary-foreground text-base font-bold text-primary hover:bg-primary-foreground/90">
+                    <Save className="mr-2 h-4 w-4" />{saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
+                  </Button>
+                  <button type="button" onClick={onClose} className="w-full text-center text-xs text-primary-foreground/75 hover:text-primary-foreground">Cancelar</button>
                 </div>
-              </div>
+              </aside>
             </div>
           </div>
 
-          <DialogFooter className="shrink-0 z-10 border-t border-border bg-card/80 px-4 py-3 backdrop-blur sm:px-6">
-            <div className="flex w-full items-center gap-4">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button type="button" className="flex items-center gap-3 text-left">
-                    <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-foreground">
-                      <ShoppingCart className="h-5 w-5" />
-                      {items.length > 0 && <span className="num absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{items.reduce((a, i) => a + i.quantity, 0)}</span>}
-                    </span>
-                    <span>
-                      <span className="block text-sm font-semibold text-foreground">{items.reduce((a, i) => a + i.quantity, 0)} itens</span>
-                      <span className="flex items-center text-xs font-semibold text-primary underline">Ver itens <ChevronDown className="ml-0.5 h-3 w-3 rotate-180" /></span>
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent side="top" align="start" className="w-80 rounded-2xl p-3">
-                  {items.length === 0 ? <p className="py-4 text-center text-xs text-muted-foreground">Nenhum produto adicionado.</p> : (
-                    <ul className="space-y-2">
-                      {items.map((it) => (
-                        <li key={it._key} className="flex items-center gap-2 rounded-xl bg-secondary/50 p-2">
-                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{it.name}</span>
-                          <button type="button" onClick={() => patch(it._key, { quantity: Math.max(1, it.quantity - 1) })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-card"><Minus className="h-3 w-3" /></button>
-                          <span className="num w-5 text-center text-xs font-bold">{it.quantity}</span>
-                          <button type="button" onClick={() => patch(it._key, { quantity: it.quantity + 1 })} className="grid h-6 w-6 place-items-center rounded-lg hover:bg-card"><Plus className="h-3 w-3" /></button>
-                          <button type="button" onClick={() => removeItem(it._key)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </PopoverContent>
-              </Popover>
-              <Button variant="ghost" onClick={onClose} className="hidden text-muted-foreground sm:inline-flex">Cancelar</Button>
-              <div className="ml-auto text-right">
-                <div className="text-xs text-muted-foreground">Total</div>
-                <div className="num text-xl font-bold text-foreground sm:text-2xl">{brl(totals.total)}</div>
-              </div>
-              <Button onClick={submit} disabled={saving} className="h-12 rounded-2xl px-6 font-bold shadow-lg shadow-primary/20 sm:min-w-[200px]">
-                <Save className="mr-2 h-4 w-4" />{saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
-              </Button>
-            </div>
-          </DialogFooter>
 
         </div>
       </DialogContent>
