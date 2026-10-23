@@ -14,7 +14,7 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
-import heroGirlStanding from "@/assets/hero-girl-standing.png";
+import heroGirlStanding from "@/assets/login-hero-girl.png";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { ArrowDown, ShieldCheck, ShoppingBag, Sparkle, Truck, MessageCircle, UserRound, HeartHandshake } from "lucide-react";
 const CartDrawer = lazy(() =>
@@ -155,8 +155,8 @@ function Index() {
               <img
                 src={heroGirlStanding}
                 alt="Ilustração de uma cliente Auravit sorrindo com o celular"
-                width={857}
-                height={1184}
+                width={712}
+                height={996}
                 loading="eager"
                 decoding="async"
                 className="mx-auto h-60 w-auto object-contain drop-shadow-2xl sm:h-72 lg:h-[22rem]"
