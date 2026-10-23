@@ -108,20 +108,30 @@ function StepIndicator({ current }: { current: number }) {
   );
 }
 
+const SECTION_NUM: Record<string, string> = { "Dados do Cliente": "1", "Adicionar Produtos": "2", "Logística e Entrega": "3", "Resumo do Pedido": "4" };
 function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  const n = SECTION_NUM[title];
+  if (!n) {
+    return (
+      <div className={cn("space-y-5", className)}>
+        <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{title}</h4>
+        <div className="space-y-5">{children}</div>
+      </div>
+    );
+  }
   return (
-    <div className={cn("space-y-6", className)}>
-      <div className="border-b border-border/40 pb-4">
-        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
-        {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
+    <section className={cn("glass-surface rounded-3xl border border-border/60 p-5 sm:p-7 space-y-6", className)}>
+      <div className="flex items-center gap-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
+        <div>
+          <h3 className="font-display text-base font-bold text-foreground sm:text-lg">{title}</h3>
+          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        </div>
       </div>
-      <div className="space-y-5">
-        {children}
-      </div>
-    </div>
+      <div className="space-y-5">{children}</div>
+    </section>
   );
 }
-
 
 function formatDeliveryLabel(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
@@ -883,27 +893,22 @@ function OrderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-3xl p-0 overflow-hidden w-[calc(100vw-1.5rem)] sm:w-[95vw] h-[92svh] max-h-[900px]">
+      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-6xl p-0 overflow-hidden w-[calc(100vw-1.5rem)] sm:w-[95vw] h-[92svh] max-h-[900px]">
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DialogHeader className="shrink-0 z-10 border-b border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
-            <div className="mb-5 flex items-start justify-between gap-3 sm:mb-8 sm:items-center">
+            <div className="flex items-start justify-between gap-3 pr-8 sm:items-center">
               <div className="min-w-0">
                 <DialogTitle className="font-display text-lg text-foreground sm:text-xl">{isEdit ? "Editar pedido" : "Novo pedido"}</DialogTitle>
                 <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">Configure os detalhes da venda e logística de entrega</p>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg hover:bg-secondary text-muted-foreground">
-                <X className="h-4 w-4" />
-              </Button>
             </div>
-            <StepIndicator current={currentStep} />
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
-            <div className="mx-auto max-w-2xl space-y-8 text-foreground sm:space-y-12">
-              {/* ETAPAS */}
-              <div className="min-h-[320px] sm:min-h-[400px]">
-                {currentStep === 0 && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+            <div className="mx-auto grid max-w-6xl gap-6 text-foreground lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="min-w-0 space-y-6">
+                {(
+                  <div className="space-y-6 ">
                     {!isEdit && (
                       <div className="rounded-xl border border-border bg-card p-4 space-y-3 shadow-sm transition-all hover:border-primary/20">
                         <div className="flex items-center justify-between">
@@ -1031,8 +1036,8 @@ function OrderFormDialog({
                   </div>
                 )}
 
-                {currentStep === 1 && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                {(
+                  <div className="space-y-6 ">
                     <Section title="Adicionar Produtos">
                       <div className="rounded-lg border border-border bg-card overflow-hidden shadow-inner">
                         <table className="w-full text-left text-sm">
@@ -1052,8 +1057,8 @@ function OrderFormDialog({
                   </div>
                 )}
 
-                {currentStep === 2 && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                {(
+                  <div className="space-y-6 ">
                     <Section title="Logística e Entrega">
                       <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
@@ -1216,8 +1221,8 @@ function OrderFormDialog({
                   </div>
                 )}
 
-                {currentStep === 3 && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                {(
+                  <div className="space-y-6 ">
                     <Section title="Resumo do Pedido">
                       <div className="space-y-6">
                         <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4">
@@ -1345,7 +1350,29 @@ function OrderFormDialog({
                   </div>
                 )}
               </div>
-
+              <aside className="hidden lg:block">
+                <div className="glass-strong sticky top-0 space-y-4 rounded-3xl border border-border/60 p-6">
+                  <h3 className="font-display text-base font-bold">Resumo</h3>
+                  <div className="space-y-2 text-sm">
+                    {items.length === 0 && <p className="text-xs text-muted-foreground">Nenhum produto adicionado.</p>}
+                    {items.map((it) => (
+                      <div key={it._key} className="flex justify-between gap-2"><span className="truncate text-muted-foreground">{it.quantity}× {it.name}</span></div>
+                    ))}
+                  </div>
+                  <div className="space-y-2 border-t border-border/60 pt-4 text-sm">
+                    <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="num font-semibold">{brl(totals.subtotal)}</span></div>
+                    {totals.discountAmount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Desconto</span><span className="num font-semibold">-{brl(totals.discountAmount)}</span></div>}
+                    <div className="flex justify-between"><span className="text-muted-foreground">Entrega</span><span className="num font-semibold">{brl(deliveryFee)}</span></div>
+                  </div>
+                  <div className="flex items-end justify-between border-t border-border/60 pt-4">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Total</span>
+                    <span className="num text-2xl font-bold text-primary">{brl(totals.total)}</span>
+                  </div>
+                  {!createViaLink && paymentMethod && (
+                    <p className="text-xs text-muted-foreground">Pagamento: {paymentMethod === "pix" ? "Pix" : paymentMethod === "cartao" ? `Cartão ${installments ?? 1}x` : "Dinheiro"}</p>
+                  )}
+                </div>
+              </aside>
             </div>
           </div>
 
@@ -1353,18 +1380,18 @@ function OrderFormDialog({
             <div className="flex w-full flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
               <Button 
                 variant="ghost" 
-                onClick={currentStep === 0 ? onClose : () => setCurrentStep(prev => prev - 1)} 
+                onClick={onClose}
                 className="text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
               >
-                {currentStep === 0 ? "Cancelar" : "Voltar"}
+                Cancelar
               </Button>
               
               <Button 
-                onClick={currentStep === 3 ? submit : () => setCurrentStep(prev => prev + 1)} 
+                onClick={submit}
                 disabled={saving} 
-                className="h-11 w-full rounded-lg bg-primary font-bold text-white hover:bg-primary/90 disabled:opacity-60 transition-all border-none shadow-lg shadow-primary/10 sm:w-auto sm:min-w-[180px]"
+                className="h-11 w-full rounded-lg bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:rounded-full disabled:opacity-60 transition-all border-none shadow-lg shadow-primary/10 sm:w-auto sm:min-w-[180px]"
               >
-                {saving ? "Salvando..." : currentStep === 3 ? (isEdit ? "Salvar alterações" : "Confirmar e criar pedido →") : "Próximo passo"}
+                {saving ? "Salvando..." : isEdit ? "Salvar alterações" : `Criar pedido · ${brl(totals.total)}`}
               </Button>
             </div>
           </DialogFooter>
