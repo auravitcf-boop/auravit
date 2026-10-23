@@ -56,13 +56,8 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
     { id: "orders", label: "Pedidos", icon: ShoppingCart },
   ]},
-  { group: "Gestão", items: [
-    { id: "clients", label: "Clientes", icon: Users },
-    { id: "products", label: "Produtos", icon: Package },
-    { id: "categories", label: "Categorias", icon: FolderTree },
-  ]},
-  { group: "Logística", items: [
-    { id: "routes", label: "Rotas de Entrega", icon: RouteIcon },
+  { group: "Rotas de entregas", items: [
+    { id: "routes", label: "Entregas", icon: RouteIcon },
   ]},
   { group: "Financeiro", items: [
     { id: "feeCalculator", label: "Calculadora", icon: Calculator },
@@ -70,7 +65,13 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] =
   { group: "Comercial", items: [
     { id: "followups", label: "Follow-ups", icon: AlarmClock },
   ]},
+  { group: "Gestão", items: [
+    { id: "clients", label: "Clientes", icon: Users },
+    { id: "products", label: "Produtos", icon: Package },
+    { id: "categories", label: "Categorias", icon: FolderTree },
+  ]},
 ];
+
 
 /** Padrão único de ícone/caixa para toda a navegação do admin. */
 const NAV_ICON = "h-[18px] w-[18px] shrink-0";
