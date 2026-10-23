@@ -505,7 +505,7 @@ function OrderLinkPage() {
             {/* ---------- Sucesso ---------- */}
             {step === 'success' && (() => {
               const code = orderCode(order);
-              const when = new Date(order.updatedAt || order.createdAt || Date.now());
+              const when = new Date(order.createdAt || Date.now());
               const whenTxt = `${when.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
               const payTxt = order.paymentMethod === 'cartao' ? `Cartão${order.installments && order.installments > 1 ? ` · ${order.installments}x` : ''}` : order.paymentMethod === 'dinheiro' ? 'Dinheiro' : 'Pix';
               const wa = waLink(STORE_WHATSAPP, `Olá! Acabei de confirmar o pedido ${code}.`) ?? `https://wa.me/?text=${encodeURIComponent(`Pedido ${code}`)}`;
@@ -520,7 +520,7 @@ function OrderLinkPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-t-2xl border border-b-0 border-border bg-card px-5 pb-8 pt-6" style={{ maskImage: "linear-gradient(black, black), radial-gradient(circle at 10px 0, transparent 0, transparent 0)", WebkitMaskImage: "linear-gradient(to bottom, black calc(100% - 12px), transparent calc(100% - 12px)), conic-gradient(from -45deg at bottom, black 90deg, transparent 0) bottom / 24px 12px repeat-x", WebkitMaskComposite: "source-over" } as React.CSSProperties}>
+                <div className="mt-6 rounded-t-2xl border border-b-0 border-border bg-card px-5 pb-6 pt-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-display text-xl font-bold text-foreground">Pedido {code}</p>
@@ -558,6 +558,7 @@ function OrderLinkPage() {
                     <span className="font-medium text-foreground">{payTxt}</span>
                   </div>
                 </div>
+                <div aria-hidden className="h-3 w-full" style={{ background: "linear-gradient(135deg, var(--card) 50%, transparent 50%) 0 0 / 16px 12px repeat-x, linear-gradient(-135deg, var(--card) 50%, transparent 50%) 0 0 / 16px 12px repeat-x" }} />
 
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground transition hover:bg-primary/90">
                   <MessageCircle className="h-5 w-5" /> Acompanhar pelo WhatsApp <ArrowRight className="h-5 w-5" />
