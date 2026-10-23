@@ -1,3 +1,4 @@
+import { orderDisplayName } from "@/utils/format";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { 
@@ -350,7 +351,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                       <span className="num font-semibold">{orderCode(o)} · {formatDate(o.createdAt)}</span>
                       <div onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} className="scale-90 origin-right" /></div>
                     </div>
-                    <p className="mt-2 truncate text-base font-bold text-foreground">{o.clientName}</p>
+                    <p className="mt-2 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
                     <p className="truncate text-xs text-muted-foreground">{s.qty} {s.qty === 1 ? "produto" : "produtos"}{s.names ? ` · ${s.names}` : ""}</p>
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>

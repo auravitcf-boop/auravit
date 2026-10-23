@@ -1,3 +1,4 @@
+import { orderDisplayName } from "@/utils/format";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,7 +104,7 @@ export function OrderDetailView({
                   {initials(o.clientName)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-[13px] font-semibold", active ? "" : "text-foreground")}>{o.clientName}</span>
+                  <span className={cn("block truncate text-[13px] font-semibold", active ? "" : "text-foreground")}>{orderDisplayName(o)}</span>
                   <span className={cn("block text-[11px]", active ? "text-primary-foreground/75" : "text-muted-foreground")}>{orderCode(o)} · {formatDate(o.createdAt)}</span>
                 </span>
                 <span className="text-right">
@@ -177,7 +178,7 @@ export function OrderDetailView({
           </div>
 
           <div className="mt-4 text-center">
-            <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{o.clientName}</h2>
+            <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">{orderDisplayName(o)}</h2>
             {o.clientEmail && <p className="mt-1 text-sm text-muted-foreground">{o.clientEmail}</p>}
             {o.clientPhone && <p className="num text-sm text-muted-foreground">{o.clientPhone}</p>}
           </div>
@@ -250,7 +251,7 @@ export function OrderDetailView({
         <div className="grid gap-4 sm:grid-cols-2">
           <Card title="Cliente" icon={User}>
             <div className="space-y-3">
-              <Row icon={User}>{o.clientName}</Row>
+              <Row icon={User}>{orderDisplayName(o)}</Row>
               <Row icon={Phone}>{o.clientPhone || "—"}</Row>
               {o.clientEmail && <Row icon={Mail}>{o.clientEmail}</Row>}
               {o.clientCpf && <Row icon={FileText}>CPF {o.clientCpf}</Row>}

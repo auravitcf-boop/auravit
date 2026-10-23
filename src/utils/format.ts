@@ -95,3 +95,9 @@ export function formatPersonName(name: string): string {
     .map((w, i) => (i > 0 && NAME_PARTICLES.has(w) ? w : w.charAt(0).toLocaleUpperCase("pt-BR") + w.slice(1)))
     .join(" ");
 }
+
+/** Nome exibido do pedido: nome do cliente ou "Pedido #ABC123 · aguardando cliente" (pedido por link ainda não preenchido). */
+export function orderDisplayName(o: { id: string; clientName?: string | null }): string {
+  const n = (o.clientName ?? "").trim();
+  return n || `Pedido #${o.id.slice(0, 8).toUpperCase()} · aguardando cliente`;
+}
