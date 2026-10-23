@@ -458,15 +458,27 @@ export function RoutesTab() {
           <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
         </div>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2">
-          {activeRoutes.map((r) => {
+        <div className="grid gap-4 lg:grid-cols-3">
+          {([
+            { key: "building", label: "Montando", dot: "bg-warning", list: activeRoutes.filter((r) => r.status !== "completed" && !r.released) },
+            { key: "onroute", label: "Em rota", dot: "bg-primary", list: activeRoutes.filter((r) => r.status !== "completed" && r.released) },
+            { key: "done", label: "Concluídas", dot: "bg-success", list: activeRoutes.filter((r) => r.status === "completed") },
+          ]).map((col) => (
+          <section key={col.key} className="glass-surface flex min-w-0 flex-col gap-3 rounded-[24px] p-3">
+            <header className="flex items-center gap-2 px-2 pt-1">
+              <span className={cn("h-2.5 w-2.5 rounded-full", col.dot)} />
+              <h3 className="font-display text-base font-bold text-foreground">{col.label}</h3>
+              <span className="text-sm text-muted-foreground">({col.list.length})</span>
+            </header>
+            {col.list.length === 0 && <p className="rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-muted-foreground">Nenhuma rota aqui</p>}
+          {col.list.map((r) => {
             const total = r.stops.reduce((s, x) => s + x.amount, 0);
             const doneN = r.stops.filter((s) => s.done).length;
             const pct = r.stops.length ? Math.round((doneN / r.stops.length) * 100) : 0;
             const open = expanded === r.id;
             const finished = r.status === "completed";
             return (
-              <div key={r.id} className={cn("glass-surface rounded-[24px] p-5 transition hover:border-primary/30", open && "xl:col-span-2")}>
+              <div key={r.id} className="rounded-2xl border border-border/60 bg-card/60 p-4 transition hover:border-primary/30">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-foreground">{initialsOf(r.delivererName)}</span>
@@ -480,14 +492,14 @@ export function RoutesTab() {
                   <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold",
                     finished ? "bg-primary text-primary-foreground" : r.released ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground")}>
                     <span className={cn("h-1.5 w-1.5 rounded-full", finished ? "bg-primary-foreground" : r.released ? "bg-primary" : "bg-muted-foreground")} />
-                    {finished ? "Concluída" : r.released ? "Liberada" : "Bloqueada"}
+                    {finished ? "Concluída" : r.released ? "Em rota" : "Montando"}
                   </span>
                 </div>
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">{doneN}/{r.stops.length} entregas</span>
-                    <span className="num font-semibold text-foreground">A cobrar {brl(total)}</span>
+                    <span className="num font-semibold text-foreground">A receber {brl(total)}</span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
                     <div className="h-full rounded-full brand-gradient transition-all" style={{ width: `${pct}%` }} />
@@ -508,6 +520,8 @@ export function RoutesTab() {
               </div>
             );
           })}
+          </section>
+          ))}
         </div>
       )}
 
