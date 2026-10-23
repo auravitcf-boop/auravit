@@ -30,6 +30,7 @@ export type Database = {
           fee_credit_9x: number | null
           fee_debit: number | null
           id: number
+          infinitepay_handle: string | null
           order_link_template: string | null
           pix_city: string | null
           pix_key: string | null
@@ -52,6 +53,7 @@ export type Database = {
           fee_credit_9x?: number | null
           fee_debit?: number | null
           id?: number
+          infinitepay_handle?: string | null
           order_link_template?: string | null
           pix_city?: string | null
           pix_key?: string | null
@@ -74,6 +76,7 @@ export type Database = {
           fee_credit_9x?: number | null
           fee_debit?: number | null
           id?: number
+          infinitepay_handle?: string | null
           order_link_template?: string | null
           pix_city?: string | null
           pix_key?: string | null
@@ -880,12 +883,19 @@ export type Database = {
           installments: number | null
           notes: string | null
           origin: string | null
+          paid_amount: number | null
+          paid_at: string | null
+          payment_link: string | null
           payment_method: string | null
+          payment_mode: string | null
           payment_received: boolean
+          payment_status: string
+          receipt_url: string | null
           secure_token: string | null
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          transaction_nsu: string | null
           updated_at: string
           whatsapp_template: string | null
         }
@@ -916,12 +926,19 @@ export type Database = {
           installments?: number | null
           notes?: string | null
           origin?: string | null
+          paid_amount?: number | null
+          paid_at?: string | null
+          payment_link?: string | null
           payment_method?: string | null
+          payment_mode?: string | null
           payment_received?: boolean
+          payment_status?: string
+          receipt_url?: string | null
           secure_token?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          transaction_nsu?: string | null
           updated_at?: string
           whatsapp_template?: string | null
         }
@@ -952,12 +969,19 @@ export type Database = {
           installments?: number | null
           notes?: string | null
           origin?: string | null
+          paid_amount?: number | null
+          paid_at?: string | null
+          payment_link?: string | null
           payment_method?: string | null
+          payment_mode?: string | null
           payment_received?: boolean
+          payment_status?: string
+          receipt_url?: string | null
           secure_token?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          transaction_nsu?: string | null
           updated_at?: string
           whatsapp_template?: string | null
         }
