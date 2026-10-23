@@ -91,6 +91,14 @@ export function usePhoneRouteMutations(phone?: string) {
     updatePayment: useMutation({
       mutationFn: ({ id, method, installments }: { id: string; method: PaymentMethod; installments?: number | null }) =>
         setStopPaymentByPhone({ data: { phone: phone!, stopId: id, method, installments: installments ?? null } }),
+      onMutate: async ({ id, method, installments }) => {
+        await qc.cancelQueries({ queryKey: ["delivery-routes-phone"] });
+        qc.setQueriesData({ queryKey: ["delivery-routes-phone"] }, (old: any) => old ? {
+          ...old,
+          routes: old.routes.map((r: any) => ({ ...r, stops: r.stops.map((s: any) => s.id === id
+            ? { ...s, paymentMethod: method, installments: method === "cartao" ? installments ?? null : null } : s) })),
+        } : old);
+      },
       onSuccess: invalidate,
       onError: (e: any) => { toast.error(e?.message || "Não foi possível salvar o pagamento"); invalidate(); },
     }),
