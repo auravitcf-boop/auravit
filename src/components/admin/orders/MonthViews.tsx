@@ -49,32 +49,6 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
   );
 }
 
-function DayBars({ orders, year, month }: { orders: Order[]; year: number; month: number }) {
-  const days = new Date(year, month + 1, 0).getDate();
-  const counts = Array.from({ length: days }, () => 0);
-  orders.forEach((o) => { counts[new Date(o.createdAt).getDate() - 1]++; });
-  const max = Math.max(1, ...counts);
-  return (
-    <svg viewBox={`0 0 ${days * 5} 28`} className="h-7 w-40" preserveAspectRatio="none" aria-hidden>
-      {counts.map((c, i) => {
-        const h = c ? Math.max(4, (c / max) * 28) : 2;
-        return <rect key={i} x={i * 5} y={28 - h} width={3} height={h} rx={1} className={c ? "fill-primary" : "fill-muted-foreground/25"} />;
-      })}
-    </svg>
-  );
-}
-
-function Ring({ pct }: { pct: number }) {
-  const r = 16, c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 40 40" className="h-10 w-10 -rotate-90">
-      <circle cx="20" cy="20" r={r} strokeWidth="4" fill="none" className="stroke-secondary" />
-      <circle cx="20" cy="20" r={r} strokeWidth="4" fill="none" strokeLinecap="round" className="stroke-primary"
-        strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
-      <text x="20" y="20" textAnchor="middle" dominantBaseline="central" transform="rotate(90 20 20)" className="fill-foreground text-[10px] font-bold">{pct}%</text>
-    </svg>
-  );
-}
 
 export function MonthFolder({
   monthKey, label, orders, defaultOpen, renderCard,
