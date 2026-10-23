@@ -1,9 +1,11 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import {
-  AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp,
+  AlarmClock, Package, ShoppingCart, Users, Clock, CheckCircle2, TrendingUp, CalendarDays,
   Wallet, ArrowRight, ArrowUpRight, ArrowDownRight, Hourglass, Receipt, UserPlus, Sparkles, ChevronRight,
 } from "lucide-react";
-import { brl, formatDate } from "@/utils/format";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { brl } from "@/utils/format";
 import { productProfit, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
@@ -112,7 +114,12 @@ export function DashboardTab() {
   const { data: orders = [] } = useOrders();
 
   const now = new Date();
-  const y = now.getFullYear(), m = now.getMonth();
+  const currentKey = `${now.getFullYear()}-${now.getMonth()}`;
+  const [selKey, setSelKey] = useState(currentKey);
+  const monthKeys = Array.from(new Set([currentKey, ...orders.map((o) => { const d = new Date(o.createdAt); return `${d.getFullYear()}-${d.getMonth()}`; })]))
+    .sort((a, b) => { const [ay, am] = a.split("-").map(Number); const [by, bm] = b.split("-").map(Number); return by * 12 + bm - (ay * 12 + am); });
+  const labelOf = (k: string) => { const [ky, km] = k.split("-").map(Number); const s = new Date(ky, km, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(" de ", " "); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const [y, m] = selKey.split("-").map(Number);
   const monthStart = new Date(y, m, 1).getTime();
   const nextStart = new Date(y, m + 1, 1).getTime();
   const prevStart = new Date(y, m - 1, 1).getTime();
@@ -154,15 +161,27 @@ export function DashboardTab() {
   const lowStock = products.filter((p) => p.available && typeof p.stockQuantity === "number" && p.stockQuantity <= LOW_STOCK);
 
   const alerts = [
-    followUps > 0 && { icon: AlarmClock, tone: "bg-primary/15 text-primary", title: `${followUps} follow-up${followUps > 1 ? "s" : ""} pendente${followUps > 1 ? "s" : ""}`, desc: "Clientes para entrar em contato.", to: "/admin/follow-ups" },
-    waiting > 0 && { icon: Hourglass, tone: "bg-warning/15 text-warning", title: `${waiting} pedido${waiting > 1 ? "s" : ""} aguardando cliente`, desc: "Esperando confirmação do cliente.", to: "/admin/pedidos" },
-    lowStock.length > 0 && { icon: Package, tone: "bg-destructive/15 text-destructive", title: `${lowStock.length} produto${lowStock.length > 1 ? "s" : ""} com estoque baixo`, desc: lowStock.slice(0, 2).map((p) => `${p.name} (${p.stockQuantity})`).join(", "), to: "/admin/produtos" },
+    followUps > 0 && { icon: AlarmClock, tone: "bg-primary text-primary-foreground shadow-[0_6px_18px_-6px_var(--primary)]", title: `${followUps} follow-up${followUps > 1 ? "s" : ""} pendente${followUps > 1 ? "s" : ""}`, desc: "Clientes para entrar em contato.", to: "/admin/follow-ups" },
+    waiting > 0 && { icon: Hourglass, tone: "bg-warning text-primary-foreground shadow-[0_6px_18px_-6px_var(--warning)]", title: `${waiting} pedido${waiting > 1 ? "s" : ""} aguardando cliente`, desc: "Esperando confirmação do cliente.", to: "/admin/pedidos" },
+    lowStock.length > 0 && { icon: Package, tone: "bg-destructive text-destructive-foreground shadow-[0_6px_18px_-6px_var(--destructive)]", title: `${lowStock.length} produto${lowStock.length > 1 ? "s" : ""} com estoque baixo`, desc: lowStock.slice(0, 2).map((p) => `${p.name} (${p.stockQuantity})`).join(", "), to: "/admin/produtos" },
   ].filter(Boolean) as { icon: any; tone: string; title: string; desc: string; to: string }[];
 
-  const recent = [...orders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+  const recent = [...monthOrders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="space-y-6">
+    <div className="flex justify-end">
+      <Select value={selKey} onValueChange={setSelKey}>
+        <SelectTrigger className="h-11 w-auto min-w-[200px] gap-3 rounded-xl border-border bg-card px-4 text-sm font-medium text-foreground">
+          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+          <SelectValue>{labelOf(selKey)}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {monthKeys.map((k) => <SelectItem key={k} value={k}>{labelOf(k)}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="min-w-0 space-y-6">
 
         <section className="grid gap-4 md:grid-cols-3">
@@ -197,31 +216,42 @@ export function DashboardTab() {
             <Link to="/admin/pedidos" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">Ver todos <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           {recent.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido ainda.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido neste mês.</p>
           ) : (
-            <ul className="divide-y divide-border">
-              {recent.map((o) => {
-                const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
-                return (
-                  <li key={o.id}>
-                    <Link to="/admin/pedidos/$orderId" params={{ orderId: o.id }} className="flex items-center gap-3 rounded-lg px-1 py-3 transition hover:bg-secondary/40">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">{initials(o.clientName)}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-foreground">{o.clientName}</span>
-                        <span className="num block text-xs text-muted-foreground">{formatDate(o.createdAt)}</span>
-                      </span>
-                      <span className="flex flex-col items-end gap-1">
-                        <span className="num text-sm font-bold text-foreground">{brl(o.total)}</span>
-                        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", pill.cls)}>{pill.label}</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <table className="w-full text-left text-[13px]">
+              <thead>
+                <tr className="text-xs text-muted-foreground">
+                  <th className="pb-3 font-medium">#Pedido</th>
+                  <th className="pb-3 font-medium">Cliente</th>
+                  <th className="pb-3 font-medium">Data</th>
+                  <th className="pb-3 font-medium">Status</th>
+                  <th className="pb-3 text-right font-medium">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((o) => {
+                  const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
+                  const go = () => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } });
+                  return (
+                    <tr key={o.id} onClick={go} className="cursor-pointer transition hover:bg-secondary/40">
+                      <td className="num py-2.5 pr-2 font-bold text-foreground">#{o.id.slice(0, 4).toUpperCase()}</td>
+                      <td className="max-w-[110px] truncate py-2.5 pr-2 text-foreground">{o.clientName.split(/\s+/).slice(0, 2).join(" ")}</td>
+                      <td className="num py-2.5 pr-2 text-muted-foreground">{new Date(o.createdAt).toLocaleDateString("pt-BR")}</td>
+                      <td className="py-2.5 pr-2">
+                        <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium", pill.cls)}>
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" />{pill.label}
+                        </span>
+                      </td>
+                      <td className="num whitespace-nowrap py-2.5 text-right text-foreground">{brl(o.total)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </section>
       </aside>
+    </div>
     </div>
   );
 }
