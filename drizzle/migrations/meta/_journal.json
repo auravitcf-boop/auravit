@@ -50,6 +50,13 @@
       "when": 1792723102576,
       "tag": "0006_order_tokens_for_all",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792727971534,
+      "tag": "0007_coupons_and_carrier_fee",
+      "breakpoints": true
     }
   ]
 }

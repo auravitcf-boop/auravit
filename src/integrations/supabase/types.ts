@@ -391,6 +391,42 @@ export type Database = {
           },
         ]
       }
+      coupons: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          max_uses: number | null
+          type: string
+          updated_at: string
+          used_count: number
+          value: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: string
+          max_uses?: number | null
+          type?: string
+          updated_at?: string
+          used_count?: number
+          value?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: string
+          max_uses?: number | null
+          type?: string
+          updated_at?: string
+          used_count?: number
+          value?: number
+        }
+        Relationships: []
+      }
       custom_follow_ups: {
         Row: {
           client_id: string | null
@@ -679,6 +715,7 @@ export type Database = {
       }
       delivery_rules: {
         Row: {
+          carrier_fee: number | null
           city: string
           created_at: string | null
           fee: number
@@ -691,6 +728,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          carrier_fee?: number | null
           city: string
           created_at?: string | null
           fee?: number
@@ -703,6 +741,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          carrier_fee?: number | null
           city?: string
           created_at?: string | null
           fee?: number
@@ -868,6 +907,7 @@ export type Database = {
           client_id: string | null
           client_name: string
           client_phone: string
+          coupon_code: string | null
           created_at: string
           deliverer_id: string | null
           delivery_cep: string | null
@@ -911,6 +951,7 @@ export type Database = {
           client_id?: string | null
           client_name: string
           client_phone?: string
+          coupon_code?: string | null
           created_at?: string
           deliverer_id?: string | null
           delivery_cep?: string | null
@@ -954,6 +995,7 @@ export type Database = {
           client_id?: string | null
           client_name?: string
           client_phone?: string
+          coupon_code?: string | null
           created_at?: string
           deliverer_id?: string | null
           delivery_cep?: string | null
@@ -1254,6 +1296,7 @@ export type Database = {
         Args: { p_items: Json; p_order: Json }
         Returns: string
       }
+      get_carrier_fee: { Args: never; Returns: number }
       get_order_by_token: { Args: { _token: string }; Returns: Json }
       get_route_by_token: {
         Args: { _route_id: string; _token: string }
@@ -1302,6 +1345,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      validate_coupon: { Args: { _code: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
