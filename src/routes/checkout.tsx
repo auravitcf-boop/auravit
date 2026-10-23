@@ -236,8 +236,8 @@ function CheckoutPage() {
     if (!motoboyAvailable && shippingMethod === "motoboy") setShippingMethod("standard");
   }, [motoboyAvailable, shippingMethod]);
 
-  // Cidades cadastradas: transportadora com frete grátis. Demais cidades: frete padrão.
-  const standardShipping = motoboyAvailable ? 0 : SHIPPING_STANDARD;
+  // Transportadora sempre cobra o frete padrão da loja, em qualquer cidade.
+  const standardShipping: number = SHIPPING_STANDARD;
   const shipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
 
   const total = subtotal + shipping;
