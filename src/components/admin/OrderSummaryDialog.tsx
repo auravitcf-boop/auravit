@@ -50,19 +50,19 @@ export function OrderSummaryDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="admin-shell-content max-w-md overflow-hidden rounded-2xl border border-[#292e33] bg-[#0f1113] p-0">
-        <DialogHeader className="border-b border-[#292e33] px-5 py-4">
-          <DialogTitle className="font-display text-lg text-[#f5f7f8]">Separação do pedido</DialogTitle>
-          <p className="text-[12px] text-[#8d99a6]">{code} · {order.clientName}</p>
+      <DialogContent className="admin-shell-content max-w-md overflow-hidden rounded-2xl border border-border bg-background p-0">
+        <DialogHeader className="border-b border-border px-5 py-4">
+          <DialogTitle className="font-display text-lg text-foreground">Separação do pedido</DialogTitle>
+          <p className="text-[12px] text-muted-foreground">{code} · {order.clientName}</p>
         </DialogHeader>
 
         <div className="max-h-[65vh] overflow-y-auto px-5 py-4">
-          <div className="overflow-hidden rounded-xl border border-[#292e33]">
+          <div className="overflow-hidden rounded-xl border border-border">
             {order.items.map((it, i) => (
-              <div key={it.id ?? i} className="flex items-center gap-3 border-b border-[#292e33] px-4 py-3 last:border-b-0">
-                <span className="num shrink-0 text-[18px] font-bold text-[#4da3ff]">{it.quantity}x</span>
-                <p className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#f5f7f8]">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</p>
-                <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold tracking-wider ${it.variant === "unit" ? "bg-[#f5a623]/15 text-[#f5a623]" : "bg-[#0870C9]/15 text-[#4da3ff]"}`}>
+              <div key={it.id ?? i} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                <span className="num shrink-0 text-[18px] font-bold text-primary">{it.quantity}x</span>
+                <p className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">{it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}</p>
+                <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold tracking-wider ${it.variant === "unit" ? "bg-[#f5a623]/15 text-[#f5a623]" : "bg-primary/15 text-primary"}`}>
                   {variant(it.variant)}
                 </span>
               </div>
@@ -70,18 +70,18 @@ export function OrderSummaryDialog({
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]">Entrega</p>
-              <p className="mt-1 text-[15px] font-semibold text-[#f5f7f8]">{delivery}</p>
+            <div className="rounded-xl border border-border bg-popover px-4 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Entrega</p>
+              <p className="mt-1 text-[15px] font-semibold text-foreground">{delivery}</p>
             </div>
-            <div className="rounded-xl border border-[#292e33] bg-[#15171a] px-4 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#8d99a6]">Pagamento</p>
-              <p className="mt-1 text-[15px] font-semibold text-[#f5f7f8]">{payment}</p>
+            <div className="rounded-xl border border-border bg-popover px-4 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Pagamento</p>
+              <p className="mt-1 text-[15px] font-semibold text-foreground">{payment}</p>
             </div>
           </div>
         </div>
 
-        <DialogFooter className="border-t border-[#292e33] px-5 py-4">
+        <DialogFooter className="border-t border-border px-5 py-4">
           <Button
             variant="outline"
             onClick={async () => {

@@ -142,30 +142,30 @@ function AdminLayout() {
 
   return (
     <SidebarProvider>
-      <div className="admin-shell flex min-h-screen w-full bg-[#0f1113] font-sans text-[#f5f7f8]">
+      <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
         <AdminSidebar tab={tab} setTab={setTab} onLogout={logout} email={user?.email ?? ""} mobileOpen={mobileSidebarOpen} setMobileOpen={setMobileSidebarOpen} />
 
         <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden">
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-[#292e33] bg-[#0f1113]/80 px-4 backdrop-blur-md sm:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-8">
             <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen((o) => !o)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#292e33] bg-[#14171a] text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:hidden"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-popover text-muted-foreground transition-colors hover:text-foreground md:hidden"
                 aria-label={mobileSidebarOpen ? "Fechar menu" : "Abrir menu"}
               >
                 {mobileSidebarOpen ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeft className="h-[18px] w-[18px]" />}
               </button>
-              <SidebarTrigger className="hidden shrink-0 text-[#8d99a6] transition-colors hover:text-[#f5f7f8] md:flex" />
-              <div className="hidden h-4 w-px shrink-0 bg-[#292e33] sm:block" />
+              <SidebarTrigger className="hidden shrink-0 text-muted-foreground transition-colors hover:text-foreground md:flex" />
+              <div className="hidden h-4 w-px shrink-0 bg-border sm:block" />
 
               <nav aria-label="breadcrumb" className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex">
-                <Link to="/admin" className="text-[#8d99a6] transition hover:text-[#f5f7f8]">ADMIN</Link>
-                <ChevronRight className="h-3 w-3 shrink-0 text-[#8d99a6]/30" />
-                <span className="truncate text-[#f5f7f8]">{meta.title}</span>
+                <Link to="/admin" className="text-muted-foreground transition hover:text-foreground">ADMIN</Link>
+                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30" />
+                <span className="truncate text-foreground">{meta.title}</span>
               </nav>
 
-              <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#f5f7f8] sm:hidden">{meta.title}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground sm:hidden">{meta.title}</span>
 
               <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
                 <Link
@@ -266,13 +266,13 @@ function AdminSidebar({
   if (isMobile) {
     if (!mobileOpen) return null;
     return (
-      <aside className="sticky top-0 z-40 flex h-screen w-16 shrink-0 flex-col border-r border-[#292e33] bg-[#14171a]">
-        <div className="flex h-16 shrink-0 items-center justify-center border-b border-[#292e33]">
-          <img src={logoAsset.url} alt="AuraVit" className="h-8 w-8 rounded-lg border border-[#292e33]" />
+      <aside className="sticky top-0 z-40 flex h-screen w-16 shrink-0 flex-col border-r border-border bg-popover">
+        <div className="flex h-16 shrink-0 items-center justify-center border-b border-border">
+          <img src={logoAsset.url} alt="AuraVit" className="h-8 w-8 rounded-lg border border-border" />
         </div>
         <nav className="custom-scrollbar flex-1 overflow-y-auto py-3">
           {NAV.map((g, gi) => (
-            <div key={g.group} className={cn("flex flex-col items-center gap-1.5 py-2", gi > 0 && "border-t border-[#292e33]/70")}>
+            <div key={g.group} className={cn("flex flex-col items-center gap-1.5 py-2", gi > 0 && "border-t border-border/70")}>
               {g.items.map((item) => {
                 const active = tab === item.id;
                 const Icon = item.icon;
@@ -286,10 +286,10 @@ function AdminSidebar({
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
-                      active ? "bg-[#171a1d] text-[#f5f7f8]" : "text-[#8d99a6]/70 active:bg-[#171a1d]",
+                      active ? "bg-card text-foreground" : "text-muted-foreground/70 active:bg-card",
                     )}
                   >
-                    {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />}
+                    {active && <span className="absolute -left-1.5 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary" />}
                     <Icon className={NAV_ICON} />
 
                   </button>
@@ -298,9 +298,9 @@ function AdminSidebar({
             </div>
           ))}
         </nav>
-        <div className="flex h-14 shrink-0 items-center justify-center border-t border-[#292e33]">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#292e33] bg-[#202428]">
-            <Users className="h-4 w-4 text-[#8d99a6]" />
+        <div className="flex h-14 shrink-0 items-center justify-center border-t border-border">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary">
+            <Users className="h-4 w-4 text-muted-foreground" />
           </div>
         </div>
       </aside>
@@ -310,25 +310,25 @@ function AdminSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r border-[#292e33] !bg-[#14171a]"
+      className="border-r border-border !bg-popover"
     >
 
-      <SidebarHeader className={cn("border-b border-[#292e33] bg-[#14171a]", collapsed ? "px-2 py-5" : "px-6 py-8")}>
+      <SidebarHeader className={cn("border-b border-border bg-popover", collapsed ? "px-2 py-5" : "px-6 py-8")}>
         <div className={cn("flex items-center", collapsed ? "justify-center gap-0" : "gap-3")}>
           <img
             src={logoAsset.url}
             alt="Auravit"
-            className="h-8 w-8 rounded-lg border border-[#292e33]"
+            className="h-8 w-8 rounded-lg border border-border"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = 'none';
               const placeholder = (e.target as HTMLImageElement).nextElementSibling as HTMLElement;
               if (placeholder) placeholder.style.display = 'flex';
             }}
           />
-          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0870C9] text-white font-bold">A</div>
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white font-bold">A</div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display text-lg font-bold tracking-tight text-[#f5f7f8]">Auravit</div>
+              <div className="font-display text-lg font-bold tracking-tight text-foreground">Auravit</div>
             </div>
           )}
         </div>
@@ -338,7 +338,7 @@ function AdminSidebar({
         {NAV.map((g) => (
           <SidebarGroup key={g.group} className={cn("p-0", collapsed ? "mb-4" : "mb-6")}>
             {!collapsed && (
-              <SidebarGroupLabel className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8d99a6]/40">
+              <SidebarGroupLabel className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/40">
                 {g.group}
               </SidebarGroupLabel>
             )}
@@ -358,16 +358,16 @@ function AdminSidebar({
                           collapsed ? "w-10 mx-auto justify-center group-data-[collapsible=icon]:!size-10" : "w-full",
                           active
 
-                            ? "!bg-[#171a1d] !text-[#f5f7f8]"
-                            : "!text-[#8d99a6] hover:!bg-[#171a1d] hover:!text-[#f5f7f8]",
+                            ? "!bg-card !text-foreground"
+                            : "!text-muted-foreground hover:!bg-card hover:!text-foreground",
                         )}
                       >
                         {active && (
-                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#0870C9]" />
+                          <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary" />
                         )}
 
                         <span className={cn(NAV_ICON_SLOT, !collapsed && "ml-2")}>
-                          <Icon className={cn(NAV_ICON, active ? "text-[#f5f7f8]" : "text-[#8d99a6]/60")} />
+                          <Icon className={cn(NAV_ICON, active ? "text-foreground" : "text-muted-foreground/60")} />
                         </span>
                         {!collapsed && <span className="truncate">{item.label}</span>}
                       </SidebarMenuButton>
@@ -382,15 +382,15 @@ function AdminSidebar({
 
 
 
-      <SidebarFooter className="border-t border-[#292e33] p-4 bg-[#14171a]">
+      <SidebarFooter className="border-t border-border p-4 bg-popover">
         {!collapsed && email && (
           <div className="flex items-center gap-3 px-2">
-            <div className="h-8 w-8 rounded-full bg-[#202428] flex items-center justify-center border border-[#292e33]">
-              <Users className="h-4 w-4 text-[#8d99a6]" />
+            <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center border border-border">
+              <Users className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-bold text-[#f5f7f8]">Administrador</div>
-              <div className="truncate text-[10px] text-[#8d99a6]">{email}</div>
+              <div className="truncate text-xs font-bold text-foreground">Administrador</div>
+              <div className="truncate text-[10px] text-muted-foreground">{email}</div>
             </div>
           </div>
         )}

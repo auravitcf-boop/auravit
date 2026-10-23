@@ -403,7 +403,7 @@ function MoneyField({
 
 function PreviewCell({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
+    <div className="rounded-lg border border-white/10 bg-card/[0.04] px-3 py-2">
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
         {label}
       </div>

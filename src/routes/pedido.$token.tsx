@@ -41,7 +41,7 @@ const STEPS = [
 
 type StepId = (typeof STEPS)[number]['id'];
 
-const inputCls = "h-12 rounded-xl border-slate-200 bg-white text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
+const inputCls = "h-12 rounded-xl border-border bg-card text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
 
 function OrderLinkPage() {
   const { token } = Route.useParams();
@@ -132,7 +132,7 @@ function OrderLinkPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] font-sans">
+      <div className="flex min-h-screen items-center justify-center bg-secondary font-sans">
         <p className="animate-pulse text-sm font-semibold text-muted-foreground">Carregando pedido…</p>
       </div>
     );
@@ -155,8 +155,8 @@ function OrderLinkPage() {
 
   if (!order) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] px-4 font-sans">
-        <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
+      <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
+        <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
           <Logo size={32} className="mx-auto" />
           <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
           <p className="mt-2 text-sm text-muted-foreground">O link pode ter expirado ou o código está incorreto.</p>
@@ -191,7 +191,7 @@ function OrderLinkPage() {
       <SummaryRow label="Subtotal" value={brl(order.subtotal)} />
       {order.discountAmount > 0 && <SummaryRow label="Desconto" value={`-${brl(order.discountAmount)}`} muted />}
       {order.deliveryFee > 0 && <SummaryRow label="Frete" value={brl(order.deliveryFee)} />}
-      <div className="border-t border-slate-200 pt-3">
+      <div className="border-t border-border pt-3">
         <div className="flex items-center justify-between">
           <span className="text-[15px] font-bold text-foreground">Total</span>
           <span className="text-[15px] font-bold tabular-nums text-foreground">{brl(order.total)}</span>
@@ -201,9 +201,9 @@ function OrderLinkPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="min-h-screen bg-card font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ============ Resumo ============ */}
-      <aside className="border-b border-slate-200 bg-[#f6f8fa] lg:border-b-0 lg:border-r">
+      <aside className="border-b border-border bg-secondary lg:border-b-0 lg:border-r">
         <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
           {/* Mobile */}
           <div className="lg:hidden">
@@ -217,7 +217,7 @@ function OrderLinkPage() {
             <button
               type="button"
               onClick={() => setMobileSummaryOpen((v) => !v)}
-              className="flex w-full items-center justify-between gap-3 border-t border-slate-200 px-4 py-3.5 text-left"
+              className="flex w-full items-center justify-between gap-3 border-t border-border px-4 py-3.5 text-left"
             >
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -226,18 +226,18 @@ function OrderLinkPage() {
                 </span>
                 <span className="mt-0.5 block font-display text-[26px] font-bold leading-none tabular-nums text-foreground">{brl(order.total)}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-muted-foreground ring-1 ring-slate-200">
+              <span className="shrink-0 rounded-full bg-card px-3 py-1 text-[11px] font-semibold text-muted-foreground ring-1 ring-border">
                 {mobileSummaryOpen ? "Ocultar" : "Detalhes"}
               </span>
             </button>
 
             {mobileSummaryOpen && (
-              <div className="border-t border-slate-200 px-4 py-4">
+              <div className="border-t border-border px-4 py-4">
                 {summaryRows}
-                <ul className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                <ul className="mt-4 space-y-3 border-t border-border pt-4">
                   {enrichedItems.map((item, idx) => (
                     <li key={idx} className="flex items-center gap-3 text-[13px]">
-                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
                         {item.product?.image ? (
                           <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
                         ) : null}
@@ -269,12 +269,12 @@ function OrderLinkPage() {
               </p>
             )}
 
-            <div className="mt-8 border-t border-slate-200 pt-6">{summaryRows}</div>
+            <div className="mt-8 border-t border-border pt-6">{summaryRows}</div>
 
-            <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6">
+            <ul className="mt-8 space-y-3 border-t border-border pt-6">
               {enrichedItems.map((item, idx) => (
                 <li key={idx} className="flex items-center gap-3">
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
                     {item.product?.image ? (
                       <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
                     ) : null}
@@ -298,7 +298,7 @@ function OrderLinkPage() {
       </aside>
 
       {/* ============ Painel de ação ============ */}
-      <main className="bg-white">
+      <main className="bg-card">
         <div className="mx-auto flex min-h-full w-full max-w-[540px] flex-col px-4 py-8 sm:px-8 lg:px-14 lg:py-14">
           {step !== 'success' && (
             <div>
@@ -317,7 +317,7 @@ function OrderLinkPage() {
                     disabled={i > stepIndex}
                     aria-label={s.label}
                     aria-current={i === stepIndex ? "step" : undefined}
-                    className={`h-1 flex-1 rounded-full transition-colors ${i <= stepIndex ? "bg-primary" : "bg-slate-200"} ${i < stepIndex ? "cursor-pointer" : "cursor-default"}`}
+                    className={`h-1 flex-1 rounded-full transition-colors ${i <= stepIndex ? "bg-primary" : "bg-secondary"} ${i < stepIndex ? "cursor-pointer" : "cursor-default"}`}
                   />
                 ))}
               </div>
@@ -329,10 +329,10 @@ function OrderLinkPage() {
             {step === 'summary' && (
               <>
                 <SectionHeader title="Itens do pedido" subtitle="Confira os produtos antes de continuar." />
-                <div className="mt-7 overflow-hidden rounded-2xl border border-slate-200">
+                <div className="mt-7 overflow-hidden rounded-2xl border border-border">
                   {enrichedItems.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3 border-b border-slate-200 px-4 py-4 last:border-b-0">
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                    <div key={idx} className="flex items-center gap-3 border-b border-border px-4 py-4 last:border-b-0">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
                         {item.product?.image ? (
                           <img src={item.product.image} alt={item.productName} loading="lazy" className="h-full w-full object-cover" />
                         ) : null}
@@ -347,7 +347,7 @@ function OrderLinkPage() {
                 </div>
 
 
-                <div className="mt-6 rounded-2xl border border-slate-200 px-4 py-4">{summaryRows}</div>
+                <div className="mt-6 rounded-2xl border border-border px-4 py-4">{summaryRows}</div>
 
                 <StepActions nextLabel="Confirmar itens e continuar" onNext={() => setStep('data')} />
               </>
@@ -439,7 +439,7 @@ function OrderLinkPage() {
               <>
                 <SectionHeader title="Forma de pagamento" subtitle="Escolha como prefere pagar." />
 
-                <div className="mt-7 overflow-hidden rounded-2xl border border-slate-200">
+                <div className="mt-7 overflow-hidden rounded-2xl border border-border">
                   <OptionRow
                     selected={paymentMethod === 'pix'}
                     onSelect={() => setPaymentMethod('pix')}
@@ -462,10 +462,10 @@ function OrderLinkPage() {
                   <div className="mt-5 space-y-2">
                     <Label className="text-[13px] font-semibold text-foreground">Parcelas</Label>
                     <Select value={String(installments)} onValueChange={(v) => setInstallments(Number(v))}>
-                      <SelectTrigger className="h-12 rounded-xl border-slate-200 bg-white text-[15px] text-foreground">
+                      <SelectTrigger className="h-12 rounded-xl border-border bg-card text-[15px] text-foreground">
                         <SelectValue placeholder="Selecione o número de parcelas" />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-slate-200 bg-white">
+                      <SelectContent className="rounded-xl border-border bg-card">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
                           const parcelTotal = calculateCreditCharge(order.total, n, settings as unknown as Record<string, unknown>).perInstallment;
                           const label = n === 1 ? "À vista" : `${n}x`;
@@ -493,7 +493,7 @@ function OrderLinkPage() {
                 <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-foreground">Pedido confirmado!</h1>
                 <p className="mt-2 text-sm text-muted-foreground">O vendedor foi notificado e entrará em contato em breve.</p>
 
-                <div className="mt-8 w-full rounded-2xl border border-slate-200 px-4 py-5">
+                <div className="mt-8 w-full rounded-2xl border border-border px-4 py-5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Código do pedido</p>
                   <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-foreground">#{order.id.slice(0, 8).toUpperCase()}</p>
                 </div>
@@ -552,11 +552,11 @@ function OptionRow({ selected, onSelect, icon: Icon, title, description, right, 
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 border-b border-slate-200 px-4 py-4 text-left transition-colors last:border-b-0 ${
-        selected ? "bg-primary/6" : "bg-white hover:bg-slate-50"
+      className={`flex w-full items-center gap-3 border-b border-border px-4 py-4 text-left transition-colors last:border-b-0 ${
+        selected ? "bg-primary/6" : "bg-card hover:bg-secondary"
       }`}
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-slate-100 text-muted-foreground"}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -566,7 +566,7 @@ function OptionRow({ selected, onSelect, icon: Icon, title, description, right, 
       {right && (
         <span className={`shrink-0 text-[13px] font-bold tabular-nums ${free ? "text-emerald-600" : "text-foreground"}`}>{right}</span>
       )}
-      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary" : "border-slate-300"}`}>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary" : "border-border"}`}>
         {selected && <Check className="h-3 w-3 text-primary-foreground" />}
       </span>
     </button>

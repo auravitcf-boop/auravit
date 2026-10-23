@@ -154,7 +154,7 @@ function MyAccountPage() {
                 { label: "Pedidos", value: orders.length },
                 { label: "Favoritos", value: favProducts.length },
               ].map((s) => (
-                <div key={s.label} className="rounded-2xl bg-white/60 px-4 py-3 text-center ring-1 ring-white/70">
+                <div key={s.label} className="rounded-2xl bg-card/60 px-4 py-3 text-center ring-1 ring-white/70">
                   <p className="font-display text-base font-bold tabular-nums text-foreground sm:text-lg">{s.value}</p>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s.label}</p>
                 </div>
@@ -228,7 +228,7 @@ function MyAccountPage() {
                 {orders.length === 0 ? (
                   <div className="glass-surface flex flex-col items-center justify-center rounded-3xl py-20">
                     <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5">
-                      <ShoppingBag className="h-10 w-10 text-slate-300" />
+                      <ShoppingBag className="h-10 w-10 text-muted-foreground" />
                     </div>
                     <h3 className="text-lg font-bold text-foreground">Nenhum pedido ainda</h3>
                     <p className="text-sm text-muted-foreground mt-1 mb-8">Comece a explorar nosso catálogo exclusivo.</p>
@@ -257,12 +257,12 @@ function MyAccountPage() {
                 {favProducts.length === 0 ? (
                   <div className="glass-surface flex flex-col items-center justify-center rounded-3xl py-20">
                     <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5">
-                      <Heart className="h-10 w-10 text-slate-300" />
+                      <Heart className="h-10 w-10 text-muted-foreground" />
                     </div>
                     <h3 className="text-lg font-bold text-foreground">Lista vazia</h3>
                     <p className="text-sm text-muted-foreground mt-1 mb-8">Marque com um coração seus itens favoritos no catálogo.</p>
                     <Link to="/">
-                      <Button variant="outline" className="h-12 rounded-full border-white/70 bg-white/60 px-8 font-bold backdrop-blur hover:bg-white">
+                      <Button variant="outline" className="h-12 rounded-full border-white/70 bg-card/60 px-8 font-bold backdrop-blur hover:bg-card">
                         Explorar Produtos
                       </Button>
                     </Link>
@@ -313,7 +313,7 @@ function NavButton({ active, onClick, icon, label, count }: {
         "flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all group",
         active 
           ? "bg-primary text-primary-foreground shadow-[0_14px_28px_-16px_rgba(8,112,201,0.95)]" 
-          : "text-muted-foreground hover:bg-white/70 hover:text-foreground"
+          : "text-muted-foreground hover:bg-card/70 hover:text-foreground"
       )}
     >
       <div className="flex items-center gap-3">
@@ -325,7 +325,7 @@ function NavButton({ active, onClick, icon, label, count }: {
       {count !== undefined && (
         <span className={cn(
           "flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums",
-          active ? "bg-white/20 text-white" : "bg-slate-100 text-muted-foreground"
+          active ? "bg-card/20 text-white" : "bg-secondary text-muted-foreground"
         )}>
           {count}
         </span>
@@ -342,7 +342,7 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
       <div className="p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-slate-50 flex items-center justify-center border border-border/40 group-hover:bg-primary/5 transition-colors">
+            <div className="h-12 w-12 rounded-xl bg-secondary flex items-center justify-center border border-border/40 group-hover:bg-primary/5 transition-colors">
               <Package className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
             </div>
             <div>
@@ -361,14 +361,14 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
 
         <div className="space-y-3">
           {order.items.slice(0, expanded ? undefined : 2).map((it, i) => (
-            <div key={i} className="flex items-center justify-between text-sm py-1 border-b border-slate-50 last:border-0">
+            <div key={i} className="flex items-center justify-between text-sm py-1 border-b border-border last:border-0">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-[10px] font-bold text-slate-500">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-secondary text-[10px] font-bold text-muted-foreground">
                   {it.quantity}x
                 </span>
-                <span className="font-medium text-slate-700 truncate max-w-[200px] sm:max-w-md">{it.name}</span>
+                <span className="font-medium text-foreground truncate max-w-[200px] sm:max-w-md">{it.name}</span>
               </div>
-              <span className="font-bold text-slate-900 tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
+              <span className="font-bold text-foreground tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
             </div>
           ))}
         </div>
@@ -383,12 +383,12 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
           </button>
         )}
 
-        <div className="mt-6 pt-6 border-t border-slate-50 flex items-center justify-between gap-4">
+        <div className="mt-6 pt-6 border-t border-border flex items-center justify-between gap-4">
           <Button 
             variant="outline" 
             size="sm" 
             onClick={onRepeat}
-            className="h-10 rounded-full border-white/70 bg-white/60 px-4 text-xs font-bold backdrop-blur transition-all hover:bg-white active:scale-95"
+            className="h-10 rounded-full border-white/70 bg-card/60 px-4 text-xs font-bold backdrop-blur transition-all hover:bg-card active:scale-95"
           >
             <RefreshCw className="mr-2 h-3.5 w-3.5" /> Repetir Pedido
           </Button>
@@ -414,7 +414,7 @@ function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () =>
         <div className="absolute top-3 right-3">
           <button 
             onClick={onRemove}
-            className="h-8 w-8 rounded-full bg-white/90 backdrop-blur shadow-sm flex items-center justify-center text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-90"
+            className="h-8 w-8 rounded-full bg-card/90 backdrop-blur shadow-sm flex items-center justify-center text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-90"
           >
             <Heart className="h-4 w-4 fill-current" />
           </button>
@@ -494,50 +494,50 @@ function ProfileForm({
       <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Conta de Acesso</Label>
-          <div className="mt-2 flex items-center gap-3 rounded-2xl border border-white/70 bg-white/50 p-4">
-            <UserRound className="h-5 w-5 text-slate-400" />
-            <span className="text-sm font-medium text-slate-600">{email}</span>
-            <span className="ml-auto text-[10px] font-bold text-slate-400 uppercase tracking-tight">Email de Login</span>
+          <div className="mt-2 flex items-center gap-3 rounded-2xl border border-white/70 bg-card/50 p-4">
+            <UserRound className="h-5 w-5 text-muted-foreground" />
+            <span className="text-sm font-medium text-muted-foreground">{email}</span>
+            <span className="ml-auto text-[10px] font-bold text-muted-foreground uppercase tracking-tight">Email de Login</span>
           </div>
         </div>
 
         <div>
           <Label htmlFor="pf-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Nome Completo</Label>
-          <Input id="pf-name" value={formData.name || ""} onChange={(e) => update("name", e.target.value)} className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" placeholder="Como você quer ser chamado?" />
+          <Input id="pf-name" value={formData.name || ""} onChange={(e) => update("name", e.target.value)} className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" placeholder="Como você quer ser chamado?" />
         </div>
 
         <div>
           <Label htmlFor="pf-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">WhatsApp</Label>
-          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" />
+          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" />
         </div>
 
         <div>
           <Label htmlFor="pf-cpf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">CPF</Label>
-          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => update("cpf", e.target.value)} placeholder="000.000.000-00" className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" />
+          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => update("cpf", e.target.value)} placeholder="000.000.000-00" className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" />
         </div>
 
         <div>
           <Label htmlFor="pf-cep" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">CEP</Label>
-          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => update("cep", e.target.value)} placeholder="00000-000" className="mt-2 h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white focus:ring-primary/20" />
+          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => update("cep", e.target.value)} placeholder="00000-000" className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" />
         </div>
 
         <div className="sm:col-span-2 space-y-4">
            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Endereço de Entrega</Label>
            <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <Input value={formData.street || ""} onChange={(e) => update("street", e.target.value)} placeholder="Rua / Avenida" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
+                <Input value={formData.street || ""} onChange={(e) => update("street", e.target.value)} placeholder="Rua / Avenida" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
               </div>
               <div>
-                <Input value={formData.number || ""} onChange={(e) => update("number", e.target.value)} placeholder="Número" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
+                <Input value={formData.number || ""} onChange={(e) => update("number", e.target.value)} placeholder="Número" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
               </div>
               <div>
-                <Input value={formData.neighborhood || ""} onChange={(e) => update("neighborhood", e.target.value)} placeholder="Bairro" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
+                <Input value={formData.neighborhood || ""} onChange={(e) => update("neighborhood", e.target.value)} placeholder="Bairro" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
               </div>
               <div>
-                <Input value={formData.city || ""} onChange={(e) => update("city", e.target.value)} placeholder="Cidade" className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
+                <Input value={formData.city || ""} onChange={(e) => update("city", e.target.value)} placeholder="Cidade" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
               </div>
               <div>
-                <Input value={formData.state || ""} onChange={(e) => update("state", e.target.value)} placeholder="Estado (UF)" maxLength={2} className="h-11 rounded-xl border-white/70 bg-white/60 focus:bg-white" />
+                <Input value={formData.state || ""} onChange={(e) => update("state", e.target.value)} placeholder="Estado (UF)" maxLength={2} className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
               </div>
            </div>
         </div>

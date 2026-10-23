@@ -39,7 +39,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const inputClass =
-  "h-12 w-full rounded-2xl border-border/60 bg-white/70 pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground/50 transition-all focus:border-primary/50 focus:bg-white focus:ring-4 focus:ring-primary/10";
+  "h-12 w-full rounded-2xl border-border/60 bg-card/70 pl-11 pr-4 text-[15px] text-foreground placeholder:text-muted-foreground/50 transition-all focus:border-primary/50 focus:bg-card focus:ring-4 focus:ring-primary/10";
 
 const labelClass = "ml-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
 
@@ -198,7 +198,7 @@ function AuthPage() {
               type="button"
               disabled={busy}
               onClick={() => { setError(null); setMode((prev) => (prev === "signup" ? "login" : "signup")); }}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border/70 bg-white/80 px-6 text-[15px] font-semibold text-foreground transition-all hover:bg-white active:scale-[0.99] disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border/70 bg-card/80 px-6 text-[15px] font-semibold text-foreground transition-all hover:bg-card active:scale-[0.99] disabled:opacity-60"
             >
               {isSignup ? (
                 <><LogIn className="h-4 w-4 text-muted-foreground" /> Já tenho conta</>

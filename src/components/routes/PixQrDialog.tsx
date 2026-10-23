@@ -29,7 +29,7 @@ export function PixQrDialog({ open, onClose, amount, clientName, pixKey, pixName
         </DialogHeader>
         <div className="flex flex-col items-center gap-3">
           <div className="num font-display text-3xl font-bold text-foreground">{brl(amount)}</div>
-          <div className="rounded-xl bg-white p-3">
+          <div className="rounded-xl bg-card p-3">
             {src ? <img src={src} alt="QR Code Pix" className="h-64 w-64" /> : <div className="h-64 w-64" />}
           </div>
           <p className="text-center text-xs text-muted-foreground">Recebedor: {pixName}</p>

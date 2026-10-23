@@ -145,7 +145,7 @@ function ProductPage() {
             </div>
             {!product.available && (
               <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 -[2px]">
-                <span className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-medium">Indisponível</span>
+                <span className="rounded-full bg-card/95 px-4 py-1.5 text-xs font-medium">Indisponível</span>
               </div>
             )}
           </div>

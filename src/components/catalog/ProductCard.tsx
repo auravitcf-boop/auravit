@@ -81,7 +81,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
                 className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm ${
                   b.tone === "premium" ? "bg-primary" :
                   b.tone === "novo" ? "bg-primary" :
-                  b.tone === "exclusivo" ? "bg-slate-900" :
+                  b.tone === "exclusivo" ? "bg-foreground" :
                   "bg-rose-500"
                 }`}
               >

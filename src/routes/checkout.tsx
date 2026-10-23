@@ -469,8 +469,8 @@ function CheckoutPage() {
   /* ---------------- Empty state ---------------- */
   if (lines.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] px-4 font-sans">
-        <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
+      <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
+        <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/8 text-primary">
             <ShoppingBag className="h-6 w-6" />
           </div>
@@ -493,7 +493,7 @@ function CheckoutPage() {
         <SummaryRow label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />
       )}
       {isCredit && <SummaryRow label="Parcelamento" value={`${installments}x de ${brl(installmentValue)}`} />}
-      <div className="border-t border-slate-200 pt-3">
+      <div className="border-t border-border pt-3">
         <div className="flex items-center justify-between">
           <span className="text-[15px] font-bold text-foreground">Total</span>
           <span className="text-[15px] font-bold tabular-nums text-foreground">{brl(payableTotal)}</span>
@@ -503,9 +503,9 @@ function CheckoutPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="min-h-screen bg-card font-sans text-foreground lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ============ Painel de resumo ============ */}
-      <aside className="border-b border-slate-200 bg-[#f6f8fa] lg:border-b-0 lg:border-r">
+      <aside className="border-b border-border bg-secondary lg:border-b-0 lg:border-r">
         <div className="lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-14">
           {/* Mobile: barra compacta */}
           <div className="lg:hidden">
@@ -521,7 +521,7 @@ function CheckoutPage() {
               type="button"
               onClick={() => setMobileSummary((v) => !v)}
               aria-expanded={mobileSummary}
-              className="flex w-full items-center justify-between gap-3 border-t border-slate-200 px-4 py-3.5 text-left"
+              className="flex w-full items-center justify-between gap-3 border-t border-border px-4 py-3.5 text-left"
             >
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -530,14 +530,14 @@ function CheckoutPage() {
                 </span>
                 <span className="mt-0.5 block font-display text-[26px] font-bold leading-none tabular-nums text-foreground">{brl(payableTotal)}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-muted-foreground ring-1 ring-slate-200">
+              <span className="shrink-0 rounded-full bg-card px-3 py-1 text-[11px] font-semibold text-muted-foreground ring-1 ring-border">
                 {itemCount} {itemCount === 1 ? "item" : "itens"}
               </span>
             </button>
             {mobileSummary && (
-              <div className="border-t border-slate-200 px-4 py-4">
+              <div className="border-t border-border px-4 py-4">
                 {summaryRows}
-                <ul className="mt-4 space-y-2 border-t border-slate-200 pt-4">
+                <ul className="mt-4 space-y-2 border-t border-border pt-4">
                   {lines.map((l) => (
                     <li key={l.key} className="flex items-start justify-between gap-3 text-[13px]">
                       <span className="min-w-0 text-muted-foreground">
@@ -572,13 +572,13 @@ function CheckoutPage() {
               </p>
             )}
 
-            <div className="mt-8 border-t border-slate-200 pt-6">{summaryRows}</div>
+            <div className="mt-8 border-t border-border pt-6">{summaryRows}</div>
 
 
-            <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6">
+            <ul className="mt-8 space-y-3 border-t border-border pt-6">
               {lines.map((l) => (
                 <li key={l.key} className="flex items-center gap-3">
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
                     {l.product.image ? (
                       <img src={l.product.image} alt={l.product.name} loading="lazy" className="h-full w-full object-cover" />
                     ) : null}
@@ -601,7 +601,7 @@ function CheckoutPage() {
       </aside>
 
       {/* ============ Painel de ação ============ */}
-      <main className="bg-white">
+      <main className="bg-card">
         <div className="mx-auto flex min-h-full w-full max-w-[540px] flex-col px-4 py-8 sm:px-8 lg:px-14 lg:py-14">
           {/* Progresso */}
           <div>
@@ -620,7 +620,7 @@ function CheckoutPage() {
                   disabled={s.id > step}
                   aria-label={s.label}
                   aria-current={s.id === step ? "step" : undefined}
-                  className={`h-1 flex-1 rounded-full transition-colors ${s.id <= step ? "bg-primary" : "bg-slate-200"} ${s.id < step ? "cursor-pointer" : "cursor-default"}`}
+                  className={`h-1 flex-1 rounded-full transition-colors ${s.id <= step ? "bg-primary" : "bg-secondary"} ${s.id < step ? "cursor-pointer" : "cursor-default"}`}
                 />
               ))}
             </div>
@@ -703,7 +703,7 @@ function CheckoutPage() {
                 <SectionHeader title="Entrega e pagamento" subtitle="Escolha como receber e como prefere pagar." />
 
                 <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Entrega</p>
-                <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
+                <div className="mt-3 overflow-hidden rounded-2xl border border-border">
                   <OptionRow
                     selected={shippingMethod === "standard"}
                     onSelect={() => setShippingMethod("standard")}
@@ -726,7 +726,7 @@ function CheckoutPage() {
                 </div>
 
                 <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Pagamento</p>
-                <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
+                <div className="mt-3 overflow-hidden rounded-2xl border border-border">
                   <OptionRow
                     selected={paymentMethod === "pix"}
                     onSelect={() => setPaymentMethod("pix")}
@@ -750,10 +750,10 @@ function CheckoutPage() {
                   <div className="mt-3 animate-in fade-in duration-200">
                     <Label className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Parcelas</Label>
                     <Select value={String(installments)} onValueChange={(v) => setInstallments(Number(v))}>
-                      <SelectTrigger className="mt-3 h-12 rounded-xl border-slate-200 bg-white/70 text-foreground backdrop-blur-sm">
+                      <SelectTrigger className="mt-3 h-12 rounded-xl border-border bg-card/70 text-foreground backdrop-blur-sm">
                         <SelectValue placeholder="Selecione o número de parcelas" />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-slate-200 bg-white">
+                      <SelectContent className="rounded-xl border-border bg-card">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
                           const { perInstallment } = priceFor(n);
                           const label = n === 1 ? "À vista" : `${n}x`;
@@ -779,7 +779,7 @@ function CheckoutPage() {
               <>
                 <SectionHeader title="Confira seu pedido" subtitle="Revise as informações antes de finalizar." />
 
-                <div className="mt-7 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200">
+                <div className="mt-7 divide-y divide-border overflow-hidden rounded-2xl border border-border">
                   <ReviewRow title="Seus dados" onEdit={() => goTo(1)}>
                     <p className="font-medium text-foreground">{name}</p>
                     <p className="truncate">{email}</p>
@@ -802,7 +802,7 @@ function CheckoutPage() {
                   </ReviewRow>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-[#f6f8fa] p-5">{summaryRows}</div>
+                <div className="mt-5 rounded-2xl bg-secondary p-5">{summaryRows}</div>
 
                 <ErrorBanner show={!!submitError} message={submitError ?? ""} />
                 {pendingWaUrl && (
@@ -840,7 +840,7 @@ function CheckoutPage() {
             )}
           </div>
 
-          <div className="mt-10 flex items-center justify-center gap-2 border-t border-slate-200 pt-6 lg:hidden">
+          <div className="mt-10 flex items-center justify-center gap-2 border-t border-border pt-6 lg:hidden">
             <ShieldCheck className="h-3.5 w-3.5 text-primary" />
             <span className="text-[11px] text-muted-foreground">Pedido seguro · Auravit</span>
           </div>
@@ -853,8 +853,8 @@ function CheckoutPage() {
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-12 rounded-xl border bg-[#f6f8fa] px-3.5 text-[15px] shadow-none transition-colors placeholder:text-muted-foreground/50 focus:bg-white focus-visible:ring-2 focus-visible:ring-primary/20 ${
-    invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-slate-200 focus:border-primary"
+  `h-12 rounded-xl border bg-secondary px-3.5 text-[15px] shadow-none transition-colors placeholder:text-muted-foreground/50 focus:bg-card focus-visible:ring-2 focus-visible:ring-primary/20 ${
+    invalid ? "border-destructive focus-visible:ring-destructive/20" : "border-border focus:border-primary"
   }`;
 
 function SectionHeader({ title, subtitle }: { title: string; subtitle: string }) {
@@ -932,11 +932,11 @@ function OptionRow({ selected, onSelect, icon: Icon, title, description, right, 
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 border-b border-slate-200 px-4 py-4 text-left transition-colors last:border-b-0 ${
-        selected ? "bg-primary/6" : "bg-white hover:bg-slate-50"
+      className={`flex w-full items-center gap-3 border-b border-border px-4 py-4 text-left transition-colors last:border-b-0 ${
+        selected ? "bg-primary/6" : "bg-card hover:bg-secondary"
       }`}
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-slate-100 text-muted-foreground"}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -946,7 +946,7 @@ function OptionRow({ selected, onSelect, icon: Icon, title, description, right, 
       {right && (
         <span className={`shrink-0 text-[13px] font-bold tabular-nums ${free ? "text-emerald-600" : "text-foreground"}`}>{right}</span>
       )}
-      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary" : "border-slate-300"}`}>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary" : "border-border"}`}>
         {selected && <Check className="h-3 w-3 text-primary-foreground" />}
       </span>
     </button>
