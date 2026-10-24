@@ -26,7 +26,7 @@ function StatCard({ icon: Icon, label, value }: { icon: React.ElementType; label
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
-        <div className="truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</div>
+        <div className="break-words text-[10px] font-bold uppercase leading-tight tracking-normal text-muted-foreground sm:truncate sm:tracking-wider">{label}</div>
         <div className="num text-lg font-bold leading-tight text-foreground">{value}</div>
       </div>
     </div>
