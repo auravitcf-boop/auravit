@@ -219,6 +219,27 @@ export function DashboardTab() {
           {recent.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido neste mês.</p>
           ) : (
+            <>
+            <ul className="space-y-2 sm:hidden">
+              {recent.map((o) => {
+                const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
+                const name = o.clientName.trim() ? o.clientName.split(/\s+/).slice(0, 2).join(" ") : "Aguardando cliente";
+                return (
+                  <li key={o.id}>
+                    <button type="button" onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
+                      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-xl bg-secondary/30 p-3 text-left">
+                      <span className="min-w-0 truncate text-sm font-semibold text-foreground">{name}</span>
+                      <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
+                      <span className="num min-w-0 truncate text-xs text-muted-foreground">#{o.id.slice(0, 4).toUpperCase()} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
+                      <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium", pill.cls)}>
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />{pill.label}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-left text-[13px]">
               <thead>
                 <tr className="text-xs text-muted-foreground">
@@ -249,6 +270,8 @@ export function DashboardTab() {
                 })}
               </tbody>
             </table>
+            </div>
+            </>
           )}
         </section>
       </aside>
