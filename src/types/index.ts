@@ -8,11 +8,14 @@ export type Product = {
   /** Preço de venda da CAIXA (valor principal do produto) */
   price: number;
   listPrice?: number;
+  /** Preço promocional (caixa). Quando menor que price, é o valor cobrado. */
+  promoPrice?: number;
   costPrice: number;
   shippingCost: number;
   /** Variação opcional: ampola (caixa fracionada) */
   ampoulePrice?: number;
   ampouleListPrice?: number;
+  ampoulePromoPrice?: number;
   ampouleCostPrice?: number;
   ampouleShippingCost?: number;
   /** Ampolas por caixa */
@@ -66,6 +69,8 @@ export type OrderItem = {
   itemDiscountType?: DiscountType;
   itemDiscountValue?: number;
   lineTotal?: number;
+  /** Custo + frete por unidade congelados na criação do pedido. */
+  unitCost?: number;
 };
 
 export type OrderStatusHistory = {
@@ -182,7 +187,8 @@ export function hasAmpouleVariant(p: Product) {
 }
 
 /** Custo unitário (custo + frete) do item, considerando variante caixa/ampola. */
-export function itemUnitCost(item: Pick<OrderItem, "productId" | "variant">, products: Product[]): number {
+export function itemUnitCost(item: Pick<OrderItem, "productId" | "variant" | "unitCost">, products: Product[]): number {
+  if (item.unitCost != null) return item.unitCost;
   if (!item.productId) return 0;
   const p = products.find((x) => x.id === item.productId);
   if (!p) return 0;
@@ -236,4 +242,10 @@ export function computeOrderTotals(
   const fee = Math.max(0, Number(deliveryFee) || 0);
   const total = Math.max(0, subtotal - discountAmount) + fee;
   return { subtotal, discountAmount, deliveryFee: fee, total };
+}
+
+/** Preço efetivo cobrado: promocional quando válido e menor que o normal. */
+export function effectivePrice(normal: number | undefined, promo: number | undefined) {
+  const n = normal ?? 0;
+  return promo != null && promo > 0 && promo < n ? promo : n;
 }

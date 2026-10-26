@@ -88,6 +88,8 @@ function mapProduct(r: any): Product {
     brand: r.brand ?? "",
     price: Number(r.price ?? 0),
     listPrice: r.list_price != null ? Number(r.list_price) : undefined,
+    promoPrice: r.promo_price != null ? Number(r.promo_price) : undefined,
+    ampoulePromoPrice: r.ampoule_promo_price != null ? Number(r.ampoule_promo_price) : undefined,
     costPrice: Number(r.cost_price ?? 0),
     shippingCost: Number(r.shipping_cost ?? 0),
     ampoulePrice: r.ampoule_price != null ? Number(r.ampoule_price) : undefined,
@@ -116,6 +118,8 @@ function productToRow(p: Partial<Product>): any {
     brand: p.brand ?? "",
     price: p.price ?? 0,
     list_price: p.listPrice ?? null,
+    promo_price: p.promoPrice ?? null,
+    ampoule_promo_price: p.ampoulePromoPrice ?? null,
     cost_price: p.costPrice ?? 0,
     shipping_cost: p.shippingCost ?? 0,
     ampoule_price: p.ampoulePrice ?? null,
@@ -235,6 +239,7 @@ export function mapOrderItem(r: any): OrderItem {
     itemDiscountType: (r.item_discount_type ?? "none") as DiscountType,
     itemDiscountValue: Number(r.item_discount_value ?? 0),
     lineTotal: Number(r.line_total ?? 0),
+    unitCost: r.unit_cost != null ? Number(r.unit_cost) + Number(r.unit_shipping_cost ?? 0) : undefined,
   };
 }
 
@@ -1072,11 +1077,11 @@ export async function updateDeliveryBase(base: Partial<DeliveryBase>): Promise<D
 
 
 // ---------- Coupons ----------
-export type Coupon = { id: string; code: string; type: "free_shipping" | "amount" | "percent"; value: number; maxUses: number | null; usedCount: number; active: boolean };
+export type Coupon = { id: string; code: string; type: "free_shipping" | "amount" | "percent"; value: number; maxUses: number | null; usedCount: number; active: boolean; minSubtotal: number | null; deliveryScope: "any" | "motoboy" | "carrier" };
 export async function listCoupons(): Promise<Coupon[]> {
   const { data, error } = await (supabase as any).from("coupons").select("*").order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((r: any) => ({ id: r.id, code: r.code, type: r.type, value: Number(r.value) || 0, maxUses: r.max_uses, usedCount: r.used_count, active: !!r.active }));
+  return (data ?? []).map((r: any) => ({ id: r.id, code: r.code, type: r.type, value: Number(r.value) || 0, maxUses: r.max_uses, usedCount: r.used_count, active: !!r.active, minSubtotal: r.min_subtotal != null ? Number(r.min_subtotal) : null, deliveryScope: r.delivery_scope ?? "any" }));
 }
 export async function upsertCoupon(c: Partial<Coupon>) {
   const row: any = {};
@@ -1085,6 +1090,8 @@ export async function upsertCoupon(c: Partial<Coupon>) {
   if (c.value !== undefined) row.value = c.value;
   if (c.maxUses !== undefined) row.max_uses = c.maxUses;
   if (c.active !== undefined) row.active = c.active;
+  if (c.minSubtotal !== undefined) row.min_subtotal = c.minSubtotal;
+  if (c.deliveryScope !== undefined) row.delivery_scope = c.deliveryScope;
   const q = c.id ? (supabase as any).from("coupons").update(row).eq("id", c.id) : (supabase as any).from("coupons").insert(row);
   const { error } = await q;
   if (error) throw error;
@@ -1093,10 +1100,10 @@ export async function deleteCoupon(id: string) {
   const { error } = await (supabase as any).from("coupons").delete().eq("id", id);
   if (error) throw error;
 }
-export async function validateCoupon(code: string): Promise<{ ok: true; code: string; type: Coupon["type"]; value: number } | { ok: false; error: string }> {
+export async function validateCoupon(code: string): Promise<{ ok: true; code: string; type: Coupon["type"]; value: number; minSubtotal: number | null; deliveryScope: Coupon["deliveryScope"] } | { ok: false; error: string }> {
   const { data, error } = await (supabase as any).rpc("validate_coupon", { _code: code });
   if (error) throw error;
-  return data.ok ? { ...data, value: Number(data.value) } : data;
+  return data.ok ? { ...data, value: Number(data.value), minSubtotal: data.minSubtotal != null ? Number(data.minSubtotal) : null, deliveryScope: data.deliveryScope ?? "any" } : data;
 }
 export async function getCarrierFee(): Promise<number | null> {
   const { data, error } = await (supabase as any).rpc("get_carrier_fee");

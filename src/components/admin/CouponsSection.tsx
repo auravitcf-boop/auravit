@@ -15,8 +15,20 @@ const TYPES: { id: Coupon["type"]; label: string }[] = [
   { id: "free_shipping", label: "Frete grátis" },
 ];
 
-const describe = (c: Coupon) =>
-  c.type === "free_shipping" ? "Frete grátis" : c.type === "amount" ? `${brl(c.value)} de desconto` : `${c.value}% de desconto`;
+const SCOPES: { id: Coupon["deliveryScope"]; label: string }[] = [
+  { id: "any", label: "Qualquer entrega" },
+  { id: "motoboy", label: "Só motoboy" },
+  { id: "carrier", label: "Só transportadora" },
+];
+
+const describe = (c: Coupon) => {
+  const base = c.type === "free_shipping" ? "Frete grátis" : c.type === "amount" ? `${brl(c.value)} de desconto` : `${c.value}% de desconto`;
+  const extra = [
+    c.minSubtotal ? `mín. ${brl(c.minSubtotal)}` : null,
+    c.deliveryScope === "motoboy" ? "só motoboy" : c.deliveryScope === "carrier" ? "só transportadora" : null,
+  ].filter(Boolean);
+  return [base, ...extra].join(" · ");
+};
 
 export function CouponsSection() {
   const { data: coupons = [], isLoading } = useCoupons();
@@ -26,6 +38,8 @@ export function CouponsSection() {
   const [value, setValue] = useState("");
   const [unlimited, setUnlimited] = useState(true);
   const [maxUses, setMaxUses] = useState("");
+  const [minSubtotal, setMinSubtotal] = useState("");
+  const [scope, setScope] = useState<Coupon["deliveryScope"]>("any");
 
   const add = async () => {
     const c = code.trim();
@@ -35,9 +49,10 @@ export function CouponsSection() {
     if (type === "percent" && v > 100) return toast.error("A porcentagem máxima é 100%.");
     const m = unlimited ? null : Math.floor(Number(maxUses));
     if (!unlimited && (!m || m < 1)) return toast.error("Informe a quantidade de usos.");
+    const min = Number(minSubtotal.replace(/\./g, "").replace(",", ".")) || 0;
     try {
-      await upsert.mutateAsync({ code: c, type, value: type === "free_shipping" ? 0 : v, maxUses: m, active: true });
-      setCode(""); setValue(""); setMaxUses("");
+      await upsert.mutateAsync({ code: c, type, value: type === "free_shipping" ? 0 : v, maxUses: m, active: true, minSubtotal: min > 0 ? min : null, deliveryScope: scope });
+      setCode(""); setValue(""); setMaxUses(""); setMinSubtotal(""); setScope("any");
       toast.success("Cupom criado!");
     } catch (e: any) {
       toast.error(String(e?.message ?? "").includes("duplicate") ? "Já existe um cupom com esse código." : "Não foi possível criar o cupom.");
@@ -77,6 +92,22 @@ export function CouponsSection() {
                 <span className="text-xs text-foreground">Ilimitado</span>
               </div>
               {!unlimited && <Input type="number" min={1} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} placeholder="Ex: 50" className="h-9" />}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">Valor mínimo da compra (opcional)</Label>
+            <Input inputMode="decimal" value={minSubtotal} onChange={(e) => setMinSubtotal(e.target.value)} placeholder="Ex: 500,00" />
+            <p className="text-[11px] text-muted-foreground">Conta só os produtos, sem o frete.</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">Vale para</Label>
+            <div className="grid grid-cols-1 gap-1 rounded-lg border border-border p-1 sm:grid-cols-3">
+              {SCOPES.map((t) => (
+                <button key={t.id} type="button" aria-pressed={scope === t.id} onClick={() => setScope(t.id)}
+                  className={`rounded-md px-2 py-1.5 text-xs font-semibold ${scope === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  {t.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>

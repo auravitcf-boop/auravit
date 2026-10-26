@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { cartStorage } from "@/services/storage";
-import { parseCartKey, type Product } from "@/types";
+import { effectivePrice, parseCartKey, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/useDb";
@@ -31,7 +31,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         const { productId, variant } = parseCartKey(key);
         const product = products.find((x) => x.id === productId);
         if (!product) return null;
-        const price = variant === "unit" ? product.ampoulePrice || 0 : product.price;
+        const price = variant === "unit" ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
         return {
           key,
           product,

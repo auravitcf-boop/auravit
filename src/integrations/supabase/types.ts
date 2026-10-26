@@ -396,8 +396,10 @@ export type Database = {
           active: boolean
           code: string
           created_at: string
+          delivery_scope: string
           id: string
           max_uses: number | null
+          min_subtotal: number | null
           type: string
           updated_at: string
           used_count: number
@@ -407,8 +409,10 @@ export type Database = {
           active?: boolean
           code: string
           created_at?: string
+          delivery_scope?: string
           id?: string
           max_uses?: number | null
+          min_subtotal?: number | null
           type?: string
           updated_at?: string
           used_count?: number
@@ -418,8 +422,10 @@ export type Database = {
           active?: boolean
           code?: string
           created_at?: string
+          delivery_scope?: string
           id?: string
           max_uses?: number | null
+          min_subtotal?: number | null
           type?: string
           updated_at?: string
           used_count?: number
@@ -843,6 +849,8 @@ export type Database = {
           price: number
           product_id: string | null
           quantity: number
+          unit_cost: number | null
+          unit_shipping_cost: number | null
           variant: string
           weeks_per_dose: number
         }
@@ -858,6 +866,8 @@ export type Database = {
           price?: number
           product_id?: string | null
           quantity?: number
+          unit_cost?: number | null
+          unit_shipping_cost?: number | null
           variant?: string
           weeks_per_dose?: number
         }
@@ -873,6 +883,8 @@ export type Database = {
           price?: number
           product_id?: string | null
           quantity?: number
+          unit_cost?: number | null
+          unit_shipping_cost?: number | null
           variant?: string
           weeks_per_dose?: number
         }
@@ -1055,6 +1067,7 @@ export type Database = {
           ampoule_cost_price: number | null
           ampoule_list_price: number | null
           ampoule_price: number | null
+          ampoule_promo_price: number | null
           ampoule_shipping_cost: number | null
           available: boolean
           brand: string
@@ -1069,6 +1082,7 @@ export type Database = {
           list_price: number | null
           name: string
           price: number
+          promo_price: number | null
           public_visible: boolean
           shipping_cost: number
           stock: string
@@ -1082,6 +1096,7 @@ export type Database = {
           ampoule_cost_price?: number | null
           ampoule_list_price?: number | null
           ampoule_price?: number | null
+          ampoule_promo_price?: number | null
           ampoule_shipping_cost?: number | null
           available?: boolean
           brand?: string
@@ -1096,6 +1111,7 @@ export type Database = {
           list_price?: number | null
           name: string
           price?: number
+          promo_price?: number | null
           public_visible?: boolean
           shipping_cost?: number
           stock?: string
@@ -1109,6 +1125,7 @@ export type Database = {
           ampoule_cost_price?: number | null
           ampoule_list_price?: number | null
           ampoule_price?: number | null
+          ampoule_promo_price?: number | null
           ampoule_shipping_cost?: number | null
           available?: boolean
           brand?: string
@@ -1123,6 +1140,7 @@ export type Database = {
           list_price?: number | null
           name?: string
           price?: number
+          promo_price?: number | null
           public_visible?: boolean
           shipping_cost?: number
           stock?: string

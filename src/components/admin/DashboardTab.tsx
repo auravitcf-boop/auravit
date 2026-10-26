@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl } from "@/utils/format";
-import { productProfit, type Order } from "@/types";
+import { computeOrderProfit, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
 import { cn } from "@/lib/utils";
@@ -131,10 +131,7 @@ export function DashboardTab() {
   const prevOrders = orders.filter((o) => inRange(o, prevStart, monthStart));
   const valid = (list: Order[]) => list.filter((o) => o.status !== "cancelled");
 
-  const profitOf = (o: Order) => o.items.reduce((acc, it) => {
-    const p = products.find((x) => x.id === it.productId);
-    return acc + (p ? productProfit(p) : 0) * it.quantity;
-  }, 0);
+  const profitOf = (o: Order) => computeOrderProfit(o, products).profit;
 
   const revenue = valid(monthOrders).reduce((s, o) => s + o.total, 0);
   const prevRevenue = valid(prevOrders).reduce((s, o) => s + o.total, 0);

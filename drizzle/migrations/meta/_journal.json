@@ -92,6 +92,13 @@
       "when": 1792731809519,
       "tag": "0012_perf_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792977222139,
+      "tag": "0013_coupon_rules_promo_price_cost_snapshot",
+      "breakpoints": true
     }
   ]
 }

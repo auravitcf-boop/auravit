@@ -17,3 +17,18 @@ export function resolveCarrierFee(cityCarrierFee: number | null | undefined, car
   if (cityCarrierFee != null) return cityCarrierFee;
   return carrierFee ?? null;
 }
+
+export type CouponScope = "any" | "motoboy" | "carrier";
+export type CouponRules = { minSubtotal?: number | null; deliveryScope?: CouponScope };
+
+/** Confere valor mínimo (só produtos) e tipo de entrega. Retorna mensagem de erro ou null. */
+export function couponEligibility(subtotal: number, deliveryType: "motoboy" | "standard", rules: CouponRules | null) {
+  if (!rules) return null;
+  const min = rules.minSubtotal ?? 0;
+  if (min > 0 && subtotal < min) {
+    return `Este cupom vale para compras a partir de ${min.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
+  }
+  if (rules.deliveryScope === "motoboy" && deliveryType !== "motoboy") return "Este cupom vale só para entrega por motoboy";
+  if (rules.deliveryScope === "carrier" && deliveryType === "motoboy") return "Este cupom vale só para transportadora";
+  return null;
+}

@@ -31,11 +31,11 @@ import {
 } from "@/components/ui/select";
 
 import { cartStorage } from "@/services/storage";
-import { parseCartKey, type Product } from "@/types";
+import { effectivePrice, parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAppSettings, useCarrierFee } from "@/hooks/useDb";
-import { applyCoupon, resolveCarrierFee, type AppliedCoupon } from "@/utils/coupon";
+import { applyCoupon, couponEligibility, resolveCarrierFee, type AppliedCoupon, type CouponRules } from "@/utils/coupon";
 import { validateCoupon } from "@/services/db";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -210,7 +210,7 @@ function CheckoutPage() {
       const product = products.find((x) => x.id === productId);
       if (!product) return null;
       const isAmpoule = variant === "unit" && !!product.ampoulePrice;
-      const unitPrice = isAmpoule ? (product.ampoulePrice ?? 0) : product.price;
+      const unitPrice = isAmpoule ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
       return {
         key, product, variant: isAmpoule ? "unit" : "box", qty, unitPrice,
         displayName: isAmpoule ? `${product.name} · Ampola` : `${product.name} · Caixa`,
@@ -249,7 +249,7 @@ function CheckoutPage() {
   const standardShipping: number = standardShippingRaw ?? 0;
   const baseShipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
 
-  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [coupon, setCoupon] = useState<(AppliedCoupon & CouponRules) | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
@@ -260,7 +260,12 @@ function CheckoutPage() {
     setCouponError(null);
     try {
       const res = await validateCoupon(code);
-      if (res.ok) { setCoupon({ code: res.code, type: res.type, value: res.value }); setCouponInput(""); }
+      if (res.ok) {
+        const rules = { minSubtotal: res.minSubtotal, deliveryScope: res.deliveryScope };
+        const blocked = couponEligibility(subtotal, shippingMethod, rules);
+        if (blocked) setCouponError(blocked);
+        else { setCoupon({ code: res.code, type: res.type, value: res.value, ...rules }); setCouponInput(""); }
+      }
       else setCouponError(res.error);
     } catch {
       setCouponError("Não foi possível validar o cupom.");
@@ -268,6 +273,13 @@ function CheckoutPage() {
       setCouponLoading(false);
     }
   };
+
+  // Remove o cupom se o carrinho ou a forma de entrega deixarem de atender às regras.
+  useEffect(() => {
+    if (!coupon) return;
+    const blocked = couponEligibility(subtotal, shippingMethod, coupon);
+    if (blocked) { setCoupon(null); setCouponError(blocked); }
+  }, [coupon, subtotal, shippingMethod]);
 
   const couponResult = applyCoupon(subtotal, baseShipping, coupon);
   const shipping = couponResult.shipping;
