@@ -52,7 +52,7 @@ export function StopCard({
   const method = localMethod === "pix" || localMethod === "cartao" ? localMethod : null;
   installments = localInst;
   const cardAmount = amount;
-  const shortLabel = split ? `Crédito${installments ? ` ${installments}x` : ""} + Pix` : method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
+  const shortLabel = method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
 
   const handleDone = () => {
     if (!done && method === "cartao" && !installments) {
