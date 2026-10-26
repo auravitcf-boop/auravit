@@ -170,10 +170,17 @@ function OrderLinkPage() {
     );
   }
 
+  const missingNow = missingOrderLinkFields({ name, whatsapp, cep, street, number, neighborhood, city, state });
+  const fieldErrors: Record<string, string> = {};
+  if (showErrors) for (const m of missingNow) fieldErrors[FIELD_IDS[m]] = FIELD_MSGS[m];
   const checkRequired = () => {
-    const missing = missingOrderLinkFields({ name, whatsapp, cep, street, number, neighborhood, city, state });
-    if (missing.length) {
-      toast.error(`Preencha: ${missing.join(", ")}`);
+    if (missingNow.length) {
+      setShowErrors(true);
+      setTimeout(() => {
+        const el = document.getElementById(FIELD_IDS[missingNow[0]]);
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        el?.focus({ preventScroll: true });
+      }, 50);
       return false;
     }
     return true;
@@ -382,20 +389,25 @@ function OrderLinkPage() {
             {/* ---------- Dados ---------- */}
             {step === 'data' && (
               <>
+                {showErrors && missingNow.length > 0 && (
+                  <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+                    <AlertCircle className="h-4 w-4 shrink-0" /> Preencha os campos destacados
+                  </div>
+                )}
                 <SectionHeader icon={UserRound} title="Contato" subtitle="Seus dados para identificação e comunicação." />
                 <div className="mt-7 space-y-4">
-                  <Field id="pl-name" label="Nome completo">
+                  <Field id="pl-name" error={fieldErrors["pl-name"]} label="Nome completo">
                     <Input id="pl-name" value={name} onChange={e => setName(e.target.value)} className={inputCls} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field id="pl-phone" label="WhatsApp">
+                    <Field id="pl-phone" error={fieldErrors["pl-phone"]} label="WhatsApp">
                       <Input id="pl-phone" value={whatsapp} inputMode="tel" onChange={e => setWhatsapp(e.target.value)} className={inputCls} />
                     </Field>
-                    <Field id="pl-cpf" label="CPF">
+                    <Field id="pl-cpf" error={fieldErrors["pl-cpf"]} label="CPF">
                       <Input id="pl-cpf" value={cpf} inputMode="numeric" onChange={e => setCpf(e.target.value)} className={inputCls} />
                     </Field>
                   </div>
-                  <Field id="pl-email" label="E-mail">
+                  <Field id="pl-email" error={fieldErrors["pl-email"]} label="E-mail">
                     <Input id="pl-email" type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputCls} />
                   </Field>
                 </div>
@@ -403,7 +415,7 @@ function OrderLinkPage() {
                 <div className="mt-9 border-t border-border pt-8"><SectionHeader icon={MapPin} title="Endereço de entrega" subtitle="Informe o endereço onde deseja receber seu pedido." /></div>
                 <div className="mt-6 space-y-4">
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
-                    <Field id="pl-cep" label="CEP">
+                    <Field id="pl-cep" error={fieldErrors["pl-cep"]} label="CEP">
                       <Input
                         id="pl-cep"
                         value={cep}
@@ -428,29 +440,29 @@ function OrderLinkPage() {
                         className={inputCls}
                       />
                     </Field>
-                    <Field id="pl-number" label="Número">
+                    <Field id="pl-number" error={fieldErrors["pl-number"]} label="Número">
                       <Input id="pl-number" value={number} onChange={e => setNumber(e.target.value)} className={inputCls} />
                     </Field>
                   </div>
-                  <Field id="pl-street" label="Rua / Logradouro">
+                  <Field id="pl-street" error={fieldErrors["pl-street"]} label="Rua / Logradouro">
                     <Input id="pl-street" value={street} onChange={e => setStreet(e.target.value)} className={inputCls} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field id="pl-comp" label="Complemento" hint="Opcional">
+                    <Field id="pl-comp" error={fieldErrors["pl-comp"]} label="Complemento" hint="Opcional">
                       <Input id="pl-comp" value={complement} onChange={e => setComplement(e.target.value)} className={inputCls} />
                     </Field>
-                    <Field id="pl-district" label="Bairro">
+                    <Field id="pl-district" error={fieldErrors["pl-district"]} label="Bairro">
                       <Input id="pl-district" value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className={inputCls} />
                     </Field>
                   </div>
-                  <Field id="pl-ref" label="Ponto de referência" hint="Opcional">
+                  <Field id="pl-ref" error={fieldErrors["pl-ref"]} label="Ponto de referência" hint="Opcional">
                     <Input id="pl-ref" value={reference} onChange={e => setReference(e.target.value)} placeholder="Próximo à praça, portão azul..." className={inputCls} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
-                    <Field id="pl-city" label="Cidade">
+                    <Field id="pl-city" error={fieldErrors["pl-city"]} label="Cidade">
                       <Input id="pl-city" value={city} onChange={e => setCity(e.target.value)} className={inputCls} />
                     </Field>
-                    <Field id="pl-uf" label="Estado">
+                    <Field id="pl-uf" error={fieldErrors["pl-uf"]} label="Estado">
                       <Input id="pl-uf" value={state} maxLength={2} onChange={e => setState(e.target.value.toUpperCase())} className={inputCls} />
                     </Field>
                   </div>
@@ -594,17 +606,27 @@ function SectionHeader({ title, subtitle, icon: Icon }: { title: string; subtitl
   );
 }
 
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
+function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
+    <div className={error ? "space-y-1.5 [&_input]:border-destructive [&_input]:bg-destructive/5 [&_button]:border-destructive" : "space-y-1.5"}>
       <div className="flex items-baseline justify-between gap-2">
         <Label htmlFor={id} className="text-[13px] font-semibold text-foreground">{label}</Label>
         {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
+      {error && <p className="text-xs font-medium text-destructive">{error}</p>}
     </div>
   );
 }
+
+const FIELD_IDS: Record<string, string> = {
+  "Nome completo": "pl-name", "WhatsApp com DDD": "pl-phone", "CEP": "pl-cep", "Rua": "pl-street",
+  "Número": "pl-number", "Bairro": "pl-district", "Cidade": "pl-city", "Estado": "pl-uf",
+};
+const FIELD_MSGS: Record<string, string> = {
+  "Nome completo": "Informe seu nome completo", "WhatsApp com DDD": "Informe o WhatsApp com DDD", "CEP": "Informe o CEP",
+  "Rua": "Informe a rua", "Número": "Informe o número", "Bairro": "Informe o bairro", "Cidade": "Informe a cidade", "Estado": "Informe o estado",
+};
 
 function StepActions({ onBack, onNext, nextLabel = "Continuar" }: { onBack?: () => void; onNext: () => void; nextLabel?: string }) {
   return (
