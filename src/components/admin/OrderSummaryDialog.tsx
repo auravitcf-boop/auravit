@@ -17,7 +17,7 @@ function paymentLabel(order: Order) {
   switch (order.paymentMethod as string | null | undefined) {
     case "pix": return "Pix";
     case "cartao":
-    case "credito": return `Cartão ${order.installments ?? 1}x`;
+    case "credito": return order.pixPart ? `${brl(order.total - order.pixPart)} no Cartão ${order.installments ?? 1}x + ${brl(order.pixPart)} no Pix` : `Cartão ${order.installments ?? 1}x`;
     case "debito": return "Cartão de débito";
     case "dinheiro": return "Dinheiro";
     default: return order.paymentMethod || "A definir";

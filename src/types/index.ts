@@ -130,6 +130,8 @@ export type Order = {
   paymentReceived?: boolean;
   paymentMethod?: PaymentMethod | null;
   installments?: number | null;
+  /** Parte paga no Pix quando o pagamento é dividido com cartão. */
+  pixPart?: number | null;
   deliveryType?: "standard" | "motoboy" | null;
   clientEmail?: string;
   clientCpf?: string;
