@@ -949,40 +949,7 @@ function OrderFormDialog({
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <div className="absolute left-0 top-full z-[100] mt-1 w-full overflow-hidden rounded-lg border border-border bg-card shadow-2xl animate-in fade-in slide-in-from-top-2">
-                              <ul className="max-h-[200px] overflow-y-auto py-2 custom-scrollbar">
-                                {clients
-                                  .filter(c => 
-                                    c.name.toLowerCase().includes(q.toLowerCase()) || 
-                                    c.whatsapp.replace(/\D/g, "").includes(q.replace(/\D/g, ""))
-                                  )
-                                  .slice(0, 5)
-                                  .map(c => (
-                                    <li 
-                                      key={c.id} 
-                                      onClick={() => {
-                                        pickClient(c.id);
-                                        setQ("");
-                                      }}
-                                      className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-secondary transition-colors"
-                                    >
-                                      <div>
-                                        <div className="text-sm font-bold text-foreground">{c.name}</div>
-                                        <div className="text-[10px] text-muted-foreground">{maskPhone(c.whatsapp)}</div>
-                                      </div>
-                                      <ChevronRight className="h-3 w-3 text-muted-foreground/40" />
-                                    </li>
-                                  ))}
-                                {clients.filter(c => 
-                                  c.name.toLowerCase().includes(q.toLowerCase()) || 
-                                  c.whatsapp.replace(/\D/g, "").includes(q.replace(/\D/g, ""))
-                                ).length === 0 && (
-                                  <li className="px-4 py-3 text-center text-xs text-[var(--muted-foreground)]">
-                                    Nenhum cliente encontrado
-                                  </li>
-                                )}
-                              </ul>
-                            </div>
+                            <ClientSearchResults clients={clients} q={q} onPick={(c) => { pickClient(c.id); setQ(""); }} />
                           )}
                         </div>
 
