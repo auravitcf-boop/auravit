@@ -15,3 +15,6 @@
 - Admin header counters observe cached page queries without fetching lists, so opening unrelated sections does not load customers, orders, and catalog data.
 - Keep checkout free of online payment gateways (no Stripe/InfinitePay link generation): the business settles payment off-app — Pix QR Code, card on delivery, or cash — so orders must stay confirmable without a payment provider.
 - New and edit order layouts share OrdersTab's OrderFormDialog; keep narrow-screen product tiles in a contained grid and stack long form choices to avoid clipped controls.
+- Order profit uses cost snapshotted on each order item at creation (`order_items.unit_cost`/`unit_shipping_cost` via trigger), because later product cost edits must not change past profit.
+- Promotional price lives in `products.promo_price`/`ampoule_promo_price`; storefront and server price enforcement use `effectivePrice`, keeping the regular price as the "De" value.
+- Coupon min-subtotal and delivery-scope rules are enforced both in checkout (`couponEligibility`) and in the `enforce_coupon_rules` order trigger, so they cannot be bypassed.
