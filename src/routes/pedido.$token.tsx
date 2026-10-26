@@ -7,7 +7,7 @@ import { brl, orderCode, waLink } from '@/utils/format';
 import { STORE_WHATSAPP } from '@/config/store';
 import { calculateCreditCharge } from '@/utils/payment-fees';
 import { Logo } from '@/components/brand/Logo';
-import { ArrowRight, Check, CheckCircle2, ChevronDown, Copy, MessageCircle, CreditCard, Lock, QrCode, ShieldCheck, MapPin, UserRound } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, Copy, MessageCircle, CreditCard, Lock, QrCode, ShieldCheck, MapPin, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
