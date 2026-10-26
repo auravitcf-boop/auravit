@@ -1,0 +1,228 @@
+import { useEffect, useState } from "react";
+import { Check, MapPin, Building, Mail, Phone, User, CreditCard } from "lucide-react";
+import { toast } from "sonner";
+import { z } from "zod";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { digitsOnly, maskPhone } from "@/utils/format";
+import type { Client } from "@/types";
+import { useClientMutations } from "@/hooks/useDb";
+
+function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div className="border-b border-border/40 pb-4">
+        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
+        {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
+      </div>
+      <div className="space-y-5">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Nome muito curto").max(80),
+  whatsapp: z.string().refine((v) => digitsOnly(v).length >= 10, "WhatsApp inválido"),
+  email: z.string().email("E-mail inválido").optional().or(z.literal("")),
+  cpf: z.string().optional().or(z.literal("")),
+  cep: z.string().optional().or(z.literal("")),
+  street: z.string().optional().or(z.literal("")),
+  number: z.string().optional().or(z.literal("")),
+  complement: z.string().optional().or(z.literal("")),
+  reference: z.string().optional().or(z.literal("")),
+  neighborhood: z.string().optional().or(z.literal("")),
+  city: z.string().optional().or(z.literal("")),
+  state: z.string().optional().or(z.literal("")),
+});
+
+const fromClient = (c: Client | null) => {
+  const a = (c ?? {}) as any;
+  return { name: a.name || "", whatsapp: a.whatsapp || "", email: a.email || "", cpf: a.cpf || "", cep: a.cep || "",
+    street: a.street || "", number: a.number || "", complement: a.complement || "", reference: a.reference || "",
+    neighborhood: a.neighborhood || "", city: a.city || "", state: a.state || "" };
+};
+
+/** Shared create/edit client dialog (Clientes and quick edit inside orders). */
+export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
+  open: boolean; onOpenChange: (o: boolean) => void; client: Client | null; onSaved?: (c: Client) => void;
+}) {
+  const { upsert } = useClientMutations();
+  const [editing, setEditing] = useState<Client | null>(client);
+  const [form, setForm] = useState(fromClient(client));
+  useEffect(() => { if (open) { setEditing(client); setForm(fromClient(client)); } }, [open, client]);
+
+  const save = async () => {
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Verifique os dados");
+    try {
+      const saved: any = await upsert.mutateAsync({ id: editing?.id, ...parsed.data });
+      if (!editing && saved?.existed) {
+        toast.warning(`Já existe um cliente cadastrado com este WhatsApp: ${saved.name}. Usamos o cadastro existente.`);
+        setEditing(saved as Client);
+        setForm({
+          name: saved.name || "",
+          whatsapp: saved.whatsapp || "",
+          email: saved.email || "",
+          cpf: saved.cpf || "",
+          cep: saved.cep || "",
+          street: saved.street || "",
+          number: saved.number || "",
+          complement: saved.complement || "",
+          reference: saved.reference || "",
+          neighborhood: saved.neighborhood || "",
+          city: saved.city || "",
+          state: saved.state || "",
+        });
+        return;
+      }
+      toast.success(editing ? "Cliente atualizado" : "Cliente cadastrado");
+      onOpenChange(false); onSaved?.(saved as Client);
+    } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
+
+  return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="admin-shell-content z-[200] grid max-h-[92svh] max-w-2xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden border-border bg-card p-0 rounded-lg shadow-2xl">
+            <DialogHeader className="shrink-0 border-b border-border bg-card px-6 py-5 pr-14">
+              <div className="flex items-center">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/20 border border-border/50">
+                    <User className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <DialogTitle className="font-display text-xl text-foreground">{editing ? "Editar cliente" : "Novo cliente"}</DialogTitle>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Cadastre todas as informações de contato e endereço</p>
+                  </div>
+                </div>
+              </div>
+            </DialogHeader>
+
+            <div className="min-h-0 overflow-y-auto bg-card px-6 py-8 pb-12 custom-scrollbar">
+              <div className="mx-auto max-w-xl space-y-12">
+                {/* DADOS PESSOAIS */}
+                <Section title="Dados Pessoais" description="Informações de identificação básica">
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Nome Completo</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex: João Silva" className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">WhatsApp</Label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: maskPhone(e.target.value) })} inputMode="tel" placeholder="(11) 99999-9999" className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">CPF</Label>
+                        <div className="relative">
+                          <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">E-mail</Label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="joao@exemplo.com" className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                      </div>
+                    </div>
+                  </div>
+                </Section>
+
+                {/* ENDEREÇO */}
+                <Section title="Endereço de Entrega">
+                  <div className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">CEP</Label>
+                        <div className="relative">
+                          <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input 
+                            value={form.cep} 
+                            onChange={(e) => setForm({ ...form, cep: e.target.value })} 
+                            placeholder="00000-000" 
+                            className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md"
+                            onBlur={async () => {
+                              const cep = form.cep.replace(/\D/g, "");
+                              if (cep.length === 8) {
+                                try {
+                                  const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                                  const data = await res.json();
+                                  if (!data.erro) {
+                                    setForm(f => ({
+                                      ...f,
+                                      street: data.logradouro,
+                                      neighborhood: data.bairro,
+                                      city: data.localidade,
+                                      state: data.uf
+                                    }));
+                                  }
+                                } catch (e) {}
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cidade / UF</Label>
+                        <div className="relative">
+                          <Building className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input value={`${form.city}${form.state ? ` / ${form.state}` : ""}`} readOnly placeholder="Cidade / UF" className="h-11 pl-9 border-border bg-muted/30 text-muted-foreground focus:outline-none rounded-md" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div className="sm:col-span-2 space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Rua / Logradouro</Label>
+                        <Input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="Av. Principal" className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Número</Label>
+                        <Input value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="123" className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Bairro</Label>
+                        <Input value={form.neighborhood} onChange={(e) => setForm({ ...form, neighborhood: e.target.value })} placeholder="Centro" className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Complemento</Label>
+                        <Input value={form.complement} onChange={(e) => setForm({ ...form, complement: e.target.value })} placeholder="Apt 101 (opcional)" className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Ponto de referência (opcional)</Label>
+                      <Input value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} placeholder="Próximo à praça, portão azul..." className="h-11 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                    </div>
+                  </div>
+                </Section>
+              </div>
+            </div>
+
+            <DialogFooter className="shrink-0 border-t border-border bg-card px-6 py-5">
+              <div className="flex w-full items-center justify-between">
+                <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
+                  Cancelar
+                </Button>
+                <Button 
+                  onClick={save} 
+                  className="h-11 w-full sm:w-auto sm:min-w-[180px] rounded-md bg-primary hover:bg-primary/90 font-bold text-primary-foreground transition-all shadow-lg border-none"
+                >
+                  {editing ? <><Check className="mr-2 h-4 w-4" /> Salvar alterações</> : <><Check className="mr-2 h-4 w-4" /> Cadastrar cliente</>}
+                </Button>
+              </div>
+            </DialogFooter>
+        </DialogContent>
+  );
+}
