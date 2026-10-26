@@ -351,33 +351,35 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
             </p>
           </div>
 
-          <div className="mt-8 space-y-4">
-            <label className="-mb-1 block text-sm font-semibold text-foreground">Telefone</label>
-            <div className="relative">
-              <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
-                <Phone className="h-4 w-4 text-muted-foreground" />
+          <div className="mt-8">
+            <div className="space-y-4">
+              <label className="-mb-1 block text-sm font-semibold text-foreground">Telefone</label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <Input
+                  value={value}
+                  onChange={(e) => setValue(maskPhone(e.target.value))}
+                  inputMode="numeric"
+                  placeholder="(22) 99999-9999"
+                  autoFocus
+                  className="h-14 w-full rounded-lg border-border bg-background pl-11 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
+                />
               </div>
-              <Input
-                value={value}
-                onChange={(e) => setValue(maskPhone(e.target.value))}
-                inputMode="numeric"
-                placeholder="(22) 99999-9999"
-                autoFocus
-                className="h-14 w-full rounded-lg border-border bg-background pl-11 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
-              />
-            </div>
 
-            {error && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
+              {error && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+            </div>
 
             <Button
               type="submit"
               disabled={loading || !isValid}
-              className="group h-14 w-full rounded-lg font-bold shadow-sm disabled:shadow-none"
+              className="group mt-8 h-14 w-full rounded-lg font-bold shadow-sm disabled:shadow-none"
             >
               <span className="relative z-10 flex items-center justify-center gap-2">
                 {loading ? "Verificando rotas…" : "Acessar minhas rotas"}
@@ -385,6 +387,7 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
               </span>
             </Button>
           </div>
+
 
           <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
             Problemas com o acesso? Entre em contato com o administrador da Auravit.
