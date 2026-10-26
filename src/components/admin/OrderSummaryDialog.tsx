@@ -1,3 +1,4 @@
+import { brl } from "@/utils/format";
 import { orderDisplayName } from "@/utils/format";
 import { toast } from "sonner";
 import type { Client, Order } from "@/types";
