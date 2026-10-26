@@ -1,5 +1,4 @@
 import { ClientSearchResults } from "./ClientSearchResults";
-import { splitCardPix } from "@/utils/split-payment";
 import { orderDisplayName } from "@/utils/format";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
@@ -615,7 +614,6 @@ function OrderFormDialog({
   const [createViaLink, setCreateViaLink] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
   const [installments, setInstallments] = useState(1);
-  const [pixPart, setPixPart] = useState(0);
   const { data: appSettings } = useAppSettings();
 
 
@@ -634,7 +632,7 @@ function OrderFormDialog({
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
     setCreateViaLink(false);
-    setPaymentMethod("pix"); setInstallments(1); setPixPart(0);
+    setPaymentMethod("pix"); setInstallments(1);
   };
 
 
@@ -657,7 +655,6 @@ function OrderFormDialog({
       setDeliveryDate(initial.deliveryDate ?? "");
       setPaymentMethod(initial.paymentMethod ?? "pix");
       setInstallments(initial.installments ?? 1);
-      setPixPart(initial.pixPart ?? 0);
       setDeliveryType(initial.deliveryType ?? "standard");
       const linkedClient = clients.find((c) => c.id === initial.clientId);
       setEmail(initial.clientEmail || linkedClient?.email || "");
@@ -873,7 +870,6 @@ function OrderFormDialog({
         notes: notes?.trim() || "",
         paymentMethod: createViaLink ? null : paymentMethod,
         installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
-        pixPart: !createViaLink && paymentMethod === "cartao" && pixPart > 0 ? splitCardPix(totals.total, pixPart).pix : null,
         deliveryType,
         clientEmail: addressSource?.email || email.trim(),
         clientCpf: digitsOnly(addressSource?.cpf || cpf),
@@ -1216,8 +1212,8 @@ function OrderFormDialog({
                     <h4 className="text-sm font-bold">Forma de pagamento</h4>
                         {!createViaLink && (
                           <div className="space-y-3">
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                              {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard],["dinheiro","Dinheiro","Pagamento na entrega",Banknote]] as const).map(([method,label,sub,Icon]) => (
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              {([["pix","Pix","Aprovação imediata",QrCode],["cartao","Cartão de crédito","Até 12x",CreditCard]] as const).map(([method,label,sub,Icon]) => (
                                 <Button key={method} type="button" variant="ghost" aria-pressed={paymentMethod === method} onClick={() => setPaymentMethod(method as PaymentMethod)} className={cn("relative grid h-auto min-h-16 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-3 gap-y-1 whitespace-normal rounded-2xl border-2 p-3 pr-10 text-left shadow-none sm:flex sm:flex-col sm:items-start sm:gap-1 sm:p-4", paymentMethod === method ? "border-primary-foreground bg-primary-foreground hover:bg-primary-foreground" : "border-transparent bg-background/90 hover:bg-background")}>
                                   {paymentMethod === method && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
                                   <Icon className={cn("row-span-2 h-6 w-6 shrink-0 self-center sm:mb-2 sm:h-7 sm:w-7", paymentMethod === method ? "text-primary" : "text-muted-foreground")} />
@@ -1227,17 +1223,9 @@ function OrderFormDialog({
                               ))}
                             </div>
                             {paymentMethod === "cartao" && (
-                              <div className="rounded-2xl bg-background/90 p-3 text-foreground">
-                                <Label htmlFor="pix-part" className="text-xs font-bold">Parte no Pix (opcional)</Label>
-                                <p className="text-[11px] text-muted-foreground">Para dividir: informe quanto será pago no Pix. O restante vai no cartão.</p>
-                                <Input id="pix-part" type="number" inputMode="decimal" min={0} step="0.01" value={pixPart || ""} onChange={(e) => setPixPart(Number(e.target.value) || 0)} className="mt-2 h-11" placeholder="0,00" />
-                                {pixPart > 0 && (() => { const sp = splitCardPix(totals.total, pixPart); return <p className="mt-2 text-xs font-semibold">{brl(sp.card)} no Cartão + {brl(sp.pix)} no Pix</p>; })()}
-                              </div>
-                            )}
-                            {paymentMethod === "cartao" && (
                               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
-                                  const charge = calculateCreditCharge(splitCardPix(totals.total, pixPart).card, count, appSettings as unknown as Record<string, unknown>).charge;
+                                  const charge = calculateCreditCharge(totals.total, count, appSettings as unknown as Record<string, unknown>).charge;
                                   return (
                                     <Button key={count} type="button" variant={installments === count ? "default" : "outline"} className="h-auto min-h-11 min-w-0 flex-col whitespace-normal px-2 py-2 text-xs" onClick={() => setInstallments(count)}>
                                       <span>{count}x de {brl(charge / count)}</span>

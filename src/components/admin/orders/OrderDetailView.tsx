@@ -137,7 +137,7 @@ export function OrderDetailView({
   const flowIndex = FLOW.indexOf(o.status as (typeof FLOW)[number]);
   const historyFor = (s: string) => (o.statusHistory ?? []).filter((h) => h.status === s).sort((a, b) => b.createdAt - a.createdAt)[0];
   const credit = o.paymentMethod === "cartao" && settings
-    ? calculateCreditCharge(o.total - (o.pixPart ?? 0), o.installments ?? 1, settings as Record<string, unknown>)
+    ? calculateCreditCharge(o.total, o.installments ?? 1, settings as Record<string, unknown>)
     : null;
   const addressLine = [o.deliveryStreet, o.deliveryNumber].filter(Boolean).join(", ");
   const cityLine = [o.deliveryNeighborhood, [o.deliveryCity, o.deliveryState].filter(Boolean).join(" - ")].filter(Boolean).join(", ");
@@ -148,7 +148,7 @@ export function OrderDetailView({
     catch { toast.error("Falha ao copiar link"); }
   };
 
-  const payLabel = o.paymentMethod === "pix" ? "Pix" : o.paymentMethod === "cartao" ? (o.pixPart ? `${brl(o.total - o.pixPart)} no Cartão ${o.installments ?? 1}x + ${brl(o.pixPart)} no Pix` : `Cartão ${o.installments ?? 1}x`) : o.paymentMethod === "dinheiro" ? "Dinheiro" : "A definir";
+  const payLabel = o.paymentMethod === "pix" ? "Pix" : o.paymentMethod === "cartao" ? `Cartão ${o.installments ?? 1}x` : o.paymentMethod === "dinheiro" ? "Dinheiro" : "A definir";
 
   return (
     <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">

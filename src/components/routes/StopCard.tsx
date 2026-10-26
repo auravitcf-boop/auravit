@@ -22,7 +22,7 @@ export function mapsLink(address: string) {
 }
 
 export function StopCard({
-  index, clientName, whatsapp, address, amount, pixPart, paymentMethod, installments, done, onToggleDone, onUpdatePayment, onUpdateInstallments,
+  index, clientName, whatsapp, address, amount, paymentMethod, installments, done, onToggleDone, onUpdatePayment, onUpdateInstallments,
   open, onOpenChange,
 }: {
   index: number;
@@ -30,7 +30,6 @@ export function StopCard({
   whatsapp: string;
   address: string;
   amount: number;
-  pixPart?: number | null;
   paymentMethod?: PaymentMethod | string | null;
   installments?: number;
   done?: boolean;
@@ -52,9 +51,8 @@ export function StopCard({
   useEffect(() => { setLocalInst(installments); }, [installments]);
   const method = localMethod === "pix" || localMethod === "cartao" ? localMethod : null;
   installments = localInst;
-  const split = method === "cartao" && (pixPart ?? 0) > 0;
-  const cardAmount = split ? Math.max(0, amount - (pixPart ?? 0)) : amount;
-  const shortLabel = split ? `Crédito${installments ? ` ${installments}x` : ""} + Pix` : method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
+  const cardAmount = amount;
+  const shortLabel = method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
 
   const handleDone = () => {
     if (!done && method === "cartao" && !installments) {
@@ -117,14 +115,6 @@ export function StopCard({
                 </button>
               )}
 
-              {split && (
-                <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
-                  <p className="font-semibold text-foreground">Pagamento dividido</p>
-                  <p className="num text-muted-foreground">{brl(cardAmount)} no Cartão + {brl(pixPart ?? 0)} no Pix</p>
-                  <button type="button" onClick={() => { if (!fees?.pixKey || !fees?.pixName || !fees?.pixCity) return toast.error("Cadastre a chave Pix em Configurações"); setPixOpen(true); }}
-                    className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-primary"><QrCode className="h-4 w-4" /> QR Code da parte Pix</button>
-                </div>
-              )}
               {method === "cartao" && (
                 <div>
                   <p className="mb-2 text-xs font-semibold text-muted-foreground">Número de parcelas</p>
@@ -168,7 +158,7 @@ export function StopCard({
       )}
 
       {pixOpen && fees && (
-        <PixQrDialog open={pixOpen} onClose={() => setPixOpen(false)} amount={split ? (pixPart ?? 0) : amount} clientName={clientName}
+        <PixQrDialog open={pixOpen} onClose={() => setPixOpen(false)} amount={amount} clientName={clientName}
           pixKey={fees.pixKey} pixName={fees.pixName} pixCity={fees.pixCity} />
       )}
     </div>

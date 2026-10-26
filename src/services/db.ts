@@ -185,7 +185,6 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     paymentReceived: !!r.payment_received,
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     installments: r.installments ?? null,
-    pixPart: r.payment_method_2 === "pix" && r.amount_2 != null ? Number(r.amount_2) : null,
     deliveryType: r.delivery_type ?? null,
     clientEmail: r.client_email ?? "",
     clientCpf: r.client_cpf ?? "",
@@ -480,7 +479,6 @@ export type OrderInput = {
   notes?: string;
   paymentMethod?: PaymentMethod | null;
   installments?: number | null;
-  pixPart?: number | null;
   deliveryType?: "standard" | "motoboy" | null;
   clientEmail?: string;
   clientCpf?: string;
@@ -525,8 +523,8 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
     installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
-    payment_method_2: input.paymentMethod === "cartao" && (input.pixPart ?? 0) > 0 ? "pix" : null,
-    amount_2: input.paymentMethod === "cartao" && (input.pixPart ?? 0) > 0 ? input.pixPart : null,
+    payment_method_2: null,
+    amount_2: null, installments_2: null,
     delivery_type: input.deliveryType ?? null,
     client_email: input.clientEmail ?? "",
     client_cpf: input.clientCpf ?? "",
@@ -659,8 +657,8 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     notes: input.notes ?? "",
     payment_method: input.paymentMethod ?? null,
     installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
-    payment_method_2: input.paymentMethod === "cartao" && (input.pixPart ?? 0) > 0 ? "pix" : null,
-    amount_2: input.paymentMethod === "cartao" && (input.pixPart ?? 0) > 0 ? input.pixPart : null,
+    payment_method_2: null,
+    amount_2: null, installments_2: null,
     delivery_type: input.deliveryType ?? null,
     client_email: input.clientEmail ?? "",
     client_cpf: input.clientCpf ?? "",
