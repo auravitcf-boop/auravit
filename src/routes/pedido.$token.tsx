@@ -1,3 +1,4 @@
+import { missingOrderLinkFields } from "@/utils/order-link-validation";
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { getOrderByToken, confirmOrderLink } from '@/services/order-links';
