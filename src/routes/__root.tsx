@@ -40,11 +40,40 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+const STALE_RELOAD_KEY = "auravit:stale-reload";
+
+function isStaleChunkError(error: unknown) {
+  const msg = String((error as Error)?.message ?? error ?? "");
+  return /dynamically imported module|Importing a module script failed|error loading dynamically|Failed to fetch|ChunkLoadError|Unable to preload CSS/i.test(msg);
+}
+
+function reloadOnce() {
+  if (typeof window === "undefined") return false;
+  try {
+    if (sessionStorage.getItem(STALE_RELOAD_KEY)) return false;
+    sessionStorage.setItem(STALE_RELOAD_KEY, "1");
+  } catch {}
+  window.location.reload();
+  return true;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    event.preventDefault();
+    reloadOnce();
+  });
+  window.setTimeout(() => {
+    try { sessionStorage.removeItem(STALE_RELOAD_KEY); } catch {}
+  }, 10000);
+}
+
+function ErrorComponent({ error }: ErrorComponentProps) {
   console.error(error);
-  const router = useRouter();
+  useRouter();
   useEffect(() => {
+    console.error("[root-error]", window.location.pathname, error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    if (isStaleChunkError(error)) reloadOnce();
   }, [error]);
 
   return (
@@ -57,8 +86,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
-              router.invalidate();
-              reset();
+              try { sessionStorage.removeItem(STALE_RELOAD_KEY); } catch {}
+              window.location.reload();
             }}
             className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95 shadow-md shadow-primary/20"
           >
