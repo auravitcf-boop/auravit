@@ -83,6 +83,7 @@ export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
       toast.success(editing ? "Cliente atualizado" : "Cliente cadastrado");
       onOpenChange(false); onSaved?.(saved as Client);
     } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
+  };
 
   return (
       <Dialog open={open} onOpenChange={onOpenChange}>
