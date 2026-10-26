@@ -5,6 +5,15 @@ import { RefreshCw } from "lucide-react";
 const ProductsTab = lazy(() => import("@/components/admin/ProductsTab").then((m) => ({ default: m.ProductsTab })));
 
 export const Route = createFileRoute("/admin/produtos")({
+  head: () => ({ meta: [
+    { title: "Produtos — Auravit" },
+    { name: "description", content: "Gerencie produtos e estoque Auravit." },
+    { property: "og:title", content: "Produtos — Auravit" },
+    { property: "og:description", content: "Gerencie produtos e estoque Auravit." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   loader: async () => {
     await import("@/components/admin/ProductsTab");
   },

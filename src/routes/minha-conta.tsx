@@ -35,6 +35,11 @@ export const Route = createFileRoute("/minha-conta")({
   head: () => ({
     meta: [
       { title: "Minha conta — Auravit" },
+      { name: "description", content: "Acompanhe seus pedidos e dados da conta Auravit." },
+      { property: "og:title", content: "Minha conta — Auravit" },
+      { property: "og:description", content: "Acompanhe seus pedidos e dados da conta Auravit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
     links: [{ rel: "canonical", href: "https://auravit.lovable.app/minha-conta" }],

@@ -5,6 +5,15 @@ import { RefreshCw } from "lucide-react";
 const SettingsTab = lazy(() => import("@/components/admin/SettingsTab").then((m) => ({ default: m.SettingsTab })));
 
 export const Route = createFileRoute("/admin/configuracoes")({
+  head: () => ({ meta: [
+    { title: "Configurações — Auravit" },
+    { name: "description", content: "Configure entregas e opções da loja Auravit." },
+    { property: "og:title", content: "Configurações — Auravit" },
+    { property: "og:description", content: "Configure entregas e opções da loja Auravit." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   loader: async () => {
     await import("@/components/admin/SettingsTab");
   },

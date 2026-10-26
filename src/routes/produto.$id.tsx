@@ -28,7 +28,12 @@ export const Route = createFileRoute("/produto/$id")({
     if (!p) {
       return {
         meta: [
-          { title: "Produto — Auravit" },
+          { title: "Produto indisponível — Auravit" },
+          { name: "description", content: "Este produto não está disponível no catálogo Auravit." },
+          { property: "og:title", content: "Produto indisponível — Auravit" },
+          { property: "og:description", content: "Este produto não está disponível no catálogo Auravit." },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary" },
           { name: "robots", content: "noindex" },
         ],
         links: [{ rel: "canonical", href: url }],
