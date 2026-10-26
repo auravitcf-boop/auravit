@@ -1,27 +1,15 @@
-# Pagamento dividido discreto + remover Dinheiro
+# Tirar o pagamento em 2 formas + remover Dinheiro
 
-## Como fica (igual à prévia)
-- Normalmente aparece só uma forma de pagamento: **Pix** ou **Cartão**, como hoje.
-- Abaixo dela, um link discreto "+ Dividir em 2 formas". Só quem tocar nele vê a divisão.
-- No cartão "Pagamento dividido", com um X para desfazer:
-  - Se você digita a parte do **Pix**, o cartão é calculado sozinho: o restante + a taxa, nas parcelas escolhidas.
-  - Se você digita a parte do **Cartão**, o Pix é calculado sozinho com o restante.
-  - O campo calculado leva o selo "automático". Editar o outro campo inverte o cálculo.
-- Total da compra sempre visível.
-
-## Onde vale
-- **Painel (Novo pedido e Editar):** troca o campo atual "Parte no Pix (opcional)" por este visual.
-- **Rotas (motoboy):** no cartão da parada, o mesmo link "Dividir em 2 formas", para quando o cliente decide na hora. O QR Code Pix mostra só a parte do Pix, e o parcelamento escolhido vale para a parte do Cartão. O que o motoboy salvar volta para o pedido.
-- O checkout e o link do pedido continuam com uma única forma de pagamento, para não confundir o cliente.
-
-## Remover Dinheiro
-- Some de todas as telas: painel, resumo e detalhe do pedido, link do pedido, checkout e rotas.
-- 1 pedido antigo está marcado como "dinheiro". Ele continua aparecendo como "Dinheiro" no histórico, só para leitura, mas não pode mais ser escolhido.
-- O servidor passa a recusar novos pedidos em dinheiro.
+## O que muda
+- **Pagamento em 2 formas sai de tudo:** o campo "Parte no Pix (opcional)" deixa de aparecer em Novo pedido e Editar.
+  - O resumo e o detalhe do pedido não mostram mais "R$ X no Cartão + R$ Y no Pix".
+  - A rota do motoboy não mostra mais "Pagamento dividido". O QR Code Pix volta a usar o valor total.
+- Cada pedido tem uma só forma de pagamento: **Pix** ou **Cartão**, com as parcelas, como era antes.
+- **Dinheiro sai como opção** do painel, do link do pedido, do checkout e das rotas, como você pediu. O único pedido antigo que já está marcado como "dinheiro" continua aparecendo assim no histórico, só para leitura.
 
 ## Detalhes técnicos
-- Componente compartilhado `SplitPaymentEditor` com o modo "último campo editado manda" (`pix` | `card`), usando `splitCardPix` e `calculateCreditCharge`. Novas funções em `src/utils/split-payment.ts`: `cardFromPix(total, pix)` e `pixFromCard(total, card)`, com testes, incluindo taxa só sobre o cartão e limite 0…total.
-- O valor salvo continua em `orders.payment_method_2` / `amount_2` / `installments_2`; a parada da rota grava os mesmos campos em `delivery_route_stops`, e o gatilho de sincronização existente leva tudo para o pedido. Se faltar alguma coluna em `delivery_route_stops`, ela é criada numa migração aditiva.
-- `PaymentMethod`: tirar `dinheiro` das opções selecionáveis e manter só o rótulo de leitura. Gatilho/validação no servidor rejeita `dinheiro` em INSERT.
-- Arquivos: `OrdersTab.tsx`, `StopCard.tsx`, `pedido.$token.tsx`, `checkout.tsx`, `OrderSummaryDialog.tsx`, `OrderDetailView.tsx`, `types/index.ts`.
-- Conferir com Playwright em 390px e rodar os testes.
+- Remover o uso de `pixPart` em `OrdersTab.tsx`, `OrderSummaryDialog.tsx`, `OrderDetailView.tsx`, `StopCard.tsx`, `RoutesTab.tsx`, `services/db.ts`, `services/routes.ts` e `types/index.ts`.
+- Apagar `src/utils/split-payment.ts` e o teste dele.
+- Ao salvar um pedido, `payment_method_2`, `amount_2` e `installments_2` passam a ser gravados como nulos. As colunas ficam no banco, marcadas como "DEPRECATED" num comentário, sem perda de dados.
+- Tirar `dinheiro` das opções de escolha (`PaymentMethod`) e manter só o rótulo de leitura.
+- Conferir com Playwright o Novo pedido e a rota em 390px.
