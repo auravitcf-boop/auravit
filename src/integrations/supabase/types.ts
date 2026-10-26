@@ -610,6 +610,7 @@ export type Database = {
           payment_method: string | null
           payment_method_2: string | null
           position: number
+          prepaid: boolean
           route_id: string
           whatsapp: string
         }
@@ -628,6 +629,7 @@ export type Database = {
           payment_method?: string | null
           payment_method_2?: string | null
           position?: number
+          prepaid?: boolean
           route_id: string
           whatsapp?: string
         }
@@ -646,6 +648,7 @@ export type Database = {
           payment_method?: string | null
           payment_method_2?: string | null
           position?: number
+          prepaid?: boolean
           route_id?: string
           whatsapp?: string
         }

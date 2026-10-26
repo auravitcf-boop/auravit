@@ -14,7 +14,8 @@ export type RouteStop = {
   done: boolean;
   notes?: string;
   installments?: number | null;
-  /** Parte paga no Pix quando dividido com cartão. */
+  /** Pedido já pago no admin: entregador não cobra. */
+  prepaid?: boolean;
 };
 
 export type DeliveryRoute = {
@@ -47,6 +48,7 @@ function mapStop(r: any): RouteStop {
     done: !!r.done,
     notes: r.notes ?? "",
     installments: r.installments != null ? Number(r.installments) : null,
+    prepaid: !!r.prepaid,
   };
 }
 

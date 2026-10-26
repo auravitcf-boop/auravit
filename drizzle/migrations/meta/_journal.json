@@ -127,6 +127,20 @@
       "when": 1793053501327,
       "tag": "0017_deprecate_split_payment",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793054980218,
+      "tag": "0018_prepaid_orders_hide_amount",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1793055000499,
+      "tag": "0019_skip_payment_sync_when_prepaid",
+      "breakpoints": true
     }
   ]
 }

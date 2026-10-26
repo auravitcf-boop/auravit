@@ -159,12 +159,12 @@ function Shell({ name, onLogout, theme, onToggleTheme, children }: { name?: stri
   );
 }
 
-function RoutesOverview({ routes, onRefresh, refreshing, emptyTitle, emptyText }: { routes: { name?: string | null; routeDate?: string | null; stops: { done: boolean; amount: number }[] }[]; onRefresh: () => void; refreshing?: boolean; emptyTitle: string; emptyText: string }) {
+function RoutesOverview({ routes, onRefresh, refreshing, emptyTitle, emptyText }: { routes: { name?: string | null; routeDate?: string | null; stops: { done: boolean; amount: number; prepaid?: boolean }[] }[]; onRefresh: () => void; refreshing?: boolean; emptyTitle: string; emptyText: string }) {
   const todayIso = new Date().toLocaleDateString("en-CA");
   const stops = routes.flatMap((r) => r.stops);
   const todayStops = routes.filter((r) => !r.routeDate || r.routeDate === todayIso).flatMap((r) => r.stops);
   const done = stops.filter((s) => s.done).length;
-  const toReceive = stops.filter((s) => !s.done).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+  const toReceive = stops.filter((s) => !s.done && !s.prepaid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
   const has = routes.length > 0;
   return (
     <div className="mb-8 space-y-4">
@@ -217,7 +217,7 @@ function RouteList({
     <div className="space-y-8">
       {routes.map((r) => {
         const started = Boolean(r.startedAt);
-        const total = r.stops.reduce((s, x) => s + x.amount, 0);
+        const total = r.stops.reduce((s, x) => s + (x.prepaid ? 0 : x.amount), 0);
         const doneCount = r.stops.filter((s) => s.done).length;
         const pct = r.stops.length ? Math.round((doneCount / r.stops.length) * 100) : 0;
         return (
@@ -274,6 +274,7 @@ function RouteList({
                     whatsapp={s.whatsapp}
                     address={s.address}
                     amount={s.amount}
+                    prepaid={s.prepaid}
                     paymentMethod={s.paymentMethod}
                     installments={s.installments ?? undefined}
                     done={s.done}

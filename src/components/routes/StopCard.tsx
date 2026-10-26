@@ -22,7 +22,7 @@ export function mapsLink(address: string) {
 }
 
 export function StopCard({
-  index, clientName, whatsapp, address, amount, paymentMethod, installments, done, onToggleDone, onUpdatePayment, onUpdateInstallments,
+  index, clientName, whatsapp, address, amount, paymentMethod, installments, prepaid, done, onToggleDone, onUpdatePayment, onUpdateInstallments,
   open, onOpenChange,
 }: {
   index: number;
@@ -32,6 +32,7 @@ export function StopCard({
   amount: number;
   paymentMethod?: PaymentMethod | string | null;
   installments?: number;
+  prepaid?: boolean;
   done?: boolean;
   onToggleDone?: () => void;
   onUpdatePayment?: (method: PaymentMethod) => void;
@@ -52,10 +53,10 @@ export function StopCard({
   const method = localMethod === "pix" || localMethod === "cartao" ? localMethod : null;
   installments = localInst;
   const cardAmount = amount;
-  const shortLabel = method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
+  const shortLabel = prepaid ? "Já pago" : method === "pix" ? "Pix" : method === "cartao" ? `Crédito${installments ? ` ${installments}x` : ""}` : "A definir";
 
   const handleDone = () => {
-    if (!done && method === "cartao" && !installments) {
+    if (!done && !prepaid && method === "cartao" && !installments) {
       toast.error("Escolha o parcelamento antes de confirmar");
       return;
     }
@@ -72,7 +73,9 @@ export function StopCard({
           <div className="truncate text-sm font-bold text-foreground">{clientName || "Cliente"}</div>
           <div className="text-xs text-muted-foreground">{done ? "Entregue" : shortLabel}</div>
         </div>
-        <div className="num font-display text-base font-bold text-foreground">{brl(amount)}</div>
+        {prepaid
+          ? <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-bold text-success">PAGO</span>
+          : <div className="num font-display text-base font-bold text-foreground">{brl(amount)}</div>}
         <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
       </button>
 
@@ -83,12 +86,19 @@ export function StopCard({
             <p className="text-sm leading-relaxed text-muted-foreground">{address || "Endereço não informado"}</p>
           </div>
 
+          {prepaid ? (
+            <div className="flex items-center gap-3 rounded-2xl bg-success/10 p-4 text-success">
+              <CheckCircle2 className="h-6 w-6 shrink-0" />
+              <p className="text-base font-bold">Pedido já pago — não cobrar</p>
+            </div>
+          ) : (
           <div>
             <p className="text-xs text-muted-foreground">Valor a cobrar</p>
             <p className="num font-display text-3xl font-bold text-foreground">{brl(amount)}</p>
           </div>
+          )}
 
-          {!done && (
+          {!done && !prepaid && (
             <>
               <div>
                 <p className="mb-2 text-xs font-semibold text-muted-foreground">Forma de pagamento</p>
