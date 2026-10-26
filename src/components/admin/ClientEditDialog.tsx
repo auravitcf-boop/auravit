@@ -224,5 +224,6 @@ export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
               </div>
             </DialogFooter>
         </DialogContent>
+      </Dialog>
   );
 }

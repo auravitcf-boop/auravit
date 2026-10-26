@@ -260,7 +260,6 @@ export function ClientsTab() {
       )}
 
       <ClientEditDialog open={open} onOpenChange={setOpen} client={editing} />
-      </Dialog>
 
 
       <ClientHistoryDialog client={historyOf} onClose={() => setHistoryOf(null)} onEdit={(c) => { setHistoryOf(null); openEdit(c); }} />
