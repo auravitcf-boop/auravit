@@ -632,7 +632,7 @@ function OrderFormDialog({
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
     setCreateViaLink(false);
-    setPaymentMethod("pix"); setInstallments(1); setPixPart(0);
+    setPaymentMethod("pix"); setInstallments(1);
   };
 
 

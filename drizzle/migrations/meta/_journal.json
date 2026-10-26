@@ -120,6 +120,13 @@
       "when": 1793052159619,
       "tag": "0016_format_person_names",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793053501327,
+      "tag": "0017_deprecate_split_payment",
+      "breakpoints": true
     }
   ]
 }
