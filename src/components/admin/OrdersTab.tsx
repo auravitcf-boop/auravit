@@ -1,3 +1,4 @@
+import { ClientEditDialog } from "./ClientEditDialog";
 import { ClientSearchResults } from "./ClientSearchResults";
 import { orderDisplayName } from "@/utils/format";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
@@ -698,6 +699,7 @@ function OrderFormDialog({
     setComplement(""); setReference(""); setNeighborhood(""); setCity(""); setState("");
   };
 
+  const [quickEdit, setQuickEdit] = useState<Client | null>(null);
   const pickClient = (id: string) => {
     const client = clients.find((candidate) => candidate.id === id);
     if (client) fillFromClient(client);
@@ -902,6 +904,7 @@ function OrderFormDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
       <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60">
+          <ClientEditDialog open={!!quickEdit} onOpenChange={(o) => { if (!o) setQuickEdit(null); }} client={quickEdit} onSaved={(c) => { if (c?.id && c.id === clientId) fillFromClient(c); }} />
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DialogHeader className="shrink-0 z-10 border-b border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-3 pr-8 sm:items-center">
@@ -946,7 +949,7 @@ function OrderFormDialog({
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <ClientSearchResults clients={clients} q={q} onPick={(c) => { pickClient(c.id); setQ(""); }} />
+                            <ClientSearchResults clients={clients} q={q} onPick={(c) => { pickClient(c.id); setQ(""); }} onEdit={(c) => setQuickEdit(c)} />
                           )}
                         </div>
 
@@ -954,7 +957,8 @@ function OrderFormDialog({
                           <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
                             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary text-lg font-bold text-foreground">{initials(clientName)}</span>
                             <div className="min-w-0 flex-1">
-                              <div className="break-words text-base font-bold text-foreground">{clientName}</div>
+                              <div className="flex items-start gap-1.5"><div className="break-words text-base font-bold text-foreground">{clientName}</div>
+                                <button type="button" aria-label="Editar cliente" onClick={() => { const c = clients.find((x) => x.id === clientId); if (c) setQuickEdit(c); }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"><Pencil className="h-3.5 w-3.5" /></button></div>
                               {cpf && <div className="break-words text-xs text-muted-foreground">CPF {cpf}</div>}
                               {(() => { const c = clients.find((x) => x.id === clientId); return c?.createdAt ? <div className="text-xs text-muted-foreground">Cliente desde {new Date(c.createdAt).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })}</div> : null; })()}
                             </div>
