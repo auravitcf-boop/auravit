@@ -49,6 +49,7 @@ function OrderLinkPage() {
   const { token } = Route.useParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showErrors, setShowErrors] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [step, setStep] = useState<StepId | 'success'>('summary');
