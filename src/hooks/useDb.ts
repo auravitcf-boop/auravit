@@ -118,7 +118,8 @@ export function useClients() {
 export function useClientMutations() {
   const qc = useQueryClient();
   // fire-and-forget: não bloqueia o mutateAsync esperando o refetch
-  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["clients"] }); };
+  // Pedidos abertos recebem os dados do cliente via trigger no banco; recarrega-os também.
+  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["clients"] }); void qc.invalidateQueries({ queryKey: ["orders"] }); };
   return {
     upsert: useMutation({ mutationFn: upsertClient, onSuccess: invalidate }),
     remove: useMutation({ mutationFn: (id: string) => deleteClient(id), onSuccess: invalidate }),
