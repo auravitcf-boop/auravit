@@ -14,6 +14,8 @@ export type RouteStop = {
   done: boolean;
   notes?: string;
   installments?: number | null;
+  /** Parte paga no Pix quando dividido com cartão. */
+  pixPart?: number | null;
 };
 
 export type DeliveryRoute = {
@@ -46,6 +48,7 @@ function mapStop(r: any): RouteStop {
     done: !!r.done,
     notes: r.notes ?? "",
     installments: r.installments != null ? Number(r.installments) : null,
+    pixPart: r.payment_method_2 === "pix" && r.amount_2 != null ? Number(r.amount_2) : null,
   };
 }
 
@@ -145,6 +148,8 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
       done: s.done ?? false,
       notes: s.notes ?? "",
       installments: s.installments ?? null,
+      payment_method_2: s.pixPart ? "pix" : null,
+      amount_2: s.pixPart ?? null,
     }));
     const { error } = await (supabase as any).from("delivery_route_stops").insert(payload);
     if (error) {

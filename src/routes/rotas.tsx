@@ -274,6 +274,7 @@ function RouteList({
                     whatsapp={s.whatsapp}
                     address={s.address}
                     amount={s.amount}
+                    pixPart={s.pixPart}
                     paymentMethod={s.paymentMethod}
                     installments={s.installments ?? undefined}
                     done={s.done}

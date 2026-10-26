@@ -113,7 +113,7 @@ export function RoutesTab() {
     setReleased(r.released);
     setStops(r.stops.map((s) => ({
       orderId: s.orderId, clientName: s.clientName, whatsapp: s.whatsapp, address: s.address,
-      amount: s.amount, paymentMethod: s.paymentMethod, position: s.position, done: s.done, notes: s.notes,
+      amount: s.amount, paymentMethod: s.paymentMethod, installments: s.installments, pixPart: s.pixPart, position: s.position, done: s.done, notes: s.notes,
     })));
   };
 
@@ -134,6 +134,8 @@ export function RoutesTab() {
         ),
       amount: o.total ?? 0,
       paymentMethod: o.paymentMethod ?? null,
+      installments: o.installments ?? null,
+      pixPart: o.pixPart ?? null,
       position: prev.length,
       done: false,
       notes: "",

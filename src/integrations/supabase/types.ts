@@ -914,6 +914,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          amount_2: number | null
           client_cpf: string | null
           client_email: string | null
           client_id: string | null
@@ -939,12 +940,14 @@ export type Database = {
           follow_up_done: boolean
           id: string
           installments: number | null
+          installments_2: number | null
           notes: string | null
           origin: string | null
           paid_amount: number | null
           paid_at: string | null
           payment_link: string | null
           payment_method: string | null
+          payment_method_2: string | null
           payment_mode: string | null
           payment_received: boolean
           payment_status: string
@@ -958,6 +961,7 @@ export type Database = {
           whatsapp_template: string | null
         }
         Insert: {
+          amount_2?: number | null
           client_cpf?: string | null
           client_email?: string | null
           client_id?: string | null
@@ -983,12 +987,14 @@ export type Database = {
           follow_up_done?: boolean
           id?: string
           installments?: number | null
+          installments_2?: number | null
           notes?: string | null
           origin?: string | null
           paid_amount?: number | null
           paid_at?: string | null
           payment_link?: string | null
           payment_method?: string | null
+          payment_method_2?: string | null
           payment_mode?: string | null
           payment_received?: boolean
           payment_status?: string
@@ -1002,6 +1008,7 @@ export type Database = {
           whatsapp_template?: string | null
         }
         Update: {
+          amount_2?: number | null
           client_cpf?: string | null
           client_email?: string | null
           client_id?: string | null
@@ -1027,12 +1034,14 @@ export type Database = {
           follow_up_done?: boolean
           id?: string
           installments?: number | null
+          installments_2?: number | null
           notes?: string | null
           origin?: string | null
           paid_amount?: number | null
           paid_at?: string | null
           payment_link?: string | null
           payment_method?: string | null
+          payment_method_2?: string | null
           payment_mode?: string | null
           payment_received?: boolean
           payment_status?: string
@@ -1221,6 +1230,7 @@ export type Database = {
         Row: {
           ampoule_list_price: number | null
           ampoule_price: number | null
+          ampoule_promo_price: number | null
           available: boolean | null
           brand: string | null
           category: string | null
@@ -1233,6 +1243,7 @@ export type Database = {
           list_price: number | null
           name: string | null
           price: number | null
+          promo_price: number | null
           public_visible: boolean | null
           stock: string | null
           stock_quantity: number | null
@@ -1243,6 +1254,7 @@ export type Database = {
         Insert: {
           ampoule_list_price?: number | null
           ampoule_price?: number | null
+          ampoule_promo_price?: number | null
           available?: boolean | null
           brand?: string | null
           category?: string | null
@@ -1255,6 +1267,7 @@ export type Database = {
           list_price?: number | null
           name?: string | null
           price?: number | null
+          promo_price?: number | null
           public_visible?: boolean | null
           stock?: string | null
           stock_quantity?: number | null
@@ -1265,6 +1278,7 @@ export type Database = {
         Update: {
           ampoule_list_price?: number | null
           ampoule_price?: number | null
+          ampoule_promo_price?: number | null
           available?: boolean | null
           brand?: string | null
           category?: string | null
@@ -1277,6 +1291,7 @@ export type Database = {
           list_price?: number | null
           name?: string | null
           price?: number | null
+          promo_price?: number | null
           public_visible?: boolean | null
           stock?: string | null
           stock_quantity?: number | null

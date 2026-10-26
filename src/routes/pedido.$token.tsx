@@ -1,3 +1,4 @@
+import { missingOrderLinkFields } from "@/utils/order-link-validation";
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { getOrderByToken, confirmOrderLink } from '@/services/order-links';
@@ -169,10 +170,17 @@ function OrderLinkPage() {
     );
   }
 
+  const checkRequired = () => {
+    const missing = missingOrderLinkFields({ name, whatsapp, cep, street, number, neighborhood, city, state });
+    if (missing.length) {
+      toast.error(`Preencha: ${missing.join(", ")}`);
+      return false;
+    }
+    return true;
+  };
+
   const handleConfirm = async () => {
-    if (name.trim().length < 2) return toast.error("Informe seu nome");
-    const phoneDigits = whatsapp.replace(/\D/g, "");
-    if (phoneDigits.length < 10 || phoneDigits.length > 11) return toast.error("Informe um WhatsApp válido com DDD");
+    if (!checkRequired()) { setStep('data'); return; }
     try {
       await confirmOrderLink(token, {
         name, whatsapp, email, cpf, cep, street, number, complement, reference, neighborhood, city, state,
@@ -182,8 +190,8 @@ function OrderLinkPage() {
       if (refreshed) setOrder(refreshed);
       setStep('success');
       toast.success("Pedido confirmado com sucesso!");
-    } catch (e) {
-      toast.error("Erro ao confirmar pedido");
+    } catch (e: any) {
+      toast.error(e?.message && !/fetch|network/i.test(e.message) ? e.message : "Erro ao confirmar pedido");
     }
   };
 
@@ -448,7 +456,7 @@ function OrderLinkPage() {
                   </div>
                 </div>
 
-                <StepActions onBack={() => setStep('summary')} onNext={() => setStep('payment')} />
+                <StepActions onBack={() => setStep('summary')} onNext={() => { if (checkRequired()) setStep('payment'); }} />
               </>
             )}
 

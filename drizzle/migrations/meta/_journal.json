@@ -106,6 +106,13 @@
       "when": 1792979427445,
       "tag": "0014_delivery_base_admin_only",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793051633729,
+      "tag": "0015_promo_view_split_payment_client_sync_required_fields",
+      "breakpoints": true
     }
   ]
 }
