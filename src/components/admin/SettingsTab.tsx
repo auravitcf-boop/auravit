@@ -71,21 +71,26 @@ export function SettingsTab() {
       status: configuredFees ? `${configuredFees} parcelas configuradas` : "Nenhuma taxa configurada", ok: configuredFees > 0,
       content: (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-              <div key={n} className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">{n}x</Label>
-                <div className="relative">
-                  <Input type="number" step="0.01" value={(fees as any)[`feeCredit${n}x`]}
-                    onChange={(e) => setFees(f => ({ ...f, [`feeCredit${n}x`]: Number(e.target.value) }))}
-                    className="pr-8 text-right" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
-                </div>
+          <div className="grid gap-x-10 sm:grid-cols-2">
+            {[[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12]].map((col, ci) => (
+              <div key={ci} className="divide-y divide-border/60">
+                {col.map((n) => (
+                  <div key={n} className="flex items-center justify-between gap-4 py-2.5">
+                    <Label htmlFor={`fee-${n}`} className="w-12 shrink-0 text-sm font-semibold">{n}x</Label>
+                    <div className="relative w-full max-w-[220px]">
+                      <Input id={`fee-${n}`} type="number" step="0.01" inputMode="decimal" value={(fees as any)[`feeCredit${n}x`]}
+                        onChange={(e) => setFees(f => ({ ...f, [`feeCredit${n}x`]: Number(e.target.value) }))}
+                        className="h-11 rounded-lg pr-9 text-base" />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
-          <div className="mt-6 flex justify-end">
-            <Button className="h-10 rounded-lg px-8 font-bold"
+          <div className="-mx-6 mt-6 flex flex-col-reverse gap-2 border-t border-border/60 px-6 pt-5 sm:flex-row sm:justify-end">
+            <Button variant="outline" className="h-11 rounded-lg px-6" onClick={() => setOpen(null)}>Cancelar</Button>
+            <Button className="h-11 rounded-lg px-8 font-bold"
               onClick={() => updateFees.mutate(fees, { onSuccess: () => toast.success("Taxas atualizadas com sucesso!") })}
               disabled={updateFees.isPending}>
               {updateFees.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
