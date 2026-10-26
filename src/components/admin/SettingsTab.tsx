@@ -123,7 +123,7 @@ export function SettingsTab() {
       content: (
         <MessageTemplateSection initialValue={appSettings?.whatsappTemplate || ""}
           onSave={async (val) => { await updateFees.mutateAsync({ whatsappTemplate: val }); }}
-          isSaving={updateFees.isPending} />
+          isSaving={updateFees.isPending} onCancel={() => setOpen(null)} />
       ),
     },
   ];
@@ -147,7 +147,7 @@ export function SettingsTab() {
       ))}
 
       <Dialog open={!!current} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className={`admin-shell-content max-h-[90svh] overflow-y-auto sm:max-w-2xl ${current?.id === "coupons" ? "lg:max-w-5xl" : ""}`}>
+        <DialogContent className={`admin-shell-content max-h-[90svh] overflow-y-auto sm:max-w-2xl ${current?.id === "coupons" ? "lg:max-w-5xl" : ""} ${current?.id === "messages" ? "lg:max-w-4xl" : ""}`}>
           <DialogHeader>
             <DialogTitle>{current?.title}</DialogTitle>
             <DialogDescription>{current?.description}</DialogDescription>
