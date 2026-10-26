@@ -902,8 +902,8 @@ function OrderFormDialog({
   const isEdit = mode === "edit";
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); if (!isEdit) reset(); } }}>
-      <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60">
+    <Dialog open={open} onOpenChange={(o) => { if (quickEdit) return; if (!o) { onClose(); if (!isEdit) reset(); } }}>
+      <DialogContent onEscapeKeyDown={(e) => { if (quickEdit) e.preventDefault(); }} onInteractOutside={(e) => { if (quickEdit) e.preventDefault(); }} className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60">
           <ClientEditDialog open={!!quickEdit} onOpenChange={(o) => { if (!o) setQuickEdit(null); }} client={quickEdit} onSaved={(c) => { if (c?.id && c.id === clientId) fillFromClient(c); }} />
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DialogHeader className="shrink-0 z-10 border-b border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
