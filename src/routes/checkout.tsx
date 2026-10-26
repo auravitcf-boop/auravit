@@ -210,7 +210,7 @@ function CheckoutPage() {
       const product = products.find((x) => x.id === productId);
       if (!product) return null;
       const isAmpoule = variant === "unit" && !!product.ampoulePrice;
-      const unitPrice = isAmpoule ? (product.ampoulePrice ?? 0) : product.price;
+      const unitPrice = isAmpoule ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
       return {
         key, product, variant: isAmpoule ? "unit" : "box", qty, unitPrice,
         displayName: isAmpoule ? `${product.name} · Ampola` : `${product.name} · Caixa`,

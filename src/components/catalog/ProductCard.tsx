@@ -4,7 +4,7 @@ import { memo, useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
-import { cartKey, hasAmpouleVariant, type Product } from "@/types";
+import { cartKey, effectivePrice, hasAmpouleVariant, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
@@ -15,7 +15,7 @@ function pickBadges(product: Product, variant: "unit" | "box", activePrice: numb
   const b: Badge[] = [];
   if ((product as any).featured) b.push({ label: "PREMIUM", tone: "premium" });
 
-  const listPrice = variant === "unit" ? product.ampouleListPrice : product.listPrice;
+  const listPrice = regularListPrice(product, variant);
   if (listPrice && listPrice > activePrice) {
     const off = Math.round((1 - activePrice / listPrice) * 100);
     if (off > 0) b.push({ label: `-${off}%`, tone: "off" });
@@ -23,13 +23,21 @@ function pickBadges(product: Product, variant: "unit" | "box", activePrice: numb
   return b.slice(0, 2);
 }
 
+/** Valor "De": preço normal quando há promoção, senão o preço de lista. */
+function regularListPrice(product: Product, variant: "unit" | "box") {
+  if (variant === "unit") {
+    return effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) < (product.ampoulePrice ?? 0) ? product.ampoulePrice : product.ampouleListPrice;
+  }
+  return effectivePrice(product.price, product.promoPrice) < product.price ? product.price : product.listPrice;
+}
+
 function ProductCardComponent({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
   const { session } = useAuth();
   const withAmpoule = hasAmpouleVariant(product);
   const [variant, setVariant] = useState<"unit" | "box">("box");
-  const activePrice = variant === "unit" && withAmpoule ? product.ampoulePrice! : product.price;
-  const listPrice = variant === "unit" ? product.ampouleListPrice : product.listPrice;
+  const activePrice = variant === "unit" && withAmpoule ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
+  const listPrice = regularListPrice(product, variant);
 
   const { data: favs = [] } = useFavorites();
   const { add: addFav, remove: rmFav } = useFavoriteMutations();
@@ -183,6 +191,8 @@ export const ProductCard = memo(ProductCardComponent, (prev, next) =>
   prev.priority === next.priority &&
   prev.product.id === next.product.id &&
   prev.product.price === next.product.price &&
+  prev.product.promoPrice === next.product.promoPrice &&
+  prev.product.ampoulePromoPrice === next.product.ampoulePromoPrice &&
   prev.product.listPrice === next.product.listPrice &&
   prev.product.ampoulePrice === next.product.ampoulePrice &&
   prev.product.ampouleListPrice === next.product.ampouleListPrice &&

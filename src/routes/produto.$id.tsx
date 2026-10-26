@@ -124,7 +124,7 @@ function ProductPage() {
   }
 
   const withAmpoule = hasAmpouleVariant(product);
-  const activePrice = variant === "unit" && withAmpoule ? product.ampoulePrice! : product.price;
+  const activePrice = variant === "unit" && withAmpoule ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
 
   const add = () => {
     if (!product.available) return;
@@ -169,9 +169,9 @@ function ProductPage() {
                 <VariantOption active={variant === "box"} onClick={() => setVariant("box")} icon={Package}
                   label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
                   sub={product.unitsPerBox ? `${product.unitsPerBox} ampolas` : "Caixa completa"}
-                  price={brl(product.price)} />
+                  price={brl(effectivePrice(product.price, product.promoPrice))} />
                 <VariantOption active={variant === "unit"} onClick={() => setVariant("unit")} icon={FlaskConical}
-                  label="Ampola" sub="1 ampola" price={brl(product.ampoulePrice!)} />
+                  label="Ampola" sub="1 ampola" price={brl(effectivePrice(product.ampoulePrice, product.ampoulePromoPrice))} />
               </div>
             ) : (
               <p className="mt-7 font-display text-4xl font-extrabold tabular-nums text-foreground">{brl(activePrice)}</p>

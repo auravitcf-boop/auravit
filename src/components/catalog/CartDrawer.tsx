@@ -31,7 +31,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         const { productId, variant } = parseCartKey(key);
         const product = products.find((x) => x.id === productId);
         if (!product) return null;
-        const price = variant === "unit" ? product.ampoulePrice || 0 : product.price;
+        const price = variant === "unit" ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
         return {
           key,
           product,
