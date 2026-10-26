@@ -20,3 +20,4 @@
 - Coupon min-subtotal and delivery-scope rules are enforced both in checkout (`couponEligibility`) and in the `enforce_coupon_rules` order trigger, so they cannot be bypassed.
 - Import `@/lib/storage-fallback` first in `router.tsx`/`__root.tsx` and wrap app `localStorage` access in try/catch, because browsers with site data blocked throw on storage access and the generated auth client would otherwise crash every page.
 - Client crashes are beaconed (PII-free) to `/api/public/client-error` and logged server-side, so device-specific errors we cannot reproduce stay diagnosable.
+- Person names are normalized (capitalized words, lowercase de/da/do/dos/das/e) by `public.format_person_name` triggers on clients/profiles/orders/route stops/follow-ups, mirrored by `formatPersonName` in the UI, so every entry path stays consistent.
