@@ -1,17 +1,18 @@
-# Configuração de Taxas — visual simples e bem acabado
+# Modelo de Mensagens — Editor + prévia
 
-Sem gráficos nem simuladores. Só uma tela mais limpa e organizada.
+Visual escolhido: opção 1.
 
 ## O que muda
-- Cabeçalho com um ícone de cartão pequeno ao lado do título e da descrição.
-- As 12 taxas ficam em uma lista de duas colunas (1x–6x à esquerda, 7x–12x à direita). Cada linha mostra o nome da parcela ("3x") à esquerda e o campo da taxa com "%" à direita, com a mesma altura e alinhamento.
-- Os campos ficam um pouco maiores, com números alinhados à direita e destaque azul quando você clica.
-- Rodapé separado por uma linha fina, com "Cancelar" e "Salvar taxas" alinhados à direita.
-- No celular as linhas ficam em uma coluna só, sem cortes.
+- À esquerda: campo "Mensagem" maior, com contador de caracteres e, abaixo, os botões de variáveis. Clicar num botão coloca a variável onde está o cursor.
+- À direita: "Prévia" no estilo WhatsApp, com a mensagem já preenchida por valores de exemplo (pedido, itens, subtotal, frete, total, pagamento, parcelas). Os trechos entre asteriscos aparecem em negrito, como no WhatsApp.
+- A prévia muda enquanto você digita.
+- Rodapé com "Cancelar" e "Salvar modelo".
+- A janela fica mais larga no computador. No celular, a prévia fica abaixo do campo.
 
 ## O que não muda
-- Os valores das taxas, como são salvos e onde são usados (checkout, rotas, calculadora).
+- O texto salvo, as variáveis e a mensagem que o cliente envia no checkout.
 
 ## Detalhes técnicos
-- Só o visual do diálogo de taxas em `SettingsTab.tsx` (e `FeeCalculatorTab.tsx` se ele reutilizar o mesmo bloco); estado e salvamento continuam iguais.
-- Usar só as cores do tema.
+- Reescrever só o visual de `MessageTemplateSection.tsx`, mantendo o estado e o salvamento.
+- Aumentar a largura do diálogo em `SettingsTab.tsx` quando for "messages".
+- Prévia com substituição local usando dados de exemplo e cores do tema.
