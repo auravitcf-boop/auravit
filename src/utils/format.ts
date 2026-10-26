@@ -104,13 +104,3 @@ export function orderDisplayName(o: { id: string; clientName?: string | null }):
   const n = (o.clientName ?? "").trim();
   return n || "Aguardando cliente";
 }
-
-const NAME_CONNECTORS = new Set(["de", "da", "do", "dos", "das", "e"]);
-/** "JOÃO DE SILVA" -> "João de Silva". Mirrors public.format_person_name in the database. */
-export function formatPersonName(name: string): string {
-  return name.trim().split(/\s+/).filter(Boolean).map((w, i) => {
-    const l = w.toLocaleLowerCase("pt-BR");
-    if (i > 0 && NAME_CONNECTORS.has(l)) return l;
-    return l.charAt(0).toLocaleUpperCase("pt-BR") + l.slice(1);
-  }).join(" ");
-}
