@@ -358,7 +358,8 @@ export function ProductsTab() {
           </DialogHeader>
 
           <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+              <div className="flex min-w-0 flex-col gap-4">
               <Card icon={<DollarSign className="h-5 w-5" />} title="Preços" subtitle="Informe os valores da caixa.">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <MoneyField label="Custo (R$)" value={form.costPrice} onChange={(v) => updateBoxCost({ costPrice: v })} />
@@ -379,30 +380,8 @@ export function ProductsTab() {
                   }))}
                 />
               </Card>
-
-              <Card icon={<Tag className="h-5 w-5" />} title="Ampola" subtitle="Venda fracionada do produto.">
-                <label className="flex cursor-pointer items-center gap-3">
-                  <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
-                  <span className="text-sm font-medium text-foreground">Vender por ampola</span>
-                </label>
-                {form.hasAmpoule ? (
-                  <>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                      <MoneyField label="Custo (R$)" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
-                      <MoneyField label="Venda (R$)" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
-                      <MoneyField label="Promocional (R$)" value={form.ampoulePromoPrice} onChange={(v) => setForm({ ...form, ampoulePromoPrice: v })} />
-                    </div>
-                    <PriceSummary price={num(form.ampoulePrice)} promo={num(form.ampoulePromoPrice)} profit={previewAmpouleProfit} margin={ampouleMargin} />
-                  </>
-                ) : (
-                  <div className="flex gap-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0" /> Ative para vender ampolas avulsas na loja.
-                  </div>
-                )}
-              </Card>
-
               <Card icon={<Package className="h-5 w-5" />} title="Estoque" subtitle="Disponibilidade na loja.">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-muted-foreground">Disponibilidade</Label>
                     <Select value={form.stock} onValueChange={(v) => setForm({ ...form, stock: v as "ready" | "preorder" })}>
@@ -427,7 +406,28 @@ export function ProductsTab() {
                   </div>
                 </div>
               </Card>
-
+              </div>
+              <div className="flex min-w-0 flex-col gap-4">
+              <Card icon={<Tag className="h-5 w-5" />} title="Ampola" subtitle="Venda fracionada do produto.">
+                <label className="flex cursor-pointer items-center gap-3">
+                  <Switch checked={form.hasAmpoule} onCheckedChange={(v) => setForm({ ...form, hasAmpoule: v })} />
+                  <span className="text-sm font-medium text-foreground">Vender por ampola</span>
+                </label>
+                {form.hasAmpoule ? (
+                  <>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                      <MoneyField label="Custo (R$)" value={form.ampouleCostPrice} onChange={(v) => setForm({ ...form, ampouleCostPrice: v })} />
+                      <MoneyField label="Venda (R$)" value={form.ampoulePrice} onChange={(v) => setForm({ ...form, ampoulePrice: v })} />
+                      <MoneyField label="Promocional (R$)" value={form.ampoulePromoPrice} onChange={(v) => setForm({ ...form, ampoulePromoPrice: v })} />
+                    </div>
+                    <PriceSummary price={num(form.ampoulePrice)} promo={num(form.ampoulePromoPrice)} profit={previewAmpouleProfit} margin={ampouleMargin} />
+                  </>
+                ) : (
+                  <div className="flex gap-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" /> Ative para vender ampolas avulsas na loja.
+                  </div>
+                )}
+              </Card>
               <Card icon={<LayoutList className="h-5 w-5" />} title="Categoria e marca" subtitle="Organização no catálogo.">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   <div className="space-y-1.5">
@@ -444,12 +444,12 @@ export function ProductsTab() {
                   </div>
                 </div>
               </Card>
-
-              <Card icon={<FileText className="h-5 w-5" />} title="Descrição" subtitle="Aparece na página do produto." className="lg:col-span-2">
+              <Card icon={<FileText className="h-5 w-5" />} title="Descrição" subtitle="Aparece na página do produto.">
                 <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Descreva as características principais..."
                   className="min-h-[96px] resize-none rounded-xl border-border bg-muted/30 text-sm" />
               </Card>
+              </div>
 
               <Card icon={<Star className="h-5 w-5" />} title="Configurações" subtitle="Como o produto aparece na loja." className="lg:col-span-2">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
