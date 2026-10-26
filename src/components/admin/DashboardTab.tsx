@@ -58,6 +58,38 @@ function AreaChart({ values }: { values: number[] }) {
   );
 }
 
+const HEAT_LEVELS = ["bg-muted/40 text-muted-foreground", "bg-primary/25 text-foreground", "bg-primary/45 text-foreground", "bg-primary/70 text-primary-foreground", "bg-primary text-primary-foreground"];
+function heatLevel(v: number, max: number) {
+  if (v <= 0 || max <= 0) return 0;
+  return Math.min(4, Math.max(1, Math.ceil((v / max) * 4)));
+}
+
+function HeatCalendar({ values, firstWeekday }: { values: number[]; firstWeekday: number }) {
+  const max = Math.max(0, ...values);
+  const cells: (number | null)[] = [...Array.from({ length: firstWeekday }, () => null), ...values.map((_, i) => i)];
+  while (cells.length % 7) cells.push(null);
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
+        menos {HEAT_LEVELS.map((c, i) => <span key={i} className={cn("h-3 w-3 rounded", c.split(" ")[0])} />)} mais
+      </div>
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((d) => (
+          <div key={d} className="pb-1 text-center text-[10px] font-medium text-muted-foreground sm:text-xs">{d}</div>
+        ))}
+        {cells.map((i, k) =>
+          i === null ? <div key={k} className="h-9 rounded-lg bg-muted/15 sm:h-11" /> : (
+            <div key={k} title={`${String(i + 1).padStart(2, "0")}: ${brl(values[i])}`}
+              className={cn("num grid h-9 place-items-center rounded-lg text-xs font-semibold sm:h-11 sm:text-sm", HEAT_LEVELS[heatLevel(values[i], max)])}>
+              {i + 1}
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Kpi({ icon: Icon, label, value, trend, spark }: { icon: any; label: string; value: string; trend: number | null; spark: number[] }) {
   return (
     <div className="glass rounded-2xl border border-border bg-card p-5">
@@ -193,7 +225,7 @@ export function DashboardTab() {
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
           <h2 className="text-lg font-bold text-foreground">Receita diária</h2>
           <p className="mb-4 text-sm text-muted-foreground">Evolução da receita ao longo do mês.</p>
-          <AreaChart values={revDaily} />
+          <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat icon={Receipt} label="Ticket médio" value={brl(ticket)} />
             <Stat icon={Users} label="Clientes únicos" value={String(uniqueClients)} />
