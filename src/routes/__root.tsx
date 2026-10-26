@@ -191,6 +191,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
     scripts: [
+      { children: STORAGE_GUARD_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({
