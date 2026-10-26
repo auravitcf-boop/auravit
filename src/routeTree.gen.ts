@@ -28,6 +28,7 @@ import { Route as AdminRotasRouteImport } from './routes/admin.rotas'
 import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as AdminPedidosOrderIdRouteImport } from './routes/admin.pedidos_.$orderId'
+import { Route as ApiPublicClientErrorRouteImport } from './routes/api/public/client-error'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
 
 const IndexRoute = IndexRouteImport.update({
@@ -125,6 +126,11 @@ const AdminPedidosOrderIdRoute = AdminPedidosOrderIdRouteImport.update({
   path: '/pedidos/$orderId',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicClientErrorRoute = ApiPublicClientErrorRouteImport.update({
+  id: '/api/public/client-error',
+  path: '/api/public/client-error',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   id: '/api/public/test-route',
   path: '/api/public/test-route',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/pedidos/$orderId': typeof AdminPedidosOrderIdRoute
+  '/api/public/client-error': typeof ApiPublicClientErrorRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRoutesByTo {
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/produto/$id': typeof ProdutoIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/pedidos/$orderId': typeof AdminPedidosOrderIdRoute
+  '/api/public/client-error': typeof ApiPublicClientErrorRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRoutesById {
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/pedidos_/$orderId': typeof AdminPedidosOrderIdRoute
+  '/api/public/client-error': typeof ApiPublicClientErrorRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
 }
 export interface FileRouteTypes {
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/produto/$id'
     | '/admin/'
     | '/admin/pedidos/$orderId'
+    | '/api/public/client-error'
     | '/api/public/test-route'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/produto/$id'
     | '/admin'
     | '/admin/pedidos/$orderId'
+    | '/api/public/client-error'
     | '/api/public/test-route'
   id:
     | '__root__'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/produto/$id'
     | '/admin/'
     | '/admin/pedidos_/$orderId'
+    | '/api/public/client-error'
     | '/api/public/test-route'
   fileRoutesById: FileRoutesById
 }
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PedidoTokenRoute: typeof PedidoTokenRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
+  ApiPublicClientErrorRoute: typeof ApiPublicClientErrorRoute
   ApiPublicTestRouteRoute: typeof ApiPublicTestRouteRoute
 }
 
@@ -413,6 +426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPedidosOrderIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/client-error': {
+      id: '/api/public/client-error'
+      path: '/api/public/client-error'
+      fullPath: '/api/public/client-error'
+      preLoaderRoute: typeof ApiPublicClientErrorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/test-route': {
       id: '/api/public/test-route'
       path: '/api/public/test-route'
@@ -461,6 +481,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PedidoTokenRoute: PedidoTokenRoute,
   ProdutoIdRoute: ProdutoIdRoute,
+  ApiPublicClientErrorRoute: ApiPublicClientErrorRoute,
   ApiPublicTestRouteRoute: ApiPublicTestRouteRoute,
 }
 export const routeTree = rootRouteImport

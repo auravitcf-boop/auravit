@@ -1,3 +1,4 @@
+import "@/lib/storage-fallback";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -13,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { errorCode, sendClientError } from "../lib/client-error-beacon";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { AlertProvider } from "@/components/ui/AlertProvider";
 import { useAuth } from "@/hooks/useAuth";
@@ -62,9 +64,41 @@ if (typeof window !== "undefined") {
     event.preventDefault();
     reloadOnce();
   });
+  window.addEventListener("error", (event) => {
+    sendClientError(event.error ?? event.message, "onerror");
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    sendClientError(event.reason, "unhandledrejection");
+  });
   window.setTimeout(() => {
     try { sessionStorage.removeItem(STALE_RELOAD_KEY); } catch {}
   }, 10000);
+}
+
+async function clearSiteDataAndReload() {
+  try {
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      const keys: string[] = [];
+      for (let i = 0; i < store.length; i++) {
+        const k = store.key(i);
+        if (k && (k.startsWith("auravit:") || k.startsWith("sb-"))) keys.push(k);
+      }
+      keys.forEach((k) => store.removeItem(k));
+    }
+  } catch { /* storage blocked */ }
+  try {
+    if ("caches" in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map((n) => caches.delete(n)));
+    }
+  } catch { /* noop */ }
+  try {
+    if (navigator.serviceWorker) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+  } catch { /* noop */ }
+  window.location.reload();
 }
 
 function ErrorComponent({ error }: ErrorComponentProps) {
@@ -73,8 +107,11 @@ function ErrorComponent({ error }: ErrorComponentProps) {
   useEffect(() => {
     console.error("[root-error]", window.location.pathname, error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    sendClientError(error, "error_boundary");
     if (isStaleChunkError(error)) reloadOnce();
   }, [error]);
+
+  const detail = String((error as Error)?.message ?? error ?? "").slice(0, 160);
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
@@ -100,6 +137,18 @@ function ErrorComponent({ error }: ErrorComponentProps) {
             Início
           </a>
         </div>
+        <button
+          type="button"
+          onClick={() => { void clearSiteDataAndReload(); }}
+          className="mt-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Limpar e recarregar
+        </button>
+        {detail && (
+          <p className="mt-5 break-words rounded-lg bg-muted px-3 py-2 text-left font-mono text-[11px] leading-snug text-muted-foreground">
+            Detalhe ({errorCode(error)}): {detail}
+          </p>
+        )}
       </div>
     </div>
   );
