@@ -18,7 +18,7 @@ import { useOrderOperationMutations } from "@/hooks/useDb";
 function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
   const { markPayment } = useOrderOperationMutations();
   return (
-    <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 p-3">
+    <label className={cn("flex cursor-pointer items-center gap-3 rounded-[20px] border p-4", paid ? "border-success/40 bg-success/10" : "border-border/60 bg-muted/40")}>
       <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", paid ? "bg-success text-background" : "bg-muted text-muted-foreground")}>
         <Check className="h-4 w-4" />
       </span>
