@@ -136,7 +136,8 @@ function CheckoutPage() {
 
   // Persistência dos dados do comprador
   useEffect(() => {
-    const saved = localStorage.getItem("auravit:checkout:buyer");
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("auravit:checkout:buyer"); } catch { /* blocked */ }
     if (saved) {
       try {
         const data = JSON.parse(saved);
@@ -160,7 +161,7 @@ function CheckoutPage() {
 
   useEffect(() => {
     const data = { name, email, phone, cpf, cep, street, number, complement, reference, district, city, uf };
-    localStorage.setItem("auravit:checkout:buyer", JSON.stringify(data));
+    try { localStorage.setItem("auravit:checkout:buyer", JSON.stringify(data)); } catch { /* blocked */ }
   }, [name, email, phone, cpf, cep, street, number, complement, reference, district, city, uf]);
 
   useEffect(() => {
