@@ -150,7 +150,7 @@ function formatDeliveryLabel(iso: string): string {
 
 export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const navigate = useNavigate();
-  const { data: orders = [] } = useOrders();
+  const { data: orders = [], isFetched: ordersFetched } = useOrders();
   const { data: products = [] } = useProducts();
   const { data: clients = [] } = useClients();
   const { data: appSettings } = useAppSettings();
@@ -302,6 +302,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       {selectedId ? (
         <OrderDetailView
           order={orders.find((o) => o.id === selectedId) ?? null}
+          loading={!ordersFetched || orders.length === 0}
           orders={[...orders].sort((a, b) => b.createdAt - a.createdAt)}
           settings={appSettings}
           onEdit={setEditing}

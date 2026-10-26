@@ -71,9 +71,10 @@ function Row({ icon: Icon, children }: { icon: typeof User; children: React.Reac
 }
 
 export function OrderDetailView({
-  order, orders, settings, onEdit, onDelete,
+  order, orders, settings, onEdit, onDelete, loading = false,
 }: {
   order: Order | null;
+  loading?: boolean;
   orders: Order[];
   settings: unknown;
   onEdit: (o: Order) => void;
@@ -148,8 +149,12 @@ export function OrderDetailView({
       <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         {list}
         <div className="glass-surface flex min-h-64 flex-col items-center justify-center gap-3 rounded-[24px] p-8 text-center">
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Carregando pedido…</p>
+          ) : (<>
           <p className="text-sm text-muted-foreground">Pedido não encontrado.</p>
           <Link to="/admin/pedidos" className="text-sm font-semibold text-primary">Voltar para pedidos</Link>
+          </>)}
         </div>
       </div>
     );

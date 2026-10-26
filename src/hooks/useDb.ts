@@ -128,7 +128,21 @@ export function useClientMutations() {
 
 // -------- Orders --------
 export function useOrders() {
-  return useQuery({ queryKey: ["orders"], queryFn: listOrders, staleTime: 15_000 });
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ["orders"],
+    queryFn: async () => {
+      const fresh = await listOrders();
+      const cached = qc.getQueryData<Order[]>(["orders"]);
+      // An empty answer right after having orders means the session was not
+      // attached yet; keep showing the list and retry instead of blanking it.
+      if (fresh.length === 0 && cached && cached.length > 0) throw new Error("empty-orders-refetch");
+      return fresh;
+    },
+    staleTime: 15_000,
+    retry: 3,
+    retryDelay: 800,
+  });
 }
 export function useOrderMutations() {
   const qc = useQueryClient();
@@ -250,7 +264,14 @@ export function useOrderOperationMutations() {
     }),
     markPayment: useMutation({
       mutationFn: ({ id, received, method }: { id: string; received: boolean; method?: PaymentMethod | null }) => markOrderPayment(id, received, method),
-      onSuccess: invalidate,
+      onMutate: async ({ id, received }) => {
+        await qc.cancelQueries({ queryKey: ["orders"] });
+        const prev = qc.getQueryData<Order[]>(["orders"]);
+        qc.setQueryData<Order[]>(["orders"], (cur) => cur?.map((o) => (o.id === id ? { ...o, paymentReceived: received } : o)));
+        return { prev };
+      },
+      onError: (_e, _v, ctx) => { if (ctx?.prev) qc.setQueryData(["orders"], ctx.prev); },
+      onSettled: () => { setTimeout(() => void qc.invalidateQueries({ queryKey: ["orders"] }), 600); },
     }),
   };
 }
