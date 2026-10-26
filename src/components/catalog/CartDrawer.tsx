@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { cartStorage } from "@/services/storage";
-import { parseCartKey, type Product } from "@/types";
+import { effectivePrice, parseCartKey, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/useDb";

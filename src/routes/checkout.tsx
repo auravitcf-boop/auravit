@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/select";
 
 import { cartStorage } from "@/services/storage";
-import { parseCartKey, type Product } from "@/types";
+import { effectivePrice, parseCartKey, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { useProducts, useMyClient, useMyClientMutations, useDeliveryRules, useAppSettings, useCarrierFee } from "@/hooks/useDb";

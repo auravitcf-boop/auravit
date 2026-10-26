@@ -8,7 +8,7 @@ const CartDrawer = lazy(() =>
   import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })),
 );
 import { cartStorage } from "@/services/storage";
-import { cartKey, hasAmpouleVariant } from "@/types";
+import { cartKey, effectivePrice, hasAmpouleVariant } from "@/types";
 import { brl } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
 import { useCartCount } from "@/hooks/useCart";
