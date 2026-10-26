@@ -18,3 +18,5 @@
 - Order profit uses cost snapshotted on each order item at creation (`order_items.unit_cost`/`unit_shipping_cost` via trigger), because later product cost edits must not change past profit.
 - Promotional price lives in `products.promo_price`/`ampoule_promo_price`; storefront and server price enforcement use `effectivePrice`, keeping the regular price as the "De" value.
 - Coupon min-subtotal and delivery-scope rules are enforced both in checkout (`couponEligibility`) and in the `enforce_coupon_rules` order trigger, so they cannot be bypassed.
+- Import `@/lib/storage-fallback` first in `router.tsx`/`__root.tsx` and wrap app `localStorage` access in try/catch, because browsers with site data blocked throw on storage access and the generated auth client would otherwise crash every page.
+- Client crashes are beaconed (PII-free) to `/api/public/client-error` and logged server-side, so device-specific errors we cannot reproduce stay diagnosable.
