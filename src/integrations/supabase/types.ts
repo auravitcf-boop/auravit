@@ -1329,6 +1329,7 @@ export type Database = {
         Args: { p_items: Json; p_order: Json }
         Returns: string
       }
+      format_person_name: { Args: { _n: string }; Returns: string }
       get_carrier_fee: { Args: never; Returns: number }
       get_order_by_token: { Args: { _token: string }; Returns: Json }
       get_route_by_token: {
