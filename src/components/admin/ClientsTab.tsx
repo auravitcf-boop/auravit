@@ -162,8 +162,6 @@ export function ClientsTab() {
   };
 
 
-  const save = () => {};
-  };
 
 
   const confirmDelete = async () => {
