@@ -13,13 +13,13 @@ import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { OrderStatusPicker } from "../OrderStatusPicker";
 import { Switch } from "@/components/ui/switch";
-import { useOrderOps } from "@/hooks/useDb";
+import { useOrderOperationMutations } from "@/hooks/useDb";
 
 function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
-  const { markPayment } = useOrderOps();
+  const { markPayment } = useOrderOperationMutations();
   return (
     <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 p-3">
-      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", paid ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground")}>
+      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", paid ? "bg-success text-background" : "bg-muted text-muted-foreground")}>
         <Check className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
