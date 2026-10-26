@@ -12,6 +12,28 @@ import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { OrderStatusPicker } from "../OrderStatusPicker";
+import { Switch } from "@/components/ui/switch";
+import { useOrderOps } from "@/hooks/useDb";
+
+function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
+  const { markPayment } = useOrderOps();
+  return (
+    <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 p-3">
+      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", paid ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground")}>
+        <Check className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-foreground">Pedido já pago</span>
+        <span className="block text-xs text-muted-foreground">O entregador não verá o valor nem a cobrança</span>
+      </span>
+      <Switch checked={paid} disabled={markPayment.isPending}
+        onCheckedChange={(v) => markPayment.mutate({ id: orderId, received: v }, {
+          onSuccess: () => toast.success(v ? "Marcado como pago" : "Marcado como não pago"),
+          onError: () => toast.error("Não foi possível salvar"),
+        })} />
+    </label>
+  );
+}
 
 export { orderCode } from "@/utils/format";
 export const initials = (name: string) =>
@@ -241,6 +263,7 @@ export function OrderDetailView({
               {o.paymentReceived && <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">Pago</span>}
             </span>
           </div>
+          <PaidToggle orderId={o.id} paid={!!o.paymentReceived} />
           {credit?.isValid && (
             <div className="mt-2 flex justify-between text-sm"><span className="text-muted-foreground">Valor a cobrar</span>
               <span className="num text-right text-foreground">{brl(credit.charge)}{(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}</span>
