@@ -99,6 +99,13 @@
       "when": 1792977222139,
       "tag": "0013_coupon_rules_promo_price_cost_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792979427445,
+      "tag": "0014_delivery_base_admin_only",
+      "breakpoints": true
     }
   ]
 }
