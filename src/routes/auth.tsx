@@ -9,6 +9,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Entrar — Auravit" },
       { name: "description", content: "Acesse sua conta Auravit para acompanhar pedidos e favoritos." },
+      { property: "og:title", content: "Entrar — Auravit" },
+      { property: "og:description", content: "Acesse sua conta Auravit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
     links: [{ rel: "canonical", href: "https://sunny-loops-hub.lovable.app/auth" }],

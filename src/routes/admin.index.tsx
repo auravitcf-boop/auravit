@@ -5,6 +5,15 @@ import { RefreshCw } from "lucide-react";
 const DashboardTab = lazy(() => import("@/components/admin/DashboardTab").then((m) => ({ default: m.DashboardTab })));
 
 export const Route = createFileRoute("/admin/")({
+  head: () => ({ meta: [
+    { title: "Dashboard — Auravit" },
+    { name: "description", content: "Visão geral dos pedidos e resultados Auravit." },
+    { property: "og:title", content: "Dashboard — Auravit" },
+    { property: "og:description", content: "Visão geral dos pedidos e resultados Auravit." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   loader: async () => {
     await import("@/components/admin/DashboardTab");
   },
