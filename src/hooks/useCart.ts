@@ -17,7 +17,12 @@ let cachedRaw = "";
 
 function getSnapshot(): Record<string, number> {
   if (typeof window === "undefined") return cachedSnapshot;
-  const raw = window.localStorage.getItem("auravit:cart") ?? "";
+  let raw = "";
+  try {
+    raw = window.localStorage.getItem("auravit:cart") ?? "";
+  } catch {
+    return cachedSnapshot;
+  }
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     cachedSnapshot = cartStorage.get();

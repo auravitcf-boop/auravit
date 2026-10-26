@@ -18,8 +18,16 @@ function read<T>(key: string, fallback: T): T {
 
 function write<T>(key: string, value: T) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(key, JSON.stringify(value));
-  window.dispatchEvent(new CustomEvent(`auravit:${key}`));
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage blocked or full — keep working without persistence */
+  }
+  try {
+    window.dispatchEvent(new CustomEvent(`auravit:${key}`));
+  } catch {
+    /* noop */
+  }
 }
 
 function sanitizeCart(raw: unknown): Record<string, number> {
