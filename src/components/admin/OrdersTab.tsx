@@ -1,3 +1,4 @@
+import { ClientSearchResults } from "./ClientSearchResults";
 import { splitCardPix } from "@/utils/split-payment";
 import { orderDisplayName } from "@/utils/format";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
