@@ -698,6 +698,7 @@ function OrderFormDialog({
     setComplement(""); setReference(""); setNeighborhood(""); setCity(""); setState("");
   };
 
+  const [quickEdit, setQuickEdit] = useState<Client | null>(null);
   const pickClient = (id: string) => {
     const client = clients.find((candidate) => candidate.id === id);
     if (client) fillFromClient(client);
@@ -946,7 +947,7 @@ function OrderFormDialog({
                           />
                           
                           {q.trim().length > 0 && !clientId && (
-                            <ClientSearchResults clients={clients} q={q} onPick={(c) => { pickClient(c.id); setQ(""); }} />
+                            <ClientSearchResults clients={clients} q={q} onPick={(c) => { pickClient(c.id); setQ(""); }} onEdit={(c) => setQuickEdit(c)} />
                           )}
                         </div>
 
@@ -954,7 +955,8 @@ function OrderFormDialog({
                           <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
                             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary text-lg font-bold text-foreground">{initials(clientName)}</span>
                             <div className="min-w-0 flex-1">
-                              <div className="break-words text-base font-bold text-foreground">{clientName}</div>
+                              <div className="flex items-start gap-1.5"><div className="break-words text-base font-bold text-foreground">{clientName}</div>
+                                <button type="button" aria-label="Editar cliente" onClick={() => { const c = clients.find((x) => x.id === clientId); if (c) setQuickEdit(c); }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"><Pencil className="h-3.5 w-3.5" /></button></div>
                               {cpf && <div className="break-words text-xs text-muted-foreground">CPF {cpf}</div>}
                               {(() => { const c = clients.find((x) => x.id === clientId); return c?.createdAt ? <div className="text-xs text-muted-foreground">Cliente desde {new Date(c.createdAt).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })}</div> : null; })()}
                             </div>
