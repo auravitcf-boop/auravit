@@ -21,3 +21,20 @@ describe("resolveCarrierFee", () => {
   it("sem valor da cidade usa transportadora R$ 50", () => expect(resolveCarrierFee(null, 50)).toBe(50));
   it("sem transportadora = a consultar", () => expect(resolveCarrierFee(null, null)).toBeNull());
 });
+
+import { couponEligibility } from "./coupon";
+describe("couponEligibility", () => {
+  it("bloqueia abaixo do mínimo de R$ 500", () => {
+    expect(couponEligibility(499.99, "standard", { minSubtotal: 500 })).toMatch(/a partir de/);
+  });
+  it("aceita exatamente R$ 500", () => {
+    expect(couponEligibility(500, "standard", { minSubtotal: 500 })).toBeNull();
+  });
+  it("só transportadora recusa motoboy", () => {
+    expect(couponEligibility(900, "motoboy", { deliveryScope: "carrier" })).toMatch(/transportadora/);
+    expect(couponEligibility(900, "standard", { deliveryScope: "carrier" })).toBeNull();
+  });
+  it("sem regra aceita qualquer pedido", () => {
+    expect(couponEligibility(10, "motoboy", { minSubtotal: null, deliveryScope: "any" })).toBeNull();
+  });
+});
