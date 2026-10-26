@@ -1,4 +1,4 @@
-import "@/lib/storage-fallback";
+import { STORAGE_GUARD_SCRIPT } from "@/lib/storage-fallback";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -191,6 +191,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
     scripts: [
+      { children: STORAGE_GUARD_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({
