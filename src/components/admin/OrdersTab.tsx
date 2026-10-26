@@ -983,21 +983,21 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-secondary/40 p-4">
+                          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
                             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary text-lg font-bold text-foreground">{initials(clientName)}</span>
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-base font-bold text-foreground">{clientName}</div>
-                              {cpf && <div className="text-xs text-muted-foreground">CPF {cpf}</div>}
+                              <div className="break-words text-base font-bold text-foreground">{clientName}</div>
+                              {cpf && <div className="break-words text-xs text-muted-foreground">CPF {cpf}</div>}
                               {(() => { const c = clients.find((x) => x.id === clientId); return c?.createdAt ? <div className="text-xs text-muted-foreground">Cliente desde {new Date(c.createdAt).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })}</div> : null; })()}
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Phone className="h-4 w-4 text-muted-foreground" />
+                            <div className="col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1">
+                              <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
                               <div>
                                 <div className="num text-sm font-bold text-foreground">{maskPhone(clientPhone)}</div>
                                 <div className="text-[11px] text-muted-foreground">WhatsApp</div>
                               </div>
                             </div>
-                            <Button variant="outline" onClick={clearSelectedClient} className="rounded-xl border-border">Alterar cliente <ChevronRight className="ml-1 h-4 w-4" /></Button>
+                            <Button variant="outline" onClick={clearSelectedClient} className="col-span-2 h-11 w-full rounded-xl border-border sm:w-auto">Alterar cliente <ChevronRight className="ml-1 h-4 w-4" /></Button>
                           </div>
                         ) : null}
                       </div>
@@ -1020,7 +1020,7 @@ function OrderFormDialog({
                   <div className="min-w-0 space-y-6">
                     <Section title="Entrega">
                       <div className="space-y-6">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                           <button type="button" onClick={() => setDeliveryType("motoboy")} className={cn("relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all", deliveryType === "motoboy" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
                             {deliveryType === "motoboy" && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4" /></span>}
                             <Bike className={cn("mb-2 h-8 w-8", deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground")} />
