@@ -1,4 +1,4 @@
-import "@/lib/storage-fallback";
+import { STORAGE_GUARD_SCRIPT } from "@/lib/storage-fallback";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
