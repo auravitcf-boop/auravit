@@ -1,7 +1,7 @@
 import { ClientEditDialog } from "./ClientEditDialog";
 import { ClientSearchResults } from "./ClientSearchResults";
 import { orderDisplayName, waLink } from "@/utils/format";
-import { MessageCircle as MessageCircle, MapPin as MapPin } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { 
