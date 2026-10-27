@@ -227,7 +227,7 @@ export function OrderDetailView({
           {[
             { icon: Wallet, label: "Total", value: brl(o.total), tone: "bg-primary/15 text-primary" },
             { icon: CreditCard, label: "Pagamento", value: payLabel, extra: o.paymentReceived ? "Pago" : undefined, tone: "bg-success/15 text-success" },
-            { icon: CalendarDays, label: "Data", value: formatDate(o.createdAt), tone: "bg-primary/15 text-primary" },
+            { icon: CalendarDays, label: "Data", value: new Date(o.createdAt).toLocaleDateString("pt-BR"), tone: "bg-primary/15 text-primary" },
           ].map((k) => (
             <div key={k.label} className="glass-surface flex items-center gap-3 rounded-[20px] p-4">
               <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full", k.tone)}><k.icon className="h-5 w-5" /></span>
