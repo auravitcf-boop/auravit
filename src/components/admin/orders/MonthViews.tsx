@@ -20,7 +20,7 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold capitalize">{label}</span>
+            <span className="text-sm font-semibold capitalize">{label.replace(/\s+de\s+/i, " ")}</span>
             <span className="rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[10px] font-bold">Mês atual</span>
           </div>
           <p className="num mt-1 font-display text-4xl font-bold leading-tight">{brl(total)}</p>
