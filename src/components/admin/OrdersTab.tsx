@@ -1,6 +1,7 @@
 import { ClientEditDialog } from "./ClientEditDialog";
 import { ClientSearchResults } from "./ClientSearchResults";
-import { orderDisplayName } from "@/utils/format";
+import { orderDisplayName, waLink } from "@/utils/format";
+import { MessageCircle as MessageCircle, MapPin as MapPin } from "lucide-react";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { 
@@ -284,8 +285,9 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   };
   const Actions = ({ o }: { o: Order }) => (
     <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-      <WhatsAppButton phone={o.clientPhone} className="h-8 w-8 rounded-full border-transparent p-0 text-muted-foreground hover:bg-secondary hover:text-foreground" />
-      <OrderMessageDropdown order={o} />
+      <OrderMessageDropdown order={o} trigger={
+        <button className={iconBtn} title="Mensagens prontas (WhatsApp)"><MessageCircle className="h-4 w-4" /></button>
+      } />
       {o.secureToken ? (
         <button onClick={() => void copyLink(o)} className={iconBtn} title="Copiar link do pedido"><Link className="h-4 w-4" /></button>
       ) : (
@@ -355,7 +357,25 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                       <div className="shrink-0" onClick={(e) => e.stopPropagation()}><OrderStatusPicker orderId={o.id} status={o.status} /></div>
                     </div>
                     <p className="mt-2 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
-                    <p className="truncate text-xs text-muted-foreground">{s.qty} {s.qty === 1 ? "produto" : "produtos"}{s.names ? ` · ${s.names}` : ""}</p>
+                    {(o.clientPhone || o.deliveryCity) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {o.clientPhone && (() => {
+                          const href = waLink(o.clientPhone);
+                          const cls = "num inline-flex max-w-full items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold text-success";
+                          return href ? (
+                            <a href={href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className={cn(cls, "hover:bg-success/20")} title="Abrir no WhatsApp">
+                              <MessageCircle className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{maskPhone(o.clientPhone)}</span>
+                            </a>
+                          ) : <span className={cls}><MessageCircle className="h-3.5 w-3.5 shrink-0" />{o.clientPhone}</span>;
+                        })()}
+                        {o.deliveryCity && (
+                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                            <MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{o.deliveryCity}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <p className="mt-2 truncate text-xs text-muted-foreground">{s.qty} {s.qty === 1 ? "produto" : "produtos"}{s.names ? ` · ${s.names}` : ""}</p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
                       <p className="num text-base font-bold text-foreground">{brl(o.total)}</p>
                       <Actions o={o} />
