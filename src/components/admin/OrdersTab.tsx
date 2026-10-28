@@ -1047,9 +1047,24 @@ function OrderFormDialog({
     try {
       if (createViaLink && mode === "create") {
         await onSubmit({
-          clientId: null,
-          clientName: "",
-          clientPhone: "",
+          // Com cliente escolhido, o link já vai pré-preenchido e o cliente pode corrigir os dados.
+          clientId: clientId ?? null,
+          clientName: clientId ? clientName.trim() : "",
+          clientPhone: clientId ? digitsOnly(clientPhone) : "",
+          ...(clientId
+            ? {
+                clientEmail: (email || "").trim(),
+                clientCpf: digitsOnly(cpf || ""),
+                deliveryCep: digitsOnly(cep || ""),
+                deliveryStreet: (street || "").trim(),
+                deliveryNumber: (number || "").trim(),
+                deliveryComplement: (complement || "").trim(),
+                deliveryNeighborhood: (neighborhood || "").trim(),
+                deliveryCity: (city || "").trim(),
+                deliveryState: (state || "").trim(),
+                deliveryReference: (reference || "").trim(),
+              }
+            : {}),
           items: items.map(({ _key, ...rest }) => rest),
           discountType: dt,
           discountValue: dv,
@@ -1198,11 +1213,13 @@ function OrderFormDialog({
                     <Section title="Cliente">
                       {createViaLink && (
                         <div className="rounded-lg bg-primary/10 p-4 text-xs leading-relaxed text-primary border border-primary/20">
-                          <strong>Pedido por link:</strong> o cliente preenche nome, WhatsApp e endereço ao abrir o
-                          link.
+                          <strong>Pedido por link:</strong>{" "}
+                          {clientId
+                            ? `o link vai pré-preenchido com os dados de ${clientName}. O cliente pode corrigir o que estiver errado.`
+                            : "o cliente preenche nome, WhatsApp e endereço ao abrir o link. Escolha um cliente abaixo para pré-preencher."}
                         </div>
                       )}
-                      <div className={createViaLink ? "hidden" : "space-y-4"}>
+                      <div className="space-y-4">
                         <div className="relative">
                           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
                           <Input
