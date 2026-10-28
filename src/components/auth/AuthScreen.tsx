@@ -112,7 +112,7 @@ export function AuthScreen({ initialMode, redirectOnLogin = true }: { initialMod
     const primaryBtn = "auth-btn auth-btn-shine brand-cta inline-flex h-14 w-full items-center justify-center gap-2 rounded-full text-base font-bold shadow-lg shadow-primary/30 disabled:opacity-60";
     return (
       <main className="relative min-h-[100dvh] overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="auth-blob absolute -left-16 top-10 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
           <div className="auth-blob absolute -right-20 top-48 h-64 w-64 rounded-full bg-primary-glow/25 blur-3xl" style={{ animationDelay: "-4s" }} />
           <div className="auth-blob absolute bottom-0 left-1/3 h-48 w-48 rounded-full bg-primary/10 blur-3xl" style={{ animationDelay: "-8s" }} />
