@@ -1,60 +1,25 @@
-import { useState } from "react";
 import { Contact, BadgeCheck } from "lucide-react";
-import { toast } from "sonner";
-import { setClientGoogleContact } from "@/services/db";
 import type { Client } from "@/types";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-function buildGoogleContactsUrl(client: Client) {
-  if (client.googleContactId) {
-    return `https://contacts.google.com/person/${encodeURIComponent(client.googleContactId)}`;
-  }
-  const params = new URLSearchParams();
-  if (client.name) params.set("name", client.name);
-  if (client.whatsapp) params.set("phone", client.whatsapp);
-  return `https://contacts.google.com/new?${params.toString()}`;
-}
-
-export function GoogleContactButton({
-  client,
-  onChanged,
-}: {
-  client: Client;
-  onChanged?: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const saved = Boolean(client.googleSyncedAt);
+// A marcação é automática: o banco sincroniza o cliente com o Google Contatos
+// e grava google_contact_id / last_google_sync_at. Não há marcação manual.
+export function GoogleContactButton({ client }: { client: Client; onChanged?: () => void }) {
+  const saved = Boolean(client.googleContactId);
 
   const label = saved
-    ? `Salvo no Google Contatos em ${new Date(client.googleSyncedAt!).toLocaleDateString("pt-BR")}`
-    : "Salvar no Google Contatos";
+    ? client.googleSyncedAt
+      ? `Salvo no Google Contatos (atualizado em ${new Date(client.googleSyncedAt).toLocaleDateString("pt-BR")})`
+      : "Salvo no Google Contatos"
+    : "Aguardando sincronização com o Google Contatos";
 
   const handleOpen = () => {
-    window.open(buildGoogleContactsUrl(client), "_blank", "noopener,noreferrer");
-  };
-
-  const handleToggle = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    try {
-      setBusy(true);
-      if (saved) {
-        await setClientGoogleContact(client.id, null);
-        toast.success("Marcação removida");
-      } else {
-        await setClientGoogleContact(client.id, Date.now());
-        toast.success("Cliente marcado como salvo no Google Contatos");
-      }
-      onChanged?.();
-    } catch (err: any) {
-      toast.error(err?.message ?? "Falha ao alterar marcação");
-    } finally {
-      setBusy(false);
-    }
+    if (!client.googleContactId) return;
+    window.open(
+      `https://contacts.google.com/person/${encodeURIComponent(client.googleContactId.replace(/^people\//, ""))}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   return (
@@ -63,24 +28,21 @@ export function GoogleContactButton({
         <TooltipTrigger asChild>
           <button
             type="button"
-            disabled={busy}
             onClick={handleOpen}
-            onContextMenu={handleToggle}
+            aria-disabled={!saved}
             aria-label={label}
-            className={`relative rounded-lg p-2 transition disabled:opacity-50 hover:bg-accent ${
-              saved ? "text-primary" : "text-muted-foreground hover:text-foreground"
+            className={`relative rounded-lg p-2 transition hover:bg-accent ${
+              saved ? "text-primary" : "cursor-default text-muted-foreground opacity-60"
             }`}
           >
             <Contact className="h-4 w-4" />
-            {saved && (
-              <BadgeCheck className="absolute -bottom-0.5 -right-0.5 h-3 w-3 text-primary" />
-            )}
+            {saved && <BadgeCheck className="absolute -bottom-0.5 -right-0.5 h-3 w-3 text-primary" />}
           </button>
         </TooltipTrigger>
         <TooltipContent side="top">
           {label}
           <span className="block text-[10px] opacity-70">
-            Clique para abrir no Google Contatos. Clique direito para marcar/desmarcar.
+            {saved ? "Clique para abrir no Google Contatos." : "A sincronização é automática e leva até 2 minutos."}
           </span>
         </TooltipContent>
       </Tooltip>
