@@ -46,7 +46,9 @@ import {
   computeLineTotal,
   computeOrderProfit,
   computeOrderTotals,
+  effectivePrice,
   hasAmpouleVariant,
+  promoSavings,
   ORDER_STATUS_LABEL,
 } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
@@ -933,12 +935,18 @@ function OrderFormDialog({
     const p = products.find((x) => x.id === productId);
     if (!p) return;
     const isAmpoule = variant === "unit" && hasAmpouleVariant(p);
-    const price = isAmpoule ? p.ampoulePrice! : p.price;
+    // Mesmo preço do checkout: promocional quando preenchido e menor que a venda.
+    // O preço cheio fica guardado para mostrar o desconto no resumo.
+    const listPrice = isAmpoule ? p.ampoulePrice! : p.price;
+    const price = isAmpoule
+      ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice)
+      : effectivePrice(p.price, p.promoPrice);
     const item: DraftItem = {
       _key: `${productId}-${variant}-${Date.now()}`,
       productId,
       name: isAmpoule ? `${p.name} · Ampola` : `${p.name} · Caixa`,
       price,
+      listPrice: listPrice > price ? listPrice : undefined,
       quantity: 1,
       variant,
       dosesPerUnit: p.dosesPerUnit,
@@ -1589,16 +1597,20 @@ function OrderFormDialog({
                   <div className="space-y-1.5 border-t border-primary-foreground/20 pt-3 text-sm">
                     <div className="flex justify-between text-primary-foreground/80">
                       <span>Subtotal</span>
-                      <span className="num font-semibold text-primary-foreground">{brl(totals.subtotal)}</span>
+                      <span className="num font-semibold text-primary-foreground">
+                        {brl(totals.subtotal + promoSavings(items))}
+                      </span>
                     </div>
                     <div className="flex justify-between text-primary-foreground/80">
                       <span>Frete ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
                       <span className="num font-semibold text-primary-foreground">{brl(deliveryFee)}</span>
                     </div>
-                    {totals.discountAmount > 0 && (
+                    {promoSavings(items) + totals.discountAmount > 0 && (
                       <div className="flex justify-between text-primary-foreground/80">
                         <span>Desconto</span>
-                        <span className="num font-semibold text-primary-foreground">-{brl(totals.discountAmount)}</span>
+                        <span className="num font-semibold text-primary-foreground">
+                          -{brl(promoSavings(items) + totals.discountAmount)}
+                        </span>
                       </div>
                     )}
                   </div>
