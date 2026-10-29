@@ -53,8 +53,6 @@ export type Client = {
   googleSyncedAt?: number | null;
 };
 
-
-
 export type DiscountType = "none" | "amount" | "percent";
 
 export type OrderItem = {
@@ -62,6 +60,8 @@ export type OrderItem = {
   productId?: string;
   name: string;
   price: number;
+  /** Preço cheio (venda sem promoção) quando maior que price; o banco preenche em order_items.list_price. */
+  listPrice?: number;
   quantity: number;
   dosesPerUnit: number;
   weeksPerDose: number;
@@ -82,14 +82,7 @@ export type OrderStatusHistory = {
   createdAt: number;
 };
 
-export type OrderStatus =
-  | "pending"
-  | "waiting_client"
-  | "confirmed"
-  | "delivering"
-  | "delivered"
-  | "cancelled";
-
+export type OrderStatus = "pending" | "waiting_client" | "confirmed" | "delivering" | "delivered" | "cancelled";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
@@ -101,12 +94,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 /** Fluxo padrão que o admin percorre em pedidos vindos do catálogo. */
-export const ORDER_STATUS_FLOW: OrderStatus[] = [
-  "confirmed",
-  "delivering",
-  "delivered",
-];
-
+export const ORDER_STATUS_FLOW: OrderStatus[] = ["confirmed", "delivering", "delivered"];
 
 export type Order = {
   id: string;
@@ -145,7 +133,7 @@ export type Order = {
   statusHistory?: OrderStatusHistory[];
   whatsapp_template?: string | null;
   secureToken?: string;
-  origin?: 'site' | 'link';
+  origin?: "site" | "link";
 };
 
 export type Deliverer = {
@@ -156,7 +144,6 @@ export type Deliverer = {
   userId?: string | null;
   createdAt: number;
 };
-
 
 export type PaymentMethod = "pix" | "cartao" | "dinheiro";
 
@@ -218,7 +205,9 @@ export function parseCartKey(key: string): { productId: string; variant: "unit" 
   return { productId: key, variant: "unit" };
 }
 
-export function computeLineTotal(item: Pick<OrderItem, "price" | "quantity" | "itemDiscountType" | "itemDiscountValue">) {
+export function computeLineTotal(
+  item: Pick<OrderItem, "price" | "quantity" | "itemDiscountType" | "itemDiscountValue">,
+) {
   const base = (item.price ?? 0) * (item.quantity ?? 0);
   const t = item.itemDiscountType ?? "none";
   const v = item.itemDiscountValue ?? 0;
@@ -238,8 +227,8 @@ export function computeOrderTotals(
     discountType === "amount"
       ? Math.min(subtotal, discountValue)
       : discountType === "percent"
-      ? subtotal * (discountValue / 100)
-      : 0;
+        ? subtotal * (discountValue / 100)
+        : 0;
   const fee = Math.max(0, Number(deliveryFee) || 0);
   const total = Math.max(0, subtotal - discountAmount) + fee;
   return { subtotal, discountAmount, deliveryFee: fee, total };
@@ -249,4 +238,9 @@ export function computeOrderTotals(
 export function effectivePrice(normal: number | undefined, promo: number | undefined) {
   const n = normal ?? 0;
   return promo != null && promo > 0 && promo < n ? promo : n;
+}
+
+/** Desconto de promoção dos itens: (preço cheio − preço cobrado) × quantidade. */
+export function promoSavings(items: Pick<OrderItem, "price" | "quantity" | "listPrice">[]) {
+  return items.reduce((s, it) => s + Math.max(0, (it.listPrice ?? it.price) - it.price) * (it.quantity ?? 0), 0);
 }
