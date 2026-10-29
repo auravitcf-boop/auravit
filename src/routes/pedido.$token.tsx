@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { getOrderByToken, confirmOrderLink } from "@/services/order-links";
 import type { Order, PaymentMethod } from "@/types";
+import { promoSavings } from "@/types";
 import { brl, orderCode, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
@@ -242,13 +243,17 @@ function OrderLinkPage() {
     }
   };
 
+  // Desconto de promoção dos itens (preço cheio − preço cobrado), somado ao desconto do pedido no resumo.
+  const promoOff = promoSavings(order.items);
   const stepIndex = STEPS.findIndex((s) => s.id === step);
   const currentStep = STEPS[stepIndex] ?? STEPS[STEPS.length - 1];
 
   const summaryRows = (
     <div className="space-y-3 text-sm">
-      <SummaryRow label="Subtotal" value={brl(order.subtotal)} />
-      {order.discountAmount > 0 && <SummaryRow label="Desconto" value={`-${brl(order.discountAmount)}`} muted />}
+      <SummaryRow label="Subtotal" value={brl(order.subtotal + promoOff)} />
+      {promoOff + order.discountAmount > 0 && (
+        <SummaryRow label="Desconto" value={`-${brl(promoOff + order.discountAmount)}`} muted />
+      )}
       {order.deliveryFee > 0 && <SummaryRow label="Frete" value={brl(order.deliveryFee)} />}
       <div className="border-t border-border pt-3">
         <div className="flex items-center justify-between">
@@ -755,9 +760,9 @@ function OrderLinkPage() {
                         </div>
                         <div className="my-5 border-t border-dashed border-border" />
                         <div className="space-y-2 text-sm">
-                          <SummaryRow label="Subtotal" value={brl(order.subtotal)} />
-                          {order.discountAmount > 0 && (
-                            <SummaryRow label="Desconto" value={`-${brl(order.discountAmount)}`} muted />
+                          <SummaryRow label="Subtotal" value={brl(order.subtotal + promoOff)} />
+                          {promoOff + order.discountAmount > 0 && (
+                            <SummaryRow label="Desconto" value={`-${brl(promoOff + order.discountAmount)}`} muted />
                           )}
                           <SummaryRow label="Frete" value={brl(order.deliveryFee || 0)} />
                         </div>
