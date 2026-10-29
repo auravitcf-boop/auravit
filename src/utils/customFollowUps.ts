@@ -10,6 +10,7 @@ export type CustomFollowUp = {
   createdAt: number;
 };
 
+// A coluna id de custom_follow_ups é uuid: um id fora desse formato faz o banco recusar o follow-up.
 export function newCustomFollowUpId() {
-  return `cf_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  return crypto.randomUUID();
 }
