@@ -909,7 +909,7 @@ function OrderFormDialog({
     if (client) fillFromClient(client);
   };
 
-  // Refined calculation logic for motoboy in admin
+  // Compara cidade e bairro sem diferenciar acentos e maiúsculas
   const normalizeText = (t: string) =>
     t
       .toLowerCase()
@@ -917,86 +917,17 @@ function OrderFormDialog({
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
 
-  const calculateMotoboyFee = useCallback(
-    async (cLat?: number, cLng?: number) => {
-      const normalizedCity = normalizeText(city);
-      const normalizedNeighborhood = normalizeText(neighborhood);
-      const fullAddressText = normalizeText(`${street} ${neighborhood} ${city}`);
-
-      if (!normalizedCity) return 0;
-
-      const activeRules = deliveryRules.filter((r) => r.isActive);
-
-      // 1. Priority: Specific Regional Overrides (Bairro/Região)
-      const regionalOverride = activeRules
-        .filter((r) => r.region)
-        .find((r) => {
-          const reg = normalizeText(r.region!);
-          if (normalizeText(r.city) !== normalizedCity) return false;
-          return (
-            normalizedNeighborhood === reg || normalizedNeighborhood.includes(reg) || fullAddressText.includes(reg)
-          );
-        });
-
-      if (regionalOverride) return regionalOverride.fee;
-
-      // 2. Distance-based Calculation (Base + KM * Distance)
-      let lat = cLat;
-      let lng = cLng;
-
-      if (!lat || !lng) {
-        // Try to geocode if no coordinates provided
-        try {
-          const address = `${street}, ${number || ""}, ${neighborhood}, ${city}, ${state}, Brasil`;
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
-          );
-          const data = await res.json();
-          if (data && data[0]) {
-            lat = Number(data[0].lat);
-            lng = Number(data[0].lon);
-          }
-        } catch (e) {
-          console.error("Geocoding error in admin:", e);
-        }
-      }
-
-      if (deliveryBase?.latitude && deliveryBase?.longitude && lat && lng) {
-        const R = 6371;
-        const dLat = ((lat - deliveryBase.latitude) * Math.PI) / 180;
-        const dLon = ((lng - deliveryBase.longitude) * Math.PI) / 180;
-        const a =
-          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos((deliveryBase.latitude * Math.PI) / 180) *
-            Math.cos((lat * Math.PI) / 180) *
-            Math.sin(dLon / 2) *
-            Math.sin(dLon / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        const distance = R * c;
-        const estimatedRoadDistance = distance * 1.3;
-        const calcFee = (deliveryBase.baseFee || 0) + estimatedRoadDistance * (deliveryBase.kmRate || 0);
-        return Math.round(Math.max(calcFee, deliveryBase.minFee || 0));
-      }
-
-      // 3. Fallback: Fixed City-wide Rule
-      const cityRule = activeRules.find((r) => normalizeText(r.city) === normalizedCity && !r.region);
-      if (cityRule) return cityRule.fee;
-
-      return 50; // Default fallback
-    },
-    [deliveryBase, deliveryRules, city, neighborhood, street, number, state],
-  );
-
-  useEffect(() => {
-    const handler = async (e: any) => {
-      const { lat, lng } = e.detail;
-      const fee = await calculateMotoboyFee(lat, lng);
-      setDeliveryFee(fee);
-      toast.success(`Taxa calculada: ${brl(fee)}`);
-    };
-    window.addEventListener("auravit:calculate-delivery", handler);
-    return () => window.removeEventListener("auravit:calculate-delivery", handler);
-  }, [calculateMotoboyFee]);
+  // Mesma regra do checkout (src/routes/checkout.tsx): regra do bairro na cidade, senão a regra geral da cidade.
+  const findMotoboyRule = () => {
+    const normalizedCity = normalizeText(city);
+    if (!normalizedCity) return null;
+    const cityRules = deliveryRules.filter((r) => r.isActive && normalizeText(r.city) === normalizedCity);
+    const normalizedDistrict = normalizeText(neighborhood);
+    const districtRule = normalizedDistrict
+      ? cityRules.find((r) => r.region && normalizeText(r.region) === normalizedDistrict)
+      : null;
+    return districtRule ?? cityRules.find((r) => !r.region) ?? null;
+  };
 
   const addProduct = (productId: string, variant: "unit" | "box") => {
     const p = products.find((x) => x.id === productId);
@@ -1429,35 +1360,16 @@ function OrderFormDialog({
                                   type="button"
                                   variant="outline"
                                   className="h-11 border-border bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
-                                  onClick={async () => {
-                                    if (!street || !city || !state)
-                                      return toast.error("Preencha o endereço para calcular");
-                                    const address = `${street}, ${number}, ${neighborhood}, ${city}, ${state}`;
-                                    try {
-                                      const res = await fetch(
-                                        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
+                                  onClick={() => {
+                                    // Mesma regra do checkout: taxa do bairro na cidade, senão a taxa geral da cidade.
+                                    if (!city.trim()) return toast.error("Preencha a cidade para calcular");
+                                    const rule = findMotoboyRule();
+                                    if (!rule)
+                                      return toast.info(
+                                        `Sem taxa de motoboy cadastrada para ${city}. Taxa a consultar.`,
                                       );
-                                      const data = await res.json();
-                                      if (data && data[0]) {
-                                        const cLat = Number(data[0].lat);
-                                        const cLng = Number(data[0].lon);
-
-                                        // Get base settings from context if possible or just use current hook
-                                        // Since we don't have deliveryBase in this component yet, we should fetch it or pass it.
-                                        // I will add the useDeliveryBase hook call to OrdersTab.
-                                        // For now, let's assume we'll trigger a re-render by calling a function that exists.
-                                        toast.info("Geolocalizando endereço...");
-                                        window.dispatchEvent(
-                                          new CustomEvent("auravit:calculate-delivery", {
-                                            detail: { lat: cLat, lng: cLng },
-                                          }),
-                                        );
-                                      } else {
-                                        toast.error("Não foi possível encontrar as coordenadas deste endereço.");
-                                      }
-                                    } catch (e) {
-                                      toast.error("Erro ao geolocalizar endereço.");
-                                    }
+                                    setDeliveryFee(rule.fee);
+                                    toast.success(`Taxa calculada: ${brl(rule.fee)}`);
                                   }}
                                 >
                                   <MapPin className="h-4 w-4" />
