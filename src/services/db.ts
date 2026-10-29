@@ -1,11 +1,17 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product, OrderStatusHistory
+  Client,
+  Deliverer,
+  DiscountType,
+  Order,
+  OrderItem,
+  PaymentMethod,
+  Product,
+  OrderStatusHistory,
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 import { digitsOnly, formatPersonName } from "@/utils/format";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
-
 
 export type Favorite = { id: string; productId: string; createdAt: number };
 
@@ -34,10 +40,6 @@ export type AppSettings = {
   updatedAt: string | null;
 };
 
-
-
-
-
 export type DeliveryConfig = {
   id: string;
   cityName: string;
@@ -51,7 +53,7 @@ export type DeliveryRule = {
   id: string;
   city: string;
   region: string | null;
-  ruleType: 'distance' | 'fixed';
+  ruleType: "distance" | "fixed";
   maxDistanceKm: number | null;
   fee: number;
   carrierFee?: number | null;
@@ -75,7 +77,6 @@ export type DeliveryBase = {
   minFee: number;
   updatedAt: string | null;
 };
-
 
 // ---------- mappers ----------
 function mapProduct(r: any): Product {
@@ -156,11 +157,9 @@ function mapClient(r: any): Client {
     city: r.city ?? "",
     state: r.state ?? "",
     googleContactId: r.google_contact_id ?? null,
-    googleSyncedAt: r.last_google_sync_at ? new Date(r.last_google_sync_at).getTime() : null
+    googleSyncedAt: r.last_google_sync_at ? new Date(r.last_google_sync_at).getTime() : null,
   };
 }
-
-
 
 export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory[] = []): Order {
   return {
@@ -225,7 +224,6 @@ function mapDeliverer(r: any): Deliverer {
   };
 }
 
-
 export function mapOrderItem(r: any): OrderItem {
   return {
     id: r.id,
@@ -239,15 +237,15 @@ export function mapOrderItem(r: any): OrderItem {
     itemDiscountType: (r.item_discount_type ?? "none") as DiscountType,
     itemDiscountValue: Number(r.item_discount_value ?? 0),
     lineTotal: Number(r.line_total ?? 0),
+    listPrice: r.list_price != null ? Number(r.list_price) : undefined,
     unitCost: r.unit_cost != null ? Number(r.unit_cost) + Number(r.unit_shipping_cost ?? 0) : undefined,
   };
 }
 
-
 function mapDeliveryConfig(r: any): DeliveryConfig {
   return {
     id: r.id,
-    
+
     cityName: r.city_name,
     state: r.state ?? "",
     fee: Number(r.fee ?? 0),
@@ -268,7 +266,6 @@ export async function listProducts(publicOnly = false): Promise<Product[]> {
   if (error) throw error;
   return (data ?? []).map(mapProduct);
 }
-
 
 export async function createProduct(p: Partial<Product>): Promise<Product> {
   const { data, error } = await supabase.from("products").insert(productToRow(p)).select().maybeSingle();
@@ -315,7 +312,10 @@ export type Subcategory = { id: string; name: string; categoryName: string };
 
 export async function listSubcategories(): Promise<Subcategory[]> {
   const { data, error } = await (supabase as any)
-    .from("subcategories").select("id, name, category_name").order("category_name").order("name");
+    .from("subcategories")
+    .select("id, name, category_name")
+    .order("category_name")
+    .order("name");
   if (error) throw error;
   return (data ?? []).map((r: any) => ({ id: r.id, name: r.name, categoryName: r.category_name }));
 }
@@ -326,12 +326,14 @@ export async function createSubcategory(name: string, categoryName: string) {
 export async function renameSubcategory(id: string, newName: string, oldName: string, categoryName: string) {
   const { error } = await (supabase as any).from("subcategories").update({ name: newName }).eq("id", id);
   if (error) throw error;
-  await supabase.from("products").update({ subcategory: newName })
-    .eq("category", categoryName).eq("subcategory", oldName);
+  await supabase
+    .from("products")
+    .update({ subcategory: newName })
+    .eq("category", categoryName)
+    .eq("subcategory", oldName);
 }
 export async function deleteSubcategory(id: string, name: string, categoryName: string) {
-  await supabase.from("products").update({ subcategory: "" })
-    .eq("category", categoryName).eq("subcategory", name);
+  await supabase.from("products").update({ subcategory: "" }).eq("category", categoryName).eq("subcategory", name);
   const { error } = await (supabase as any).from("subcategories").delete().eq("id", id);
   if (error) throw error;
 }
@@ -373,7 +375,7 @@ export class DuplicateClientError extends Error {
 export type UpsertClientResult = Client & { existed?: boolean };
 
 export async function upsertClient(
-  c: Partial<Client> & { name: string; whatsapp: string }
+  c: Partial<Client> & { name: string; whatsapp: string },
 ): Promise<UpsertClientResult> {
   const payload = {
     name: formatPersonName(c.name),
@@ -387,7 +389,7 @@ export async function upsertClient(
     reference: c.reference || "",
     neighborhood: c.neighborhood || "",
     city: c.city || "",
-    state: c.state || ""
+    state: c.state || "",
   };
 
   const existing = await findClientByPhone(digitsOnly(c.whatsapp || ""));
@@ -408,7 +410,12 @@ export async function upsertClient(
       if (v && String(v).trim()) merged[k] = String(v);
       else if (current) merged[k] = String(current);
     }
-    const { data, error } = await supabase.from("clients").update(merged as any).eq("id", existing.id).select().maybeSingle();
+    const { data, error } = await supabase
+      .from("clients")
+      .update(merged as any)
+      .eq("id", existing.id)
+      .select()
+      .maybeSingle();
     if (error) throw error;
     return { ...mapClient(data ?? existing), existed: true };
   }
@@ -418,7 +425,6 @@ export async function upsertClient(
   if (!data) throw new Error("Falha ao inserir cliente");
   return mapClient(data);
 }
-
 
 export async function setClientGoogleContact(clientId: string, syncedAt: number | null): Promise<Client> {
   const { data, error } = await supabase
@@ -447,7 +453,6 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
   });
   return match ? mapClient(match) : null;
 }
-
 
 // ---------- Orders ----------
 export async function listOrders(): Promise<Order[]> {
@@ -493,10 +498,9 @@ export type OrderInput = {
   createdAt?: number | null;
   deliveryDate?: string | null;
   whatsapp_template?: string | null;
-  origin?: 'site' | 'link';
+  origin?: "site" | "link";
   couponCode?: string | null;
 };
-
 
 export async function createOrder(input: OrderInput): Promise<Order> {
   const items = input.items.map((it) => ({
@@ -505,16 +509,20 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     itemDiscountValue: it.itemDiscountValue ?? 0,
     lineTotal: computeLineTotal(it),
   }));
-  
-  const { subtotal, discountAmount, deliveryFee, total } =
-    computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
+
+  const { subtotal, discountAmount, deliveryFee, total } = computeOrderTotals(
+    items,
+    input.discountType,
+    input.discountValue,
+    input.deliveryFee ?? 0,
+  );
 
   const orderRow = {
     client_id: input.clientId ?? null,
     client_name: formatPersonName(input.clientName),
     client_phone: input.clientPhone,
     status: (input.status ?? "pending") as any,
-    subtotal, 
+    subtotal,
     total,
     discount_type: input.discountType,
     discount_value: input.discountValue,
@@ -524,7 +532,8 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     payment_method: input.paymentMethod ?? null,
     installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
     payment_method_2: null,
-    amount_2: null, installments_2: null,
+    amount_2: null,
+    installments_2: null,
     delivery_type: input.deliveryType ?? null,
     client_email: input.clientEmail ?? "",
     client_cpf: input.clientCpf ?? "",
@@ -538,7 +547,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     delivery_reference: input.deliveryReference ?? "",
     delivery_date: input.deliveryDate ?? null,
     whatsapp_template: (await getAppSettings()).whatsappTemplate,
-    origin: input.origin ?? 'site',
+    origin: input.origin ?? "site",
     coupon_code: input.couponCode ?? null,
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
@@ -554,6 +563,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     item_discount_type: it.itemDiscountType ?? "none",
     item_discount_value: it.itemDiscountValue ?? 0,
     line_total: it.lineTotal ?? 0,
+    list_price: it.listPrice ?? null,
   }));
 
   const { data: orderId, error } = await (supabase as any).rpc("create_order_with_items", {
@@ -564,18 +574,13 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
 
   // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
-  const { data: fresh } = await supabase
-    .from("orders")
-    .select("*, order_items(*)")
-    .eq("id", orderId)
-    .maybeSingle();
+  const { data: fresh } = await supabase.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
 
   if (fresh) {
     return mapOrder(fresh, ((fresh as any).order_items ?? []).map(mapOrderItem));
   }
 
   return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
-
 }
 
 export async function updateOrderStatus(id: string, status: Order["status"]) {
@@ -641,39 +646,48 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     itemDiscountValue: it.itemDiscountValue ?? 0,
     lineTotal: computeLineTotal(it),
   }));
-  const { subtotal, discountAmount, deliveryFee, total } =
-    computeOrderTotals(items, input.discountType, input.discountValue, input.deliveryFee ?? 0);
+  const { subtotal, discountAmount, deliveryFee, total } = computeOrderTotals(
+    items,
+    input.discountType,
+    input.discountValue,
+    input.deliveryFee ?? 0,
+  );
 
-  const { error } = await supabase.from("orders").update({
-    client_id: input.clientId ?? null,
-    client_name: formatPersonName(input.clientName),
-    client_phone: input.clientPhone,
-    status: (input.status ?? "pending") as any,
-    subtotal, total,
-    discount_type: input.discountType,
-    discount_value: input.discountValue,
-    discount_amount: discountAmount,
-    delivery_fee: deliveryFee,
-    notes: input.notes ?? "",
-    payment_method: input.paymentMethod ?? null,
-    installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
-    payment_method_2: null,
-    amount_2: null, installments_2: null,
-    delivery_type: input.deliveryType ?? null,
-    client_email: input.clientEmail ?? "",
-    client_cpf: input.clientCpf ?? "",
-    delivery_cep: input.deliveryCep ?? "",
-    delivery_street: input.deliveryStreet ?? "",
-    delivery_number: input.deliveryNumber ?? "",
-    delivery_complement: input.deliveryComplement ?? "",
-    delivery_neighborhood: input.deliveryNeighborhood ?? "",
-    delivery_city: input.deliveryCity ?? "",
-    delivery_state: input.deliveryState ?? "",
-    delivery_reference: input.deliveryReference ?? "",
-    delivery_date: input.deliveryDate ?? null,
-    origin: input.origin ?? 'site',
-    ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
-  }).eq("id", id);
+  const { error } = await supabase
+    .from("orders")
+    .update({
+      client_id: input.clientId ?? null,
+      client_name: formatPersonName(input.clientName),
+      client_phone: input.clientPhone,
+      status: (input.status ?? "pending") as any,
+      subtotal,
+      total,
+      discount_type: input.discountType,
+      discount_value: input.discountValue,
+      discount_amount: discountAmount,
+      delivery_fee: deliveryFee,
+      notes: input.notes ?? "",
+      payment_method: input.paymentMethod ?? null,
+      installments: input.paymentMethod === "cartao" ? (input.installments ?? 1) : null,
+      payment_method_2: null,
+      amount_2: null,
+      installments_2: null,
+      delivery_type: input.deliveryType ?? null,
+      client_email: input.clientEmail ?? "",
+      client_cpf: input.clientCpf ?? "",
+      delivery_cep: input.deliveryCep ?? "",
+      delivery_street: input.deliveryStreet ?? "",
+      delivery_number: input.deliveryNumber ?? "",
+      delivery_complement: input.deliveryComplement ?? "",
+      delivery_neighborhood: input.deliveryNeighborhood ?? "",
+      delivery_city: input.deliveryCity ?? "",
+      delivery_state: input.deliveryState ?? "",
+      delivery_reference: input.deliveryReference ?? "",
+      delivery_date: input.deliveryDate ?? null,
+      origin: input.origin ?? "site",
+      ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
+    })
+    .eq("id", id);
 
   if (error) throw error;
 
@@ -694,43 +708,56 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
       item_discount_type: it.itemDiscountType ?? "none",
       item_discount_value: it.itemDiscountValue ?? 0,
       line_total: it.lineTotal ?? 0,
+      list_price: it.listPrice ?? null,
     }));
     const { error: eIns } = await supabase.from("order_items").insert(rows);
     if (eIns) throw eIns;
   }
 }
 
-
 /** Recalcula totais e persiste; útil ao editar descontos */
 export async function updateOrderDiscount(
-  id: string, items: OrderItem[], discountType: DiscountType, discountValue: number,
+  id: string,
+  items: OrderItem[],
+  discountType: DiscountType,
+  discountValue: number,
 ) {
   const withLines = items.map((it) => ({ ...it, lineTotal: computeLineTotal(it) }));
   const { subtotal, discountAmount, total } = computeOrderTotals(withLines, discountType, discountValue);
 
-  const { error: eOrder } = await supabase.from("orders").update({
-    subtotal, total,
-    discount_type: discountType, discount_value: discountValue, discount_amount: discountAmount,
-  }).eq("id", id);
+  const { error: eOrder } = await supabase
+    .from("orders")
+    .update({
+      subtotal,
+      total,
+      discount_type: discountType,
+      discount_value: discountValue,
+      discount_amount: discountAmount,
+    })
+    .eq("id", id);
   if (eOrder) throw eOrder;
 
   for (const it of withLines) {
     if (!it.id) continue;
-    const { error: eItem } = await supabase.from("order_items").update({
-      item_discount_type: it.itemDiscountType ?? "none",
-      item_discount_value: it.itemDiscountValue ?? 0,
-      line_total: it.lineTotal ?? 0,
-      price: it.price,
-      quantity: it.quantity,
-    }).eq("id", it.id);
+    const { error: eItem } = await supabase
+      .from("order_items")
+      .update({
+        item_discount_type: it.itemDiscountType ?? "none",
+        item_discount_value: it.itemDiscountValue ?? 0,
+        line_total: it.lineTotal ?? 0,
+        price: it.price,
+        quantity: it.quantity,
+      })
+      .eq("id", it.id);
     if (eItem) throw eItem;
   }
 }
 
-
 // ---------- Área do cliente logado ----------
 export async function getMyClient(): Promise<Client | null> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return null;
   const { data, error } = await supabase.from("clients").select("*").eq("user_id", user.id).maybeSingle();
   if (error) throw error;
@@ -750,9 +777,11 @@ function sanitizeWhatsapp(v: string): string {
 }
 
 export async function updateMyClient(patch: Partial<Client>): Promise<Client> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Não autenticado");
-  
+
   const row: any = {};
   if (patch.name != null) row.name = sanitizeName(patch.name);
   if (patch.whatsapp != null) row.whatsapp = sanitizeWhatsapp(patch.whatsapp);
@@ -793,12 +822,13 @@ export async function updateMyClient(patch: Partial<Client>): Promise<Client> {
   const { data, error } = await supabase.from("clients").update(row).eq("user_id", user.id).select().single();
   if (error) throw error;
   return mapClient(data);
-
 }
 
 /** Garante que o usuário logado tenha uma ficha de cliente; cria se não existir. */
 export async function ensureMyClient(fallback: { name: string; whatsapp: string }): Promise<Client> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Não autenticado");
   const existing = await getMyClient();
   if (existing) return existing;
@@ -814,7 +844,9 @@ export async function ensureMyClient(fallback: { name: string; whatsapp: string 
 }
 
 export async function listMyOrders(): Promise<Order[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return [];
   const client = await getMyClient();
   if (!client) return [];
@@ -825,36 +857,48 @@ export async function listMyOrders(): Promise<Order[]> {
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r: any) =>
-    mapOrder(r, (r.order_items ?? []).map(mapOrderItem).sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? ""))),
+    mapOrder(
+      r,
+      (r.order_items ?? [])
+        .map(mapOrderItem)
+        .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
+    ),
   );
 }
 
 // ---------- Favoritos ----------
 export async function listFavorites(): Promise<Favorite[]> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return [];
   const { data, error } = await supabase.from("favorites").select("*").eq("user_id", user.id);
   if (error) throw error;
   return (data ?? []).map((r: any) => ({
-    id: r.id, productId: r.product_id, createdAt: new Date(r.created_at).getTime(),
+    id: r.id,
+    productId: r.product_id,
+    createdAt: new Date(r.created_at).getTime(),
   }));
 }
 export async function addFavorite(productId: string) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Faça login para favoritar");
   const { error } = await supabase.from("favorites").insert({ user_id: user.id, product_id: productId });
   if (error && !`${error.message}`.includes("duplicate")) throw error;
 }
 export async function removeFavorite(productId: string) {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return;
   await supabase.from("favorites").delete().eq("user_id", user.id).eq("product_id", productId);
 }
 
 // ---------- Deliverers ----------
 export async function listDeliverers(): Promise<Deliverer[]> {
-  const { data, error } = await (supabase as any)
-    .from("deliverers").select("*").order("name", { ascending: true });
+  const { data, error } = await (supabase as any).from("deliverers").select("*").order("name", { ascending: true });
   if (error) throw error;
   return (data ?? []).map(mapDeliverer);
 }
@@ -956,7 +1000,7 @@ export async function listDeliveryConfigs(): Promise<DeliveryConfig[]> {
 
 export async function upsertDeliveryConfig(c: Partial<DeliveryConfig>): Promise<DeliveryConfig> {
   const row: Record<string, unknown> = {};
-  
+
   if (c.cityName !== undefined) row.city_name = c.cityName.trim();
   if (c.state !== undefined) row.state = c.state.trim().toUpperCase();
   if (c.isFree !== undefined) row.is_free = c.isFree;
@@ -964,11 +1008,20 @@ export async function upsertDeliveryConfig(c: Partial<DeliveryConfig>): Promise<
   if (c.isActive !== undefined) row.is_active = c.isActive;
 
   if (c.id) {
-    const { data, error } = await (supabase as any).from("delivery_configs").update(row).eq("id", c.id).select().single();
+    const { data, error } = await (supabase as any)
+      .from("delivery_configs")
+      .update(row)
+      .eq("id", c.id)
+      .select()
+      .single();
     if (error) throw error;
     return mapDeliveryConfig(data);
   }
-  const { data, error } = await (supabase as any).from("delivery_configs").insert({ is_active: true, ...row }).select().single();
+  const { data, error } = await (supabase as any)
+    .from("delivery_configs")
+    .insert({ is_active: true, ...row })
+    .select()
+    .single();
   if (error) throw error;
   return mapDeliveryConfig(data);
 }
@@ -978,12 +1031,9 @@ export async function deleteDeliveryConfig(id: string) {
   if (error) throw error;
 }
 
-
-
 // ---------- New Delivery System ----------
 
 // Definitions at the top of file now.
-
 
 function mapDeliveryRule(r: any): DeliveryRule {
   return {
@@ -1040,7 +1090,11 @@ export async function upsertDeliveryRule(rule: Partial<DeliveryRule>): Promise<D
     if (error) throw error;
     return mapDeliveryRule(data);
   }
-  const { data, error } = await supabase.from("delivery_rules").insert({ ...row, city: rule.city ?? "" }).select().single();
+  const { data, error } = await supabase
+    .from("delivery_rules")
+    .insert({ ...row, city: rule.city ?? "" })
+    .select()
+    .single();
   if (error) throw error;
   return mapDeliveryRule(data);
 }
@@ -1053,10 +1107,22 @@ export async function deleteDeliveryRule(id: string) {
 export async function getDeliveryBase(): Promise<DeliveryBase> {
   const { data, error } = await supabase.from("delivery_base").select("*").eq("id", 1).maybeSingle();
   if (error) throw error;
-  if (!data) return { 
-    id: 1, address: null, cep: null, number: null, complement: null, city: null, state: null, 
-    latitude: null, longitude: null, baseFee: 0, kmRate: 0, minFee: 0, updatedAt: null 
-  };
+  if (!data)
+    return {
+      id: 1,
+      address: null,
+      cep: null,
+      number: null,
+      complement: null,
+      city: null,
+      state: null,
+      latitude: null,
+      longitude: null,
+      baseFee: 0,
+      kmRate: 0,
+      minFee: 0,
+      updatedAt: null,
+    };
   return mapDeliveryBase(data);
 }
 
@@ -1079,13 +1145,32 @@ export async function updateDeliveryBase(base: Partial<DeliveryBase>): Promise<D
   return mapDeliveryBase(data);
 }
 
-
 // ---------- Coupons ----------
-export type Coupon = { id: string; code: string; type: "free_shipping" | "amount" | "percent"; value: number; maxUses: number | null; usedCount: number; active: boolean; minSubtotal: number | null; deliveryScope: "any" | "motoboy" | "carrier" };
+export type Coupon = {
+  id: string;
+  code: string;
+  type: "free_shipping" | "amount" | "percent";
+  value: number;
+  maxUses: number | null;
+  usedCount: number;
+  active: boolean;
+  minSubtotal: number | null;
+  deliveryScope: "any" | "motoboy" | "carrier";
+};
 export async function listCoupons(): Promise<Coupon[]> {
   const { data, error } = await (supabase as any).from("coupons").select("*").order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((r: any) => ({ id: r.id, code: r.code, type: r.type, value: Number(r.value) || 0, maxUses: r.max_uses, usedCount: r.used_count, active: !!r.active, minSubtotal: r.min_subtotal != null ? Number(r.min_subtotal) : null, deliveryScope: r.delivery_scope ?? "any" }));
+  return (data ?? []).map((r: any) => ({
+    id: r.id,
+    code: r.code,
+    type: r.type,
+    value: Number(r.value) || 0,
+    maxUses: r.max_uses,
+    usedCount: r.used_count,
+    active: !!r.active,
+    minSubtotal: r.min_subtotal != null ? Number(r.min_subtotal) : null,
+    deliveryScope: r.delivery_scope ?? "any",
+  }));
 }
 export async function upsertCoupon(c: Partial<Coupon>) {
   const row: any = {};
@@ -1096,7 +1181,9 @@ export async function upsertCoupon(c: Partial<Coupon>) {
   if (c.active !== undefined) row.active = c.active;
   if (c.minSubtotal !== undefined) row.min_subtotal = c.minSubtotal;
   if (c.deliveryScope !== undefined) row.delivery_scope = c.deliveryScope;
-  const q = c.id ? (supabase as any).from("coupons").update(row).eq("id", c.id) : (supabase as any).from("coupons").insert(row);
+  const q = c.id
+    ? (supabase as any).from("coupons").update(row).eq("id", c.id)
+    : (supabase as any).from("coupons").insert(row);
   const { error } = await q;
   if (error) throw error;
 }
@@ -1104,10 +1191,29 @@ export async function deleteCoupon(id: string) {
   const { error } = await (supabase as any).from("coupons").delete().eq("id", id);
   if (error) throw error;
 }
-export async function validateCoupon(code: string): Promise<{ ok: true; code: string; type: Coupon["type"]; value: number; minSubtotal: number | null; deliveryScope: Coupon["deliveryScope"] } | { ok: false; error: string }> {
+export async function validateCoupon(
+  code: string,
+): Promise<
+  | {
+      ok: true;
+      code: string;
+      type: Coupon["type"];
+      value: number;
+      minSubtotal: number | null;
+      deliveryScope: Coupon["deliveryScope"];
+    }
+  | { ok: false; error: string }
+> {
   const { data, error } = await (supabase as any).rpc("validate_coupon", { _code: code });
   if (error) throw error;
-  return data.ok ? { ...data, value: Number(data.value), minSubtotal: data.minSubtotal != null ? Number(data.minSubtotal) : null, deliveryScope: data.deliveryScope ?? "any" } : data;
+  return data.ok
+    ? {
+        ...data,
+        value: Number(data.value),
+        minSubtotal: data.minSubtotal != null ? Number(data.minSubtotal) : null,
+        deliveryScope: data.deliveryScope ?? "any",
+      }
+    : data;
 }
 export async function getCarrierFee(): Promise<number | null> {
   const { data, error } = await (supabase as any).rpc("get_carrier_fee");
@@ -1147,7 +1253,18 @@ export async function ignoreDuplicateGroup(key: string) {
 }
 /** Completa campos vazios do principal com dados dos demais e funde os cadastros. */
 export async function mergeClients(primary: Client, others: Client[]) {
-  const fields = ["email", "cpf", "cep", "street", "number", "complement", "reference", "neighborhood", "city", "state"] as const;
+  const fields = [
+    "email",
+    "cpf",
+    "cep",
+    "street",
+    "number",
+    "complement",
+    "reference",
+    "neighborhood",
+    "city",
+    "state",
+  ] as const;
   const patch: Record<string, string> = {};
   for (const k of fields) {
     if (!(primary as any)[k]) {
@@ -1156,9 +1273,15 @@ export async function mergeClients(primary: Client, others: Client[]) {
     }
   }
   if (Object.keys(patch).length) {
-    const { error } = await supabase.from("clients").update(patch as any).eq("id", primary.id);
+    const { error } = await supabase
+      .from("clients")
+      .update(patch as any)
+      .eq("id", primary.id);
     if (error) throw error;
   }
-  const { error } = await (supabase as any).rpc("merge_clients", { _primary: primary.id, _others: others.map((o) => o.id) });
+  const { error } = await (supabase as any).rpc("merge_clients", {
+    _primary: primary.id,
+    _others: others.map((o) => o.id),
+  });
   if (error) throw error;
 }
