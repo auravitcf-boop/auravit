@@ -8,6 +8,9 @@ export type RouteStop = {
   clientName: string;
   whatsapp: string;
   address: string;
+  /** GPS do pedido (copiado pelo banco a partir do pedido). */
+  lat?: number | null;
+  lng?: number | null;
   amount: number;
   paymentMethod?: PaymentMethod | null;
   position: number;
@@ -42,6 +45,8 @@ function mapStop(r: any): RouteStop {
     clientName: r.client_name ?? "",
     whatsapp: r.whatsapp ?? "",
     address: r.address ?? "",
+    lat: r.lat != null ? Number(r.lat) : null,
+    lng: r.lng != null ? Number(r.lng) : null,
     amount: Number(r.amount ?? 0),
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     position: Number(r.position ?? 0),
@@ -104,7 +109,11 @@ export type RouteInput = {
   notes?: string;
 };
 
-export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & { id?: string; done?: boolean; installments?: number | null };
+export type StopInput = Omit<RouteStop, "id" | "routeId" | "done"> & {
+  id?: string;
+  done?: boolean;
+  installments?: number | null;
+};
 
 export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<DeliveryRoute> {
   const row: Record<string, unknown> = {
@@ -122,15 +131,13 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
   if (routeId) {
     const { error } = await (supabase as any).from("delivery_routes").update(row).eq("id", routeId);
     if (error) throw error;
-    const { error: delErr } = await (supabase as any)
-      .from("delivery_route_stops").delete().eq("route_id", routeId);
+    const { error: delErr } = await (supabase as any).from("delivery_route_stops").delete().eq("route_id", routeId);
     if (delErr) {
       console.error("Error deleting stops:", delErr);
       throw delErr;
     }
   } else {
-    const { data, error } = await (supabase as any)
-      .from("delivery_routes").insert(row).select("id").single();
+    const { data, error } = await (supabase as any).from("delivery_routes").insert(row).select("id").single();
     if (error) throw error;
     routeId = data.id as string;
   }
@@ -158,19 +165,15 @@ export async function saveRoute(input: RouteInput, stops: StopInput[]): Promise<
     }
   }
 
-  const { data, error } = await (supabase as any)
-    .from("delivery_routes").select(SELECT).eq("id", routeId).single();
+  const { data, error } = await (supabase as any).from("delivery_routes").select(SELECT).eq("id", routeId).single();
   if (error) throw error;
   return mapRoute(data);
 }
 
 export async function setRouteReleased(id: string, released: boolean) {
   // Use explicit table name and cast to avoid any potential auto-gen type issues in this turn
-  const { error } = await (supabase as any)
-    .from("delivery_routes")
-    .update({ released })
-    .eq("id", id);
-    
+  const { error } = await (supabase as any).from("delivery_routes").update({ released }).eq("id", id);
+
   if (error) {
     console.error("Supabase error updating route:", error);
     throw error;
@@ -199,9 +202,9 @@ export async function setRouteArchived(id: string, archived: boolean) {
 export async function updateRouteSecurity(id: string, secureToken: string | null, expiresAt: string | null) {
   const { error } = await (supabase as any)
     .from("delivery_routes")
-    .update({ 
+    .update({
       secure_token: secureToken,
-      expires_at: expiresAt
+      expires_at: expiresAt,
     })
     .eq("id", id);
   if (error) throw error;
@@ -215,13 +218,20 @@ export async function deleteRoute(id: string) {
 export async function setStopDone(id: string, done: boolean, ctx?: { routeId?: string; token?: string }) {
   if (ctx?.routeId && ctx?.token) {
     const { error } = await (supabase as any).rpc("stop_done_by_token", {
-      _stop_id: id, _route_id: ctx.routeId, _token: ctx.token, _done: done,
+      _stop_id: id,
+      _route_id: ctx.routeId,
+      _token: ctx.token,
+      _done: done,
     });
     if (error) throw error;
     return;
   }
   const { data, error } = await (supabase as any)
-    .from("delivery_route_stops").update({ done }).eq("id", id).select("order_id").maybeSingle();
+    .from("delivery_route_stops")
+    .update({ done })
+    .eq("id", id)
+    .select("order_id")
+    .maybeSingle();
   if (error) throw error;
 
   const orderId = data?.order_id;
@@ -234,20 +244,28 @@ export async function setStopDone(id: string, done: boolean, ctx?: { routeId?: s
   }
 }
 
-export async function updateStopPayment(id: string, paymentMethod: PaymentMethod, installments?: number | null, ctx?: { routeId?: string; token?: string }) {
+export async function updateStopPayment(
+  id: string,
+  paymentMethod: PaymentMethod,
+  installments?: number | null,
+  ctx?: { routeId?: string; token?: string },
+) {
   if (ctx?.routeId && ctx?.token) {
     const { error: rpcError } = await (supabase as any).rpc("stop_payment_by_token", {
-      _stop_id: id, _route_id: ctx.routeId, _token: ctx.token,
-      _method: paymentMethod, _installments: installments ?? null,
+      _stop_id: id,
+      _route_id: ctx.routeId,
+      _token: ctx.token,
+      _method: paymentMethod,
+      _installments: installments ?? null,
     });
     if (rpcError) throw rpcError;
     return;
   }
   const { error } = await (supabase as any)
     .from("delivery_route_stops")
-    .update({ 
+    .update({
       payment_method: paymentMethod,
-      installments: installments ?? null
+      installments: installments ?? null,
     })
     .eq("id", id);
   if (error) throw error;
@@ -255,10 +273,15 @@ export async function updateStopPayment(id: string, paymentMethod: PaymentMethod
 
 /** Ficha de entregador vinculada ao usuário logado (ou null). */
 export async function getMyDeliverer(): Promise<{ id: string; name: string } | null> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return null;
   const { data, error } = await (supabase as any)
-    .from("deliverers").select("id, name").eq("user_id", user.id).maybeSingle();
+    .from("deliverers")
+    .select("id, name")
+    .eq("user_id", user.id)
+    .maybeSingle();
   if (error) return null;
   return data ?? null;
 }
@@ -266,7 +289,9 @@ export async function getMyDeliverer(): Promise<{ id: string; name: string } | n
 /** Contas cadastradas (admin) — usado para vincular um entregador a um login. */
 export async function listProfiles(): Promise<{ id: string; name: string; email: string }[]> {
   const { data, error } = await (supabase as any)
-    .from("profiles").select("id, name, email").order("email", { ascending: true });
+    .from("profiles")
+    .select("id, name, email")
+    .order("email", { ascending: true });
   if (error) throw error;
   return (data ?? []).map((r: any) => ({ id: r.id, name: r.name ?? "", email: r.email ?? "" }));
 }
