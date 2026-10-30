@@ -1,6 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Truck, ShieldAlert, UserRound, RefreshCw, Phone, LogOut, ArrowRight, Play, CircleCheck, LockKeyhole, Moon, Sun, Package, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  Truck,
+  ShieldAlert,
+  UserRound,
+  RefreshCw,
+  Phone,
+  LogOut,
+  ArrowRight,
+  Play,
+  CircleCheck,
+  LockKeyhole,
+  Moon,
+  Sun,
+  Package,
+  Wallet,
+} from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -23,7 +39,10 @@ export const Route = createFileRoute("/rotas")({
   head: () => ({
     meta: [
       { title: "Minhas rotas de entrega | Auravit" },
-      { name: "description", content: "Área do entregador Auravit: veja as entregas liberadas da sua rota, valores a cobrar e contatos." },
+      {
+        name: "description",
+        content: "Área do entregador Auravit: veja as entregas liberadas da sua rota, valores a cobrar e contatos.",
+      },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Minhas rotas — Auravit" },
       { property: "og:description", content: "Área do entregador Auravit." },
@@ -64,8 +83,14 @@ function RotasPage() {
     });
   };
 
-  if (!ready) return <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Carregando…</div>;
-  if (isTokenView && routeId && secureToken) return <TokenRoutesView routeId={routeId} token={secureToken} theme={theme} onToggleTheme={toggleTheme} />;
+  if (!ready)
+    return (
+      <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
+        Carregando…
+      </div>
+    );
+  if (isTokenView && routeId && secureToken)
+    return <TokenRoutesView routeId={routeId} token={secureToken} theme={theme} onToggleTheme={toggleTheme} />;
   if (!phone) {
     return (
       <PhoneGate
@@ -117,12 +142,26 @@ function ThemeToggle({ theme, onToggle }: { theme: RoutesTheme; onToggle: () => 
   );
 }
 
-function Shell({ name, onLogout, theme, onToggleTheme, children }: { name?: string; onLogout?: () => void; theme: RoutesTheme; onToggleTheme: () => void; children: React.ReactNode }) {
+function Shell({
+  name,
+  onLogout,
+  theme,
+  onToggleTheme,
+  children,
+}: {
+  name?: string;
+  onLogout?: () => void;
+  theme: RoutesTheme;
+  onToggleTheme: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <div className="min-h-screen bg-secondary font-sans text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 py-3 shadow-subtle backdrop-blur-md sm:px-6 sm:py-4">
         <div className="container mx-auto flex max-w-5xl items-center justify-between">
-          <Link to="/" aria-label="Início" className="transition-opacity hover:opacity-80"><Logo tagline={false} /></Link>
+          <Link to="/" aria-label="Início" className="transition-opacity hover:opacity-80">
+            <Logo tagline={false} />
+          </Link>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Entregador</p>
@@ -159,7 +198,23 @@ function Shell({ name, onLogout, theme, onToggleTheme, children }: { name?: stri
   );
 }
 
-function RoutesOverview({ routes, onRefresh, refreshing, emptyTitle, emptyText }: { routes: { name?: string | null; routeDate?: string | null; stops: { done: boolean; amount: number; prepaid?: boolean }[] }[]; onRefresh: () => void; refreshing?: boolean; emptyTitle: string; emptyText: string }) {
+function RoutesOverview({
+  routes,
+  onRefresh,
+  refreshing,
+  emptyTitle,
+  emptyText,
+}: {
+  routes: {
+    name?: string | null;
+    routeDate?: string | null;
+    stops: { done: boolean; amount: number; prepaid?: boolean }[];
+  }[];
+  onRefresh: () => void;
+  refreshing?: boolean;
+  emptyTitle: string;
+  emptyText: string;
+}) {
   const todayIso = new Date().toLocaleDateString("en-CA");
   const stops = routes.flatMap((r) => r.stops);
   const todayStops = routes.filter((r) => !r.routeDate || r.routeDate === todayIso).flatMap((r) => r.stops);
@@ -169,12 +224,33 @@ function RoutesOverview({ routes, onRefresh, refreshing, emptyTitle, emptyText }
   return (
     <div className="mb-8 space-y-4">
       <section className="relative overflow-hidden rounded-[24px] brand-gradient p-6 text-primary-foreground shadow-none sm:p-10">
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40" style={{ backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(to left, black, transparent)" }} />
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40"
+          style={{
+            backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)",
+            backgroundSize: "22px 22px",
+            maskImage: "linear-gradient(to left, black, transparent)",
+          }}
+        />
         <div className="relative">
           <Truck className="h-12 w-12 sm:h-14 sm:w-14" />
-          <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">{has ? (routes.length === 1 ? routes[0].name || "Rota ativa" : `${routes.length} rotas ativas`) : emptyTitle}</h2>
-          <p className="mt-1 text-sm opacity-90 sm:text-base">{has ? `${done} de ${stops.length} entregas concluídas` : emptyText}</p>
-          <Button type="button" variant="secondary" onClick={onRefresh} disabled={refreshing} className="mt-6 h-11 rounded-full bg-background px-6 font-semibold text-primary hover:bg-background/90">
+          <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">
+            {has
+              ? routes.length === 1
+                ? routes[0].name || "Rota ativa"
+                : `${routes.length} rotas ativas`
+              : emptyTitle}
+          </h2>
+          <p className="mt-1 text-sm opacity-90 sm:text-base">
+            {has ? `${done} de ${stops.length} entregas concluídas` : emptyText}
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onRefresh}
+            disabled={refreshing}
+            className="mt-6 h-11 rounded-full bg-background px-6 font-semibold text-primary hover:bg-background/90"
+          >
             <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
           </Button>
         </div>
@@ -223,7 +299,14 @@ function RouteList({
         return (
           <section key={r.id} className="overflow-hidden rounded-2xl border border-border bg-card">
             <div className="relative overflow-hidden brand-gradient p-5 text-primary-foreground sm:p-7">
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40" style={{ backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(to left, black, transparent)" }} />
+              <div
+                className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40"
+                style={{
+                  backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)",
+                  backgroundSize: "22px 22px",
+                  maskImage: "linear-gradient(to left, black, transparent)",
+                }}
+              />
               <div className="relative flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <Truck className="mb-3 h-10 w-10 sm:h-12 sm:w-12" />
@@ -239,13 +322,29 @@ function RouteList({
                   </div>
                 </div>
                 {!started && (
-                  <Button type="button" variant="secondary" onClick={() => onStart(r.id)} disabled={startingRouteId === r.id} className="h-11 rounded-full px-6 font-bold">
-                    {startingRouteId === r.id ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => onStart(r.id)}
+                    disabled={startingRouteId === r.id}
+                    className="h-11 rounded-full px-6 font-bold"
+                  >
+                    {startingRouteId === r.id ? (
+                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Play className="mr-2 h-4 w-4" />
+                    )}
                     {startingRouteId === r.id ? "Iniciando…" : "Iniciar rota"}
                   </Button>
                 )}
               </div>
-              <Button type="button" variant="secondary" onClick={onRefresh} disabled={refreshing} className="relative mt-4 h-10 rounded-full bg-background px-5 font-semibold text-primary hover:bg-background/90">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={onRefresh}
+                disabled={refreshing}
+                className="relative mt-4 h-10 rounded-full bg-background px-5 font-semibold text-primary hover:bg-background/90"
+              >
                 <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
               </Button>
               {started && (
@@ -254,7 +353,10 @@ function RouteList({
                   <div className="num font-display text-3xl font-bold">{brl(total)}</div>
                   <div className="mt-3 flex items-center gap-3">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-foreground/25">
-                      <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${pct}%` }} />
+                      <div
+                        className="h-full rounded-full bg-primary-foreground transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                     <span className="text-xs font-semibold">{pct}%</span>
                   </div>
@@ -265,25 +367,32 @@ function RouteList({
             {started ? (
               <div className="space-y-3 bg-secondary p-3 sm:p-6">
                 {[...r.stops]
-                .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1))
-                .map((s, i) => (
-                  <StopCard
-                    key={s.id}
-                    index={i}
-                    clientName={s.clientName}
-                    whatsapp={s.whatsapp}
-                    address={s.address}
-                    amount={s.amount}
-                    prepaid={s.prepaid}
-                    paymentMethod={s.paymentMethod}
-                    installments={s.installments ?? undefined}
-                    done={s.done}
-                    open={openStopId === s.id}
-                    onOpenChange={(v) => setOpenStopId(v ? s.id : null)}
-                    onToggleDone={() => { onToggleDone(s.id, !s.done); setOpenStopId(null); }}
-                    onUpdatePayment={(method) => onUpdatePayment(s.id, method, method === "cartao" ? s.installments : null)}
-                    onUpdateInstallments={(n) => onUpdatePayment(s.id, "cartao", n)}
-                  />
+                  .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1))
+                  .map((s, i) => (
+                    <StopCard
+                      key={s.id}
+                      index={i}
+                      clientName={s.clientName}
+                      whatsapp={s.whatsapp}
+                      address={s.address}
+                      lat={s.lat}
+                      lng={s.lng}
+                      amount={s.amount}
+                      prepaid={s.prepaid}
+                      paymentMethod={s.paymentMethod}
+                      installments={s.installments ?? undefined}
+                      done={s.done}
+                      open={openStopId === s.id}
+                      onOpenChange={(v) => setOpenStopId(v ? s.id : null)}
+                      onToggleDone={() => {
+                        onToggleDone(s.id, !s.done);
+                        setOpenStopId(null);
+                      }}
+                      onUpdatePayment={(method) =>
+                        onUpdatePayment(s.id, method, method === "cartao" ? s.installments : null)
+                      }
+                      onUpdateInstallments={(n) => onUpdatePayment(s.id, "cartao", n)}
+                    />
                   ))}
               </div>
             ) : (
@@ -292,7 +401,9 @@ function RouteList({
                   <LockKeyhole className="h-6 w-6" />
                 </div>
                 <h3 className="mt-4 font-display text-base font-bold text-foreground">Entregas bloqueadas</h3>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Inicie a rota para liberar os endereços, contatos, valores e ações das entregas.</p>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                  Inicie a rota para liberar os endereços, contatos, valores e ações das entregas.
+                </p>
               </div>
             )}
           </section>
@@ -304,7 +415,15 @@ function RouteList({
 
 /* --------------------------- Acesso por telefone --------------------------- */
 
-function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: string) => void; theme: RoutesTheme; onToggleTheme: () => void }) {
+function PhoneGate({
+  onSuccess,
+  theme,
+  onToggleTheme,
+}: {
+  onSuccess: (phone: string) => void;
+  theme: RoutesTheme;
+  onToggleTheme: () => void;
+}) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -334,66 +453,71 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
       </div>
       <div className="w-full max-w-4xl">
         <div className="grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-2">
-          <div className="relative flex flex-col justify-center gap-4 bg-primary p-8 text-primary-foreground sm:p-12" style={{ backgroundImage: "radial-gradient(color-mix(in oklab, var(--primary-foreground) 22%, transparent) 1.5px, transparent 1.5px)", backgroundSize: "22px 22px" }}>
+          <div
+            className="relative flex flex-col justify-center gap-4 bg-primary p-8 text-primary-foreground sm:p-12"
+            style={{
+              backgroundImage:
+                "radial-gradient(color-mix(in oklab, var(--primary-foreground) 22%, transparent) 1.5px, transparent 1.5px)",
+              backgroundSize: "22px 22px",
+            }}
+          >
             <Truck className="h-12 w-12 sm:h-16 sm:w-16" />
             <h2 className="font-display text-3xl font-bold leading-tight sm:text-4xl">Área do entregador</h2>
-            <p className="max-w-xs text-sm leading-relaxed text-primary-foreground/85 sm:text-base">Acesse suas rotas, confira entregas e mantenha tudo em dia, de forma rápida e segura.</p>
-          </div>
-        <form
-          onSubmit={submit}
-          className="flex flex-col justify-center p-8 sm:p-12"
-        >
-          <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Acesso às rotas
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Informe o telefone cadastrado para acessar suas entregas.
+            <p className="max-w-xs text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
+              Acesse suas rotas, confira entregas e mantenha tudo em dia, de forma rápida e segura.
             </p>
           </div>
-
-          <div className="mt-8">
-            <div className="space-y-4">
-              <label className="-mb-1 block text-sm font-semibold text-foreground">Telefone</label>
-              <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                </div>
-                <Input
-                  value={value}
-                  onChange={(e) => setValue(maskPhone(e.target.value))}
-                  inputMode="numeric"
-                  placeholder="(22) 99999-9999"
-                  autoFocus
-                  className="h-14 w-full rounded-lg border-border bg-background pl-11 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
-                />
-              </div>
-
-              {error && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
+          <form onSubmit={submit} className="flex flex-col justify-center p-8 sm:p-12">
+            <div>
+              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Acesso às rotas
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Informe o telefone cadastrado para acessar suas entregas.
+              </p>
             </div>
 
-            <Button
-              type="submit"
-              disabled={loading || !isValid}
-              className="group mt-8 h-14 w-full rounded-lg font-bold shadow-sm disabled:shadow-none"
-            >
-              <span className="relative z-10 flex items-center justify-center gap-2">
-                {loading ? "Verificando rotas…" : "Acessar minhas rotas"}
-                {!loading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
-              </span>
-            </Button>
-          </div>
+            <div className="mt-8">
+              <div className="space-y-4">
+                <label className="-mb-1 block text-sm font-semibold text-foreground">Telefone</label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <Input
+                    value={value}
+                    onChange={(e) => setValue(maskPhone(e.target.value))}
+                    inputMode="numeric"
+                    placeholder="(22) 99999-9999"
+                    autoFocus
+                    className="h-14 w-full rounded-lg border-border bg-background pl-11 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
+                  />
+                </div>
 
+                {error && (
+                  <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
+              </div>
 
-          <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Problemas com o acesso? Entre em contato com o administrador da Auravit.
-          </p>
-        </form>
+              <Button
+                type="submit"
+                disabled={loading || !isValid}
+                className="group mt-8 h-14 w-full rounded-lg font-bold shadow-sm disabled:shadow-none"
+              >
+                <span className="relative z-10 flex items-center justify-center gap-2">
+                  {loading ? "Verificando rotas…" : "Acessar minhas rotas"}
+                  {!loading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+                </span>
+              </Button>
+            </div>
+
+            <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
+              Problemas com o acesso? Entre em contato com o administrador da Auravit.
+            </p>
+          </form>
         </div>
 
         <p className="mt-8 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
@@ -404,7 +528,17 @@ function PhoneGate({ onSuccess, theme, onToggleTheme }: { onSuccess: (phone: str
   );
 }
 
-function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: string; onLogout: () => void; theme: RoutesTheme; onToggleTheme: () => void }) {
+function PhoneRoutesView({
+  phone,
+  onLogout,
+  theme,
+  onToggleTheme,
+}: {
+  phone: string;
+  onLogout: () => void;
+  theme: RoutesTheme;
+  onToggleTheme: () => void;
+}) {
   const { data, isLoading, isError, refetch, isFetching } = useRoutesByPhone(phone);
   const { start, stopDone, updatePayment } = usePhoneRouteMutations(phone);
 
@@ -416,8 +550,12 @@ function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: str
         <div className="rounded-lg border border-border bg-card p-12 text-center shadow-subtle">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h2 className="mt-4 font-display text-xl font-bold">Acesso não autorizado</h2>
-          <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">Este telefone não está cadastrado ou o entregador está inativo.</p>
-          <Button onClick={onLogout} className="mt-8 rounded-lg font-bold">Informar outro telefone</Button>
+          <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
+            Este telefone não está cadastrado ou o entregador está inativo.
+          </p>
+          <Button onClick={onLogout} className="mt-8 rounded-lg font-bold">
+            Informar outro telefone
+          </Button>
         </div>
       </Shell>
     );
@@ -431,16 +569,26 @@ function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: str
         </div>
       ) : (
         <>
-        {routes.length === 0 && <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Nenhuma rota ativa" emptyText="Aguarde o despacho" />}
-        {routes.length > 0 && <RouteList
-          routes={routes}
-          onRefresh={() => void refetch()}
-          refreshing={isFetching}
-          onStart={(routeId) => start.mutate({ routeId })}
-          startingRouteId={start.isPending ? start.variables?.routeId : undefined}
-          onToggleDone={(id, done) => stopDone.mutate({ id, done })}
-          onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
-        />}
+          {routes.length === 0 && (
+            <RoutesOverview
+              routes={routes}
+              onRefresh={() => void refetch()}
+              refreshing={isFetching}
+              emptyTitle="Nenhuma rota ativa"
+              emptyText="Aguarde o despacho"
+            />
+          )}
+          {routes.length > 0 && (
+            <RouteList
+              routes={routes}
+              onRefresh={() => void refetch()}
+              refreshing={isFetching}
+              onStart={(routeId) => start.mutate({ routeId })}
+              startingRouteId={start.isPending ? start.variables?.routeId : undefined}
+              onToggleDone={(id, done) => stopDone.mutate({ id, done })}
+              onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
+            />
+          )}
         </>
       )}
     </Shell>
@@ -449,7 +597,17 @@ function PhoneRoutesView({ phone, onLogout, theme, onToggleTheme }: { phone: str
 
 /* --------------------------- Acesso por link seguro --------------------------- */
 
-function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: string; token: string; theme: RoutesTheme; onToggleTheme: () => void }) {
+function TokenRoutesView({
+  routeId,
+  token,
+  theme,
+  onToggleTheme,
+}: {
+  routeId: string;
+  token: string;
+  theme: RoutesTheme;
+  onToggleTheme: () => void;
+}) {
   const { data: allRoutes = [], isLoading, refetch, isFetching } = useRoutes(routeId, token);
   const { start, stopDone, updatePayment } = useRouteMutations({ routeId, token });
 
@@ -470,8 +628,12 @@ function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: st
         <div className="max-w-sm rounded-lg border border-border bg-card p-10 shadow-card">
           <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
           <h1 className="mt-4 font-display text-xl">Link expirado</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.</p>
-          <Button asChild className="mt-6 w-full rounded-lg font-bold"><Link to="/">Voltar ao início</Link></Button>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.
+          </p>
+          <Button asChild className="mt-6 w-full rounded-lg font-bold">
+            <Link to="/">Voltar ao início</Link>
+          </Button>
         </div>
       </div>
     );
@@ -485,16 +647,26 @@ function TokenRoutesView({ routeId, token, theme, onToggleTheme }: { routeId: st
         </div>
       ) : (
         <>
-        {routes.length === 0 && <RoutesOverview routes={routes} onRefresh={() => void refetch()} refreshing={isFetching} emptyTitle="Rota finalizada ou indisponível" emptyText="As entregas foram concluídas ou o acesso foi bloqueado" />}
-        {routes.length > 0 && <RouteList
-          routes={routes}
-          onRefresh={() => void refetch()}
-          refreshing={isFetching}
-          onStart={(id) => start.mutate({ routeId: id, token })}
-          startingRouteId={start.isPending ? routeId : undefined}
-          onToggleDone={(id, done) => stopDone.mutate({ id, done })}
-          onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
-        />}
+          {routes.length === 0 && (
+            <RoutesOverview
+              routes={routes}
+              onRefresh={() => void refetch()}
+              refreshing={isFetching}
+              emptyTitle="Rota finalizada ou indisponível"
+              emptyText="As entregas foram concluídas ou o acesso foi bloqueado"
+            />
+          )}
+          {routes.length > 0 && (
+            <RouteList
+              routes={routes}
+              onRefresh={() => void refetch()}
+              refreshing={isFetching}
+              onStart={(id) => start.mutate({ routeId: id, token })}
+              startingRouteId={start.isPending ? routeId : undefined}
+              onToggleDone={(id, done) => stopDone.mutate({ id, done })}
+              onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
+            />
+          )}
         </>
       )}
     </Shell>
