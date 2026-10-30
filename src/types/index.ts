@@ -130,6 +130,9 @@ export type Order = {
   deliveryCity?: string;
   deliveryState?: string;
   deliveryReference?: string;
+  /** Coordenadas do GPS do cliente (botão "Usar minha localização"). */
+  deliveryLat?: number | null;
+  deliveryLng?: number | null;
   statusHistory?: OrderStatusHistory[];
   whatsapp_template?: string | null;
   secureToken?: string;
