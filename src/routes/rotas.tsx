@@ -479,9 +479,9 @@ function PhoneGate({
 
             <div className="mt-8">
               <div className="space-y-4">
-                <label className="-mb-1 block text-sm font-semibold text-foreground">Telefone</label>
-                <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                <label className="mb-2 block text-sm font-semibold text-foreground">Telefone</label>
+                <div className="relative !mt-0">
+                  <div className="pointer-events-none absolute inset-y-0 left-5 flex items-center">
                     <Phone className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <Input
@@ -490,7 +490,7 @@ function PhoneGate({
                     inputMode="numeric"
                     placeholder="(22) 99999-9999"
                     autoFocus
-                    className="h-14 w-full rounded-lg border-border bg-background pl-11 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
+                    className="h-14 w-full rounded-xl border-border bg-background pl-14 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
                   />
                 </div>
 
