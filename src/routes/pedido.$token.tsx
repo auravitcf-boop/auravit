@@ -1,7 +1,8 @@
 import { missingOrderLinkFields } from "@/utils/order-link-validation";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { getOrderByToken, confirmOrderLink } from "@/services/order-links";
+import { getOrderByToken, confirmOrderLink, setOrderLocation } from "@/services/order-links";
+import { UseLocationButton, type GeoAddress, type GeoPoint } from "@/components/catalog/UseLocationButton";
 import type { Order, PaymentMethod } from "@/types";
 import { promoSavings } from "@/types";
 import { brl, orderCode, waLink } from "@/utils/format";
@@ -81,6 +82,7 @@ function OrderLinkPage() {
   const [neighborhood, setNeighborhood] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
+  const [geo, setGeo] = useState<GeoPoint | null>(null);
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
   const [installments, setInstallments] = useState(1);
@@ -120,6 +122,8 @@ function OrderLinkPage() {
           setNeighborhood(o.deliveryNeighborhood || "");
           setCity(o.deliveryCity || "");
           setState(o.deliveryState || "");
+          if (o.deliveryLat != null && o.deliveryLng != null)
+            setGeo({ lat: o.deliveryLat, lng: o.deliveryLng, accuracy: 0 });
         }
       })
       .catch(() => {
@@ -234,6 +238,12 @@ function OrderLinkPage() {
         paymentMethod,
         installments,
       });
+      // accuracy > 0: localização capturada agora (não a que já veio do pedido)
+      if (geo && geo.accuracy > 0) {
+        await setOrderLocation(token, geo.lat, geo.lng).catch(() =>
+          toast.warning("Pedido confirmado, mas não foi possível salvar a localização."),
+        );
+      }
       const refreshed = await getOrderByToken(token);
       if (refreshed) setOrder(refreshed);
       setStep("success");
@@ -533,6 +543,21 @@ function OrderLinkPage() {
                     />
                   </div>
                   <div className="mt-6 space-y-4">
+                    <UseLocationButton
+                      point={geo}
+                      onLocated={(p: GeoPoint, a: GeoAddress) => {
+                        setGeo(p);
+                        if (a.cep) {
+                          const d = a.cep.replace(/\D/g, "");
+                          setCep(`${d.slice(0, 5)}-${d.slice(5)}`);
+                        }
+                        if (a.street) setStreet(a.street);
+                        if (a.number) setNumber((n) => n || a.number!);
+                        if (a.district) setNeighborhood(a.district);
+                        if (a.city) setCity(a.city);
+                        if (a.state) setState(a.state.toUpperCase());
+                      }}
+                    />
                     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
                       <Field id="pl-cep" error={fieldErrors["pl-cep"]} label="CEP">
                         <Input
