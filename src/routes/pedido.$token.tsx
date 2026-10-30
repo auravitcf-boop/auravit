@@ -2,7 +2,7 @@ import { missingOrderLinkFields } from "@/utils/order-link-validation";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { getOrderByToken, confirmOrderLink, setOrderLocation } from "@/services/order-links";
-import { UseLocationButton, type GeoAddress, type GeoPoint } from "@/components/catalog/UseLocationButton";
+import { UseLocationButton, type GeoAddress, type GeoPoint } from "@/components/catalog/CartDrawer";
 import type { Order, PaymentMethod } from "@/types";
 import { promoSavings } from "@/types";
 import { brl, orderCode, waLink } from "@/utils/format";
