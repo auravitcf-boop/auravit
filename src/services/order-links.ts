@@ -16,28 +16,28 @@ export async function getOrderByToken(token: string, signal?: AbortSignal): Prom
 
   const row = data as unknown as Record<string, any>;
 
-  return mapOrder(
-    row,
-    ((row.order_items as any[]) ?? []).map(mapOrderItem)
-  );
+  return mapOrder(row, ((row.order_items as any[]) ?? []).map(mapOrderItem));
 }
 
-export async function confirmOrderLink(token: string, clientData: {
-  name: string;
-  whatsapp: string;
-  email: string;
-  cpf: string;
-  cep: string;
-  street: string;
-  number: string;
-  complement: string;
-  reference?: string;
-  neighborhood: string;
-  city: string;
-  state: string;
-  paymentMethod: any;
-  installments?: number;
-}): Promise<void> {
+export async function confirmOrderLink(
+  token: string,
+  clientData: {
+    name: string;
+    whatsapp: string;
+    email: string;
+    cpf: string;
+    cep: string;
+    street: string;
+    number: string;
+    complement: string;
+    reference?: string;
+    neighborhood: string;
+    city: string;
+    state: string;
+    paymentMethod: any;
+    installments?: number;
+  },
+): Promise<void> {
   const address = [
     [clientData.street, clientData.number].filter(Boolean).join(", "),
     clientData.complement,
@@ -45,7 +45,9 @@ export async function confirmOrderLink(token: string, clientData: {
     [clientData.city, clientData.state].filter(Boolean).join(" - "),
     clientData.cep,
     clientData.reference ? `Ref.: ${clientData.reference}` : "",
-  ].filter((p) => p && String(p).trim()).join(" | ");
+  ]
+    .filter((p) => p && String(p).trim())
+    .join(" | ");
 
   const { error } = await supabase.rpc("confirm_order_by_token", {
     _token: token,
@@ -69,3 +71,8 @@ export async function confirmOrderLink(token: string, clientData: {
   if (error) throw error;
 }
 
+/** Salva a localização do GPS (lat/lng) no pedido do link. */
+export async function setOrderLocation(token: string, lat: number, lng: number): Promise<void> {
+  const { error } = await (supabase as any).rpc("set_order_location_by_token", { _token: token, _lat: lat, _lng: lng });
+  if (error) throw error;
+}
