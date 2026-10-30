@@ -47,7 +47,7 @@ import {
   type CouponRules,
 } from "@/utils/coupon";
 import { validateCoupon } from "@/services/db";
-import { UseLocationButton, type GeoAddress, type GeoPoint } from "@/components/catalog/UseLocationButton";
+import { UseLocationButton, type GeoAddress, type GeoPoint } from "@/components/catalog/CartDrawer";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
