@@ -41,7 +41,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client, PaymentMethod } from "@/types";
-import type { OrderInput } from "@/services/db";
+import { validateCoupon, type OrderInput } from "@/services/db";
+import { applyCoupon, couponEligibility, type AppliedCoupon, type CouponRules } from "@/utils/coupon";
 import {
   computeLineTotal,
   computeOrderProfit,
@@ -89,7 +90,6 @@ import {
 import { OrderLinkDialog } from "./OrderLinkDialog";
 
 import { OrderMessageDialog } from "./OrderMessageDialog";
-import { OrderForm } from "./OrderForm";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 import { OrderSummaryDialog } from "./OrderSummaryDialog";
 import { buildOrderLink } from "@/lib/public-url";
@@ -220,9 +220,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const handleCreateSubmit = useCallback(
     async (input: OrderInput) => {
       try {
-        console.log("[OrdersTab] Mutating createOrder...");
         const created = await create.mutateAsync(input);
-        console.log("[OrdersTab] Mutation success:", created);
         if (!created || !created.id) {
           throw new Error("Resposta do servidor não contém ID do pedido");
         }
@@ -547,9 +545,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         onSubmit={async (input) => {
           if (!editing) return;
           try {
-            console.log("[OrdersTab] Mutating updateOrder...");
             await update.mutateAsync({ id: editing.id, input });
-            console.log("[OrdersTab] Update success");
             toast.success("Pedido atualizado");
             setEditing(null);
           } catch (e: any) {
@@ -804,7 +800,58 @@ function OrderFormDialog({
   const [installments, setInstallments] = useState(1);
   const { data: appSettings } = useAppSettings();
 
-  const totals = computeOrderTotals(items, dt, dv, deliveryFee);
+  const [coupon, setCoupon] = useState<(AppliedCoupon & CouponRules) | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+
+  const baseTotals = computeOrderTotals(items, dt, dv, deliveryFee);
+  // Cupom desconta só dos produtos (ou zera o frete, se for de frete grátis), igual ao checkout.
+  const couponResult = applyCoupon(baseTotals.subtotal, baseTotals.deliveryFee, coupon);
+  const totals = coupon
+    ? {
+        ...baseTotals,
+        discountAmount: couponResult.discount,
+        deliveryFee: couponResult.shipping,
+        total: couponResult.total,
+      }
+    : baseTotals;
+
+  const applyCouponCode = async () => {
+    const code = couponInput.trim();
+    if (!code) return;
+    setCouponLoading(true);
+    setCouponError(null);
+    try {
+      const res = await validateCoupon(code);
+      if (res.ok) {
+        const rules = { minSubtotal: res.minSubtotal, deliveryScope: res.deliveryScope };
+        const blocked = couponEligibility(baseTotals.subtotal, deliveryType, rules);
+        if (blocked) setCouponError(blocked);
+        else {
+          setCoupon({ code: res.code, type: res.type, value: res.value, ...rules });
+          setCouponInput("");
+          // O servidor usa o desconto do cupom no lugar do manual.
+          setDt("none");
+          setDv(0);
+        }
+      } else setCouponError(res.error);
+    } catch {
+      setCouponError("Não foi possível validar o cupom.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  // Remove o cupom se os itens ou a forma de entrega deixarem de atender às regras.
+  useEffect(() => {
+    if (!coupon) return;
+    const blocked = couponEligibility(baseTotals.subtotal, deliveryType, coupon);
+    if (blocked) {
+      setCoupon(null);
+      setCouponError(blocked);
+    }
+  }, [coupon, baseTotals.subtotal, deliveryType]);
 
   const reset = () => {
     setCurrentStep(0);
@@ -826,6 +873,9 @@ function OrderFormDialog({
     setItems([]);
     setDt("none");
     setDv(0);
+    setCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
     setDeliveryType("standard");
     setDeliveryFee(0);
     setStatus("pending");
@@ -1007,6 +1057,7 @@ function OrderFormDialog({
           items: items.map(({ _key, ...rest }) => rest),
           discountType: dt,
           discountValue: dv,
+          couponCode: coupon?.code ?? null,
           deliveryFee,
           status: "waiting_client",
           origin: "link",
@@ -1051,6 +1102,7 @@ function OrderFormDialog({
         items: items.map(({ _key, ...rest }) => rest),
         discountType: dt,
         discountValue: dv,
+        couponCode: coupon?.code ?? null,
         deliveryFee,
         status: createViaLink ? "waiting_client" : status,
         origin: createViaLink ? "link" : "site",
@@ -1603,7 +1655,9 @@ function OrderFormDialog({
                     </div>
                     <div className="flex justify-between text-primary-foreground/80">
                       <span>Frete ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                      <span className="num font-semibold text-primary-foreground">{brl(deliveryFee)}</span>
+                      <span className="num font-semibold text-primary-foreground">
+                        {coupon?.type === "free_shipping" ? "Grátis (cupom)" : brl(totals.deliveryFee)}
+                      </span>
                     </div>
                     {promoSavings(items) + totals.discountAmount > 0 && (
                       <div className="flex justify-between text-primary-foreground/80">
@@ -1702,36 +1756,88 @@ function OrderFormDialog({
                   </div>
                   <div className="rounded-xl bg-background p-3 text-foreground space-y-3">
                     <div className="space-y-4">
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Aplicar Desconto
-                        </Label>
-                        <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-                          <SelectTrigger className="h-11 w-full border-border bg-secondary text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg sm:w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="border-border bg-popover ">
-                            <SelectItem
-                              value="none"
-                              className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
-                            >
-                              Sem desconto
-                            </SelectItem>
-                            <SelectItem
-                              value="amount"
-                              className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
-                            >
-                              Valor Fixo (R$)
-                            </SelectItem>
-                            <SelectItem
-                              value="percent"
-                              className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
-                            >
-                              Percentual (%)
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      {!isEdit && (
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Cupom de desconto
+                          </Label>
+                          {coupon ? (
+                            <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2">
+                              <span className="text-xs font-bold text-primary">{coupon.code} aplicado</span>
+                              <button
+                                type="button"
+                                aria-label="Remover cupom"
+                                onClick={() => setCoupon(null)}
+                                className="text-xs font-bold text-muted-foreground hover:text-foreground"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex gap-2">
+                              <Input
+                                value={couponInput}
+                                onChange={(e) => {
+                                  setCouponInput(e.target.value.toUpperCase());
+                                  setCouponError(null);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    void applyCouponCode();
+                                  }
+                                }}
+                                placeholder="Digite o cupom"
+                                aria-label="Cupom de desconto"
+                                className="h-10 min-w-0 flex-1 border-border bg-secondary text-xs text-foreground"
+                              />
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={applyCouponCode}
+                                disabled={couponLoading || !couponInput.trim()}
+                                className="h-10 px-4 text-xs font-bold"
+                              >
+                                {couponLoading ? "..." : "Aplicar"}
+                              </Button>
+                            </div>
+                          )}
+                          {couponError && <p className="text-[11px] font-medium text-destructive">{couponError}</p>}
+                        </div>
+                      )}
+
+                      {!coupon && (
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Aplicar Desconto
+                          </Label>
+                          <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
+                            <SelectTrigger className="h-11 w-full border-border bg-secondary text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg sm:w-32">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-popover ">
+                              <SelectItem
+                                value="none"
+                                className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
+                              >
+                                Sem desconto
+                              </SelectItem>
+                              <SelectItem
+                                value="amount"
+                                className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
+                              >
+                                Valor Fixo (R$)
+                              </SelectItem>
+                              <SelectItem
+                                value="percent"
+                                className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
+                              >
+                                Percentual (%)
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
 
                       {dt !== "none" && (
                         <div className="flex items-center gap-2 animate-in fade-in zoom-in-95">
