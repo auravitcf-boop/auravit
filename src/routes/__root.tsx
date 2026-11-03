@@ -19,16 +19,12 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { AlertProvider } from "@/components/ui/AlertProvider";
 import { useAuth } from "@/hooks/useAuth";
 
-
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="bg-card max-w-md rounded-2xl border border-border p-10 text-center shadow-lg">
         <h1 className="font-display text-6xl font-bold text-foreground tracking-tight">404</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Não encontramos a página que você procurava.
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground">Não encontramos a página que você procurava.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -46,7 +42,9 @@ const STALE_RELOAD_KEY = "auravit:stale-reload";
 
 function isStaleChunkError(error: unknown) {
   const msg = String((error as Error)?.message ?? error ?? "");
-  return /dynamically imported module|Importing a module script failed|error loading dynamically|Failed to fetch|ChunkLoadError|Unable to preload CSS/i.test(msg);
+  return /dynamically imported module|Importing a module script failed|error loading dynamically|Failed to fetch|ChunkLoadError|Unable to preload CSS/i.test(
+    msg,
+  );
 }
 
 function reloadOnce() {
@@ -71,7 +69,9 @@ if (typeof window !== "undefined") {
     sendClientError(event.reason, "unhandledrejection");
   });
   window.setTimeout(() => {
-    try { sessionStorage.removeItem(STALE_RELOAD_KEY); } catch {}
+    try {
+      sessionStorage.removeItem(STALE_RELOAD_KEY);
+    } catch {}
   }, 10000);
 }
 
@@ -85,19 +85,25 @@ async function clearSiteDataAndReload() {
       }
       keys.forEach((k) => store.removeItem(k));
     }
-  } catch { /* storage blocked */ }
+  } catch {
+    /* storage blocked */
+  }
   try {
     if ("caches" in window) {
       const names = await caches.keys();
       await Promise.all(names.map((n) => caches.delete(n)));
     }
-  } catch { /* noop */ }
+  } catch {
+    /* noop */
+  }
   try {
     if (navigator.serviceWorker) {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map((r) => r.unregister()));
     }
-  } catch { /* noop */ }
+  } catch {
+    /* noop */
+  }
   window.location.reload();
 }
 
@@ -123,7 +129,9 @@ function ErrorComponent({ error }: ErrorComponentProps) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
-              try { sessionStorage.removeItem(STALE_RELOAD_KEY); } catch {}
+              try {
+                sessionStorage.removeItem(STALE_RELOAD_KEY);
+              } catch {}
               window.location.reload();
             }}
             className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95 shadow-md shadow-primary/20"
@@ -139,7 +147,9 @@ function ErrorComponent({ error }: ErrorComponentProps) {
         </div>
         <button
           type="button"
-          onClick={() => { void clearSiteDataAndReload(); }}
+          onClick={() => {
+            void clearSiteDataAndReload();
+          }}
           className="mt-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
           Limpar e recarregar
@@ -187,7 +197,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
       },
     ],
     scripts: [
@@ -198,8 +208,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Auravit",
-          url: "https://sunny-loops-hub.lovable.app/",
-          logo: "https://sunny-loops-hub.lovable.app/favicon.ico",
+          url: "https://auravit.site/",
+          logo: "https://auravit.site/favicon.png",
           slogan: "Saúde & Performance",
         }),
       },
@@ -244,7 +254,6 @@ function RootComponent() {
       document.documentElement.classList.remove("dark");
     }
   }, [isDarkTheme]);
-
 
   return (
     <QueryClientProvider client={queryClient}>
