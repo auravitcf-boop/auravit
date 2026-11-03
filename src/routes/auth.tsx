@@ -15,7 +15,7 @@ export const Route = createFileRoute("/auth")({
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
-    links: [{ rel: "canonical", href: "https://sunny-loops-hub.lovable.app/auth" }],
+    links: [{ rel: "canonical", href: "https://auravit.site/auth" }],
   }),
   component: AuthPage,
 });
