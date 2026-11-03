@@ -195,8 +195,6 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     deliveryCity: r.delivery_city ?? "",
     deliveryState: r.delivery_state ?? "",
     deliveryReference: r.delivery_reference ?? "",
-    deliveryLat: r.delivery_lat != null ? Number(r.delivery_lat) : null,
-    deliveryLng: r.delivery_lng != null ? Number(r.delivery_lng) : null,
     statusHistory: history,
     whatsapp_template: r.whatsapp_template ?? null,
     secureToken: r.secure_token,
@@ -497,8 +495,6 @@ export type OrderInput = {
   deliveryCity?: string;
   deliveryState?: string;
   deliveryReference?: string;
-  deliveryLat?: number | null;
-  deliveryLng?: number | null;
   createdAt?: number | null;
   deliveryDate?: string | null;
   whatsapp_template?: string | null;
@@ -549,8 +545,6 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     delivery_city: input.deliveryCity ?? "",
     delivery_state: input.deliveryState ?? "",
     delivery_reference: input.deliveryReference ?? "",
-    delivery_lat: input.deliveryLat ?? null,
-    delivery_lng: input.deliveryLng ?? null,
     delivery_date: input.deliveryDate ?? null,
     whatsapp_template: (await getAppSettings()).whatsappTemplate,
     origin: input.origin ?? "site",
