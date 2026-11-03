@@ -877,8 +877,6 @@ export function RoutesTab() {
                           clientName={x.clientName}
                           whatsapp={x.whatsapp}
                           address={x.address}
-                          lat={x.lat}
-                          lng={x.lng}
                           amount={x.amount}
                           paymentMethod={x.paymentMethod}
                           done={x.done}
