@@ -523,16 +523,6 @@ export function OrderDetailView({
                   "Endereço não informado"
                 )}
               </Row>
-              {o.deliveryLat != null && o.deliveryLng != null && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${o.deliveryLat},${o.deliveryLng}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary"
-                >
-                  <MapPin className="h-4 w-4" /> Ver localização do GPS no mapa
-                </a>
-              )}
             </div>
           </Card>
         </div>
