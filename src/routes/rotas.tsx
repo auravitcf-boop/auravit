@@ -375,8 +375,6 @@ function RouteList({
                       clientName={s.clientName}
                       whatsapp={s.whatsapp}
                       address={s.address}
-                      lat={s.lat}
-                      lng={s.lng}
                       amount={s.amount}
                       prepaid={s.prepaid}
                       paymentMethod={s.paymentMethod}
