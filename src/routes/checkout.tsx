@@ -47,7 +47,6 @@ import {
   type CouponRules,
 } from "@/utils/coupon";
 import { validateCoupon } from "@/services/db";
-import { UseLocationButton, type GeoAddress, type GeoPoint } from "@/components/catalog/CartDrawer";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
@@ -145,7 +144,6 @@ function CheckoutPage() {
   const [district, setDistrict] = useState("");
   const [city, setCity] = useState("");
   const [uf, setUf] = useState("");
-  const [geo, setGeo] = useState<GeoPoint | null>(null);
 
   const [cepLoading, setCepLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -239,17 +237,6 @@ function CheckoutPage() {
     } finally {
       setCepLoading(false);
     }
-  };
-
-  /** GPS: guarda as coordenadas e preenche o que o mapa souber do endereço. */
-  const onLocated = (p: GeoPoint, a: GeoAddress) => {
-    setGeo(p);
-    if (a.cep) setCep(maskCEP(a.cep));
-    if (a.street) setStreet(a.street);
-    if (a.number) setNumber((n) => n || a.number!);
-    if (a.district) setDistrict(a.district);
-    if (a.city) setCity(a.city);
-    if (a.state) setUf(a.state.toUpperCase());
   };
 
   const onCepChange = (raw: string) => {
@@ -539,8 +526,6 @@ function CheckoutPage() {
         deliveryCity: parsed.data.city,
         deliveryState: parsed.data.state,
         deliveryReference: parsed.data.reference ?? "",
-        deliveryLat: geo?.lat ?? null,
-        deliveryLng: geo?.lng ?? null,
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
           return {
@@ -959,7 +944,6 @@ function CheckoutPage() {
                     message={submitError ?? "Preencha os campos obrigatórios para continuar."}
                   />
                   <div className="mt-7 space-y-4">
-                    <UseLocationButton point={geo} onLocated={onLocated} />
                     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_130px]">
                       <Field id="ck-cep" label="CEP" required error={errors.cep}>
                         <div className="relative">
