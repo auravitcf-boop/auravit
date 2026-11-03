@@ -15,9 +15,7 @@ export function waLink(phone: string, text?: string) {
   return d ? `https://wa.me/${num}${q}` : `https://wa.me/${q}`;
 }
 
-export function mapsLink(address: string, lat?: number | null, lng?: number | null) {
-  // Com GPS do cliente, o Maps leva ao ponto exato em vez do endereço digitado.
-  if (lat != null && lng != null) return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+export function mapsLink(address: string) {
   const cleanAddress = (address || "").trim();
   if (!cleanAddress) return "#";
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanAddress)}`;
@@ -28,8 +26,6 @@ export function StopCard({
   clientName,
   whatsapp,
   address,
-  lat,
-  lng,
   amount,
   paymentMethod,
   installments,
@@ -45,8 +41,6 @@ export function StopCard({
   clientName: string;
   whatsapp: string;
   address: string;
-  lat?: number | null;
-  lng?: number | null;
   amount: number;
   paymentMethod?: PaymentMethod | string | null;
   installments?: number;
@@ -239,7 +233,7 @@ export function StopCard({
               <MessageCircle className="h-5 w-5" />
             </a>
             <a
-              href={mapsLink(address, lat, lng)}
+              href={mapsLink(address)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Maps"
