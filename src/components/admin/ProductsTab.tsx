@@ -79,6 +79,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { brl } from "@/utils/format";
 import { effectivePrice, productAmpouleProfit, productProfit, type Product } from "@/types";
 import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
+import { uploadProductImage } from "@/services/db";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
 const schema = z.object({
@@ -854,49 +855,6 @@ export function ProductsTab() {
   );
 }
 
-function ProductImage({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const fileToDataUrl = (file: File) =>
-    new Promise<string>((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result));
-      r.onerror = reject;
-      r.readAsDataURL(file);
-    });
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 4 * 1024 * 1024) return toast.error("Imagem até 4MB");
-    onChange(await fileToDataUrl(f));
-  };
-  return (
-    <div className="space-y-1">
-      <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-        Imagem do Produto
-      </Label>
-      <div className="mt-1 flex items-center gap-4">
-        <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md border border-dashed border-border bg-[bg-muted/20] transition-all hover:border-primary/50 hover:bg-accent">
-          {value ? (
-            <img
-              src={value}
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-          ) : (
-            <ImagePlus className="h-6 w-6 text-[var(--muted-foreground)] transition-colors group-hover:text-[var(--foreground)]" />
-          )}
-          <input type="file" accept="image/*" className="hidden" onChange={onFile} />
-        </label>
-        <Input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="ou cole uma URL de imagem direta"
-          className="h-10 bg-muted/20 border-border text-foreground focus:bg-muted/30"
-        />
-      </div>
-    </div>
-  );
-}
-
 function CategoryPicker({
   value,
   options,
@@ -1083,17 +1041,20 @@ function PriceSummary({
 }
 
 function PhotoCircle({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [uploading, setUploading] = useState(false);
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > 4 * 1024 * 1024) return toast.error("Imagem até 4MB");
-    const url = await new Promise<string>((res, rej) => {
-      const r = new FileReader();
-      r.onload = () => res(String(r.result));
-      r.onerror = rej;
-      r.readAsDataURL(f);
-    });
-    onChange(url);
+    setUploading(true);
+    try {
+      onChange(await uploadProductImage(f));
+    } catch {
+      toast.error("Não foi possível enviar a foto. Tente novamente.");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
   };
   return (
     <label className="group relative grid h-24 w-24 shrink-0 cursor-pointer place-items-center self-center overflow-hidden rounded-full border-2 border-primary-foreground/30 bg-background/80 text-foreground transition-colors hover:border-primary-foreground sm:self-auto">
@@ -1107,52 +1068,13 @@ function PhotoCircle({ value, onChange }: { value: string; onChange: (v: string)
           foto
         </span>
       )}
-      <input type="file" accept="image/*" className="hidden" onChange={onFile} />
+      {uploading && (
+        <span className="absolute inset-0 grid place-items-center bg-background/80 text-xs font-medium text-foreground">
+          Enviando...
+        </span>
+      )}
+      <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={onFile} />
     </label>
-  );
-}
-
-function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const fileToDataUrl = (file: File) =>
-    new Promise<string>((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result));
-      r.onerror = reject;
-      r.readAsDataURL(file);
-    });
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 4 * 1024 * 1024) return toast.error("Imagem até 4MB");
-    onChange(await fileToDataUrl(f));
-  };
-  return (
-    <div className="mt-1 flex items-center gap-4">
-      <label className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/20 transition-all hover:border-primary hover:bg-accent">
-        {value ? (
-          <img
-            src={value}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-1">
-            <ImagePlus className="h-5 w-5 text-muted-foreground/60 transition-colors group-hover:text-primary" />
-            <span className="text-[8px] font-bold uppercase text-muted-foreground/60">Upload</span>
-          </div>
-        )}
-        <input type="file" accept="image/*" className="hidden" onChange={onFile} />
-      </label>
-      <div className="flex-1 space-y-1.5">
-        <Input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="ou cole uma URL de imagem direta"
-          className="h-11 bg-muted/20 border-border text-foreground focus:border-primary rounded-xl transition-all"
-        />
-        <p className="text-[10px] text-muted-foreground">Formatos aceitos: JPG, PNG, WEBP. Máx 4MB.</p>
-      </div>
-    </div>
   );
 }
 
