@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /minha-conta
 Disallow: /auth
 
-Sitemap: https://sunny-loops-hub.lovable.app/sitemap.xml
+Sitemap: https://auravit.site/sitemap.xml
