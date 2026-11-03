@@ -267,6 +267,19 @@ export async function listProducts(publicOnly = false): Promise<Product[]> {
   return (data ?? []).map(mapProduct);
 }
 
+/** Um produto do catálogo público, sem carregar a lista inteira. */
+export async function getPublicProduct(id: string): Promise<Product | null> {
+  const { data, error } = await (supabase as any)
+    .from("products_public")
+    .select("*")
+    .eq("id", id)
+    .eq("public_visible", true)
+    .maybeSingle();
+  // 22P02: o endereço não traz um id válido, então o produto não existe.
+  if (error && error.code !== "22P02") throw error;
+  return data ? mapProduct(data) : null;
+}
+
 export async function createProduct(p: Partial<Product>): Promise<Product> {
   const { data, error } = await supabase.from("products").insert(productToRow(p)).select().maybeSingle();
   if (error) throw error;
@@ -284,6 +297,27 @@ export async function updateProduct(id: string, p: Partial<Product>): Promise<Pr
 export async function deleteProduct(id: string) {
   const { error } = await supabase.from("products").delete().eq("id", id);
   if (error) throw error;
+}
+
+const PRODUCT_IMAGE_BUCKET = "product-images";
+const PRODUCT_IMAGE_MAX_SIZE = 800;
+
+/** Reduz a foto e envia ao Storage: o produto guarda só a URL, deixando o catálogo leve. */
+export async function uploadProductImage(file: Blob): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, PRODUCT_IMAGE_MAX_SIZE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.85));
+  if (!blob) throw new Error("Não foi possível processar a imagem");
+  const path = `${crypto.randomUUID()}.${blob.type === "image/webp" ? "webp" : "png"}`;
+  const bucket = supabase.storage.from(PRODUCT_IMAGE_BUCKET);
+  const { error } = await bucket.upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+  if (error) throw error;
+  return bucket.getPublicUrl(path).data.publicUrl;
 }
 
 // ---------- Categories ----------
