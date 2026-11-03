@@ -70,9 +70,3 @@ export async function confirmOrderLink(
 
   if (error) throw error;
 }
-
-/** Salva a localização do GPS (lat/lng) no pedido do link. */
-export async function setOrderLocation(token: string, lat: number, lng: number): Promise<void> {
-  const { error } = await (supabase as any).rpc("set_order_location_by_token", { _token: token, _lat: lat, _lng: lng });
-  if (error) throw error;
-}
