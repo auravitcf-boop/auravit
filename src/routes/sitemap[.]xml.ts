@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://sunny-loops-hub.lovable.app";
+const BASE_URL = "https://auravit.site";
 
 interface SitemapEntry {
   path: string;
@@ -15,9 +15,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const today = new Date().toISOString().slice(0, 10);
-        const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "daily", priority: "1.0", lastmod: today },
-        ];
+        const entries: SitemapEntry[] = [{ path: "/", changefreq: "daily", priority: "1.0", lastmod: today }];
 
         // Dynamic: one entry per publicly visible product
         try {
