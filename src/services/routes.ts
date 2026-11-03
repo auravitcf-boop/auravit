@@ -8,9 +8,6 @@ export type RouteStop = {
   clientName: string;
   whatsapp: string;
   address: string;
-  /** GPS do pedido (copiado pelo banco a partir do pedido). */
-  lat?: number | null;
-  lng?: number | null;
   amount: number;
   paymentMethod?: PaymentMethod | null;
   position: number;
@@ -45,8 +42,6 @@ function mapStop(r: any): RouteStop {
     clientName: r.client_name ?? "",
     whatsapp: r.whatsapp ?? "",
     address: r.address ?? "",
-    lat: r.lat != null ? Number(r.lat) : null,
-    lng: r.lng != null ? Number(r.lng) : null,
     amount: Number(r.amount ?? 0),
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     position: Number(r.position ?? 0),
