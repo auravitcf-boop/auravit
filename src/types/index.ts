@@ -71,6 +71,7 @@ export type OrderItem = {
   lineTotal?: number;
   /** Custo + frete por unidade congelados na criação do pedido. */
   unitCost?: number;
+  productImage?: string;
 };
 
 export type OrderStatusHistory = {
