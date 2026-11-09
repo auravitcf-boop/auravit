@@ -20,13 +20,24 @@ import {
   History,
   MapPin,
   Phone,
+  StickyNote,
+  Check,
+  MoreHorizontal,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { brl, digitsOnly, formatDate, maskPhone, waLink } from "@/utils/format";
 import type { Order, OrderItem } from "@/types";
 import { daysUntil, followUpStatus, itemDurationDays, orderFollowUpAt } from "@/utils/followup";
-import { useOrders, useOrderMutations, useClients, useCustomFollowUps, useProducts } from "@/hooks/useDb";
+import {
+  useOrders,
+  useOrderMutations,
+  useClients,
+  useCustomFollowUps,
+  useInternalNotes,
+  useProducts,
+} from "@/hooks/useDb";
 import {
   useFollowUpTemplates,
   renderTemplate,
@@ -34,7 +45,15 @@ import {
   TEMPLATE_VARS,
   type FollowUpTemplate,
 } from "@/utils/followupTemplates";
-import { newCustomFollowUpId, type CustomFollowUp } from "@/utils/customFollowUps";
+import {
+  newCustomFollowUpId,
+  noteDueLabel,
+  noteStatus,
+  todayISO,
+  type CustomFollowUp,
+  type InternalNote,
+  type NoteStatus,
+} from "@/utils/customFollowUps";
 import { ClientSearchResults } from "./ClientSearchResults";
 
 import { Button } from "@/components/ui/button";
@@ -50,6 +69,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -121,7 +150,9 @@ export function FollowUpsTab() {
   const { setFollowUp } = useOrderMutations();
   const { templates, save: saveTpl, remove: removeTpl, reset: resetTpl } = useFollowUpTemplates();
   const { customFollowUps, save: saveCF, remove: removeCF, setDone: setCFDone } = useCustomFollowUps();
+  const { notes } = useInternalNotes();
 
+  const [view, setView] = useState<"clients" | "notes">("clients");
   const [manageOpen, setManageOpen] = useState(false);
   const [editingTpl, setEditingTpl] = useState<FollowUpTemplate | null>(null);
   const [newFuOpen, setNewFuOpen] = useState(false);
@@ -196,8 +227,42 @@ export function FollowUpsTab() {
     }
   };
 
+  const viewTabs = (
+    <div className="inline-flex max-w-full gap-1 rounded-2xl border border-border bg-card p-1">
+      {(
+        [
+          { id: "clients", label: "Clientes", Icon: Users, count: rows.filter((r) => r.status !== "done").length },
+          { id: "notes", label: "Anotações", Icon: StickyNote, count: notes.filter((n) => !n.done).length },
+        ] as const
+      ).map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          aria-pressed={view === t.id}
+          onClick={() => setView(t.id)}
+          className={`flex h-11 items-center gap-2 rounded-xl px-4 font-bold transition sm:px-5 ${
+            view === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <t.Icon className="h-4 w-4" /> {t.label}
+          <span className="num rounded-md bg-foreground/10 px-1.5 text-xs">{t.count}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === "notes") {
+    return (
+      <div className="space-y-5 text-muted-foreground">
+        {viewTabs}
+        <InternalNotesTab />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 text-muted-foreground">
+      {viewTabs}
       <div className="flex flex-col gap-4 rounded-[22px] bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15 sm:h-14 sm:w-14">
@@ -1410,5 +1475,530 @@ function FollowUpDetail({
         )}
       </div>
     </section>
+  );
+}
+
+// ======== Anotações internas (aba "Anotações") ========
+
+const NOTE_GROUPS: {
+  id: NoteStatus;
+  label: string;
+  Icon: typeof Clock;
+  text: string;
+  border: string;
+  pill: string;
+}[] = [
+  {
+    id: "overdue",
+    label: "Atrasadas",
+    Icon: Clock,
+    text: "text-destructive",
+    border: "border-t-destructive",
+    pill: "bg-destructive/15 text-destructive",
+  },
+  {
+    id: "today",
+    label: "Hoje",
+    Icon: Clock,
+    text: "text-warning",
+    border: "border-t-warning",
+    pill: "bg-warning/15 text-warning",
+  },
+  {
+    id: "upcoming",
+    label: "Próximas",
+    Icon: CalendarDays,
+    text: "text-primary",
+    border: "border-t-primary",
+    pill: "bg-primary/15 text-primary",
+  },
+  {
+    id: "nodate",
+    label: "Sem data",
+    Icon: StickyNote,
+    text: "text-amber-300",
+    border: "border-t-amber-300",
+    pill: "bg-amber-300/15 text-amber-300",
+  },
+  {
+    id: "done",
+    label: "Concluídas",
+    Icon: CheckCircle2,
+    text: "text-success",
+    border: "border-t-success",
+    pill: "bg-success/15 text-success",
+  },
+];
+
+type NoteFilter = "all" | "client" | "nodate" | "done";
+const NOTE_FILTERS: { id: NoteFilter; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "client", label: "Com cliente" },
+  { id: "nodate", label: "Sem data" },
+  { id: "done", label: "Concluídas" },
+];
+
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function InternalNotesTab() {
+  const { notes, isLoading, isError, save, remove, setDone } = useInternalNotes();
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<NoteFilter>("all");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<InternalNote | null>(null);
+  const [toDelete, setToDelete] = useState<InternalNote | null>(null);
+
+  const today = todayISO();
+  const needNow = notes.filter((n) => ["overdue", "today"].includes(noteStatus(n, today))).length;
+
+  const visible = useMemo(() => {
+    const t = norm(q.trim());
+    const digits = q.replace(/\D/g, "");
+    return notes.filter((n) => {
+      if (filter === "done" ? !n.done : n.done) return false;
+      if (filter === "client" && !n.clientName) return false;
+      if (filter === "nodate" && n.dueDate) return false;
+      if (!t) return true;
+      return (
+        norm(n.body).includes(t) ||
+        norm(n.clientName ?? "").includes(t) ||
+        (digits.length > 0 && (n.clientPhone ?? "").includes(digits))
+      );
+    });
+  }, [notes, q, filter]);
+
+  const toggleDone = (n: InternalNote) =>
+    setDone.mutate(
+      { id: n.id, done: !n.done },
+      {
+        onSuccess: () => toast.success(n.done ? "Anotação reaberta" : "Anotação concluída"),
+        onError: () => toast.error("Não foi possível salvar"),
+      },
+    );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-4 rounded-[22px] bg-gradient-to-r from-[#c9962a] to-[#a97a1c] p-5 text-white sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/20 sm:h-14 sm:w-14">
+            <StickyNote className="h-6 w-6 sm:h-7 sm:w-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-bold leading-tight sm:text-xl">
+              {needNow} anotaç{needNow === 1 ? "ão pede" : "ões pedem"} atenção hoje
+            </h2>
+            <p className="text-sm text-white/85">Lembretes internos da equipe. O cliente não vê nada disso.</p>
+          </div>
+        </div>
+        <Button
+          onClick={() => {
+            setEditing(null);
+            setFormOpen(true);
+          }}
+          className="h-11 rounded-xl bg-white px-5 font-bold text-amber-800 hover:bg-white/90"
+        >
+          <Plus className="mr-1.5 h-4 w-4" /> Nova anotação
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar anotação ou cliente..."
+            className="h-11 rounded-xl pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {NOTE_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={`h-11 rounded-xl border px-3.5 text-sm font-semibold transition ${
+                filter === f.id
+                  ? "border-amber-300/50 bg-amber-300/15 text-amber-300"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isError ? (
+        <p className="rounded-[22px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+          Não foi possível carregar as anotações.
+        </p>
+      ) : isLoading ? (
+        <p className="p-10 text-center text-sm text-muted-foreground">Carregando anotações…</p>
+      ) : visible.length === 0 ? (
+        <p className="rounded-[22px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+          Nenhuma anotação encontrada.
+        </p>
+      ) : (
+        NOTE_GROUPS.map((g) => {
+          const list = visible
+            .filter((n) => noteStatus(n, today) === g.id)
+            .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""));
+          if (list.length === 0) return null;
+          return (
+            <section key={g.id}>
+              <h3 className={`mb-2.5 mt-5 flex items-center gap-2 px-0.5 text-sm font-bold ${g.text}`}>
+                <g.Icon className="h-4 w-4" /> {g.label} ({list.length})
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {list.map((n) => (
+                  <NoteCard
+                    key={n.id}
+                    note={n}
+                    border={g.border}
+                    pill={g.pill}
+                    today={today}
+                    onToggleDone={() => toggleDone(n)}
+                    onEdit={() => {
+                      setEditing(n);
+                      setFormOpen(true);
+                    }}
+                    onDelete={() => setToDelete(n)}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })
+      )}
+
+      <NoteFormDialog
+        open={formOpen}
+        onOpenChange={(v) => {
+          setFormOpen(v);
+          if (!v) setEditing(null);
+        }}
+        initial={editing}
+        saving={save.isPending}
+        onSave={async (n) => {
+          try {
+            await save.mutateAsync(n);
+          } catch {
+            toast.error("Não foi possível salvar a anotação");
+            return;
+          }
+          setFormOpen(false);
+          setEditing(null);
+          toast.success(editing ? "Anotação atualizada" : "Anotação criada");
+        }}
+      />
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir anotação?</AlertDialogTitle>
+            <AlertDialogDescription>Essa ação não pode ser desfeita.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!toDelete) return;
+                remove.mutate(toDelete.id, {
+                  onSuccess: () => toast.success("Anotação excluída"),
+                  onError: () => toast.error("Não foi possível excluir"),
+                });
+                setToDelete(null);
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function NoteCard({
+  note,
+  border,
+  pill,
+  today,
+  onToggleDone,
+  onEdit,
+  onDelete,
+}: {
+  note: InternalNote;
+  border: string;
+  pill: string;
+  today: string;
+  onToggleDone: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const href = note.clientPhone ? waLink(note.clientPhone) : null;
+  const iconBtn =
+    "grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border text-foreground transition hover:bg-secondary";
+  return (
+    <article
+      className={`flex min-h-40 flex-col rounded-2xl border border-t-[3px] border-border bg-card p-3.5 ${border}`}
+    >
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className={`num rounded-lg px-2 py-1 text-[11px] font-bold ${pill}`}>
+          {noteDueLabel(note.dueDate, today)}
+        </span>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Mais opções"
+              className="grid h-7 w-7 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="rounded-xl p-1">
+            <DropdownMenuItem onClick={onEdit} className="cursor-pointer text-xs">
+              <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={onDelete}
+              className="cursor-pointer text-xs text-destructive focus:text-destructive"
+            >
+              <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <p className="flex-1 whitespace-pre-wrap break-words text-sm font-semibold leading-relaxed text-foreground">
+        {note.body}
+      </p>
+      <div className="mt-3 flex items-center gap-2 border-t border-border pt-2.5">
+        <span className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-muted-foreground">
+          {note.clientName ? (
+            <>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-secondary text-[9px] font-bold text-foreground">
+                {initialsOf(note.clientName)}
+              </span>
+              <span className="truncate">{note.clientName}</span>
+            </>
+          ) : (
+            <>
+              <StickyNote className="h-3.5 w-3.5 shrink-0" /> Lembrete geral
+            </>
+          )}
+        </span>
+        {href && (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Abrir conversa no WhatsApp"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-success text-primary-foreground transition hover:opacity-90"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={onToggleDone}
+          aria-label={note.done ? "Reabrir anotação" : "Marcar como concluída"}
+          title={note.done ? "Reabrir" : "Concluir"}
+          className={iconBtn}
+        >
+          {note.done ? <AlarmClock className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function NoteFormDialog({
+  open,
+  onOpenChange,
+  initial,
+  saving,
+  onSave,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  initial: InternalNote | null;
+  saving: boolean;
+  onSave: (n: InternalNote) => void;
+}) {
+  const { data: clients = [] } = useClients();
+  const [body, setBody] = useState("");
+  const [client, setClient] = useState<{ id: string | null; name: string; phone: string } | null>(null);
+  const [clientQ, setClientQ] = useState("");
+  const [withDate, setWithDate] = useState(true);
+  const [dueDate, setDueDate] = useState(todayISO());
+
+  useEffect(() => {
+    if (!open) return;
+    setBody(initial?.body ?? "");
+    setClient(
+      initial?.clientName
+        ? { id: initial.clientId ?? null, name: initial.clientName, phone: initial.clientPhone ?? "" }
+        : null,
+    );
+    setClientQ("");
+    setWithDate(initial ? !!initial.dueDate : true);
+    setDueDate(initial?.dueDate ?? todayISO());
+  }, [open, initial]);
+
+  const handleSave = () => {
+    if (!body.trim()) {
+      toast.error("Escreva a anotação");
+      return;
+    }
+    if (withDate && !dueDate) {
+      toast.error("Informe a data ou escolha Sem data");
+      return;
+    }
+    onSave({
+      id: initial?.id ?? crypto.randomUUID(),
+      body,
+      clientId: client?.id ?? null,
+      clientName: client?.name ?? null,
+      clientPhone: client?.phone ? digitsOnly(client.phone) : null,
+      dueDate: withDate ? dueDate : null,
+      done: initial?.done ?? false,
+      createdAt: initial?.createdAt ?? Date.now(),
+    });
+  };
+
+  const segment = (active: boolean) =>
+    `flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-bold transition ${
+      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+    }`;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="admin-shell-content grid max-h-[92svh] max-w-lg grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden border border-border bg-background p-0 shadow-2xl">
+        <DialogHeader className="border-b border-border bg-background p-5 pr-14 sm:p-6">
+          <DialogTitle className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-300/15 text-amber-300">
+              <StickyNote className="h-5 w-5" />
+            </div>
+            {initial ? "Editar anotação" : "Nova anotação"}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="min-h-0 space-y-5 overflow-y-auto p-5 scrollbar-none sm:p-6">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-muted-foreground/80">O que você precisa lembrar?</Label>
+            <Textarea
+              rows={4}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="Ex.: avisar o cliente que a nova remessa chegou"
+              className="min-h-[96px] resize-none rounded-lg border-border bg-muted/20 text-foreground focus:border-primary"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-muted-foreground/80">
+              Cliente <span className="font-medium text-muted-foreground">(opcional)</span>
+            </Label>
+            {client ? (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3 py-2">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <UserRound className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold text-foreground">{client.name}</span>
+                    {client.phone && (
+                      <span className="num block text-xs text-muted-foreground">{maskPhone(client.phone)}</span>
+                    )}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Remover cliente"
+                  onClick={() => setClient(null)}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
+                  <Input
+                    value={clientQ}
+                    onChange={(e) => setClientQ(e.target.value)}
+                    placeholder="Buscar cliente por nome ou WhatsApp..."
+                    className="h-10 rounded-lg border-border bg-muted/20 pl-9 text-foreground focus:border-primary"
+                  />
+                </div>
+                {/* A lista fica no fluxo do formulário para não ser cortada pela rolagem do diálogo. */}
+                {clientQ.trim().length > 0 && (
+                  <div className="[&>div]:static">
+                    <ClientSearchResults
+                      clients={clients}
+                      q={clientQ}
+                      onPick={(c) => {
+                        setClient({ id: c.id, name: c.name, phone: c.whatsapp });
+                        setClientQ("");
+                      }}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs font-bold text-muted-foreground/80">Quando lembrar?</Label>
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted/20 p-1">
+              <button
+                type="button"
+                aria-pressed={withDate}
+                onClick={() => setWithDate(true)}
+                className={segment(withDate)}
+              >
+                <CalendarDays className="h-4 w-4" /> Em uma data
+              </button>
+              <button
+                type="button"
+                aria-pressed={!withDate}
+                onClick={() => setWithDate(false)}
+                className={segment(!withDate)}
+              >
+                <StickyNote className="h-4 w-4" /> Sem data
+              </button>
+            </div>
+            {withDate && (
+              <Input
+                type="date"
+                aria-label="Data do lembrete"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="h-10 rounded-lg border-border bg-muted/20 text-foreground focus:border-primary [color-scheme:dark]"
+              />
+            )}
+          </div>
+        </div>
+
+        <DialogFooter className="flex flex-row items-center justify-between gap-3 border-t border-border bg-background p-4 sm:space-x-0 sm:p-6">
+          <Button
+            variant="ghost"
+            className="h-11 flex-1 rounded-xl border border-border text-muted-foreground hover:bg-accent hover:text-foreground"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancelar
+          </Button>
+          <Button
+            disabled={saving}
+            onClick={handleSave}
+            className="h-11 flex-[2] rounded-xl border-none bg-primary font-bold text-white hover:bg-primary/90"
+          >
+            {initial ? "Atualizar anotação" : "Salvar anotação"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
