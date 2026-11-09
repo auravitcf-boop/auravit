@@ -839,6 +839,50 @@ export type Database = {
           },
         ]
       }
+      internal_notes: {
+        Row: {
+          body: string
+          client_id: string | null
+          client_name: string | null
+          client_phone: string | null
+          created_at: string
+          done: boolean
+          due_date: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          client_id?: string | null
+          client_name?: string | null
+          client_phone?: string | null
+          created_at?: string
+          done?: boolean
+          due_date?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          client_id?: string | null
+          client_name?: string | null
+          client_phone?: string | null
+          created_at?: string
+          done?: boolean
+          due_date?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internal_notes_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
@@ -847,6 +891,7 @@ export type Database = {
           item_discount_type: Database["public"]["Enums"]["discount_type"]
           item_discount_value: number
           line_total: number
+          list_price: number | null
           name: string
           order_id: string
           price: number
@@ -864,6 +909,7 @@ export type Database = {
           item_discount_type?: Database["public"]["Enums"]["discount_type"]
           item_discount_value?: number
           line_total?: number
+          list_price?: number | null
           name: string
           order_id: string
           price?: number
@@ -881,6 +927,7 @@ export type Database = {
           item_discount_type?: Database["public"]["Enums"]["discount_type"]
           item_discount_value?: number
           line_total?: number
+          list_price?: number | null
           name?: string
           order_id?: string
           price?: number
