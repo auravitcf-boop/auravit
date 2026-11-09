@@ -1,6 +1,6 @@
 import { orderDisplayName, orderCode } from "@/utils/format";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ArrowLeft,
@@ -14,6 +14,7 @@ import {
   Pencil,
   Phone,
   Mail,
+  QrCode,
   Trash2,
   Truck,
   User,
@@ -32,6 +33,9 @@ import { Button } from "@/components/ui/button";
 import { OrderStatusPicker } from "../OrderStatusPicker";
 import { Switch } from "@/components/ui/switch";
 import { useOrderOperationMutations } from "@/hooks/useDb";
+
+// O gerador de QR Code só é carregado quando o botão é usado.
+const PixQrDialog = lazy(() => import("@/components/routes/PixQrDialog").then((m) => ({ default: m.PixQrDialog })));
 
 function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
   const { markPayment } = useOrderOperationMutations();
@@ -137,6 +141,7 @@ export function OrderDetailView({
   onDelete: (o: Order) => void;
 }) {
   const [delivererName, setDelivererName] = useState<string | null>(null);
+  const [pixOpen, setPixOpen] = useState(false);
   const orderId = order?.id;
   const fallbackDelivererId = order?.delivererId;
   useEffect(() => {
@@ -279,6 +284,9 @@ export function OrderDetailView({
           ? "Dinheiro"
           : "A definir";
 
+  const pix = settings as { pixKey?: string; pixName?: string; pixCity?: string } | null | undefined;
+  const canShowPix = o.paymentMethod === "pix" && !o.paymentReceived && o.status !== "cancelled";
+
   return (
     <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
       {list}
@@ -389,6 +397,20 @@ export function OrderDetailView({
             </div>
           ))}
         </div>
+
+        {canShowPix && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (!pix?.pixKey || !pix?.pixName || !pix?.pixCity)
+                return toast.error("Cadastre a chave Pix em Configurações");
+              setPixOpen(true);
+            }}
+            className="h-11 w-full gap-2 rounded-xl border-primary/40 font-semibold text-foreground"
+          >
+            <QrCode className="h-4 w-4" /> Mostrar QR Code Pix
+          </Button>
+        )}
 
         {credit?.isValid && (
           <div className="glass-surface flex justify-between gap-3 rounded-[20px] px-4 py-3 text-sm">
@@ -556,6 +578,20 @@ export function OrderDetailView({
           </a>
         </div>
       </div>
+
+      {canShowPix && pixOpen && pix?.pixKey && pix.pixName && pix.pixCity && (
+        <Suspense fallback={null}>
+          <PixQrDialog
+            open={pixOpen}
+            onClose={() => setPixOpen(false)}
+            amount={o.total}
+            clientName={orderDisplayName(o)}
+            pixKey={pix.pixKey}
+            pixName={pix.pixName}
+            pixCity={pix.pixCity}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
