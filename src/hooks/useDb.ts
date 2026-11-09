@@ -1,18 +1,48 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
-  listProducts, createProduct, updateProduct, deleteProduct,
-  listCategories, createCategory, renameCategory, deleteCategory,
-  listSubcategories, createSubcategory, renameSubcategory, deleteSubcategory,
-  listBrands, createBrand, renameBrand, deleteBrand,
-  listClients, upsertClient, deleteClient,
-  listOrders, createOrder, updateOrder, updateOrderStatus, updateOrderFollowUp,
-  deleteOrder, updateOrderDiscount, type OrderInput,
-  listCustomFollowUps, upsertCustomFollowUp, deleteCustomFollowUp, updateCustomFollowUpDone,
-
-  listDeliverers, upsertDeliverer, deleteDeliverer,
-  assignOrderDeliverer, markOrderPayment,
-  listCarriers, upsertCarrier, deleteCarrier, listDuplicateIgnores, ignoreDuplicateGroup, mergeClients,
+  listProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  listCategories,
+  createCategory,
+  renameCategory,
+  deleteCategory,
+  listSubcategories,
+  createSubcategory,
+  renameSubcategory,
+  deleteSubcategory,
+  listBrands,
+  createBrand,
+  renameBrand,
+  deleteBrand,
+  listClients,
+  upsertClient,
+  deleteClient,
+  listOrders,
+  createOrder,
+  updateOrder,
+  updateOrderStatus,
+  updateOrderFollowUp,
+  deleteOrder,
+  updateOrderDiscount,
+  type OrderInput,
+  listCustomFollowUps,
+  upsertCustomFollowUp,
+  deleteCustomFollowUp,
+  updateCustomFollowUpDone,
+  listDeliverers,
+  upsertDeliverer,
+  deleteDeliverer,
+  assignOrderDeliverer,
+  markOrderPayment,
+  listCarriers,
+  upsertCarrier,
+  deleteCarrier,
+  listDuplicateIgnores,
+  ignoreDuplicateGroup,
+  mergeClients,
 } from "@/services/db";
 import type { Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
@@ -76,7 +106,8 @@ export function useSubcategoryMutations() {
   };
   return {
     create: useMutation({
-      mutationFn: ({ name, categoryName }: { name: string; categoryName: string }) => createSubcategory(name, categoryName),
+      mutationFn: ({ name, categoryName }: { name: string; categoryName: string }) =>
+        createSubcategory(name, categoryName),
       onSuccess: invalidate,
     }),
     rename: useMutation({
@@ -85,7 +116,8 @@ export function useSubcategoryMutations() {
       onSuccess: invalidate,
     }),
     remove: useMutation({
-      mutationFn: (i: { id: string; name: string; categoryName: string }) => deleteSubcategory(i.id, i.name, i.categoryName),
+      mutationFn: (i: { id: string; name: string; categoryName: string }) =>
+        deleteSubcategory(i.id, i.name, i.categoryName),
       onSuccess: invalidate,
     }),
   };
@@ -119,7 +151,10 @@ export function useClientMutations() {
   const qc = useQueryClient();
   // fire-and-forget: não bloqueia o mutateAsync esperando o refetch
   // Pedidos abertos recebem os dados do cliente via trigger no banco; recarrega-os também.
-  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["clients"] }); void qc.invalidateQueries({ queryKey: ["orders"] }); };
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["clients"] });
+    void qc.invalidateQueries({ queryKey: ["orders"] });
+  };
   return {
     upsert: useMutation({ mutationFn: upsertClient, onSuccess: invalidate }),
     remove: useMutation({ mutationFn: (id: string) => deleteClient(id), onSuccess: invalidate }),
@@ -191,17 +226,36 @@ export function useCustomFollowUps() {
     isLoading: query.isLoading,
     save: useMutation({ mutationFn: (f: CustomFollowUp) => upsertCustomFollowUp(f), onSuccess: invalidate }),
     remove: useMutation({ mutationFn: deleteCustomFollowUp, onSuccess: invalidate }),
-    setDone: useMutation({ mutationFn: ({ id, done }: { id: string; done: boolean }) => updateCustomFollowUpDone(id, done), onSuccess: invalidate }),
+    setDone: useMutation({
+      mutationFn: ({ id, done }: { id: string; done: boolean }) => updateCustomFollowUpDone(id, done),
+      onSuccess: invalidate,
+    }),
   };
 }
 
+// -------- Anotações internas --------
+import { listInternalNotes, upsertInternalNote, deleteInternalNote, updateInternalNoteDone } from "@/services/db";
+import type { InternalNote } from "@/utils/customFollowUps";
+
+export function useInternalNotes() {
+  const qc = useQueryClient();
+  const query = useQuery({ queryKey: ["internal-notes"], queryFn: listInternalNotes, staleTime: 15_000 });
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["internal-notes"] });
+  return {
+    notes: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    save: useMutation({ mutationFn: (n: InternalNote) => upsertInternalNote(n), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: deleteInternalNote, onSuccess: invalidate }),
+    setDone: useMutation({
+      mutationFn: ({ id, done }: { id: string; done: boolean }) => updateInternalNoteDone(id, done),
+      onSuccess: invalidate,
+    }),
+  };
+}
 
 // -------- Cliente logado --------
-import {
-  getMyClient, updateMyClient, listMyOrders,
-  listFavorites, addFavorite, removeFavorite,
-} from "@/services/db";
-
+import { getMyClient, updateMyClient, listMyOrders, listFavorites, addFavorite, removeFavorite } from "@/services/db";
 
 export function useMyClient() {
   return useQuery({ queryKey: ["me", "client"], queryFn: getMyClient, staleTime: 30_000 });
@@ -248,7 +302,10 @@ export function useDelivererMutations() {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["deliverers"] });
   return {
-    upsert: useMutation({ mutationFn: (d: Partial<Deliverer> & { name: string }) => upsertDeliverer(d), onSuccess: invalidate }),
+    upsert: useMutation({
+      mutationFn: (d: Partial<Deliverer> & { name: string }) => upsertDeliverer(d),
+      onSuccess: invalidate,
+    }),
     remove: useMutation({ mutationFn: (id: string) => deleteDeliverer(id), onSuccess: invalidate }),
   };
 }
@@ -259,19 +316,27 @@ export function useOrderOperationMutations() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["orders"] });
   return {
     assignDeliverer: useMutation({
-      mutationFn: ({ id, delivererId }: { id: string; delivererId: string | null }) => assignOrderDeliverer(id, delivererId),
+      mutationFn: ({ id, delivererId }: { id: string; delivererId: string | null }) =>
+        assignOrderDeliverer(id, delivererId),
       onSuccess: invalidate,
     }),
     markPayment: useMutation({
-      mutationFn: ({ id, received, method }: { id: string; received: boolean; method?: PaymentMethod | null }) => markOrderPayment(id, received, method),
+      mutationFn: ({ id, received, method }: { id: string; received: boolean; method?: PaymentMethod | null }) =>
+        markOrderPayment(id, received, method),
       onMutate: async ({ id, received }) => {
         await qc.cancelQueries({ queryKey: ["orders"] });
         const prev = qc.getQueryData<Order[]>(["orders"]);
-        qc.setQueryData<Order[]>(["orders"], (cur) => cur?.map((o) => (o.id === id ? { ...o, paymentReceived: received } : o)));
+        qc.setQueryData<Order[]>(["orders"], (cur) =>
+          cur?.map((o) => (o.id === id ? { ...o, paymentReceived: received } : o)),
+        );
         return { prev };
       },
-      onError: (_e, _v, ctx) => { if (ctx?.prev) qc.setQueryData(["orders"], ctx.prev); },
-      onSettled: () => { setTimeout(() => void qc.invalidateQueries({ queryKey: ["orders"] }), 600); },
+      onError: (_e, _v, ctx) => {
+        if (ctx?.prev) qc.setQueryData(["orders"], ctx.prev);
+      },
+      onSettled: () => {
+        setTimeout(() => void qc.invalidateQueries({ queryKey: ["orders"] }), 600);
+      },
     }),
   };
 }
@@ -283,17 +348,23 @@ export function useRealtimeOperations(enabled: boolean = true) {
     if (!enabled) return;
     const channel = supabase
       .channel("ops-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" },
-        () => qc.invalidateQueries({ queryKey: ["orders"] }))
-      .on("postgres_changes", { event: "*", schema: "public", table: "deliverers" },
-        () => qc.invalidateQueries({ queryKey: ["deliverers"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () =>
+        qc.invalidateQueries({ queryKey: ["orders"] }),
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "deliverers" }, () =>
+        qc.invalidateQueries({ queryKey: ["deliverers"] }),
+      )
 
-      .on("postgres_changes", { event: "*", schema: "public", table: "order_status_history" },
-        () => qc.invalidateQueries({ queryKey: ["orders"] }))
-      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" },
-        () => qc.invalidateQueries({ queryKey: ["settings"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_status_history" }, () =>
+        qc.invalidateQueries({ queryKey: ["orders"] }),
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, () =>
+        qc.invalidateQueries({ queryKey: ["settings"] }),
+      )
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [enabled, qc]);
 }
 
@@ -340,9 +411,12 @@ export function useDeliveryConfigMutations() {
 }
 
 // -------- New Delivery Rules --------
-import { 
-  listDeliveryRules, upsertDeliveryRule, deleteDeliveryRule,
-  getDeliveryBase, updateDeliveryBase 
+import {
+  listDeliveryRules,
+  upsertDeliveryRule,
+  deleteDeliveryRule,
+  getDeliveryBase,
+  updateDeliveryBase,
 } from "@/services/db";
 import type { DeliveryRule, DeliveryBase } from "@/services/db";
 
@@ -380,23 +454,33 @@ export function useDeliveryBaseMutation() {
   });
 }
 
-
-
-
 // -------- Coupons / carrier fee --------
 export function useCoupons() {
   return useQuery({ queryKey: ["coupons"], queryFn: () => import("@/services/db").then((m) => m.listCoupons()) });
 }
 export function useCouponMutations() {
   const qc = useQueryClient();
-  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["coupons"] }); };
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["coupons"] });
+  };
   return {
-    upsert: useMutation({ mutationFn: (c: Partial<import("@/services/db").Coupon>) => import("@/services/db").then((m) => m.upsertCoupon(c)), onSuccess: invalidate }),
-    remove: useMutation({ mutationFn: (id: string) => import("@/services/db").then((m) => m.deleteCoupon(id)), onSuccess: invalidate }),
+    upsert: useMutation({
+      mutationFn: (c: Partial<import("@/services/db").Coupon>) =>
+        import("@/services/db").then((m) => m.upsertCoupon(c)),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => import("@/services/db").then((m) => m.deleteCoupon(id)),
+      onSuccess: invalidate,
+    }),
   };
 }
 export function useCarrierFee() {
-  return useQuery({ queryKey: ["carrier-fee"], queryFn: () => import("@/services/db").then((m) => m.getCarrierFee()), staleTime: 60_000 });
+  return useQuery({
+    queryKey: ["carrier-fee"],
+    queryFn: () => import("@/services/db").then((m) => m.getCarrierFee()),
+    staleTime: 60_000,
+  });
 }
 
 // -------- Carriers --------
@@ -405,7 +489,10 @@ export function useCarriers() {
 }
 export function useCarrierMutations() {
   const qc = useQueryClient();
-  const invalidate = () => { void qc.invalidateQueries({ queryKey: ["carriers"] }); void qc.invalidateQueries({ queryKey: ["carrier-fee"] }); };
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["carriers"] });
+    void qc.invalidateQueries({ queryKey: ["carrier-fee"] });
+  };
   return {
     upsert: useMutation({ mutationFn: upsertCarrier, onSuccess: invalidate }),
     remove: useMutation({ mutationFn: (id: string) => deleteCarrier(id), onSuccess: invalidate }),
@@ -425,6 +512,9 @@ export function useDuplicateMutations() {
   };
   return {
     ignore: useMutation({ mutationFn: ignoreDuplicateGroup, onSuccess: refresh }),
-    merge: useMutation({ mutationFn: ({ primary, others }: { primary: Client; others: Client[] }) => mergeClients(primary, others), onSuccess: refresh }),
+    merge: useMutation({
+      mutationFn: ({ primary, others }: { primary: Client; others: Client[] }) => mergeClients(primary, others),
+      onSuccess: refresh,
+    }),
   };
 }
