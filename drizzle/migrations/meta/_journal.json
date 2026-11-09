@@ -141,6 +141,13 @@
       "when": 1793055000499,
       "tag": "0019_skip_payment_sync_when_prepaid",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794245837868,
+      "tag": "0020_order_link_product_images",
+      "breakpoints": true
     }
   ]
 }

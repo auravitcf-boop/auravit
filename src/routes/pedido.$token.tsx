@@ -306,9 +306,9 @@ function OrderLinkPage() {
                   {enrichedItems.map((item, idx) => (
                     <li key={idx} className="flex items-center gap-3 text-[13px]">
                       <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
-                        {item.product?.image ? (
+                        {(item.product?.image || item.productImage) ? (
                           <img
-                            src={item.product.image}
+                            src={item.product?.image || item.productImage}
                             alt={item.productName}
                             loading="lazy"
                             className="h-full w-full object-cover"
@@ -356,9 +356,9 @@ function OrderLinkPage() {
                 {enrichedItems.map((item, idx) => (
                   <li key={idx} className="flex items-center gap-4">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-secondary ring-1 ring-border">
-                      {item.product?.image ? (
+                      {(item.product?.image || item.productImage) ? (
                         <img
-                          src={item.product.image}
+                          src={item.product?.image || item.productImage}
                           alt={item.productName}
                           loading="lazy"
                           className="h-full w-full object-cover"
@@ -446,9 +446,9 @@ function OrderLinkPage() {
                         className="flex items-center gap-3 border-b border-border px-4 py-4 last:border-b-0"
                       >
                         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
-                          {item.product?.image ? (
+                          {(item.product?.image || item.productImage) ? (
                             <img
-                              src={item.product.image}
+                              src={item.product?.image || item.productImage}
                               alt={item.productName}
                               loading="lazy"
                               className="h-full w-full object-cover"

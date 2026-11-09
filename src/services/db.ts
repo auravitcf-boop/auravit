@@ -239,6 +239,7 @@ export function mapOrderItem(r: any): OrderItem {
     lineTotal: Number(r.line_total ?? 0),
     listPrice: r.list_price != null ? Number(r.list_price) : undefined,
     unitCost: r.unit_cost != null ? Number(r.unit_cost) + Number(r.unit_shipping_cost ?? 0) : undefined,
+    productImage: r.product_image ?? undefined,
   };
 }
 
