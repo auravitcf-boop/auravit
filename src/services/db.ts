@@ -11,7 +11,7 @@ import type {
 } from "@/types";
 import { computeLineTotal, computeOrderTotals } from "@/types";
 import { digitsOnly, formatPersonName } from "@/utils/format";
-import type { CustomFollowUp } from "@/utils/customFollowUps";
+import type { CustomFollowUp, InternalNote } from "@/utils/customFollowUps";
 
 export type Favorite = { id: string; productId: string; createdAt: number };
 
@@ -665,6 +665,47 @@ export async function deleteCustomFollowUp(id: string): Promise<void> {
 
 export async function updateCustomFollowUpDone(id: string, done: boolean): Promise<void> {
   const { error } = await supabase.from("custom_follow_ups").update({ done }).eq("id", id);
+  if (error) throw error;
+}
+
+// A tabela internal_notes ainda não está nos tipos gerados do banco.
+const internalNotes = () => (supabase as any).from("internal_notes");
+
+export async function listInternalNotes(): Promise<InternalNote[]> {
+  const { data, error } = await internalNotes().select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({
+    id: r.id,
+    body: r.body,
+    clientId: r.client_id,
+    clientName: r.client_name,
+    clientPhone: r.client_phone,
+    dueDate: r.due_date,
+    done: r.done,
+    createdAt: new Date(r.created_at).getTime(),
+  }));
+}
+
+export async function upsertInternalNote(n: InternalNote): Promise<void> {
+  const { error } = await internalNotes().upsert({
+    id: n.id,
+    body: n.body.trim(),
+    client_id: n.clientId ?? null,
+    client_name: n.clientName?.trim() || null,
+    client_phone: n.clientPhone ? digitsOnly(n.clientPhone) : null,
+    due_date: n.dueDate || null,
+    done: n.done,
+  });
+  if (error) throw error;
+}
+
+export async function deleteInternalNote(id: string): Promise<void> {
+  const { error } = await internalNotes().delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function updateInternalNoteDone(id: string, done: boolean): Promise<void> {
+  const { error } = await internalNotes().update({ done }).eq("id", id);
   if (error) throw error;
 }
 
