@@ -1374,6 +1374,7 @@ export type Database = {
           enabled: boolean
           endpoint: string
           followups_auto: boolean
+          followups_last_run: string | null
           hook_token: string
           hook_url: string
           id: number
@@ -1390,6 +1391,7 @@ export type Database = {
           enabled?: boolean
           endpoint?: string
           followups_auto?: boolean
+          followups_last_run?: string | null
           hook_token?: string
           hook_url?: string
           id?: number
@@ -1406,6 +1408,7 @@ export type Database = {
           enabled?: boolean
           endpoint?: string
           followups_auto?: boolean
+          followups_last_run?: string | null
           hook_token?: string
           hook_url?: string
           id?: number
