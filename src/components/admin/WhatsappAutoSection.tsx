@@ -69,7 +69,8 @@ export function WhatsappAutoSection() {
 
       <div className="space-y-2">
         <Label>Endereço da API da extensão</Label>
-        <Input value={f.endpoint} onChange={(e) => setF({ ...f, endpoint: e.target.value })} placeholder="https://api.suaextensao.com/send-text" />
+        <Input value={f.endpoint} onChange={(e) => setF({ ...f, endpoint: e.target.value })} placeholder="https://api-whatsapp.wascript.com.br/api/enviar-texto/{token}" />
+        <p className="text-xs text-muted-foreground">Deixe {"{token}"} no endereço: a chave é colocada ali automaticamente.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">

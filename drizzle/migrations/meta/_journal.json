@@ -155,6 +155,13 @@
       "when": 1794334911765,
       "tag": "0021_whatsapp_auto_notify",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794335007216,
+      "tag": "0022_whatsapp_wascript_defaults",
+      "breakpoints": true
     }
   ]
 }
