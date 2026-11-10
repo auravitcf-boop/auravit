@@ -37,3 +37,27 @@ export const sendTestWhatsapp = createServerFn({ method: "POST" })
     const { sendViaExtension } = await import("./whatsapp.server");
     return sendViaExtension(s, normalizePhone(data.phone), data.message);
   });
+
+/** Sends one message to a customer through the configured WhatsApp API; never throws on provider failure. */
+export const sendWhatsappMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      phone: z.string().min(8).max(20),
+      message: z.string().min(1).max(4000),
+      kind: z.enum(["followup", "order_link", "order_template"]),
+      refId: z.string().max(80).optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: s } = await context.supabase.from("whatsapp_settings").select("*").eq("id", 1).single();
+    if (!s?.enabled || !s.endpoint) return { ok: false, error: "WhatsApp automático desligado" };
+    const phone = normalizePhone(data.phone);
+    const { sendViaExtension } = await import("./whatsapp.server");
+    const r = await sendViaExtension(s, phone, data.message);
+    await context.supabase.from("whatsapp_messages_log").insert({
+      kind: data.kind, ref_id: data.refId ?? null, phone, ok: r.ok, error: r.error ?? null,
+    });
+    return r;
+  });
