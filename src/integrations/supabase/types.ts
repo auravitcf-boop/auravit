@@ -1592,6 +1592,7 @@ export type Database = {
         | "delivering"
         | "delivered"
         | "waiting_client"
+        | "dispatched"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1733,6 +1734,7 @@ export const Constants = {
         "delivering",
         "delivered",
         "waiting_client",
+        "dispatched",
       ],
     },
   },
