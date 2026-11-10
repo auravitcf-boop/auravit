@@ -7,6 +7,8 @@ import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
 import { CouponsSection } from "@/components/admin/CouponsSection";
 import { BareSectionContext } from "@/components/admin/CollapsibleSection";
 import { PixSettingsSection } from "@/components/admin/PixSettingsSection";
+import { WhatsappAutoSection, useWhatsappSettings } from "@/components/admin/WhatsappAutoSection";
+import { Send } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,7 @@ export function SettingsTab() {
   const { data: rules = [] } = useDeliveryRules();
   const { data: coupons = [] } = useCoupons();
   const [open, setOpen] = useState<string | null>(null);
+  const { data: wa } = useWhatsappSettings();
 
 
 
@@ -125,6 +128,11 @@ export function SettingsTab() {
           onSave={async (val) => { await updateFees.mutateAsync({ whatsappTemplate: val }); }}
           isSaving={updateFees.isPending} onCancel={() => setOpen(null)} />
       ),
+    },
+    {
+      id: "wa-auto", icon: <Send className="h-6 w-6" />, title: "WhatsApp automático",
+      description: "Avisa o cliente sozinho quando o pedido é confirmado, sai para entrega ou é entregue.",
+      status: wa?.enabled ? "Ligado" : "Desligado (manual)", ok: !!wa?.enabled, content: <WhatsappAutoSection />,
     },
   ];
   const current = blocks.find((b) => b.id === open);

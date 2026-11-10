@@ -1274,6 +1274,89 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_notifications: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          ok: boolean | null
+          order_id: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          ok?: boolean | null
+          order_id: string
+          sent_at?: string | null
+          status: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          ok?: boolean | null
+          order_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_settings: {
+        Row: {
+          auth_header: string
+          auth_prefix: string
+          body_template: string
+          enabled: boolean
+          endpoint: string
+          hook_token: string
+          hook_url: string
+          id: number
+          msg_confirmed: string
+          msg_delivered: string
+          msg_delivering: string
+          updated_at: string
+        }
+        Insert: {
+          auth_header?: string
+          auth_prefix?: string
+          body_template?: string
+          enabled?: boolean
+          endpoint?: string
+          hook_token?: string
+          hook_url?: string
+          id?: number
+          msg_confirmed?: string
+          msg_delivered?: string
+          msg_delivering?: string
+          updated_at?: string
+        }
+        Update: {
+          auth_header?: string
+          auth_prefix?: string
+          body_template?: string
+          enabled?: boolean
+          endpoint?: string
+          hook_token?: string
+          hook_url?: string
+          id?: number
+          msg_confirmed?: string
+          msg_delivered?: string
+          msg_delivering?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       products_public: {

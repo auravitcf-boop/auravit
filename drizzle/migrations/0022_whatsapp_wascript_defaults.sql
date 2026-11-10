@@ -1,0 +1,2 @@
+ALTER TABLE public.whatsapp_settings ALTER COLUMN endpoint SET DEFAULT 'https://api-whatsapp.wascript.com.br/api/enviar-texto/{token}';
+UPDATE public.whatsapp_settings SET endpoint='https://api-whatsapp.wascript.com.br/api/enviar-texto/{token}', auth_header='', auth_prefix='' WHERE id=1 AND endpoint='';

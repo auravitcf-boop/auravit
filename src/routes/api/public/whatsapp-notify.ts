@@ -1,0 +1,45 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { fillTemplate, normalizePhone } from "@/lib/whatsapp-message";
+
+const Body = z.object({ orderId: z.string().uuid(), status: z.enum(["confirmed", "delivering", "delivered"]) });
+
+export const Route = createFileRoute("/api/public/whatsapp-notify")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const parsed = Body.safeParse(await request.json().catch(() => null));
+        if (!parsed.success) return new Response(null, { status: 400 });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: s } = await supabaseAdmin.from("whatsapp_settings").select("*").eq("id", 1).single();
+        const token = request.headers.get("x-hook-token");
+        if (!s || !token || token !== s.hook_token) return new Response(null, { status: 401 });
+        if (!s.enabled || !s.endpoint) return new Response(null, { status: 204 });
+
+        const { orderId, status } = parsed.data;
+        // Reserve (order,status) once — duplicates are skipped.
+        const { error: resErr } = await supabaseAdmin.from("whatsapp_notifications").insert({ order_id: orderId, status });
+        if (resErr) return new Response(null, { status: 204 });
+
+        const { data: o } = await supabaseAdmin.from("orders").select("id, client_name, client_phone, total").eq("id", orderId).single();
+        const phone = normalizePhone(o?.client_phone ?? "");
+        let result: { ok: boolean; error?: string } = { ok: false, error: "Pedido sem telefone" };
+        if (o && phone) {
+          const tpl = status === "confirmed" ? s.msg_confirmed : status === "delivering" ? s.msg_delivering : s.msg_delivered;
+          const msg = fillTemplate(tpl, {
+            nome: (o.client_name || "").split(" ")[0] || "",
+            codigo: `#AV${o.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+            total: Number(o.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+          });
+          const { sendViaExtension } = await import("@/lib/whatsapp.server");
+          result = await sendViaExtension(s, phone, msg);
+        }
+        await supabaseAdmin.from("whatsapp_notifications")
+          .update({ ok: result.ok, error: result.error ?? null, sent_at: new Date().toISOString() })
+          .eq("order_id", orderId).eq("status", status);
+        if (!result.ok) console.error("[whatsapp-notify]", orderId, status, result.error);
+        return Response.json({ ok: result.ok });
+      },
+    },
+  },
+});
