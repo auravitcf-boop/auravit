@@ -61,3 +61,13 @@ export const sendWhatsappMessage = createServerFn({ method: "POST" })
     });
     return r;
   });
+
+/** Runs today's automatic follow-ups once (after 10h São Paulo) when an admin uses the panel. */
+export const runDailyFollowups = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { runFollowupsOncePerDay } = await import("./whatsapp-followups.server");
+    return (await runFollowupsOncePerDay(supabaseAdmin)) ?? null;
+  });
