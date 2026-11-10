@@ -176,6 +176,13 @@
       "when": 1794337701820,
       "tag": "0024_whatsapp_followups_last_run",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794337810302,
+      "tag": "0025_order_status_dispatched",
+      "breakpoints": true
     }
   ]
 }
