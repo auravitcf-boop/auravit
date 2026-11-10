@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useWhatsappSend } from "@/hooks/useWhatsappSend";
 
 import { brl, digitsOnly, formatDate, maskPhone, waLink } from "@/utils/format";
 import type { Order, OrderItem } from "@/types";
