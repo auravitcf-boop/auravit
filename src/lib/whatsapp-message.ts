@@ -1,4 +1,4 @@
-export type WaStatus = "confirmed" | "delivering" | "delivered";
+export type WaStatus = "confirmed" | "delivering" | "delivered" | "dispatched";
 
 export function fillTemplate(tpl: string, vars: Record<string, string>) {
   return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));

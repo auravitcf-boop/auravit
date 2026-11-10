@@ -211,7 +211,7 @@ export function RoutesTab() {
   };
 
   const candidateOrders = useMemo(
-    () => orders.filter((o) => o.status !== "cancelled" && o.status !== "delivered" && o.status !== "dispatched").slice(0, 60),
+    () => orders.filter((o) => o.status === "confirmed" || o.status === "delivering").slice(0, 60),
     [orders],
   );
 

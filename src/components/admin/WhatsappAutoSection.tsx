@@ -32,11 +32,11 @@ export function WhatsappAutoSection() {
   const register = useServerFn(registerWhatsappHook);
   const test = useServerFn(sendTestWhatsapp);
   const { data: key } = useQuery({ queryKey: ["wa-key"], queryFn: () => keyStatus() });
-  const [f, setF] = useState({ enabled: false, endpoint: "", auth_header: "", auth_prefix: "", body_template: "", msg_confirmed: "", msg_delivering: "", msg_delivered: "", followups_auto: false, msg_followup: "" });
+  const [f, setF] = useState({ enabled: false, endpoint: "", auth_header: "", auth_prefix: "", body_template: "", msg_confirmed: "", msg_delivering: "", msg_delivered: "", msg_dispatched: "", followups_auto: false, msg_followup: "" });
   const [testPhone, setTestPhone] = useState("");
 
   useEffect(() => {
-    if (data) setF({ enabled: data.enabled, endpoint: data.endpoint, auth_header: data.auth_header, auth_prefix: data.auth_prefix, body_template: data.body_template, msg_confirmed: data.msg_confirmed, msg_delivering: data.msg_delivering, msg_delivered: data.msg_delivered, followups_auto: data.followups_auto, msg_followup: data.msg_followup });
+    if (data) setF({ enabled: data.enabled, endpoint: data.endpoint, auth_header: data.auth_header, auth_prefix: data.auth_prefix, body_template: data.body_template, msg_confirmed: data.msg_confirmed, msg_delivering: data.msg_delivering, msg_delivered: data.msg_delivered, msg_dispatched: data.msg_dispatched, followups_auto: data.followups_auto, msg_followup: data.msg_followup });
   }, [data]);
 
   const save = useMutation({
@@ -91,7 +91,7 @@ export function WhatsappAutoSection() {
         <p className="text-xs text-muted-foreground">Use {"{phone}"} e {"{message}"} onde a extensão espera o número e o texto.</p>
       </div>
 
-      {([["msg_confirmed", "Pedido confirmado"], ["msg_delivering", "Saiu para entrega"], ["msg_delivered", "Entregue"]] as const).map(([k, label]) => (
+      {([["msg_confirmed", "Pedido confirmado"], ["msg_delivering", "Saiu para entrega"], ["msg_delivered", "Entregue"], ["msg_dispatched", "Despachado (transportadora)"]] as const).map(([k, label]) => (
         <div key={k} className="space-y-2">
           <Label>{label}</Label>
           <Textarea rows={2} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />

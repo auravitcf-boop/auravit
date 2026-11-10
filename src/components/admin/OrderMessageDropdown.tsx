@@ -26,7 +26,7 @@ import type { Order } from "@/types";
 import { renderOrderMessage } from "./OrderMessageDialog";
 import { waNumber } from "@/utils/format";
 
-export type AutoStatus = "confirmed" | "delivering" | "delivered";
+export type AutoStatus = "confirmed" | "delivering" | "delivered" | "dispatched";
 export interface MessageTemplate {
   id: string;
   name: string;
@@ -82,7 +82,7 @@ export function useMessageTemplates() {
   return { templates, addTemplate, updateTemplate, removeTemplate };
 }
 
-const STATUS_LABEL: Record<AutoStatus, string> = { confirmed: "Confirmado", delivering: "Saiu para entrega", delivered: "Entregue" };
+const STATUS_LABEL: Record<AutoStatus, string> = { confirmed: "Confirmado", delivering: "Saiu para entrega", delivered: "Entregue", dispatched: "Despachado" };
 
 export function OrderMessageDropdown({ 
   order, 
