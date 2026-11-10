@@ -41,7 +41,7 @@ import { OrderMessageDialog } from "./OrderMessageDialog";
 import { OrderMessageDropdown } from "./OrderMessageDropdown";
 
 const STATUSES: OrderStatus[] = [
-  "pending", "confirmed", "delivering", "delivered", "cancelled",
+  "pending", "confirmed", "delivering", "delivered", "dispatched", "cancelled",
 ];
 const LABEL = ORDER_STATUS_LABEL;
 

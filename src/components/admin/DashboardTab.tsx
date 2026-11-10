@@ -133,6 +133,7 @@ const ORDER_PILL: Record<string, { label: string; cls: string }> = {
   confirmed: { label: "Confirmado", cls: "bg-primary/15 text-primary" },
   delivering: { label: "Em rota", cls: "bg-primary/15 text-primary" },
   delivered: { label: "Entregue", cls: "bg-success/15 text-success" },
+  dispatched: { label: "Despachado", cls: "bg-success/15 text-success" },
   cancelled: { label: "Cancelado", cls: "bg-destructive/15 text-destructive" },
 };
 
@@ -167,9 +168,9 @@ export function DashboardTab() {
 
   const revenue = valid(monthOrders).reduce((s, o) => s + o.total, 0);
   const prevRevenue = valid(prevOrders).reduce((s, o) => s + o.total, 0);
-  const delivered = monthOrders.filter((o) => o.status === "delivered");
+  const delivered = monthOrders.filter((o) => isOrderCompleted(o.status));
   const profit = delivered.reduce((s, o) => s + profitOf(o), 0);
-  const prevProfit = prevOrders.filter((o) => o.status === "delivered").reduce((s, o) => s + profitOf(o), 0);
+  const prevProfit = prevOrders.filter((o) => isOrderCompleted(o.status)).reduce((s, o) => s + profitOf(o), 0);
 
   const daily = (fn: (o: Order) => number, list: Order[]) => {
     const arr = Array.from({ length: days }, () => 0);
@@ -344,6 +345,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
     confirmed:  { label: "Confirmado",        tone: "brand",   color: "#4c9aff", bg: "#4c9aff/10", border: "#4c9aff/20" },
     delivering: { label: "Saiu para entrega", tone: "violet",  color: "#a78bfa", bg: "#a78bfa/10", border: "#a78bfa/20" },
     delivered:  { label: "Entregue",          tone: "success", icon: CheckCircle2, color: "#36d98b", bg: "#36d98b/10", border: "#36d98b/20" },
+    dispatched: { label: "Despachado",        tone: "success", icon: CheckCircle2, color: "#2dd4bf", bg: "#2dd4bf/10", border: "#2dd4bf/20" },
     cancelled:  { label: "Cancelado",         tone: "danger",  color: "#ff6464", bg: "#ff6464/10", border: "#ff6464/20" },
   };
   const it = map[status] ?? map.pending;

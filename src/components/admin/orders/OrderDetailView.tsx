@@ -92,6 +92,7 @@ export const STATUS_DOT: Record<string, string> = {
   confirmed: "bg-primary/60",
   delivering: "bg-primary-glow",
   delivered: "bg-primary",
+  dispatched: "bg-primary",
   cancelled: "bg-destructive",
 };
 

@@ -11,6 +11,7 @@ const TONE: Record<string, { label: string; color: string; icon?: any }> = {
   confirmed: { label: "Confirmado", color: "#4c9aff" },
   delivering: { label: "Saiu para entrega", color: "#a78bfa" },
   delivered: { label: "Entregue", color: "#36d98b", icon: CheckCircle2 },
+  dispatched: { label: "Despachado", color: "#2dd4bf", icon: CheckCircle2 },
   cancelled: { label: "Cancelado", color: "#ff6464" },
 };
 
@@ -27,7 +28,7 @@ function Badge({ status }: { status: string }) {
   );
 }
 
-const STATUS_OPTIONS: OrderStatus[] = ["pending", "confirmed", "delivering", "delivered", "cancelled"];
+const STATUS_OPTIONS: OrderStatus[] = ["pending", "confirmed", "delivering", "delivered", "dispatched", "cancelled"];
 
 export function OrderStatusPicker({
   orderId,

@@ -83,7 +83,7 @@ export type OrderStatusHistory = {
   createdAt: number;
 };
 
-export type OrderStatus = "pending" | "waiting_client" | "confirmed" | "delivering" | "delivered" | "cancelled";
+export type OrderStatus = "pending" | "waiting_client" | "confirmed" | "delivering" | "delivered" | "dispatched" | "cancelled";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
@@ -91,10 +91,14 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   confirmed: "Confirmado",
   delivering: "Saiu para entrega",
   delivered: "Entregue",
+  dispatched: "Despachado (transportadora)",
   cancelled: "Cancelado",
 };
 
 /** Fluxo padrão que o admin percorre em pedidos vindos do catálogo. */
+/** Pedido finalizado: entregue pelo motoboy ou despachado pela transportadora. */
+export const isOrderCompleted = (s: string) => s === "delivered" || s === "dispatched";
+
 export const ORDER_STATUS_FLOW: OrderStatus[] = ["confirmed", "delivering", "delivered"];
 
 export type Order = {

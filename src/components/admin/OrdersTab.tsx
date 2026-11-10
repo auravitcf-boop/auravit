@@ -99,7 +99,7 @@ import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, QrCode, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
-const STATUSES: OrderStatus[] = ["pending", "waiting_client", "confirmed", "delivering", "delivered", "cancelled"];
+const STATUSES: OrderStatus[] = ["pending", "waiting_client", "confirmed", "delivering", "delivered", "dispatched", "cancelled"];
 const FILTER_STATUSES = STATUSES.filter((status) => status !== "pending");
 const LABEL = ORDER_STATUS_LABEL;
 
@@ -293,7 +293,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       const date = new Date(o.createdAt);
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
       const isCurrentMonth = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
-      const isCurrentDelivered = isCurrentMonth && o.status === "delivered";
+      const isCurrentDelivered = isCurrentMonth && isOrderCompleted(o.status);
       const key = isCurrentDelivered ? `${monthKey}-delivered` : monthKey;
       if (!groups[key])
         groups[key] = {
@@ -329,7 +329,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   });
   const stats = [
     { label: "Pedidos no mês", value: monthOrders.length, icon: ShoppingBag },
-    { label: "Entregues", value: monthOrders.filter((o) => o.status === "delivered").length, icon: CheckCircle2 },
+    { label: "Entregues", value: monthOrders.filter((o) => isOrderCompleted(o.status)).length, icon: CheckCircle2 },
     {
       label: "Em andamento",
       value: monthOrders.filter((o) => o.status === "confirmed" || o.status === "delivering").length,
