@@ -30,6 +30,7 @@ import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as AdminPedidosOrderIdRouteImport } from './routes/admin.pedidos_.$orderId'
 import { Route as ApiPublicClientErrorRouteImport } from './routes/api/public/client-error'
 import { Route as ApiPublicTestRouteRouteImport } from './routes/api/public/test-route'
+import { Route as ApiPublicWhatsappFollowupsRouteImport } from './routes/api/public/whatsapp-followups'
 import { Route as ApiPublicWhatsappNotifyRouteImport } from './routes/api/public/whatsapp-notify'
 
 const IndexRoute = IndexRouteImport.update({
@@ -137,6 +138,12 @@ const ApiPublicTestRouteRoute = ApiPublicTestRouteRouteImport.update({
   path: '/api/public/test-route',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhatsappFollowupsRoute =
+  ApiPublicWhatsappFollowupsRouteImport.update({
+    id: '/api/public/whatsapp-followups',
+    path: '/api/public/whatsapp-followups',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWhatsappNotifyRoute = ApiPublicWhatsappNotifyRouteImport.update({
   id: '/api/public/whatsapp-notify',
   path: '/api/public/whatsapp-notify',
@@ -165,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/admin/pedidos/$orderId': typeof AdminPedidosOrderIdRoute
   '/api/public/client-error': typeof ApiPublicClientErrorRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
+  '/api/public/whatsapp-followups': typeof ApiPublicWhatsappFollowupsRoute
   '/api/public/whatsapp-notify': typeof ApiPublicWhatsappNotifyRoute
 }
 export interface FileRoutesByTo {
@@ -188,6 +196,7 @@ export interface FileRoutesByTo {
   '/admin/pedidos/$orderId': typeof AdminPedidosOrderIdRoute
   '/api/public/client-error': typeof ApiPublicClientErrorRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
+  '/api/public/whatsapp-followups': typeof ApiPublicWhatsappFollowupsRoute
   '/api/public/whatsapp-notify': typeof ApiPublicWhatsappNotifyRoute
 }
 export interface FileRoutesById {
@@ -213,6 +222,7 @@ export interface FileRoutesById {
   '/admin/pedidos_/$orderId': typeof AdminPedidosOrderIdRoute
   '/api/public/client-error': typeof ApiPublicClientErrorRoute
   '/api/public/test-route': typeof ApiPublicTestRouteRoute
+  '/api/public/whatsapp-followups': typeof ApiPublicWhatsappFollowupsRoute
   '/api/public/whatsapp-notify': typeof ApiPublicWhatsappNotifyRoute
 }
 export interface FileRouteTypes {
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/admin/pedidos/$orderId'
     | '/api/public/client-error'
     | '/api/public/test-route'
+    | '/api/public/whatsapp-followups'
     | '/api/public/whatsapp-notify'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/admin/pedidos/$orderId'
     | '/api/public/client-error'
     | '/api/public/test-route'
+    | '/api/public/whatsapp-followups'
     | '/api/public/whatsapp-notify'
   id:
     | '__root__'
@@ -286,6 +298,7 @@ export interface FileRouteTypes {
     | '/admin/pedidos_/$orderId'
     | '/api/public/client-error'
     | '/api/public/test-route'
+    | '/api/public/whatsapp-followups'
     | '/api/public/whatsapp-notify'
   fileRoutesById: FileRoutesById
 }
@@ -301,6 +314,7 @@ export interface RootRouteChildren {
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicClientErrorRoute: typeof ApiPublicClientErrorRoute
   ApiPublicTestRouteRoute: typeof ApiPublicTestRouteRoute
+  ApiPublicWhatsappFollowupsRoute: typeof ApiPublicWhatsappFollowupsRoute
   ApiPublicWhatsappNotifyRoute: typeof ApiPublicWhatsappNotifyRoute
 }
 
@@ -453,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTestRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whatsapp-followups': {
+      id: '/api/public/whatsapp-followups'
+      path: '/api/public/whatsapp-followups'
+      fullPath: '/api/public/whatsapp-followups'
+      preLoaderRoute: typeof ApiPublicWhatsappFollowupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp-notify': {
       id: '/api/public/whatsapp-notify'
       path: '/api/public/whatsapp-notify'
@@ -503,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicClientErrorRoute: ApiPublicClientErrorRoute,
   ApiPublicTestRouteRoute: ApiPublicTestRouteRoute,
+  ApiPublicWhatsappFollowupsRoute: ApiPublicWhatsappFollowupsRoute,
   ApiPublicWhatsappNotifyRoute: ApiPublicWhatsappNotifyRoute,
 }
 export const routeTree = rootRouteImport
