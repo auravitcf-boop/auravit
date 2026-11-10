@@ -19,73 +19,70 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useWhatsappSend } from "@/hooks/useWhatsappSend";
 import type { Order } from "@/types";
 import { renderOrderMessage } from "./OrderMessageDialog";
-import { waNumber } from "@/utils/format";
+import { waLink, waNumber } from "@/utils/format";
 
+export type AutoStatus = "confirmed" | "delivering" | "delivered";
 export interface MessageTemplate {
   id: string;
   name: string;
   content: string;
+  autoStatus?: AutoStatus | null;
 }
 
-const STORAGE_KEY = "auravit:custom-message-templates:v1";
+const LEGACY_KEY = "auravit:custom-message-templates:v1";
+const QK = ["order-message-templates"];
 
+/** Templates live in the database so they work on every device and can drive automatic status messages. */
 export function useMessageTemplates() {
-  const [templates, setTemplates] = useState<MessageTemplate[]>([]);
+  const qc = useQueryClient();
+  const { data: templates = [] } = useQuery({
+    queryKey: QK,
+    queryFn: async (): Promise<MessageTemplate[]> => {
+      const { data, error } = await supabase.from("order_message_templates").select("*").order("created_at");
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ id: r.id, name: r.name, content: r.content, autoStatus: (r.auto_status as AutoStatus | null) ?? null }));
+    },
+  });
 
+  // One-time import of templates the admin created when they were stored only in the browser.
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
+    let raw: string | null = null;
+    try { raw = localStorage.getItem(LEGACY_KEY); } catch { return; }
+    if (!raw) return;
+    (async () => {
       try {
-        setTemplates(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse templates", e);
-      }
-    } else {
-      // Default templates
-      const defaults: MessageTemplate[] = [
-        {
-          id: "confirmation",
-          name: "Confirmação de Pedido",
-          content: `Olá {cliente}! 👋\n\nRecebemos seu pedido na Auravit. Segue o resumo:\n\n{itens}\n\nSubtotal: {subtotal}\nFrete: {frete}\nTotal: {total}\n\nAguardamos a confirmação para prosseguir com o seu pedido! 💚`
-        },
-        {
-          id: "delivering",
-          name: "Saiu para entrega",
-          content: `Olá {cliente}! 👋\n\nBoas notícias! Seu pedido da Auravit já saiu para entrega e logo chegará até você. 🚚💨`
+        const list = JSON.parse(raw!) as { id: string; name: string; content: string }[];
+        const custom = list.filter((t) => t.id !== "confirmation" && t.id !== "delivering");
+        if (custom.length) {
+          const { error } = await supabase.from("order_message_templates").insert(custom.map((t) => ({ name: t.name, content: t.content })));
+          if (error) return;
         }
-      ];
-      setTemplates(defaults);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
-    }
-  }, []);
+        localStorage.removeItem(LEGACY_KEY);
+        qc.invalidateQueries({ queryKey: QK });
+      } catch {}
+    })();
+  }, [qc]);
 
-  const saveTemplates = (newTemplates: MessageTemplate[]) => {
-    setTemplates(newTemplates);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newTemplates));
+  const run = async (p: PromiseLike<{ error: any }>) => {
+    const { error } = await p;
+    if (error) { toast.error(error.message?.includes("status_once") ? "Já existe um modelo automático para esse status" : "Erro ao salvar modelo"); return; }
+    qc.invalidateQueries({ queryKey: QK });
   };
-
-  const addTemplate = (name: string, content: string) => {
-    const newTemplate = {
-      id: Math.random().toString(36).substring(2, 9),
-      name,
-      content
-    };
-    saveTemplates([...templates, newTemplate]);
-  };
-
-  const updateTemplate = (id: string, name: string, content: string) => {
-    saveTemplates(templates.map(t => t.id === id ? { ...t, name, content } : t));
-  };
-
-  const removeTemplate = (id: string) => {
-    saveTemplates(templates.filter(t => t.id !== id));
-  };
+  const addTemplate = (name: string, content: string, autoStatus: AutoStatus | null = null) =>
+    run(supabase.from("order_message_templates").insert({ name, content, auto_status: autoStatus }));
+  const updateTemplate = (id: string, name: string, content: string, autoStatus: AutoStatus | null = null) =>
+    run(supabase.from("order_message_templates").update({ name, content, auto_status: autoStatus }).eq("id", id));
+  const removeTemplate = (id: string) => run(supabase.from("order_message_templates").delete().eq("id", id));
 
   return { templates, addTemplate, updateTemplate, removeTemplate };
 }
+
+const STATUS_LABEL: Record<AutoStatus, string> = { confirmed: "Confirmado", delivering: "Saiu para entrega", delivered: "Entregue" };
 
 export function OrderMessageDropdown({ 
   order, 
@@ -99,6 +96,8 @@ export function OrderMessageDropdown({
   const [isAdding, setIsAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newContent, setNewContent] = useState("");
+  const [newStatus, setNewStatus] = useState<AutoStatus | null>(null);
+  const waSend = useWhatsappSend();
 
   const handleSend = (templateContent: string) => {
     const message = renderOrderMessage(templateContent, order);
@@ -107,8 +106,7 @@ export function OrderMessageDropdown({
       toast.error("Número de telefone inválido");
       return;
     }
-    const text = encodeURIComponent(message);
-    window.open(`https://wa.me/${number}?text=${text}`, "_blank");
+    void waSend(number, message, "order_template", order.id);
   };
 
   const handleCopy = async (templateContent: string) => {
@@ -149,6 +147,7 @@ export function OrderMessageDropdown({
                   >
                     <MessageCircle className="h-4 w-4 text-muted-foreground group-focus:text-primary transition-colors" />
                     <span className="truncate flex-1">{t.name}</span>
+                    {t.autoStatus && <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">auto</span>}
                   </DropdownMenuItem>
                   
                   <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all bg-popover rounded-lg p-0.5 border border-border shadow-sm">
@@ -228,6 +227,22 @@ export function OrderMessageDropdown({
                 />
               </div>
 
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Enviar sozinho quando o pedido ficar</Label>
+                <select
+                  value={(editingTemplate ? editingTemplate.autoStatus : newStatus) ?? ""}
+                  onChange={(e) => {
+                    const v = (e.target.value || null) as AutoStatus | null;
+                    editingTemplate ? setEditingTemplate({ ...editingTemplate, autoStatus: v }) : setNewStatus(v);
+                  }}
+                  className="h-11 w-full rounded-lg border border-border bg-muted/30 px-3 text-sm text-foreground"
+                >
+                  <option value="">Não enviar sozinho (só manual)</option>
+                  {(Object.keys(STATUS_LABEL) as AutoStatus[]).map((k) => <option key={k} value={k}>{STATUS_LABEL[k]}</option>)}
+                </select>
+                <p className="text-[11px] text-muted-foreground">Usado no WhatsApp automático no lugar do texto padrão desse status.</p>
+              </div>
+
               <div className="rounded-xl bg-card border border-border p-4 space-y-3">
                 <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   <Plus className="h-3 w-3" />
@@ -265,12 +280,13 @@ export function OrderMessageDropdown({
               className="h-11 flex-[2] bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] border-none" 
               onClick={() => {
                 if (isAdding) {
-                  addTemplate(newName, newContent);
+                  addTemplate(newName, newContent, newStatus);
                   setNewName("");
                   setNewContent("");
+                  setNewStatus(null);
                   setIsAdding(false);
                 } else if (editingTemplate) {
-                  updateTemplate(editingTemplate.id, editingTemplate.name, editingTemplate.content);
+                  updateTemplate(editingTemplate.id, editingTemplate.name, editingTemplate.content, editingTemplate.autoStatus ?? null);
                   setEditingTemplate(null);
                 }
               }}
