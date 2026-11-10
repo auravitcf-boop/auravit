@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
-import { Copy, Check, Pencil, Save } from "lucide-react";
+import { Copy, Check, Pencil, Save, Send } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useWhatsappSend } from "@/hooks/useWhatsappSend";
 import { toast } from "sonner";
 
 import type { Order } from "@/types";
@@ -85,6 +87,17 @@ export function OrderLinkDialog({
     }
   };
 
+  const waSend = useWhatsappSend();
+  const [phone, setPhone] = useState("");
+  const [sending, setSending] = useState(false);
+  useEffect(() => { if (open) setPhone(order?.clientPhone || ""); }, [open, order?.clientPhone]);
+  const sendApi = async () => {
+    if (phone.replace(/\D/g, "").length < 10) { toast.error("Informe o telefone do cliente"); return; }
+    setSending(true);
+    await waSend(phone, whatsappMessage, "order_link", order?.id);
+    setSending(false);
+  };
+
   if (!order) return null;
 
   return (
@@ -145,7 +158,13 @@ export function OrderLinkDialog({
             </div>
           </div>
 
-          <DialogFooter className="border-t border-border/50 bg-background px-6 py-4">
+          <DialogFooter className="flex-col gap-2 border-t border-border/50 bg-background px-6 py-4 sm:flex-col sm:space-x-0">
+            <div className="flex w-full gap-2">
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Telefone do cliente" inputMode="tel" className="h-11 min-w-0 flex-1 rounded-lg" />
+              <Button onClick={sendApi} disabled={!orderUrl || sending} variant="outline" className="h-11 shrink-0 rounded-lg font-bold">
+                <Send className="mr-2 h-4 w-4" /> {sending ? "Enviando…" : "Enviar pela API"}
+              </Button>
+            </div>
             <Button onClick={copyMessage} disabled={!orderUrl} className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-lg transition-all">
               {copiedMessage ? <><Check className="mr-2 h-4 w-4" /> Mensagem copiada</> : <><Copy className="mr-2 h-4 w-4" /> Copiar mensagem com link</>}
             </Button>
