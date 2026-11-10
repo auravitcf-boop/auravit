@@ -560,6 +560,11 @@ function RowItem({
   const primaryHref = primaryTpl ? waLink(phoneRaw, renderTemplate(primaryTpl.message, vars)) : waLink(phoneRaw);
   const emptyHref = waLink(phoneRaw);
   const waDisabled = !emptyHref;
+  const waSend = useWhatsappSend();
+  const sendApi = async (text: string) => {
+    const ok = await waSend(phoneRaw, text, "followup", row.id);
+    if (ok && status !== "done") onDone(row);
+  };
 
   const initials =
     name
@@ -639,9 +644,14 @@ function RowItem({
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               {primaryHref && primaryTpl && (
-                <DropdownMenuItem asChild className="cursor-pointer text-xs font-semibold">
+                <DropdownMenuItem onClick={() => sendApi(renderTemplate(primaryTpl.message, vars))} className="cursor-pointer text-xs font-semibold">
+                  Enviar agora · {primaryTpl.name}
+                </DropdownMenuItem>
+              )}
+              {primaryHref && primaryTpl && (
+                <DropdownMenuItem asChild className="cursor-pointer text-xs">
                   <a href={primaryHref} target="_blank" rel="noopener noreferrer">
-                    {primaryTpl.name} (padrão)
+                    Abrir no WhatsApp · {primaryTpl.name}
                   </a>
                 </DropdownMenuItem>
               )}
@@ -1282,6 +1292,8 @@ function FollowUpDetail({
   const [msg, setMsg] = useState(defaultTpl ? renderTemplate(defaultTpl.message, vars) : "");
   const href = waLink(phone, msg);
   const done = row.status === "done";
+  const waSend = useWhatsappSend();
+  const [sending, setSending] = useState(false);
 
   return (
     <section className="space-y-4 rounded-[22px] border border-border bg-card p-5">
@@ -1420,14 +1432,19 @@ function FollowUpDetail({
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {href ? (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-success font-bold text-primary-foreground transition hover:opacity-90"
+            <button
+              type="button"
+              disabled={sending || !msg.trim()}
+              onClick={async () => {
+                setSending(true);
+                const ok = await waSend(phone, msg, "followup", row.id);
+                setSending(false);
+                if (ok && !done) onDone(row);
+              }}
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-success font-bold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
             >
-              <MessageCircle className="h-5 w-5" /> Enviar no WhatsApp
-            </a>
+              <MessageCircle className="h-5 w-5" /> {sending ? "Enviando…" : "Enviar agora"}
+            </button>
           ) : (
             <span className="flex h-12 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
               Cliente sem WhatsApp válido
