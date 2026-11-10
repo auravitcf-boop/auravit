@@ -1028,7 +1028,8 @@ function OrderFormDialog({
 
   const submit = async () => {
     if (saving) return;
-    if (!createViaLink && (!clientName.trim() || !clientPhone.trim()))
+    const pendingLink = mode === "edit" && initial?.status === "waiting_client" && !clientId;
+    if (!createViaLink && !pendingLink && (!clientName.trim() || !clientPhone.trim()))
       return toast.error("Escolha o cliente do pedido");
     if (items.length === 0) return toast.error("Adicione ao menos um item");
 
@@ -1069,6 +1070,29 @@ function OrderFormDialog({
           deliveryDate: deliveryDate || null,
         } as OrderInput);
         reset();
+        onClose();
+        return;
+      }
+      if (pendingLink) {
+        // Pedido por link ainda sem cliente: salva só itens/valores, sem criar cliente vazio.
+        await onSubmit({
+          clientId: null,
+          clientName: "",
+          clientPhone: "",
+          items: items.map(({ _key, ...rest }) => rest),
+          discountType: dt,
+          discountValue: dv,
+          couponCode: coupon?.code ?? null,
+          deliveryFee,
+          status: "waiting_client",
+          origin: initial?.origin ?? "link",
+          notes: notes?.trim() || "",
+          paymentMethod: null,
+          installments: null,
+          deliveryType,
+          createdAt: parseDateInput(orderDate, new Date()),
+          deliveryDate: deliveryDate || null,
+        } as OrderInput);
         onClose();
         return;
       }
