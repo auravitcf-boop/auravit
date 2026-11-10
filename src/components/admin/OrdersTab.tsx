@@ -51,6 +51,7 @@ import {
   hasAmpouleVariant,
   promoSavings,
   ORDER_STATUS_LABEL,
+  isOrderCompleted,
 } from "@/types";
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
