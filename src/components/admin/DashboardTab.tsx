@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl } from "@/utils/format";
-import { computeOrderProfit, type Order } from "@/types";
+import { computeOrderProfit, isOrderCompleted, type Order } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
 import { cn } from "@/lib/utils";
