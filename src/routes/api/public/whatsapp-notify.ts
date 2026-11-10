@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { fillTemplate, normalizePhone } from "@/lib/whatsapp-message";
-import { sendViaExtension } from "@/lib/whatsapp.server";
 
 const Body = z.object({ orderId: z.string().uuid(), status: z.enum(["confirmed", "delivering", "delivered"]) });
 
@@ -32,6 +31,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
             codigo: `#AV${o.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
             total: Number(o.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
           });
+          const { sendViaExtension } = await import("@/lib/whatsapp.server");
           result = await sendViaExtension(s, phone, msg);
         }
         await supabaseAdmin.from("whatsapp_notifications")
