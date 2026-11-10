@@ -24,7 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappSend } from "@/hooks/useWhatsappSend";
 import type { Order } from "@/types";
 import { renderOrderMessage } from "./OrderMessageDialog";
-import { waLink, waNumber } from "@/utils/format";
+import { waNumber } from "@/utils/format";
 
 export type AutoStatus = "confirmed" | "delivering" | "delivered";
 export interface MessageTemplate {
