@@ -148,6 +148,13 @@
       "when": 1794245837868,
       "tag": "0020_order_link_product_images",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794334911765,
+      "tag": "0021_whatsapp_auto_notify",
+      "breakpoints": true
     }
   ]
 }
