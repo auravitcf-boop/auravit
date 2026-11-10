@@ -962,6 +962,30 @@ export type Database = {
           },
         ]
       }
+      order_message_templates: {
+        Row: {
+          auto_status: string | null
+          content: string
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          auto_status?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          auto_status?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           amount_2: number | null
@@ -1274,6 +1298,36 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_messages_log: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          ok: boolean | null
+          phone: string
+          ref_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          ok?: boolean | null
+          phone: string
+          ref_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          ok?: boolean | null
+          phone?: string
+          ref_id?: string | null
+        }
+        Relationships: []
+      }
       whatsapp_notifications: {
         Row: {
           created_at: string
@@ -1319,12 +1373,14 @@ export type Database = {
           body_template: string
           enabled: boolean
           endpoint: string
+          followups_auto: boolean
           hook_token: string
           hook_url: string
           id: number
           msg_confirmed: string
           msg_delivered: string
           msg_delivering: string
+          msg_followup: string
           updated_at: string
         }
         Insert: {
@@ -1333,12 +1389,14 @@ export type Database = {
           body_template?: string
           enabled?: boolean
           endpoint?: string
+          followups_auto?: boolean
           hook_token?: string
           hook_url?: string
           id?: number
           msg_confirmed?: string
           msg_delivered?: string
           msg_delivering?: string
+          msg_followup?: string
           updated_at?: string
         }
         Update: {
@@ -1347,12 +1405,14 @@ export type Database = {
           body_template?: string
           enabled?: boolean
           endpoint?: string
+          followups_auto?: boolean
           hook_token?: string
           hook_url?: string
           id?: number
           msg_confirmed?: string
           msg_delivered?: string
           msg_delivering?: string
+          msg_followup?: string
           updated_at?: string
         }
         Relationships: []
