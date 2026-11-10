@@ -1381,6 +1381,7 @@ export type Database = {
           msg_confirmed: string
           msg_delivered: string
           msg_delivering: string
+          msg_dispatched: string
           msg_followup: string
           updated_at: string
         }
@@ -1398,6 +1399,7 @@ export type Database = {
           msg_confirmed?: string
           msg_delivered?: string
           msg_delivering?: string
+          msg_dispatched?: string
           msg_followup?: string
           updated_at?: string
         }
@@ -1415,6 +1417,7 @@ export type Database = {
           msg_confirmed?: string
           msg_delivered?: string
           msg_delivering?: string
+          msg_dispatched?: string
           msg_followup?: string
           updated_at?: string
         }

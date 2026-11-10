@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { fillTemplate, normalizePhone, renderOrderTemplate } from "@/lib/whatsapp-message";
 
-const Body = z.object({ orderId: z.string().uuid(), status: z.enum(["confirmed", "delivering", "delivered"]) });
+const Body = z.object({ orderId: z.string().uuid(), status: z.enum(["confirmed", "delivering", "delivered", "dispatched"]) });
 
 export const Route = createFileRoute("/api/public/whatsapp-notify")({
   server: {
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
             const { data: items } = await supabaseAdmin.from("order_items").select("name, quantity, price, variant").eq("order_id", orderId);
             msg = renderOrderTemplate(custom.content, o, items ?? []);
           } else {
-          const tpl = status === "confirmed" ? s.msg_confirmed : status === "delivering" ? s.msg_delivering : s.msg_delivered;
+          const tpl = status === "confirmed" ? s.msg_confirmed : status === "delivering" ? s.msg_delivering : status === "dispatched" ? s.msg_dispatched : s.msg_delivered;
           msg = fillTemplate(tpl, {
             nome: (o.client_name || "").split(" ")[0] || "",
             codigo: `#AV${o.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
