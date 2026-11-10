@@ -21,3 +21,4 @@
 - Import `@/lib/storage-fallback` first in `router.tsx`/`__root.tsx` and wrap app `localStorage` access in try/catch, because browsers with site data blocked throw on storage access and the generated auth client would otherwise crash every page.
 - Client crashes are beaconed (PII-free) to `/api/public/client-error` and logged server-side, so device-specific errors we cannot reproduce stay diagnosable.
 - Person names are normalized (capitalized words, lowercase de/da/do/dos/das/e) by `public.format_person_name` triggers on clients/profiles/orders/route stops/follow-ups, mirrored by `formatPersonName` in the UI, so every entry path stays consistent.
+- Automatic WhatsApp status messages are sent by an orders trigger (pg_net) calling `/api/public/whatsapp-notify`, verified by `whatsapp_settings.hook_token` and deduplicated per order+status, so every status-change path (admin, routes, links) notifies once and failures never block the status change.
