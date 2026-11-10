@@ -1,0 +1,39 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizePhone } from "./whatsapp-message";
+
+async function assertAdmin(ctx: any) {
+  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (!data) throw new Error("Sem permissão");
+}
+
+export const getWhatsappKeyStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    return { hasKey: !!process.env["WHATSAPP_EXT_API_KEY"] };
+  });
+
+/** Saves the public URL the database calls, derived from where the admin is using the app. */
+export const registerWhatsappHook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const origin = new URL(getRequest().url).origin;
+    const hook_url = `${origin}/api/public/whatsapp-notify`;
+    await context.supabase.from("whatsapp_settings").update({ hook_url }).eq("id", 1);
+    return { hook_url };
+  });
+
+export const sendTestWhatsapp = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ phone: z.string().min(8).max(20), message: z.string().min(1).max(1000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: s } = await context.supabase.from("whatsapp_settings").select("*").eq("id", 1).single();
+    if (!s?.endpoint) return { ok: false, error: "Informe o endereço da API" };
+    const { sendViaExtension } = await import("./whatsapp.server");
+    return sendViaExtension(s, normalizePhone(data.phone), data.message);
+  });
