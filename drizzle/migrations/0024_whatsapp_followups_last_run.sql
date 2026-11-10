@@ -1,0 +1,1 @@
+ALTER TABLE public.whatsapp_settings ADD COLUMN IF NOT EXISTS followups_last_run date;

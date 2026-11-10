@@ -162,6 +162,20 @@
       "when": 1794335007216,
       "tag": "0022_whatsapp_wascript_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794337511424,
+      "tag": "0023_whatsapp_api_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794337701820,
+      "tag": "0024_whatsapp_followups_last_run",
+      "breakpoints": true
     }
   ]
 }

@@ -32,11 +32,11 @@ export function WhatsappAutoSection() {
   const register = useServerFn(registerWhatsappHook);
   const test = useServerFn(sendTestWhatsapp);
   const { data: key } = useQuery({ queryKey: ["wa-key"], queryFn: () => keyStatus() });
-  const [f, setF] = useState({ enabled: false, endpoint: "", auth_header: "", auth_prefix: "", body_template: "", msg_confirmed: "", msg_delivering: "", msg_delivered: "" });
+  const [f, setF] = useState({ enabled: false, endpoint: "", auth_header: "", auth_prefix: "", body_template: "", msg_confirmed: "", msg_delivering: "", msg_delivered: "", followups_auto: false, msg_followup: "" });
   const [testPhone, setTestPhone] = useState("");
 
   useEffect(() => {
-    if (data) setF({ enabled: data.enabled, endpoint: data.endpoint, auth_header: data.auth_header, auth_prefix: data.auth_prefix, body_template: data.body_template, msg_confirmed: data.msg_confirmed, msg_delivering: data.msg_delivering, msg_delivered: data.msg_delivered });
+    if (data) setF({ enabled: data.enabled, endpoint: data.endpoint, auth_header: data.auth_header, auth_prefix: data.auth_prefix, body_template: data.body_template, msg_confirmed: data.msg_confirmed, msg_delivering: data.msg_delivering, msg_delivered: data.msg_delivered, followups_auto: data.followups_auto, msg_followup: data.msg_followup });
   }, [data]);
 
   const save = useMutation({
@@ -97,7 +97,19 @@ export function WhatsappAutoSection() {
           <Textarea rows={2} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
         </div>
       ))}
-      <p className="-mt-3 text-xs text-muted-foreground">Variáveis: {"{nome}"}, {"{codigo}"}, {"{total}"}.</p>
+      <p className="-mt-3 text-xs text-muted-foreground">Variáveis: {"{nome}"}, {"{codigo}"}, {"{total}"}. Modelos do menu do pedido marcados com um status substituem estes textos.</p>
+
+      <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold">Follow-ups automáticos</p>
+            <p className="text-xs text-muted-foreground">Todo dia às 10h, os follow-ups que vencem são enviados sozinhos e marcados como concluídos.</p>
+          </div>
+          <Switch checked={f.followups_auto} onCheckedChange={(v) => setF({ ...f, followups_auto: v })} />
+        </div>
+        <Textarea rows={3} value={f.msg_followup} onChange={(e) => setF({ ...f, msg_followup: e.target.value })} />
+        <p className="text-xs text-muted-foreground">Variáveis: {"{primeiro_nome}"}, {"{nome}"}, {"{itens}"}, {"{nota}"}.</p>
+      </div>
 
       <div className="flex justify-end">
         <Button onClick={() => save.mutate(f)} disabled={save.isPending}>

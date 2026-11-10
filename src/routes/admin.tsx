@@ -1,6 +1,8 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { runDailyFollowups } from "@/lib/whatsapp.functions";
 import {
   AlarmClock,
   BarChart3,
@@ -149,6 +151,22 @@ function AdminLayout() {
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
   }, [session, loading, navigate]);
+
+  // Envia os follow-ups automáticos do dia (uma vez por dia, a partir das 10h).
+  const runFollowups = useServerFn(runDailyFollowups);
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!isAdmin) return;
+    runFollowups()
+      .then((r) => {
+        if (r && r.sent > 0) {
+          toast.success(`${r.sent} follow-up(s) enviados pelo WhatsApp`);
+          queryClient.invalidateQueries();
+        }
+        if (r && r.failed > 0) toast.warning(`${r.failed} follow-up(s) não foram enviados pela API — envie pelo botão.`);
+      })
+      .catch(() => {});
+  }, [isAdmin]);
 
   // Compatibilidade com links antigos /admin?tab=pedidos
   const legacyTab = (location.search as any)?.tab as string | undefined;
