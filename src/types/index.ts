@@ -91,7 +91,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   confirmed: "Confirmado",
   delivering: "Saiu para entrega",
   delivered: "Entregue",
-  dispatched: "Despachado (transportadora)",
+  dispatched: "Despachado",
   cancelled: "Cancelado",
 };
 

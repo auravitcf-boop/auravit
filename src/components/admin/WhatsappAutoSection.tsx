@@ -91,7 +91,7 @@ export function WhatsappAutoSection() {
         <p className="text-xs text-muted-foreground">Use {"{phone}"} e {"{message}"} onde a extensão espera o número e o texto.</p>
       </div>
 
-      {([["msg_confirmed", "Pedido confirmado"], ["msg_delivering", "Saiu para entrega"], ["msg_delivered", "Entregue"], ["msg_dispatched", "Despachado (transportadora)"]] as const).map(([k, label]) => (
+      {([["msg_confirmed", "Pedido confirmado"], ["msg_delivering", "Saiu para entrega"], ["msg_delivered", "Entregue"], ["msg_dispatched", "Despachado"]] as const).map(([k, label]) => (
         <div key={k} className="space-y-2">
           <Label>{label}</Label>
           <Textarea rows={2} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
