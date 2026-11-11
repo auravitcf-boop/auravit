@@ -125,6 +125,7 @@ export type Order = {
   installments?: number | null;
   /** Parte paga no Pix quando o pagamento é dividido com cartão. */
   deliveryType?: "standard" | "motoboy" | null;
+  trackingCode?: string;
   clientEmail?: string;
   clientCpf?: string;
   deliveryCep?: string;

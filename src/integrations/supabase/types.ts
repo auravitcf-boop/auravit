@@ -1030,6 +1030,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_code: string | null
           transaction_nsu: string | null
           updated_at: string
           whatsapp_template: string | null
@@ -1077,6 +1078,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          tracking_code?: string | null
           transaction_nsu?: string | null
           updated_at?: string
           whatsapp_template?: string | null
@@ -1124,6 +1126,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          tracking_code?: string | null
           transaction_nsu?: string | null
           updated_at?: string
           whatsapp_template?: string | null
@@ -1578,6 +1581,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      track_order_by_code: { Args: { _code: string }; Returns: Json }
       validate_coupon: { Args: { _code: string }; Returns: Json }
     }
     Enums: {

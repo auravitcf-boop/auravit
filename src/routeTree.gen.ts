@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as MinhaContaRouteImport } from './routes/minha-conta'
+import { Route as RastreioRouteImport } from './routes/rastreio'
 import { Route as RotasRouteImport } from './routes/rotas'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -56,6 +57,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const MinhaContaRoute = MinhaContaRouteImport.update({
   id: '/minha-conta',
   path: '/minha-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RastreioRoute = RastreioRouteImport.update({
+  id: '/rastreio',
+  path: '/rastreio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RotasRoute = RotasRouteImport.update({
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
+  '/rastreio': typeof RastreioRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
+  '/rastreio': typeof RastreioRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
   '/minha-conta': typeof MinhaContaRoute
+  '/rastreio': typeof RastreioRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
+    | '/rastreio'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/calculadora'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
+    | '/rastreio'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/calculadora'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/checkout'
     | '/minha-conta'
+    | '/rastreio'
     | '/rotas'
     | '/sitemap.xml'
     | '/admin/calculadora'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
   MinhaContaRoute: typeof MinhaContaRoute
+  RastreioRoute: typeof RastreioRoute
   RotasRoute: typeof RotasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PedidoTokenRoute: typeof PedidoTokenRoute
@@ -353,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/minha-conta'
       fullPath: '/minha-conta'
       preLoaderRoute: typeof MinhaContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rastreio': {
+      id: '/rastreio'
+      path: '/rastreio'
+      fullPath: '/rastreio'
+      preLoaderRoute: typeof RastreioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rotas': {
@@ -518,6 +538,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
   MinhaContaRoute: MinhaContaRoute,
+  RastreioRoute: RastreioRoute,
   RotasRoute: RotasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PedidoTokenRoute: PedidoTokenRoute,

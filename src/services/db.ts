@@ -185,6 +185,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     installments: r.installments ?? null,
     deliveryType: r.delivery_type ?? null,
+    trackingCode: r.tracking_code ?? "",
     clientEmail: r.client_email ?? "",
     clientCpf: r.client_cpf ?? "",
     deliveryCep: r.delivery_cep ?? "",
@@ -520,6 +521,7 @@ export type OrderInput = {
   paymentMethod?: PaymentMethod | null;
   installments?: number | null;
   deliveryType?: "standard" | "motoboy" | null;
+  trackingCode?: string;
   clientEmail?: string;
   clientCpf?: string;
   deliveryCep?: string;
@@ -570,6 +572,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     amount_2: null,
     installments_2: null,
     delivery_type: input.deliveryType ?? null,
+    tracking_code: input.deliveryType === "standard" ? (input.trackingCode?.trim() || null) : null,
     client_email: input.clientEmail ?? "",
     client_cpf: input.clientCpf ?? "",
     delivery_cep: input.deliveryCep ?? "",
@@ -749,6 +752,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
       amount_2: null,
       installments_2: null,
       delivery_type: input.deliveryType ?? null,
+      tracking_code: input.deliveryType === "standard" ? (input.trackingCode?.trim() || null) : null,
       client_email: input.clientEmail ?? "",
       client_cpf: input.clientCpf ?? "",
       delivery_cep: input.deliveryCep ?? "",

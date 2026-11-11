@@ -184,6 +184,9 @@ function Index() {
       <footer className="glass-surface !rounded-none !border-x-0 !border-b-0">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-6 sm:px-6">
           <Logo tagline={false} />
+          <Link to="/rastreio" search={{ pedido: "" }} className="text-xs font-semibold text-primary hover:underline">
+            Rastrear pedido
+          </Link>
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Auravit
           </p>

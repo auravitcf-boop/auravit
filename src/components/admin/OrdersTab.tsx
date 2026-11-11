@@ -790,6 +790,7 @@ function OrderFormDialog({
   const [dt, setDt] = useState<DiscountType>("none");
   const [dv, setDv] = useState(0);
   const [deliveryType, setDeliveryType] = useState<"standard" | "motoboy">("standard");
+  const [trackingCode, setTrackingCode] = useState("");
   const [deliveryFee, setDeliveryFee] = useState(0);
   const { data: carriers = [] } = useCarriers();
   const [status, setStatus] = useState<OrderStatus>("pending");
@@ -906,6 +907,7 @@ function OrderFormDialog({
       setPaymentMethod(initial.paymentMethod ?? "pix");
       setInstallments(initial.installments ?? 1);
       setDeliveryType(initial.deliveryType ?? "standard");
+      setTrackingCode(initial.trackingCode ?? "");
       const linkedClient = clients.find((c) => c.id === initial.clientId);
       setEmail(initial.clientEmail || linkedClient?.email || "");
       setCpf(initial.clientCpf || linkedClient?.cpf || "");
@@ -1067,6 +1069,7 @@ function OrderFormDialog({
           paymentMethod: null,
           installments: null,
           deliveryType,
+          trackingCode,
           createdAt: parseDateInput(orderDate, new Date()),
           deliveryDate: deliveryDate || null,
         } as OrderInput);
@@ -1091,6 +1094,7 @@ function OrderFormDialog({
           paymentMethod: null,
           installments: null,
           deliveryType,
+          trackingCode,
           createdAt: parseDateInput(orderDate, new Date()),
           deliveryDate: deliveryDate || null,
         } as OrderInput);
@@ -1135,6 +1139,7 @@ function OrderFormDialog({
         paymentMethod: createViaLink ? null : paymentMethod,
         installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
         deliveryType,
+        trackingCode,
         clientEmail: addressSource?.email || email.trim(),
         clientCpf: digitsOnly(addressSource?.cpf || cpf),
         deliveryCep: digitsOnly(addressSource?.cep || cep),
@@ -1420,6 +1425,20 @@ function OrderFormDialog({
                                     </option>
                                   ))}
                               </select>
+                            </div>
+                          )}
+
+                          {deliveryType === "standard" && (
+                            <div className="space-y-2">
+                              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Código de rastreio (opcional)
+                              </Label>
+                              <Input
+                                value={trackingCode}
+                                onChange={(e) => setTrackingCode(e.target.value.toUpperCase())}
+                                placeholder="Ex.: BR123456789"
+                                className="h-11"
+                              />
                             </div>
                           )}
 
