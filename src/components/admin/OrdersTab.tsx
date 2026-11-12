@@ -1448,31 +1448,6 @@ function OrderFormDialog({
                             </button>
                           </div>
 
-                          {deliveryType === "standard" && carriers.some((c) => c.active) && (
-                            <div className="space-y-2">
-                              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                Transportadora
-                              </Label>
-                              <select
-                                defaultValue=""
-                                onChange={(e) => {
-                                  const c = carriers.find((x) => x.id === e.target.value);
-                                  if (c) setDeliveryFee(c.fee);
-                                }}
-                                className="h-11 w-full rounded-lg border border-border bg-secondary px-3 text-sm text-foreground"
-                              >
-                                <option value="">Selecionar transportadora…</option>
-                                {carriers
-                                  .filter((c) => c.active)
-                                  .map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                      {c.name} — {brl(c.fee)}
-                                    </option>
-                                  ))}
-                              </select>
-                            </div>
-                          )}
-
                           {deliveryType === "standard" && (
                             <div className="space-y-2">
                               <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
