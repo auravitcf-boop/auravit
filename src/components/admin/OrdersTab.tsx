@@ -100,7 +100,15 @@ import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, QrCode, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
-const STATUSES: OrderStatus[] = ["pending", "waiting_client", "confirmed", "delivering", "delivered", "dispatched", "cancelled"];
+const STATUSES: OrderStatus[] = [
+  "pending",
+  "waiting_client",
+  "confirmed",
+  "delivering",
+  "delivered",
+  "dispatched",
+  "cancelled",
+];
 const FILTER_STATUSES = STATUSES.filter((status) => status !== "pending");
 const LABEL = ORDER_STATUS_LABEL;
 
@@ -748,6 +756,43 @@ function OrderExpanded({
 }
 
 type DraftItem = OrderItem & { _key: string };
+
+/** Seção recolhível (endereço, mais opções): fechada por padrão, abre ao clicar. */
+function Fold({
+  title,
+  hint,
+  icon: Icon = MapPin,
+  solid,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  solid?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={cn("rounded-2xl border bg-card/40", solid ? "border-border" : "border-dashed border-border")}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+      >
+        <Icon className="h-4 w-4 shrink-0 text-primary" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-foreground">{title}</span>
+          {hint && <span className="block truncate text-xs text-muted-foreground">{hint}</span>}
+        </span>
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+        />
+      </button>
+      {open && <div className="border-t border-border px-4 py-5">{children}</div>}
+    </div>
+  );
+}
 
 function OrderFormDialog({
   open,
@@ -1483,7 +1528,14 @@ function OrderFormDialog({
                           </div>
 
                           {!createViaLink && (
-                            <Section title="Endereço de Entrega" className="pt-4">
+                            <Fold
+                              title="Endereço de entrega"
+                              hint={
+                                street
+                                  ? `${street}${number ? ", " + number : ""}${neighborhood ? " — " + neighborhood : ""}`
+                                  : "Normalmente o cliente preenche pelo link · clique para preencher"
+                              }
+                            >
                               <div className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
@@ -1574,60 +1626,67 @@ function OrderFormDialog({
                                   </div>
                                 </div>
                               </div>
-                            </Section>
+                            </Fold>
                           )}
                         </div>
                       </Section>
                     </div>
                   }
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Observações do Pedido
-                      </Label>
-                      <Textarea
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder="Adicione observações importantes sobre o pedido ou entrega..."
-                        className="h-24 bg-secondary border-border text-foreground transition-all focus:bg-secondary/80 resize-none"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Fold
+                    title="Mais opções"
+                    hint={`Observações, status e data · ${ORDER_STATUS_LABEL[status]}${notes.trim() ? " · com observação" : ""}`}
+                    icon={LayoutList}
+                    solid
+                  >
+                    <div className="space-y-6">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Status do Pedido
+                          Observações do Pedido
                         </Label>
-                        <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                          <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="border-border bg-popover ">
-                            {STATUSES.map((s) => (
-                              <SelectItem
-                                key={s}
-                                value={s}
-                                className="text-xs rounded-lg focus:bg-secondary focus:text-foreground text-muted-foreground"
-                              >
-                                {ORDER_STATUS_LABEL[s]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Data do Pedido
-                        </Label>
-                        <Input
-                          type="datetime-local"
-                          value={orderDate}
-                          onChange={(e) => setOrderDate(e.target.value)}
-                          className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                        <Textarea
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          placeholder="Adicione observações importantes sobre o pedido ou entrega..."
+                          className="h-24 bg-secondary border-border text-foreground transition-all focus:bg-secondary/80 resize-none"
                         />
                       </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Status do Pedido
+                          </Label>
+                          <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
+                            <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-popover ">
+                              {STATUSES.map((s) => (
+                                <SelectItem
+                                  key={s}
+                                  value={s}
+                                  className="text-xs rounded-lg focus:bg-secondary focus:text-foreground text-muted-foreground"
+                                >
+                                  {ORDER_STATUS_LABEL[s]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Data do Pedido
+                          </Label>
+                          <Input
+                            type="datetime-local"
+                            value={orderDate}
+                            onChange={(e) => setOrderDate(e.target.value)}
+                            className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  </Fold>
                 </div>
               </div>
               <aside className="min-w-0 lg:sticky lg:top-0">
