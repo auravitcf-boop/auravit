@@ -17,7 +17,7 @@ export const trackOrder = createServerFn({ method: "GET" })
     if (!r.tracking_code) return { kind: "no_tracking", code, status: r.status };
     try {
       const res = await fetch(
-        `https://spx.com.br/api/v2/fleet_order/tracking/search?sls_tracking_number=${encodeURIComponent(r.tracking_code)}`,
+        `https://spx.com.br/shipment/order/open/order/get_order_info?spx_tn=${encodeURIComponent(String(r.tracking_code).trim())}&language_code=pt`,
         { headers: { accept: "application/json", "user-agent": "Mozilla/5.0 Auravit" }, signal: AbortSignal.timeout(8000) },
       );
       if (!res.ok) throw new Error(`SPX ${res.status}`);
