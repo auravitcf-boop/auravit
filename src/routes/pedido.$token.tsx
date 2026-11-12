@@ -1,5 +1,5 @@
 import { missingOrderLinkFields } from "@/utils/order-link-validation";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { getOrderByToken, confirmOrderLink } from "@/services/order-links";
 import type { Order, PaymentMethod } from "@/types";
@@ -797,6 +797,15 @@ function OrderLinkPage() {
                         <MessageCircle className="h-5 w-5" /> Acompanhar pelo WhatsApp{" "}
                         <ArrowRight className="h-5 w-5" />
                       </a>
+                      {order.deliveryType === "standard" && (
+                        <Link
+                          to="/rastreio"
+                          search={{ pedido: code }}
+                          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-card text-sm font-bold text-primary transition hover:bg-primary/5"
+                        >
+                          Acompanhar entrega <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      )}
                     </div>
                   );
                 })()}
