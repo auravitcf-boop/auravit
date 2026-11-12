@@ -56,7 +56,7 @@ export const sendWhatsappMessage = createServerFn({ method: "POST" })
     if (!s?.enabled) return { ok: false, error: "WhatsApp automático desligado" };
     const phone = normalizePhone(data.phone);
     const { sendViaExtension } = await import("./whatsapp.server");
-    const r = await sendViaExtension(s, phone, data.message);
+    const r = await sendViaExtension(s, phone, data.message, data.kind);
     await context.supabase.from("whatsapp_messages_log").insert({
       kind: data.kind,
       ref_id: data.refId ?? null,
