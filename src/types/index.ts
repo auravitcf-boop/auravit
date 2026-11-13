@@ -83,15 +83,16 @@ export type OrderStatusHistory = {
   createdAt: number;
 };
 
-export type OrderStatus = "pending" | "waiting_client" | "confirmed" | "delivering" | "delivered" | "dispatched" | "cancelled";
+export type OrderStatus =
+  "pending" | "waiting_client" | "confirmed" | "delivering" | "delivered" | "dispatched" | "cancelled";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
-  waiting_client: "Aguardando cliente",
+  waiting_client: "Aguardando",
   confirmed: "Confirmado",
-  delivering: "Saiu para entrega",
+  delivering: "Com motoboy",
   delivered: "Entregue",
-  dispatched: "Despachado",
+  dispatched: "Com transportadora",
   cancelled: "Cancelado",
 };
 
