@@ -97,7 +97,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
-import { Bike, Banknote, Clock, QrCode, ShoppingCart, Save } from "lucide-react";
+import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
 const STATUSES: OrderStatus[] = [
@@ -109,23 +109,100 @@ const STATUSES: OrderStatus[] = [
   "dispatched",
   "cancelled",
 ];
-/** Abas de filtro: na ordem do caminho do pedido, com nome curto e ícone. */
-const FILTER_STATUSES: OrderStatus[] = [
-  "waiting_client",
-  "confirmed",
-  "delivering",
-  "dispatched",
-  "delivered",
-  "cancelled",
+/** Filtros da lista: grupos na ordem do caminho do pedido; os que têm mais de um status ganham subfiltros. */
+type StatusGroupKey = "all" | "open" | "sent" | "delivered";
+const STATUS_GROUPS: {
+  key: Exclude<StatusGroupKey, "all">;
+  label: string;
+  icon: typeof Clock;
+  items: OrderStatus[];
+}[] = [
+  { key: "open", label: "Em aberto", icon: Inbox, items: ["waiting_client", "confirmed"] },
+  { key: "sent", label: "Enviado", icon: Send, items: ["delivering", "dispatched"] },
+  { key: "delivered", label: "Entregue", icon: CheckCircle2, items: ["delivered"] },
 ];
-const FILTER_TAB: Record<string, { label: string; icon: typeof Clock }> = {
+const SUB_TAB: Record<string, { label: string; icon: typeof Clock }> = {
   waiting_client: { label: "Aguardando", icon: Clock },
   confirmed: { label: "Confirmado", icon: Check },
   delivering: { label: "Com motoboy", icon: Bike },
   dispatched: { label: "Com transportadora", icon: Truck },
-  delivered: { label: "Entregue", icon: CheckCircle2 },
-  cancelled: { label: "Cancelado", icon: X },
 };
+/** Pedidos antigos com status "pendente" aparecem junto com Aguardando (o status salvo não muda). */
+const matchesStatus = (status: string, s: OrderStatus) =>
+  s === "waiting_client" ? status === "waiting_client" || status === "pending" : status === s;
+
+type FilterProps = {
+  group: StatusGroupKey;
+  sub: OrderStatus | null;
+  count: (items: OrderStatus[] | null) => number;
+  onChange: (group: StatusGroupKey, sub: OrderStatus | null) => void;
+};
+
+function CountBadge({ n, on }: { n: number; on?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "num rounded-full px-1.5 text-[10px] font-bold",
+        on ? "bg-primary-foreground/20" : "bg-background/60",
+      )}
+    >
+      {n}
+    </span>
+  );
+}
+
+/** Grupos, na barra ao lado da busca. */
+function StatusFilterMain({ group, count, onChange }: FilterProps) {
+  const tabs = [{ key: "all" as const, label: "Todos", icon: LayoutList, items: null }, ...STATUS_GROUPS];
+  return (
+    <div className="flex flex-1 gap-2 overflow-x-auto pb-1 lg:pb-0">
+      {tabs.map((g) => {
+        const on = group === g.key;
+        const Icon = g.icon;
+        return (
+          <button
+            key={g.key}
+            type="button"
+            onClick={() => onChange(g.key, null)}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition",
+              on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" /> {g.label} <CountBadge n={count(g.items)} on={on} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Subfiltros do grupo escolhido, abaixo da barra. */
+function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
+  const g = STATUS_GROUPS.find((x) => x.key === group);
+  if (!g || g.items.length < 2) return null;
+  const pill = (on: boolean) =>
+    cn(
+      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
+      on ? "bg-secondary text-foreground ring-1 ring-primary/60" : "text-muted-foreground hover:text-foreground",
+    );
+  return (
+    <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-border bg-card/40 p-1.5">
+      <button type="button" onClick={() => onChange(g.key, null)} className={pill(sub === null)}>
+        Todos de {g.label.toLowerCase()} <CountBadge n={count(g.items)} />
+      </button>
+      {g.items.map((s) => {
+        const Icon = SUB_TAB[s].icon;
+        return (
+          <button key={s} type="button" onClick={() => onChange(g.key, s)} className={pill(sub === s)}>
+            <Icon className="h-3.5 w-3.5" /> {SUB_TAB[s].label} <CountBadge n={count([s])} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
@@ -232,7 +309,8 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const { upsert: upsertClient } = useClientMutations();
 
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | OrderStatus>("all");
+  const [group, setGroup] = useState<StatusGroupKey>("all");
+  const [sub, setSub] = useState<OrderStatus | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
@@ -272,7 +350,12 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
 
   const filtered = useMemo(() => {
     return orders
-      .filter((o) => (filter === "all" ? true : o.status === filter))
+      .filter((o) => {
+        if (group === "all") return true;
+        if (sub) return matchesStatus(o.status, sub);
+        const g = STATUS_GROUPS.find((x) => x.key === group);
+        return !!g && g.items.some((s) => matchesStatus(o.status, s));
+      })
       .filter((o) => {
         if (!q.trim()) return true;
         const search = q.toLowerCase();
@@ -293,7 +376,17 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         );
       })
       .sort((a, b) => b.createdAt - a.createdAt);
-  }, [orders, filter, q]);
+  }, [orders, group, sub, q]);
+  const filterProps: FilterProps = {
+    group,
+    sub,
+    count: (items) =>
+      items ? orders.filter((o) => items.some((s) => matchesStatus(o.status, s))).length : orders.length,
+    onChange: (g, s) => {
+      setGroup(g);
+      setSub(s);
+    },
+  };
 
   const monthGroups = useMemo(() => {
     const groups: Record<string, { label: string; orders: Order[]; current: boolean }> = {};
@@ -361,7 +454,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       icon: Truck,
     },
     {
-      label: "Aguardando cliente",
+      label: "Aguardando",
       value: monthOrders.filter((o) => o.status === "waiting_client" || o.status === "pending").length,
       icon: MessageSquareText,
     },
@@ -445,32 +538,12 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                 className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground"
               />
             </div>
-            <div className="flex flex-1 gap-2 overflow-x-auto pb-1 lg:pb-0">
-              {(["all", ...FILTER_STATUSES] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setFilter(s as "all" | OrderStatus)}
-                  className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition",
-                    filter === s
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {s !== "all" &&
-                    (() => {
-                      const Icon = FILTER_TAB[s].icon;
-                      return <Icon className="h-3.5 w-3.5" />;
-                    })()}
-                  {s === "all" ? "Todos" : FILTER_TAB[s].label}
-                </button>
-              ))}
-            </div>
+            <StatusFilterMain {...filterProps} />
             <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
               <Plus className="mr-2 h-4 w-4" /> Novo pedido
             </Button>
           </div>
+          <StatusFilterSub {...filterProps} />
 
           {filtered.length === 0 ? (
             <div className="glass-surface rounded-[22px] p-10 text-center text-sm text-muted-foreground">
