@@ -16,10 +16,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { ArrowDown, ShieldCheck, ShoppingBag, Sparkle, Truck, MessageCircle, UserRound, HeartHandshake } from "lucide-react";
-const CartDrawer = lazy(() =>
-  import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })),
-);
+import {
+  ArrowDown,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkle,
+  Truck,
+  MessageCircle,
+  UserRound,
+  HeartHandshake,
+} from "lucide-react";
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
@@ -33,8 +40,7 @@ export const Route = createFileRoute("/")({
       { title: "Auravit | Catálogo premium de saúde & performance" },
       {
         name: "description",
-        content:
-          "Catálogo premium Auravit: produtos originais, lacrados de fábrica e pedido rápido pelo WhatsApp.",
+        content: "Catálogo premium Auravit: produtos originais, lacrados de fábrica e pedido rápido pelo WhatsApp.",
       },
       { property: "og:title", content: "Auravit | Saúde & Performance" },
       {
@@ -71,6 +77,10 @@ function Index() {
     });
   }, [products]);
 
+  // Esgotados saem da vitrine principal e aparecem pequenos no fim do catálogo.
+  const onSale = useMemo(() => sortedProducts.filter((p) => p.available), [sortedProducts]);
+  const offSale = useMemo(() => sortedProducts.filter((p) => !p.available), [sortedProducts]);
+
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
     window.addEventListener("auravit:open-cart", handler);
@@ -86,14 +96,27 @@ function Index() {
           </Link>
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <span className="hidden h-6 w-px bg-border sm:block" />
-            <Link to="/" className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex">Loja</Link>
-            <Link to="/minha-conta" aria-label="Minha conta" className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground transition hover:bg-muted">
+            <Link
+              to="/"
+              className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex"
+            >
+              Loja
+            </Link>
+            <Link
+              to="/minha-conta"
+              aria-label="Minha conta"
+              className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground transition hover:bg-muted"
+            >
               <UserRound className="h-5 w-5 sm:hidden" />
               <span className="hidden sm:inline">Minha conta</span>
             </Link>
             {isAdmin && (
-              <Link to="/admin" aria-label="Painel administrativo" title="Painel administrativo"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10">
+              <Link
+                to="/admin"
+                aria-label="Painel administrativo"
+                title="Painel administrativo"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10"
+              >
                 <ShieldCheck className="h-5 w-5" />
               </Link>
             )}
@@ -127,7 +150,12 @@ function Index() {
                 <h1 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
                   Saúde e performance em poucos cliques.
                 </h1>
-                <svg aria-hidden="true" viewBox="0 0 210 12" className="mt-2 h-3 w-44 text-primary-foreground/80" fill="none">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 210 12"
+                  className="mt-2 h-3 w-44 text-primary-foreground/80"
+                  fill="none"
+                >
                   <path d="M3 8.5C40 3.2 104 2.2 207 6.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                 </svg>
                 <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
@@ -163,21 +191,44 @@ function Index() {
             </div>
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
               <span className="h-2 w-2 rounded-full bg-primary" />
-              {isLoading ? "Carregando…" : `${sortedProducts.length} disponíveis`}
+              {isLoading ? "Carregando…" : `${onSale.length} disponíveis`}
             </div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
-            ) : sortedProducts.length === 0 ? (
+            ) : onSale.length === 0 ? (
               <div className="glass-surface col-span-full rounded-3xl py-16 text-center text-sm text-muted-foreground">
                 Nenhum produto disponível no momento.
               </div>
             ) : (
-              sortedProducts.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
+              onSale.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
             )}
           </div>
+
+          {!isLoading && offSale.length > 0 && (
+            <div className="mt-10">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+                Esgotados no momento
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2 opacity-60 sm:grid-cols-4 lg:grid-cols-6">
+                {offSale.map((p) => (
+                  <div key={p.id} className="rounded-2xl border border-border bg-card p-2 text-center">
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="mx-auto aspect-square w-full object-contain grayscale"
+                    />
+                    <p className="mt-1 line-clamp-1 text-[11px] font-semibold text-foreground">{p.name}</p>
+                    <p className="text-[10px] text-muted-foreground">Indisponível</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       </main>
 
@@ -187,9 +238,7 @@ function Index() {
           <Link to="/rastreio" search={{ pedido: "" }} className="text-xs font-semibold text-primary hover:underline">
             Rastrear pedido
           </Link>
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Auravit
-          </p>
+          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Auravit</p>
         </div>
       </footer>
 
