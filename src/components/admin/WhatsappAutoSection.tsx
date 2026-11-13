@@ -104,9 +104,9 @@ export function WhatsappAutoSection() {
       {(
         [
           ["msg_confirmed", "Pedido confirmado"],
-          ["msg_delivering", "Saiu para entrega"],
+          ["msg_delivering", "Com motoboy"],
           ["msg_delivered", "Entregue"],
-          ["msg_dispatched", "Despachado"],
+          ["msg_dispatched", "Com transportadora"],
         ] as const
       ).map(([k, label]) => (
         <div key={k} className="space-y-2">
