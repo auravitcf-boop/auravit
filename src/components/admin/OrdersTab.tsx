@@ -97,7 +97,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
-import { Bike, Banknote, QrCode, ShoppingCart, Save } from "lucide-react";
+import { Bike, Banknote, Clock, QrCode, ShoppingCart, Save } from "lucide-react";
 import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
 const STATUSES: OrderStatus[] = [
@@ -109,7 +109,23 @@ const STATUSES: OrderStatus[] = [
   "dispatched",
   "cancelled",
 ];
-const FILTER_STATUSES = STATUSES.filter((status) => status !== "pending");
+/** Abas de filtro: na ordem do caminho do pedido, com nome curto e ícone. */
+const FILTER_STATUSES: OrderStatus[] = [
+  "waiting_client",
+  "confirmed",
+  "delivering",
+  "dispatched",
+  "delivered",
+  "cancelled",
+];
+const FILTER_TAB: Record<string, { label: string; icon: typeof Clock }> = {
+  waiting_client: { label: "Aguardando", icon: Clock },
+  confirmed: { label: "Confirmado", icon: Check },
+  delivering: { label: "Com motoboy", icon: Bike },
+  dispatched: { label: "Com transportadora", icon: Truck },
+  delivered: { label: "Entregue", icon: CheckCircle2 },
+  cancelled: { label: "Cancelado", icon: X },
+};
 const LABEL = ORDER_STATUS_LABEL;
 
 function toLocalDateTimeInput(d: Date): string {
@@ -436,13 +452,18 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   type="button"
                   onClick={() => setFilter(s as "all" | OrderStatus)}
                   className={cn(
-                    "shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition",
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition",
                     filter === s
                       ? "bg-primary text-primary-foreground"
                       : "bg-secondary text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {s === "all" ? "Todos" : LABEL[s]}
+                  {s !== "all" &&
+                    (() => {
+                      const Icon = FILTER_TAB[s].icon;
+                      return <Icon className="h-3.5 w-3.5" />;
+                    })()}
+                  {s === "all" ? "Todos" : FILTER_TAB[s].label}
                 </button>
               ))}
             </div>
