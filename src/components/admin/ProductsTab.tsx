@@ -30,6 +30,7 @@ import {
   Tag,
   Globe,
   Star,
+  EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -172,6 +173,172 @@ const num = (v: string) => {
   if (!t) return 0;
   return Number(t.replace(",", "."));
 };
+
+/** Está na vitrine do site e pode ser comprado. */
+const isOnSale = (p: Product) => p.available && p.publicVisible;
+/** Por que não está à venda (etiqueta na lista). */
+const offReason = (p: Product) => (!p.publicVisible ? "Oculto" : !p.available ? "Indisponível" : "");
+
+/** Uma linha da lista de produtos: foto, nome, preço, custo e lucro. */
+function ProductRow({
+  p,
+  onEdit,
+  onDelete,
+}: {
+  p: Product;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+}) {
+  const sale = effectivePrice(p.price, p.promoPrice);
+  const profit = productProfit({ ...p, price: sale });
+  const pct = sale > 0 ? Math.max(0, Math.min(100, Math.round((profit / sale) * 100))) : 0;
+  const off = offReason(p);
+  return (
+    <div className="flex items-center gap-3 border-b border-border/60 px-3 py-2.5 last:border-b-0 hover:bg-secondary/30">
+      <img
+        src={p.image}
+        alt={p.name}
+        loading="lazy"
+        decoding="async"
+        className="h-12 w-12 shrink-0 rounded-xl bg-background object-cover"
+      />
+      <button type="button" onClick={() => onEdit(p)} className="min-w-0 flex-1 text-left">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="truncate text-sm font-bold text-foreground">{p.name}</span>
+          {p.stock === "preorder" && (
+            <span className="rounded-lg border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">
+              Encomenda
+            </span>
+          )}
+          {off && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+              <EyeOff className="h-3 w-3" /> {off}
+            </span>
+          )}
+          {p.stockQuantity != null && p.stockQuantity <= 3 && (
+            <span
+              className={cn(
+                "rounded-lg px-2 py-0.5 text-[11px] font-semibold",
+                p.stockQuantity <= 0 ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning",
+              )}
+            >
+              Estoque {p.stockQuantity}
+            </span>
+          )}
+        </div>
+        <div className="truncate text-xs text-muted-foreground">
+          {[
+            p.subcategory || p.category,
+            p.brand,
+            p.unitsPerBox ? `Caixa ${p.unitsPerBox} un` : "",
+            p.ampoulePrice != null ? `Ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
+      </button>
+      <div className="hidden w-24 text-right sm:block">
+        <div className="num text-sm font-bold text-primary">{brl(sale)}</div>
+        {sale < p.price && <div className="num text-[11px] text-muted-foreground line-through">{brl(p.price)}</div>}
+      </div>
+      <div className="hidden w-24 text-right md:block">
+        <div className="num text-xs font-semibold text-foreground">{brl(p.costPrice)}</div>
+      </div>
+      <div className="w-20 text-right">
+        <div className={cn("num text-sm font-bold", profit >= 0 ? "text-success" : "text-destructive")}>{pct}%</div>
+        <div className="num text-[11px] text-muted-foreground">{brl(profit)}</div>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            aria-label="Ações"
+            className="rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <MoreVertical className="h-4 w-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => onEdit(p)}>
+            <Pencil className="mr-2 h-4 w-4" /> Editar
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onDelete(p)} className="text-destructive">
+            <Trash2 className="mr-2 h-4 w-4" /> Excluir
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+/** Tabela com cabeçalho; usada para os produtos à venda e para os fora da vitrine. */
+function ProductTable({
+  items,
+  onEdit,
+  onDelete,
+}: {
+  items: Product[];
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-[20px] border border-border bg-card">
+      <div className="flex items-center gap-3 border-b border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground">
+        <span className="w-12" />
+        <span className="flex-1">Produto</span>
+        <span className="hidden w-24 text-right sm:block">Preço</span>
+        <span className="hidden w-24 text-right md:block">Custo</span>
+        <span className="w-20 text-right">Lucro</span>
+        <span className="w-6" />
+      </div>
+      {items.map((p) => (
+        <ProductRow key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} />
+      ))}
+    </div>
+  );
+}
+
+/** Lista compacta: à venda em cima; ocultos e indisponíveis recolhidos no fim. */
+function ProductList({
+  products,
+  onEdit,
+  onDelete,
+}: {
+  products: Product[];
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+}) {
+  const [offOpen, setOffOpen] = useState(false);
+  const on = products.filter(isOnSale);
+  const off = products.filter((p) => !isOnSale(p));
+  return (
+    <div>
+      {on.length > 0 ? (
+        <ProductTable items={on} onEdit={onEdit} onDelete={onDelete} />
+      ) : (
+        <div className="surface p-6 text-center text-sm text-muted-foreground">Nenhum produto à venda nesta busca.</div>
+      )}
+      {off.length > 0 && (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => setOffOpen((o) => !o)}
+            className="flex w-full items-center gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-left text-sm font-semibold text-muted-foreground transition hover:text-foreground"
+          >
+            <EyeOff className="h-4 w-4" />
+            <span className="flex-1">Fora da vitrine ({off.length})</span>
+            <span className="text-xs font-normal">ocultos ou indisponíveis</span>
+            <ChevronDown className={cn("h-4 w-4 transition", offOpen && "rotate-180")} />
+          </button>
+          {offOpen && (
+            <div className="mt-3 opacity-80">
+              <ProductTable items={off} onEdit={onEdit} onDelete={onDelete} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function ProductsTab() {
   const { data: products = [] } = useProducts();
@@ -428,142 +595,7 @@ export function ProductsTab() {
       {filtered.length === 0 ? (
         <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {filtered.map((p) => {
-            // Preço que vale: promocional quando preenchido, senão o normal.
-            const sale = effectivePrice(p.price, p.promoPrice);
-            const ampSale = p.ampoulePrice != null ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice) : 0;
-            const profit = productProfit({ ...p, price: sale });
-            const ampouleProfit = productAmpouleProfit({ ...p, ampoulePrice: ampSale || p.ampoulePrice });
-            const pct = sale > 0 ? Math.max(0, Math.min(100, Math.round((profit / sale) * 100))) : 0;
-            const C = 2 * Math.PI * 22;
-            return (
-              <div
-                key={p.id}
-                className="group animate-fade-in rounded-[20px] border border-border bg-card p-4 transition hover:border-primary/40"
-              >
-                <div className="flex gap-4">
-                  <div className="h-28 w-24 shrink-0 overflow-hidden rounded-2xl bg-background">
-                    <img
-                      src={p.image}
-                      alt={p.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-1">
-                      <div className="flex flex-wrap gap-1">
-                        {p.stock === "preorder" ? (
-                          <span className="rounded-lg border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">
-                            Encomenda
-                          </span>
-                        ) : (
-                          <span className="rounded-lg border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
-                            Pronta entrega
-                          </span>
-                        )}
-                        {!p.publicVisible && (
-                          <span className="rounded-lg border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-                            Oculto
-                          </span>
-                        )}
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            aria-label="Ações"
-                            className="rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                          >
-                            <MoreVertical className="h-4 w-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openEdit(p)}>
-                            <Pencil className="mr-2 h-4 w-4" /> Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setToDelete(p)} className="text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" /> Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                    <button type="button" onClick={() => openEdit(p)} className="mt-1.5 block w-full text-left">
-                      <div className="truncate text-base font-bold text-foreground">{p.name}</div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {[p.subcategory || p.category, p.brand].filter(Boolean).join(" · ")}
-                      </div>
-                      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-                        <span className="num text-2xl font-bold text-primary">{brl(sale)}</span>
-                        {sale < p.price && (
-                          <span className="num text-sm text-muted-foreground line-through">{brl(p.price)}</span>
-                        )}
-                      </div>
-                    </button>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center gap-3">
-                  <div className="grid flex-1 grid-cols-2 rounded-xl bg-secondary/50 px-3 py-2">
-                    <div>
-                      <div className="text-[11px] text-muted-foreground">Custo</div>
-                      <div className="num text-sm font-semibold text-foreground">{brl(p.costPrice)}</div>
-                    </div>
-                    <div className="border-l border-border pl-3">
-                      <div className="text-[11px] text-muted-foreground">Lucro</div>
-                      <div className={`num text-sm font-semibold ${profit >= 0 ? "text-success" : "text-destructive"}`}>
-                        {brl(profit)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="relative grid h-14 w-14 shrink-0 place-items-center" title="Margem">
-                    <svg viewBox="0 0 52 52" className="absolute inset-0 -rotate-90">
-                      <circle cx="26" cy="26" r="22" fill="none" strokeWidth="4" className="stroke-secondary" />
-                      <circle
-                        cx="26"
-                        cy="26"
-                        r="22"
-                        fill="none"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        className="stroke-success"
-                        strokeDasharray={C}
-                        strokeDashoffset={C * (1 - pct / 100)}
-                      />
-                    </svg>
-                    <span className="num text-xs font-bold text-foreground">{pct}%</span>
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                  <span className="flex items-center gap-1.5 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-foreground">
-                    <Package className="h-3.5 w-3.5 text-muted-foreground" /> Caixa
-                    {p.unitsPerBox ? ` · ${p.unitsPerBox} un` : ""}
-                  </span>
-                  {p.stockQuantity != null && (
-                    <span
-                      className={`rounded-lg px-2.5 py-1.5 font-semibold ${p.stockQuantity <= 0 ? "bg-destructive/15 text-destructive" : p.stockQuantity <= 3 ? "bg-warning/15 text-warning" : "bg-secondary/50 text-foreground"}`}
-                    >
-                      Estoque {p.stockQuantity}
-                    </span>
-                  )}
-                  {p.ampoulePrice != null && (
-                    <span className="flex items-center gap-1.5 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-foreground">
-                      <Tag className="h-3.5 w-3.5 text-muted-foreground" /> Ampola{" "}
-                      <span className="num">{brl(ampSale)}</span>
-                      {ampSale < p.ampoulePrice && (
-                        <span className="num text-muted-foreground line-through">{brl(p.ampoulePrice)}</span>
-                      )}{" "}
-                      ·{" "}
-                      <span className={`num ${ampouleProfit >= 0 ? "text-success" : "text-destructive"}`}>
-                        {brl(ampouleProfit)}
-                      </span>
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <ProductList products={filtered} onEdit={openEdit} onDelete={setToDelete} />
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
