@@ -21,7 +21,8 @@ export function buildInstallmentMessage(
   for (let n = 1; n <= 12; n++) {
     const result = calculateCreditCharge(netAmount, n, settings);
     if (!result.isValid) continue;
-    lines.push(`${n}x de ${format(result.charge)}`);
+    // Valor de cada parcela (não o total cobrado no cartão).
+    lines.push(`${n}x de ${format(result.perInstallment)}`);
   }
   if (!lines.length) return "";
   const header = (texts.header ?? "").trim();
