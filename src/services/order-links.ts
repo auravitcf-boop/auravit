@@ -19,6 +19,16 @@ export async function getOrderByToken(token: string, signal?: AbortSignal): Prom
   return mapOrder(row, ((row.order_items as any[]) ?? []).map(mapOrderItem));
 }
 
+/** Link curto: troca o código (/p/K7m2Qx9a) pelo token do pedido. null = código não existe. */
+export async function getOrderTokenByCode(code: string, signal?: AbortSignal): Promise<string | null> {
+  const c = code.trim();
+  if (c.length !== 8) return null;
+  const request = supabase.rpc("order_token_by_code" as any, { _code: c } as any);
+  const { data, error } = await (signal ? request.abortSignal(signal) : request);
+  if (error) throw error;
+  return (data as unknown as string | null) || null;
+}
+
 export async function confirmOrderLink(
   token: string,
   clientData: {
