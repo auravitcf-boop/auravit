@@ -144,6 +144,8 @@ export type Order = {
   statusHistory?: OrderStatusHistory[];
   whatsapp_template?: string | null;
   secureToken?: string;
+  /** Código curto do link: auravit.site/p/<shortCode>. */
+  shortCode?: string | null;
   origin?: "site" | "link";
 };
 
