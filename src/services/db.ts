@@ -106,6 +106,8 @@ function mapProduct(r: any): Product {
     weeksPerDose: Number(r.weeks_per_dose ?? 1),
     stock: r.stock === "preorder" ? "preorder" : "ready",
     stockQuantity: r.stock_quantity != null ? Number(r.stock_quantity) : null,
+    closedBoxes: r.closed_boxes != null ? Number(r.closed_boxes) : null,
+    looseAmpoules: r.loose_ampoules != null ? Number(r.loose_ampoules) : null,
     createdAt: new Date(r.created_at).getTime(),
   };
 }
@@ -135,7 +137,7 @@ function productToRow(p: Partial<Product>): any {
     doses_per_unit: p.dosesPerUnit ?? 1,
     weeks_per_dose: p.weeksPerDose ?? 1,
     stock: p.stock ?? "ready",
-    stock_quantity: p.stockQuantity === undefined ? null : p.stockQuantity,
+    // Estoque (caixas/ampolas) não é gravado aqui: só por adjustStock, que registra o histórico.
   };
 }
 
@@ -280,6 +282,55 @@ export async function getPublicProduct(id: string): Promise<Product | null> {
   // 22P02: o endereço não traz um id válido, então o produto não existe.
   if (error && error.code !== "22P02") throw error;
   return data ? mapProduct(data) : null;
+}
+
+/**
+ * Mexe no estoque somando caixas/ampolas (valores negativos tiram).
+ * "entrada" = chegou mercadoria; "ajuste" = correção manual. Fica no histórico.
+ */
+export async function adjustStock(
+  productId: string,
+  boxes: number,
+  ampoules: number,
+  reason: "entrada" | "ajuste",
+  note?: string,
+) {
+  const { error } = await (supabase as any).rpc("stock_entry", {
+    p_product_id: productId,
+    p_boxes: boxes,
+    p_ampoules: ampoules,
+    p_reason: reason,
+    p_note: note ?? null,
+  });
+  if (error) throw error;
+}
+
+export type StockMove = {
+  id: string;
+  boxes: number;
+  ampoules: number;
+  reason: string;
+  note: string | null;
+  createdAt: number;
+};
+
+/** Últimos movimentos de estoque de um produto (só admin). */
+export async function listStockMoves(productId: string, limit = 8): Promise<StockMove[]> {
+  const { data, error } = await (supabase as any)
+    .from("stock_movements")
+    .select("id, boxes_delta, ampoules_delta, reason, note, created_at")
+    .eq("product_id", productId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({
+    id: r.id,
+    boxes: r.boxes_delta,
+    ampoules: r.ampoules_delta,
+    reason: r.reason,
+    note: r.note,
+    createdAt: new Date(r.created_at).getTime(),
+  }));
 }
 
 export async function createProduct(p: Partial<Product>): Promise<Product> {
@@ -572,7 +623,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     amount_2: null,
     installments_2: null,
     delivery_type: input.deliveryType ?? null,
-    tracking_code: input.deliveryType === "standard" ? (input.trackingCode?.trim() || null) : null,
+    tracking_code: input.deliveryType === "standard" ? input.trackingCode?.trim() || null : null,
     client_email: input.clientEmail ?? "",
     client_cpf: input.clientCpf ?? "",
     delivery_cep: input.deliveryCep ?? "",
@@ -752,7 +803,7 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
       amount_2: null,
       installments_2: null,
       delivery_type: input.deliveryType ?? null,
-      tracking_code: input.deliveryType === "standard" ? (input.trackingCode?.trim() || null) : null,
+      tracking_code: input.deliveryType === "standard" ? input.trackingCode?.trim() || null : null,
       client_email: input.clientEmail ?? "",
       client_cpf: input.clientCpf ?? "",
       delivery_cep: input.deliveryCep ?? "",
