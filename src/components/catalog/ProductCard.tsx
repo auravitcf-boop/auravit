@@ -4,10 +4,11 @@ import { memo, useState } from "react";
 import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
-import { cartKey, effectivePrice, hasAmpouleVariant, type Product } from "@/types";
+import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
+import { useCart } from "@/hooks/useCart";
 
 type Badge = { label: string; tone: "premium" | "novo" | "exclusivo" | "off" };
 
@@ -26,7 +27,9 @@ function pickBadges(product: Product, variant: "unit" | "box", activePrice: numb
 /** Valor "De": preço normal quando há promoção, senão o preço de lista. */
 function regularListPrice(product: Product, variant: "unit" | "box") {
   if (variant === "unit") {
-    return effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) < (product.ampoulePrice ?? 0) ? product.ampoulePrice : product.ampouleListPrice;
+    return effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) < (product.ampoulePrice ?? 0)
+      ? product.ampoulePrice
+      : product.ampouleListPrice;
   }
   return effectivePrice(product.price, product.promoPrice) < product.price ? product.price : product.listPrice;
 }
@@ -35,8 +38,15 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const navigate = useNavigate();
   const { session } = useAuth();
   const withAmpoule = hasAmpouleVariant(product);
-  const [variant, setVariant] = useState<"unit" | "box">("box");
-  const activePrice = variant === "unit" && withAmpoule ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) : effectivePrice(product.price, product.promoPrice);
+  // começa na caixa; se a caixa acabou e ainda há ampola, começa na ampola
+  const [variant, setVariant] = useState<"unit" | "box">(() =>
+    withAmpoule && stockOf(product, "box") === 0 && (stockOf(product, "unit") ?? 0) > 0 ? "unit" : "box",
+  );
+  const cart = useCart();
+  const activePrice =
+    variant === "unit" && withAmpoule
+      ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice)
+      : effectivePrice(product.price, product.promoPrice);
   const listPrice = regularListPrice(product, variant);
 
   const { data: favs = [] } = useFavorites();
@@ -45,10 +55,22 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   const badges = pickBadges(product, variant, activePrice);
 
-  const variantUnavailable = variant === "unit" && !withAmpoule;
+  const variantSoldOut = stockOf(product, variant) === 0;
+  const variantUnavailable = (variant === "unit" && !withAmpoule) || variantSoldOut;
+  const room = stockRoom(product, cart, variant);
+  const hint = stockHint(product, variant);
   const add = (e: React.MouseEvent) => {
-    e.preventDefault(); e.stopPropagation();
-    if (!product.available || variantUnavailable) { toast.error("Indisponível"); return; }
+    e.preventDefault();
+    e.stopPropagation();
+    if (!product.available || variantUnavailable) {
+      toast.error("Indisponível");
+      return;
+    }
+    if (room === 0) {
+      toast.error("Você já colocou todo o estoque no carrinho");
+      window.dispatchEvent(new CustomEvent("auravit:open-cart"));
+      return;
+    }
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
@@ -56,14 +78,15 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     window.dispatchEvent(new CustomEvent("auravit:open-cart"));
   };
 
-
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
     setVariant(v);
   };
 
   const toggleFav = (e: React.MouseEvent) => {
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
     if (!session) {
       navigate({ to: "/auth" });
       return;
@@ -78,13 +101,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       tabIndex={0}
       aria-label={`Adicionar ${product.name} ao carrinho`}
       onClick={add}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") add(e as unknown as React.MouseEvent); }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") add(e as unknown as React.MouseEvent);
+      }}
       className="group cursor-pointer relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card transition hover:-translate-y-0.5"
     >
       {/* Media */}
-      <div
-        className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-card"
-      >
+      <div className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-card">
         {/* Badges */}
         {badges.length > 0 && (
           <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
@@ -92,10 +115,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               <span
                 key={b.label}
                 className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm ${
-                  b.tone === "premium" ? "bg-primary" :
-                  b.tone === "novo" ? "bg-primary" :
-                  b.tone === "exclusivo" ? "bg-foreground" :
-                  "bg-rose-500"
+                  b.tone === "premium"
+                    ? "bg-primary"
+                    : b.tone === "novo"
+                      ? "bg-primary"
+                      : b.tone === "exclusivo"
+                        ? "bg-foreground"
+                        : "bg-rose-500"
                 }`}
               >
                 {b.label}
@@ -150,24 +176,33 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <div className="mt-3 flex w-full rounded-full bg-primary/10 p-1 text-[11px] sm:text-[12.5px] font-semibold">
           <button
             onClick={(e) => pick(e, "box")}
-            className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "box" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"}`}
+            className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "box" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"} ${stockOf(product, "box") === 0 ? "opacity-50 line-through" : ""}`}
           >
             Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
           </button>
           {withAmpoule && (
             <button
               onClick={(e) => pick(e, "unit")}
-              className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "unit" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"}`}
+              className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "unit" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"} ${stockOf(product, "unit") === 0 ? "opacity-50 line-through" : ""}`}
             >
               Ampola
             </button>
           )}
         </div>
+        {product.available && hint && (
+          <p
+            className={`mt-1.5 text-[11px] font-semibold ${variantSoldOut ? "text-muted-foreground" : "text-amber-600"}`}
+          >
+            {hint}
+          </p>
+        )}
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div className="min-w-0">
             {listPrice && listPrice > activePrice && !variantUnavailable && (
-              <span className="block text-[11px] font-medium tabular-nums text-muted-foreground line-through">{brl(listPrice)}</span>
+              <span className="block text-[11px] font-medium tabular-nums text-muted-foreground line-through">
+                {brl(listPrice)}
+              </span>
             )}
             <span className="font-display text-[18px] sm:text-[22px] font-bold leading-none tracking-tight tabular-nums text-primary">
               {!product.available ? "Indisponível" : brl(activePrice)}
@@ -187,19 +222,23 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   );
 }
 
-export const ProductCard = memo(ProductCardComponent, (prev, next) =>
-  prev.priority === next.priority &&
-  prev.product.id === next.product.id &&
-  prev.product.price === next.product.price &&
-  prev.product.promoPrice === next.product.promoPrice &&
-  prev.product.ampoulePromoPrice === next.product.ampoulePromoPrice &&
-  prev.product.listPrice === next.product.listPrice &&
-  prev.product.ampoulePrice === next.product.ampoulePrice &&
-  prev.product.ampouleListPrice === next.product.ampouleListPrice &&
-  prev.product.available === next.product.available &&
-  prev.product.stock === next.product.stock &&
-  prev.product.stockQuantity === next.product.stockQuantity &&
-  prev.product.image === next.product.image &&
-  prev.product.name === next.product.name &&
-  prev.product.description === next.product.description,
+export const ProductCard = memo(
+  ProductCardComponent,
+  (prev, next) =>
+    prev.priority === next.priority &&
+    prev.product.id === next.product.id &&
+    prev.product.price === next.product.price &&
+    prev.product.promoPrice === next.product.promoPrice &&
+    prev.product.ampoulePromoPrice === next.product.ampoulePromoPrice &&
+    prev.product.listPrice === next.product.listPrice &&
+    prev.product.ampoulePrice === next.product.ampoulePrice &&
+    prev.product.ampouleListPrice === next.product.ampouleListPrice &&
+    prev.product.available === next.product.available &&
+    prev.product.stock === next.product.stock &&
+    prev.product.stockQuantity === next.product.stockQuantity &&
+    prev.product.closedBoxes === next.product.closedBoxes &&
+    prev.product.looseAmpoules === next.product.looseAmpoules &&
+    prev.product.image === next.product.image &&
+    prev.product.name === next.product.name &&
+    prev.product.description === next.product.description,
 );
