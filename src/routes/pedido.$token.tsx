@@ -1,7 +1,7 @@
 import { missingOrderLinkFields } from "@/utils/order-link-validation";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { getOrderByToken, confirmOrderLink } from "@/services/order-links";
+import { getOrderByToken, getOrderTokenByCode, confirmOrderLink } from "@/services/order-links";
 import type { Order, PaymentMethod } from "@/types";
 import { promoSavings } from "@/types";
 import { brl, orderCode, waLink } from "@/utils/format";
@@ -42,8 +42,73 @@ export const Route = createFileRoute("/pedido/$token")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: OrderLinkPage,
+  component: OrderLinkRoute,
 });
+
+function OrderLinkRoute() {
+  const { token } = Route.useParams();
+  return <OrderLinkPage token={token} />;
+}
+
+/** Link curto auravit.site/p/K7m2Qx9a (rota registrada em src/router.tsx): troca o código pelo token. */
+export function ShortOrderLink() {
+  const { code = "" } = useParams({ strict: false }) as { code?: string };
+  const [token, setToken] = useState<string | null>(null);
+  const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState("loading");
+    getOrderTokenByCode(code, controller.signal)
+      .then((t) => {
+        setToken(t);
+        setState(t ? "ok" : "notfound");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState("error");
+      });
+    return () => controller.abort();
+  }, [code, attempt]);
+
+  if (state === "ok" && token) return <OrderLinkPage token={token} />;
+
+  if (state === "loading") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-secondary font-sans">
+        <p className="animate-pulse text-sm font-semibold text-muted-foreground">Carregando pedido…</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
+      <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
+        <Logo size={32} className="mx-auto" />
+        {state === "error" ? (
+          <>
+            <p className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</p>
+            <p className="mt-2 text-sm text-muted-foreground">Verifique sua conexão e tente novamente.</p>
+            <Button className="mt-6 h-12 w-full rounded-full font-semibold" onClick={() => setAttempt((a) => a + 1)}>
+              Tentar novamente
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
+            <p className="mt-2 text-sm text-muted-foreground">Confira se o link foi copiado inteiro.</p>
+            <Button
+              className="mt-6 h-12 w-full rounded-full font-semibold"
+              onClick={() => (window.location.href = "/")}
+            >
+              Ir para o início
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const STEPS = [
   { id: "summary", label: "Resumo" },
@@ -56,8 +121,8 @@ type StepId = (typeof STEPS)[number]["id"];
 const inputCls =
   "h-12 rounded-xl border-transparent bg-muted focus:bg-card text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
 
-function OrderLinkPage() {
-  const { token } = Route.useParams();
+/** Página do pedido por link. Usada por /pedido/<token> e pelo link curto /p/<código>. */
+export function OrderLinkPage({ token }: { token: string }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [showErrors, setShowErrors] = useState(false);
@@ -306,7 +371,7 @@ function OrderLinkPage() {
                   {enrichedItems.map((item, idx) => (
                     <li key={idx} className="flex items-center gap-3 text-[13px]">
                       <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
-                        {(item.product?.image || item.productImage) ? (
+                        {item.product?.image || item.productImage ? (
                           <img
                             src={item.product?.image || item.productImage}
                             alt={item.productName}
@@ -356,7 +421,7 @@ function OrderLinkPage() {
                 {enrichedItems.map((item, idx) => (
                   <li key={idx} className="flex items-center gap-4">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-secondary ring-1 ring-border">
-                      {(item.product?.image || item.productImage) ? (
+                      {item.product?.image || item.productImage ? (
                         <img
                           src={item.product?.image || item.productImage}
                           alt={item.productName}
@@ -446,7 +511,7 @@ function OrderLinkPage() {
                         className="flex items-center gap-3 border-b border-border px-4 py-4 last:border-b-0"
                       >
                         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-card ring-1 ring-border">
-                          {(item.product?.image || item.productImage) ? (
+                          {item.product?.image || item.productImage ? (
                             <img
                               src={item.product?.image || item.productImage}
                               alt={item.productName}
