@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { cartStorage } from "@/services/storage";
-import { effectivePrice, parseCartKey, type Product } from "@/types";
+import { effectivePrice, parseCartKey, stockRoom, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/useDb";
@@ -18,7 +18,15 @@ function useCart(): Record<string, number> {
   return cart;
 }
 
-type Line = { key: string; product: Product; qty: number; price: number; name: string; variantLabel: string };
+type Line = {
+  key: string;
+  product: Product;
+  qty: number;
+  price: number;
+  name: string;
+  variantLabel: string;
+  room: number | null;
+};
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const cart = useCart();
@@ -42,6 +50,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           price,
           name: product.name,
           variantLabel: variant === "unit" ? "Ampola" : "Caixa",
+          room: stockRoom(product, cart, variant),
         };
       })
       .filter(Boolean) as Line[];
@@ -145,12 +154,18 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                         <span className="w-7 text-center text-sm font-bold tabular-nums text-foreground">{l.qty}</span>
                         <button
                           onClick={() => setQty(l.key, l.qty + 1)}
+                          disabled={l.room === 0}
                           aria-label="Aumentar quantidade"
-                          className="flex h-8 w-8 items-center justify-center rounded-full text-foreground transition hover:bg-background"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <Plus size={14} />
                         </button>
                       </div>
+                      {l.room === 0 && (
+                        <span className="text-[11px] font-semibold text-amber-600">
+                          {l.qty === 1 ? "Só tem 1" : `Só tem ${l.qty}`}
+                        </span>
+                      )}
                       <p className="font-display text-base font-bold tabular-nums text-foreground">
                         {brl(l.price * l.qty)}
                       </p>
