@@ -201,6 +201,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     statusHistory: history,
     whatsapp_template: r.whatsapp_template ?? null,
     secureToken: r.secure_token,
+    shortCode: r.short_code ?? null,
     origin: r.origin,
   };
 }
