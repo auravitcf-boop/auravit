@@ -19,6 +19,11 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { AlertProvider } from "@/components/ui/AlertProvider";
 import { useAuth } from "@/hooks/useAuth";
 
+/** Fonte Manrope (Google). Carregada sem bloquear a primeira pintura da tela. */
+const FONT_CSS_URL = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
+// Cria o <link> da fonte fora do React (assim nenhuma navegação o remove ou recria).
+const FONT_LOADER_SCRIPT = `(function(){try{if(document.querySelector('link[data-font="manrope"]'))return;var l=document.createElement('link');l.rel='stylesheet';l.href=${JSON.stringify(FONT_CSS_URL)};l.setAttribute('data-font','manrope');document.head.appendChild(l);}catch(e){}})();`;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
@@ -195,13 +200,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "dns-prefetch", href: import.meta.env.VITE_SUPABASE_URL as string },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
-      },
+      // Fonte sem travar a tela: o preload baixa cedo e o script abaixo aplica (veja FONT_LOADER_SCRIPT).
+      { rel: "preload", as: "style", href: FONT_CSS_URL },
     ],
     scripts: [
       { children: STORAGE_GUARD_SCRIPT },
+      { children: FONT_LOADER_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({
