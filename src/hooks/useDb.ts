@@ -46,6 +46,7 @@ import {
 } from "@/services/db";
 import type { Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
+import { adjustStock, listStockMoves } from "@/services/db";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
@@ -57,6 +58,32 @@ export function useProducts(publicOnly = false) {
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
+  });
+}
+
+/** Entrada / correção de estoque; recarrega a lista e o histórico. */
+export function useStockAdjust() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (a: {
+      productId: string;
+      boxes: number;
+      ampoules: number;
+      reason: "entrada" | "ajuste";
+      note?: string;
+    }) => adjustStock(a.productId, a.boxes, a.ampoules, a.reason, a.note),
+    onSuccess: (_d, a) => {
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["stock-moves", a.productId] });
+    },
+  });
+}
+
+export function useStockMoves(productId: string | undefined) {
+  return useQuery({
+    queryKey: ["stock-moves", productId],
+    queryFn: () => listStockMoves(productId!),
+    enabled: !!productId,
   });
 }
 
