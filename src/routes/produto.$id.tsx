@@ -17,10 +17,10 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { cartStorage } from "@/services/storage";
-import { cartKey, effectivePrice, hasAmpouleVariant, type Product } from "@/types";
+import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockRoom, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
-import { useCartCount } from "@/hooks/useCart";
+import { useCart, useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/produto/$id")({
   loader: async ({ params, context }) => {
@@ -107,6 +107,7 @@ function ProductPage() {
   const [variant, setVariant] = useState<"unit" | "box">("box");
   const [qty, setQty] = useState(1);
   const cartCount = useCartCount();
+  const cart = useCart();
 
   const { data: products = [], isLoading } = useProducts(true);
   const loaded = Route.useLoaderData();
@@ -145,11 +146,19 @@ function ProductPage() {
       ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice)
       : effectivePrice(product.price, product.promoPrice);
 
+  const room = stockRoom(product, cart, variant);
+  const hint = stockHint(product, variant);
   const add = () => {
     if (!product.available) return;
+    if (room === 0) {
+      toast.error("Você já colocou todo o estoque no carrinho");
+      return;
+    }
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
-    c[key] = (c[key] ?? 0) + qty;
+    const n = room == null ? qty : Math.min(qty, room);
+    if (n < qty) toast(`Só tinha mais ${n} — adicionamos ${n}`);
+    c[key] = (c[key] ?? 0) + n;
     cartStorage.set(c);
     setQty(1);
     setCartOpen(true);
@@ -223,7 +232,10 @@ function ProductPage() {
               </p>
             )}
 
-            <p className="mt-6 text-sm font-medium text-foreground">Quantidade</p>
+            <p className="mt-6 text-sm font-medium text-foreground">
+              Quantidade
+              {product.available && hint && <span className="ml-2 text-xs font-semibold text-amber-600">{hint}</span>}
+            </p>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row">
               <div className="flex h-14 items-center justify-between rounded-2xl border border-border bg-card px-2 shadow-sm sm:w-40">
                 <button
@@ -235,7 +247,7 @@ function ProductPage() {
                 </button>
                 <span className="num text-base font-semibold text-foreground">{qty}</span>
                 <button
-                  onClick={() => setQty((q) => q + 1)}
+                  onClick={() => setQty((q) => (room != null && q >= room ? q : q + 1))}
                   aria-label="Aumentar"
                   className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
                 >
@@ -244,7 +256,7 @@ function ProductPage() {
               </div>
               <button
                 onClick={add}
-                disabled={!product.available}
+                disabled={!product.available || room === 0}
                 className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ShoppingCart className="h-5 w-5" /> Adicionar ao carrinho · {brl(activePrice * qty)}
