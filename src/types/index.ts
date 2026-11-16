@@ -28,6 +28,10 @@ export type Product = {
   weeksPerDose: number;
   stock?: StockType;
   stockQuantity?: number | null;
+  /** Caixas fechadas; null = produto sem controle de estoque. */
+  closedBoxes?: number | null;
+  /** Ampolas soltas de caixas já abertas. */
+  looseAmpoules?: number | null;
   createdAt: number;
 };
 
@@ -250,4 +254,57 @@ export function effectivePrice(normal: number | undefined, promo: number | undef
 /** Desconto de promoção dos itens: (preço cheio − preço cobrado) × quantidade. */
 export function promoSavings(items: Pick<OrderItem, "price" | "quantity" | "listPrice">[]) {
   return items.reduce((s, it) => s + Math.max(0, (it.listPrice ?? it.price) - it.price) * (it.quantity ?? 0), 0);
+}
+
+// ---------- Estoque (caixas fechadas + ampolas soltas) ----------
+
+/** Produto com controle de estoque (caixas fechadas + ampolas soltas). */
+export const hasStockControl = (p: Product) => p.closedBoxes != null;
+
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** "4 caixas + 3 ampolas" (ou "Lançar" quando ainda não tem estoque lançado). */
+export function stockLabel(p: Product, short = false) {
+  if (!hasStockControl(p)) return short ? "Lançar" : "Sem controle";
+  const b = p.closedBoxes ?? 0;
+  const a = p.looseAmpoules ?? 0;
+  const cx = short ? `${b} cx` : plural(b, "caixa", "caixas");
+  if (!a && !hasAmpouleVariant(p)) return cx;
+  return `${cx} + ${short ? `${a} amp` : plural(a, "ampola", "ampolas")}`;
+}
+
+/** Total vendável zerado (Esgotado). */
+export const isSoldOut = (p: Product) => hasStockControl(p) && (p.closedBoxes ?? 0) <= 0 && (p.looseAmpoules ?? 0) <= 0;
+
+/**
+ * Quantas unidades da variante ainda cabem no carrinho, descontando o que já está nele.
+ * null = sem limite (produto sem controle de estoque).
+ * Ampola usa primeiro as soltas e depois abre caixas fechadas, igual ao banco.
+ */
+export function stockRoom(p: Product, cart: Record<string, number>, variant: "unit" | "box"): number | null {
+  if (!hasStockControl(p)) return null;
+  const amp = hasAmpouleVariant(p);
+  const boxes = Math.max(0, p.closedBoxes ?? 0);
+  const loose = Math.max(0, p.looseAmpoules ?? 0);
+  const upb = Math.max(1, p.unitsPerBox ?? 1);
+  const inBox = (cart[cartKey(p.id, "box")] ?? 0) + (amp ? 0 : (cart[cartKey(p.id, "unit")] ?? 0));
+  const inAmp = amp ? (cart[cartKey(p.id, "unit")] ?? 0) : 0;
+  if (variant === "unit" && amp) return Math.max(0, (boxes - inBox) * upb + loose - inAmp);
+  const opened = Math.max(0, Math.ceil((inAmp - loose) / upb));
+  return Math.max(0, boxes - opened - inBox);
+}
+
+/** Total da variante no estoque (sem olhar o carrinho). */
+export function stockOf(p: Product, variant: "unit" | "box"): number | null {
+  return stockRoom(p, {}, variant);
+}
+
+/** Aviso curto para a vitrine: "Só restam 2 caixas" / "Caixa esgotada". */
+export function stockHint(p: Product, variant: "unit" | "box"): string {
+  const n = stockOf(p, variant);
+  if (n == null) return "";
+  const amp = variant === "unit" && hasAmpouleVariant(p);
+  if (n <= 0) return amp ? "Ampola esgotada" : "Caixa esgotada";
+  if (n > 3) return "";
+  return n === 1 ? `Só resta 1 ${amp ? "ampola" : "caixa"}` : `Só restam ${n} ${amp ? "ampolas" : "caixas"}`;
 }
