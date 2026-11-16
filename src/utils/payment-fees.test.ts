@@ -16,7 +16,8 @@ describe("payment-fees", () => {
     const lines = msg.split("\n");
     expect(lines).toHaveLength(14); // 12 opções + linha em branco + pergunta
     expect(lines[0]).toBe(`1x de ${brl(900)}`);
-    expect(lines[1]).toBe(`2x de ${brl(1000)}`);
+    expect(lines[1]).toBe(`2x de ${brl(500)}`); // parcela de R$ 1.000 em 2x
+    expect(lines[2]).toBe(`3x de ${brl(900 / (1 - 0.12) / 3)}`);
     expect(lines[13]).toBe("Qual opção de parcelamento fica melhor?");
   });
 
