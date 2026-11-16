@@ -274,7 +274,7 @@ export function OrderDetailView({
   const copyLink = async () => {
     if (!o.secureToken) return;
     try {
-      await navigator.clipboard.writeText(buildOrderLink(o.secureToken));
+      await navigator.clipboard.writeText(buildOrderLink(o.secureToken, o.shortCode));
       toast.success("Link copiado!");
     } catch {
       toast.error("Falha ao copiar link");
