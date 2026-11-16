@@ -464,7 +464,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     "inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground";
   const copyLink = async (o: Order) => {
     try {
-      await navigator.clipboard.writeText(buildOrderLink(o.secureToken!));
+      await navigator.clipboard.writeText(buildOrderLink(o.secureToken!, o.shortCode));
       toast.success("Link copiado!");
     } catch {
       toast.error("Falha ao copiar link");
