@@ -31,6 +31,8 @@ import {
   Globe,
   Star,
   EyeOff,
+  Minus,
+  SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -78,8 +80,24 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl } from "@/utils/format";
-import { effectivePrice, productAmpouleProfit, productProfit, type Product } from "@/types";
-import { useCategories, useProducts, useProductMutations, useSubcategories, useBrands } from "@/hooks/useDb";
+import {
+  effectivePrice,
+  hasStockControl,
+  isSoldOut,
+  productAmpouleProfit,
+  productProfit,
+  stockLabel,
+  type Product,
+} from "@/types";
+import {
+  useCategories,
+  useProducts,
+  useProductMutations,
+  useSubcategories,
+  useBrands,
+  useStockAdjust,
+  useStockMoves,
+} from "@/hooks/useDb";
 import { uploadProductImage } from "@/services/db";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 
@@ -130,7 +148,6 @@ type Form = {
   featured: boolean;
   publicVisible: boolean;
   stock: "ready" | "preorder";
-  stockQuantity: string;
   hasAmpoule: boolean;
   ampoulePrice: string;
   ampouleListPrice: string;
@@ -158,7 +175,6 @@ const empty: Form = {
   featured: false,
   publicVisible: true,
   stock: "ready",
-  stockQuantity: "",
   hasAmpoule: false,
   ampoulePrice: "",
   ampouleListPrice: "",
@@ -177,7 +193,256 @@ const num = (v: string) => {
 /** Está na vitrine do site e pode ser comprado. */
 const isOnSale = (p: Product) => p.available && p.publicVisible;
 /** Por que não está à venda (etiqueta na lista). */
-const offReason = (p: Product) => (!p.publicVisible ? "Oculto" : !p.available ? "Indisponível" : "");
+const offReason = (p: Product) =>
+  !p.publicVisible ? "Oculto" : isSoldOut(p) ? "Esgotado" : !p.available ? "Indisponível" : "";
+
+/* ---------- Estoque: caixas fechadas + ampolas soltas ---------- */
+const toInt = (v: string) => {
+  const n = parseInt(v.replace(/[^0-9-]/g, ""), 10);
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Campo numérico com − e +. */
+function Stepper({
+  label,
+  value,
+  onChange,
+  min = 0,
+  className,
+}: {
+  label?: string;
+  value: number;
+  onChange: (n: number) => void;
+  min?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn("space-y-1", className)}>
+      {label && <span className="block text-[11px] font-semibold text-muted-foreground">{label}</span>}
+      <div className="flex h-10 items-center rounded-xl border border-border bg-muted/30">
+        <button
+          type="button"
+          aria-label="Menos"
+          onClick={() => onChange(Math.max(min, value - 1))}
+          className="grid h-10 w-9 place-items-center text-muted-foreground hover:text-foreground"
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <input
+          value={String(value)}
+          inputMode="numeric"
+          onChange={(e) => onChange(Math.max(min, toInt(e.target.value)))}
+          className="num h-full w-full min-w-0 bg-transparent text-center text-sm font-bold text-foreground outline-none"
+        />
+        <button
+          type="button"
+          aria-label="Mais"
+          onClick={() => onChange(value + 1)}
+          className="grid h-10 w-9 place-items-center text-muted-foreground hover:text-foreground"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Etiqueta "4 cx + 3 amp" com cor: vermelho esgotado, laranja pouco, cinza sem controle. */
+function StockPill({ p, className }: { p: Product; className?: string }) {
+  const out = isSoldOut(p);
+  const low = hasStockControl(p) && !out && (p.closedBoxes ?? 0) <= 1;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+        !hasStockControl(p)
+          ? "border border-dashed border-border text-muted-foreground"
+          : out
+            ? "bg-destructive/15 text-destructive"
+            : low
+              ? "bg-warning/15 text-warning"
+              : "bg-success/15 text-success",
+        className,
+      )}
+    >
+      {out ? "Esgotado" : stockLabel(p, true)}
+    </span>
+  );
+}
+
+const REASON: Record<string, string> = {
+  entrada: "Entrada",
+  ajuste: "Correção",
+  pedido: "Pedido",
+  devolucao: "Devolução",
+};
+const fmtDelta = (b: number, a: number) =>
+  [b ? `${b > 0 ? "+" : ""}${b} cx` : "", a ? `${a > 0 ? "+" : ""}${a} amp` : ""].filter(Boolean).join(" ") || "0";
+
+/** Últimos movimentos do produto. */
+function StockHistory({ productId }: { productId: string }) {
+  const { data: moves = [] } = useStockMoves(productId);
+  if (!moves.length) return <p className="text-[11px] text-muted-foreground">Nenhum movimento ainda.</p>;
+  return (
+    <ul className="space-y-1">
+      {moves.map((m) => (
+        <li key={m.id} className="flex items-center justify-between gap-2 text-[11px]">
+          <span className="text-muted-foreground">
+            {new Date(m.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ·{" "}
+            {REASON[m.reason] ?? m.reason}
+          </span>
+          <span className={cn("num font-semibold", m.boxes + m.ampoules >= 0 ? "text-success" : "text-destructive")}>
+            {fmtDelta(m.boxes, m.ampoules)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Editor de estoque: "Correção" (define caixas e ampolas exatas) e "Entrada" (soma o que chegou).
+ * Toda mudança vai pelo histórico de estoque.
+ */
+function StockEditor({
+  product,
+  onDone,
+  showHistory = true,
+}: {
+  product: Product;
+  onDone?: () => void;
+  showHistory?: boolean;
+}) {
+  const adjust = useStockAdjust();
+  const amp = true; // caixas e ampolas sempre corrigíveis
+  const ctl = hasStockControl(product);
+  const [tab, setTab] = useState<"entrada" | "ajuste">("ajuste");
+  const [inBoxes, setInBoxes] = useState(1);
+  const [inAmp, setInAmp] = useState(0);
+  const [fixBoxes, setFixBoxes] = useState(product.closedBoxes ?? 0);
+  const [fixAmp, setFixAmp] = useState(product.looseAmpoules ?? 0);
+
+  useEffect(() => {
+    setFixBoxes(product.closedBoxes ?? 0);
+    setFixAmp(product.looseAmpoules ?? 0);
+  }, [product.closedBoxes, product.looseAmpoules]);
+
+  const run = async (boxes: number, ampoules: number, reason: "entrada" | "ajuste") => {
+    if (!boxes && !ampoules && ctl) return toast("Nada para mudar");
+    try {
+      await adjust.mutateAsync({ productId: product.id, boxes, ampoules, reason });
+      toast.success(reason === "entrada" ? "Entrada lançada" : "Estoque corrigido");
+      setInBoxes(1);
+      setInAmp(0);
+      onDone?.();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao salvar o estoque");
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Em estoque</p>
+          <p className="text-base font-bold text-foreground">{ctl ? stockLabel(product) : "Sem controle de estoque"}</p>
+        </div>
+        <StockPill p={product} />
+      </div>
+
+      <div className="flex rounded-xl bg-muted/50 p-1 text-xs font-semibold">
+        {(
+          [
+            ["ajuste", "Correção", SlidersHorizontal],
+            ["entrada", "Entrada", PackagePlus],
+          ] as const
+        ).map(([k, label, Icon]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setTab(k)}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 transition",
+              tab === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "entrada" ? (
+        <div className="space-y-3">
+          <div className={cn("grid gap-2", amp ? "grid-cols-2" : "grid-cols-1")}>
+            <Stepper label="+ Caixas fechadas" value={inBoxes} onChange={setInBoxes} />
+            {amp && <Stepper label="+ Ampolas soltas" value={inAmp} onChange={setInAmp} />}
+          </div>
+          <button
+            type="button"
+            disabled={adjust.isPending}
+            onClick={() => run(inBoxes, inAmp, "entrada")}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
+          >
+            <PackagePlus className="h-4 w-4" /> Lançar entrada
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className={cn("grid gap-2", amp ? "grid-cols-2" : "grid-cols-1")}>
+            <Stepper label="Caixas fechadas" value={fixBoxes} onChange={setFixBoxes} />
+            {amp && <Stepper label="Ampolas soltas" value={fixAmp} onChange={setFixAmp} />}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Coloque o que tem de verdade na prateleira: caixas ainda lacradas e ampolas soltas de caixas abertas.
+          </p>
+          <button
+            type="button"
+            disabled={adjust.isPending}
+            onClick={() => run(fixBoxes - (product.closedBoxes ?? 0), fixAmp - (product.looseAmpoules ?? 0), "ajuste")}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-foreground text-sm font-bold text-background transition hover:opacity-90 disabled:opacity-50"
+          >
+            <Check className="h-4 w-4" /> Salvar correção
+          </button>
+        </div>
+      )}
+
+      {showHistory && ctl && (
+        <div className="border-t border-border/60 pt-3">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Últimos movimentos
+          </p>
+          <StockHistory productId={product.id} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Etiqueta do estoque na lista; clicando abre o editor num balão. */
+function StockPopover({ p }: { p: Product }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-lg transition hover:ring-2 hover:ring-primary/30"
+        >
+          <StockPill p={p} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        className="w-80 rounded-2xl border-border bg-popover p-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="mb-3 truncate text-sm font-bold text-foreground">{p.name}</p>
+        <StockEditor product={p} onDone={() => setOpen(false)} />
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 /** Uma linha da lista de produtos: foto, nome, preço, custo e lucro. */
 function ProductRow({
@@ -215,16 +480,6 @@ function ProductRow({
               <EyeOff className="h-3 w-3" /> {off}
             </span>
           )}
-          {p.stockQuantity != null && p.stockQuantity <= 3 && (
-            <span
-              className={cn(
-                "rounded-lg px-2 py-0.5 text-[11px] font-semibold",
-                p.stockQuantity <= 0 ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning",
-              )}
-            >
-              Estoque {p.stockQuantity}
-            </span>
-          )}
         </div>
         <div className="truncate text-xs text-muted-foreground">
           {[
@@ -237,6 +492,9 @@ function ProductRow({
             .join(" · ")}
         </div>
       </button>
+      <div className="w-24 text-right">
+        <StockPopover p={p} />
+      </div>
       <div className="hidden w-24 text-right sm:block">
         <div className="num text-sm font-bold text-primary">{brl(sale)}</div>
         {sale < p.price && <div className="num text-[11px] text-muted-foreground line-through">{brl(p.price)}</div>}
@@ -285,6 +543,7 @@ function ProductTable({
       <div className="flex items-center gap-3 border-b border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground">
         <span className="w-12" />
         <span className="flex-1">Produto</span>
+        <span className="w-24 text-right">Estoque</span>
         <span className="hidden w-24 text-right sm:block">Preço</span>
         <span className="hidden w-24 text-right md:block">Custo</span>
         <span className="w-20 text-right">Lucro</span>
@@ -355,6 +614,8 @@ export function ProductsTab() {
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterSubcategory, setFilterSubcategory] = useState<string>("");
   const [filterBrand, setFilterBrand] = useState<string>("");
+  // o produto aberto no cadastro acompanha a lista (estoque atualizado após lançar)
+  const editingLive = editing ? (products.find((p) => p.id === editing.id) ?? editing) : null;
 
   const categoryOptions = useMemo(
     () =>
@@ -417,7 +678,6 @@ export function ProductsTab() {
       featured: p.featured,
       publicVisible: p.publicVisible,
       stock: p.stock === "preorder" ? "preorder" : "ready",
-      stockQuantity: p.stockQuantity != null ? String(p.stockQuantity) : "",
       hasAmpoule: !!p.ampoulePrice,
       ampoulePrice: p.ampoulePrice != null ? String(p.ampoulePrice) : "",
       ampouleListPrice: p.ampouleListPrice != null ? String(p.ampouleListPrice) : "",
@@ -494,11 +754,6 @@ export function ProductsTab() {
           unitsPerBox: num(form.unitsPerBox) || undefined,
         };
 
-    const rawQty = form.stockQuantity.trim();
-    const stockQuantity = rawQty === "" ? null : Math.max(0, Math.floor(num(rawQty)));
-    // Enforce preorder when quantity is zero
-    const effectiveStock = stockQuantity != null && stockQuantity <= 0 ? "preorder" : form.stock;
-
     const base: Partial<Product> = {
       ...parsed.data,
       ...ampouleFields,
@@ -507,8 +762,7 @@ export function ProductsTab() {
       available: form.available,
       featured: form.featured,
       publicVisible: form.publicVisible,
-      stock: effectiveStock,
-      stockQuantity,
+      stock: form.stock,
     };
 
     try {
@@ -704,17 +958,18 @@ export function ProductsTab() {
                         className="h-11 rounded-xl border-border bg-muted/30"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold text-muted-foreground">Estoque (caixas)</Label>
-                      <Input
-                        value={form.stockQuantity}
-                        inputMode="numeric"
-                        placeholder="0"
-                        onChange={(e) => setForm({ ...form, stockQuantity: e.target.value.replace(/[^0-9]/g, "") })}
-                        className="h-11 rounded-xl border-border bg-muted/30"
-                      />
-                    </div>
                   </div>
+                  {!editingLive ? (
+                    <div className="flex gap-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0" /> Depois de salvar o produto, lance as caixas e ampolas
+                      que chegaram.
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
+                      <span>Ajuste clicando no estoque da lista.</span>
+                      <StockPill p={editingLive} />
+                    </div>
+                  )}
                 </Card>
               </div>
               <div className="flex min-w-0 flex-col gap-4">
