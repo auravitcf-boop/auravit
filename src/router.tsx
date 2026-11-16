@@ -1,7 +1,30 @@
 import "@/lib/storage-fallback";
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+
+// Link curto do pedido: auravit.site/p/K7m2Qx9a (mesma página de /pedido/<token>).
+// Fica aqui porque o editor do Lovable não cria arquivos novos em src/routes.
+const ORDER_META = "Confira seu pedido, informe os dados de entrega e escolha o pagamento.";
+const ShortOrderRoute = createRoute({
+  getParentRoute: () => routeTree,
+  path: "/p/$code",
+  head: () => ({
+    meta: [
+      { title: "Confirmar pedido — Auravit" },
+      { name: "description", content: ORDER_META },
+      { property: "og:title", content: "Confirmar pedido — Auravit" },
+      { property: "og:description", content: ORDER_META },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: lazyRouteComponent(() => import("./routes/pedido.$token"), "ShortOrderLink"),
+});
+if (!(routeTree.children as unknown as Record<string, unknown> | undefined)?.ShortOrderRoute) {
+  routeTree.addChildren({ ...(routeTree.children as object), ShortOrderRoute } as never);
+}
 
 export const getRouter = () => {
   const queryClient = new QueryClient({
