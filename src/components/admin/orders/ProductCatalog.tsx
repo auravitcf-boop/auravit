@@ -44,7 +44,7 @@ export function ProductCatalog({
               id: "box",
               label: "Caixa",
               price: p.price,
-              hint: p.stockQuantity != null ? `${p.stockQuantity} em estoque` : "Caixa fechada",
+              hint: p.closedBoxes != null ? `${p.closedBoxes} em estoque` : "Caixa fechada",
             },
           ];
           if (hasAmpouleVariant(p))
