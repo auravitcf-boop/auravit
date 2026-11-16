@@ -22,6 +22,8 @@ export function getPublicBaseUrl(): string {
   return isShareableOrigin(hostname) ? origin : PUBLIC_SITE_URL;
 }
 
-export function buildOrderLink(secureToken: string): string {
+/** Link do pedido: curto (/p/K7m2Qx9a) quando o pedido já tem código; senão o longo de antes. */
+export function buildOrderLink(secureToken: string, shortCode?: string | null): string {
+  if (shortCode) return `${getPublicBaseUrl()}/p/${shortCode}`;
   return `${getPublicBaseUrl()}/pedido/${secureToken}`;
 }
