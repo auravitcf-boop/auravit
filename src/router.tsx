@@ -4,6 +4,7 @@ import { createRoute, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { Route as PedidoRoute } from "./routes/pedido.$token";
 import { Route as RastreioRoute } from "./routes/rastreio";
+import { Route as RotasRoute } from "./routes/rotas";
 import { preloadOrderByCode } from "@/services/order-links";
 
 // Link curto do pedido: auravit.site/p/K7m2Qx9a (mesma página de /pedido/<token>).
@@ -44,8 +45,30 @@ const ShortTrackRoute = createRoute({
   }),
   component: RastreioRoute.options.component,
 });
+// Rota do entregador curta: auravit.site/e/K7m2Qx9a (mesma página de /rotas?id=…&token=…).
+const ShortDeliveryRoute = createRoute({
+  getParentRoute: () => routeTree,
+  path: "/e/$code",
+  head: () => ({
+    meta: [
+      { title: "Minhas rotas de entrega | Auravit" },
+      { name: "description", content: "Área do entregador Auravit." },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Minhas rotas — Auravit" },
+      { property: "og:description", content: "Área do entregador Auravit." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: RotasRoute.options.component,
+});
 if (!(routeTree.children as unknown as Record<string, unknown> | undefined)?.ShortOrderRoute) {
-  routeTree.addChildren({ ...(routeTree.children as object), ShortOrderRoute, ShortTrackRoute } as never);
+  routeTree.addChildren({
+    ...(routeTree.children as object),
+    ShortOrderRoute,
+    ShortTrackRoute,
+    ShortDeliveryRoute,
+  } as never);
 }
 
 export const getRouter = () => {
