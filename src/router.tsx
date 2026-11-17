@@ -1,7 +1,9 @@
 import "@/lib/storage-fallback";
 import { QueryClient } from "@tanstack/react-query";
-import { createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { Route as PedidoRoute } from "./routes/pedido.$token";
+import { Route as RastreioRoute } from "./routes/rastreio";
 import { preloadOrderByCode } from "@/services/order-links";
 
 // Link curto do pedido: auravit.site/p/K7m2Qx9a (mesma página de /pedido/<token>).
@@ -23,10 +25,27 @@ const ShortOrderRoute = createRoute({
   }),
   // Busca o pedido já no servidor: a página chega pronta, sem "Carregando pedido…".
   loader: ({ params }) => preloadOrderByCode((params as { code: string }).code),
-  component: lazyRouteComponent(() => import("./routes/pedido.$token"), "ShortOrderLink"),
+  // Mesmo componente (já separado em pedaço próprio) da rota /pedido/$token.
+  component: PedidoRoute.options.component,
+});
+// Rastreio curto: auravit.site/r/AV876C6B (mesma página de /rastreio?pedido=AV876C6B).
+const ShortTrackRoute = createRoute({
+  getParentRoute: () => routeTree,
+  path: "/r/$code",
+  head: () => ({
+    meta: [
+      { title: "Rastrear pedido | Auravit" },
+      { name: "description", content: "Acompanhe a entrega do seu pedido Auravit pelo número do pedido." },
+      { property: "og:title", content: "Rastrear pedido | Auravit" },
+      { property: "og:description", content: "Acompanhe a entrega do seu pedido Auravit pelo número do pedido." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: RastreioRoute.options.component,
 });
 if (!(routeTree.children as unknown as Record<string, unknown> | undefined)?.ShortOrderRoute) {
-  routeTree.addChildren({ ...(routeTree.children as object), ShortOrderRoute } as never);
+  routeTree.addChildren({ ...(routeTree.children as object), ShortOrderRoute, ShortTrackRoute } as never);
 }
 
 export const getRouter = () => {
