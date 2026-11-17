@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -25,7 +25,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { brl, maskPhone } from "@/utils/format";
 import { useRoutes, useRouteMutations, useRoutesByPhone, usePhoneRouteMutations } from "@/hooks/useRoutes";
 import { StopCard } from "@/components/routes/StopCard";
-import type { DeliveryRoute } from "@/services/routes";
+import { getRouteLinkByCode, type DeliveryRoute } from "@/services/routes";
 
 const PHONE_KEY = "auravit:deliverer-phone";
 const THEME_KEY = "auravit:routes-theme";
@@ -53,8 +53,66 @@ export const Route = createFileRoute("/rotas")({
   component: RotasPage,
 });
 
+/** Página das duas rotas: /rotas?id=…&token=… (links antigos) e o link curto /e/<código> (src/router.tsx). */
 function RotasPage() {
-  const { id: routeId, token: secureToken } = Route.useSearch();
+  const { code } = useParams({ strict: false }) as { code?: string };
+  const search = useSearch({ strict: false }) as { id?: string; token?: string };
+  if (code !== undefined) return <ShortRouteLink code={code} />;
+  return <RotasView routeId={search.id} secureToken={search.token} />;
+}
+
+/** Link curto: troca o código pelo número e senha da rota e abre a mesma tela do link longo. */
+function ShortRouteLink({ code }: { code: string }) {
+  const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">("loading");
+  const [link, setLink] = useState<{ id: string; token: string | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState("loading");
+    getRouteLinkByCode(code, controller.signal)
+      .then((l) => {
+        setLink(l);
+        setState(l ? "ok" : "notfound");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState("error");
+      });
+    return () => controller.abort();
+  }, [code, attempt]);
+
+  if (state === "ok" && link) return <RotasView routeId={link.id} secureToken={link.token ?? undefined} />;
+  if (state === "loading")
+    return (
+      <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
+        Carregando…
+      </div>
+    );
+  return (
+    <div className="grid min-h-screen place-items-center bg-background px-4">
+      <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 text-center">
+        <Logo size={30} className="mx-auto" />
+        <p className="mt-6 font-display text-lg font-bold text-foreground">
+          {state === "error" ? "Não foi possível abrir a rota" : "Rota não encontrada"}
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {state === "error" ? "Verifique sua conexão e tente novamente." : "Confira se o link foi copiado inteiro."}
+        </p>
+        {state === "error" ? (
+          <Button className="mt-6 h-12 w-full rounded-full font-semibold" onClick={() => setAttempt((a) => a + 1)}>
+            Tentar novamente
+          </Button>
+        ) : (
+          <Button asChild className="mt-6 h-12 w-full rounded-full font-semibold">
+            <Link to="/rotas">Entrar com meu telefone</Link>
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RotasView({ routeId, secureToken }: { routeId?: string; secureToken?: string }) {
   const isTokenView = !!(routeId && secureToken);
 
   const [phone, setPhone] = useState<string | undefined>(undefined);
