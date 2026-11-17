@@ -46,6 +46,7 @@ import { useDeliverers, useDelivererMutations, useOrders, useClients } from "@/h
 import { useRoutes, useRouteMutations } from "@/hooks/useRoutes";
 import { type StopInput } from "@/services/routes";
 import { StopCard } from "@/components/routes/StopCard";
+import { buildRouteLink } from "@/lib/public-url";
 
 const selectCls =
   "h-10 w-full rounded-lg border border-border/50 bg-muted/20 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary/20 transition-all duration-200 hover:bg-muted/30 [&>option]:bg-popover [&>option]:text-foreground";
@@ -224,7 +225,7 @@ export function RoutesTab() {
           variant="ghost"
           className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
           onClick={() => {
-            const url = `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
+            const url = buildRouteLink(r);
             navigator.clipboard.writeText(url);
             toast.success("Link da rota copiado!");
           }}
@@ -855,9 +856,7 @@ export function RoutesTab() {
                       variant="outline"
                       className="h-11 rounded-xl border-border"
                       onClick={() => {
-                        navigator.clipboard.writeText(
-                          `${window.location.origin}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`,
-                        );
+                        navigator.clipboard.writeText(buildRouteLink(r));
                         toast.success("Link da rota copiado!");
                       }}
                     >
