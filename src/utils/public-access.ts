@@ -5,6 +5,7 @@ export function isPublicPath(pathname: string): boolean {
     PUBLIC_PATHS.has(pathname.replace(/\/$/, "")) ||
     pathname.startsWith("/pedido/") ||
     pathname.startsWith("/p/") ||
-    pathname.startsWith("/r/")
+    pathname.startsWith("/r/") ||
+    pathname.startsWith("/e/")
   );
 }
