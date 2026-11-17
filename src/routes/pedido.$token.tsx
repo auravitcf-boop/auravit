@@ -53,16 +53,19 @@ export const Route = createFileRoute("/pedido/$token")({
   component: OrderLinkRoute,
 });
 
+/**
+ * Componente das duas rotas: /pedido/<token> e o link curto /p/<código> (registrado em src/router.tsx,
+ * que reaproveita este mesmo componente para a página ficar fora do pacote principal do site).
+ */
 function OrderLinkRoute() {
-  const { token } = Route.useParams();
-  const pre = Route.useLoaderData() as PreloadedOrder | undefined;
-  return <OrderLinkPage token={token} initialOrder={pre?.order} />;
+  const { token, code } = useParams({ strict: false }) as { token?: string; code?: string };
+  const pre = useLoaderData({ strict: false }) as PreloadedOrder | undefined;
+  if (code !== undefined) return <ShortOrderLink code={code} pre={pre} />;
+  return <OrderLinkPage token={token ?? ""} initialOrder={pre?.order} />;
 }
 
-/** Link curto auravit.site/p/K7m2Qx9a (rota registrada em src/router.tsx): troca o código pelo token. */
-export function ShortOrderLink() {
-  const { code = "" } = useParams({ strict: false }) as { code?: string };
-  const pre = useLoaderData({ strict: false }) as PreloadedOrder | undefined;
+/** Link curto auravit.site/p/K7m2Qx9a: troca o código pelo token. */
+function ShortOrderLink({ code, pre }: { code: string; pre: PreloadedOrder | undefined }) {
   const [token, setToken] = useState<string | null>(pre ? pre.token : null);
   const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">(
     pre ? (pre.token ? "ok" : "notfound") : "loading",
@@ -159,7 +162,7 @@ function formFromOrder(o: Order | null | undefined) {
  * Página do pedido por link. Usada por /pedido/<token> e pelo link curto /p/<código>.
  * `initialOrder` vem do servidor (loader); `undefined` = não veio, a página busca sozinha.
  */
-export function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: Order | null }) {
+function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: Order | null }) {
   const preloaded = initialOrder !== undefined;
   const [init] = useState(() => formFromOrder(initialOrder));
   const [order, setOrder] = useState<Order | null>(initialOrder ?? null);
@@ -905,8 +908,7 @@ export function OrderLinkPage({ token, initialOrder }: { token: string; initialO
                       </a>
                       {order.deliveryType === "standard" && (
                         <Link
-                          to="/rastreio"
-                          search={{ pedido: code }}
+                          to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
                           className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-card text-sm font-bold text-primary transition hover:bg-primary/5"
                         >
                           Acompanhar entrega <ArrowRight className="h-4 w-4" />
