@@ -7,6 +7,8 @@ export type AuthState = {
   user: User | null;
   isAdmin: boolean;
   loading: boolean;
+  /** true assim que a sessão foi lida (sem esperar a checagem de admin). */
+  sessionReady: boolean;
 };
 
 // Compartilha a checagem de papel entre todos os componentes que usam useAuth,
@@ -18,7 +20,10 @@ function fetchIsAdmin(userId: string): Promise<boolean> {
     p = Promise.resolve(
       supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
     ).then(({ data, error }) => {
-      if (error) { adminCache.delete(userId); return false; }
+      if (error) {
+        adminCache.delete(userId);
+        return false;
+      }
       return !!data;
     });
     adminCache.set(userId, p);
@@ -30,6 +35,7 @@ export function useAuth(): AuthState {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [sessionReady, setSessionReady] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -42,6 +48,7 @@ export function useAuth(): AuthState {
       lastUserId = nextUserId;
 
       setSession(s);
+      setSessionReady(true);
 
       // Only re-fetch role / toggle loading when the user actually changed
       // (initial load, sign-in, sign-out). Token refreshes on tab focus
@@ -70,6 +77,5 @@ export function useAuth(): AuthState {
     };
   }, []);
 
-
-  return { session, user: session?.user ?? null, isAdmin, loading };
+  return { session, user: session?.user ?? null, isAdmin, loading, sessionReady };
 }
