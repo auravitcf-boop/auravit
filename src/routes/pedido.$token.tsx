@@ -1,7 +1,13 @@
 import { missingOrderLinkFields } from "@/utils/order-link-validation";
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { getOrderByToken, getOrderTokenByCode, confirmOrderLink } from "@/services/order-links";
+import {
+  getOrderByToken,
+  getOrderTokenByCode,
+  confirmOrderLink,
+  preloadOrderByToken,
+  type PreloadedOrder,
+} from "@/services/order-links";
 import type { Order, PaymentMethod } from "@/types";
 import { promoSavings } from "@/types";
 import { brl, orderCode, waLink } from "@/utils/format";
@@ -42,22 +48,30 @@ export const Route = createFileRoute("/pedido/$token")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  // Busca o pedido já no servidor: a página chega pronta, sem "Carregando pedido…".
+  loader: ({ params }) => preloadOrderByToken(params.token),
   component: OrderLinkRoute,
 });
 
 function OrderLinkRoute() {
   const { token } = Route.useParams();
-  return <OrderLinkPage token={token} />;
+  const pre = Route.useLoaderData() as PreloadedOrder | undefined;
+  return <OrderLinkPage token={token} initialOrder={pre?.order} />;
 }
 
 /** Link curto auravit.site/p/K7m2Qx9a (rota registrada em src/router.tsx): troca o código pelo token. */
 export function ShortOrderLink() {
   const { code = "" } = useParams({ strict: false }) as { code?: string };
-  const [token, setToken] = useState<string | null>(null);
-  const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">("loading");
+  const pre = useLoaderData({ strict: false }) as PreloadedOrder | undefined;
+  const [token, setToken] = useState<string | null>(pre ? pre.token : null);
+  const [state, setState] = useState<"loading" | "ok" | "notfound" | "error">(
+    pre ? (pre.token ? "ok" : "notfound") : "loading",
+  );
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    // Já veio do servidor: só busca de novo no "Tentar novamente".
+    if (pre && attempt === 0) return;
     const controller = new AbortController();
     setState("loading");
     getOrderTokenByCode(code, controller.signal)
@@ -71,7 +85,8 @@ export function ShortOrderLink() {
     return () => controller.abort();
   }, [code, attempt]);
 
-  if (state === "ok" && token) return <OrderLinkPage token={token} />;
+  if (state === "ok" && token)
+    return <OrderLinkPage token={token} initialOrder={pre && pre.token === token ? pre.order : undefined} />;
 
   if (state === "loading") {
     return (
@@ -121,10 +136,34 @@ type StepId = (typeof STEPS)[number]["id"];
 const inputCls =
   "h-12 rounded-xl border-transparent bg-muted focus:bg-card text-[15px] text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-primary/30";
 
-/** Página do pedido por link. Usada por /pedido/<token> e pelo link curto /p/<código>. */
-export function OrderLinkPage({ token }: { token: string }) {
-  const [order, setOrder] = useState<Order | null>(null);
-  const [loading, setLoading] = useState(true);
+/** Campos do formulário pré-preenchidos a partir do pedido. */
+function formFromOrder(o: Order | null | undefined) {
+  const cepDigits = (o?.deliveryCep || "").replace(/\D/g, "");
+  return {
+    name: o?.clientName || "",
+    whatsapp: o?.clientPhone || "",
+    email: o?.clientEmail || "",
+    cpf: o?.clientCpf || "",
+    cep: cepDigits.length === 8 ? `${cepDigits.slice(0, 5)}-${cepDigits.slice(5)}` : cepDigits,
+    street: o?.deliveryStreet || "",
+    number: o?.deliveryNumber || "",
+    complement: o?.deliveryComplement || "",
+    reference: o?.deliveryReference || "",
+    neighborhood: o?.deliveryNeighborhood || "",
+    city: o?.deliveryCity || "",
+    state: o?.deliveryState || "",
+  };
+}
+
+/**
+ * Página do pedido por link. Usada por /pedido/<token> e pelo link curto /p/<código>.
+ * `initialOrder` vem do servidor (loader); `undefined` = não veio, a página busca sozinha.
+ */
+export function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: Order | null }) {
+  const preloaded = initialOrder !== undefined;
+  const [init] = useState(() => formFromOrder(initialOrder));
+  const [order, setOrder] = useState<Order | null>(initialOrder ?? null);
+  const [loading, setLoading] = useState(!preloaded);
   const [showErrors, setShowErrors] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -134,23 +173,25 @@ export function OrderLinkPage({ token }: { token: string }) {
   const { data: products = [] } = useProducts(true);
 
   // Client Data
-  const [name, setName] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [email, setEmail] = useState("");
-  const [cpf, setCpf] = useState("");
-  const [cep, setCep] = useState("");
-  const [street, setStreet] = useState("");
-  const [number, setNumber] = useState("");
-  const [complement, setComplement] = useState("");
-  const [reference, setReference] = useState("");
-  const [neighborhood, setNeighborhood] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("");
+  const [name, setName] = useState(init.name);
+  const [whatsapp, setWhatsapp] = useState(init.whatsapp);
+  const [email, setEmail] = useState(init.email);
+  const [cpf, setCpf] = useState(init.cpf);
+  const [cep, setCep] = useState(init.cep);
+  const [street, setStreet] = useState(init.street);
+  const [number, setNumber] = useState(init.number);
+  const [complement, setComplement] = useState(init.complement);
+  const [reference, setReference] = useState(init.reference);
+  const [neighborhood, setNeighborhood] = useState(init.neighborhood);
+  const [city, setCity] = useState(init.city);
+  const [state, setState] = useState(init.state);
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
   const [installments, setInstallments] = useState(1);
 
   useEffect(() => {
+    // Pedido já veio do servidor: não busca de novo (o "Tentar novamente" ainda busca).
+    if (preloaded && loadAttempt === 0) return;
     const controller = new AbortController();
     let active = true;
     setLoading(true);
