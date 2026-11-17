@@ -27,3 +27,9 @@ export function buildOrderLink(secureToken: string, shortCode?: string | null): 
   if (shortCode) return `${getPublicBaseUrl()}/p/${shortCode}`;
   return `${getPublicBaseUrl()}/pedido/${secureToken}`;
 }
+
+/** Link da rota do entregador: curto (/e/K7m2Qx9a) quando a rota já tem código; senão o longo de antes. */
+export function buildRouteLink(r: { id: string; secureToken?: string | null; shortCode?: string | null }): string {
+  if (r.shortCode) return `${getPublicBaseUrl()}/e/${r.shortCode}`;
+  return `${getPublicBaseUrl()}/rotas?id=${r.id}${r.secureToken ? `&token=${r.secureToken}` : ""}`;
+}

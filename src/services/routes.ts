@@ -30,6 +30,8 @@ export type DeliveryRoute = {
   secureToken?: string | null;
   expiresAt?: string | null;
   startedAt?: string | null;
+  /** Código do link curto auravit.site/e/<código> (null até o SQL rota_curta ser instalado). */
+  shortCode?: string | null;
   createdAt: number;
   stops: RouteStop[];
 };
@@ -65,6 +67,7 @@ export function mapRoute(r: any): DeliveryRoute {
     secureToken: r.secure_token ?? null,
     expiresAt: r.expires_at ?? null,
     startedAt: r.started_at ?? null,
+    shortCode: r.short_code ?? null,
     createdAt: new Date(r.created_at).getTime(),
     stops: (r.delivery_route_stops ?? []).map(mapStop).sort((a: RouteStop, b: RouteStop) => a.position - b.position),
   };
@@ -92,6 +95,19 @@ export async function listRoutes(id?: string, token?: string): Promise<DeliveryR
 
   if (error) throw error;
   return (data ?? []).map(mapRoute);
+}
+
+/** Link curto da rota: troca o código (/e/K7m2Qx9a) pelo número e senha da rota. null = código não existe. */
+export async function getRouteLinkByCode(
+  code: string,
+  signal?: AbortSignal,
+): Promise<{ id: string; token: string | null } | null> {
+  const c = code.trim();
+  if (c.length !== 8) return null;
+  const request = (supabase as any).rpc("route_link_by_code", { _code: c });
+  const { data, error } = await (signal ? request.abortSignal(signal) : request);
+  if (error) throw error;
+  return data && data.id ? { id: String(data.id), token: data.token ? String(data.token) : null } : null;
 }
 
 export type RouteInput = {
