@@ -24,6 +24,12 @@ const FONT_CSS_URL = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;
 // Cria o <link> da fonte fora do React (assim nenhuma navegação o remove ou recria).
 const FONT_LOADER_SCRIPT = `(function(){try{if(document.querySelector('link[data-font="manrope"]'))return;var l=document.createElement('link');l.rel='stylesheet';l.href=${JSON.stringify(FONT_CSS_URL)};l.setAttribute('data-font','manrope');document.head.appendChild(l);}catch(e){}})();`;
 
+/**
+ * Antes de desenhar a página: se há sessão salva, marca <html data-session> e esconde a
+ * tela de entrada que vem do servidor (evita o login "piscar" para quem já está logado).
+ */
+const SESSION_HINT_SCRIPT = `(function(){try{var d=document.documentElement;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k)){d.setAttribute('data-session','1');break;}}var s=document.createElement('style');s.textContent='html[data-session] .ssr-auth>*{visibility:hidden}';document.head.appendChild(s);}catch(e){}})();`;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
@@ -206,6 +212,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       { children: STORAGE_GUARD_SCRIPT },
       { children: FONT_LOADER_SCRIPT },
+      { children: SESSION_HINT_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({
