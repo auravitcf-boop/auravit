@@ -7,6 +7,7 @@ describe("public tracking access", () => {
     expect(isPublicPath("/rastreio/")).toBe(true);
     expect(isPublicPath("/r/AV876C6B")).toBe(true);
     expect(isPublicPath("/p/K7m2Qx9a")).toBe(true);
+    expect(isPublicPath("/e/K7m2Qx9a")).toBe(true);
   });
   it("keeps admin pages protected", () => {
     expect(isPublicPath("/admin")).toBe(false);
