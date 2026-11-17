@@ -2,6 +2,7 @@ import "@/lib/storage-fallback";
 import { QueryClient } from "@tanstack/react-query";
 import { createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { preloadOrderByCode } from "@/services/order-links";
 
 // Link curto do pedido: auravit.site/p/K7m2Qx9a (mesma página de /pedido/<token>).
 // Fica aqui porque o editor do Lovable não cria arquivos novos em src/routes.
@@ -20,6 +21,8 @@ const ShortOrderRoute = createRoute({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  // Busca o pedido já no servidor: a página chega pronta, sem "Carregando pedido…".
+  loader: ({ params }) => preloadOrderByCode((params as { code: string }).code),
   component: lazyRouteComponent(() => import("./routes/pedido.$token"), "ShortOrderLink"),
 });
 if (!(routeTree.children as unknown as Record<string, unknown> | undefined)?.ShortOrderRoute) {
