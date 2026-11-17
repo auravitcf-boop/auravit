@@ -29,6 +29,35 @@ export async function getOrderTokenByCode(code: string, signal?: AbortSignal): P
   return (data as unknown as string | null) || null;
 }
 
+/**
+ * Carrega o pedido já no servidor (loader da rota), para a página chegar pronta no celular.
+ * Se demorar mais de 4 s ou falhar, devolve `undefined` e a página busca sozinha no navegador.
+ */
+export type PreloadedOrder = { token: string | null; order: Order | null | undefined };
+
+async function withTimeout<T>(fn: (signal: AbortSignal) => Promise<T>, ms = 4000): Promise<T | undefined> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fn(controller.signal);
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function preloadOrderByToken(token: string): Promise<PreloadedOrder> {
+  return { token, order: await withTimeout((s) => getOrderByToken(token, s)) };
+}
+
+export async function preloadOrderByCode(code: string): Promise<PreloadedOrder | undefined> {
+  return withTimeout(async (s) => {
+    const token = await getOrderTokenByCode(code, s);
+    return { token, order: token ? await getOrderByToken(token, s) : null };
+  });
+}
+
 export async function confirmOrderLink(
   token: string,
   clientData: {
