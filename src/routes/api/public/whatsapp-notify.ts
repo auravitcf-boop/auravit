@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { fillTemplate, normalizePhone, renderOrderTemplate } from "@/lib/whatsapp-message";
+import { fillTemplate, normalizePhone, orderTrackingLink, renderOrderTemplate } from "@/lib/whatsapp-message";
 
 const Body = z.object({
   orderId: z.string().uuid(),
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
               nome: (o.client_name || "").split(" ")[0] || "",
               codigo: `#AV${o.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
               total: Number(o.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+              link_rastreio: orderTrackingLink(o.id),
             });
           }
           const { sendViaExtension } = await import("@/lib/whatsapp.server");
