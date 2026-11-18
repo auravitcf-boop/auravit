@@ -673,8 +673,10 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
 }
 
-export async function updateOrderStatus(id: string, status: Order["status"]) {
-  const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+export async function updateOrderStatus(id: string, status: Order["status"], trackingCode?: string) {
+  // Código de rastreio informado junto: grava na mesma atualização do status.
+  const patch = trackingCode === undefined ? { status } : { status, tracking_code: trackingCode.trim() || null };
+  const { error } = await supabase.from("orders").update(patch).eq("id", id);
   if (error) throw error;
 }
 
