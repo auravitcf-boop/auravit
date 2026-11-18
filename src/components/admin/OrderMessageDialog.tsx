@@ -1,3 +1,4 @@
+import { orderTrackingLink } from "@/lib/whatsapp-message";
 import { useEffect, useMemo, useState } from "react";
 import { Copy, MessageCircle, Pencil, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -7,14 +8,11 @@ import { brl } from "@/utils/format";
 import { waNumber } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const TEMPLATE_KEY = "auravit:order-msg-template:v2";
 
-export const DEFAULT_TEMPLATE =
-  `Olá {cliente}! 👋
+export const DEFAULT_TEMPLATE = `Olá {cliente}! 👋
 
 Recebemos seu pedido na Auravit. Segue o resumo:
 
@@ -36,7 +34,11 @@ export function loadTemplate(): string {
 }
 
 export function saveTemplate(t: string) {
-  try { localStorage.setItem(TEMPLATE_KEY, t); } catch { /* noop */ }
+  try {
+    localStorage.setItem(TEMPLATE_KEY, t);
+  } catch {
+    /* noop */
+  }
 }
 
 function formatDeliveryDate(iso: string | null | undefined): string {
@@ -44,7 +46,10 @@ function formatDeliveryDate(iso: string | null | undefined): string {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return "a combinar";
   return new Date(y, m - 1, d).toLocaleDateString("pt-BR", {
-    weekday: "long", day: "2-digit", month: "2-digit", year: "numeric",
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
   });
 }
 
@@ -53,7 +58,7 @@ export function renderOrderMessage(template: string, order: Order): string {
   const itens = order.items
     .map((it) => {
       const baseName = (it.name || "").replace(/\s*·\s*(Caixa|Ampola)\s*$/i, "").trim();
-      const suffix = it.variant === 'box' ? ' · Caixa' : it.variant === 'unit' ? ' · Ampola' : '';
+      const suffix = it.variant === "box" ? " · Caixa" : it.variant === "unit" ? " · Ampola" : "";
       return `* ${it.quantity}x ${baseName}${suffix} — ${brl((it.price || 0) * (it.quantity || 0))}`;
     })
     .join("\n");
@@ -67,12 +72,15 @@ export function renderOrderMessage(template: string, order: Order): string {
     "{total}": brl(order.total || 0),
     "{entrega}": formatDeliveryDate(order.deliveryDate),
     "{observacoes}": order.notes?.trim() || "—",
+    "{link_rastreio}": orderTrackingLink(order.id),
   };
   return template.replace(/\{[a-z_]+\}/gi, (m) => map[m.toLowerCase()] ?? m);
 }
 
 export function OrderMessageDialog({
-  open, order, onClose,
+  open,
+  order,
+  onClose,
 }: {
   open: boolean;
   order: Order | null;
@@ -112,7 +120,9 @@ export function OrderMessageDialog({
     try {
       const w = window.open(waMe, "_blank", "noopener,noreferrer");
       if (w && !w.closed) return;
-    } catch { /* noop */ }
+    } catch {
+      /* noop */
+    }
     try {
       window.location.href = waMe;
     } catch {
@@ -130,7 +140,12 @@ export function OrderMessageDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+    >
       <DialogContent className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-2xl p-0 overflow-hidden">
         <div className="flex max-h-[90vh] flex-col">
           <DialogHeader className="border-b border-border bg-background px-6 py-5">
@@ -140,22 +155,35 @@ export function OrderMessageDialog({
           <div className="flex-1 space-y-4 overflow-y-auto bg-background p-6 text-foreground">
             {editing ? (
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Editar modelo
-                </div>
+                <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Editar modelo</div>
                 <Textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   className="min-h-[240px] border-border bg-muted/20 font-mono text-xs text-foreground rounded-md focus:border-primary transition-all"
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>, <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>, <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>, <code>{"{observacoes}"}</code>.
+                  Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>,{" "}
+                  <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>,{" "}
+                  <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>,{" "}
+                  <code>{"{observacoes}"}</code>, <code>{"{link_rastreio}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button variant="ghost" size="sm" onClick={() => { setDraft(template); setEditing(false); }} className="rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground border border-border/50">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setDraft(template);
+                      setEditing(false);
+                    }}
+                    className="rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground border border-border/50"
+                  >
                     Cancelar
                   </Button>
-                  <Button size="sm" onClick={persistTemplate} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-lg transition-all border-none">
+                  <Button
+                    size="sm"
+                    onClick={persistTemplate}
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg font-bold rounded-lg transition-all border-none"
+                  >
                     <Save className="mr-1 h-4 w-4" /> Salvar modelo
                   </Button>
                 </div>
@@ -163,11 +191,12 @@ export function OrderMessageDialog({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Pré-visualização
-                  </div>
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Pré-visualização</div>
                   <button
-                    onClick={() => { setDraft(template); setEditing(true); }}
+                    onClick={() => {
+                      setDraft(template);
+                      setEditing(true);
+                    }}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:underline"
                   >
                     <Pencil className="h-3 w-3" /> Editar modelo
@@ -186,10 +215,19 @@ export function OrderMessageDialog({
           </div>
 
           <DialogFooter className="flex-row justify-end gap-2 border-t border-border bg-background px-6 py-4">
-            <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">
+            <Button
+              variant="ghost"
+              onClick={onClose}
+              className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg"
+            >
               <X className="mr-1 h-4 w-4" /> Fechar
             </Button>
-            <Button variant="ghost" onClick={copyMessage} disabled={editing} className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg">
+            <Button
+              variant="ghost"
+              onClick={copyMessage}
+              disabled={editing}
+              className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg"
+            >
               <Copy className="mr-1 h-4 w-4" /> Copiar
             </Button>
             <Button
