@@ -96,9 +96,9 @@ export function useMessageTemplates() {
 
 const STATUS_LABEL: Record<AutoStatus, string> = {
   confirmed: "Confirmado",
-  delivering: "Com motoboy",
+  delivering: "Motoboy",
   delivered: "Entregue",
-  dispatched: "Com transportadora",
+  dispatched: "Transportadora",
 };
 
 export function OrderMessageDropdown({ order, trigger }: { order: Order; trigger?: React.ReactNode }) {
@@ -297,7 +297,7 @@ export function OrderMessageDropdown({ order, trigger }: { order: Order; trigger
                   Variáveis Disponíveis
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {["{cliente}", "{itens}", "{subtotal}", "{frete}", "{total}"].map((v) => (
+                  {["{cliente}", "{itens}", "{subtotal}", "{frete}", "{total}", "{link_rastreio}"].map((v) => (
                     <button
                       key={v}
                       type="button"
