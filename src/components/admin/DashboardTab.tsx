@@ -229,9 +229,9 @@ const ORDER_PILL: Record<string, { label: string; cls: string }> = {
   pending: { label: "Pendente", cls: "bg-warning/15 text-warning" },
   waiting_client: { label: "Aguardando", cls: "bg-warning/15 text-warning" },
   confirmed: { label: "Confirmado", cls: "bg-primary/15 text-primary" },
-  delivering: { label: "Com motoboy", cls: "bg-primary/15 text-primary" },
+  delivering: { label: "Motoboy", cls: "bg-primary/15 text-primary" },
   delivered: { label: "Entregue", cls: "bg-success/15 text-success" },
-  dispatched: { label: "Com transportadora", cls: "bg-success/15 text-success" },
+  dispatched: { label: "Transportadora", cls: "bg-success/15 text-success" },
   cancelled: { label: "Cancelado", cls: "bg-destructive/15 text-destructive" },
 };
 
@@ -569,7 +569,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
       border: "#fb923c/20",
     },
     confirmed: { label: "Confirmado", tone: "brand", color: "#4c9aff", bg: "#4c9aff/10", border: "#4c9aff/20" },
-    delivering: { label: "Com motoboy", tone: "violet", color: "#a78bfa", bg: "#a78bfa/10", border: "#a78bfa/20" },
+    delivering: { label: "Motoboy", tone: "violet", color: "#a78bfa", bg: "#a78bfa/10", border: "#a78bfa/20" },
     delivered: {
       label: "Entregue",
       tone: "success",
@@ -579,7 +579,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
       border: "#36d98b/20",
     },
     dispatched: {
-      label: "Com transportadora",
+      label: "Transportadora",
       tone: "success",
       icon: CheckCircle2,
       color: "#2dd4bf",
