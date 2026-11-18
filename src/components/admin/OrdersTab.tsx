@@ -124,8 +124,8 @@ const STATUS_GROUPS: {
 const SUB_TAB: Record<string, { label: string; icon: typeof Clock }> = {
   waiting_client: { label: "Aguardando", icon: Clock },
   confirmed: { label: "Confirmado", icon: Check },
-  delivering: { label: "Com motoboy", icon: Bike },
-  dispatched: { label: "Com transportadora", icon: Truck },
+  delivering: { label: "Motoboy", icon: Bike },
+  dispatched: { label: "Transportadora", icon: Truck },
 };
 /** Pedidos antigos com status "pendente" aparecem junto com Aguardando (o status salvo não muda). */
 const matchesStatus = (status: string, s: OrderStatus) =>
@@ -571,7 +571,12 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                             {orderCode(o)} · {formatDate(o.createdAt)}
                           </span>
                           <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                            <OrderStatusPicker orderId={o.id} status={o.status} />
+                            <OrderStatusPicker
+                              orderId={o.id}
+                              status={o.status}
+                              trackingCode={o.trackingCode}
+                              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                            />
                           </div>
                         </div>
                         <p className="mt-2 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
