@@ -30,7 +30,7 @@ import { brl, formatDate, waLink } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
-import { OrderStatusPicker } from "../OrderStatusPicker";
+import { OrderStatusPicker, TrackingCodeDialog } from "../OrderStatusPicker";
 import { Switch } from "@/components/ui/switch";
 import { useOrderMutations, useOrderOperationMutations } from "@/hooks/useDb";
 
@@ -147,6 +147,7 @@ export function OrderDetailView({
   const [delivererName, setDelivererName] = useState<string | null>(null);
   const [dCard, setDCard] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [askTracking, setAskTracking] = useState(false);
   const { setStatus } = useOrderMutations();
   const [pixOpen, setPixOpen] = useState(false);
   const orderId = order?.id;
@@ -353,7 +354,12 @@ export function OrderDetailView({
         <div className="flex flex-col items-end gap-2">
           <span className="num font-display text-2xl font-extrabold">{brl(o.total)}</span>
           <div className="rounded-full bg-background/95 shadow-sm">
-            <OrderStatusPicker orderId={o.id} status={o.status} />
+            <OrderStatusPicker
+              orderId={o.id}
+              status={o.status}
+              trackingCode={o.trackingCode}
+              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+            />
           </div>
         </div>
       </div>
@@ -590,7 +596,11 @@ export function OrderDetailView({
               <Button
                 className="h-11 rounded-xl px-5"
                 disabled={setStatus.isPending}
-                onClick={() =>
+                onClick={() => {
+                  if (nextStatus === "dispatched") {
+                    setAskTracking(true);
+                    return;
+                  }
                   setStatus.mutate(
                     { id: o.id, status: nextStatus as Order["status"] },
                     {
@@ -598,11 +608,30 @@ export function OrderDetailView({
                         toast.success(`Status: ${ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL]}`),
                       onError: () => toast.error("Não foi possível mudar o status"),
                     },
-                  )
-                }
+                  );
+                }}
               >
                 Marcar como {ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL].toLowerCase()}
               </Button>
+              <TrackingCodeDialog
+                open={askTracking}
+                onOpenChange={setAskTracking}
+                orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                initialCode={o.trackingCode ?? ""}
+                pending={setStatus.isPending}
+                onConfirm={(code) =>
+                  setStatus.mutate(
+                    { id: o.id, status: "dispatched", trackingCode: code },
+                    {
+                      onSuccess: () => {
+                        setAskTracking(false);
+                        toast.success(code ? `Transportadora · rastreio ${code}` : "Status: Transportadora");
+                      },
+                      onError: () => toast.error("Não foi possível mudar o status"),
+                    },
+                  )
+                }
+              />
             </section>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
