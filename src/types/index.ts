@@ -94,9 +94,9 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
   waiting_client: "Aguardando",
   confirmed: "Confirmado",
-  delivering: "Com motoboy",
+  delivering: "Motoboy",
   delivered: "Entregue",
-  dispatched: "Com transportadora",
+  dispatched: "Transportadora",
   cancelled: "Cancelado",
 };
 
