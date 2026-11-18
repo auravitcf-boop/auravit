@@ -228,7 +228,8 @@ export function useOrderMutations() {
     }),
 
     setStatus: useMutation({
-      mutationFn: ({ id, status }: { id: string; status: any }) => updateOrderStatus(id, status),
+      mutationFn: ({ id, status, trackingCode }: { id: string; status: any; trackingCode?: string }) =>
+        updateOrderStatus(id, status, trackingCode),
       onSuccess: invalidate,
     }),
     setFollowUp: useMutation({
