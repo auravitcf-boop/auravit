@@ -104,9 +104,9 @@ export function WhatsappAutoSection() {
       {(
         [
           ["msg_confirmed", "Pedido confirmado"],
-          ["msg_delivering", "Com motoboy"],
+          ["msg_delivering", "Motoboy"],
           ["msg_delivered", "Entregue"],
-          ["msg_dispatched", "Com transportadora"],
+          ["msg_dispatched", "Transportadora"],
         ] as const
       ).map(([k, label]) => (
         <div key={k} className="space-y-2">
@@ -115,8 +115,8 @@ export function WhatsappAutoSection() {
         </div>
       ))}
       <p className="-mt-3 text-xs text-muted-foreground">
-        Variáveis: {"{nome}"}, {"{codigo}"}, {"{total}"}. Modelos do menu do pedido marcados com um status substituem
-        estes textos.
+        Variáveis: {"{nome}"}, {"{codigo}"}, {"{total}"}, {"{link_rastreio}"} (link do rastreio com o código do pedido).
+        Modelos do menu do pedido marcados com um status substituem estes textos.
       </p>
 
       <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
