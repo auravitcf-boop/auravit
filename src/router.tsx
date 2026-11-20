@@ -45,6 +45,23 @@ const ShortTrackRoute = createRoute({
   }),
   component: RastreioRoute.options.component,
 });
+// Pontos de retirada da transportadora: auravit.site/pontos (mesmo componente do rastreio).
+const PICKUP_META = "Encontre um ponto de retirada perto de você para buscar seu pedido Auravit.";
+const PickupPointsRoute = createRoute({
+  getParentRoute: () => routeTree,
+  path: "/pontos",
+  head: () => ({
+    meta: [
+      { title: "Pontos de retirada | Auravit" },
+      { name: "description", content: PICKUP_META },
+      { property: "og:title", content: "Pontos de retirada | Auravit" },
+      { property: "og:description", content: PICKUP_META },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: RastreioRoute.options.component,
+});
 // Rota do entregador curta: auravit.site/e/K7m2Qx9a (mesma página de /rotas?id=…&token=…).
 const ShortDeliveryRoute = createRoute({
   getParentRoute: () => routeTree,
@@ -67,6 +84,7 @@ if (!(routeTree.children as unknown as Record<string, unknown> | undefined)?.Sho
     ...(routeTree.children as object),
     ShortOrderRoute,
     ShortTrackRoute,
+    PickupPointsRoute,
     ShortDeliveryRoute,
   } as never);
 }
