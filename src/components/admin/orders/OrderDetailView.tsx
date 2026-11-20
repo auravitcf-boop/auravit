@@ -21,7 +21,9 @@ import {
   MessageCircle,
   ChevronDown,
   MoreHorizontal,
+  Store,
 } from "lucide-react";
+import { pickupText } from "@/utils/tracking";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
@@ -304,7 +306,13 @@ export function OrderDetailView({
         : (flow[stepIndex + 1] ?? null);
   const dateLabel = new Date(o.createdAt).toLocaleDateString("pt-BR");
   const deliveryLabel =
-    (o.deliveryType === "motoboy" ? "Motoboy" : o.deliveryType ? "Transportadora" : "A definir") +
+    (o.deliveryType === "motoboy"
+      ? "Motoboy"
+      : o.deliveryType
+        ? o.pickupPoint
+          ? "Transportadora · retirada no ponto"
+          : "Transportadora"
+        : "A definir") +
     (o.deliveryType === "motoboy" && delivererName ? ` · ${delivererName}` : "") +
     (o.deliveryDate ? ` · ${o.deliveryDate.split("-").reverse().join("/")}` : "");
   const openPix = () => {
@@ -547,6 +555,27 @@ export function OrderDetailView({
           "Endereço não informado"
         )}
       </Row>
+      {o.pickupPoint && (
+        <Row icon={Store}>
+          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            Retirada no ponto
+          </div>
+          <div className="font-semibold">{o.pickupPoint.nome}</div>
+          <div className="text-muted-foreground">{o.pickupPoint.endereco}</div>
+          {o.pickupPoint.cep && <div className="text-muted-foreground">CEP {o.pickupPoint.cep}</div>}
+          {o.pickupPoint.horarios && <div className="text-muted-foreground">{o.pickupPoint.horarios}</div>}
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(pickupText(o.pickupPoint!));
+              toast.success("Endereço do ponto copiado");
+            }}
+            className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:opacity-75"
+          >
+            <Copy className="h-3 w-3" /> Copiar endereço do ponto
+          </button>
+        </Row>
+      )}
     </div>
   );
 
