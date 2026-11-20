@@ -297,7 +297,15 @@ export function OrderMessageDropdown({ order, trigger }: { order: Order; trigger
                   Variáveis Disponíveis
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {["{cliente}", "{itens}", "{subtotal}", "{frete}", "{total}", "{link_rastreio}"].map((v) => (
+                  {[
+                    "{cliente}",
+                    "{itens}",
+                    "{subtotal}",
+                    "{frete}",
+                    "{total}",
+                    "{link_rastreio}",
+                    "{ponto_retirada}",
+                  ].map((v) => (
                     <button
                       key={v}
                       type="button"
