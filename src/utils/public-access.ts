@@ -1,4 +1,4 @@
-const PUBLIC_PATHS = new Set(["/auth", "/rotas", "/rastreio"]);
+const PUBLIC_PATHS = new Set(["/auth", "/rotas", "/rastreio", "/pontos"]);
 
 export function isPublicPath(pathname: string): boolean {
   return (
