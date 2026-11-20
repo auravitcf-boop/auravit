@@ -141,12 +141,26 @@ export type Order = {
   deliveryCity?: string;
   deliveryState?: string;
   deliveryReference?: string;
+  /** Ponto de retirada escolhido no checkout (só transportadora). */
+  pickupPoint?: PickupChoice | null;
   statusHistory?: OrderStatusHistory[];
   whatsapp_template?: string | null;
   secureToken?: string;
   /** Código curto do link: auravit.site/p/<shortCode>. */
   shortCode?: string | null;
   origin?: "site" | "link";
+};
+
+/** Ponto de retirada gravado no pedido (coluna orders.pickup_point). */
+export type PickupChoice = {
+  id?: string;
+  nome: string;
+  endereco: string;
+  cep?: string;
+  horarios?: string;
+  distancia_m?: number;
+  lat?: number;
+  lng?: number;
 };
 
 export type Deliverer = {
