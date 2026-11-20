@@ -21,6 +21,12 @@ export function orderTrackingLink(orderId: string) {
   return `auravit.site/r/AV${orderId.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
 }
 
+/** Ponto de retirada escolhido no checkout ({ponto_retirada}); vazio quando é entrega em casa. */
+export function pickupPointText(p: { nome?: string; endereco?: string; cep?: string } | null | undefined) {
+  if (!p?.nome || !p.endereco) return "";
+  return `${p.nome} - ${p.endereco}${p.cep ? `, CEP ${p.cep}` : ""}`;
+}
+
 const brl = (n: number) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /** Server-side mirror of the order menu template variables ({cliente}, {itens}, {total}...). */
@@ -34,6 +40,7 @@ export function renderOrderTemplate(
     delivery_fee: number;
     total: number;
     notes?: string | null;
+    pickup_point?: { nome?: string; endereco?: string; cep?: string } | null;
   },
   items: { name: string; quantity: number; price: number; variant: string }[],
 ) {
@@ -54,6 +61,7 @@ export function renderOrderTemplate(
     "{total}": brl(o.total),
     "{observacoes}": o.notes?.trim() || "—",
     "{link_rastreio}": orderTrackingLink(o.id),
+    "{ponto_retirada}": pickupPointText(o.pickup_point),
   };
   return tpl.replace(/\{[a-z_]+\}/gi, (m) => map[m.toLowerCase()] ?? m);
 }
