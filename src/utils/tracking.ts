@@ -125,3 +125,231 @@ export function parseSpx(json: any): { events: TrackEvent[]; eta: string | null 
   );
   return { events, eta };
 }
+
+/* ---------------- Pontos de retirada (SPX) ---------------- */
+
+/** Horário de cada dia da semana: índice 0 = domingo … 6 = sábado; null = fechado. */
+export type PickupHours = ([string, string] | null)[];
+export type PickupPoint = {
+  id: string;
+  nome: string;
+  /** Rua e número (com complemento). */
+  rua: string;
+  /** Bairro, cidade - UF. */
+  bairro: string;
+  cep: string;
+  distancia: number;
+  lat: number;
+  lng: number;
+  horas: PickupHours;
+  foto: string | null;
+};
+export type PickupSearch =
+  | { kind: "ok"; origem: { lat: number; lng: number }; pontos: PickupPoint[] }
+  | { kind: "cep_invalido" }
+  | { kind: "indisponivel" };
+
+const UF: Record<string, string> = {
+  acre: "AC",
+  alagoas: "AL",
+  amapa: "AP",
+  amazonas: "AM",
+  bahia: "BA",
+  ceara: "CE",
+  "distrito federal": "DF",
+  "espirito santo": "ES",
+  goias: "GO",
+  maranhao: "MA",
+  "mato grosso": "MT",
+  "mato grosso do sul": "MS",
+  "minas gerais": "MG",
+  para: "PA",
+  paraiba: "PB",
+  parana: "PR",
+  pernambuco: "PE",
+  piaui: "PI",
+  "rio de janeiro": "RJ",
+  "rio grande do norte": "RN",
+  "rio grande do sul": "RS",
+  rondonia: "RO",
+  roraima: "RR",
+  "santa catarina": "SC",
+  "sao paulo": "SP",
+  sergipe: "SE",
+  tocantins: "TO",
+};
+const DAYS: Record<string, number> = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+  sun: 0,
+  mon: 1,
+  tue: 2,
+  wed: 3,
+  thu: 4,
+  fri: 5,
+  sat: 6,
+};
+const HHMM = /^\d{2}:\d{2}$/;
+const parseJson = (v: unknown): any => {
+  if (v && typeof v === "object") return v;
+  try {
+    return JSON.parse(String(v ?? ""));
+  } catch {
+    return null;
+  }
+};
+const maskCep = (d: string) => (d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : d);
+
+function parseHours(raw: any): PickupHours {
+  const horas: PickupHours = [null, null, null, null, null, null, null];
+  const list = parseJson(raw?.open_hours ?? raw?.ext?.open_hours);
+  if (Array.isArray(list)) {
+    for (const g of list) {
+      const h = g?.hours;
+      if (!Array.isArray(h) || !HHMM.test(h[0]) || !HHMM.test(h[1])) continue;
+      for (const d of g?.day ?? []) {
+        const i = DAYS[String(d).toLowerCase()];
+        if (i !== undefined) horas[i] = [h[0], h[1]];
+      }
+    }
+    return horas;
+  }
+  // Formato simples: "Mon-Fri 09:00-18:00", "Sat 09:00-13:00".
+  for (const s of raw?.ext?.simple_open_hour_list ?? []) {
+    const m = String(s).match(/^(\w{3})(?:-(\w{3}))?\s+(\d{2}:\d{2})-(\d{2}:\d{2})/);
+    if (!m) continue;
+    const a = DAYS[m[1].toLowerCase()];
+    const b = m[2] ? DAYS[m[2].toLowerCase()] : a;
+    if (a === undefined || b === undefined) continue;
+    for (let i = a; ; i = (i + 1) % 7) {
+      horas[i] = [m[3], m[4]];
+      if (i === b) break;
+    }
+  }
+  return horas;
+}
+
+/** Converte um ponto da SPX no formato da Auravit; null = não serve para retirada. */
+export function parseSpxPoint(raw: any): PickupPoint | null {
+  if (!raw || raw.is_display === false || Number(raw.support_buyer_self_collection) !== 1) return null;
+  if (raw.open_status !== undefined && Number(raw.open_status) !== 1) return null;
+  const lat = Number(raw.latitude);
+  const lng = Number(raw.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const ad = parseJson(raw.address_data ?? raw.ext?.address_data) ?? {};
+  const detail = String(raw.ext?.address_detail ?? raw.address ?? "").trim();
+  const district = String(ad.district ?? "").trim();
+  const city = String(ad.city ?? "").trim();
+  const uf = UF[plain(ad.state)] ?? String(ad.state ?? "").trim();
+  const cut = district ? detail.indexOf(` - ${district}, `) : -1;
+  const rua = (cut > 0 ? detail.slice(0, cut) : detail.split(/,\s*\d{8}$/)[0]).trim();
+  const bairro = [district, city && uf ? `${city} - ${uf}` : city].filter(Boolean).join(", ");
+  const foto = parseJson(raw.photo_list ?? raw.ext?.photo_list)?.[0]?.url_path;
+  const nome = String(raw.point_nick_name || raw.company_name || "").trim();
+  if (!nome || !rua) return null;
+  return {
+    id: String(raw.id ?? ""),
+    nome,
+    rua,
+    bairro,
+    cep: maskCep(String(ad.zipcode ?? "").replace(/\D/g, "")),
+    distancia: Math.round(Number(raw.distance) || 0),
+    lat,
+    lng,
+    horas: parseHours(raw),
+    foto: typeof foto === "string" && foto ? `https://spx.com.br/${foto.replace(/^\/+/, "")}` : null,
+  };
+}
+
+export function parseSpxPoints(json: any): PickupPoint[] {
+  const list: any[] = json?.data?.list ?? [];
+  const seen = new Set<string>();
+  return list
+    .map(parseSpxPoint)
+    .filter((p): p is PickupPoint => !!p && !seen.has(p.id) && !!seen.add(p.id))
+    .sort((a, b) => a.distancia - b.distancia);
+}
+
+/** "1,0 km" ou "850 m". */
+export const fmtDistance = (m: number) =>
+  m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
+
+const DAY_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+export const DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+/** Resumo do horário: "Seg a Sex 09:00–18:00 · Sáb 09:00–13:00". */
+export function hoursSummary(h: PickupHours): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const parts: string[] = [];
+  let i = 0;
+  while (i < order.length) {
+    const cur = h[order[i]];
+    let j = i;
+    while (j + 1 < order.length && cur && h[order[j + 1]]?.join() === cur.join()) j++;
+    if (cur) {
+      const days = j > i ? `${DAY_SHORT[order[i]]} a ${DAY_SHORT[order[j]]}` : DAY_SHORT[order[i]];
+      parts.push(`${days} ${cur[0]}–${cur[1]}`);
+    }
+    i = j + 1;
+  }
+  return parts.join(" · ");
+}
+
+/** Dia da semana e minuto atual no horário de Brasília. */
+function nowInBrazil(now: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return {
+    day: DAYS[get("weekday").toLowerCase()] ?? now.getDay(),
+    min: Number(get("hour")) * 60 + Number(get("minute")),
+  };
+}
+const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** Situação agora: "Aberto · fecha às 18:00" ou "Fechado · abre amanhã às 09:00". */
+export function pointStatus(h: PickupHours, now = new Date()): { open: boolean; label: string; detail: string } {
+  const { day, min } = nowInBrazil(now);
+  const today = h[day];
+  if (today && min >= toMin(today[0]) && min < toMin(today[1]))
+    return { open: true, label: "Aberto", detail: `fecha às ${today[1]}` };
+  if (today && min < toMin(today[0])) return { open: false, label: "Fechado", detail: `abre hoje às ${today[0]}` };
+  for (let k = 1; k <= 7; k++) {
+    const d = (day + k) % 7;
+    const next = h[d];
+    if (next) {
+      const when = k === 1 ? "amanhã" : DAY_NAMES[d].toLowerCase();
+      return { open: false, label: "Fechado", detail: `abre ${when} às ${next[0]}` };
+    }
+  }
+  return { open: false, label: "Fechado", detail: "" };
+}
+
+/** O que vai gravado no pedido (orders.pickup_point). */
+export function pickupChoiceOf(p: PickupPoint) {
+  return {
+    id: p.id,
+    nome: p.nome,
+    endereco: `${p.rua}, ${p.bairro}`,
+    cep: p.cep,
+    horarios: hoursSummary(p.horas),
+    distancia_m: p.distancia,
+    lat: p.lat,
+    lng: p.lng,
+  };
+}
+
+/** Texto do ponto para copiar e para as mensagens: "Nome - Rua, Bairro, Cidade - UF, CEP 00000-000". */
+export function pickupText(p: { nome: string; endereco: string; cep?: string }) {
+  return `${p.nome} - ${p.endereco}${p.cep ? `, CEP ${p.cep}` : ""}`;
+}
