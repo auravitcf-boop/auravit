@@ -247,7 +247,7 @@ export function parseSpxPoint(raw: any): PickupPoint | null {
   const city = String(ad.city ?? "").trim();
   const uf = UF[plain(ad.state)] ?? String(ad.state ?? "").trim();
   const cut = district ? detail.indexOf(` - ${district}, `) : -1;
-  const rua = (cut > 0 ? detail.slice(0, cut) : detail.split(/,\s*\d{8}$/)[0]).trim();
+  const rua = (cut > 0 ? detail.slice(0, cut) : detail.split(/,\s*\d{8}$/)[0]).replace(/\s*-\s*N\/A\b/gi, "").trim();
   const bairro = [district, city && uf ? `${city} - ${uf}` : city].filter(Boolean).join(", ");
   const foto = parseJson(raw.photo_list ?? raw.ext?.photo_list)?.[0]?.url_path;
   const nome = String(raw.point_nick_name || raw.company_name || "").trim();
