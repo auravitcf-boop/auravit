@@ -69,6 +69,11 @@ export function StopCard({
   const method = localMethod === "pix" || localMethod === "cartao" ? localMethod : null;
   installments = localInst;
   const cardAmount = amount;
+  // Crédito: o motoboy cobra o total com a taxa da maquininha (não o valor da parcela).
+  const cardTotal =
+    method === "cartao" && installments
+      ? calculateCreditCharge(cardAmount, installments, fees as unknown as Record<string, unknown>).charge
+      : amount;
   const shortLabel = prepaid
     ? "Já pago"
     : method === "pix"
@@ -130,8 +135,10 @@ export function StopCard({
             </div>
           ) : (
             <div>
-              <p className="text-xs text-muted-foreground">Valor a cobrar</p>
-              <p className="num font-display text-3xl font-bold text-foreground">{brl(amount)}</p>
+              <p className="text-xs text-muted-foreground">
+                Valor a cobrar{method === "cartao" && installments ? ` · crédito ${installments}x` : ""}
+              </p>
+              <p className="num font-display text-3xl font-bold text-foreground">{brl(cardTotal)}</p>
             </div>
           )}
 
@@ -211,7 +218,7 @@ export function StopCard({
                               sel ? "text-primary-foreground/85" : "text-muted-foreground",
                             )}
                           >
-                            {brl(charge / n)}
+                            {brl(charge)}
                           </div>
                         </button>
                       );
