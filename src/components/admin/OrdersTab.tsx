@@ -111,31 +111,49 @@ const STATUSES: OrderStatus[] = [
 ];
 /** Filtros da lista: grupos na ordem do caminho do pedido; os que têm mais de um status ganham subfiltros. */
 type StatusGroupKey = "all" | "open" | "sent" | "delivered";
+/** Subfiltro: um status ou, em Entregue, o tipo de entrega do pedido. */
+type SubKey = OrderStatus | "via_motoboy" | "via_transportadora";
 const STATUS_GROUPS: {
   key: Exclude<StatusGroupKey, "all">;
   label: string;
   icon: typeof Clock;
   items: OrderStatus[];
+  subs?: SubKey[];
 }[] = [
   { key: "open", label: "Em aberto", icon: Inbox, items: ["waiting_client", "confirmed"] },
   { key: "sent", label: "Enviado", icon: Send, items: ["delivering", "dispatched"] },
-  { key: "delivered", label: "Entregue", icon: CheckCircle2, items: ["delivered"] },
+  {
+    key: "delivered",
+    label: "Entregue",
+    icon: CheckCircle2,
+    items: ["delivered"],
+    subs: ["via_motoboy", "via_transportadora"],
+  },
 ];
 const SUB_TAB: Record<string, { label: string; icon: typeof Clock }> = {
   waiting_client: { label: "Aguardando", icon: Clock },
   confirmed: { label: "Confirmado", icon: Check },
   delivering: { label: "Motoboy", icon: Bike },
   dispatched: { label: "Transportadora", icon: Truck },
+  via_motoboy: { label: "Motoboy", icon: Bike },
+  via_transportadora: { label: "Transportadora", icon: Truck },
 };
 /** Pedidos antigos com status "pendente" aparecem junto com Aguardando (o status salvo não muda). */
 const matchesStatus = (status: string, s: OrderStatus) =>
   s === "waiting_client" ? status === "waiting_client" || status === "pending" : status === s;
+/** Entregues por motoboy ou transportadora: vem do tipo de entrega salvo no pedido. */
+const matchesSub = (o: Order, s: SubKey) =>
+  s === "via_motoboy"
+    ? o.status === "delivered" && o.deliveryType === "motoboy"
+    : s === "via_transportadora"
+      ? o.status === "delivered" && o.deliveryType === "standard"
+      : matchesStatus(o.status, s);
 
 type FilterProps = {
   group: StatusGroupKey;
-  sub: OrderStatus | null;
-  count: (items: OrderStatus[] | null) => number;
-  onChange: (group: StatusGroupKey, sub: OrderStatus | null) => void;
+  sub: SubKey | null;
+  count: (items: SubKey[] | null) => number;
+  onChange: (group: StatusGroupKey, sub: SubKey | null) => void;
 };
 
 function CountBadge({ n, on }: { n: number; on?: boolean }) {
@@ -180,7 +198,8 @@ function StatusFilterMain({ group, count, onChange }: FilterProps) {
 /** Subfiltros do grupo escolhido, abaixo da barra. */
 function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
   const g = STATUS_GROUPS.find((x) => x.key === group);
-  if (!g || g.items.length < 2) return null;
+  const subs: SubKey[] = g?.subs ?? g?.items ?? [];
+  if (!g || subs.length < 2) return null;
   const pill = (on: boolean) =>
     cn(
       "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
@@ -191,7 +210,7 @@ function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
       <button type="button" onClick={() => onChange(g.key, null)} className={pill(sub === null)}>
         Todos de {g.label.toLowerCase()} <CountBadge n={count(g.items)} />
       </button>
-      {g.items.map((s) => {
+      {subs.map((s) => {
         const Icon = SUB_TAB[s].icon;
         return (
           <button key={s} type="button" onClick={() => onChange(g.key, s)} className={pill(sub === s)}>
@@ -310,7 +329,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
 
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<StatusGroupKey>("all");
-  const [sub, setSub] = useState<OrderStatus | null>(null);
+  const [sub, setSub] = useState<SubKey | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Order | null>(null);
   const [creating, setCreating] = useState(false);
@@ -352,7 +371,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     return orders
       .filter((o) => {
         if (group === "all") return true;
-        if (sub) return matchesStatus(o.status, sub);
+        if (sub) return matchesSub(o, sub);
         const g = STATUS_GROUPS.find((x) => x.key === group);
         return !!g && g.items.some((s) => matchesStatus(o.status, s));
       })
@@ -380,8 +399,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const filterProps: FilterProps = {
     group,
     sub,
-    count: (items) =>
-      items ? orders.filter((o) => items.some((s) => matchesStatus(o.status, s))).length : orders.length,
+    count: (items) => (items ? orders.filter((o) => items.some((s) => matchesSub(o, s))).length : orders.length),
     onChange: (g, s) => {
       setGroup(g);
       setSub(s);
