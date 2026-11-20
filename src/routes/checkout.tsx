@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -17,7 +18,13 @@ import {
   Truck,
   MapPin,
   UserRound,
+  Home,
+  Store,
+  Search,
+  LocateFixed,
+  X,
 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -51,6 +58,16 @@ import { validateCoupon } from "@/services/db";
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
 import { STORE_WHATSAPP } from "@/config/store";
+import { PickupMap, PickupRow, PickupStatus } from "@/hooks/use-mobile";
+import { nearbyPickupPoints } from "@/lib/tracking.functions";
+import {
+  fmtDistance,
+  hoursSummary,
+  pickupChoiceOf,
+  pickupText,
+  type PickupPoint,
+  type PickupSearch,
+} from "@/utils/tracking";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -152,6 +169,24 @@ function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
   const [installments, setInstallments] = useState(1);
+
+  // Transportadora: receber em casa ou retirar num ponto da SPX (opcional).
+  const [deliveryMode, setDeliveryMode] = useState<"casa" | "ponto">("casa");
+  const [pickup, setPickup] = useState<PickupPoint | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickupSearch, setPickupSearch] = useState<PickupSearch | null>(null);
+  const [pickupLoading, setPickupLoading] = useState(false);
+  const findPoints = useServerFn(nearbyPickupPoints);
+  const searchPoints = async (data: { cep: string } | { lat: number; lng: number }) => {
+    setPickupLoading(true);
+    try {
+      setPickupSearch(await findPoints({ data }));
+    } catch {
+      setPickupSearch({ kind: "indisponivel" });
+    } finally {
+      setPickupLoading(false);
+    }
+  };
 
   // Persistência dos dados do comprador
   useEffect(() => {
@@ -360,8 +395,38 @@ function CheckoutPage() {
     return { rate: result.rate, totalWithFee: result.charge, perInstallment: result.perInstallment };
   };
 
-  const shippingLabel = shippingMethod === "motoboy" ? "Entrega por motoboy" : "Envio por transportadora";
-  const shippingEta = shippingMethod === "motoboy" ? "Combinado no WhatsApp" : "Rastreio em até 48h após a confirmação";
+  const pickupChosen = shippingMethod === "standard" && deliveryMode === "ponto" ? pickup : null;
+  const shippingLabel =
+    shippingMethod === "motoboy"
+      ? "Entrega por motoboy"
+      : pickupChosen
+        ? `Retirada em ${pickupChosen.nome}`
+        : "Envio por transportadora";
+  const shippingEta =
+    shippingMethod === "motoboy"
+      ? "Combinado no WhatsApp"
+      : pickupChosen
+        ? `${pickupChosen.rua}, ${pickupChosen.bairro}`
+        : "Rastreio em até 48h após a confirmação";
+
+  // Na etapa de entrega, já busca os pontos perto do CEP informado.
+  const cepDigits = digitsOnly(cep);
+  useEffect(() => {
+    if (step === 3 && cepDigits.length === 8) void searchPoints({ cep: cepDigits });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, cepDigits]);
+  const nearbyPoints = pickupSearch?.kind === "ok" ? pickupSearch.pontos : [];
+  const chooseHome = () => {
+    setShippingMethod("standard");
+    setDeliveryMode("casa");
+    setErrors({});
+  };
+  const choosePoint = () => {
+    setShippingMethod("standard");
+    setDeliveryMode("ponto");
+    setErrors({});
+    if (!pickup) setPickerOpen(true);
+  };
   const freeByCoupon = coupon?.type === "free_shipping";
   const shippingPriceLabel = freeByCoupon
     ? "Grátis (cupom)"
@@ -400,9 +465,12 @@ function CheckoutPage() {
       if (!uf.trim()) next.state = "Informe o estado";
       else if (uf.trim().length !== 2) next.state = "UF inválida";
     }
+    if (s === 3 && shippingMethod === "standard" && deliveryMode === "ponto" && !pickup)
+      next.pickup = "Escolha o ponto de retirada ou selecione Receber em casa.";
     setErrors(next);
     const keys = Object.keys(next);
     if (keys.length > 0) {
+      if (s === 3) return false;
       const order =
         s === 1 ? ["name", "email", "phone", "cpf"] : ["cep", "number", "street", "district", "city", "state"];
       const firstKey = order.find((k) => keys.includes(k)) ?? keys[0];
@@ -459,6 +527,10 @@ function CheckoutPage() {
     if (!validateStep(2)) {
       setStep(2);
       setSubmitError("Preencha os campos obrigatórios do endereço.");
+      return;
+    }
+    if (!validateStep(3)) {
+      setStep(3);
       return;
     }
     const parsed = schema.safeParse({
@@ -526,6 +598,7 @@ function CheckoutPage() {
         deliveryCity: parsed.data.city,
         deliveryState: parsed.data.state,
         deliveryReference: parsed.data.reference ?? "",
+        pickupPoint: pickupChosen ? pickupChoiceOf(pickupChosen) : null,
         items: lines.map((l) => {
           const units = l.variant === "box" ? (l.product.unitsPerBox ?? 1) : 1;
           return {
@@ -563,7 +636,8 @@ function CheckoutPage() {
           .replace(/{parcelas}/g, installmentLabel)
           .replace(/{valor_parcela}/g, isCredit ? brl(installmentValue) : brl(payableTotal))
           .replace(/{taxa_cartao}/g, isCredit && creditSurcharge > 0 ? brl(creditSurcharge) : brl(0))
-          .replace(/{forma_de_pagamento}/g, paymentLabel);
+          .replace(/{forma_de_pagamento}/g, paymentLabel)
+          .replace(/{ponto_retirada}/g, pickupChosen ? pickupText(pickupChoiceOf(pickupChosen)) : "");
       } else {
         const address =
           `${parsed.data.street}, ${parsed.data.number}` +
@@ -577,6 +651,7 @@ function CheckoutPage() {
           "",
           `👤 *Cliente:* ${parsed.data.name}`,
           `📍 *Endereço:* ${address}`,
+          ...(pickupChosen ? [`🏪 *Retirada no ponto:* ${pickupText(pickupChoiceOf(pickupChosen))}`] : []),
           "",
           "*Itens:*",
           lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"),
@@ -1041,31 +1116,117 @@ function CheckoutPage() {
                   <SectionHeader title="Entrega e pagamento" subtitle="Escolha como receber e como prefere pagar." />
 
                   <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                    Entrega
+                    Como você quer receber?
                   </p>
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-border">
-                    <OptionRow
-                      selected={shippingMethod === "standard"}
-                      onSelect={() => setShippingMethod("standard")}
-                      icon={Truck}
-                      title="Envio por transportadora"
-                      description="Rastreio em até 48h após a confirmação"
-                      right={
-                        carrierToConsult ? "A consultar" : standardShipping === 0 ? "Grátis" : brl(standardShipping)
+                  <ErrorBanner show={!!errors.pickup} message={errors.pickup ?? ""} />
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <ChoiceCard
+                      selected={shippingMethod === "standard" && deliveryMode === "casa"}
+                      onSelect={chooseHome}
+                      icon={Home}
+                      title="Receber em casa"
+                      description={
+                        <>
+                          {street}
+                          {number ? `, ${number}` : ""}
+                          <br />
+                          {district}
+                          {city ? `, ${city}` : ""}
+                          {uf ? ` - ${uf}` : ""}
+                        </>
                       }
-                      free={!carrierToConsult && standardShipping === 0}
+                      price={`Transportadora · ${carrierToConsult ? "a consultar" : standardShipping === 0 ? "grátis" : brl(standardShipping)}`}
                     />
-                    {motoboyAvailable && (
+                    <ChoiceCard
+                      selected={shippingMethod === "standard" && deliveryMode === "ponto"}
+                      onSelect={choosePoint}
+                      icon={Store}
+                      title="Retirar em um ponto"
+                      description={
+                        pickupLoading && !pickupSearch ? (
+                          "Procurando pontos perto de você…"
+                        ) : nearbyPoints.length ? (
+                          <>
+                            {nearbyPoints.length} {nearbyPoints.length === 1 ? "ponto perto" : "pontos perto"} de você
+                            <br />o mais perto a {fmtDistance(nearbyPoints[0].distancia)}
+                          </>
+                        ) : (
+                          "Escolha um ponto perto de você para buscar o pedido"
+                        )
+                      }
+                      price={`Transportadora · ${carrierToConsult ? "a consultar" : standardShipping === 0 ? "grátis" : brl(standardShipping)}`}
+                    />
+                  </div>
+                  {shippingMethod === "standard" && deliveryMode === "ponto" && (
+                    <div className="mt-3 rounded-2xl border border-border bg-card">
+                      {pickup ? (
+                        <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-start gap-3.5 px-4 py-4">
+                          <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/[0.07] text-primary">
+                            <Store className="h-[18px] w-[18px]" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-[14.5px] font-bold text-foreground">{pickup.nome}</span>
+                            <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">
+                              {pickup.rua}, {pickup.bairro}
+                              <br />
+                              {hoursSummary(pickup.horas)}
+                            </span>
+                            <PickupStatus point={pickup} className="mt-1" />
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPickerOpen(true)}
+                            className="text-[13.5px] font-bold text-primary hover:opacity-75"
+                          >
+                            Trocar
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-3 px-4 py-4">
+                          <span className="text-sm text-muted-foreground">Nenhum ponto escolhido</span>
+                          <button
+                            type="button"
+                            onClick={() => setPickerOpen(true)}
+                            className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-primary hover:opacity-75"
+                          >
+                            <MapPin className="h-4 w-4" /> Escolher ponto
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {motoboyAvailable && (
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-border">
                       <OptionRow
                         selected={shippingMethod === "motoboy"}
-                        onSelect={() => setShippingMethod("motoboy")}
+                        onSelect={() => {
+                          setShippingMethod("motoboy");
+                          setErrors({});
+                        }}
                         icon={Bike}
                         title="Entrega por motoboy"
                         description={motoboyFee > 0 ? `Disponível para ${city}` : "Taxa a consultar no WhatsApp"}
                         right={motoboyFee === 0 ? "A consultar" : brl(motoboyFee)}
                       />
-                    )}
-                  </div>
+                    </div>
+                  )}
+                  {pickerOpen && (
+                    <PickupPicker
+                      cep={cep}
+                      search={pickupSearch}
+                      loading={pickupLoading}
+                      initialId={pickup?.id ?? null}
+                      onSearch={(data) => void searchPoints(data)}
+                      onClose={() => setPickerOpen(false)}
+                      onConfirm={(p) => {
+                        setPickup(p);
+                        setShippingMethod("standard");
+                        setDeliveryMode("ponto");
+                        setErrors({});
+                        setPickerOpen(false);
+                      }}
+                    />
+                  )}
 
                   <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                     Pagamento
@@ -1149,6 +1310,7 @@ function CheckoutPage() {
                         {shippingLabel} · {shippingPriceLabel}
                       </p>
                       <p>{shippingEta}</p>
+                      {pickupChosen && <p>{hoursSummary(pickupChosen.horas)}</p>}
                     </ReviewRow>
                     <ReviewRow title="Pagamento" onEdit={() => goTo(3)}>
                       <p className="font-medium text-foreground">
@@ -1423,5 +1585,188 @@ function SummaryRow({ label, value, muted }: { label: string; value: string; mut
       <span className="text-muted-foreground">{label}</span>
       <span className={`font-medium tabular-nums ${muted ? "text-emerald-600" : "text-foreground"}`}>{value}</span>
     </div>
+  );
+}
+
+/** Cartão grande da escolha de entrega (Receber em casa / Retirar em um ponto). */
+function ChoiceCard({
+  selected,
+  onSelect,
+  icon: Icon,
+  title,
+  description,
+  price,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  icon: React.ElementType;
+  title: string;
+  description: React.ReactNode;
+  price: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`relative grid content-start gap-2.5 rounded-2xl border-[1.5px] bg-card p-[18px] text-left transition-[border-color,box-shadow] ${
+        selected ? "border-primary shadow-[0_0_0_3px_rgba(8,112,201,0.12)]" : "border-border hover:border-foreground/20"
+      }`}
+    >
+      <span
+        className={`absolute right-[18px] top-[18px] h-5 w-5 rounded-full border bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
+      />
+      <span
+        className={`grid h-10 w-10 place-items-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+      >
+        <Icon className="h-[18px] w-[18px]" />
+      </span>
+      <span className="text-[15px] font-bold text-foreground">{title}</span>
+      <span className="text-[13px] leading-[1.45] text-muted-foreground">{description}</span>
+      <span className="text-[14px] font-extrabold text-foreground">{price}</span>
+    </button>
+  );
+}
+
+/** Janela de escolha do ponto: lista à esquerda, mapa à direita (no celular, mapa em cima). */
+function PickupPicker({
+  cep,
+  search,
+  loading,
+  initialId,
+  onSearch,
+  onClose,
+  onConfirm,
+}: {
+  cep: string;
+  search: PickupSearch | null;
+  loading: boolean;
+  initialId: string | null;
+  onSearch: (data: { cep: string } | { lat: number; lng: number }) => void;
+  onClose: () => void;
+  onConfirm: (p: PickupPoint) => void;
+}) {
+  const [value, setValue] = useState(cep);
+  const [selId, setSelId] = useState<string | null>(initialId);
+  const points = search?.kind === "ok" ? search.pontos : [];
+  const sel = points.find((p) => p.id === selId) ?? null;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (selId) document.getElementById(`pt-${selId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selId]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (digitsOnly(value).length === 8) onSearch({ cep: digitsOnly(value) });
+  };
+  const locate = () =>
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => onSearch({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => toast.error("Não foi possível pegar sua localização."),
+      { timeout: 10000, maximumAge: 300000 },
+    );
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[2000] flex items-center justify-center bg-[rgba(15,39,64,0.5)] sm:p-7"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Escolha o ponto de retirada"
+        className="grid h-full w-full grid-rows-[auto_34vh_minmax(0,1fr)_auto] overflow-hidden bg-card shadow-[0_40px_90px_-30px_rgba(0,0,0,0.5)] sm:h-[min(680px,100%)] sm:w-[min(1080px,100%)] sm:rounded-[20px] md:grid-cols-[380px_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)_auto]"
+      >
+        <div className="col-span-full flex items-center gap-3 border-b border-border px-4 py-3.5 sm:px-[18px]">
+          <b className="hidden flex-1 text-base font-bold text-foreground md:block">Escolha o ponto de retirada</b>
+          <form
+            onSubmit={submit}
+            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-border px-2.5 text-muted-foreground focus-within:border-primary md:w-[260px] md:flex-none"
+          >
+            <Search className="h-4 w-4 shrink-0" />
+            <input
+              value={value}
+              onChange={(e) => setValue(maskCEP(e.target.value))}
+              inputMode="numeric"
+              placeholder="Digite o CEP"
+              aria-label="CEP para buscar pontos"
+              className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground outline-none"
+            />
+            {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />}
+          </form>
+          <button
+            type="button"
+            onClick={locate}
+            aria-label="Usar minha localização"
+            title="Usar minha localização"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-border text-primary"
+          >
+            <LocateFixed className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-border text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <PickupMap
+          className="row-start-2 min-h-0 md:col-start-2 md:row-span-2 md:row-start-2"
+          points={points}
+          origin={search?.kind === "ok" ? search.origem : null}
+          selectedId={selId}
+          onSelect={setSelId}
+        />
+        <div className="row-start-3 min-h-0 overflow-auto border-t border-border md:col-start-1 md:row-start-2 md:border-r md:border-t-0">
+          {search?.kind === "ok" && points.length > 0 && (
+            <p className="sticky top-0 z-[1] border-b border-border bg-card px-5 py-2.5 text-[12px] font-bold text-muted-foreground">
+              {points.length} {points.length === 1 ? "ponto" : "pontos"} perto de você
+            </p>
+          )}
+          {points.map((p, i) => (
+            <div key={p.id} id={`pt-${p.id}`}>
+              <PickupRow point={p} n={i + 1} selected={p.id === selId} onClick={() => setSelId(p.id)} />
+            </div>
+          ))}
+          {!loading && search && (search.kind !== "ok" || points.length === 0) && (
+            <p className="px-5 py-6 text-center text-sm text-muted-foreground">
+              {search.kind === "cep_invalido"
+                ? "Não encontramos esse CEP. Confira os números."
+                : search.kind === "indisponivel"
+                  ? "Não foi possível carregar os pontos agora. Tente de novo ou escolha Receber em casa."
+                  : "Nenhum ponto de retirada perto deste endereço."}
+            </p>
+          )}
+          {loading && !points.length && (
+            <p className="px-5 py-6 text-center text-sm text-muted-foreground">Procurando pontos…</p>
+          )}
+        </div>
+        <div className="row-start-4 border-t border-border px-4 py-3.5 sm:px-[18px] md:col-start-1 md:row-start-3 md:border-r">
+          <Button
+            type="button"
+            disabled={!sel}
+            onClick={() => sel && onConfirm(sel)}
+            className="h-[46px] w-full rounded-full text-sm font-bold shadow-none"
+          >
+            {sel ? `Retirar em ${sel.nome}` : "Escolha um ponto"}
+          </Button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
