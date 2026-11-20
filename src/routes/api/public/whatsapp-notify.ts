@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { fillTemplate, normalizePhone, orderTrackingLink, renderOrderTemplate } from "@/lib/whatsapp-message";
+import {
+  fillTemplate,
+  normalizePhone,
+  orderTrackingLink,
+  pickupPointText,
+  renderOrderTemplate,
+} from "@/lib/whatsapp-message";
 
 const Body = z.object({
   orderId: z.string().uuid(),
@@ -28,7 +34,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
 
         const { data: o } = await supabaseAdmin
           .from("orders")
-          .select("id, client_name, client_phone, total, subtotal, discount_amount, delivery_fee, notes")
+          .select("id, client_name, client_phone, total, subtotal, discount_amount, delivery_fee, notes, pickup_point")
           .eq("id", orderId)
           .single();
         const phone = normalizePhone(o?.client_phone ?? "");
@@ -60,6 +66,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
               codigo: `#AV${o.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
               total: Number(o.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
               link_rastreio: orderTrackingLink(o.id),
+              ponto_retirada: pickupPointText(o.pickup_point as never),
             });
           }
           const { sendViaExtension } = await import("@/lib/whatsapp.server");
