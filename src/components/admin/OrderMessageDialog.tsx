@@ -1,4 +1,4 @@
-import { orderTrackingLink } from "@/lib/whatsapp-message";
+import { orderTrackingLink, pickupPointText } from "@/lib/whatsapp-message";
 import { useEffect, useMemo, useState } from "react";
 import { Copy, MessageCircle, Pencil, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -73,6 +73,7 @@ export function renderOrderMessage(template: string, order: Order): string {
     "{entrega}": formatDeliveryDate(order.deliveryDate),
     "{observacoes}": order.notes?.trim() || "—",
     "{link_rastreio}": orderTrackingLink(order.id),
+    "{ponto_retirada}": pickupPointText(order.pickupPoint),
   };
   return template.replace(/\{[a-z_]+\}/gi, (m) => map[m.toLowerCase()] ?? m);
 }
@@ -165,7 +166,7 @@ export function OrderMessageDialog({
                   Placeholders: <code>{"{cliente}"}</code>, <code>{"{cliente_completo}"}</code>,{" "}
                   <code>{"{itens}"}</code>, <code>{"{subtotal}"}</code>, <code>{"{desconto}"}</code>,{" "}
                   <code>{"{frete}"}</code>, <code>{"{total}"}</code>, <code>{"{entrega}"}</code>,{" "}
-                  <code>{"{observacoes}"}</code>, <code>{"{link_rastreio}"}</code>.
+                  <code>{"{observacoes}"}</code>, <code>{"{link_rastreio}"}</code>, <code>{"{ponto_retirada}"}</code>.
                 </p>
                 <div className="flex justify-end gap-2 pt-1">
                   <Button
