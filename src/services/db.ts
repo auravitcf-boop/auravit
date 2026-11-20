@@ -6,6 +6,7 @@ import type {
   Order,
   OrderItem,
   PaymentMethod,
+  PickupChoice,
   Product,
   OrderStatusHistory,
 } from "@/types";
@@ -198,6 +199,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     deliveryCity: r.delivery_city ?? "",
     deliveryState: r.delivery_state ?? "",
     deliveryReference: r.delivery_reference ?? "",
+    pickupPoint: r.pickup_point && typeof r.pickup_point === "object" && r.pickup_point.nome ? r.pickup_point : null,
     statusHistory: history,
     whatsapp_template: r.whatsapp_template ?? null,
     secureToken: r.secure_token,
@@ -584,6 +586,8 @@ export type OrderInput = {
   deliveryCity?: string;
   deliveryState?: string;
   deliveryReference?: string;
+  /** Ponto de retirada escolhido (o banco só grava em pedido por transportadora). */
+  pickupPoint?: PickupChoice | null;
   createdAt?: number | null;
   deliveryDate?: string | null;
   whatsapp_template?: string | null;
@@ -639,6 +643,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     whatsapp_template: (await getAppSettings()).whatsappTemplate,
     origin: input.origin ?? "site",
     coupon_code: input.couponCode ?? null,
+    ...(input.deliveryType === "standard" && input.pickupPoint ? { pickup_point: input.pickupPoint } : {}),
     ...(input.createdAt ? { created_at: new Date(input.createdAt).toISOString() } : {}),
   };
 
