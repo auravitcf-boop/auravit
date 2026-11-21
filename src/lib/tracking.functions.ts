@@ -165,8 +165,8 @@ export const pickupMapsKey = createServerFn({ method: "GET" }).handler(async () 
   key: process.env.GOOGLE_MAPS_KEY?.trim() || null,
 }));
 
-/** Endereço com número pelo OpenStreetMap; só vale se achar a casa ou o prédio (rua inteira não serve). */
-async function geocodeAddress(endereco: string): Promise<{ lat: number; lng: number } | null> {
+/** Endereço pelo OpenStreetMap; exato = só vale se achar a casa ou o prédio. */
+async function geocodeAddress(endereco: string, exato = true): Promise<{ lat: number; lng: number } | null> {
   try {
     const q = new URLSearchParams({ q: endereco, countrycodes: "br", format: "json", limit: "1" });
     const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, {
@@ -180,7 +180,7 @@ async function geocodeAddress(endereco: string): Promise<{ lat: number; lng: num
       addresstype?: string;
       class?: string;
     }[];
-    if (!hit || !/house|building/.test(`${hit.type} ${hit.addresstype} ${hit.class}`)) return null;
+    if (!hit || (exato && !/house|building/.test(`${hit.type} ${hit.addresstype} ${hit.class}`))) return null;
     return { lat: Number(hit.lat), lng: Number(hit.lon) };
   } catch (e) {
     console.error("geocode endereco", (e as Error).message);
@@ -208,6 +208,8 @@ export const nearbyPickupPoints = createServerFn({ method: "GET" })
       const endereco = (data.endereco ?? "").trim();
       if (endereco.length >= 5) origem = await geocodeAddress(endereco);
       if (!origem && cep.length === 8) origem = await geocodeCep(cep);
+      // Sem CEP e sem achar a casa: vale a rua ou o bairro.
+      if (!origem && endereco.length >= 5) origem = await geocodeAddress(endereco, false);
       if (!origem) return { kind: "cep_invalido" };
     }
     try {
