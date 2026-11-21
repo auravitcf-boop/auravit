@@ -225,8 +225,9 @@ export const nearbyPickupPoints = createServerFn({ method: "GET" })
           signal: AbortSignal.timeout(8000),
         });
         if (!res.ok) throw new Error(`SPX ${res.status}`);
-        const pontos = parseSpxPoints(await res.json()).slice(0, 30);
-        if (pontos.length >= 3 || radius === 10000) return { kind: "ok", origem, pontos };
+        // Os 10 mais perto; se no raio de 4 km houver menos, procura até 10 km.
+        const pontos = parseSpxPoints(await res.json()).slice(0, 10);
+        if (pontos.length >= 10 || radius === 10000) return { kind: "ok", origem, pontos };
       }
       return { kind: "ok", origem, pontos: [] };
     } catch (e) {
