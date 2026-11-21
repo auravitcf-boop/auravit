@@ -160,12 +160,41 @@ async function geocodeCep(cep: string): Promise<{ lat: number; lng: number } | n
   }
 }
 
-/** Pontos de retirada da transportadora (SPX) perto de um CEP ou de uma localização. */
+/** Chave do Google Maps (segredo GOOGLE_MAPS_KEY). Chave de navegador, limitada aos sites da Auravit no Google. */
+export const pickupMapsKey = createServerFn({ method: "GET" }).handler(async () => ({
+  key: process.env.GOOGLE_MAPS_KEY?.trim() || null,
+}));
+
+/** Endereço com número pelo OpenStreetMap; só vale se achar a casa ou o prédio (rua inteira não serve). */
+async function geocodeAddress(endereco: string): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const q = new URLSearchParams({ q: endereco, countrycodes: "br", format: "json", limit: "1" });
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, {
+      headers: { "user-agent": "Auravit/1.0 (auravit.site)", "accept-language": "pt-BR" },
+      signal: AbortSignal.timeout(6000),
+    });
+    const [hit] = (await r.json()) as {
+      lat: string;
+      lon: string;
+      type?: string;
+      addresstype?: string;
+      class?: string;
+    }[];
+    if (!hit || !/house|building/.test(`${hit.type} ${hit.addresstype} ${hit.class}`)) return null;
+    return { lat: Number(hit.lat), lng: Number(hit.lon) };
+  } catch (e) {
+    console.error("geocode endereco", (e as Error).message);
+    return null;
+  }
+}
+
+/** Pontos de retirada da transportadora (SPX) perto de um CEP, endereço ou localização. */
 export const nearbyPickupPoints = createServerFn({ method: "GET" })
   .inputValidator((d) =>
     z
       .object({
         cep: z.string().max(12).optional(),
+        endereco: z.string().max(200).optional(),
         lat: z.number().min(-34).max(6).optional(),
         lng: z.number().min(-75).max(-28).optional(),
       })
@@ -176,8 +205,9 @@ export const nearbyPickupPoints = createServerFn({ method: "GET" })
     if (data.lat !== undefined && data.lng !== undefined) origem = { lat: data.lat, lng: data.lng };
     else {
       const cep = (data.cep ?? "").replace(/\D/g, "");
-      if (cep.length !== 8) return { kind: "cep_invalido" };
-      origem = await geocodeCep(cep);
+      const endereco = (data.endereco ?? "").trim();
+      if (endereco.length >= 5) origem = await geocodeAddress(endereco);
+      if (!origem && cep.length === 8) origem = await geocodeCep(cep);
       if (!origem) return { kind: "cep_invalido" };
     }
     try {
