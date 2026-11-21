@@ -159,7 +159,6 @@ function CheckoutPage() {
   // Transportadora: receber em casa ou retirar num ponto da SPX (opcional).
   const [deliveryMode, setDeliveryMode] = useState<"casa" | "ponto">("casa");
   const [pickup, setPickup] = useState<PickupPoint | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [pickupSearch, setPickupSearch] = useState<PickupSearch | null>(null);
   const [pickupLoading, setPickupLoading] = useState(false);
   const findPoints = useServerFn(nearbyPickupPoints);
@@ -413,6 +412,11 @@ function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cepDigits, fullAddress]);
   const nearbyPoints = pickupSearch?.kind === "ok" ? pickupSearch.pontos : [];
+  // Nova busca sem o ponto escolhido (endereço mudou): limpa a escolha.
+  useEffect(() => {
+    if (pickup && pickupSearch?.kind === "ok" && !pickupSearch.pontos.some((p) => p.id === pickup.id)) setPickup(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickupSearch]);
   const clearError = (k: string) => setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const chooseHome = () => {
     setShippingMethod("standard");
@@ -423,7 +427,6 @@ function CheckoutPage() {
     setShippingMethod("standard");
     setDeliveryMode("ponto");
     clearError("pickup");
-    if (!pickup) setPickerOpen(true);
   };
   const freeByCoupon = coupon?.type === "free_shipping";
   const shippingPriceLabel = freeByCoupon
@@ -1067,42 +1070,16 @@ function CheckoutPage() {
                   />
                 </div>
                 {shippingMethod === "standard" && deliveryMode === "ponto" && (
-                  <div className="rounded-[14px] border border-border">
-                    {pickup ? (
-                      <div className="grid grid-cols-[38px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-3.5">
-                        <span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-primary/[0.07] text-primary">
-                          <Store className="h-[17px] w-[17px]" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[14px] font-bold text-foreground">{pickup.nome}</span>
-                          <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">
-                            {pickup.rua}, {pickup.bairro.split(",")[0]}
-                            <br />
-                            {hoursSummary(pickup.horas)}
-                          </span>
-                          <PickupStatus point={pickup} className="mt-1" />
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setPickerOpen(true)}
-                          className="text-[13.5px] font-bold text-primary hover:opacity-75"
-                        >
-                          Trocar
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-                        <span className="text-sm text-muted-foreground">Nenhum ponto escolhido</span>
-                        <button
-                          type="button"
-                          onClick={() => setPickerOpen(true)}
-                          className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-primary hover:opacity-75"
-                        >
-                          <MapPin className="h-4 w-4" /> Escolher ponto
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  <PickupList
+                    cepOk={cepDigits.length === 8}
+                    search={pickupSearch}
+                    loading={pickupLoading}
+                    selectedId={pickup?.id ?? null}
+                    onSelect={(p) => {
+                      setPickup(p);
+                      clearError("pickup");
+                    }}
+                  />
                 )}
                 {motoboyAvailable && (
                   <div className="overflow-hidden rounded-[14px] border border-border">
@@ -1119,23 +1096,6 @@ function CheckoutPage() {
                   </div>
                 )}
               </div>
-              {pickerOpen && (
-                <PickupPicker
-                  cep={cep}
-                  search={pickupSearch}
-                  loading={pickupLoading}
-                  initialId={pickup?.id ?? null}
-                  onSearch={(data) => void searchPoints(data)}
-                  onClose={() => setPickerOpen(false)}
-                  onConfirm={(p) => {
-                    setPickup(p);
-                    setShippingMethod("standard");
-                    setDeliveryMode("ponto");
-                    clearError("pickup");
-                    setPickerOpen(false);
-                  }}
-                />
-              )}
             </Block>
 
             {/* ---------- Pagamento ---------- */}
@@ -1360,6 +1320,100 @@ function SummaryRow({ label, value, muted }: { label: string; value: string; mut
 }
 
 /** Cartão grande da escolha de entrega (Receber em casa / Retirar em um ponto). */
+/** Opção A: os pontos mais perto em lista (5 e "Ver mais"), ordenados pela distância. */
+function PickupList({
+  cepOk,
+  search,
+  loading,
+  selectedId,
+  onSelect,
+}: {
+  cepOk: boolean;
+  search: PickupSearch | null;
+  loading: boolean;
+  selectedId: string | null;
+  onSelect: (p: PickupPoint) => void;
+}) {
+  const points = search?.kind === "ok" ? search.pontos.slice(0, 10) : [];
+  const [more, setMore] = useState(() => points.findIndex((p) => p.id === selectedId) >= 5);
+  const box = "rounded-[14px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
+  if (!cepOk) return <p className={box}>Preencha o CEP para ver os pontos perto de você.</p>;
+  if (!points.length && (loading || !search))
+    return (
+      <p className={`${box} flex items-center gap-2`}>
+        <Loader2 className="h-4 w-4 animate-spin text-primary" /> Procurando pontos perto de você…
+      </p>
+    );
+  if (!points.length)
+    return (
+      <p className={box}>
+        {search?.kind === "indisponivel"
+          ? "Não foi possível carregar os pontos agora. Tente de novo em instantes ou escolha Receber em casa."
+          : "Não encontramos pontos perto desse endereço. Confira o CEP ou escolha Receber em casa."}
+      </p>
+    );
+  const shown = more ? points : points.slice(0, 5);
+  return (
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-3 text-[12.5px] font-bold text-muted-foreground">
+        <span>Escolha o ponto de retirada</span>
+        <span className="flex items-center gap-1.5 font-semibold">
+          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />}
+          ordenado pela distância
+        </span>
+      </div>
+      <div
+        role="radiogroup"
+        aria-label="Pontos de retirada"
+        className="overflow-hidden rounded-[14px] border border-border"
+      >
+        {shown.map((p) => {
+          const on = p.id === selectedId;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onSelect(p)}
+              className={`grid w-full grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-3 border-t border-border px-4 py-3.5 text-left transition-colors first:border-t-0 ${
+                on ? "bg-primary/[0.06]" : "hover:bg-secondary/60"
+              }`}
+            >
+              <span
+                className={`mt-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border-2 bg-card ${
+                  on ? "border-primary" : "border-border"
+                }`}
+              >
+                {on && <span className="h-2 w-2 rounded-full bg-primary" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[14px] font-bold text-foreground">{p.nome}</span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">
+                  {p.rua}, {p.bairro}
+                </span>
+                <PickupStatus point={p} className="mt-1.5" />
+              </span>
+              <span className="mt-0.5 whitespace-nowrap text-[12.5px] font-extrabold text-foreground">
+                {fmtDistance(p.distancia)}
+              </span>
+            </button>
+          );
+        })}
+        {!more && points.length > 5 && (
+          <button
+            type="button"
+            onClick={() => setMore(true)}
+            className="w-full border-t border-border py-3 text-[13.5px] font-bold text-primary hover:bg-secondary/60"
+          >
+            Ver mais {points.length - 5} pontos
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ChoiceCard({
   selected,
   onSelect,
@@ -1401,145 +1455,3 @@ function ChoiceCard({
 }
 
 /** Janela de escolha do ponto: lista à esquerda, mapa à direita (no celular, mapa em cima). */
-function PickupPicker({
-  cep,
-  search,
-  loading,
-  initialId,
-  onSearch,
-  onClose,
-  onConfirm,
-}: {
-  cep: string;
-  search: PickupSearch | null;
-  loading: boolean;
-  initialId: string | null;
-  onSearch: (data: PointQuery) => void;
-  onClose: () => void;
-  onConfirm: (p: PickupPoint) => void;
-}) {
-  const [value, setValue] = useState(cep);
-  const [selId, setSelId] = useState<string | null>(initialId);
-  const points = search?.kind === "ok" ? search.pontos : [];
-  const sel = points.find((p) => p.id === selId) ?? null;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
-
-  useEffect(() => {
-    if (selId) document.getElementById(`pt-${selId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [selId]);
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const v = value.trim();
-    if (/^[\d.\s-]+$/.test(v)) {
-      if (digitsOnly(v).length === 8) onSearch({ cep: digitsOnly(v) });
-    } else if (v.length >= 5) onSearch({ cep: "", endereco: v });
-  };
-  const locate = () =>
-    navigator.geolocation?.getCurrentPosition(
-      (pos) => onSearch({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => toast.error("Não foi possível pegar sua localização."),
-      { timeout: 10000, maximumAge: 300000 },
-    );
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center bg-[rgba(15,39,64,0.5)] sm:p-7"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Escolha o ponto de retirada"
-        className="grid h-full w-full grid-rows-[auto_34vh_minmax(0,1fr)_auto] overflow-hidden bg-card shadow-[0_40px_90px_-30px_rgba(0,0,0,0.5)] sm:h-[min(680px,100%)] sm:w-[min(1080px,100%)] sm:rounded-[20px] md:grid-cols-[380px_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)_auto]"
-      >
-        <div className="col-span-full flex items-center gap-3 border-b border-border px-4 py-3.5 sm:px-[18px]">
-          <b className="hidden flex-1 text-base font-bold text-foreground md:block">Escolha o ponto de retirada</b>
-          <form
-            onSubmit={submit}
-            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-border px-2.5 text-muted-foreground focus-within:border-primary md:w-[260px] md:flex-none"
-          >
-            <Search className="h-4 w-4 shrink-0" />
-            <input
-              value={value}
-              onChange={(e) => setValue(/^[\d.\s-]*$/.test(e.target.value) ? maskCEP(e.target.value) : e.target.value)}
-              placeholder="CEP ou endereço com número"
-              aria-label="CEP ou endereço para buscar pontos"
-              className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground outline-none"
-            />
-            {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />}
-          </form>
-          <button
-            type="button"
-            onClick={locate}
-            aria-label="Usar minha localização"
-            title="Usar minha localização"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-border text-primary"
-          >
-            <LocateFixed className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-border text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <PickupMap
-          className="row-start-2 min-h-0 md:col-start-2 md:row-span-2 md:row-start-2"
-          points={points}
-          origin={search?.kind === "ok" ? search.origem : null}
-          selectedId={selId}
-          onSelect={setSelId}
-        />
-        <div className="row-start-3 min-h-0 overflow-auto border-t border-border md:col-start-1 md:row-start-2 md:border-r md:border-t-0">
-          {search?.kind === "ok" && points.length > 0 && (
-            <p className="sticky top-0 z-[1] border-b border-border bg-card px-5 py-2.5 text-[12px] font-bold text-muted-foreground">
-              {points.length} {points.length === 1 ? "ponto" : "pontos"} perto de você
-            </p>
-          )}
-          {points.map((p, i) => (
-            <div key={p.id} id={`pt-${p.id}`}>
-              <PickupRow point={p} n={i + 1} selected={p.id === selId} onClick={() => setSelId(p.id)} />
-            </div>
-          ))}
-          {!loading && search && (search.kind !== "ok" || points.length === 0) && (
-            <p className="px-5 py-6 text-center text-sm text-muted-foreground">
-              {search.kind === "cep_invalido"
-                ? "Não encontramos esse CEP ou endereço. Confira e tente de novo."
-                : search.kind === "indisponivel"
-                  ? "Não foi possível carregar os pontos agora. Tente de novo ou escolha Receber em casa."
-                  : "Nenhum ponto de retirada perto deste endereço."}
-            </p>
-          )}
-          {loading && !points.length && (
-            <p className="px-5 py-6 text-center text-sm text-muted-foreground">Procurando pontos…</p>
-          )}
-        </div>
-        <div className="row-start-4 border-t border-border px-4 py-3.5 sm:px-[18px] md:col-start-1 md:row-start-3 md:border-r">
-          <Button
-            type="button"
-            disabled={!sel}
-            onClick={() => sel && onConfirm(sel)}
-            className="h-[46px] w-full rounded-full text-sm font-bold shadow-none"
-          >
-            {sel ? `Retirar em ${sel.nome}` : "Escolha um ponto"}
-          </Button>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
-}
