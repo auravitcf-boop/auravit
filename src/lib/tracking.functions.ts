@@ -3,44 +3,121 @@ import { z } from "zod";
 import {
   normalizeOrderNumber,
   canHaveTracking,
-  parseSpx,
   parseSpxPoints,
+  fetchSpxEvents,
+  eventKey,
+  isDeliveredText,
+  maskWhatsapp,
   type PickupSearch,
   type TrackResult,
 } from "@/utils/tracking";
 
+type TrackRow = { id: string; status: string; delivery_type: string; tracking_code: string | null };
+
+/** Acha o pedido pelo número digitado (mesma regra da página). */
+async function findOrder(number: string): Promise<TrackRow | null> {
+  const n = normalizeOrderNumber(number);
+  if (!n) return null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row, error } = await supabaseAdmin.rpc("track_order_by_code", { _code: n });
+  if (error) console.error("track rpc", error.message);
+  return (row as TrackRow | null) ?? null;
+}
+
+/** Situação do aviso no WhatsApp deste pedido (null se a coluna ainda não existir ou não houver telefone). */
+async function whatsappInfo(id: string): Promise<{ on: boolean; phone: string; ultimo: string | null } | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .select("client_phone, whatsapp_rastreio, whatsapp_rastreio_ultimo")
+    .eq("id", id)
+    .maybeSingle();
+  if (error || !data) return null;
+  const d = data as any;
+  const phone = maskWhatsapp(String(d.client_phone ?? ""));
+  if (!phone) return null;
+  return { on: !!d.whatsapp_rastreio, phone, ultimo: d.whatsapp_rastreio_ultimo ?? null };
+}
+
+const codeOf = (id: string) => `#AV${String(id).slice(0, 6).toUpperCase()}`;
+
 export const trackOrder = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ number: z.string().max(40) }).parse(d))
   .handler(async ({ data }): Promise<TrackResult> => {
-    const n = normalizeOrderNumber(data.number);
-    if (!n) return { kind: "not_found" };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error } = await supabaseAdmin.rpc("track_order_by_code", { _code: n });
-    if (error) console.error("track rpc", error.message);
-    const r = row as any;
+    const r = await findOrder(data.number);
     if (!r) return { kind: "not_found" };
-    const code = `#AV${String(r.id).slice(0, 6).toUpperCase()}`;
+    const code = codeOf(r.id);
     if (!canHaveTracking(r.delivery_type)) return { kind: "motoboy", code, status: r.status };
-    if (!r.tracking_code) return { kind: "no_tracking", code, status: r.status };
+    const w = r.status === "cancelled" ? null : await whatsappInfo(r.id);
+    const wa = w ? { on: w.on, phone: w.phone } : null;
+    if (!r.tracking_code) return { kind: "no_tracking", code, status: r.status, wa };
     try {
-      const res = await fetch(
-        `https://spx.com.br/shipment/order/open/order/get_order_info?spx_tn=${encodeURIComponent(String(r.tracking_code).trim())}&language_code=pt`,
-        {
-          headers: { accept: "application/json", "user-agent": "Mozilla/5.0 Auravit" },
-          signal: AbortSignal.timeout(8000),
-        },
-      );
-      if (!res.ok) throw new Error(`SPX ${res.status}`);
-      const json = await res.json();
-      const { events, eta } = parseSpx(json);
-      if (!events.length) return { kind: "unavailable", code };
-      return { kind: "ok", code, current: events[0].description, events: events.slice(0, 40), eta };
+      const { events, eta } = await fetchSpxEvents(String(r.tracking_code));
+      if (!events.length) return { kind: "unavailable", code, wa };
+      return {
+        kind: "ok",
+        code,
+        current: events[0].description,
+        events: events.slice(0, 40),
+        eta,
+        status: r.status,
+        wa: isDeliveredText(events[0].description) ? null : wa,
+      };
     } catch (e) {
       console.error("spx", (e as Error).message);
-      return { kind: "unavailable", code };
+      return { kind: "unavailable", code, wa };
     }
   });
 
+/** Liga ou desliga o aviso de cada novidade da entrega no WhatsApp da cliente. */
+export const setTrackingWhatsapp = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ number: z.string().max(40), on: z.boolean() }).parse(d))
+  .handler(async ({ data }): Promise<{ ok: boolean; on?: boolean; error?: string }> => {
+    const r = await findOrder(data.number);
+    if (!r || !canHaveTracking(r.delivery_type) || r.status === "cancelled")
+      return { ok: false, error: "Pedido não encontrado." };
+    const w = await whatsappInfo(r.id);
+    if (!w) return { ok: false, error: "Não foi possível ativar agora." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const patch: Record<string, unknown> = { whatsapp_rastreio: data.on };
+    // Ao ligar, guarda a novidade atual para avisar só as próximas.
+    let atual: string | null = null;
+    if (data.on && r.tracking_code) {
+      try {
+        const { events } = await fetchSpxEvents(String(r.tracking_code));
+        if (events[0]) atual = eventKey(events[0]);
+      } catch {
+        /* sem rastreio agora: a primeira novidade será avisada */
+      }
+    }
+    if (data.on) patch.whatsapp_rastreio_ultimo = atual ?? w.ultimo ?? "";
+    const { error } = await supabaseAdmin
+      .from("orders")
+      .update(patch as any)
+      .eq("id", r.id);
+    if (error) {
+      console.error("wa rastreio", error.message);
+      return { ok: false, error: "Não foi possível salvar agora." };
+    }
+    // Confirmação no WhatsApp só na primeira vez que a cliente liga.
+    if (data.on && w.ultimo === null) {
+      try {
+        const { sendViaExtension } = await import("@/lib/whatsapp.server");
+        const { data: o } = await supabaseAdmin.from("orders").select("client_phone").eq("id", r.id).maybeSingle();
+        const phone = String((o as any)?.client_phone ?? "");
+        const code = codeOf(r.id);
+        await sendViaExtension(
+          null,
+          phone,
+          `✅ Pronto! Vamos avisar aqui cada novidade da entrega do pedido *${code}*.\n\nAcompanhe: auravit.site/r/${code.slice(1)}`,
+          "pedido",
+        );
+      } catch (e) {
+        console.error("wa confirmacao", (e as Error).message);
+      }
+    }
+    return { ok: true, on: data.on };
+  });
 const UA = { accept: "application/json", "user-agent": "Mozilla/5.0 Auravit" };
 
 /** Latitude e longitude do CEP (AwesomeAPI; se falhar, OpenStreetMap pela rua e cidade do ViaCEP). */
