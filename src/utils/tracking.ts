@@ -14,12 +14,54 @@ export function canHaveTracking(deliveryType: string | null | undefined): boolea
 }
 
 export type TrackEvent = { at: string | null; description: string; city: string | null };
+/** Aviso das atualizações no WhatsApp: ligado ou não, e o número da cliente mascarado. null = indisponível. */
+export type TrackWhatsapp = { on: boolean; phone: string } | null;
 export type TrackResult =
   | { kind: "not_found" }
   | { kind: "motoboy"; code: string; status: string }
-  | { kind: "no_tracking"; code: string; status: string }
-  | { kind: "unavailable"; code: string }
-  | { kind: "ok"; code: string; current: string; events: TrackEvent[]; eta: string | null };
+  | { kind: "no_tracking"; code: string; status: string; wa?: TrackWhatsapp }
+  | { kind: "unavailable"; code: string; wa?: TrackWhatsapp }
+  | {
+      kind: "ok";
+      code: string;
+      current: string;
+      events: TrackEvent[];
+      eta: string | null;
+      status?: string;
+      wa?: TrackWhatsapp;
+    };
+
+/** Busca e limpa o rastreio da SPX (usado na página e no aviso pelo WhatsApp). */
+export async function fetchSpxEvents(trackingCode: string): Promise<{ events: TrackEvent[]; eta: string | null }> {
+  const res = await fetch(
+    `https://spx.com.br/shipment/order/open/order/get_order_info?spx_tn=${encodeURIComponent(trackingCode.trim())}&language_code=pt`,
+    { headers: { accept: "application/json", "user-agent": "Mozilla/5.0 Auravit" }, signal: AbortSignal.timeout(8000) },
+  );
+  if (!res.ok) throw new Error(`SPX ${res.status}`);
+  return parseSpx(await res.json());
+}
+
+/** Identifica um evento para não avisar duas vezes a mesma novidade. */
+export const eventKey = (e: TrackEvent) => `${e.at ?? ""}|${e.description}`.slice(0, 300);
+
+/** O evento diz que o pedido foi entregue? */
+export const isDeliveredText = (s: string) => /(^|\b(foi|pedido|pacote) )entregue\b/.test(plain(s));
+
+/** Etapa do pedido na barra: 0 confirmado, 1 enviado, 2 em trânsito, 3 entregue. */
+export function trackStage(r: TrackResult): number {
+  if (r.kind === "no_tracking") return 0;
+  if (r.kind === "unavailable") return 1;
+  if (r.kind !== "ok") return 0;
+  if (r.status === "delivered" || isDeliveredText(r.current)) return 3;
+  return r.events.length > 1 ? 2 : 1;
+}
+
+/** "(21) •••••-5432": mostra só o DDD e o fim do número. */
+export function maskWhatsapp(phone: string): string {
+  const d = phone.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  if (d.length < 10) return "";
+  return `(${d.slice(0, 2)}) •••••-${d.slice(-4)}`;
+}
 
 const toIso = (v: unknown): string | null => {
   if (v == null || v === "") return null;
