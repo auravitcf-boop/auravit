@@ -345,8 +345,21 @@ export function DashboardTab() {
 
   const recent = [...monthOrders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
 
+  const revTrend = trendPct(revenue, prevRevenue);
+  const profitTrend = trendPct(profit, prevProfit);
+  const countTrend = trendPct(monthOrders.length, prevOrders.length);
+  const figures: { label: string; value: string; trend?: number | null; tone?: string }[] = [
+    { label: "Receita bruta", value: brl(revenue), trend: revTrend },
+    { label: "Lucro entregue", value: brl(profit), trend: profitTrend, tone: "text-success" },
+    { label: "Pedidos", value: String(monthOrders.length), trend: countTrend },
+    { label: "Ticket médio", value: brl(ticket) },
+    { label: "Clientes únicos", value: String(uniqueClients) },
+    { label: "Produtos vendidos", value: String(unitsSold) },
+    { label: "Clientes novos", value: String(newClients) },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex justify-end">
         <Select value={selKey} onValueChange={setSelKey}>
           <SelectTrigger className="h-10 w-auto min-w-[180px] gap-3 rounded-full border-border bg-card px-4 text-sm font-medium text-foreground">
@@ -362,154 +375,112 @@ export function DashboardTab() {
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0 space-y-6">
-          <section className="grid gap-4 md:grid-cols-3">
-            <Kpi
-              icon={TrendingUp}
-              label="Receita bruta"
-              value={brl(revenue)}
-              trend={trendPct(revenue, prevRevenue)}
-              spark={revDaily}
-            />
-            <Kpi
-              icon={Wallet}
-              label="Lucro entregue"
-              value={brl(profit)}
-              trend={trendPct(profit, prevProfit)}
-              spark={profitDaily}
-            />
-            <Kpi
-              icon={ShoppingCart}
-              label="Pedidos do mês"
-              value={String(monthOrders.length)}
-              trend={trendPct(monthOrders.length, prevOrders.length)}
-              spark={countDaily}
-            />
-          </section>
 
-          <div className="xl:hidden">
-            <AttentionCard alerts={alerts} />
-          </div>
-
-          <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <div className="mb-4 flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-bold text-foreground">Receita por dia</h2>
-              <span className="num text-sm text-muted-foreground">
-                Total no mês <b className="text-foreground">{brl(revenue)}</b>
-              </span>
-            </div>
-            <AreaChart values={revDaily} />
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat icon={Receipt} label="Ticket médio" value={brl(ticket)} />
-              <Stat icon={Users} label="Clientes únicos" value={String(uniqueClients)} />
-              <Stat icon={Package} label="Produtos vendidos" value={String(unitsSold)} />
-              <Stat icon={UserPlus} label="Novos clientes" value={String(newClients)} />
-            </div>
-          </section>
-        </div>
-
-        <aside className="min-w-0 space-y-6">
-          <div className="hidden xl:block">
-            <AttentionCard alerts={alerts} />
-          </div>
-
-          <section className="rounded-2xl border border-border bg-card p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-foreground">Últimos pedidos</h3>
-              <Link
-                to="/admin/pedidos"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+      <section className="flex flex-wrap gap-x-8 gap-y-4 rounded-2xl border border-border bg-card px-5 py-4">
+        {figures.map((f) => (
+          <div key={f.label} className="min-w-[120px]">
+            <p className="text-xs text-muted-foreground">{f.label}</p>
+            <p className={cn("num text-xl font-bold tracking-tight text-foreground", f.tone)}>{f.value}</p>
+            {f.trend != null && (
+              <p
+                className={cn(
+                  "num inline-flex items-center gap-0.5 text-[11px] font-semibold",
+                  f.trend >= 0 ? "text-success" : "text-destructive",
+                )}
               >
-                Ver todos <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            {recent.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido neste mês.</p>
-            ) : (
-              <>
-                <ul className="space-y-2 sm:hidden">
-                  {recent.map((o) => {
-                    const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
-                    const name = o.clientName.trim()
-                      ? o.clientName.split(/\s+/).slice(0, 2).join(" ")
-                      : "Aguardando cliente";
-                    return (
-                      <li key={o.id}>
-                        <button
-                          type="button"
-                          onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
-                          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-xl bg-secondary/30 p-3 text-left"
-                        >
-                          <span className="min-w-0 truncate text-sm font-semibold text-foreground">{name}</span>
-                          <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
-                          <span className="num min-w-0 truncate text-xs text-muted-foreground">
-                            #{o.id.slice(0, 4).toUpperCase()} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}
-                          </span>
-                          <span
-                            className={cn(
-                              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium",
-                              pill.cls,
-                            )}
-                          >
-                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                            {pill.label}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="hidden overflow-x-auto sm:block">
-                  <table className="w-full text-left text-[13px]">
-                    <thead>
-                      <tr className="text-xs text-muted-foreground">
-                        <th className="pb-3 font-medium">#Pedido</th>
-                        <th className="pb-3 font-medium">Cliente</th>
-                        <th className="pb-3 font-medium">Data</th>
-                        <th className="pb-3 font-medium">Status</th>
-                        <th className="pb-3 text-right font-medium">Valor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recent.map((o) => {
-                        const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
-                        const go = () => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } });
-                        return (
-                          <tr key={o.id} onClick={go} className="cursor-pointer transition hover:bg-secondary/40">
-                            <td className="num py-2.5 pr-2 font-bold text-foreground">
-                              #{o.id.slice(0, 4).toUpperCase()}
-                            </td>
-                            <td className="max-w-[110px] truncate py-2.5 pr-2 text-foreground">
-                              {o.clientName.trim()
-                                ? o.clientName.split(/\s+/).slice(0, 2).join(" ")
-                                : `#${o.id.slice(0, 8).toUpperCase()}`}
-                            </td>
-                            <td className="num py-2.5 pr-2 text-muted-foreground">
-                              {new Date(o.createdAt).toLocaleDateString("pt-BR")}
-                            </td>
-                            <td className="py-2.5 pr-2">
-                              <span
-                                className={cn(
-                                  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium",
-                                  pill.cls,
-                                )}
-                              >
-                                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                                {pill.label}
-                              </span>
-                            </td>
-                            <td className="num whitespace-nowrap py-2.5 text-right text-foreground">{brl(o.total)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
+                {f.trend >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                {f.trend >= 0 ? "+" : ""}
+                {f.trend}% <span className="ml-0.5 font-normal text-muted-foreground">vs. mês anterior</span>
+              </p>
             )}
-          </section>
-        </aside>
+          </div>
+        ))}
+      </section>
+
+      {alerts.length === 0 ? (
+        <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+          <Sparkles className="h-4 w-4 text-success" /> Tudo em dia, nenhuma pendência agora.
+        </p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {alerts.map((a) => (
+            <Link
+              key={a.title}
+              to={a.to as any}
+              className="flex min-w-0 items-center gap-3 rounded-2xl border border-warning/30 bg-warning/10 px-4 py-2.5 transition hover:bg-warning/15"
+            >
+              <a.icon className="h-4 w-4 shrink-0 text-warning" />
+              <span className="min-w-0">
+                <span className="text-sm font-semibold text-foreground">{a.title}</span>
+                <span className="ml-2 hidden truncate text-xs text-muted-foreground sm:inline">{a.desc}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-bold text-foreground">Receita por dia</h2>
+            <span className="num text-sm text-muted-foreground">
+              Total no mês <b className="text-foreground">{brl(revenue)}</b>
+            </span>
+          </div>
+          <AreaChart values={revDaily} />
+        </section>
+
+        <section className="min-w-0 rounded-2xl border border-border bg-card">
+          <div className="flex items-center justify-between px-5 pb-2 pt-4">
+            <h3 className="text-lg font-bold text-foreground">Últimos pedidos</h3>
+            <Link
+              to="/admin/pedidos"
+              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+            >
+              Ver todos <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          {recent.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido neste mês.</p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {recent.map((o) => {
+                const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
+                const name = o.clientName.trim()
+                  ? o.clientName.split(/\s+/).slice(0, 2).join(" ")
+                  : "Aguardando cliente";
+                return (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
+                      className="flex w-full items-center gap-3 px-5 py-3 text-left transition hover:bg-secondary/40"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
+                        <span className="num block text-xs text-muted-foreground">
+                          #{o.id.slice(0, 4).toUpperCase()} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          "inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold",
+                          pill.cls,
+                        )}
+                      >
+                        {pill.label}
+                      </span>
+                      <span className="num w-[86px] shrink-0 text-right text-sm font-bold text-foreground">
+                        {brl(o.total)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );

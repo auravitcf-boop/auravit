@@ -249,7 +249,8 @@ export function CategoriesTab() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+      {/* Categorias e marcas lado a lado (layout A, escolhido em 21/11/2026). */}
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         {/* ---------- Árvore de categorias ---------- */}
         <div className="surface overflow-hidden !bg-card !border-border !rounded-xl shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
@@ -263,9 +264,9 @@ export function CategoriesTab() {
                 setCreating(true);
                 setNewName("");
               }}
-              className="h-9 shrink-0 rounded-md border-none bg-primary px-4 font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90"
+              className="h-9 shrink-0 rounded-full border-none bg-primary px-4 font-bold text-primary-foreground transition-all hover:bg-primary/90"
             >
-              <FolderPlus className="mr-1.5 h-4 w-4" /> Nova categoria
+              <FolderPlus className="mr-1.5 h-4 w-4" /> Nova
             </Button>
           </div>
 
@@ -321,7 +322,8 @@ export function CategoriesTab() {
                       <div className="min-w-0 cursor-pointer" onClick={() => toggleExpand(r.name)}>
                         <div className="truncate text-sm font-semibold text-foreground">{r.name}</div>
                         <div className="num mt-0.5 text-[11px] text-muted-foreground">
-                          {r.count} {r.count === 1 ? "produto" : "produtos"}
+                          {r.count} {r.count === 1 ? "produto" : "produtos"} · {subList.length}{" "}
+                          {subList.length === 1 ? "subcategoria" : "subcategorias"}
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-0.5">
@@ -418,38 +420,14 @@ export function CategoriesTab() {
           )}
         </div>
 
-        {/* ---------- Marcas + Resumo ---------- */}
-        <div className="space-y-6">
-          <BrandsPanel
-            brands={brands}
-            products={products}
-            onCreate={(n) => brandMut.create.mutateAsync(n)}
-            onRename={(o, n) => brandMut.rename.mutateAsync({ oldName: o, newName: n })}
-            onRemove={(n) => brandMut.remove.mutateAsync(n)}
-          />
-          <div className="surface !rounded-xl !border-border !bg-card p-5 shadow-sm">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-primary" />
-              <span className="text-sm font-semibold text-foreground">Resumo</span>
-            </div>
-            <dl className="mt-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-xs text-muted-foreground">Total de categorias</dt>
-                <dd className="num text-sm font-bold text-foreground">{rows.length}</dd>
-              </div>
-              <div className="h-px bg-border/30" />
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-xs text-muted-foreground">Subcategorias</dt>
-                <dd className="num text-sm font-bold text-foreground">{totalSubs}</dd>
-              </div>
-              <div className="h-px bg-border/30" />
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-xs text-muted-foreground">Produtos</dt>
-                <dd className="num text-sm font-bold text-foreground">{products.length}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
+        {/* ---------- Marcas ---------- */}
+        <BrandsPanel
+          brands={brands}
+          products={products}
+          onCreate={(n) => brandMut.create.mutateAsync(n)}
+          onRename={(o, n) => brandMut.rename.mutateAsync({ oldName: o, newName: n })}
+          onRemove={(n) => brandMut.remove.mutateAsync(n)}
+        />
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
@@ -687,15 +665,15 @@ function BrandsPanel({
             setCreating(true);
             setNewName("");
           }}
-          className="h-8 bg-primary hover:bg-primary/90 text-white font-bold px-4 shadow-lg rounded-md transition-all border-none"
+          className="h-9 rounded-full border-none bg-primary px-4 font-bold text-primary-foreground transition-all hover:bg-primary/90"
         >
-          <Plus className="mr-1 h-3.5 w-3.5" /> Nova marca
+          <Plus className="mr-1.5 h-4 w-4" /> Nova
         </Button>
       </div>
       {rows.length === 0 ? (
         <div className="p-6 text-center text-xs text-muted-foreground">Nenhuma marca cadastrada.</div>
       ) : (
-        <ul className="max-h-[420px] divide-y divide-border/20 overflow-y-auto">
+        <ul className="max-h-[560px] divide-y divide-border/20 overflow-y-auto">
           {rows.map((r) => (
             <li
               key={r.name}

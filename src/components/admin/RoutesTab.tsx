@@ -23,6 +23,7 @@ import {
   UserCog,
   X,
   Bike,
+  MessageCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brl, digitsOnly } from "@/utils/format";
+import { brl, digitsOnly, waLink } from "@/utils/format";
 import { PAYMENT_LABELS, type Order, type PaymentMethod } from "@/types";
 import { useDeliverers, useDelivererMutations, useOrders, useClients } from "@/hooks/useDb";
 import { useRoutes, useRouteMutations } from "@/hooks/useRoutes";
@@ -775,129 +776,115 @@ export function RoutesTab() {
           <h2 className="font-display text-xl font-bold text-foreground">
             Entregadores e rotas ({activeRoutes.length})
           </h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {/* Rota em lista numerada (layout A, escolhido em 21/11/2026): as paradas aparecem em ordem, já abertas. */}
+          <div className="space-y-4">
             {activeRoutes.map((r) => {
               const total = r.stops.filter((x) => !x.done).reduce((acc, x) => acc + x.amount, 0);
               const doneN = r.stops.filter((x) => x.done).length;
-              const pct = r.stops.length ? Math.round((doneN / r.stops.length) * 100) : 0;
-              const open = expanded === r.id;
               const finished = r.status === "completed";
               const phone = deliverers.find((d) => d.id === (r as any).delivererId)?.phone;
               return (
-                <div
-                  key={r.id}
-                  className={cn(
-                    "glass-surface flex flex-col gap-4 rounded-[24px] p-5",
-                    open && "md:col-span-2 xl:col-span-3",
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary font-display text-base font-bold text-foreground">
-                        {initialsOf(r.delivererName)}
-                        {r.released && !finished && (
-                          <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-card bg-success" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-display text-lg font-bold text-foreground">
-                          {r.delivererName ?? "Sem entregador"}
-                        </p>
-                        <p className="num truncate text-sm text-muted-foreground">
-                          {phone ?? new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/60 px-3 py-1 text-xs font-semibold text-foreground">
-                      <span
-                        className={cn(
-                          "h-2 w-2 rounded-full",
-                          finished ? "bg-primary" : r.released ? "bg-success" : "bg-warning",
-                        )}
-                      />
-                      {finished ? "Concluída" : r.released ? "Em rota" : "Montando"}
+                <div key={r.id} className="glass-surface overflow-hidden rounded-[24px]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-4">
+                    <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold text-foreground">
+                      {initialsOf(r.delivererName)}
+                      {r.released && !finished && (
+                        <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-success" />
+                      )}
                     </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(open ? null : r.id)}
-                    className="flex items-center gap-3 rounded-2xl bg-secondary/40 p-3 text-left transition hover:bg-secondary/70"
-                  >
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/15 text-primary">
-                      <MapPin className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs text-muted-foreground">
-                        Rota atual · {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
-                      </span>
-                      <span className="block truncate font-semibold text-foreground">{r.name}</span>
-                    </span>
-                    <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition", open && "rotate-90")} />
-                  </button>
-                  <div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold text-foreground">
-                        {doneN} de {r.stops.length} entregues
-                      </span>
-                      <span className="num text-muted-foreground">{pct}%</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-display text-base font-bold text-foreground">
+                        {r.name} · {r.delivererName ?? "Sem entregador"}
+                      </p>
+                      <p className="num truncate text-xs text-muted-foreground">
+                        {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
+                        {phone ? ` · ${phone}` : ""}
+                        {total > 0 ? ` · falta receber ${brl(total)}` : ""}
+                      </p>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-                    </div>
-                    <p className="num mt-2 text-xs text-muted-foreground">A receber {brl(total)}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      variant="outline"
-                      className="h-11 rounded-xl border-border"
-                      onClick={() => {
-                        navigator.clipboard.writeText(buildRouteLink(r));
-                        toast.success("Link da rota copiado!");
-                      }}
+                    <span
+                      className={cn(
+                        "num shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
+                        finished || (r.stops.length > 0 && doneN === r.stops.length)
+                          ? "bg-success/15 text-success"
+                          : r.released
+                            ? "bg-primary/15 text-primary"
+                            : "bg-warning/15 text-warning",
+                      )}
                     >
-                      <Link2 className="mr-2 h-4 w-4" /> Copiar link
-                    </Button>
-                    <Button className="h-11 rounded-xl font-bold" onClick={() => setExpanded(open ? null : r.id)}>
-                      <Send className="mr-2 h-4 w-4" /> {open ? "Fechar rota" : "Abrir rota"}
-                    </Button>
+                      {finished ? "Concluída" : r.released ? `${doneN} de ${r.stops.length} entregues` : "Montando"}
+                    </span>
                   </div>
-                  <div className="border-t border-border/50 pt-3">{routeActions(r, open)}</div>
-                  {open && (
-                    <div className="space-y-3">
-                      {r.stops.map((x, i) => (
-                        <StopCard
-                          key={x.id}
-                          index={i}
-                          clientName={x.clientName}
-                          whatsapp={x.whatsapp}
-                          address={x.address}
-                          amount={x.amount}
-                          paymentMethod={x.paymentMethod}
-                          done={x.done}
-                          onToggleDone={() => stopDone.mutate({ id: x.id, done: !x.done })}
-                        />
-                      ))}
-                    </div>
+                  {r.stops.length > 0 && (
+                    <ol className="divide-y divide-border/50 border-t border-border/50">
+                      {r.stops.map((x, i) => {
+                        const wa = waLink(x.whatsapp);
+                        return (
+                          <li key={x.id} className="flex items-center gap-3 px-5 py-3">
+                            <span
+                              className={cn(
+                                "grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold",
+                                x.done ? "bg-success text-background" : "bg-secondary text-foreground",
+                              )}
+                            >
+                              {x.done ? <Check className="h-4 w-4" /> : i + 1}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span
+                                className={cn(
+                                  "block truncate text-sm font-semibold",
+                                  x.done ? "text-muted-foreground" : "text-foreground",
+                                )}
+                              >
+                                {x.clientName}
+                              </span>
+                              <span className="block truncate text-xs text-muted-foreground">
+                                {x.address || "Sem endereço"}
+                              </span>
+                            </span>
+                            {x.amount > 0 && !x.done && (
+                              <span className="num hidden shrink-0 text-sm font-semibold text-foreground sm:block">
+                                {brl(x.amount)}
+                                {x.paymentMethod && (
+                                  <span className="ml-1 text-xs font-normal text-muted-foreground">
+                                    {PAYMENT_LABELS[x.paymentMethod] ?? x.paymentMethod}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                            {wa && (
+                              <a
+                                href={wa}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="WhatsApp"
+                                title="WhatsApp"
+                                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-success transition hover:bg-success/10"
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => stopDone.mutate({ id: x.id, done: !x.done })}
+                              className={cn(
+                                "h-8 shrink-0 rounded-lg px-3 text-xs font-semibold transition",
+                                x.done
+                                  ? "bg-success/15 text-success hover:bg-success/25"
+                                  : "border border-border text-foreground hover:bg-secondary",
+                              )}
+                            >
+                              {x.done ? "Entregue" : "Marcar entregue"}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
                   )}
+                  <div className="border-t border-border/50 px-5 py-3">{routeActions(r, true)}</div>
                 </div>
               );
             })}
-            <button
-              type="button"
-              onClick={openNew}
-              className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-[24px] border-2 border-dashed border-border/70 p-6 text-center transition hover:border-primary/60"
-            >
-              <Truck className="h-14 w-14 text-muted-foreground" />
-              <p className="font-display text-lg font-bold text-foreground">
-                {activeRoutes.length ? "Nova rota" : "Nenhuma rota hoje"}
-              </p>
-              <p className="max-w-xs text-sm text-muted-foreground">
-                Crie uma nova rota para um entregador e comece a distribuir as entregas.
-              </p>
-              <span className="mt-2 inline-flex items-center gap-2 rounded-xl border border-dashed border-primary/60 px-6 py-2.5 text-sm font-semibold text-primary">
-                <Plus className="h-4 w-4" /> Criar nova rota
-              </span>
-            </button>
           </div>
         </section>
       )}

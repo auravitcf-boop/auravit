@@ -53,6 +53,10 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
   );
 }
 
+/** Colunas da lista de pedidos em linhas (desktop): pedido, cliente, produtos, etapa, valor, ações. */
+export const ORDER_ROW_GRID =
+  "lg:grid-cols-[110px_minmax(0,1.3fr)_minmax(0,1.2fr)_150px_110px_112px] lg:items-center lg:gap-4";
+
 export function MonthFolder({
   monthKey,
   label,
@@ -93,8 +97,21 @@ export function MonthFolder({
         </div>
       </button>
       {open && (
-        <div className="grid grid-cols-1 gap-3 border-t border-border/60 p-3 sm:p-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
-          {orders.map((o) => renderCard(o))}
+        <div className="border-t border-border/60">
+          <div
+            className={cn(
+              ORDER_ROW_GRID,
+              "hidden border-b border-border/60 px-5 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground lg:grid",
+            )}
+          >
+            <span>Pedido</span>
+            <span>Cliente</span>
+            <span>Produtos</span>
+            <span>Etapa</span>
+            <span className="text-right">Valor</span>
+            <span />
+          </div>
+          <div className="divide-y divide-border/50 [&>*]:min-w-0">{orders.map((o) => renderCard(o))}</div>
         </div>
       )}
     </div>
