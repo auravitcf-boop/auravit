@@ -27,8 +27,6 @@ import { brl } from "@/utils/format";
 import { DEFAULT_INSTALLMENT_FOOTER, buildInstallmentMessage, calculateCreditCharge } from "@/utils/payment-fees";
 
 const INSTALLMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-/** Parcelas que os clientes mais pedem; ficam destacadas na tabela. */
-const POPULAR = [1, 3, 6, 10, 12];
 
 function parseCurrency(value: string) {
   const sanitized = value.replace(/[^\d,.]/g, "");
@@ -112,16 +110,6 @@ export function FeeCalculatorTab() {
     }
   };
 
-  const copyOne = async (n: number, per: number, total: number) => {
-    const text = n > 1 ? `${n}x de ${brl(per)} no cartão (total ${brl(total)})` : `${brl(total)} no cartão à vista`;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(`${n}x copiado.`);
-    } catch {
-      toast.error("Falha ao copiar. Tente novamente.");
-    }
-  };
-
   const status = isLoading ? "loading" : isError ? "error" : !hasValue ? "empty" : "ready";
 
   return (
@@ -166,7 +154,7 @@ export function FeeCalculatorTab() {
                 onClick={() => void handleCopy()}
                 className="h-12 flex-1 gap-2 rounded-2xl bg-primary-foreground/15 text-base font-semibold text-primary-foreground hover:bg-primary-foreground/25"
               >
-                <ClipboardCopy className="h-5 w-5" /> Copiar todas
+                <ClipboardCopy className="h-5 w-5" /> Copiar mensagem
               </Button>
               <Dialog open={msgOpen} onOpenChange={setMsgOpen}>
                 <Tooltip>
@@ -244,8 +232,7 @@ export function FeeCalculatorTab() {
               </Dialog>
             </div>
             <p className="mt-3 text-xs text-primary-foreground/80">
-              “Copiar todas” copia as 12 parcelas prontas para o WhatsApp. Para mandar só uma, use o botão de copiar da
-              linha.
+              “Copiar mensagem” copia as parcelas prontas para colar no WhatsApp.
             </p>
           </div>
         </section>
@@ -282,23 +269,12 @@ export function FeeCalculatorTab() {
                     <th className="px-3 py-3 font-medium">Valor da parcela</th>
                     <th className="px-3 py-3 font-medium">Total a cobrar</th>
                     <th className="px-3 py-3 text-right font-medium">Taxa %</th>
-                    <th className="w-10 px-2 py-3" aria-label="Copiar" />
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr
-                      key={r.n}
-                      className={`border-b border-border/60 last:border-0 ${POPULAR.includes(r.n) ? "bg-primary/[0.07]" : ""}`}
-                    >
-                      <td className="px-3 py-3 font-bold text-foreground">
-                        {r.n}x
-                        {POPULAR.includes(r.n) && (
-                          <span className="ml-1.5 align-middle text-[10px] font-semibold text-primary">
-                            mais pedida
-                          </span>
-                        )}
-                      </td>
+                    <tr key={r.n} className="border-b border-border/60 last:border-0">
+                      <td className="px-3 py-3 font-bold text-foreground">{r.n}x</td>
                       {r.isValid ? (
                         <>
                           <td className="num px-3 py-3 text-foreground">
@@ -313,19 +289,6 @@ export function FeeCalculatorTab() {
                       )}
                       <td className="num px-3 py-3 text-right text-muted-foreground">
                         {r.fee.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}%
-                      </td>
-                      <td className="px-2 py-2 text-right">
-                        {r.isValid && (
-                          <button
-                            type="button"
-                            title={`Copiar ${r.n}x`}
-                            aria-label={`Copiar ${r.n}x`}
-                            onClick={() => void copyOne(r.n, r.n > 1 ? r.perInstallment : r.charge, r.charge)}
-                            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-                          >
-                            <ClipboardCopy className="h-4 w-4" />
-                          </button>
-                        )}
                       </td>
                     </tr>
                   ))}

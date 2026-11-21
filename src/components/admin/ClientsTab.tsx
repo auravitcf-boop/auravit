@@ -233,7 +233,7 @@ export function ClientsTab() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <DuplicateClientsDialog open={dupOpen} onClose={() => setDupOpen(false)} groups={dupGroups} />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative w-full lg:max-w-sm">
@@ -283,7 +283,7 @@ export function ClientsTab() {
               </span>
             </button>
           )}
-          <Button onClick={openNew} className="h-10 rounded-full px-6 font-bold">
+          <Button onClick={openNew} className="h-10 rounded-xl px-5 font-bold">
             <Plus className="mr-2 h-4 w-4" /> Novo cliente
           </Button>
         </div>
@@ -307,14 +307,13 @@ export function ClientsTab() {
                   [
                     ["name", "Cliente", ""],
                     ["city", "Cidade", "hidden xl:table-cell"],
-                    ["status", "Situação", "hidden sm:table-cell"],
                     ["count", "Pedidos", "text-right"],
                     ["total", "Gasto", "text-right"],
                     ["last", "Último pedido", "hidden md:table-cell whitespace-nowrap"],
                   ] as const
                 ).map(([key, label, cls]) => (
                   <th key={key} className={cn("px-4 py-3", cls)}>
-                    {key === "city" || key === "status" ? (
+                    {key === "city" ? (
                       label
                     ) : (
                       <button
@@ -346,14 +345,6 @@ export function ClientsTab() {
                   .map((p) => p[0]?.toUpperCase() ?? "")
                   .join("");
                 const wa = waLink(c.whatsapp);
-                const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
-                const situation = st.count
-                  ? st.last < cutoff90
-                    ? { label: "Sumido", cls: "bg-warning/15 text-warning" }
-                    : { label: "Ativo", cls: "bg-success/15 text-success" }
-                  : (c as any).createdAt >= monthStart
-                    ? { label: "Novo", cls: "bg-primary/15 text-primary" }
-                    : { label: "Sem compra", cls: "bg-secondary text-muted-foreground" };
                 return (
                   <tr
                     key={c.id}
@@ -375,16 +366,6 @@ export function ClientsTab() {
                       </div>
                     </td>
                     <td className="hidden whitespace-nowrap px-4 py-2.5 text-muted-foreground xl:table-cell">{city}</td>
-                    <td className="hidden px-4 py-2.5 sm:table-cell">
-                      <span
-                        className={cn(
-                          "whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold",
-                          situation.cls,
-                        )}
-                      >
-                        {situation.label}
-                      </span>
-                    </td>
                     <td className="num px-4 py-2.5 text-right text-foreground">{st.count}</td>
                     <td className="num whitespace-nowrap px-4 py-2.5 text-right font-semibold text-foreground">
                       {brl(st.total)}
@@ -406,10 +387,9 @@ export function ClientsTab() {
                             rel="noreferrer"
                             aria-label="WhatsApp"
                             title="WhatsApp"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-success/15 px-2.5 text-xs font-bold text-success transition hover:bg-success/25"
+                            className="grid h-8 w-8 place-items-center rounded-full text-success transition hover:bg-success/10"
                           >
-                            <Phone className="h-3.5 w-3.5" />
-                            <span className="hidden md:inline">WhatsApp</span>
+                            <Phone className="h-4 w-4" />
                           </a>
                         )}
                         <Popover>

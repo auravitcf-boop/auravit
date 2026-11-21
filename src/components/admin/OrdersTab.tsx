@@ -106,7 +106,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
-import { MonthHero, MonthFolder, itemsSummary, ORDER_ROW_GRID } from "./orders/MonthViews";
+import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
 
 const STATUSES: OrderStatus[] = [
   "pending",
@@ -603,51 +603,68 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   defaultOpen={group.current}
                   renderCard={(o) => {
                     const s = itemsSummary(o);
-                    const statusPicker = (
-                      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                        <OrderStatusPicker
-                          orderId={o.id}
-                          status={o.status}
-                          trackingCode={o.trackingCode}
-                          orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                        />
-                      </div>
-                    );
-                    const sub = [o.deliveryCity, o.clientPhone ? maskPhone(o.clientPhone) : ""]
-                      .filter(Boolean)
-                      .join(" · ");
                     return (
                       <div
                         key={o.id}
                         onClick={() => openOrder(o)}
-                        className={cn(
-                          ORDER_ROW_GRID,
-                          "grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition hover:bg-secondary/40 sm:px-5",
-                        )}
+                        className="cursor-pointer rounded-2xl border border-border/60 bg-secondary/40 p-4 transition hover:border-primary/50"
                       >
-                        <span className="num col-span-2 text-[11px] font-semibold text-muted-foreground lg:col-span-1">
-                          {orderCode(o)}
-                          <span className="lg:block"> · </span>
-                          <span className="lg:hidden">{formatDate(o.createdAt)}</span>
-                          <span className="hidden lg:inline">{new Date(o.createdAt).toLocaleDateString("pt-BR")}</span>
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-bold text-foreground">
-                            {orderDisplayName(o)}
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                          <span className="num min-w-0 font-semibold">
+                            {orderCode(o)} · {formatDate(o.createdAt)}
                           </span>
-                          {sub && <span className="num block truncate text-xs text-muted-foreground">{sub}</span>}
-                        </span>
-                        <span className="hidden min-w-0 truncate text-xs text-muted-foreground lg:block">
-                          {s.qty} · {s.names || "—"}
-                        </span>
-                        <span className="justify-self-end lg:justify-self-start">{statusPicker}</span>
-                        <span className="num text-sm font-bold text-foreground lg:text-right">
-                          {brl(o.total)}
-                          <span className="ml-2 text-xs font-normal text-muted-foreground lg:hidden">
-                            {s.qty} {s.qty === 1 ? "produto" : "produtos"}
-                          </span>
-                        </span>
-                        <Actions o={o} />
+                          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                            <OrderStatusPicker
+                              orderId={o.id}
+                              status={o.status}
+                              trackingCode={o.trackingCode}
+                              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                            />
+                          </div>
+                        </div>
+                        <p className="mt-2 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
+                        {(o.clientPhone || o.deliveryCity) && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            {o.clientPhone &&
+                              (() => {
+                                const href = waLink(o.clientPhone);
+                                const cls =
+                                  "num inline-flex max-w-full items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold text-success";
+                                return href ? (
+                                  <a
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className={cn(cls, "hover:bg-success/20")}
+                                    title="Abrir no WhatsApp"
+                                  >
+                                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="truncate">{maskPhone(o.clientPhone)}</span>
+                                  </a>
+                                ) : (
+                                  <span className={cls}>
+                                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                                    {o.clientPhone}
+                                  </span>
+                                );
+                              })()}
+                            {o.deliveryCity && (
+                              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                                <span className="truncate">{o.deliveryCity}</span>
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        <p className="mt-2 truncate text-xs text-muted-foreground">
+                          {s.qty} {s.qty === 1 ? "produto" : "produtos"}
+                          {s.names ? ` · ${s.names}` : ""}
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                          <p className="num text-base font-bold text-foreground">{brl(o.total)}</p>
+                          <Actions o={o} />
+                        </div>
                       </div>
                     );
                   }}
@@ -1336,20 +1353,6 @@ function OrderFormDialog({
   };
 
   const isEdit = mode === "edit";
-  // Novo pedido passo a passo (layout A, escolhido em 21/11/2026): Produtos → Cliente → Entrega e pagamento.
-  // Ao editar, tudo continua aberto numa tela só.
-  const wizard = !isEdit;
-  const step = currentStep;
-  const show = (n: number) => !wizard || step === n;
-  const WIZ_STEPS = ["Produtos", "Cliente", "Entrega e pagamento"];
-  const itemCount = items.reduce((a, it) => a + it.quantity, 0);
-  const goNext = () => {
-    if (step === 0 && items.length === 0) {
-      toast.error("Escolha pelo menos um produto");
-      return;
-    }
-    setCurrentStep(Math.min(2, step + 1));
-  };
 
   return (
     <Dialog
@@ -1388,52 +1391,17 @@ function OrderFormDialog({
                 <DialogTitle className="font-display text-lg text-foreground sm:text-xl">
                   {isEdit ? "Editar pedido" : "Novo pedido"}
                 </DialogTitle>
-                {wizard ? (
-                  <ol className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
-                    {WIZ_STEPS.map((label, i) => (
-                      <li key={label} className="flex items-center gap-2">
-                        {i > 0 && <span className="text-muted-foreground/50">—</span>}
-                        <button
-                          type="button"
-                          onClick={() => (i <= step ? setCurrentStep(i) : goNext())}
-                          className={cn(
-                            "flex items-center gap-1.5 transition",
-                            i === step ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "grid h-6 w-6 place-items-center rounded-full text-[11px]",
-                              i < step
-                                ? "bg-primary/25 text-primary"
-                                : i === step
-                                  ? "bg-primary text-primary-foreground"
-                                  : "bg-secondary text-muted-foreground",
-                            )}
-                          >
-                            {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
-                          </span>
-                          {label}
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">Altere o que precisar e salve</p>
-                )}
+                <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+                  Selecione os produtos, informe o cliente e finalize o pedido
+                </p>
               </div>
             </div>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
-            <div
-              className={cn(
-                "mx-auto grid gap-6 text-foreground",
-                wizard && step < 2 ? "max-w-4xl" : "max-w-[1320px] lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start",
-              )}
-            >
+            <div className="mx-auto grid max-w-[1320px] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start text-foreground">
               <div className="min-w-0 space-y-8">
-                {show(0) && (
+                {
                   <div className="space-y-6 ">
                     <Section title="Produtos">
                       <ProductRowList
@@ -1446,9 +1414,9 @@ function OrderFormDialog({
                       />
                     </Section>
                   </div>
-                )}
+                }
 
-                {show(1) && (
+                {
                   <div className="space-y-6 ">
                     <Section title="Cliente">
                       {createViaLink && (
@@ -1547,635 +1515,603 @@ function OrderFormDialog({
                       </label>
                     )}
                   </div>
-                )}
+                }
 
-                {show(2) && (
-                  <div className="min-w-0 space-y-8">
-                    {
-                      <div className="min-w-0 space-y-6">
-                        <Section title="Entrega">
-                          <div className="space-y-6">
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                              <button
-                                type="button"
-                                onClick={() => setDeliveryType("motoboy")}
+                <div className="min-w-0 space-y-8">
+                  {
+                    <div className="min-w-0 space-y-6">
+                      <Section title="Entrega">
+                        <div className="space-y-6">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                            <button
+                              type="button"
+                              onClick={() => setDeliveryType("motoboy")}
+                              className={cn(
+                                "relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all",
+                                deliveryType === "motoboy"
+                                  ? "border-primary bg-primary/10"
+                                  : "border-border bg-card hover:bg-secondary",
+                              )}
+                            >
+                              {deliveryType === "motoboy" && (
+                                <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                                  <CheckCircle2 className="h-4 w-4" />
+                                </span>
+                              )}
+                              <Bike
                                 className={cn(
-                                  "relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all",
-                                  deliveryType === "motoboy"
-                                    ? "border-primary bg-primary/10"
-                                    : "border-border bg-card hover:bg-secondary",
+                                  "mb-2 h-8 w-8",
+                                  deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground",
                                 )}
-                              >
-                                {deliveryType === "motoboy" && (
-                                  <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  </span>
-                                )}
-                                <Bike
-                                  className={cn(
-                                    "mb-2 h-8 w-8",
-                                    deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground",
-                                  )}
-                                />
-                                <span className="text-base font-bold text-foreground">Motoboy</span>
-                                <span
-                                  className={cn(
-                                    "text-xs",
-                                    deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground",
-                                  )}
-                                >
-                                  Entrega no mesmo dia
-                                </span>
-                                <span className="mt-2 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
-                                  Mais rápido
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeliveryType("standard")}
+                              />
+                              <span className="text-base font-bold text-foreground">Motoboy</span>
+                              <span
                                 className={cn(
-                                  "relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all",
-                                  deliveryType === "standard"
-                                    ? "border-primary bg-primary/10"
-                                    : "border-border bg-card hover:bg-secondary",
+                                  "text-xs",
+                                  deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground",
                                 )}
                               >
-                                {deliveryType === "standard" && (
-                                  <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  </span>
-                                )}
-                                <Package
-                                  className={cn(
-                                    "mb-2 h-8 w-8",
-                                    deliveryType === "standard" ? "text-primary" : "text-muted-foreground",
-                                  )}
-                                />
-                                <span className="text-base font-bold text-foreground">Transportadora</span>
-                                <span
-                                  className={cn(
-                                    "text-xs",
-                                    deliveryType === "standard" ? "text-primary" : "text-muted-foreground",
-                                  )}
-                                >
-                                  Prazo conforme região
+                                Entrega no mesmo dia
+                              </span>
+                              <span className="mt-2 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                                Mais rápido
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeliveryType("standard")}
+                              className={cn(
+                                "relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all",
+                                deliveryType === "standard"
+                                  ? "border-primary bg-primary/10"
+                                  : "border-border bg-card hover:bg-secondary",
+                              )}
+                            >
+                              {deliveryType === "standard" && (
+                                <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                                  <CheckCircle2 className="h-4 w-4" />
                                 </span>
-                              </button>
-                            </div>
-
-                            {deliveryType === "standard" && (
-                              <div className="space-y-2">
-                                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                  Código de rastreio (opcional)
-                                </Label>
-                                <Input
-                                  value={trackingCode}
-                                  onChange={(e) => setTrackingCode(e.target.value.toUpperCase())}
-                                  placeholder="Ex.: BR123456789"
-                                  className="h-11"
-                                />
-                              </div>
-                            )}
-
-                            <div className="space-y-4 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-inner">
-                              <div className="flex items-center justify-between mb-2">
-                                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                  {deliveryType === "motoboy"
-                                    ? "Taxa de Entrega (Motoboy)"
-                                    : "Taxa de Envio (Transportadora)"}
-                                </Label>
-                                <span className="num text-xs font-bold text-foreground">{brl(deliveryFee)}</span>
-                              </div>
-                              <div className="flex gap-2">
-                                <Input
-                                  type="number"
-                                  value={deliveryFee || ""}
-                                  onChange={(e) => setDeliveryFee(Number(e.target.value))}
-                                  placeholder="R$ 0,00"
-                                  className="h-11 flex-1 border-border bg-secondary text-foreground rounded-lg focus:bg-secondary/80"
-                                />
-                                {deliveryType === "motoboy" && (
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="h-11 border-border bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
-                                    onClick={() => {
-                                      // Mesma regra do checkout: taxa do bairro na cidade, senão a taxa geral da cidade.
-                                      if (!city.trim()) return toast.error("Preencha a cidade para calcular");
-                                      const rule = findMotoboyRule();
-                                      if (!rule)
-                                        return toast.info(
-                                          `Sem taxa de motoboy cadastrada para ${city}. Taxa a consultar.`,
-                                        );
-                                      setDeliveryFee(rule.fee);
-                                      toast.success(`Taxa calculada: ${brl(rule.fee)}`);
-                                    }}
-                                  >
-                                    <MapPin className="h-4 w-4" />
-                                  </Button>
+                              )}
+                              <Package
+                                className={cn(
+                                  "mb-2 h-8 w-8",
+                                  deliveryType === "standard" ? "text-primary" : "text-muted-foreground",
                                 )}
-                              </div>
-                            </div>
-
-                            {!createViaLink && (
-                              <Fold
-                                title="Endereço de entrega"
-                                hint={
-                                  street
-                                    ? `${street}${number ? ", " + number : ""}${neighborhood ? " — " + neighborhood : ""}`
-                                    : "Normalmente o cliente preenche pelo link · clique para preencher"
-                                }
+                              />
+                              <span className="text-base font-bold text-foreground">Transportadora</span>
+                              <span
+                                className={cn(
+                                  "text-xs",
+                                  deliveryType === "standard" ? "text-primary" : "text-muted-foreground",
+                                )}
                               >
-                                <div className="space-y-4">
-                                  <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="space-y-2">
-                                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                        CEP
-                                      </Label>
-                                      <Input
-                                        value={cep}
-                                        onChange={(e) => {
-                                          const masked = maskCEP(e.target.value);
-                                          setCep(masked);
-                                          if (digitsOnly(masked).length === 8) {
-                                            // Auto-fetch CEP
-                                            fetch(`https://viacep.com.br/ws/${digitsOnly(masked)}/json/`)
-                                              .then((r) => r.json())
-                                              .then((j) => {
-                                                if (j.erro) return;
-                                                setStreet(j.logradouro || "");
-                                                setNeighborhood(j.bairro || "");
-                                                setCity(j.localidade || "");
-                                                setState(j.uf || "");
-                                              })
-                                              .catch(console.error);
-                                          }
-                                        }}
-                                        placeholder="00000-000"
-                                        className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
-                                      />
-                                    </div>
-                                    <div className="space-y-2">
-                                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                        Rua
-                                      </Label>
-                                      <Input
-                                        value={street}
-                                        onChange={(e) => setStreet(e.target.value)}
-                                        placeholder="Logradouro"
-                                        className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
-                                      />
-                                    </div>
+                                Prazo conforme região
+                              </span>
+                            </button>
+                          </div>
+
+                          {deliveryType === "standard" && (
+                            <div className="space-y-2">
+                              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Código de rastreio (opcional)
+                              </Label>
+                              <Input
+                                value={trackingCode}
+                                onChange={(e) => setTrackingCode(e.target.value.toUpperCase())}
+                                placeholder="Ex.: BR123456789"
+                                className="h-11"
+                              />
+                            </div>
+                          )}
+
+                          <div className="space-y-4 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-inner">
+                            <div className="flex items-center justify-between mb-2">
+                              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                {deliveryType === "motoboy"
+                                  ? "Taxa de Entrega (Motoboy)"
+                                  : "Taxa de Envio (Transportadora)"}
+                              </Label>
+                              <span className="num text-xs font-bold text-foreground">{brl(deliveryFee)}</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <Input
+                                type="number"
+                                value={deliveryFee || ""}
+                                onChange={(e) => setDeliveryFee(Number(e.target.value))}
+                                placeholder="R$ 0,00"
+                                className="h-11 flex-1 border-border bg-secondary text-foreground rounded-lg focus:bg-secondary/80"
+                              />
+                              {deliveryType === "motoboy" && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="h-11 border-border bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
+                                  onClick={() => {
+                                    // Mesma regra do checkout: taxa do bairro na cidade, senão a taxa geral da cidade.
+                                    if (!city.trim()) return toast.error("Preencha a cidade para calcular");
+                                    const rule = findMotoboyRule();
+                                    if (!rule)
+                                      return toast.info(
+                                        `Sem taxa de motoboy cadastrada para ${city}. Taxa a consultar.`,
+                                      );
+                                    setDeliveryFee(rule.fee);
+                                    toast.success(`Taxa calculada: ${brl(rule.fee)}`);
+                                  }}
+                                >
+                                  <MapPin className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+
+                          {!createViaLink && (
+                            <Fold
+                              title="Endereço de entrega"
+                              hint={
+                                street
+                                  ? `${street}${number ? ", " + number : ""}${neighborhood ? " — " + neighborhood : ""}`
+                                  : "Normalmente o cliente preenche pelo link · clique para preencher"
+                              }
+                            >
+                              <div className="space-y-4">
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                      CEP
+                                    </Label>
+                                    <Input
+                                      value={cep}
+                                      onChange={(e) => {
+                                        const masked = maskCEP(e.target.value);
+                                        setCep(masked);
+                                        if (digitsOnly(masked).length === 8) {
+                                          // Auto-fetch CEP
+                                          fetch(`https://viacep.com.br/ws/${digitsOnly(masked)}/json/`)
+                                            .then((r) => r.json())
+                                            .then((j) => {
+                                              if (j.erro) return;
+                                              setStreet(j.logradouro || "");
+                                              setNeighborhood(j.bairro || "");
+                                              setCity(j.localidade || "");
+                                              setState(j.uf || "");
+                                            })
+                                            .catch(console.error);
+                                        }
+                                      }}
+                                      placeholder="00000-000"
+                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                    />
                                   </div>
-                                  <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="space-y-2">
-                                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                        Número
-                                      </Label>
-                                      <Input
-                                        value={number}
-                                        onChange={(e) => setNumber(e.target.value)}
-                                        placeholder="123"
-                                        className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
-                                      />
-                                    </div>
-                                    <div className="space-y-2 sm:col-span-2">
-                                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                        Bairro
-                                      </Label>
-                                      <Input
-                                        value={neighborhood}
-                                        onChange={(e) => setNeighborhood(e.target.value)}
-                                        placeholder="Bairro"
-                                        className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
-                                      />
-                                    </div>
-                                  </div>
-                                  <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="space-y-2">
-                                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                        Complemento (opcional)
-                                      </Label>
-                                      <Input
-                                        value={complement}
-                                        onChange={(e) => setComplement(e.target.value)}
-                                        placeholder="Apto, bloco..."
-                                        className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
-                                      />
-                                    </div>
-                                    <div className="space-y-2">
-                                      <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                        Ponto de referência (opcional)
-                                      </Label>
-                                      <Input
-                                        value={reference}
-                                        onChange={(e) => setReference(e.target.value)}
-                                        placeholder="Próximo à praça, portão azul..."
-                                        className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
-                                      />
-                                    </div>
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                      Rua
+                                    </Label>
+                                    <Input
+                                      value={street}
+                                      onChange={(e) => setStreet(e.target.value)}
+                                      placeholder="Logradouro"
+                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                    />
                                   </div>
                                 </div>
-                              </Fold>
-                            )}
-                          </div>
-                        </Section>
+                                <div className="grid gap-4 sm:grid-cols-3">
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                      Número
+                                    </Label>
+                                    <Input
+                                      value={number}
+                                      onChange={(e) => setNumber(e.target.value)}
+                                      placeholder="123"
+                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                    />
+                                  </div>
+                                  <div className="space-y-2 sm:col-span-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                      Bairro
+                                    </Label>
+                                    <Input
+                                      value={neighborhood}
+                                      onChange={(e) => setNeighborhood(e.target.value)}
+                                      placeholder="Bairro"
+                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                    />
+                                  </div>
+                                </div>
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                      Complemento (opcional)
+                                    </Label>
+                                    <Input
+                                      value={complement}
+                                      onChange={(e) => setComplement(e.target.value)}
+                                      placeholder="Apto, bloco..."
+                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                    />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                      Ponto de referência (opcional)
+                                    </Label>
+                                    <Input
+                                      value={reference}
+                                      onChange={(e) => setReference(e.target.value)}
+                                      placeholder="Próximo à praça, portão azul..."
+                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </Fold>
+                          )}
+                        </div>
+                      </Section>
+                    </div>
+                  }
+                  <Fold
+                    title="Mais opções"
+                    hint={`Observações, status e data · ${ORDER_STATUS_LABEL[status]}${notes.trim() ? " · com observação" : ""}`}
+                    icon={LayoutList}
+                    solid
+                  >
+                    <div className="space-y-6">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Observações do Pedido
+                        </Label>
+                        <Textarea
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          placeholder="Adicione observações importantes sobre o pedido ou entrega..."
+                          className="h-24 bg-secondary border-border text-foreground transition-all focus:bg-secondary/80 resize-none"
+                        />
                       </div>
-                    }
-                    <Fold
-                      title="Mais opções"
-                      hint={`Observações, status e data · ${ORDER_STATUS_LABEL[status]}${notes.trim() ? " · com observação" : ""}`}
-                      icon={LayoutList}
-                      solid
-                    >
-                      <div className="space-y-6">
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
                           <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Observações do Pedido
+                            Status do Pedido
                           </Label>
-                          <Textarea
-                            value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
-                            placeholder="Adicione observações importantes sobre o pedido ou entrega..."
-                            className="h-24 bg-secondary border-border text-foreground transition-all focus:bg-secondary/80 resize-none"
+                          <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
+                            <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-popover ">
+                              {STATUSES.map((s) => (
+                                <SelectItem
+                                  key={s}
+                                  value={s}
+                                  className="text-xs rounded-lg focus:bg-secondary focus:text-foreground text-muted-foreground"
+                                >
+                                  {ORDER_STATUS_LABEL[s]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Data do Pedido
+                          </Label>
+                          <Input
+                            type="datetime-local"
+                            value={orderDate}
+                            onChange={(e) => setOrderDate(e.target.value)}
+                            className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                           />
                         </div>
-
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                              Status do Pedido
-                            </Label>
-                            <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                              <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent className="border-border bg-popover ">
-                                {STATUSES.map((s) => (
-                                  <SelectItem
-                                    key={s}
-                                    value={s}
-                                    className="text-xs rounded-lg focus:bg-secondary focus:text-foreground text-muted-foreground"
-                                  >
-                                    {ORDER_STATUS_LABEL[s]}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                      </div>
+                    </div>
+                  </Fold>
+                </div>
+              </div>
+              <aside className="min-w-0 lg:sticky lg:top-0">
+                <div className="min-w-0 space-y-5 rounded-[24px] bg-gradient-to-br from-primary to-primary/70 p-4 text-primary-foreground sm:p-5">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                    <h3 className="text-lg font-bold">Resumo do pedido</h3>
+                    {items.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setItems([])}
+                        className="flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Limpar tudo
+                      </button>
+                    )}
+                  </div>
+                  {items.length === 0 ? (
+                    <p className="rounded-xl bg-primary-foreground/10 py-6 text-center text-xs text-primary-foreground/75">
+                      Adicione produtos ao pedido.
+                    </p>
+                  ) : (
+                    <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar divide-y divide-primary-foreground/15">
+                      {items.map((it) => {
+                        const prod = products.find((x) => x.id === it.productId);
+                        return (
+                          <li key={it._key} className="flex items-center gap-3 py-2">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-foreground">
+                              {prod?.image ? (
+                                <img src={prod.image} alt="" className="h-full w-full object-contain" />
+                              ) : null}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold">{it.name}</span>
+                              <span className="num flex items-center gap-1 text-xs text-primary-foreground/75">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    it.quantity > 1
+                                      ? patch(it._key, { quantity: it.quantity - 1 })
+                                      : removeItem(it._key)
+                                  }
+                                  className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"
+                                >
+                                  <Minus className="h-3 w-3" />
+                                </button>
+                                <span className="w-4 text-center font-bold text-primary-foreground">{it.quantity}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => patch(it._key, { quantity: it.quantity + 1 })}
+                                  className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                                <span className="ml-1">× {brl(it.price)}</span>
+                              </span>
+                            </span>
+                            <span className="num text-sm font-bold">{brl(computeLineTotal(it))}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  <div className="space-y-1.5 border-t border-primary-foreground/20 pt-3 text-sm">
+                    <div className="flex justify-between text-primary-foreground/80">
+                      <span>Subtotal</span>
+                      <span className="num font-semibold text-primary-foreground">
+                        {brl(totals.subtotal + promoSavings(items))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-primary-foreground/80">
+                      <span>Frete ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
+                      <span className="num font-semibold text-primary-foreground">
+                        {coupon?.type === "free_shipping" ? "Grátis (cupom)" : brl(totals.deliveryFee)}
+                      </span>
+                    </div>
+                    {promoSavings(items) + totals.discountAmount > 0 && (
+                      <div className="flex justify-between text-primary-foreground/80">
+                        <span>Desconto</span>
+                        <span className="num font-semibold text-primary-foreground">
+                          -{brl(promoSavings(items) + totals.discountAmount)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1 border-t border-primary-foreground/20 pt-3 sm:flex-row sm:items-end sm:justify-between">
+                    <span className="text-sm font-semibold">Total do pedido</span>
+                    <span className="num text-3xl font-extrabold">{brl(totals.total)}</span>
+                  </div>
+                  <div className="space-y-3 border-t border-primary-foreground/20 pt-4">
+                    <h4 className="text-sm font-bold">Forma de pagamento</h4>
+                    {!createViaLink && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {(
+                            [
+                              ["pix", "Pix", "Aprovação imediata", QrCode],
+                              ["cartao", "Cartão de crédito", "Até 12x", CreditCard],
+                            ] as const
+                          ).map(([method, label, sub, Icon]) => (
+                            <Button
+                              key={method}
+                              type="button"
+                              variant="ghost"
+                              aria-pressed={paymentMethod === method}
+                              onClick={() => setPaymentMethod(method as PaymentMethod)}
+                              className={cn(
+                                "relative grid h-auto min-h-16 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-3 gap-y-1 whitespace-normal rounded-2xl border-2 p-3 pr-10 text-left shadow-none sm:flex sm:flex-col sm:items-start sm:gap-1 sm:p-4",
+                                paymentMethod === method
+                                  ? "border-primary-foreground bg-primary-foreground hover:bg-primary-foreground"
+                                  : "border-transparent bg-background/90 hover:bg-background",
+                              )}
+                            >
+                              {paymentMethod === method && (
+                                <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                                  <CheckCircle2 className="h-4 w-4" />
+                                </span>
+                              )}
+                              <Icon
+                                className={cn(
+                                  "row-span-2 h-6 w-6 shrink-0 self-center sm:mb-2 sm:h-7 sm:w-7",
+                                  paymentMethod === method ? "text-primary" : "text-muted-foreground",
+                                )}
+                              />
+                              <span
+                                className={cn(
+                                  "text-sm font-bold",
+                                  paymentMethod === method ? "text-primary" : "text-foreground",
+                                )}
+                              >
+                                {label}
+                              </span>
+                              <span
+                                className={cn(
+                                  "text-xs",
+                                  paymentMethod === method ? "text-primary" : "text-muted-foreground",
+                                )}
+                              >
+                                {sub}
+                              </span>
+                            </Button>
+                          ))}
+                        </div>
+                        {paymentMethod === "cartao" && (
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
+                              const charge = calculateCreditCharge(
+                                totals.total,
+                                count,
+                                appSettings as unknown as Record<string, unknown>,
+                              ).charge;
+                              return (
+                                <Button
+                                  key={count}
+                                  type="button"
+                                  variant={installments === count ? "default" : "outline"}
+                                  className="h-auto min-h-11 min-w-0 flex-col whitespace-normal px-2 py-2 text-xs"
+                                  onClick={() => setInstallments(count)}
+                                >
+                                  <span>
+                                    {count}x de {brl(charge / count)}
+                                  </span>
+                                  <span className="text-[9px] opacity-70">Cobrar {brl(charge)}</span>
+                                </Button>
+                              );
+                            })}
                           </div>
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                              Data do Pedido
-                            </Label>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="rounded-xl bg-background p-3 text-foreground space-y-3">
+                    <div className="space-y-4">
+                      {!isEdit && (
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Cupom de desconto
+                          </Label>
+                          {coupon ? (
+                            <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2">
+                              <span className="text-xs font-bold text-primary">{coupon.code} aplicado</span>
+                              <button
+                                type="button"
+                                aria-label="Remover cupom"
+                                onClick={() => setCoupon(null)}
+                                className="text-xs font-bold text-muted-foreground hover:text-foreground"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex gap-2">
+                              <Input
+                                value={couponInput}
+                                onChange={(e) => {
+                                  setCouponInput(e.target.value.toUpperCase());
+                                  setCouponError(null);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    void applyCouponCode();
+                                  }
+                                }}
+                                placeholder="Digite o cupom"
+                                aria-label="Cupom de desconto"
+                                className="h-10 min-w-0 flex-1 border-border bg-secondary text-xs text-foreground"
+                              />
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={applyCouponCode}
+                                disabled={couponLoading || !couponInput.trim()}
+                                className="h-10 px-4 text-xs font-bold"
+                              >
+                                {couponLoading ? "..." : "Aplicar"}
+                              </Button>
+                            </div>
+                          )}
+                          {couponError && <p className="text-[11px] font-medium text-destructive">{couponError}</p>}
+                        </div>
+                      )}
+
+                      {!coupon && (
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Aplicar Desconto
+                          </Label>
+                          <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
+                            <SelectTrigger className="h-11 w-full border-border bg-secondary text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg sm:w-32">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="border-border bg-popover ">
+                              <SelectItem
+                                value="none"
+                                className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
+                              >
+                                Sem desconto
+                              </SelectItem>
+                              <SelectItem
+                                value="amount"
+                                className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
+                              >
+                                Valor Fixo (R$)
+                              </SelectItem>
+                              <SelectItem
+                                value="percent"
+                                className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
+                              >
+                                Percentual (%)
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
+                      {dt !== "none" && (
+                        <div className="flex items-center gap-2 animate-in fade-in zoom-in-95">
+                          <div className="relative flex-1">
+                            {dt === "amount" ? (
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">
+                                R$
+                              </span>
+                            ) : (
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">
+                                %
+                              </span>
+                            )}
                             <Input
-                              type="datetime-local"
-                              value={orderDate}
-                              onChange={(e) => setOrderDate(e.target.value)}
-                              className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                              type="number"
+                              value={dv || ""}
+                              onChange={(e) => setDv(Number(e.target.value))}
+                              className={cn(
+                                "h-10 border-border bg-secondary text-xs text-foreground transition-all focus:bg-secondary/80",
+                                dt === "amount" ? "pl-9" : "pr-9",
+                              )}
                             />
                           </div>
                         </div>
-                      </div>
-                    </Fold>
-                  </div>
-                )}
-              </div>
-              {show(2) && (
-                <aside className="min-w-0 lg:sticky lg:top-0">
-                  <div className="min-w-0 space-y-5 rounded-[24px] bg-gradient-to-br from-primary to-primary/70 p-4 text-primary-foreground sm:p-5">
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                      <h3 className="text-lg font-bold">Resumo do pedido</h3>
-                      {items.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setItems([])}
-                          className="flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" /> Limpar tudo
-                        </button>
                       )}
-                    </div>
-                    {items.length === 0 ? (
-                      <p className="rounded-xl bg-primary-foreground/10 py-6 text-center text-xs text-primary-foreground/75">
-                        Adicione produtos ao pedido.
-                      </p>
-                    ) : (
-                      <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar divide-y divide-primary-foreground/15">
-                        {items.map((it) => {
-                          const prod = products.find((x) => x.id === it.productId);
-                          return (
-                            <li key={it._key} className="flex items-center gap-3 py-2">
-                              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-foreground">
-                                {prod?.image ? (
-                                  <img src={prod.image} alt="" className="h-full w-full object-contain" />
-                                ) : null}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-semibold">{it.name}</span>
-                                <span className="num flex items-center gap-1 text-xs text-primary-foreground/75">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      it.quantity > 1
-                                        ? patch(it._key, { quantity: it.quantity - 1 })
-                                        : removeItem(it._key)
-                                    }
-                                    className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"
-                                  >
-                                    <Minus className="h-3 w-3" />
-                                  </button>
-                                  <span className="w-4 text-center font-bold text-primary-foreground">
-                                    {it.quantity}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => patch(it._key, { quantity: it.quantity + 1 })}
-                                    className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"
-                                  >
-                                    <Plus className="h-3 w-3" />
-                                  </button>
-                                  <span className="ml-1">× {brl(it.price)}</span>
-                                </span>
-                              </span>
-                              <span className="num text-sm font-bold">{brl(computeLineTotal(it))}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                    <div className="space-y-1.5 border-t border-primary-foreground/20 pt-3 text-sm">
-                      <div className="flex justify-between text-primary-foreground/80">
-                        <span>Subtotal</span>
-                        <span className="num font-semibold text-primary-foreground">
-                          {brl(totals.subtotal + promoSavings(items))}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-primary-foreground/80">
-                        <span>Frete ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                        <span className="num font-semibold text-primary-foreground">
-                          {coupon?.type === "free_shipping" ? "Grátis (cupom)" : brl(totals.deliveryFee)}
-                        </span>
-                      </div>
-                      {promoSavings(items) + totals.discountAmount > 0 && (
-                        <div className="flex justify-between text-primary-foreground/80">
-                          <span>Desconto</span>
-                          <span className="num font-semibold text-primary-foreground">
-                            -{brl(promoSavings(items) + totals.discountAmount)}
-                          </span>
+
+                      {totals.discountAmount > 0 && (
+                        <div className="flex items-center justify-between text-sm text-destructive">
+                          <span>Desconto aplicado</span>
+                          <span className="num font-bold">-{brl(totals.discountAmount)}</span>
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-col gap-1 border-t border-primary-foreground/20 pt-3 sm:flex-row sm:items-end sm:justify-between">
-                      <span className="text-sm font-semibold">Total do pedido</span>
-                      <span className="num text-3xl font-extrabold">{brl(totals.total)}</span>
-                    </div>
-                    <div className="space-y-3 border-t border-primary-foreground/20 pt-4">
-                      <h4 className="text-sm font-bold">Forma de pagamento</h4>
-                      {!createViaLink && (
-                        <div className="space-y-3">
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            {(
-                              [
-                                ["pix", "Pix", "Aprovação imediata", QrCode],
-                                ["cartao", "Cartão de crédito", "Até 12x", CreditCard],
-                              ] as const
-                            ).map(([method, label, sub, Icon]) => (
-                              <Button
-                                key={method}
-                                type="button"
-                                variant="ghost"
-                                aria-pressed={paymentMethod === method}
-                                onClick={() => setPaymentMethod(method as PaymentMethod)}
-                                className={cn(
-                                  "relative grid h-auto min-h-16 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-3 gap-y-1 whitespace-normal rounded-2xl border-2 p-3 pr-10 text-left shadow-none sm:flex sm:flex-col sm:items-start sm:gap-1 sm:p-4",
-                                  paymentMethod === method
-                                    ? "border-primary-foreground bg-primary-foreground hover:bg-primary-foreground"
-                                    : "border-transparent bg-background/90 hover:bg-background",
-                                )}
-                              >
-                                {paymentMethod === method && (
-                                  <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  </span>
-                                )}
-                                <Icon
-                                  className={cn(
-                                    "row-span-2 h-6 w-6 shrink-0 self-center sm:mb-2 sm:h-7 sm:w-7",
-                                    paymentMethod === method ? "text-primary" : "text-muted-foreground",
-                                  )}
-                                />
-                                <span
-                                  className={cn(
-                                    "text-sm font-bold",
-                                    paymentMethod === method ? "text-primary" : "text-foreground",
-                                  )}
-                                >
-                                  {label}
-                                </span>
-                                <span
-                                  className={cn(
-                                    "text-xs",
-                                    paymentMethod === method ? "text-primary" : "text-muted-foreground",
-                                  )}
-                                >
-                                  {sub}
-                                </span>
-                              </Button>
-                            ))}
-                          </div>
-                          {paymentMethod === "cartao" && (
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                              {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => {
-                                const charge = calculateCreditCharge(
-                                  totals.total,
-                                  count,
-                                  appSettings as unknown as Record<string, unknown>,
-                                ).charge;
-                                return (
-                                  <Button
-                                    key={count}
-                                    type="button"
-                                    variant={installments === count ? "default" : "outline"}
-                                    className="h-auto min-h-11 min-w-0 flex-col whitespace-normal px-2 py-2 text-xs"
-                                    onClick={() => setInstallments(count)}
-                                  >
-                                    <span>
-                                      {count}x de {brl(charge / count)}
-                                    </span>
-                                    <span className="text-[9px] opacity-70">Cobrar {brl(charge)}</span>
-                                  </Button>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <div className="rounded-xl bg-background p-3 text-foreground space-y-3">
-                      <div className="space-y-4">
-                        {!isEdit && (
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                              Cupom de desconto
-                            </Label>
-                            {coupon ? (
-                              <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2">
-                                <span className="text-xs font-bold text-primary">{coupon.code} aplicado</span>
-                                <button
-                                  type="button"
-                                  aria-label="Remover cupom"
-                                  onClick={() => setCoupon(null)}
-                                  className="text-xs font-bold text-muted-foreground hover:text-foreground"
-                                >
-                                  <X className="h-4 w-4" />
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="flex gap-2">
-                                <Input
-                                  value={couponInput}
-                                  onChange={(e) => {
-                                    setCouponInput(e.target.value.toUpperCase());
-                                    setCouponError(null);
-                                  }}
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                      e.preventDefault();
-                                      void applyCouponCode();
-                                    }
-                                  }}
-                                  placeholder="Digite o cupom"
-                                  aria-label="Cupom de desconto"
-                                  className="h-10 min-w-0 flex-1 border-border bg-secondary text-xs text-foreground"
-                                />
-                                <Button
-                                  type="button"
-                                  variant="secondary"
-                                  onClick={applyCouponCode}
-                                  disabled={couponLoading || !couponInput.trim()}
-                                  className="h-10 px-4 text-xs font-bold"
-                                >
-                                  {couponLoading ? "..." : "Aplicar"}
-                                </Button>
-                              </div>
-                            )}
-                            {couponError && <p className="text-[11px] font-medium text-destructive">{couponError}</p>}
-                          </div>
-                        )}
-
-                        {!coupon && (
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                            <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                              Aplicar Desconto
-                            </Label>
-                            <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-                              <SelectTrigger className="h-11 w-full border-border bg-secondary text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg sm:w-32">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent className="border-border bg-popover ">
-                                <SelectItem
-                                  value="none"
-                                  className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
-                                >
-                                  Sem desconto
-                                </SelectItem>
-                                <SelectItem
-                                  value="amount"
-                                  className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
-                                >
-                                  Valor Fixo (R$)
-                                </SelectItem>
-                                <SelectItem
-                                  value="percent"
-                                  className="text-xs focus:bg-secondary focus:text-foreground rounded-lg text-muted-foreground"
-                                >
-                                  Percentual (%)
-                                </SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        )}
-
-                        {dt !== "none" && (
-                          <div className="flex items-center gap-2 animate-in fade-in zoom-in-95">
-                            <div className="relative flex-1">
-                              {dt === "amount" ? (
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">
-                                  R$
-                                </span>
-                              ) : (
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">
-                                  %
-                                </span>
-                              )}
-                              <Input
-                                type="number"
-                                value={dv || ""}
-                                onChange={(e) => setDv(Number(e.target.value))}
-                                className={cn(
-                                  "h-10 border-border bg-secondary text-xs text-foreground transition-all focus:bg-secondary/80",
-                                  dt === "amount" ? "pl-9" : "pr-9",
-                                )}
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        {totals.discountAmount > 0 && (
-                          <div className="flex items-center justify-between text-sm text-destructive">
-                            <span>Desconto aplicado</span>
-                            <span className="num font-bold">-{brl(totals.discountAmount)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <Button
-                      onClick={submit}
-                      disabled={saving}
-                      className="h-12 w-full rounded-2xl bg-primary-foreground text-base font-bold text-primary hover:bg-primary-foreground/90"
-                    >
-                      <Save className="mr-2 h-4 w-4" />
-                      {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={onClose}
-                      className="h-11 w-full text-center text-xs text-primary-foreground/75 shadow-none hover:bg-primary-foreground/10 hover:text-primary-foreground"
-                    >
-                      Cancelar
-                    </Button>
                   </div>
-                </aside>
-              )}
+                  <Button
+                    onClick={submit}
+                    disabled={saving}
+                    className="h-12 w-full rounded-2xl bg-primary-foreground text-base font-bold text-primary hover:bg-primary-foreground/90"
+                  >
+                    <Save className="mr-2 h-4 w-4" />
+                    {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={onClose}
+                    className="h-11 w-full text-center text-xs text-primary-foreground/75 shadow-none hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </aside>
             </div>
           </div>
-          {wizard && (
-            <div className="flex shrink-0 items-center gap-3 border-t border-border bg-background px-4 py-3 sm:px-6">
-              <div className="min-w-0 flex-1 text-sm text-muted-foreground">
-                <span className="num">
-                  {itemCount} {itemCount === 1 ? "produto" : "produtos"}
-                </span>
-                {" · "}
-                <b className="num text-foreground">{brl(totals.total)}</b>
-              </div>
-              {step > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setCurrentStep(step - 1)}
-                  className="h-11 rounded-full px-5"
-                >
-                  Voltar
-                </Button>
-              )}
-              {step < 2 && (
-                <Button type="button" onClick={goNext} className="h-11 rounded-full px-6 font-bold">
-                  Continuar <ChevronRight className="ml-1 h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          )}
         </div>
       </DialogContent>
     </Dialog>

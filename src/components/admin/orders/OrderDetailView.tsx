@@ -318,6 +318,14 @@ export function OrderDetailView({
 
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
+      <a
+        href={waLink(o.clientPhone) ?? undefined}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+      >
+        <MessageCircle className="h-4 w-4" /> WhatsApp
+      </a>
       <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-xl">
         <Pencil className="h-4 w-4" /> Editar
       </Button>
@@ -356,69 +364,73 @@ export function OrderDetailView({
     </div>
   );
 
-  // Barra de etapas (layout A, escolhido em 21/11/2026): tocar na próxima etapa avança o pedido.
   const stepper =
     o.status !== "cancelled" ? (
-      <div className="pt-4">
-        <ol className="grid grid-cols-4 gap-1.5">
+      <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
+        <ol className="relative grid grid-cols-4 gap-2">
           {flow.map((s, i) => {
             const done = stepIndex >= i;
-            const isNext = s === nextStatus;
             const h = historyFor(s);
-            const label = ORDER_STATUS_LABEL[s as keyof typeof ORDER_STATUS_LABEL];
             return (
-              <li key={s} className="min-w-0">
-                <button
-                  type="button"
-                  disabled={!isNext || setStatus.isPending}
-                  onClick={() => advance()}
-                  title={isNext ? `Marcar como ${label.toLowerCase()}` : h ? formatDate(h.createdAt) : label}
+              <li key={s} className="relative flex flex-col items-center text-center">
+                {i > 0 && (
+                  <span
+                    className={cn(
+                      "absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2",
+                      stepIndex >= i ? "bg-primary" : "bg-border",
+                    )}
+                  />
+                )}
+                <span
                   className={cn(
-                    "flex w-full min-w-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-2 text-center transition",
-                    stepIndex === i
-                      ? "bg-primary text-primary-foreground"
-                      : done
-                        ? "bg-primary/20 text-foreground"
-                        : isNext
-                          ? "border border-dashed border-primary/60 text-primary hover:bg-primary/10"
-                          : "bg-secondary/40 text-muted-foreground",
-                    !isNext && "cursor-default",
+                    "relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold",
+                    done
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground",
                   )}
                 >
-                  <span className="flex max-w-full items-center gap-1 truncate text-[11px] font-bold leading-tight">
-                    {done && <Check className="h-3 w-3 shrink-0" />}
-                    <span className="truncate">{label}</span>
-                  </span>
-                  <span className={cn("num text-[10px]", stepIndex === i ? "opacity-85" : "text-muted-foreground")}>
-                    {isNext
-                      ? "tocar p/ avançar"
-                      : h
-                        ? new Date(h.createdAt).toLocaleDateString("pt-BR").slice(0, 5)
-                        : "—"}
-                  </span>
-                </button>
+                  {done ? <Check className="h-4 w-4" /> : i + 1}
+                </span>
+                <span
+                  className={cn(
+                    "mt-2 text-[11px] font-semibold leading-tight sm:text-xs",
+                    done ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {ORDER_STATUS_LABEL[s as keyof typeof ORDER_STATUS_LABEL]}
+                </span>
+                <span className="text-[10px] text-muted-foreground">{h ? formatDate(h.createdAt) : "—"}</span>
               </li>
             );
           })}
         </ol>
-      </div>
+      </section>
     ) : null;
 
   const productsList = (
     <>
       <ul className="space-y-2">
         {o.items.map((it, i) => (
-          <li key={it.id ?? i} className="flex items-baseline gap-3 text-sm">
-            <span className="min-w-0 flex-1 text-foreground">
-              <span className="num font-bold">{it.quantity}×</span>{" "}
-              {it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}
-              <span className="text-muted-foreground"> ({it.variant === "unit" ? "ampola" : "caixa"})</span>
+          <li
+            key={it.id ?? i}
+            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 p-3 text-sm"
+          >
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+              <Package className="h-4 w-4" />
             </span>
-            <span className="num shrink-0 font-semibold text-foreground">{brl(computeLineTotal(it))}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold text-foreground">
+                {it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {it.variant === "unit" ? "Ampola" : "Caixa"} · {it.quantity}x
+              </span>
+            </span>
+            <span className="num shrink-0 font-bold text-foreground">{brl(computeLineTotal(it))}</span>
           </li>
         ))}
       </ul>
-      <dl className="mt-3 space-y-1.5 border-t border-border/60 pt-3 text-sm">
+      <dl className="mt-4 space-y-2 rounded-2xl bg-muted/30 p-4 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Subtotal</dt>
           <dd className="num text-foreground">{brl(o.subtotal + promoSavings(o.items))}</dd>
@@ -433,9 +445,9 @@ export function OrderDetailView({
           <dt className="text-muted-foreground">Frete</dt>
           <dd className="num text-foreground">{brl(o.deliveryFee)}</dd>
         </div>
-        <div className="flex justify-between pt-1 text-base font-bold">
-          <dt className="text-foreground">Total</dt>
-          <dd className="num text-foreground">{brl(o.total)}</dd>
+        <div className="flex justify-between border-t border-border/60 pt-3 text-base font-bold">
+          <dt className="text-foreground">Total do pedido</dt>
+          <dd className="num font-display text-lg text-primary">{brl(o.total)}</dd>
         </div>
       </dl>
     </>
@@ -456,23 +468,10 @@ export function OrderDetailView({
     </div>
   );
 
-  const wa = waLink(o.clientPhone);
   const clientRows = (
     <div className="space-y-3">
-      <div className="flex items-center gap-3 text-sm text-foreground">
-        <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="num min-w-0 flex-1 truncate">{o.clientPhone || "—"}</span>
-        {wa && (
-          <a
-            href={wa}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-success/15 px-3 text-xs font-bold text-success hover:bg-success/25"
-          >
-            <MessageCircle className="h-4 w-4" /> WhatsApp
-          </a>
-        )}
-      </div>
+      <Row icon={User}>{orderDisplayName(o)}</Row>
+      <Row icon={Phone}>{o.clientPhone || "—"}</Row>
       {o.clientEmail && <Row icon={Mail}>{o.clientEmail}</Row>}
       {o.clientCpf && <Row icon={FileText}>CPF {o.clientCpf}</Row>}
     </div>
@@ -542,10 +541,8 @@ export function OrderDetailView({
     <>
       {header}
       <div className="custom-scrollbar flex-1 overflow-y-auto px-5">
-        {stepper}
         <div className="py-4">{actions}</div>
-        <Section title="Cliente">{clientRows}</Section>
-        <Section title="Itens">{productsList}</Section>
+        <Section title="Produtos">{productsList}</Section>
         <Section title="Pagamento">
           <p className="mb-3 text-sm text-foreground">
             {payLabel}
@@ -554,8 +551,17 @@ export function OrderDetailView({
           {payment}
         </Section>
         <Section title="Entrega">{deliveryRows}</Section>
-        <div className="pb-6" />
+        <Section title="Cliente">{clientRows}</Section>
+        <div className="pb-6 pt-2">{stepper}</div>
       </div>
+
+      {nextStatus && (
+        <div className="border-t border-border/60 bg-background px-5 py-4">
+          <Button className="h-11 w-full rounded-xl" disabled={setStatus.isPending} onClick={advance}>
+            Marcar como {nextLabel.toLowerCase()}
+          </Button>
+        </div>
+      )}
       <TrackingCodeDialog
         open={askTracking}
         onOpenChange={setAskTracking}

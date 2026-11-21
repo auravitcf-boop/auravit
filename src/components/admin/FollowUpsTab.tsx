@@ -289,49 +289,26 @@ export function FollowUpsTab() {
             className="h-11 rounded-xl pl-9"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <Button variant="outline" onClick={() => setManageOpen(true)} className="h-11 rounded-xl">
+            <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
+          </Button>
           <Button
             onClick={() => {
               setEditingFu(null);
               setNewFuOpen(true);
             }}
-            className="h-11 flex-1 rounded-full px-6 font-bold sm:flex-none"
+            className="h-11 rounded-xl px-5 font-bold"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="Mais opções"
-                title="Mais opções"
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-xl p-1">
-              <DropdownMenuItem onClick={() => setManageOpen(true)} className="cursor-pointer text-xs">
-                <Settings2 className="mr-2 h-3.5 w-3.5" /> Modelos de mensagem
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </div>
 
-      {!q.trim() && (
-        <p className="px-1 text-sm text-muted-foreground">
-          Hoje:{" "}
-          <span className="font-semibold text-foreground">
-            {buckets.due.length === 0 ? "ninguém para chamar" : `${buckets.due.length} para chamar`}
-          </span>
-          {" · "}
-          {agenda[2].items.length} nos próximos 7 dias
-          {" · "}
-          <span className={buckets.overdue.length > 0 ? "font-semibold text-destructive" : ""}>
-            {buckets.overdue.length} atrasado{buckets.overdue.length === 1 ? "" : "s"}
-          </span>
-        </p>
+      {buckets.overdue.length + buckets.due.length === 0 && !q.trim() && (
+        <div className="rounded-[22px] border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+          Nenhum contato para hoje. Os próximos estão logo abaixo.
+        </div>
       )}
 
       {agenda.map((g) => {
@@ -513,9 +490,8 @@ function AgendaRow({
             ? "amanhã"
             : `em ${d} dias`;
   const since = isOrder ? Math.max(0, Math.floor((Date.now() - row.o.createdAt) / DAY)) : null;
-  const firstItem = isOrder ? row.o.items[0]?.name : undefined;
   const what = isOrder
-    ? `${firstItem ? `${firstItem} · ` : ""}comprou há ${since} dia${since === 1 ? "" : "s"}`
+    ? `Último pedido há ${since} dia${since === 1 ? "" : "s"} · ${row.o.items[0]?.name ?? ""}`
     : row.c.note || "Follow-up manual";
 
   const vars = buildVars(row);
@@ -545,13 +521,10 @@ function AgendaRow({
           {initialsOf(name)}
         </span>
         <span className="min-w-0">
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{name}</span>
-            <span className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold ${pill}`}>
-              {when}
-            </span>
             {!isOrder && (
-              <span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">
                 manual
               </span>
             )}
@@ -559,7 +532,8 @@ function AgendaRow({
           <span className="block truncate text-xs text-muted-foreground">{what}</span>
         </span>
       </button>
-      <div className="ml-auto flex items-center gap-1.5">
+      <span className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold ${pill}`}>{when}</span>
+      <div className="flex items-center gap-1.5">
         {!emptyHref ? (
           <span
             title="Cliente sem WhatsApp válido"
@@ -611,52 +585,42 @@ function AgendaRow({
           </DropdownMenu>
         )}
         {status === "done" ? (
-          <button
-            type="button"
-            onClick={() => onReopen(row)}
-            title="Reabrir"
-            aria-label="Reabrir"
-            className="grid h-9 w-9 place-items-center rounded-xl border border-border text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-          >
-            <AlarmClock className="h-4 w-4" />
-          </button>
+          <Button variant="outline" onClick={() => onReopen(row)} className="h-9 rounded-xl px-3 text-xs">
+            <AlarmClock className="mr-1.5 h-4 w-4" /> Reabrir
+          </Button>
         ) : (
-          <button
-            type="button"
-            onClick={() => onDone(row)}
-            title="Concluir"
-            aria-label="Concluir"
-            className="grid h-9 w-9 place-items-center rounded-xl border border-border text-muted-foreground transition hover:border-success/50 hover:bg-success/10 hover:text-success"
-          >
-            <Check className="h-4 w-4" />
-          </button>
+          <Button variant="outline" onClick={() => onDone(row)} className="h-9 rounded-xl px-3 text-xs">
+            <Check className="mr-1.5 h-4 w-4" /> Feito
+          </Button>
         )}
-        {!isOrder && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                aria-label="Mais opções"
-                className="grid h-9 w-9 place-items-center rounded-xl text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-xl p-1">
-              <DropdownMenuItem onClick={() => onOpen(row)} className="cursor-pointer text-xs">
-                <UserRound className="mr-2 h-3.5 w-3.5" /> Ver detalhes
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="cursor-pointer text-xs">
-                <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => onDeleteCustom(row.c.id)}
-                className="cursor-pointer text-xs text-destructive focus:text-destructive"
-              >
-                <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Mais opções"
+              className="grid h-9 w-9 place-items-center rounded-xl text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="rounded-xl p-1">
+            <DropdownMenuItem onClick={() => onOpen(row)} className="cursor-pointer text-xs">
+              <UserRound className="mr-2 h-3.5 w-3.5" /> Ver detalhes
+            </DropdownMenuItem>
+            {!isOrder && (
+              <>
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="cursor-pointer text-xs">
+                  <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onDeleteCustom(row.c.id)}
+                  className="cursor-pointer text-xs text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </li>
   );
