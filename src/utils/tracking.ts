@@ -279,7 +279,7 @@ function parseHours(raw: any): PickupHours {
 /** Converte um ponto da SPX no formato da Auravit; null = não serve para retirada. */
 export function parseSpxPoint(raw: any): PickupPoint | null {
   if (!raw || raw.is_display === false || Number(raw.support_buyer_self_collection) !== 1) return null;
-  if (raw.open_status !== undefined && Number(raw.open_status) !== 1) return null;
+  // open_status 2 = fechado agora (não é desativado): o ponto aparece, com "Fechado" pelo horário.
   const lat = Number(raw.latitude);
   const lng = Number(raw.longitude);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
