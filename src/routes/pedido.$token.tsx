@@ -598,7 +598,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     </Button>
   );
 
-  const contactLine = [whatsapp, email].filter((v) => v.trim()).join(" · ");
+  const contactLine = [maskPhone(whatsapp), email].filter((v) => v.trim()).join(" · ");
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
