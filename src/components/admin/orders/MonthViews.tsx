@@ -15,16 +15,14 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
     { icon: Users, value: clients, label: "Clientes" },
   ];
   return (
-    <div className="relative overflow-hidden rounded-[26px] brand-gradient shadow-none p-6 text-primary-foreground">
+    <div className="relative overflow-hidden rounded-[22px] brand-gradient shadow-none px-5 py-4 text-primary-foreground">
       <div className="promo-grain pointer-events-none absolute inset-0 opacity-40" />
-      <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold capitalize">{label.replace(/\s+de\s+/i, " ")}</span>
-            <span className="rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[10px] font-bold">Mês atual</span>
-          </div>
-          <p className="num mt-1 font-display text-4xl font-bold leading-tight">{brl(total)}</p>
-          <p className="text-xs opacity-80">em {orders.length} pedidos</p>
+          <span className="text-xs font-semibold capitalize opacity-85">
+            {label.replace(/\s+de\s+/i, " ")} · vendido até agora
+          </span>
+          <p className="num font-display text-3xl font-bold leading-tight">{brl(total)}</p>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-8">
           {stats.map((s) => (
@@ -37,9 +35,15 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
             </div>
           ))}
           <div className="flex items-center gap-2.5">
-            {diff !== null && diff < 0 ? <TrendingDown className="h-5 w-5 opacity-80" /> : <TrendingUp className="h-5 w-5 opacity-80" />}
+            {diff !== null && diff < 0 ? (
+              <TrendingDown className="h-5 w-5 opacity-80" />
+            ) : (
+              <TrendingUp className="h-5 w-5 opacity-80" />
+            )}
             <div>
-              <p className="num text-xl font-bold leading-none">{diff === null ? "—" : `${diff > 0 ? "+" : ""}${diff}%`}</p>
+              <p className="num text-xl font-bold leading-none">
+                {diff === null ? "—" : `${diff > 0 ? "+" : ""}${diff}%`}
+              </p>
               <p className="text-[11px] opacity-75">vs. mês anterior</p>
             </div>
           </div>
@@ -49,18 +53,33 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
   );
 }
 
-
 export function MonthFolder({
-  monthKey, label, orders, defaultOpen, renderCard,
-}: { monthKey: string; label: string; orders: Order[]; defaultOpen: boolean; renderCard: (o: Order) => React.ReactNode }) {
+  monthKey,
+  label,
+  orders,
+  defaultOpen,
+  renderCard,
+}: {
+  monthKey: string;
+  label: string;
+  orders: Order[];
+  defaultOpen: boolean;
+  renderCard: (o: Order) => React.ReactNode;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   const [y, m] = monthKey.split("-").map(Number);
   const total = orders.reduce((s, o) => s + o.total, 0);
 
   return (
     <div className="glass-surface overflow-hidden rounded-[24px]">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
-        <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} />
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center gap-4 px-5 py-4 text-left"
+      >
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")}
+        />
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-bold capitalize text-foreground">{label}</h3>
         </div>

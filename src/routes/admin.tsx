@@ -99,23 +99,23 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   dashboard: {
     eyebrow: "Visão geral",
     title: "Dashboard",
-    subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje.",
+    subtitle: "Vendas, lucro e o que precisa de você hoje.",
   },
   products: {
     eyebrow: "Catálogo",
     title: "Produtos",
-    subtitle: "Cadastre pelo preço da caixa; a ampola é opcional e você pode ativar se desejar fracionar.",
+    subtitle: "Estoque, preço e lucro de cada produto.",
   },
   categories: {
     eyebrow: "Catálogo",
     title: "Categorias",
-    subtitle: "Agrupe o catálogo para facilitar a busca na loja e no admin.",
+    subtitle: "Organize os produtos da loja por categoria e marca.",
   },
-  clients: { eyebrow: "Vendas", title: "Clientes", subtitle: "Base de contatos com histórico de pedidos e WhatsApp." },
+  clients: { eyebrow: "Vendas", title: "Clientes", subtitle: "Contatos, histórico de compras e WhatsApp." },
   orders: {
     eyebrow: "Vendas",
     title: "Pedidos",
-    subtitle: "Crie, edite e acompanhe o status de cada pedido — com lucro calculado.",
+    subtitle: "Clique num pedido para ver os detalhes e mudar a etapa.",
   },
   routes: {
     eyebrow: "Logística",
@@ -125,17 +125,17 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   followups: {
     eyebrow: "Vendas",
     title: "Follow-ups",
-    subtitle: "Retornos programados e anotações internas da equipe.",
+    subtitle: "Quem chamar no WhatsApp e quando.",
   },
   feeCalculator: {
     eyebrow: "Financeiro",
     title: "Calculadora de Taxas",
-    subtitle: "Informe quanto quer receber e veja o valor a cobrar do cliente de 1x a 12x.",
+    subtitle: "Digite quanto quer receber e veja quanto cobrar de 1x a 12x.",
   },
   settings: {
     eyebrow: "Sistema",
     title: "Configurações",
-    subtitle: "Taxas de parcelamento e cálculo de entrega por KM ou região.",
+    subtitle: "Pagamentos, entregas, cupons e mensagens.",
   },
 };
 
@@ -163,7 +163,8 @@ function AdminLayout() {
           toast.success(`${r.sent} follow-up(s) enviados pelo WhatsApp`);
           queryClient.invalidateQueries();
         }
-        if (r && r.failed > 0) toast.warning(`${r.failed} follow-up(s) não foram enviados pela API — envie pelo botão.`);
+        if (r && r.failed > 0)
+          toast.warning(`${r.failed} follow-up(s) não foram enviados pela API — envie pelo botão.`);
       })
       .catch(() => {});
   }, [isAdmin]);
@@ -279,10 +280,10 @@ function AdminLayout() {
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
               {tab !== "routes" && (
-                <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border/40 pb-5 sm:mb-8 sm:gap-6 sm:pb-6">
+                <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-border/40 pb-4 sm:mb-6 sm:gap-6 sm:pb-5">
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex min-w-0 items-center gap-3">
-                      <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-3xl">
+                      <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-[28px]">
                         {meta.title}
                       </h1>
                       <TabCount tab={tab} />
@@ -290,14 +291,6 @@ function AdminLayout() {
                     <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
                       {meta.subtitle}
                     </p>
-                  </div>
-
-                  <div className="hidden shrink-0 items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500 sm:flex">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                    </span>
-                    <span>Sistema Online</span>
                   </div>
                 </div>
               )}

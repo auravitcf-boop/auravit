@@ -203,7 +203,7 @@ function Kpi({
                 {trend >= 0 ? "+" : ""}
                 {trend}%
               </span>
-              <span className="ml-1 block text-muted-foreground">vs. mês anterior</span>
+              <span className="ml-1 text-muted-foreground">vs. mês anterior</span>
             </>
           )}
         </div>
@@ -215,8 +215,8 @@ function Kpi({
 
 function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/30 p-4">
-      <Icon className="h-5 w-5 shrink-0 text-primary" />
+    <div className="flex items-center gap-3 rounded-xl bg-secondary/30 px-4 py-3">
+      <Icon className="h-4 w-4 shrink-0 text-primary" />
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="num truncate text-lg font-bold text-foreground">{value}</p>
@@ -349,7 +349,7 @@ export function DashboardTab() {
     <div className="space-y-6">
       <div className="flex justify-end">
         <Select value={selKey} onValueChange={setSelKey}>
-          <SelectTrigger className="h-11 w-auto min-w-[200px] gap-3 rounded-xl border-border bg-card px-4 text-sm font-medium text-foreground">
+          <SelectTrigger className="h-10 w-auto min-w-[180px] gap-3 rounded-full border-border bg-card px-4 text-sm font-medium text-foreground">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
             <SelectValue>{labelOf(selKey)}</SelectValue>
           </SelectTrigger>
@@ -393,9 +393,13 @@ export function DashboardTab() {
           </div>
 
           <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <h2 className="text-lg font-bold text-foreground">Receita diária</h2>
-            <p className="mb-4 text-sm text-muted-foreground">Evolução da receita ao longo do mês.</p>
-            <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h2 className="text-lg font-bold text-foreground">Receita por dia</h2>
+              <span className="num text-sm text-muted-foreground">
+                Total no mês <b className="text-foreground">{brl(revenue)}</b>
+              </span>
+            </div>
+            <AreaChart values={revDaily} />
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Stat icon={Receipt} label="Ticket médio" value={brl(ticket)} />
               <Stat icon={Users} label="Clientes únicos" value={String(uniqueClients)} />
