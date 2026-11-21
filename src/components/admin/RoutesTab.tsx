@@ -397,18 +397,16 @@ export function RoutesTab() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <section className="flex flex-col gap-4 border-b border-border/40 pb-4 sm:pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Rotas de Entrega
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Monte, libere e acompanhe as rotas dos entregadores.
+          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-[28px]">Entregas</h1>
+          <p className="mt-1 max-w-2xl text-xs text-muted-foreground sm:text-sm">
+            Monte a rota, escolha o entregador e acompanhe cada entrega.
           </p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <DelivererManager deliverers={deliverers} />
-          <Button onClick={openNew} className="h-11 w-full rounded-full px-7 font-bold sm:w-auto">
+          <Button onClick={openNew} className="h-10 w-full rounded-full px-6 font-bold sm:w-auto">
             <Plus className="mr-2 h-4 w-4" /> Nova rota
           </Button>
         </div>
@@ -422,7 +420,7 @@ export function RoutesTab() {
         const pct = st.length ? Math.round((doneN / st.length) * 100) : 0;
         const toReceive = st.filter((x) => !x.done).reduce((acc, x) => acc + x.amount, 0);
         return (
-          <section className="relative overflow-hidden rounded-[24px] brand-gradient shadow-none p-6 text-primary-foreground sm:p-7">
+          <section className="relative overflow-hidden rounded-[22px] brand-gradient shadow-none px-5 py-4 text-primary-foreground">
             <div
               className="pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-40"
               style={{
@@ -431,35 +429,32 @@ export function RoutesTab() {
                 maskImage: "linear-gradient(to left, black, transparent)",
               }}
             />
-            <div className="relative grid gap-6 sm:grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr_1.4fr] md:items-center">
-              <div>
-                <div className="flex items-center gap-3">
-                  <CalendarDays className="h-7 w-7" />
-                  <span className="font-display text-3xl font-bold">Hoje</span>
-                </div>
-                <p className="mt-1 text-sm opacity-85">Resumo das rotas de entrega</p>
+            <div className="relative grid gap-4 sm:grid-cols-2 md:grid-cols-[1fr_1fr_1fr_1.4fr] md:items-center">
+              <div className="flex items-center gap-2.5">
+                <CalendarDays className="h-5 w-5" />
+                <span className="font-display text-xl font-bold">Hoje</span>
               </div>
-              <div className="flex items-center gap-3">
-                <Truck className="h-7 w-7 opacity-90" />
-                <div>
-                  <p className="num font-display text-3xl font-bold">{base.length}</p>
-                  <p className="text-sm opacity-85">rotas</p>
-                </div>
+              <div className="flex items-center gap-2.5">
+                <Truck className="h-5 w-5 opacity-90" />
+                <p>
+                  <span className="num font-display text-2xl font-bold">{base.length}</span>{" "}
+                  <span className="text-sm opacity-85">rotas</span>
+                </p>
               </div>
-              <div className="flex items-center gap-3">
-                <Package className="h-7 w-7 opacity-90" />
-                <div>
-                  <p className="num font-display text-3xl font-bold">{st.length}</p>
-                  <p className="text-sm opacity-85">entregas</p>
-                </div>
+              <div className="flex items-center gap-2.5">
+                <Package className="h-5 w-5 opacity-90" />
+                <p>
+                  <span className="num font-display text-2xl font-bold">{st.length}</span>{" "}
+                  <span className="text-sm opacity-85">entregas</span>
+                </p>
               </div>
               <div>
-                <p className="text-sm opacity-85">A receber</p>
-                <p className="num font-display text-3xl font-bold">{brl(toReceive)}</p>
+                <p className="text-xs opacity-85">Falta receber</p>
+                <p className="num font-display text-2xl font-bold">{brl(toReceive)}</p>
               </div>
             </div>
-            <div className="relative mt-6 flex items-center gap-4">
-              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-primary-foreground/20">
+            <div className="relative mt-4 flex items-center gap-4">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-foreground/20">
                 <div
                   className="h-full rounded-full bg-primary-foreground/80 transition-all"
                   style={{ width: `${pct}%` }}

@@ -119,7 +119,7 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   },
   routes: {
     eyebrow: "Logística",
-    title: "Rotas de Entrega",
+    title: "Entregas",
     subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento.",
   },
   followups: {

@@ -290,9 +290,8 @@ export function ClientsTab() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        <span className="num font-semibold text-foreground">{clients.length}</span> clientes ·{" "}
-        <span className="num">{kpis.newMonth}</span> novos este mês · <span className="num">{kpis.boughtMonth}</span>{" "}
-        compraram este mês · <span className="num">{kpis.inactive}</span> sem pedido há 90 dias
+        Este mês: <span className="num font-semibold text-foreground">{kpis.newMonth}</span> clientes novos ·{" "}
+        <span className="num font-semibold text-foreground">{kpis.boughtMonth}</span> compraram
       </p>
 
       {shown.length === 0 ? (
