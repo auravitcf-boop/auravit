@@ -20,3 +20,61 @@ export async function sendViaExtension(
     return { ok: false, error: String(e?.message ?? e).slice(0, 300) };
   }
 }
+
+/** Avisos do rastreio: para cada pedido com o aviso ligado, manda no WhatsApp a novidade nova da SPX.
+ *  Roda pelo cron a cada 30 min (/api/public/whatsapp-followups?tipo=rastreio). */
+export async function runTrackingUpdates(
+  admin: any,
+): Promise<{ vistos: number; enviados: number; desligados: number }> {
+  const { fetchSpxEvents, eventKey, isDeliveredText } = await import("@/utils/tracking");
+  const { data, error } = await admin
+    .from("orders")
+    .select("id, client_phone, tracking_code, status, created_at, whatsapp_rastreio_ultimo")
+    .eq("whatsapp_rastreio", true)
+    .eq("delivery_type", "standard")
+    .not("tracking_code", "is", null)
+    .neq("status", "cancelled")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as any[];
+  let enviados = 0;
+  let desligados = 0;
+  const limite = Date.now() - 45 * 86400000;
+  for (let i = 0; i < rows.length; i += 6) {
+    await Promise.all(
+      rows.slice(i, i + 6).map(async (o) => {
+        if (new Date(o.created_at).getTime() < limite) {
+          await admin.from("orders").update({ whatsapp_rastreio: false }).eq("id", o.id);
+          desligados++;
+          return;
+        }
+        try {
+          const { events } = await fetchSpxEvents(String(o.tracking_code));
+          const e = events[0];
+          if (!e) return;
+          const key = eventKey(e);
+          if (key === (o.whatsapp_rastreio_ultimo ?? "")) return;
+          const code = `AV${String(o.id).slice(0, 6).toUpperCase()}`;
+          const local = e.city ? `\n📍 ${e.city}` : "";
+          const msg = `📦 *Pedido #${code}*\n${e.description}${local}\n\nAcompanhe: auravit.site/r/${code}`;
+          const r = await sendViaExtension(null, String(o.client_phone ?? ""), msg, "pedido");
+          if (!r.ok) {
+            console.error("wa rastreio envio", r.error);
+            return;
+          }
+          enviados++;
+          const fim = isDeliveredText(e.description);
+          if (fim) desligados++;
+          await admin
+            .from("orders")
+            .update({ whatsapp_rastreio_ultimo: key, ...(fim ? { whatsapp_rastreio: false } : {}) })
+            .eq("id", o.id);
+        } catch (err) {
+          console.error("wa rastreio", o.id, (err as Error).message);
+        }
+      }),
+    );
+  }
+  return { vistos: rows.length, enviados, desligados };
+}
