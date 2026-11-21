@@ -1,18 +1,43 @@
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, UserPlus, Check, MapPin, Building, Mail, Phone, User, MoreVertical, Users, ShoppingCart, Clock } from "lucide-react";
+import {
+  History,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  UserPlus,
+  Check,
+  MapPin,
+  Building,
+  Mail,
+  Phone,
+  User,
+  MoreVertical,
+  Users,
+  ShoppingCart,
+  Clock,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
-function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+function Section({
+  title,
+  description,
+  children,
+  className,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn("space-y-6", className)}>
       <div className="border-b border-border/40 pb-4">
         <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
         {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
       </div>
-      <div className="space-y-5">
-        {children}
-      </div>
+      <div className="space-y-5">{children}</div>
     </div>
   );
 }
@@ -23,12 +48,16 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { brl, digitsOnly, maskPhone, waLink } from "@/utils/format";
 import type { Client } from "@/types";
@@ -41,7 +70,6 @@ import { GoogleContactButton } from "./GoogleContactButton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Pencil as PencilIcon } from "lucide-react";
-
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
@@ -58,7 +86,6 @@ const schema = z.object({
   state: z.string().optional().or(z.literal("")),
 });
 
-
 export function ClientsTab() {
   const qc = useQueryClient();
   const { data: clients = [] } = useClients();
@@ -71,8 +98,8 @@ export function ClientsTab() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [toDelete, setToDelete] = useState<Client | null>(null);
   const [historyOf, setHistoryOf] = useState<Client | null>(null);
-  const [form, setForm] = useState({ 
-    name: "", 
+  const [form, setForm] = useState({
+    name: "",
     whatsapp: "",
     email: "",
     cpf: "",
@@ -83,9 +110,8 @@ export function ClientsTab() {
     reference: "",
     neighborhood: "",
     city: "",
-    state: ""
+    state: "",
   });
-
 
   const filtered = useMemo(() => {
     if (!q.trim()) return clients;
@@ -99,7 +125,9 @@ export function ClientsTab() {
   }, [clients, q]);
 
   const { data: orders = [] } = useOrders();
-  const [filter, setFilter] = useState<"all" | "with" | "without">("all");
+  const [filter, setFilter] = useState<"all" | "with" | "without" | "inactive">("all");
+  type SortKey = "default" | "name" | "count" | "total" | "last";
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "default", dir: -1 });
   const stats = useMemo(() => {
     const byPhone = new Map(clients.map((c) => [digitsOnly(c.whatsapp || "").slice(-9), c.id]));
     const m = new Map<string, { count: number; total: number; last: number }>();
@@ -108,25 +136,61 @@ export function ClientsTab() {
       const id = o.clientId ?? byPhone.get(digitsOnly(o.clientPhone || "").slice(-9));
       if (!id) continue;
       const s = m.get(id) ?? { count: 0, total: 0, last: 0 };
-      s.count++; s.total += o.total; s.last = Math.max(s.last, o.createdAt);
+      s.count++;
+      s.total += o.total;
+      s.last = Math.max(s.last, o.createdAt);
       m.set(id, s);
     }
     return m;
   }, [orders, clients]);
   const kpis = useMemo(() => {
-    const now = new Date(); const ms = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const now = new Date();
+    const ms = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     const cutoff = Date.now() - 90 * 86400000;
-    let withCount = 0, boughtMonth = 0, inactive = 0;
-    for (const c of clients) { const s = stats.get(c.id); if (s) { withCount++; if (s.last >= ms) boughtMonth++; if (s.last < cutoff) inactive++; } }
+    let withCount = 0,
+      boughtMonth = 0,
+      inactive = 0;
+    for (const c of clients) {
+      const s = stats.get(c.id);
+      if (s) {
+        withCount++;
+        if (s.last >= ms) boughtMonth++;
+        if (s.last < cutoff) inactive++;
+      }
+    }
     const newMonth = clients.filter((c) => (c as any).createdAt >= ms).length;
     return { withCount, boughtMonth, inactive, newMonth };
   }, [clients, stats]);
-  const shown = filtered.filter((c) => filter === "all" || (filter === "with" ? stats.has(c.id) : !stats.has(c.id)));
+  const cutoff90 = Date.now() - 90 * 86400000;
+  const shown = useMemo(() => {
+    const list = filtered.filter((c) => {
+      const s = stats.get(c.id);
+      if (filter === "with") return !!s;
+      if (filter === "without") return !s;
+      if (filter === "inactive") return !!s && s.last < cutoff90;
+      return true;
+    });
+    if (sort.key === "default") return list;
+    const val = (c: Client) => {
+      const s = stats.get(c.id);
+      if (sort.key === "name") return (c.name || "").toLowerCase();
+      if (sort.key === "count") return s?.count ?? 0;
+      if (sort.key === "total") return s?.total ?? 0;
+      return s?.last ?? 0;
+    };
+    return [...list].sort((a, b) => {
+      const x = val(a),
+        y = val(b);
+      return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
+    });
+  }, [filtered, stats, filter, sort, cutoff90]);
+  const toggleSort = (key: SortKey) =>
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "name" ? 1 : -1 }));
 
-  const openNew = () => { 
-    setEditing(null); 
-    setForm({ 
-      name: "", 
+  const openNew = () => {
+    setEditing(null);
+    setForm({
+      name: "",
       whatsapp: "",
       email: "",
       cpf: "",
@@ -134,18 +198,18 @@ export function ClientsTab() {
       street: "",
       number: "",
       complement: "",
-    reference: "",
+      reference: "",
       neighborhood: "",
       city: "",
-      state: ""
-    }); 
-    setOpen(true); 
+      state: "",
+    });
+    setOpen(true);
   };
-  
-  const openEdit = (c: Client) => { 
-    setEditing(c); 
-    setForm({ 
-      name: c.name || "", 
+
+  const openEdit = (c: Client) => {
+    setEditing(c);
+    setForm({
+      name: c.name || "",
       whatsapp: c.whatsapp || "",
       email: (c as any).email || "",
       cpf: (c as any).cpf || "",
@@ -156,13 +220,10 @@ export function ClientsTab() {
       reference: (c as any).reference || "",
       neighborhood: (c as any).neighborhood || "",
       city: (c as any).city || "",
-      state: (c as any).state || ""
-    }); 
-    setOpen(true); 
+      state: (c as any).state || "",
+    });
+    setOpen(true);
   };
-
-
-
 
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -174,93 +235,218 @@ export function ClientsTab() {
   return (
     <div className="space-y-6">
       <DuplicateClientsDialog open={dupOpen} onClose={() => setDupOpen(false)} groups={dupGroups} />
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 border-b border-border/40 pb-5 sm:pb-6">
-        <div className="relative w-full max-w-md">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative w-full lg:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por nome ou WhatsApp..."
-            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por nome, WhatsApp ou cidade..."
+            className="h-10 rounded-xl border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/40"
+          />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["all", "Todos", clients.length],
+              ["with", "Compraram", kpis.withCount],
+              ["without", "Nunca compraram", clients.length - kpis.withCount],
+              ["inactive", "Sumidos 90+ dias", kpis.inactive],
+            ] as const
+          ).map(([id, label, n]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFilter(id)}
+              className={cn(
+                "h-9 rounded-full border px-3.5 text-[13px] font-semibold transition",
+                filter === id
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {label} <span className="num ml-1 opacity-70">{n}</span>
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 lg:ml-auto">
           {dupGroups.length > 0 && (
-            <button onClick={() => setDupOpen(true)} title="Clientes duplicados" aria-label="Ver clientes duplicados"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20">
+            <button
+              onClick={() => setDupOpen(true)}
+              title="Clientes duplicados"
+              aria-label="Ver clientes duplicados"
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20"
+            >
               <AlertTriangle className="h-5 w-5" />
-              <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-black">{dupGroups.length}</span>
+              <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-black">
+                {dupGroups.length}
+              </span>
             </button>
           )}
-          <span className="rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-[11px] font-bold text-muted-foreground shadow-inner">{filtered.length} de {clients.length}</span>
-          <Button onClick={openNew} className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 shadow-lg shadow-primary/20 rounded-xl transition-all border-none">
+          <Button onClick={openNew} className="h-10 rounded-xl px-5 font-bold">
             <Plus className="mr-2 h-4 w-4" /> Novo cliente
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ClientKpi icon={Users} tone="bg-primary" label="Total de clientes" value={clients.length} />
-        <ClientKpi icon={UserPlus} tone="bg-success" label="Novos no mês" value={kpis.newMonth} />
-        <ClientKpi icon={ShoppingCart} tone="bg-primary/70" label="Compraram este mês" value={kpis.boughtMonth} />
-        <ClientKpi icon={Clock} tone="bg-warning" label="Sem pedido há 90 dias" value={kpis.inactive} />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {([["all", `Todos (${clients.length})`], ["with", `Com pedidos (${kpis.withCount})`], ["without", `Sem pedidos (${clients.length - kpis.withCount})`]] as const).map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setFilter(id)}
-            className={cn("h-10 rounded-xl border px-4 text-sm font-medium transition", filter === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground")}>{label}</button>
-        ))}
-      </div>
+      <p className="text-sm text-muted-foreground">
+        <span className="num font-semibold text-foreground">{clients.length}</span> clientes ·{" "}
+        <span className="num">{kpis.newMonth}</span> novos este mês · <span className="num">{kpis.boughtMonth}</span>{" "}
+        compraram este mês · <span className="num">{kpis.inactive}</span> sem pedido há 90 dias
+      </p>
 
       {shown.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-12">
           {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {shown.map((c) => { const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 }; const city = (c as any).city ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}` : "—"; return (
-            <li key={c.id} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 sm:p-5">
-              <div className="flex items-start gap-4">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary/20 font-display text-lg font-bold text-primary">{(c.name || "?").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("")}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-foreground">{c.name}</p>
-                  <p className="num mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground"><Phone className="h-3.5 w-3.5 text-primary" />{maskPhone(c.whatsapp || "") || "—"}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5 text-primary" />{city}</p>
-                </div>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button aria-label="Mais ações" className="rounded-full border border-border p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground">
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" side="left" className="w-auto rounded-xl border-border bg-popover p-1.5">
-                    <div className="flex items-center gap-0.5">
-                      <GoogleContactButton client={c} onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })} />
-                      <button onClick={() => openEdit(c)} className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground" aria-label="Editar" title="Editar"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => setToDelete(c)} className="rounded-lg p-2 text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive" aria-label="Excluir" title="Excluir"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
-              <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
-                <div><p>Pedidos</p><p className="num mt-0.5 text-sm font-semibold text-foreground">{st.count}</p></div>
-                <div><p>Gasto</p><p className="num mt-0.5 truncate text-sm font-semibold text-foreground">{brl(st.total)}</p></div>
-                <div><p>Último</p><p className={cn("num mt-0.5 text-sm font-semibold", st.last ? "text-foreground" : "text-destructive")}>{st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}</p></div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <a href={waLink(c.whatsapp) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-primary-foreground hover:opacity-90">
-                  <Phone className="h-4 w-4" /> WhatsApp
-                </a>
-                <button onClick={() => setHistoryOf(c)} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-secondary/40 text-sm font-semibold text-foreground hover:bg-secondary">
-                  <User className="h-4 w-4" /> Ver perfil
-                </button>
-              </div>
-            </li>
-          ); })}
-        </ul>
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                {(
+                  [
+                    ["name", "Cliente", ""],
+                    ["city", "Cidade", "hidden md:table-cell"],
+                    ["count", "Pedidos", "text-right"],
+                    ["total", "Gasto", "text-right"],
+                    ["last", "Último pedido", "hidden sm:table-cell"],
+                  ] as const
+                ).map(([key, label, cls]) => (
+                  <th key={key} className={cn("px-4 py-3", cls)}>
+                    {key === "city" ? (
+                      label
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => toggleSort(key)}
+                        className="inline-flex items-center gap-1 uppercase hover:text-foreground"
+                      >
+                        {label}
+                        {sort.key === key && <span aria-hidden>{sort.dir === 1 ? "▲" : "▼"}</span>}
+                      </button>
+                    )}
+                  </th>
+                ))}
+                <th className="px-4 py-3">
+                  <span className="sr-only">Ações</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((c) => {
+                const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 };
+                const city = (c as any).city
+                  ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}`
+                  : "—";
+                const initials = (c.name || "?")
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((p) => p[0]?.toUpperCase() ?? "")
+                  .join("");
+                const wa = waLink(c.whatsapp);
+                return (
+                  <tr
+                    key={c.id}
+                    onClick={() => setHistoryOf(c)}
+                    className="cursor-pointer border-b border-border/50 transition last:border-b-0 hover:bg-secondary/40"
+                  >
+                    <td className="px-4 py-2.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+                          {initials}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-foreground">{c.name}</p>
+                          <p className="num truncate text-xs text-muted-foreground">
+                            {maskPhone(c.whatsapp || "") || "—"}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="hidden px-4 py-2.5 text-muted-foreground md:table-cell">{city}</td>
+                    <td className="num px-4 py-2.5 text-right text-foreground">{st.count}</td>
+                    <td className="num px-4 py-2.5 text-right font-semibold text-foreground">{brl(st.total)}</td>
+                    <td
+                      className={cn(
+                        "num hidden px-4 py-2.5 sm:table-cell",
+                        st.last ? "text-muted-foreground" : "text-muted-foreground/50",
+                      )}
+                    >
+                      {st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}
+                    </td>
+                    <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1">
+                        {wa && (
+                          <a
+                            href={wa}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="WhatsApp"
+                            title="WhatsApp"
+                            className="grid h-8 w-8 place-items-center rounded-full text-success transition hover:bg-success/10"
+                          >
+                            <Phone className="h-4 w-4" />
+                          </a>
+                        )}
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button
+                              aria-label="Mais ações"
+                              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            align="end"
+                            side="left"
+                            className="w-auto rounded-xl border-border bg-popover p-1.5"
+                          >
+                            <div className="flex items-center gap-0.5">
+                              <GoogleContactButton
+                                client={c}
+                                onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })}
+                              />
+                              <button
+                                onClick={() => openEdit(c)}
+                                className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                                aria-label="Editar"
+                                title="Editar"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                              <button
+                                onClick={() => setToDelete(c)}
+                                className="rounded-lg p-2 text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive"
+                                aria-label="Excluir"
+                                title="Excluir"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
-
       <ClientEditDialog open={open} onOpenChange={setOpen} client={editing} />
 
-
-      <ClientHistoryDialog client={historyOf} onClose={() => setHistoryOf(null)} onEdit={(c) => { setHistoryOf(null); openEdit(c); }} />
+      <ClientHistoryDialog
+        client={historyOf}
+        onClose={() => setHistoryOf(null)}
+        onEdit={(c) => {
+          setHistoryOf(null);
+          openEdit(c);
+        }}
+      />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
@@ -278,10 +464,22 @@ export function ClientsTab() {
   );
 }
 
-function ClientKpi({ icon: Icon, tone, label, value }: { icon: typeof Users; tone: string; label: string; value: number }) {
+function ClientKpi({
+  icon: Icon,
+  tone,
+  label,
+  value,
+}: {
+  icon: typeof Users;
+  tone: string;
+  label: string;
+  value: number;
+}) {
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
-      <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-primary-foreground", tone)}><Icon className="h-6 w-6" /></span>
+      <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-primary-foreground", tone)}>
+        <Icon className="h-6 w-6" />
+      </span>
       <div>
         <div className="text-sm text-muted-foreground">{label}</div>
         <div className="num text-3xl font-bold leading-tight text-foreground">{value}</div>

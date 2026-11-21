@@ -338,6 +338,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const [linkOrder, setLinkOrder] = useState<Order | null>(null);
   const [historyFor, setHistoryFor] = useState<Order | null>(null);
   const [viewing, setViewing] = useState<Order | null>(null);
+  const [panelId, setPanelId] = useState<string | null>(null);
 
   const handleCreateSubmit = useCallback(
     async (input: OrderInput) => {
@@ -455,6 +456,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     if (!toDelete) return;
     await remove.mutateAsync(toDelete.id);
     toast.success("Pedido excluído");
+    if (toDelete.id === (panelId ?? selectedId)) closePanel();
     setToDelete(null);
   };
 
@@ -477,7 +479,14 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       icon: MessageSquareText,
     },
   ];
-  const openOrder = (o: Order) => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } });
+  // Detalhe em painel lateral: clicar abre por cima da lista, sem trocar de página.
+  // O endereço /admin/pedidos/<id> continua funcionando (abre a lista com o painel aberto).
+  const openOrder = (o: Order) => setPanelId(o.id);
+  const shownId = panelId ?? selectedId ?? null;
+  const closePanel = () => {
+    if (panelId) setPanelId(null);
+    else if (selectedId) void navigate({ to: "/admin/pedidos" });
+  };
   const iconBtn =
     "inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground";
   const copyLink = async (o: Order) => {
@@ -523,16 +532,17 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
 
   return (
     <div className="space-y-6 text-muted-foreground">
-      {selectedId ? (
+      {shownId && (
         <OrderDetailView
-          order={orders.find((o) => o.id === selectedId) ?? null}
+          order={orders.find((o) => o.id === shownId) ?? null}
           loading={!ordersFetched || orders.length === 0}
-          orders={[...orders].sort((a, b) => b.createdAt - a.createdAt)}
           settings={appSettings}
           onEdit={setEditing}
           onDelete={setToDelete}
+          onClose={closePanel}
         />
-      ) : (
+      )}
+      {
         <>
           <MonthHero
             label={now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
@@ -648,7 +658,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
             </div>
           )}
         </>
-      )}
+      }
       {linkOrder && <OrderLinkDialog order={linkOrder} open={!!linkOrder} onClose={() => setLinkOrder(null)} />}
 
       <OrderFormDialog

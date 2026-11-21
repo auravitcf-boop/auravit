@@ -482,12 +482,7 @@ function ProductRow({
           )}
         </div>
         <div className="truncate text-xs text-muted-foreground">
-          {[
-            p.subcategory || p.category,
-            p.brand,
-            p.unitsPerBox ? `Caixa ${p.unitsPerBox} un` : "",
-            p.ampoulePrice != null ? `Ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : "",
-          ]
+          {[p.brand, p.ampoulePrice != null ? `ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : ""]
             .filter(Boolean)
             .join(" · ")}
         </div>
@@ -500,11 +495,13 @@ function ProductRow({
         {sale < p.price && <div className="num text-[11px] text-muted-foreground line-through">{brl(p.price)}</div>}
       </div>
       <div className="hidden w-24 text-right md:block">
-        <div className="num text-xs font-semibold text-foreground">{brl(p.costPrice)}</div>
+        <div className="num text-xs text-muted-foreground">{brl(p.costPrice)}</div>
       </div>
-      <div className="w-20 text-right">
-        <div className={cn("num text-sm font-bold", profit >= 0 ? "text-success" : "text-destructive")}>{pct}%</div>
-        <div className="num text-[11px] text-muted-foreground">{brl(profit)}</div>
+      <div className="w-24 text-right">
+        <div className={cn("num text-sm font-bold", profit >= 0 ? "text-success" : "text-destructive")}>
+          {brl(profit)}
+        </div>
+        <div className="num text-[11px] text-muted-foreground">{pct}%</div>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -544,9 +541,9 @@ function ProductTable({
         <span className="w-12" />
         <span className="flex-1">Produto</span>
         <span className="w-24 text-right">Estoque</span>
-        <span className="hidden w-24 text-right sm:block">Preço</span>
+        <span className="hidden w-24 text-right sm:block">Venda</span>
         <span className="hidden w-24 text-right md:block">Custo</span>
-        <span className="w-20 text-right">Lucro</span>
+        <span className="w-24 text-right">Lucro</span>
         <span className="w-6" />
       </div>
       {items.map((p) => (
@@ -797,55 +794,46 @@ export function ProductsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 border-b border-border/40 pb-5 sm:pb-6">
-        <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produtos, categorias, marcas..."
-            className="h-10 border-border bg-card text-foreground placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/20 pl-10 text-sm rounded-xl transition-all"
-          />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { id: "", label: "Todos", n: products.length },
+            ...categoryOptions.map((c) => ({ id: c, label: c, n: products.filter((p) => p.category === c).length })),
+          ].map((c) => (
+            <button
+              key={c.id || "all"}
+              type="button"
+              onClick={() => {
+                setFilterCategory(c.id);
+                setFilterSubcategory("");
+                setFilterBrand("");
+              }}
+              className={cn(
+                "h-9 rounded-full border px-3.5 text-[13px] font-semibold transition",
+                filterCategory === c.id
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {c.label} <span className="num ml-1 opacity-70">{c.n}</span>
+            </button>
+          ))}
         </div>
-        <div className="flex items-center gap-3">
-          <span className="rounded-lg bg-muted/50 border border-border px-3 py-1.5 text-[11px] font-bold text-muted-foreground shadow-inner">
-            {filtered.length} de {products.length}
-          </span>
-          <Button
-            onClick={openNew}
-            className="h-10 bg-primary hover:bg-primary/90 text-white font-bold px-6 shadow-lg shadow-primary/20 rounded-xl transition-all border-none"
-          >
+        <div className="flex items-center gap-2 lg:ml-auto">
+          <div className="relative w-full lg:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar produto ou marca..."
+              className="h-10 rounded-xl border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/40"
+            />
+          </div>
+          <Button onClick={openNew} className="h-10 shrink-0 rounded-xl px-5 font-bold">
             <Plus className="mr-2 h-4 w-4" /> Novo produto
           </Button>
         </div>
       </div>
-
-      <div className="grid gap-2 sm:grid-cols-3">
-        <FilterSelect
-          label="Categoria"
-          value={filterCategory}
-          options={categoryOptions}
-          onChange={(v) => {
-            setFilterCategory(v);
-            setFilterSubcategory("");
-          }}
-        />
-        <FilterSelect
-          label="Subcategoria"
-          value={filterSubcategory}
-          options={
-            filterCategory
-              ? subcategoryOptionsFor(filterCategory)
-              : Array.from(
-                  new Set(storedSubs.map((s) => s.name).concat(products.map((p) => p.subcategory).filter(Boolean))),
-                ).sort((a, b) => a.localeCompare(b, "pt-BR"))
-          }
-          onChange={setFilterSubcategory}
-          disabled={false}
-        />
-        <FilterSelect label="Marca" value={filterBrand} options={brandOptions} onChange={setFilterBrand} />
-      </div>
-
       {filtered.length === 0 ? (
         <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</div>
       ) : (

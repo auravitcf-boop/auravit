@@ -1,12 +1,9 @@
 import { orderDisplayName, orderCode } from "@/utils/format";
-import { Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  ArrowLeft,
   Check,
   Copy,
-  CreditCard,
   Link as LinkIcon,
   MapPin,
   Package,
@@ -19,9 +16,9 @@ import {
   User,
   FileText,
   MessageCircle,
-  ChevronDown,
   MoreHorizontal,
   Store,
+  X,
 } from "lucide-react";
 import { pickupText } from "@/utils/tracking";
 import { toast } from "sonner";
@@ -101,22 +98,11 @@ export const STATUS_DOT: Record<string, string> = {
   cancelled: "bg-destructive",
 };
 
-function Card({
-  title,
-  icon: Icon,
-  children,
-  className,
-}: {
-  title: string;
-  icon: typeof User;
-  children: React.ReactNode;
-  className?: string;
-}) {
+/** Bloco do painel lateral: título pequeno e conteúdo já aberto. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className={cn("glass-surface rounded-[22px] p-5", className)}>
-      <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-foreground">
-        <Icon className="h-4 w-4 text-primary" /> {title}
-      </h3>
+    <section className="border-b border-border/60 py-4 last:border-b-0">
+      <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</h3>
       {children}
     </section>
   );
@@ -131,24 +117,44 @@ function Row({ icon: Icon, children }: { icon: typeof User; children: React.Reac
   );
 }
 
+/**
+ * Detalhe do pedido em painel lateral (layout B, escolhido em 21/11/2026).
+ * Abre por cima da lista de pedidos; fechar volta para a lista no mesmo lugar.
+ */
 export function OrderDetailView({
   order,
-  orders,
   settings,
   onEdit,
   onDelete,
+  onClose,
   loading = false,
 }: {
   order: Order | null;
   loading?: boolean;
-  orders: Order[];
   settings: unknown;
   onEdit: (o: Order) => void;
   onDelete: (o: Order) => void;
+  onClose: () => void;
 }) {
   const [delivererName, setDelivererName] = useState<string | null>(null);
-  const [dCard, setDCard] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Esc fecha o painel; a página atrás não rola enquanto ele está aberto.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Se uma janela (editar, QR Pix, rastreio) estiver aberta, o Esc fecha só ela.
+      if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
   const [askTracking, setAskTracking] = useState(false);
   const { setStatus } = useOrderMutations();
   const [pixOpen, setPixOpen] = useState(false);
@@ -183,82 +189,39 @@ export function OrderDetailView({
     };
   }, [orderId, fallbackDelivererId]);
 
-  const list = (
-    <aside className="glass-surface hidden max-h-[calc(100vh-9rem)] flex-col overflow-hidden rounded-[24px] lg:flex">
-      <div className="border-b border-border/60 px-5 py-4">
-        <p className="text-sm font-bold text-foreground">Pedidos</p>
-        <p className="text-[11px] text-muted-foreground">{orders.length} no total</p>
-      </div>
-      <ul className="custom-scrollbar flex-1 space-y-1 overflow-y-auto p-2">
-        {orders.map((o) => {
-          const active = o.id === order?.id;
-          return (
-            <li key={o.id}>
-              <Link
-                to="/admin/pedidos/$orderId"
-                params={{ orderId: o.id }}
-                className={cn(
-                  "flex items-center gap-3 rounded-2xl px-3 py-2.5 transition",
-                  active ? "bg-primary text-primary-foreground" : "hover:bg-secondary/60",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
-                    active ? "bg-primary-foreground/20" : "bg-secondary text-foreground",
-                  )}
-                >
-                  {initials(o.clientName)}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-[13px] font-semibold", active ? "" : "text-foreground")}>
-                    {orderDisplayName(o)}
-                  </span>
-                  <span
-                    className={cn("block text-[11px]", active ? "text-primary-foreground/75" : "text-muted-foreground")}
-                  >
-                    {orderCode(o)} · {formatDate(o.createdAt)}
-                  </span>
-                </span>
-                <span className="text-right">
-                  <span className={cn("num block text-[12px] font-bold", active ? "" : "text-foreground")}>
-                    {brl(o.total)}
-                  </span>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1 text-[10px]",
-                      active ? "text-primary-foreground/80" : "text-muted-foreground",
-                    )}
-                  >
-                    <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[o.status])} />{" "}
-                    {ORDER_STATUS_LABEL[o.status]}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </aside>
+  const closeBtn = (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="Fechar"
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border/60 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+    >
+      <X className="h-4 w-4" />
+    </button>
+  );
+
+  /** Fundo escuro + painel à direita. */
+  const shell = (content: React.ReactNode) => (
+    <div className="fixed inset-0 z-[45] flex justify-end" role="presentation">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+      <aside
+        role="complementary"
+        aria-label="Detalhes do pedido"
+        className="relative flex h-full w-full max-w-[480px] flex-col border-l border-border bg-background shadow-2xl animate-in slide-in-from-right duration-200"
+      >
+        {content}
+      </aside>
+    </div>
   );
 
   if (!order) {
-    return (
-      <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-        {list}
-        <div className="glass-surface flex min-h-64 flex-col items-center justify-center gap-3 rounded-[24px] p-8 text-center">
-          {loading ? (
-            <p className="text-sm text-muted-foreground">Carregando pedido…</p>
-          ) : (
-            <>
-              <p className="text-sm text-muted-foreground">Pedido não encontrado.</p>
-              <Link to="/admin/pedidos" className="text-sm font-semibold text-primary">
-                Voltar para pedidos
-              </Link>
-            </>
-          )}
+    return shell(
+      <div className="flex flex-1 flex-col">
+        <div className="flex justify-end p-4">{closeBtn}</div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <p className="text-sm text-muted-foreground">{loading ? "Carregando pedido…" : "Pedido não encontrado."}</p>
         </div>
-      </div>
+      </div>,
     );
   }
 
@@ -320,58 +283,37 @@ export function OrderDetailView({
     setPixOpen(true);
   };
 
-  const backLink = (
-    <Link
-      to="/admin/pedidos"
-      className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
-    >
-      <ArrowLeft className="h-4 w-4" /> Voltar para pedidos
-    </Link>
-  );
-
   const header = (
-    <section className="brand-gradient relative overflow-hidden rounded-[24px] p-5 text-primary-foreground sm:p-6">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30 [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:14px_14px]"
-      />
-      <div className="relative flex flex-wrap items-center gap-4">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary-foreground/90 font-display text-lg font-bold text-primary">
-          {initials(o.clientName)}
-        </span>
+    <div className="border-b border-border/60 px-5 pb-4 pt-5">
+      <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-xl font-bold sm:text-2xl">{orderDisplayName(o)}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-primary-foreground/85">
+          <h2 className="truncate font-display text-xl font-bold text-foreground">{orderDisplayName(o)}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <button
               type="button"
               onClick={() => {
                 void navigator.clipboard.writeText(orderCode(o));
                 toast.success("Código copiado");
               }}
-              className="inline-flex items-center gap-1 font-bold text-primary-foreground"
+              className="inline-flex items-center gap-1 font-bold text-foreground/80 hover:text-foreground"
             >
               {orderCode(o)} <Copy className="h-3 w-3" />
             </button>
             <span>{dateLabel}</span>
-            <span>
-              {payLabel}
-              {o.paymentReceived ? " · pago" : ""}
-            </span>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <span className="num font-display text-2xl font-extrabold">{brl(o.total)}</span>
-          <div className="rounded-full bg-background/95 shadow-sm">
-            <OrderStatusPicker
-              orderId={o.id}
-              status={o.status}
-              trackingCode={o.trackingCode}
-              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-            />
-          </div>
-        </div>
+        {closeBtn}
       </div>
-    </section>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <OrderStatusPicker
+          orderId={o.id}
+          status={o.status}
+          trackingCode={o.trackingCode}
+          orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+        />
+        <span className="num font-display text-2xl font-extrabold text-foreground">{brl(o.total)}</span>
+      </div>
+    </div>
   );
 
   const actions = (
@@ -424,7 +366,7 @@ export function OrderDetailView({
 
   const stepper =
     o.status !== "cancelled" ? (
-      <section className="glass-surface rounded-[22px] p-5">
+      <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
         <ol className="relative grid grid-cols-4 gap-2">
           {flow.map((s, i) => {
             const done = stepIndex >= i;
@@ -579,129 +521,66 @@ export function OrderDetailView({
     </div>
   );
 
-  const productsCard = (
-    <section className="glass-surface rounded-[22px] p-5">
-      <h3 className="mb-3 font-display text-base font-bold text-foreground">Produtos do pedido</h3>
-      {productsList}
-    </section>
-  );
+  const nextLabel = nextStatus ? ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL] : "";
+  const advance = () => {
+    if (!nextStatus) return;
+    if (nextStatus === "dispatched") {
+      setAskTracking(true);
+      return;
+    }
+    setStatus.mutate(
+      { id: o.id, status: nextStatus as Order["status"] },
+      {
+        onSuccess: () => toast.success(`Status: ${nextLabel}`),
+        onError: () => toast.error("Não foi possível mudar o status"),
+      },
+    );
+  };
 
-  const D_CARDS = [
-    {
-      key: "produtos",
-      icon: Package,
-      label: "Produtos",
-      value: `${o.items.reduce((n, it) => n + it.quantity, 0)} item(s) · ${brl(o.subtotal)}`,
-    },
-    {
-      key: "pagamento",
-      icon: CreditCard,
-      label: "Pagamento",
-      value: `${payLabel}${o.paymentReceived ? " · pago" : " · a receber"}`,
-    },
-    { key: "entrega", icon: Truck, label: "Entrega", value: deliveryLabel },
-    { key: "cliente", icon: User, label: "Cliente", value: o.clientPhone || "—" },
-  ] as const;
-
-  return (
-    <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-      {list}
-
-      <div className="mx-auto w-full max-w-3xl space-y-4 pb-24">
-        {backLink}
-
-        {header}
-        {actions}
-
-        <>
-          {nextStatus && (
-            <section className="glass-surface flex flex-wrap items-center gap-4 rounded-[22px] border border-primary/40 p-5">
-              <div className="min-w-0 flex-1">
-                <p className="text-xs text-muted-foreground">Próximo passo</p>
-                <p className="font-display text-lg font-bold text-foreground">
-                  {ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL]}
-                </p>
-              </div>
-              <Button
-                className="h-11 rounded-xl px-5"
-                disabled={setStatus.isPending}
-                onClick={() => {
-                  if (nextStatus === "dispatched") {
-                    setAskTracking(true);
-                    return;
-                  }
-                  setStatus.mutate(
-                    { id: o.id, status: nextStatus as Order["status"] },
-                    {
-                      onSuccess: () =>
-                        toast.success(`Status: ${ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL]}`),
-                      onError: () => toast.error("Não foi possível mudar o status"),
-                    },
-                  );
-                }}
-              >
-                Marcar como {ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL].toLowerCase()}
-              </Button>
-              <TrackingCodeDialog
-                open={askTracking}
-                onOpenChange={setAskTracking}
-                orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                initialCode={o.trackingCode ?? ""}
-                pending={setStatus.isPending}
-                onConfirm={(code) =>
-                  setStatus.mutate(
-                    { id: o.id, status: "dispatched", trackingCode: code },
-                    {
-                      onSuccess: () => {
-                        setAskTracking(false);
-                        toast.success(code ? `Transportadora · rastreio ${code}` : "Status: Transportadora");
-                      },
-                      onError: () => toast.error("Não foi possível mudar o status"),
-                    },
-                  )
-                }
-              />
-            </section>
-          )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {D_CARDS.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => setDCard(dCard === c.key ? null : c.key)}
-                className={cn(
-                  "glass-surface flex items-center gap-3 rounded-[20px] border p-4 text-left transition-all",
-                  dCard === c.key ? "border-primary" : "border-transparent",
-                )}
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
-                  <c.icon className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs text-muted-foreground">{c.label}</span>
-                  <span className="block truncate text-sm font-semibold text-foreground">{c.value}</span>
-                </span>
-                <ChevronDown
-                  className={cn("h-4 w-4 text-muted-foreground transition-transform", dCard === c.key && "rotate-180")}
-                />
-              </button>
-            ))}
-          </div>
-          {dCard === "produtos" && productsCard}
-          {dCard === "pagamento" && payment}
-          {dCard === "entrega" && (
-            <Card title="Entrega" icon={Truck}>
-              {deliveryRows}
-            </Card>
-          )}
-          {dCard === "cliente" && (
-            <Card title="Cliente" icon={User}>
-              {clientRows}
-            </Card>
-          )}
-          {stepper}
-        </>
+  return shell(
+    <>
+      {header}
+      <div className="custom-scrollbar flex-1 overflow-y-auto px-5">
+        <div className="py-4">{actions}</div>
+        <Section title="Produtos">{productsList}</Section>
+        <Section title="Pagamento">
+          <p className="mb-3 text-sm text-foreground">
+            {payLabel}
+            <span className="text-muted-foreground">{o.paymentReceived ? " · pago" : " · a receber"}</span>
+          </p>
+          {payment}
+        </Section>
+        <Section title="Entrega">{deliveryRows}</Section>
+        <Section title="Cliente">{clientRows}</Section>
+        <div className="pb-6 pt-2">{stepper}</div>
       </div>
+
+      {nextStatus && (
+        <div className="border-t border-border/60 bg-background px-5 py-4">
+          <Button className="h-11 w-full rounded-xl" disabled={setStatus.isPending} onClick={advance}>
+            Marcar como {nextLabel.toLowerCase()}
+          </Button>
+        </div>
+      )}
+      <TrackingCodeDialog
+        open={askTracking}
+        onOpenChange={setAskTracking}
+        orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+        initialCode={o.trackingCode ?? ""}
+        pending={setStatus.isPending}
+        onConfirm={(code) =>
+          setStatus.mutate(
+            { id: o.id, status: "dispatched", trackingCode: code },
+            {
+              onSuccess: () => {
+                setAskTracking(false);
+                toast.success(code ? `Transportadora · rastreio ${code}` : "Status: Transportadora");
+              },
+              onError: () => toast.error("Não foi possível mudar o status"),
+            },
+          )
+        }
+      />
 
       {canShowPix && pixOpen && pix?.pixKey && pix.pixName && pix.pixCity && (
         <Suspense fallback={null}>
@@ -716,6 +595,6 @@ export function OrderDetailView({
           />
         </Suspense>
       )}
-    </div>
+    </>,
   );
 }

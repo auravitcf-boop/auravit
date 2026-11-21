@@ -196,22 +196,34 @@ export function FollowUpsTab() {
     const ph = r.kind === "order" ? r.o.clientPhone : r.c.clientPhone;
     return n.toLowerCase().includes(t) || (ph ?? "").includes(t);
   };
-  const needNow = buckets.overdue.length + buckets.due.length;
-  const firstKey = (() => {
-    const r = buckets.overdue[0] ?? buckets.due[0] ?? buckets.upcoming[0];
-    return r ? `${r.kind}-${r.id}` : null;
-  })();
-  const [isDesktop, setIsDesktop] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia("(min-width: 1024px)");
-    setIsDesktop(m.matches);
-    const f = () => setIsDesktop(m.matches);
-    m.addEventListener("change", f);
-    return () => m.removeEventListener("change", f);
-  }, []);
-  const effKey = selectedKey ?? (isDesktop ? firstKey : null);
-  const selected = rows.find((r) => `${r.kind}-${r.id}` === effKey) ?? null;
-
+  // Agenda do dia (layout A, escolhido em 21/11/2026): Atrasados, Hoje, Próximos 7 dias, Depois, Concluídos.
+  const selected = rows.find((r) => `${r.kind}-${r.id}` === selectedKey) ?? null;
+  const weekEnd = Date.now() + 7 * DAY;
+  const agenda = [
+    { id: "overdue", label: "Atrasados", dot: "bg-destructive", items: buckets.overdue, open: true },
+    { id: "due", label: "Hoje", dot: "bg-warning", items: buckets.due, open: true },
+    {
+      id: "week",
+      label: "Próximos 7 dias",
+      dot: "bg-primary",
+      items: buckets.upcoming.filter((r) => r.at <= weekEnd),
+      open: true,
+    },
+    {
+      id: "later",
+      label: "Depois",
+      dot: "bg-muted-foreground",
+      items: buckets.upcoming.filter((r) => r.at > weekEnd),
+      open: false,
+    },
+    {
+      id: "done",
+      label: "Concluídos",
+      dot: "bg-success",
+      items: [...buckets.done].sort((x, y) => y.at - x.at),
+      open: false,
+    },
+  ] as const;
   const markDone = async (r: Row) => {
     if (r.kind === "order") {
       await setFollowUp.mutateAsync({ id: r.id, done: true });
@@ -261,27 +273,24 @@ export function FollowUpsTab() {
     );
   }
 
+  const openDetail = (r: Row) => setSelectedKey(`${r.kind}-${r.id}`);
+  const anyMatch = rows.some((r) => r.status !== "done" && matchQ(r));
+
   return (
-    <div className="space-y-6 text-muted-foreground">
-      {viewTabs}
-      <div className="flex flex-col gap-4 rounded-[22px] bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground sm:flex-row sm:items-center">
-        <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15 sm:h-14 sm:w-14">
-            <Users className="h-6 w-6 sm:h-7 sm:w-7" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold leading-tight sm:text-xl">
-              {needNow} cliente{needNow === 1 ? "" : "s"} precisa{needNow === 1 ? "" : "m"} de contato hoje
-            </h2>
-            <p className="text-sm text-primary-foreground/80">Mantenha seus clientes ativos e aumente suas vendas.</p>
-          </div>
+    <div className="space-y-5 text-muted-foreground">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        {viewTabs}
+        <div className="relative w-full lg:ml-auto lg:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar cliente ou telefone..."
+            className="h-11 rounded-xl pl-9"
+          />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          <Button
-            variant="secondary"
-            onClick={() => setManageOpen(true)}
-            className="h-11 rounded-xl bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
-          >
+          <Button variant="outline" onClick={() => setManageOpen(true)} className="h-11 rounded-xl">
             <Settings2 className="mr-1.5 h-4 w-4" /> Modelos
           </Button>
           <Button
@@ -289,130 +298,108 @@ export function FollowUpsTab() {
               setEditingFu(null);
               setNewFuOpen(true);
             }}
-            className="h-11 rounded-xl bg-primary-foreground px-5 font-bold text-primary hover:bg-primary-foreground/90"
+            className="h-11 rounded-xl px-5 font-bold"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
-        <aside className={`rounded-[22px] border border-border bg-card p-4 ${selected ? "hidden lg:block" : ""}`}>
-          <div className="mb-3 flex items-center justify-between px-1">
-            <h3 className="font-bold text-foreground">
-              Clientes para contato{" "}
-              <span className="text-muted-foreground">({rows.filter((r) => r.status !== "done").length})</span>
-            </h3>
-          </div>
-          <div className="relative mb-3">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar cliente ou telefone..."
-              className="h-10 rounded-xl pl-9"
-            />
-          </div>
-          <div className="custom-scrollbar max-h-[calc(100vh-18rem)] space-y-4 overflow-y-auto pr-1">
-            {GROUPS.map((g) => {
-              const list = buckets[g.id].filter(matchQ);
-              if (list.length === 0) return null;
-              const showAll = expanded[g.id];
-              return (
-                <div key={g.id}>
-                  <div className={`mb-1 flex items-center gap-2 px-1 text-sm font-semibold ${g.text}`}>
-                    <g.Icon className="h-4 w-4" /> {g.label} ({list.length})
-                  </div>
-                  <ul className="space-y-1">
-                    {(showAll ? list : list.slice(0, 5)).map((r) => {
-                      const nm = r.kind === "order" ? r.o.clientName : r.c.clientName;
-                      const dd = daysUntil(r.at);
-                      const since =
-                        r.kind === "order" ? Math.max(0, Math.floor((Date.now() - r.o.createdAt) / DAY)) : null;
-                      const badge =
-                        r.status === "overdue"
-                          ? `${Math.abs(dd)} dias`
-                          : r.status === "due"
-                            ? "Hoje"
-                            : r.status === "done"
-                              ? "Feito"
-                              : `${dd} dias`;
-                      const active = effKey === `${r.kind}-${r.id}`;
-                      return (
-                        <li key={`${r.kind}-${r.id}`}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedKey(`${r.kind}-${r.id}`)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition ${active ? "bg-primary/15 ring-1 ring-primary/40" : "hover:bg-secondary/50"}`}
-                          >
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-foreground">
-                              {initialsOf(nm)}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold text-foreground">{nm}</span>
-                              <span className="block truncate text-xs text-muted-foreground">
-                                {since != null ? `Último pedido há ${since} dias` : "Follow-up manual"}
-                              </span>
-                            </span>
-                            <span
-                              className={`whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold ${g.pill}`}
-                            >
-                              {badge}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {list.length > 5 && (
-                    <button
-                      type="button"
-                      onClick={() => setExpanded((e) => ({ ...e, [g.id]: !showAll }))}
-                      className="mt-1 flex items-center gap-1 px-1 text-xs font-medium text-primary"
-                    >
-                      {showAll ? "Ver menos" : `Ver mais ${list.length - 5} clientes`}{" "}
-                      <ChevronDown className={`h-3.5 w-3.5 ${showAll ? "rotate-180" : ""}`} />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-            {rows.filter(matchQ).length === 0 && (
-              <p className="py-10 text-center text-sm text-muted-foreground">Nenhum follow-up encontrado.</p>
+      {buckets.overdue.length + buckets.due.length === 0 && !q.trim() && (
+        <div className="rounded-[22px] border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+          Nenhum contato para hoje. Os próximos estão logo abaixo.
+        </div>
+      )}
+
+      {agenda.map((g) => {
+        const list = g.items.filter(matchQ);
+        if (list.length === 0) return null;
+        const isOpen = expanded[`open-${g.id}`] ?? g.open;
+        const showAll = expanded[g.id];
+        return (
+          <section key={g.id} className="rounded-[22px] border border-border bg-card">
+            <button
+              type="button"
+              onClick={() => setExpanded((e) => ({ ...e, [`open-${g.id}`]: !isOpen }))}
+              className="flex w-full items-center gap-2 px-5 py-3.5 text-left"
+              aria-expanded={isOpen}
+            >
+              <span className={`h-2.5 w-2.5 rounded-full ${g.dot}`} />
+              <span className="font-bold text-foreground">{g.label}</span>
+              <span className="num text-sm text-muted-foreground">{list.length}</span>
+              <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </button>
+            {isOpen && (
+              <>
+                <ul className="divide-y divide-border/60 border-t border-border/60">
+                  {(showAll ? list : list.slice(0, 8)).map((r) => (
+                    <AgendaRow
+                      key={`${r.kind}-${r.id}`}
+                      row={r}
+                      templates={templates}
+                      onOpen={openDetail}
+                      onDone={markDone}
+                      onReopen={reopen}
+                      onEditCustom={(c) => {
+                        setEditingFu(c);
+                        setNewFuOpen(true);
+                      }}
+                      onDeleteCustom={(id) =>
+                        removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") })
+                      }
+                    />
+                  ))}
+                </ul>
+                {list.length > 8 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((e) => ({ ...e, [g.id]: !showAll }))}
+                    className="flex w-full items-center justify-center gap-1 border-t border-border/60 py-2.5 text-xs font-semibold text-primary"
+                  >
+                    {showAll ? "Ver menos" : `Ver mais ${list.length - 8}`}
+                    <ChevronDown className={`h-3.5 w-3.5 ${showAll ? "rotate-180" : ""}`} />
+                  </button>
+                )}
+              </>
             )}
-          </div>
-        </aside>
+          </section>
+        );
+      })}
+      {q.trim() && !anyMatch && (
+        <p className="py-10 text-center text-sm text-muted-foreground">Nenhum follow-up encontrado.</p>
+      )}
 
-        {selected ? (
-          <FollowUpDetail
-            key={effKey!}
-            row={selected}
-            templates={templates}
-            orders={orders}
-            products={products}
-            onBack={() => setSelectedKey(null)}
-            onDone={markDone}
-            onReopen={reopen}
-            onEditCustom={(c) => {
-              setEditingFu(c);
-              setNewFuOpen(true);
-            }}
-            onDeleteCustom={(id) => {
-              removeCF.mutate(id, {
-                onSuccess: () => {
-                  toast.success("Follow-up removido");
-                  setSelectedKey(null);
-                },
-              });
-            }}
-          />
-        ) : (
-          <div className="hidden min-h-64 place-items-center rounded-[22px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground lg:grid">
-            Escolha um cliente na lista.
-          </div>
-        )}
-      </div>
-
+      <Dialog open={!!selected} onOpenChange={(v) => !v && setSelectedKey(null)}>
+        <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-0 bg-transparent p-0 shadow-none">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Follow-up</DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <FollowUpDetail
+              key={selectedKey!}
+              row={selected}
+              templates={templates}
+              orders={orders}
+              products={products}
+              onBack={() => setSelectedKey(null)}
+              onDone={markDone}
+              onReopen={reopen}
+              onEditCustom={(c) => {
+                setEditingFu(c);
+                setNewFuOpen(true);
+              }}
+              onDeleteCustom={(id) => {
+                removeCF.mutate(id, {
+                  onSuccess: () => {
+                    toast.success("Follow-up removido");
+                    setSelectedKey(null);
+                  },
+                });
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
       <ManageTemplatesDialog
         open={manageOpen}
         onOpenChange={setManageOpen}
@@ -466,6 +453,176 @@ export function FollowUpsTab() {
         }}
       />
     </div>
+  );
+}
+
+/** Linha da agenda: nome (abre o detalhe), quando falar, WhatsApp e Feito. */
+function AgendaRow({
+  row,
+  templates,
+  onOpen,
+  onDone,
+  onReopen,
+  onEditCustom,
+  onDeleteCustom,
+}: {
+  row: Row;
+  templates: FollowUpTemplate[];
+  onOpen: (r: Row) => void;
+  onDone: (r: Row) => void;
+  onReopen: (r: Row) => void;
+  onEditCustom: (c: CustomFollowUp) => void;
+  onDeleteCustom: (id: string) => void;
+}) {
+  const isOrder = row.kind === "order";
+  const name = isOrder ? row.o.clientName : row.c.clientName;
+  const phone = isOrder ? row.o.clientPhone : row.c.clientPhone;
+  const d = daysUntil(row.at);
+  const status = row.status;
+  const when =
+    status === "overdue"
+      ? `atrasado há ${Math.abs(d)} dia${Math.abs(d) === 1 ? "" : "s"}`
+      : status === "due"
+        ? "hoje"
+        : status === "done"
+          ? "feito"
+          : d === 1
+            ? "amanhã"
+            : `em ${d} dias`;
+  const since = isOrder ? Math.max(0, Math.floor((Date.now() - row.o.createdAt) / DAY)) : null;
+  const what = isOrder
+    ? `Último pedido há ${since} dia${since === 1 ? "" : "s"} · ${row.o.items[0]?.name ?? ""}`
+    : row.c.note || "Follow-up manual";
+
+  const vars = buildVars(row);
+  const preferredTplId = isOrder ? undefined : row.c.templateId;
+  const primaryTpl = templates.find((t) => t.id === preferredTplId) ?? templates[0];
+  const emptyHref = waLink(phone);
+  const waSend = useWhatsappSend();
+  const sendApi = async (text: string) => {
+    const ok = await waSend(phone, text, "followup", row.id);
+    if (ok && status !== "done") onDone(row);
+  };
+  const pill =
+    status === "overdue"
+      ? "bg-destructive/15 text-destructive"
+      : status === "due"
+        ? "bg-warning/15 text-warning"
+        : status === "done"
+          ? "bg-success/15 text-success"
+          : "bg-primary/15 text-primary";
+
+  return (
+    <li
+      className={`flex flex-wrap items-center gap-3 px-5 py-3 transition hover:bg-secondary/30 ${status === "done" ? "opacity-70" : ""}`}
+    >
+      <button type="button" onClick={() => onOpen(row)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+          {initialsOf(name)}
+        </span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-2">
+            <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+            {!isOrder && (
+              <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[9px] font-bold uppercase text-muted-foreground">
+                manual
+              </span>
+            )}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">{what}</span>
+        </span>
+      </button>
+      <span className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold ${pill}`}>{when}</span>
+      <div className="flex items-center gap-1.5">
+        {!emptyHref ? (
+          <span
+            title="Cliente sem WhatsApp válido"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-semibold opacity-40"
+          >
+            <MessageCircle className="h-4 w-4" /> WhatsApp
+          </span>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-success px-3 text-xs font-bold text-primary-foreground transition hover:opacity-90">
+                <MessageCircle className="h-4 w-4" /> WhatsApp
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64 rounded-xl p-1">
+              <DropdownMenuLabel className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Enviar com modelo
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {primaryTpl && (
+                <DropdownMenuItem
+                  onClick={() => sendApi(renderTemplate(primaryTpl.message, vars))}
+                  className="cursor-pointer text-xs font-semibold"
+                >
+                  Enviar agora · {primaryTpl.name}
+                </DropdownMenuItem>
+              )}
+              {templates.map((t) => {
+                const href = waLink(phone, renderTemplate(t.message, vars));
+                if (!href) return null;
+                return (
+                  <DropdownMenuItem key={t.id} asChild className="cursor-pointer text-xs">
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      Abrir no WhatsApp · {t.name}
+                    </a>
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onOpen(row)} className="cursor-pointer text-xs">
+                Escrever mensagem…
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="cursor-pointer text-xs">
+                <a href={emptyHref} target="_blank" rel="noopener noreferrer">
+                  Sem modelo (vazia)
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {status === "done" ? (
+          <Button variant="outline" onClick={() => onReopen(row)} className="h-9 rounded-xl px-3 text-xs">
+            <AlarmClock className="mr-1.5 h-4 w-4" /> Reabrir
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={() => onDone(row)} className="h-9 rounded-xl px-3 text-xs">
+            <Check className="mr-1.5 h-4 w-4" /> Feito
+          </Button>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Mais opções"
+              className="grid h-9 w-9 place-items-center rounded-xl text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="rounded-xl p-1">
+            <DropdownMenuItem onClick={() => onOpen(row)} className="cursor-pointer text-xs">
+              <UserRound className="mr-2 h-3.5 w-3.5" /> Ver detalhes
+            </DropdownMenuItem>
+            {!isOrder && (
+              <>
+                <DropdownMenuItem onClick={() => onEditCustom(row.c)} className="cursor-pointer text-xs">
+                  <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onDeleteCustom(row.c.id)}
+                  className="cursor-pointer text-xs text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-3.5 w-3.5" /> Excluir
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
   );
 }
 
@@ -645,7 +802,10 @@ function RowItem({
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               {primaryHref && primaryTpl && (
-                <DropdownMenuItem onClick={() => sendApi(renderTemplate(primaryTpl.message, vars))} className="cursor-pointer text-xs font-semibold">
+                <DropdownMenuItem
+                  onClick={() => sendApi(renderTemplate(primaryTpl.message, vars))}
+                  className="cursor-pointer text-xs font-semibold"
+                >
                   Enviar agora · {primaryTpl.name}
                 </DropdownMenuItem>
               )}
