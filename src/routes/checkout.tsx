@@ -750,9 +750,6 @@ function CheckoutPage() {
       {promoDiscount > 0 && <SummaryRow label="Desconto" value={`− ${brl(promoDiscount)}`} />}
       {couponDiscount > 0 && <SummaryRow label={`Cupom ${coupon?.code}`} value={`− ${brl(couponDiscount)}`} />}
       <SummaryRow label={shippingRowLabel} value={shippingPriceLabel} muted={shipping === 0} />
-      {isCredit && creditSurcharge > 0 && (
-        <SummaryRow label={`Taxa do cartão (${installments}x)`} value={`+ ${brl(creditSurcharge)}`} />
-      )}
       <div className="flex items-start justify-between gap-3 border-t border-border pt-3.5">
         <span className="text-[18px] font-extrabold text-foreground">Total</span>
         <span className="text-right">
@@ -1166,9 +1163,7 @@ function CheckoutPage() {
                       const { perInstallment, totalWithFee } = priceFor(n);
                       return (
                         <option key={n} value={n}>
-                          {n === 1
-                            ? `À vista · ${brl(totalWithFee)}`
-                            : `${n}x de ${brl(perInstallment)} · total ${brl(totalWithFee)}`}
+                          {n === 1 ? `À vista · ${brl(totalWithFee)}` : `${n}x de ${brl(perInstallment)}`}
                         </option>
                       );
                     })}
