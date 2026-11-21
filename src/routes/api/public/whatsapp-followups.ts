@@ -9,6 +9,10 @@ export const Route = createFileRoute("/api/public/whatsapp-followups")({
         const { data: s } = await supabaseAdmin.from("whatsapp_settings").select("hook_token").eq("id", 1).single();
         const token = request.headers.get("x-hook-token");
         if (!s || !token || token !== s.hook_token) return new Response(null, { status: 401 });
+        if (new URL(request.url).searchParams.get("tipo") === "rastreio") {
+          const { runTrackingUpdates } = await import("@/lib/whatsapp.server");
+          return Response.json(await runTrackingUpdates(supabaseAdmin));
+        }
         const { runFollowupsOncePerDay } = await import("@/lib/whatsapp-followups.server");
         return Response.json((await runFollowupsOncePerDay(supabaseAdmin)) ?? { skipped: true });
       },
