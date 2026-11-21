@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { mapOrder, mapOrderItem } from "./db";
-import type { Order } from "@/types";
+import type { Order, PickupChoice } from "@/types";
 
 export async function getOrderByToken(token: string, signal?: AbortSignal): Promise<Order | null> {
   const normalizedToken = token.trim();
@@ -56,6 +56,12 @@ export async function preloadOrderByCode(code: string): Promise<PreloadedOrder |
     const token = await getOrderTokenByCode(code, s);
     return { token, order: token ? await getOrderByToken(token, s) : null };
   });
+}
+
+/** Ponto de retirada escolhido no link (null = Receber em casa). Função da SQL 16. */
+export async function setOrderPickupByToken(token: string, point: PickupChoice | null): Promise<void> {
+  const { error } = await supabase.rpc("set_order_pickup_by_token" as any, { _token: token, _point: point } as any);
+  if (error) throw error;
 }
 
 export async function confirmOrderLink(
