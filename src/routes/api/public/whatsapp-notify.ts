@@ -32,11 +32,23 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
           .insert({ order_id: orderId, status });
         if (resErr) return new Response(null, { status: 204 });
 
-        const { data: o } = await supabaseAdmin
+        const { data: orderRow } = await supabaseAdmin
           .from("orders")
           .select("id, client_name, client_phone, total, subtotal, discount_amount, delivery_fee, notes, pickup_point")
           .eq("id", orderId)
           .single();
+        // pickup_point ainda não está nos tipos gerados do Supabase.
+        const o = orderRow as unknown as {
+          id: string;
+          client_name: string | null;
+          client_phone: string | null;
+          total: number;
+          subtotal: number;
+          discount_amount: number | null;
+          delivery_fee: number;
+          notes: string | null;
+          pickup_point: Parameters<typeof pickupPointText>[0];
+        } | null;
         const phone = normalizePhone(o?.client_phone ?? "");
         let result: { ok: boolean; error?: string } = { ok: false, error: "Pedido sem telefone" };
         if (o && phone) {
@@ -66,7 +78,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
               codigo: `#AV${o.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
               total: Number(o.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
               link_rastreio: orderTrackingLink(o.id),
-              ponto_retirada: pickupPointText(o.pickup_point as never),
+              ponto_retirada: pickupPointText(o.pickup_point),
             });
           }
           const { sendViaExtension } = await import("@/lib/whatsapp.server");
