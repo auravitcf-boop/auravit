@@ -19,8 +19,8 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
       <div className="promo-grain pointer-events-none absolute inset-0 opacity-40" />
       <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <span className="text-xs font-semibold capitalize opacity-85">
-            {label.replace(/\s+de\s+/i, " ")} · vendido até agora
+          <span className="text-xs font-semibold opacity-85">
+            <span className="capitalize">{label.replace(/\s+de\s+/i, " ")}</span> · vendido até agora
           </span>
           <p className="num font-display text-3xl font-bold leading-tight">{brl(total)}</p>
         </div>

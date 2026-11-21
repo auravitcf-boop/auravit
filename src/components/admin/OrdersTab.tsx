@@ -579,7 +579,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
               />
             </div>
             <StatusFilterMain {...filterProps} />
-            <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
+            <Button
+              onClick={() => setCreating(true)}
+              className="h-10 self-start rounded-full px-6 font-bold lg:ml-auto lg:self-auto"
+            >
               <Plus className="mr-2 h-4 w-4" /> Novo pedido
             </Button>
           </div>
