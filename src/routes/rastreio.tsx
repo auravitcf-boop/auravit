@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
-import { PickupMap, PickupRow, PickupStatus } from "@/hooks/use-mobile";
+import { PickupMap, PickupRow, PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints, setTrackingWhatsapp, trackOrder } from "@/lib/tracking.functions";
 import {
   DAY_NAMES,
@@ -422,11 +422,12 @@ function PickupPage() {
   const [openNow, setOpenNow] = useState(false);
   const [saturday, setSaturday] = useState(false);
 
-  const search = async (data: { cep: string } | { lat: number; lng: number }, label: string) => {
+  const search = async (data: { cep: string; endereco?: string } | { lat: number; lng: number }, label: string) => {
     setLoading(true);
     setSelectedId(null);
     try {
-      setResult(await run({ data }));
+      const geo = "endereco" in data && data.endereco ? await geocodeAddress(data.endereco) : null;
+      setResult(await run({ data: geo ?? data }));
       setWhere(label);
     } catch {
       setResult({ kind: "indisponivel" });
@@ -436,8 +437,13 @@ function PickupPage() {
   };
   const byCep = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (cep.replace(/\D/g, "").length !== 8) return toast.error("Digite um CEP com 8 números.");
-    void search({ cep }, `do CEP ${cep}`);
+    const v = cep.trim();
+    if (/^[\d.\s-]+$/.test(v)) {
+      if (v.replace(/\D/g, "").length !== 8) return toast.error("Digite um CEP com 8 números.");
+      return void search({ cep: v }, `do CEP ${v}`);
+    }
+    if (v.length < 5) return toast.error("Digite o CEP ou o endereço com número.");
+    void search({ cep: "", endereco: v }, "do endereço");
   };
   const byLocation = () => {
     if (!navigator.geolocation) return toast.error("Seu navegador não informa a localização.");
@@ -494,11 +500,11 @@ function PickupPage() {
                   <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
                   <input
                     value={cep}
-                    onChange={(e) => setCep(maskCep(e.target.value))}
-                    inputMode="numeric"
-                    autoComplete="postal-code"
-                    placeholder="Digite seu CEP"
-                    aria-label="CEP"
+                    onChange={(e) =>
+                      setCep(/^[\d.\s-]*$/.test(e.target.value) ? maskCep(e.target.value) : e.target.value)
+                    }
+                    placeholder="CEP ou endereço com número"
+                    aria-label="CEP ou endereço"
                     className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
                   />
                   <button
@@ -547,7 +553,7 @@ function PickupPage() {
                 {!loading && result && result.kind !== "ok" && (
                   <p className="px-5 py-6 text-center text-sm text-muted-foreground">
                     {result.kind === "cep_invalido"
-                      ? "Não encontramos esse CEP. Confira os números e tente de novo."
+                      ? "Não encontramos esse CEP ou endereço. Confira e tente de novo."
                       : "Não foi possível carregar os pontos agora. Tente novamente em alguns minutos."}
                   </p>
                 )}
