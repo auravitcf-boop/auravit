@@ -74,14 +74,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MoreHorizontal } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 
@@ -515,30 +507,26 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
           </button>
         }
       />
+      {o.secureToken ? (
+        <button onClick={() => void copyLink(o)} className={iconBtn} title="Copiar link do pedido">
+          <Link className="h-4 w-4" />
+        </button>
+      ) : (
+        <span className="inline-block h-8 w-8" aria-hidden />
+      )}
+      <button onClick={() => setViewing(o)} className={iconBtn} title="Ver separação">
+        <Eye className="h-4 w-4" />
+      </button>
       <button onClick={() => setEditing(o)} className={iconBtn} title="Editar">
         <Pencil className="h-4 w-4" />
       </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className={iconBtn} title="Mais ações">
-            <MoreHorizontal className="h-4 w-4" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          {o.secureToken && (
-            <DropdownMenuItem onClick={() => void copyLink(o)}>
-              <Link className="mr-2 h-4 w-4" /> Copiar link do pedido
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem onClick={() => setViewing(o)}>
-            <Eye className="mr-2 h-4 w-4" /> Ver separação
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setToDelete(o)} className="text-destructive focus:text-destructive">
-            <Trash2 className="mr-2 h-4 w-4" /> Excluir pedido
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <button
+        onClick={() => setToDelete(o)}
+        className={cn(iconBtn, "hover:bg-destructive/10 hover:text-destructive")}
+        title="Excluir"
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
     </div>
   );
 
@@ -579,10 +567,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
               />
             </div>
             <StatusFilterMain {...filterProps} />
-            <Button
-              onClick={() => setCreating(true)}
-              className="h-10 self-start rounded-full px-6 font-bold lg:ml-auto lg:self-auto"
-            >
+            <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
               <Plus className="mr-2 h-4 w-4" /> Novo pedido
             </Button>
           </div>
