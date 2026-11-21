@@ -490,18 +490,16 @@ function ProductRow({
       <div className="w-24 text-right">
         <StockPopover p={p} />
       </div>
-      <div className="hidden w-24 text-right sm:block">
-        <div className="num text-sm font-bold text-primary">{brl(sale)}</div>
-        {sale < p.price && <div className="num text-[11px] text-muted-foreground line-through">{brl(p.price)}</div>}
+      <div className="hidden w-28 text-right sm:block">
+        <div className="num text-sm font-bold text-foreground">{brl(sale)}</div>
+        <div className="num text-[11px] text-muted-foreground">custo {brl(p.costPrice)}</div>
       </div>
-      <div className="hidden w-24 text-right md:block">
-        <div className="num text-xs text-muted-foreground">{brl(p.costPrice)}</div>
-      </div>
-      <div className="w-24 text-right">
+      <div className="w-24 text-right sm:w-36">
         <div className={cn("num text-sm font-bold", profit >= 0 ? "text-success" : "text-destructive")}>
           {brl(profit)}
+          <span className="hidden font-semibold sm:inline"> · {pct}%</span>
         </div>
-        <div className="num text-[11px] text-muted-foreground">{pct}%</div>
+        <div className="num text-[11px] text-muted-foreground sm:hidden">{pct}%</div>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -541,9 +539,8 @@ function ProductTable({
         <span className="w-12" />
         <span className="flex-1">Produto</span>
         <span className="w-24 text-right">Estoque</span>
-        <span className="hidden w-24 text-right sm:block">Venda</span>
-        <span className="hidden w-24 text-right md:block">Custo</span>
-        <span className="w-24 text-right">Lucro</span>
+        <span className="hidden w-28 text-right sm:block">Preço</span>
+        <span className="w-24 text-right sm:w-36">Lucro</span>
         <span className="w-6" />
       </div>
       {items.map((p) => (
@@ -793,7 +790,7 @@ export function ProductsTab() {
   const ampouleMargin = form.hasAmpoule && ampSale > 0 ? (previewAmpouleProfit / ampSale) * 100 : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-2">
           {[
@@ -829,7 +826,7 @@ export function ProductsTab() {
               className="h-10 rounded-xl border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/40"
             />
           </div>
-          <Button onClick={openNew} className="h-10 shrink-0 rounded-xl px-5 font-bold">
+          <Button onClick={openNew} className="h-10 shrink-0 rounded-full px-6 font-bold">
             <Plus className="mr-2 h-4 w-4" /> Novo produto
           </Button>
         </div>
