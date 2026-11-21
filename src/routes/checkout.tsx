@@ -48,7 +48,7 @@ import { validateCoupon } from "@/services/db";
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
 import { STORE_WHATSAPP } from "@/config/store";
-import { PickupMap, PickupRow, PickupStatus } from "@/hooks/use-mobile";
+import { PickupMap, PickupRow, PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints } from "@/lib/tracking.functions";
 import {
   fmtDistance,
@@ -58,6 +58,9 @@ import {
   type PickupPoint,
   type PickupSearch,
 } from "@/utils/tracking";
+
+/** Busca de pontos: CEP (com endereço, quando houver) ou localização. */
+type PointQuery = { cep: string; endereco?: string } | { lat: number; lng: number };
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -160,10 +163,12 @@ function CheckoutPage() {
   const [pickupSearch, setPickupSearch] = useState<PickupSearch | null>(null);
   const [pickupLoading, setPickupLoading] = useState(false);
   const findPoints = useServerFn(nearbyPickupPoints);
-  const searchPoints = async (data: { cep: string } | { lat: number; lng: number }) => {
+  const searchPoints = async (data: PointQuery) => {
     setPickupLoading(true);
     try {
-      setPickupSearch(await findPoints({ data }));
+      // Endereço com número: o Google acha a casa; sem Google, o servidor tenta o endereço e depois o CEP.
+      const geo = "endereco" in data && data.endereco ? await geocodeAddress(data.endereco) : null;
+      setPickupSearch(await findPoints({ data: geo ?? data }));
     } catch {
       setPickupSearch({ kind: "indisponivel" });
     } finally {
@@ -392,14 +397,21 @@ function CheckoutPage() {
         ? `${pickupChosen.rua}, ${pickupChosen.bairro}`
         : "Rastreio em até 48h após a confirmação";
 
-  // Na etapa de entrega, já busca os pontos perto do CEP informado.
+  // Busca os pontos perto do endereço: com o número, acha a casa; só com o CEP, a região do CEP.
   const cepDigits = digitsOnly(cep);
+  const fullAddress =
+    cepDigits.length === 8 && street.trim() && number.trim() && city.trim()
+      ? `${street.trim()}, ${number.trim()} - ${district.trim()}, ${city.trim()} - ${uf.trim()}, ${cepDigits}`
+      : "";
   useEffect(() => {
     if (cepDigits.length !== 8) return;
-    const t = window.setTimeout(() => void searchPoints({ cep: cepDigits }), 400);
+    const t = window.setTimeout(
+      () => void searchPoints(fullAddress ? { cep: cepDigits, endereco: fullAddress } : { cep: cepDigits }),
+      fullAddress ? 900 : 400,
+    );
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cepDigits]);
+  }, [cepDigits, fullAddress]);
   const nearbyPoints = pickupSearch?.kind === "ok" ? pickupSearch.pontos : [];
   const clearError = (k: string) => setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const chooseHome = () => {
@@ -1402,7 +1414,7 @@ function PickupPicker({
   search: PickupSearch | null;
   loading: boolean;
   initialId: string | null;
-  onSearch: (data: { cep: string } | { lat: number; lng: number }) => void;
+  onSearch: (data: PointQuery) => void;
   onClose: () => void;
   onConfirm: (p: PickupPoint) => void;
 }) {
@@ -1428,7 +1440,10 @@ function PickupPicker({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (digitsOnly(value).length === 8) onSearch({ cep: digitsOnly(value) });
+    const v = value.trim();
+    if (/^[\d.\s-]+$/.test(v)) {
+      if (digitsOnly(v).length === 8) onSearch({ cep: digitsOnly(v) });
+    } else if (v.length >= 5) onSearch({ cep: "", endereco: v });
   };
   const locate = () =>
     navigator.geolocation?.getCurrentPosition(
@@ -1457,10 +1472,9 @@ function PickupPicker({
             <Search className="h-4 w-4 shrink-0" />
             <input
               value={value}
-              onChange={(e) => setValue(maskCEP(e.target.value))}
-              inputMode="numeric"
-              placeholder="Digite o CEP"
-              aria-label="CEP para buscar pontos"
+              onChange={(e) => setValue(/^[\d.\s-]*$/.test(e.target.value) ? maskCEP(e.target.value) : e.target.value)}
+              placeholder="CEP ou endereço com número"
+              aria-label="CEP ou endereço para buscar pontos"
               className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground outline-none"
             />
             {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />}
@@ -1504,7 +1518,7 @@ function PickupPicker({
           {!loading && search && (search.kind !== "ok" || points.length === 0) && (
             <p className="px-5 py-6 text-center text-sm text-muted-foreground">
               {search.kind === "cep_invalido"
-                ? "Não encontramos esse CEP. Confira os números."
+                ? "Não encontramos esse CEP ou endereço. Confira e tente de novo."
                 : search.kind === "indisponivel"
                   ? "Não foi possível carregar os pontos agora. Tente de novo ou escolha Receber em casa."
                   : "Nenhum ponto de retirada perto deste endereço."}
