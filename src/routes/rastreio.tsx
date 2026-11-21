@@ -16,10 +16,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
-import { PickupMap, PickupRow, PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
+import { PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints, setTrackingWhatsapp, trackOrder } from "@/lib/tracking.functions";
 import {
   DAY_NAMES,
+  fmtDistance,
   pickupChoiceOf,
   pickupText,
   pointStatus,
@@ -419,12 +420,14 @@ function PickupPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PickupSearch | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
   const [openNow, setOpenNow] = useState(false);
   const [saturday, setSaturday] = useState(false);
 
   const search = async (data: { cep: string; endereco?: string } | { lat: number; lng: number }, label: string) => {
     setLoading(true);
     setSelectedId(null);
+    setMore(false);
     try {
       const geo = "endereco" in data && data.endereco ? await geocodeAddress(data.endereco) : null;
       setResult(await run({ data: geo ?? data }));
@@ -458,17 +461,16 @@ function PickupPage() {
     );
   };
 
-  const all = result?.kind === "ok" ? result.pontos : [];
-  const shown = useMemo(
+  const all = result?.kind === "ok" ? result.pontos.slice(0, 10) : [];
+  const filtered = useMemo(
     () => all.filter((p) => (!openNow || pointStatus(p.horas).open) && (!saturday || !!p.horas[6])),
     [all, openNow, saturday],
   );
-  const selected = all.find((p) => p.id === selectedId) ?? null;
-  const origin = result?.kind === "ok" ? result.origem : null;
+  const shown = more ? filtered : filtered.slice(0, 5);
 
   return (
-    <div className="flex h-dvh flex-col bg-background">
-      <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-border bg-card px-5">
+    <div className="min-h-dvh bg-background">
+      <header className="sticky top-0 z-10 flex h-[60px] items-center justify-between border-b border-border bg-card px-5">
         <Link
           to="/"
           aria-label="Voltar à loja"
@@ -477,103 +479,117 @@ function PickupPage() {
           <ChevronLeft className="h-4 w-4" /> Loja
         </Link>
         <Logo tagline={false} />
+        <span className="w-12" />
       </header>
-      <div className="grid min-h-0 flex-1 grid-rows-[38vh_minmax(0,1fr)] md:grid-cols-[400px_minmax(0,1fr)] md:grid-rows-1">
-        <aside className="relative z-[1001] order-2 -mt-4 flex min-h-0 flex-col rounded-t-[18px] border-t border-border bg-card md:order-1 md:mt-0 md:rounded-none md:border-r md:border-t-0">
-          {selected ? (
-            <PickupDetail point={selected} onBack={() => setSelectedId(null)} />
-          ) : (
-            <>
-              <div className="grid gap-3 border-b border-border px-4 pb-3.5 pt-4 md:px-5 md:pt-5">
-                <div>
-                  <h1 className="font-display text-lg font-extrabold tracking-tight text-foreground md:text-xl">
-                    Pontos de retirada
-                  </h1>
-                  <p className="mt-0.5 hidden text-[13px] text-muted-foreground md:block">
-                    Encontre um ponto perto de você para retirar seu pedido.
-                  </p>
-                </div>
-                <form
-                  onSubmit={byCep}
-                  className="flex h-[46px] items-center gap-2 rounded-xl border border-border bg-card pl-3 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
-                >
-                  <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
-                  <input
-                    value={cep}
-                    onChange={(e) =>
-                      setCep(/^[\d.\s-]*$/.test(e.target.value) ? maskCep(e.target.value) : e.target.value)
-                    }
-                    placeholder="CEP ou endereço com número"
-                    aria-label="CEP ou endereço"
-                    className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
-                  />
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="inline-flex h-[34px] shrink-0 items-center rounded-[9px] bg-primary px-3.5 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
-                  >
-                    {loading ? <RotateCw className="h-4 w-4 animate-spin" /> : "Buscar"}
-                  </button>
-                </form>
-                <div className="flex items-center justify-between gap-2">
+      <main className="mx-auto max-w-[720px] px-4 pb-16 pt-6 md:px-5 md:pt-8">
+        <h1 className="font-display text-[22px] font-extrabold tracking-tight text-foreground md:text-[26px]">
+          Pontos de retirada
+        </h1>
+        <p className="mb-4 mt-1 text-[14px] text-muted-foreground md:text-[14.5px]">
+          Encontre um ponto perto de você para retirar seu pedido.
+        </p>
+        <form
+          onSubmit={byCep}
+          className="flex h-[50px] items-center gap-2 rounded-[13px] border border-border bg-card pl-3.5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
+        >
+          <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
+          <input
+            value={cep}
+            onChange={(e) => setCep(/^[\d.\s-]*$/.test(e.target.value) ? maskCep(e.target.value) : e.target.value)}
+            placeholder="CEP ou endereço com número"
+            aria-label="CEP ou endereço"
+            className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-muted-foreground/70"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex h-[38px] shrink-0 items-center rounded-[10px] bg-primary px-4 text-[13.5px] font-bold text-primary-foreground disabled:opacity-60"
+          >
+            {loading ? <RotateCw className="h-4 w-4 animate-spin" /> : "Buscar"}
+          </button>
+        </form>
+        <div className="mb-4 mt-3 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={byLocation}
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-primary"
+          >
+            <LocateFixed className="h-[15px] w-[15px]" /> Usar minha localização
+          </button>
+          {all.length > 0 && (
+            <div className="flex gap-1.5">
+              <Chip on={openNow} onClick={() => setOpenNow((v) => !v)}>
+                Aberto agora
+              </Chip>
+              <Chip on={saturday} onClick={() => setSaturday((v) => !v)}>
+                Sábado
+              </Chip>
+            </div>
+          )}
+        </div>
+        {result?.kind === "ok" && filtered.length > 0 && (
+          <p className="mb-2 text-[12.5px] font-bold text-muted-foreground">
+            {filtered.length} {filtered.length === 1 ? "ponto" : "pontos"} perto {where} · ordenado pela distância
+          </p>
+        )}
+        {shown.length > 0 && (
+          <div className="overflow-hidden rounded-[16px] border border-border bg-card">
+            {shown.map((p) => {
+              const on = p.id === selectedId;
+              return (
+                <div key={p.id} className={`border-t border-border first:border-t-0 ${on ? "bg-primary/[0.06]" : ""}`}>
                   <button
                     type="button"
-                    onClick={byLocation}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary"
+                    aria-expanded={on}
+                    onClick={() => setSelectedId(on ? null : p.id)}
+                    className={`grid w-full grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-[15px] text-left transition-colors ${
+                      on ? "" : "hover:bg-secondary/60"
+                    }`}
                   >
-                    <LocateFixed className="h-[15px] w-[15px]" /> Usar minha localização
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-bold text-foreground">{p.nome}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
+                        {p.rua}, {p.bairro}
+                      </span>
+                      <PickupStatus point={p} className="mt-1.5" />
+                    </span>
+                    <span className="whitespace-nowrap text-[13px] font-extrabold text-foreground">
+                      {fmtDistance(p.distancia)}
+                    </span>
                   </button>
-                  {all.length > 0 && (
-                    <div className="flex gap-1.5">
-                      <Chip on={openNow} onClick={() => setOpenNow((v) => !v)}>
-                        Aberto agora
-                      </Chip>
-                      <Chip on={saturday} onClick={() => setSaturday((v) => !v)}>
-                        Sábado
-                      </Chip>
-                    </div>
-                  )}
+                  {on && <PickupDetail point={p} />}
                 </div>
-              </div>
-              {result?.kind === "ok" && (
-                <p className="shrink-0 border-b border-border px-4 py-2.5 text-[12px] font-bold text-muted-foreground md:px-5">
-                  {shown.length} {shown.length === 1 ? "ponto" : "pontos"} perto {where}
-                </p>
-              )}
-              <div className="min-h-0 flex-1 overflow-auto">
-                {shown.map((p) => (
-                  <PickupRow
-                    key={p.id}
-                    point={p}
-                    n={all.indexOf(p) + 1}
-                    selected={false}
-                    onClick={() => setSelectedId(p.id)}
-                  />
-                ))}
-                {!loading && result && result.kind !== "ok" && (
-                  <p className="px-5 py-6 text-center text-sm text-muted-foreground">
-                    {result.kind === "cep_invalido"
-                      ? "Não encontramos esse CEP ou endereço. Confira e tente de novo."
-                      : "Não foi possível carregar os pontos agora. Tente novamente em alguns minutos."}
-                  </p>
-                )}
-                {!loading && result?.kind === "ok" && shown.length === 0 && (
-                  <p className="px-5 py-6 text-center text-sm text-muted-foreground">
-                    {all.length ? "Nenhum ponto com esse filtro." : "Nenhum ponto de retirada perto deste endereço."}
-                  </p>
-                )}
-              </div>
-            </>
-          )}
-        </aside>
-        <PickupMap
-          className="order-1 min-h-0 md:order-2"
-          points={shown}
-          origin={origin}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
-      </div>
+              );
+            })}
+            {!more && filtered.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setMore(true)}
+                className="w-full border-t border-border py-[13px] text-[13.5px] font-bold text-primary hover:bg-secondary/60"
+              >
+                Ver mais {filtered.length - 5} {filtered.length - 5 === 1 ? "ponto" : "pontos"}
+              </button>
+            )}
+          </div>
+        )}
+        {loading && !result && (
+          <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+            <RotateCw className="h-4 w-4 animate-spin text-primary" /> Procurando pontos perto de você…
+          </p>
+        )}
+        {!loading && result && result.kind !== "ok" && (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            {result.kind === "cep_invalido"
+              ? "Não encontramos esse CEP ou endereço. Confira e tente de novo."
+              : "Não foi possível carregar os pontos agora. Tente novamente em alguns minutos."}
+          </p>
+        )}
+        {!loading && result?.kind === "ok" && filtered.length === 0 && (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            {all.length ? "Nenhum ponto com esse filtro." : "Nenhum ponto de retirada perto deste endereço."}
+          </p>
+        )}
+      </main>
     </div>
   );
 }
@@ -584,7 +600,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full border px-2.5 py-1 text-[12px] font-bold transition-colors ${
+      className={`rounded-full border px-2.5 py-1 text-[12.5px] font-bold transition-colors ${
         on ? "border-primary bg-primary/[0.07] text-primary" : "border-border bg-card text-muted-foreground"
       }`}
     >
@@ -593,7 +609,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-function PickupDetail({ point: p, onBack }: { point: PickupPoint; onBack: () => void }) {
+/** Detalhes do ponto, abertos dentro da própria linha da lista. */
+function PickupDetail({ point: p }: { point: PickupPoint }) {
   const today = new Date().toLocaleDateString("en-US", { timeZone: "America/Sao_Paulo", weekday: "long" });
   const todayIdx = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].indexOf(today);
   const copy = () => {
@@ -601,31 +618,14 @@ function PickupDetail({ point: p, onBack }: { point: PickupPoint; onBack: () => 
     toast.success("Endereço copiado");
   };
   return (
-    <div className="grid min-h-0 flex-1 content-start gap-[18px] overflow-auto px-4 pb-6 pt-4 md:px-5">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 justify-self-start text-[13px] font-bold text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft className="h-4 w-4" /> Todos os pontos
-      </button>
-      <div>
-        <h2 className="font-display text-[19px] font-extrabold text-foreground">{p.nome}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          {p.rua}
-          <br />
-          {p.bairro}
-          {p.cep ? ` · CEP ${p.cep}` : ""}
-        </p>
-        <PickupStatus point={p} className="mt-2" />
-      </div>
+    <div className="grid gap-3 px-4 pb-4">
       {p.foto && (
         <img
           src={p.foto}
           alt={`Fachada de ${p.nome}`}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-[170px] w-full rounded-[14px] bg-muted object-cover"
+          className="h-[160px] w-full rounded-[12px] bg-muted object-cover"
         />
       )}
       <div className="grid grid-cols-2 gap-2">
@@ -645,24 +645,22 @@ function PickupDetail({ point: p, onBack }: { point: PickupPoint; onBack: () => 
           <Copy className="h-[15px] w-[15px]" /> Copiar endereço
         </button>
       </div>
-      <div>
-        <h3 className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Horário</h3>
-        <table className="w-full border-collapse text-sm">
-          <tbody>
-            {[1, 2, 3, 4, 5, 6, 0].map((d) => {
-              const h = p.horas[d];
-              return (
-                <tr key={d} className={d === todayIdx ? "font-extrabold text-foreground" : "text-foreground/85"}>
-                  <td className="border-b border-border py-[7px]">{DAY_NAMES[d]}</td>
-                  <td className="border-b border-border py-[7px] text-right tabular-nums">
-                    {h ? `${h[0]} – ${h[1]}` : "Fechado"}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <table className="w-full border-collapse overflow-hidden rounded-[12px] bg-card text-[13px] outline outline-1 outline-border">
+        <tbody>
+          {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+            const h = p.horas[d];
+            return (
+              <tr key={d} className={d === todayIdx ? "font-extrabold text-foreground" : "text-foreground/85"}>
+                <td className="border-b border-border px-3.5 py-[6px] last:border-0">{DAY_NAMES[d]}</td>
+                <td className="border-b border-border px-3.5 py-[6px] text-right tabular-nums">
+                  {h ? `${h[0]} – ${h[1]}` : "Fechado"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {p.cep && <p className="text-[12px] text-muted-foreground">CEP {p.cep}</p>}
     </div>
   );
 }
