@@ -307,10 +307,10 @@ export function ClientsTab() {
                 {(
                   [
                     ["name", "Cliente", ""],
-                    ["city", "Cidade", "hidden md:table-cell"],
+                    ["city", "Cidade", "hidden xl:table-cell"],
                     ["count", "Pedidos", "text-right"],
                     ["total", "Gasto", "text-right"],
-                    ["last", "Último pedido", "hidden sm:table-cell"],
+                    ["last", "Último pedido", "hidden md:table-cell whitespace-nowrap"],
                   ] as const
                 ).map(([key, label, cls]) => (
                   <th key={key} className={cn("px-4 py-3", cls)}>
@@ -361,16 +361,19 @@ export function ClientsTab() {
                           <p className="truncate font-semibold text-foreground">{c.name}</p>
                           <p className="num truncate text-xs text-muted-foreground">
                             {maskPhone(c.whatsapp || "") || "—"}
+                            {city !== "—" && <span className="xl:hidden"> · {(c as any).city}</span>}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-4 py-2.5 text-muted-foreground md:table-cell">{city}</td>
+                    <td className="hidden whitespace-nowrap px-4 py-2.5 text-muted-foreground xl:table-cell">{city}</td>
                     <td className="num px-4 py-2.5 text-right text-foreground">{st.count}</td>
-                    <td className="num px-4 py-2.5 text-right font-semibold text-foreground">{brl(st.total)}</td>
+                    <td className="num whitespace-nowrap px-4 py-2.5 text-right font-semibold text-foreground">
+                      {brl(st.total)}
+                    </td>
                     <td
                       className={cn(
-                        "num hidden px-4 py-2.5 sm:table-cell",
+                        "num hidden whitespace-nowrap px-4 py-2.5 md:table-cell",
                         st.last ? "text-muted-foreground" : "text-muted-foreground/50",
                       )}
                     >
