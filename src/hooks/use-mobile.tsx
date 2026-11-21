@@ -51,14 +51,229 @@ export function loadLeaflet(): Promise<any> {
   return leafletPromise;
 }
 
+/* ---- Google Maps: usado quando o segredo GOOGLE_MAPS_KEY existe; senão, o mapa aberto (Leaflet). ---- */
+
+let mapsKeyPromise: Promise<string | null> | null = null;
+/** Busca a chave uma vez por visita (null = sem Google, usa o mapa aberto). */
+export function getMapsKey(): Promise<string | null> {
+  if (!mapsKeyPromise)
+    mapsKeyPromise = import("@/lib/tracking.functions")
+      .then((m) => m.pickupMapsKey())
+      .then((r) => r?.key ?? null)
+      .catch(() => null);
+  return mapsKeyPromise;
+}
+
+let googlePromise: Promise<any> | null = null;
+const GMAPS_FAILED = "auravit-gmaps-failed";
+/** Carrega o Google Maps só quando um mapa ou busca de endereço precisa dele. */
+export function loadGoogleMaps(key: string): Promise<any> {
+  const w = window as any;
+  if (w.__gmapsBroken) return Promise.reject(new Error("google"));
+  if (w.google?.maps?.Map) return Promise.resolve(w.google.maps);
+  if (!googlePromise)
+    googlePromise = new Promise((resolve, reject) => {
+      w.__auravitGmaps = () => resolve(w.google.maps);
+      // Chave recusada pelo Google (site não liberado, cobrança desligada…): volta ao mapa aberto.
+      w.gm_authFailure = () => {
+        w.__gmapsBroken = true;
+        window.dispatchEvent(new Event(GMAPS_FAILED));
+      };
+      const js = document.createElement("script");
+      js.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&language=pt-BR&region=BR&callback=__auravitGmaps`;
+      js.async = true;
+      js.onerror = () => {
+        googlePromise = null;
+        reject(new Error("google"));
+      };
+      document.head.appendChild(js);
+    });
+  return googlePromise;
+}
+
+/** Latitude e longitude de um endereço com número pelo Google (null se não houver chave ou não achar). */
+export async function geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
+  const key = await getMapsKey();
+  if (!key) return null;
+  try {
+    const g = await loadGoogleMaps(key);
+    const { results } = await new g.Geocoder().geocode({
+      address,
+      region: "br",
+      componentRestrictions: { country: "BR" },
+    });
+    const loc = results?.[0]?.geometry?.location;
+    return loc ? { lat: loc.lat(), lng: loc.lng() } : null;
+  } catch {
+    return null;
+  }
+}
+
+const PRIMARY = "#0870c9";
+/** Pino numerado em SVG (mesmo desenho do mapa aberto). */
+const pinIcon = (g: any, n: number, on: boolean) => ({
+  url:
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40"><path d="M16 38.5S29.5 24.5 29.5 15A13.5 13.5 0 1 0 2.5 15C2.5 24.5 16 38.5 16 38.5Z" fill="${on ? PRIMARY : "#fff"}" stroke="${PRIMARY}" stroke-width="2.5"/><text x="16" y="19.5" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="800" fill="${on ? "#fff" : PRIMARY}">${n}</text></svg>`,
+    ),
+  scaledSize: new g.Size(on ? 36 : 32, on ? 45 : 40),
+  anchor: new g.Point(on ? 18 : 16, on ? 45 : 40),
+});
+
+type MapProps = {
+  points: PickupPoint[];
+  origin: { lat: number; lng: number } | null;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  className?: string;
+};
+
+/** Mapa com os pontos numerados: Google Maps quando há chave; senão, o mapa aberto. */
+export function PickupMap(props: MapProps) {
+  const [engine, setEngine] = React.useState<"google" | "leaflet" | null>(null);
+  React.useEffect(() => {
+    let alive = true;
+    void getMapsKey().then((k) => alive && setEngine(k && !(window as any).__gmapsBroken ? "google" : "leaflet"));
+    const fail = () => setEngine("leaflet");
+    window.addEventListener(GMAPS_FAILED, fail);
+    return () => {
+      alive = false;
+      window.removeEventListener(GMAPS_FAILED, fail);
+    };
+  }, []);
+  if (engine === "google") return <GooglePickupMap {...props} onFail={() => setEngine("leaflet")} />;
+  if (engine === "leaflet") return <LeafletPickupMap {...props} />;
+  return <div className={`relative z-0 bg-[#e8eef5] ${props.className ?? ""}`} />;
+}
+
+function GooglePickupMap({
+  points,
+  origin,
+  selectedId,
+  onSelect,
+  onFail,
+  className = "",
+}: MapProps & { onFail: () => void }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const map = React.useRef<any>(null);
+  const marks = React.useRef(new Map<string, any>());
+  const you = React.useRef<any>(null);
+  const select = React.useRef(onSelect);
+  select.current = onSelect;
+  const [ready, setReady] = React.useState(false);
+
+  React.useEffect(() => {
+    let alive = true;
+    getMapsKey()
+      .then((k) => (k ? loadGoogleMaps(k) : Promise.reject(new Error("sem chave"))))
+      .then((g) => {
+        if (!alive || !box.current || map.current) return;
+        map.current = new g.Map(box.current, {
+          center: { lat: -22.9, lng: -43.1 },
+          zoom: 10,
+          disableDefaultUI: true,
+          zoomControl: true,
+          clickableIcons: false,
+          gestureHandling: "greedy",
+          styles: [{ featureType: "poi.business", stylers: [{ visibility: "off" }] }],
+        });
+        setReady(true);
+      })
+      .catch(() => alive && onFail());
+    const all = marks.current;
+    return () => {
+      alive = false;
+      all.forEach((m) => m.setMap(null));
+      all.clear();
+      you.current?.setMap(null);
+      map.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Desenha os pinos de novo quando a lista muda.
+  React.useEffect(() => {
+    const m = map.current;
+    const g = (window as any).google?.maps;
+    if (!ready || !m || !g) return;
+    marks.current.forEach((mk) => mk.setMap(null));
+    marks.current.clear();
+    you.current?.setMap(null);
+    you.current = origin
+      ? new g.Marker({
+          map: m,
+          position: origin,
+          title: "Você está aqui",
+          zIndex: 5,
+          icon: {
+            path: g.SymbolPath.CIRCLE,
+            scale: 8,
+            fillColor: PRIMARY,
+            fillOpacity: 1,
+            strokeColor: "#fff",
+            strokeWeight: 3,
+          },
+        })
+      : null;
+    points.forEach((p, i) => {
+      const mk = new g.Marker({
+        map: m,
+        position: { lat: p.lat, lng: p.lng },
+        title: p.nome,
+        icon: pinIcon(g, i + 1, p.id === selectedId),
+        zIndex: 10,
+      });
+      mk.addListener("click", () => select.current(p.id));
+      marks.current.set(p.id, mk);
+    });
+    const pts = points.map((p) => ({ lat: p.lat, lng: p.lng }));
+    if (origin) pts.push(origin);
+    if (pts.length > 1) {
+      const b = new g.LatLngBounds();
+      pts.forEach((p) => b.extend(p));
+      m.fitBounds(b, 48);
+      g.event.addListenerOnce(m, "idle", () => m.getZoom() > 16 && m.setZoom(16));
+    } else if (pts.length === 1) {
+      m.setCenter(pts[0]);
+      m.setZoom(15);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, points, origin]);
+
+  // Destaca o ponto escolhido e leva o mapa até ele.
+  React.useEffect(() => {
+    const m = map.current;
+    const g = (window as any).google?.maps;
+    if (!ready || !m || !g) return;
+    points.forEach((p, i) => {
+      const mk = marks.current.get(p.id);
+      mk?.setIcon(pinIcon(g, i + 1, p.id === selectedId));
+      mk?.setZIndex(p.id === selectedId ? 100 : 10);
+    });
+    const sel = points.find((p) => p.id === selectedId);
+    if (sel) {
+      m.panTo({ lat: sel.lat, lng: sel.lng });
+      if (m.getZoom() < 15) m.setZoom(15);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, selectedId]);
+
+  return (
+    <div className={`relative z-0 bg-[#e8eef5] ${className}`}>
+      <div ref={box} className="absolute inset-0" />
+    </div>
+  );
+}
+
 const pinHtml = (n: number, on: boolean) =>
   `<div class="grid h-[30px] w-[30px] -rotate-45 place-items-center rounded-[50%_50%_50%_4px] border-2 border-primary shadow-[0_4px_12px_rgba(15,39,64,0.25)] ${on ? "scale-110 bg-primary" : "bg-white"}"><span class="rotate-45 text-[12px] font-extrabold ${on ? "text-white" : "text-primary"}">${n}</span></div>`;
 const YOU_HTML =
   '<div class="h-4 w-4 rounded-full border-[3px] border-white bg-primary shadow-[0_0_0_6px_rgba(8,112,201,0.2)]"></div>';
 const DEFAULT_CENTER: [number, number] = [-22.9, -43.1];
 
-/** Mapa com os pontos numerados (1, 2, 3…) e a posição da cliente. */
-export function PickupMap({
+/** Mapa aberto (OpenStreetMap), usado quando não há chave do Google. */
+function LeafletPickupMap({
   points,
   origin,
   selectedId,
