@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 import { computeLineTotal, ORDER_STATUS_LABEL, promoSavings } from "@/types";
-import { brl, formatDate, waLink } from "@/utils/format";
+import { brl, formatDate, maskPhone, waLink } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
@@ -40,23 +40,9 @@ function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
   const { markPayment } = useOrderOperationMutations();
   return (
     <label
-      className={cn(
-        "flex cursor-pointer items-center gap-3 rounded-[20px] border p-4",
-        paid ? "border-success/40 bg-success/10" : "border-border/60 bg-muted/40",
-      )}
+      className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+      title="Pedido pago: o entregador não verá o valor nem a cobrança"
     >
-      <span
-        className={cn(
-          "grid h-9 w-9 shrink-0 place-items-center rounded-full",
-          paid ? "bg-success text-background" : "bg-muted text-muted-foreground",
-        )}
-      >
-        <Check className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-foreground">Pedido já pago</span>
-        <span className="block text-xs text-muted-foreground">O entregador não verá o valor nem a cobrança</span>
-      </span>
       <Switch
         checked={paid}
         disabled={markPayment.isPending}
@@ -70,6 +56,9 @@ function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
           )
         }
       />
+      <span className={cn("font-semibold", paid ? "text-success" : "text-muted-foreground")}>
+        {paid ? "Pago" : "Marcar como pago"}
+      </span>
     </label>
   );
 }
@@ -127,6 +116,7 @@ export function OrderDetailView({
   onEdit,
   onDelete,
   onClose,
+  onOpenClient,
   loading = false,
 }: {
   order: Order | null;
@@ -135,6 +125,8 @@ export function OrderDetailView({
   onEdit: (o: Order) => void;
   onDelete: (o: Order) => void;
   onClose: () => void;
+  /** "Ver perfil": abre o perfil do cliente por cima do painel. */
+  onOpenClient?: (o: Order) => void;
 }) {
   const [delivererName, setDelivererName] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -283,85 +275,120 @@ export function OrderDetailView({
     setPixOpen(true);
   };
 
+  const iconBtn =
+    "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border/60 bg-secondary/40 text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-40";
+  const wa = waLink(o.clientPhone);
+  const contact = [o.clientPhone ? maskPhone(o.clientPhone) : null, o.clientEmail || null].filter(Boolean).join(" · ");
+
+  // Detalhe A (22/11/2026): a cliente fica no topo, o pedido logo abaixo.
   const header = (
     <div className="border-b border-border/60 px-5 pb-4 pt-5">
       <div className="flex items-start gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+          {initials(orderDisplayName(o))}
+        </span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-xl font-bold text-foreground">{orderDisplayName(o)}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(orderCode(o));
-                toast.success("Código copiado");
-              }}
-              className="inline-flex items-center gap-1 font-bold text-foreground/80 hover:text-foreground"
-            >
-              {orderCode(o)} <Copy className="h-3 w-3" />
-            </button>
-            <span>{dateLabel}</span>
-          </div>
+          <p className="num truncate text-xs text-muted-foreground">
+            {contact || "O cliente ainda não preencheu os dados"}
+          </p>
         </div>
         {closeBtn}
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {wa && (
+          <a
+            href={wa}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-[#25d366] px-4 text-sm font-bold text-[#04210f] transition hover:opacity-90"
+          >
+            <MessageCircle className="h-4 w-4" /> WhatsApp
+          </a>
+        )}
+        {onOpenClient && (o.clientId || o.clientPhone) && (
+          <Button variant="outline" onClick={() => onOpenClient(o)} className="h-9 gap-2 rounded-full px-4">
+            <User className="h-4 w-4" /> Ver perfil
+          </Button>
+        )}
+        {o.clientCpf && <span className="num ml-auto text-xs text-muted-foreground">CPF {o.clientCpf}</span>}
+      </div>
+    </div>
+  );
+
+  const orderBox = (
+    <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(orderCode(o));
+              toast.success("Código copiado");
+            }}
+            className="inline-flex items-center gap-1 text-sm font-bold text-foreground/85 hover:text-foreground"
+            title="Copiar código"
+          >
+            {orderCode(o)} <Copy className="h-3 w-3" />
+          </button>
+          <span>· {dateLabel}</span>
+        </div>
+        <span className="num shrink-0 font-display text-2xl font-extrabold text-foreground">{brl(o.total)}</span>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
         <OrderStatusPicker
           orderId={o.id}
           status={o.status}
           trackingCode={o.trackingCode}
           orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
         />
-        <span className="num font-display text-2xl font-extrabold text-foreground">{brl(o.total)}</span>
-      </div>
-    </div>
-  );
-
-  const actions = (
-    <div className="flex flex-wrap items-center gap-2">
-      <a
-        href={waLink(o.clientPhone) ?? undefined}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-      >
-        <MessageCircle className="h-4 w-4" /> WhatsApp
-      </a>
-      <Button variant="outline" onClick={() => onEdit(o)} className="gap-2 rounded-xl">
-        <Pencil className="h-4 w-4" /> Editar
-      </Button>
-      <Button variant="outline" disabled={!o.secureToken} onClick={() => void copyLink()} className="gap-2 rounded-xl">
-        <LinkIcon className="h-4 w-4" /> Copiar link
-      </Button>
-      {canShowPix && (
-        <Button variant="outline" onClick={openPix} className="gap-2 rounded-xl">
-          <QrCode className="h-4 w-4" /> QR Pix
-        </Button>
-      )}
-      <div className="relative ml-auto">
-        <Button
-          variant="ghost"
-          aria-label="Mais ações"
-          onClick={() => setMoreOpen(!moreOpen)}
-          className="rounded-xl px-3"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-        {moreOpen && (
-          <div className="absolute right-0 top-11 z-30 min-w-44 rounded-xl border border-border bg-popover p-1 shadow-xl">
-            <button
-              type="button"
-              onClick={() => {
-                setMoreOpen(false);
-                onDelete(o);
-              }}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
-            >
-              <Trash2 className="h-4 w-4" /> Excluir pedido
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onEdit(o)}
+            className={iconBtn}
+            title="Editar pedido"
+            aria-label="Editar pedido"
+          >
+            <Pencil className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            disabled={!o.secureToken}
+            onClick={() => void copyLink()}
+            className={iconBtn}
+            title="Copiar link do pedido"
+            aria-label="Copiar link do pedido"
+          >
+            <LinkIcon className="h-4 w-4" />
+          </button>
+          {canShowPix && (
+            <button type="button" onClick={openPix} className={iconBtn} title="QR Pix" aria-label="QR Pix">
+              <QrCode className="h-4 w-4" />
             </button>
+          )}
+          <div className="relative">
+            <button type="button" aria-label="Mais ações" onClick={() => setMoreOpen(!moreOpen)} className={iconBtn}>
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+            {moreOpen && (
+              <div className="absolute right-0 top-11 z-30 min-w-44 rounded-xl border border-border bg-popover p-1 shadow-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    onDelete(o);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
+                >
+                  <Trash2 className="h-4 w-4" /> Excluir pedido
+                </button>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 
   const stepper =
@@ -411,10 +438,7 @@ export function OrderDetailView({
     <>
       <ul className="space-y-2">
         {o.items.map((it, i) => (
-          <li
-            key={it.id ?? i}
-            className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 p-3 text-sm"
-          >
+          <li key={it.id ?? i} className="flex items-center gap-3 rounded-xl p-1.5 text-sm">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
               <Package className="h-4 w-4" />
             </span>
@@ -430,7 +454,7 @@ export function OrderDetailView({
           </li>
         ))}
       </ul>
-      <dl className="mt-4 space-y-2 rounded-2xl bg-muted/30 p-4 text-sm">
+      <dl className="mt-3 space-y-2 px-1 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Subtotal</dt>
           <dd className="num text-foreground">{brl(o.subtotal + promoSavings(o.items))}</dd>
@@ -446,7 +470,7 @@ export function OrderDetailView({
           <dd className="num text-foreground">{brl(o.deliveryFee)}</dd>
         </div>
         <div className="flex justify-between border-t border-border/60 pt-3 text-base font-bold">
-          <dt className="text-foreground">Total do pedido</dt>
+          <dt className="text-foreground">Total</dt>
           <dd className="num font-display text-lg text-primary">{brl(o.total)}</dd>
         </div>
       </dl>
@@ -454,20 +478,20 @@ export function OrderDetailView({
   );
 
   const payment = (
-    <div className="space-y-3">
+    <>
+      <p className="text-sm font-semibold text-foreground">
+        {payLabel}
+        <span className="font-normal text-muted-foreground">{o.paymentReceived ? " · pago" : " · a receber"}</span>
+      </p>
       {credit?.isValid && (
-        <div className="glass-surface flex justify-between gap-3 rounded-[20px] px-4 py-3 text-sm">
-          <span className="text-muted-foreground">Valor a cobrar</span>
-          <span className="num text-right text-foreground">
-            {brl(credit.charge)}
-            {(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}
-          </span>
-        </div>
+        <p className="num mt-1 text-xs text-muted-foreground">
+          Cobrar {brl(credit.charge)}
+          {(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}
+        </p>
       )}
       <PaidToggle orderId={o.id} paid={!!o.paymentReceived} />
-    </div>
+    </>
   );
-
   const clientRows = (
     <div className="space-y-3">
       <Row icon={User}>{orderDisplayName(o)}</Row>
@@ -540,21 +564,24 @@ export function OrderDetailView({
   return shell(
     <>
       {header}
-      <div className="custom-scrollbar flex-1 overflow-y-auto px-5">
-        <div className="py-4">{actions}</div>
-        <Section title="Produtos">{productsList}</Section>
-        <Section title="Pagamento">
-          <p className="mb-3 text-sm text-foreground">
-            {payLabel}
-            <span className="text-muted-foreground">{o.paymentReceived ? " · pago" : " · a receber"}</span>
-          </p>
-          {payment}
-        </Section>
-        <Section title="Entrega">{deliveryRows}</Section>
-        <Section title="Cliente">{clientRows}</Section>
-        <div className="pb-6 pt-2">{stepper}</div>
+      <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        {orderBox}
+        <section>
+          <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Produtos</h3>
+          <div className="rounded-[18px] border border-border/60 bg-muted/20 p-3">{productsList}</div>
+        </section>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
+            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Pagamento</h3>
+            {payment}
+          </section>
+          <section className="min-w-0 rounded-[18px] border border-border/60 bg-muted/20 p-4">
+            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Entrega</h3>
+            {deliveryRows}
+          </section>
+        </div>
+        <div className="pb-2">{stepper}</div>
       </div>
-
       {nextStatus && (
         <div className="border-t border-border/60 bg-background px-5 py-4">
           <Button className="h-11 w-full rounded-xl" disabled={setStatus.isPending} onClick={advance}>

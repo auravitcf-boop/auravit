@@ -98,7 +98,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
-import { MonthHero, MonthFolder, itemsSummary } from "./orders/MonthViews";
+import { MonthHero, MonthFolder } from "./orders/MonthViews";
+import { ClientHistoryDialog } from "./ClientHistoryDialog";
+import { MoreHorizontal } from "lucide-react";
 
 const STATUSES: OrderStatus[] = [
   "pending",
@@ -281,11 +283,14 @@ function Section({
   description,
   children,
   className,
+  action,
 }: {
   title: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
+  /** Controle à direita do título (ex.: "Pedido por link"). */
+  action?: React.ReactNode;
 }) {
   const n = SECTION_NUM[title];
   if (!n) {
@@ -296,16 +301,20 @@ function Section({
       </div>
     );
   }
+  // Novo pedido B (22/11/2026): cada parte num quadro, com o número numa bolinha.
   return (
-    <section className={cn("min-w-0 space-y-4", className)}>
-      <div className="flex items-center gap-3">
-        <span className="sr-only">{n}</span>
-        <div>
-          <h3 className="font-display text-lg font-bold text-foreground sm:text-xl">
-            {n}. {title}
-          </h3>
+    <section
+      className={cn("min-w-0 space-y-4 rounded-[22px] border border-border/70 bg-card/40 p-4 sm:p-5", className)}
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          {n}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-base font-bold text-foreground sm:text-lg">{title}</h3>
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
+        {action}
       </div>
       <div className="space-y-5">{children}</div>
     </section>
@@ -339,6 +348,22 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const [historyFor, setHistoryFor] = useState<Order | null>(null);
   const [viewing, setViewing] = useState<Order | null>(null);
   const [panelId, setPanelId] = useState<string | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [profileOf, setProfileOf] = useState<Client | null>(null);
+  const [editClient, setEditClient] = useState<Client | null>(null);
+  const [createFor, setCreateFor] = useState<Client | null>(null);
+
+  // Vindo do perfil na tela Clientes (/admin/pedidos?novo=<id>): abre o Novo pedido com a cliente escolhida.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const id = new URLSearchParams(window.location.search).get("novo");
+    if (!id) return;
+    const c = (clients as Client[]).find((x) => x.id === id);
+    if (!c) return;
+    setCreateFor(c);
+    setCreating(true);
+    void navigate({ to: "/admin/pedidos", replace: true });
+  }, [clients, navigate]);
 
   const handleCreateSubmit = useCallback(
     async (input: OrderInput) => {
@@ -497,38 +522,59 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       toast.error("Falha ao copiar link");
     }
   };
-  const Actions = ({ o }: { o: Order }) => (
-    <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-      <OrderMessageDropdown
-        order={o}
-        trigger={
-          <button className={iconBtn} title="Mensagens prontas (WhatsApp)">
-            <MessageCircle className="h-4 w-4" />
-          </button>
-        }
-      />
-      {o.secureToken ? (
-        <button onClick={() => void copyLink(o)} className={iconBtn} title="Copiar link do pedido">
-          <Link className="h-4 w-4" />
-        </button>
-      ) : (
-        <span className="inline-block h-8 w-8" aria-hidden />
-      )}
-      <button onClick={() => setViewing(o)} className={iconBtn} title="Ver separação">
-        <Eye className="h-4 w-4" />
-      </button>
-      <button onClick={() => setEditing(o)} className={iconBtn} title="Editar">
-        <Pencil className="h-4 w-4" />
-      </button>
-      <button
-        onClick={() => setToDelete(o)}
-        className={cn(iconBtn, "hover:bg-destructive/10 hover:text-destructive")}
-        title="Excluir"
-      >
-        <Trash2 className="h-4 w-4" />
-      </button>
-    </div>
-  );
+  /** Menu ⋯ da linha: as ações que antes ficavam numa fileira de ícones. */
+  const menuItem =
+    "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-foreground transition hover:bg-secondary";
+  const rowMenu = (o: Order) => {
+    const run = (fn: () => void) => () => {
+      setMenuFor(null);
+      fn();
+    };
+    return (
+      <div onClick={(e) => e.stopPropagation()}>
+        <Popover open={menuFor === o.id} onOpenChange={(v) => setMenuFor(v ? o.id : null)}>
+          <PopoverTrigger asChild>
+            <button type="button" className={iconBtn} aria-label="Mais ações">
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-56 rounded-xl border-border bg-popover p-1">
+            <button type="button" className={menuItem} onClick={run(() => setMessageFor(o))}>
+              <MessageCircle className="h-4 w-4 text-muted-foreground" /> Mensagens prontas
+            </button>
+            {o.secureToken && (
+              <button type="button" className={menuItem} onClick={run(() => void copyLink(o))}>
+                <Link className="h-4 w-4 text-muted-foreground" /> Copiar link do pedido
+              </button>
+            )}
+            <button type="button" className={menuItem} onClick={run(() => setViewing(o))}>
+              <Eye className="h-4 w-4 text-muted-foreground" /> Ver separação
+            </button>
+            <button type="button" className={menuItem} onClick={run(() => setEditing(o))}>
+              <Pencil className="h-4 w-4 text-muted-foreground" /> Editar
+            </button>
+            <button
+              type="button"
+              className={cn(menuItem, "text-destructive hover:bg-destructive/10")}
+              onClick={run(() => setToDelete(o))}
+            >
+              <Trash2 className="h-4 w-4" /> Excluir
+            </button>
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  };
+
+  /** Perfil do cliente aberto a partir do pedido ("Ver perfil"). */
+  const openClient = (o: Order) => {
+    const wa = digitsOnly(o.clientPhone || "");
+    const list = clients as Client[];
+    const c =
+      list.find((x) => x.id === o.clientId) ?? (wa ? list.find((x) => digitsOnly(x.whatsapp) === wa) : undefined);
+    if (!c) return toast.info("Este cliente ainda não tem cadastro");
+    setProfileOf(c);
+  };
 
   return (
     <div className="space-y-6 text-muted-foreground">
@@ -540,8 +586,33 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
           onEdit={setEditing}
           onDelete={setToDelete}
           onClose={closePanel}
+          onOpenClient={openClient}
         />
       )}
+      <ClientHistoryDialog
+        client={profileOf}
+        onClose={() => setProfileOf(null)}
+        onEdit={(c) => setEditClient(c)}
+        onNewOrder={(c) => {
+          setProfileOf(null);
+          setCreateFor(c);
+          setCreating(true);
+        }}
+        onOpenOrder={(o) => {
+          setProfileOf(null);
+          setPanelId(o.id);
+        }}
+      />
+      <ClientEditDialog
+        open={!!editClient}
+        onOpenChange={(v) => {
+          if (!v) setEditClient(null);
+        }}
+        client={editClient}
+        onSaved={(c) => {
+          if (c?.id && profileOf?.id === c.id) setProfileOf(c);
+        }}
+      />
       {
         <>
           <MonthHero
@@ -587,68 +658,44 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   orders={group.orders}
                   defaultOpen={group.current}
                   renderCard={(o) => {
-                    const s = itemsSummary(o);
+                    const names = (o.items ?? []).map((i) => i.name.replace(/ · (Caixa|Ampola)$/, ""));
+                    const product = names[0] ? names[0] + (names.length > 1 ? ` +${names.length - 1}` : "") : "—";
+                    const d = new Date(o.createdAt);
+                    const when = `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
                     return (
                       <div
                         key={o.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => openOrder(o)}
-                        className="cursor-pointer rounded-2xl border border-border/60 bg-secondary/40 p-4 transition hover:border-primary/50"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") openOrder(o);
+                        }}
+                        className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3.5 transition hover:bg-secondary/40 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_180px_110px_36px]"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                          <span className="num min-w-0 font-semibold">
-                            {orderCode(o)} · {formatDate(o.createdAt)}
-                          </span>
-                          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                            <OrderStatusPicker
-                              orderId={o.id}
-                              status={o.status}
-                              trackingCode={o.trackingCode}
-                              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                            />
-                          </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-[15px] font-bold text-foreground">{orderDisplayName(o)}</p>
+                          <p className="num truncate text-xs text-muted-foreground">
+                            {orderCode(o)} · {when}
+                          </p>
                         </div>
-                        <p className="mt-2 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
-                        {(o.clientPhone || o.deliveryCity) && (
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            {o.clientPhone &&
-                              (() => {
-                                const href = waLink(o.clientPhone);
-                                const cls =
-                                  "num inline-flex max-w-full items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold text-success";
-                                return href ? (
-                                  <a
-                                    href={href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className={cn(cls, "hover:bg-success/20")}
-                                    title="Abrir no WhatsApp"
-                                  >
-                                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                                    <span className="truncate">{maskPhone(o.clientPhone)}</span>
-                                  </a>
-                                ) : (
-                                  <span className={cls}>
-                                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                                    {o.clientPhone}
-                                  </span>
-                                );
-                              })()}
-                            {o.deliveryCity && (
-                              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                                <span className="truncate">{o.deliveryCity}</span>
-                              </span>
-                            )}
-                          </div>
-                        )}
-                        <p className="mt-2 truncate text-xs text-muted-foreground">
-                          {s.qty} {s.qty === 1 ? "produto" : "produtos"}
-                          {s.names ? ` · ${s.names}` : ""}
+                        <p className="hidden truncate text-sm text-muted-foreground md:block">{product}</p>
+                        <div
+                          className="col-start-1 row-start-2 min-w-0 md:col-start-auto md:row-start-auto"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <OrderStatusPicker
+                            orderId={o.id}
+                            status={o.status}
+                            trackingCode={o.trackingCode}
+                            orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                          />
+                        </div>
+                        <p className="num col-start-2 row-start-1 text-right text-[15px] font-bold text-foreground md:col-start-auto md:row-start-auto">
+                          {brl(o.total)}
                         </p>
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-                          <p className="num text-base font-bold text-foreground">{brl(o.total)}</p>
-                          <Actions o={o} />
+                        <div className="col-start-2 row-start-2 flex justify-end md:col-start-auto md:row-start-auto">
+                          {rowMenu(o)}
                         </div>
                       </div>
                     );
@@ -663,9 +710,13 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
 
       <OrderFormDialog
         open={creating}
-        onClose={() => setCreating(false)}
+        onClose={() => {
+          setCreating(false);
+          setCreateFor(null);
+        }}
         mode="create"
         initial={null}
+        presetClient={createFor}
         products={products}
         clients={clients}
         onSubmit={handleCreateSubmit}
@@ -929,6 +980,7 @@ function OrderFormDialog({
   onSubmit,
   products,
   clients,
+  presetClient = null,
 }: {
   open: boolean;
   mode: "create" | "edit";
@@ -937,6 +989,8 @@ function OrderFormDialog({
   onSubmit: (input: OrderInput) => Promise<void>;
   products: Product[];
   clients: Client[];
+  /** Novo pedido aberto pelo perfil: a cliente já vem escolhida. */
+  presetClient?: Client | null;
 }) {
   const { upsert: upsertClient } = useClientMutations();
   const { data: deliveryBase } = useDeliveryBase();
@@ -1093,9 +1147,10 @@ function OrderFormDialog({
       setState(initial.deliveryState || linkedClient?.state || "");
     } else {
       reset();
+      if (presetClient) fillFromClient(presetClient);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initial?.id, mode]);
+  }, [open, initial?.id, mode, presetClient?.id]);
 
   const fillFromClient = (client: Client) => {
     setClientId(client.id);
@@ -1357,7 +1412,7 @@ function OrderFormDialog({
         onInteractOutside={(e) => {
           if (quickEdit) e.preventDefault();
         }}
-        className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1400px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[96vw] h-[95svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60"
+        className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1240px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[94vw] h-[94svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60"
       >
         <ClientEditDialog
           open={!!quickEdit}
@@ -1383,9 +1438,9 @@ function OrderFormDialog({
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-10">
-            <div className="mx-auto grid max-w-[1320px] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start text-foreground">
-              <div className="min-w-0 space-y-8">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-8">
+            <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start text-foreground">
+              <div className="min-w-0 space-y-5">
                 {
                   <div className="space-y-6 ">
                     <Section title="Produtos">
@@ -1403,7 +1458,21 @@ function OrderFormDialog({
 
                 {
                   <div className="space-y-6 ">
-                    <Section title="Cliente">
+                    <Section
+                      title="Cliente"
+                      action={
+                        !isEdit ? (
+                          <label
+                            className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
+                            title="O cliente preenche nome, WhatsApp e endereço pelo link"
+                          >
+                            <Link className="h-3.5 w-3.5 text-primary" />
+                            <span className="font-semibold text-foreground">Pedido por link</span>
+                            <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
+                          </label>
+                        ) : undefined
+                      }
+                    >
                       {createViaLink && (
                         <div className="rounded-lg bg-primary/10 p-4 text-xs leading-relaxed text-primary border border-primary/20">
                           <strong>Pedido por link:</strong>{" "}
@@ -1487,22 +1556,10 @@ function OrderFormDialog({
                         ) : null}
                       </div>
                     </Section>
-                    {!isEdit && (
-                      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/40 px-4 py-2.5">
-                        <span className="flex items-center gap-2.5 text-sm">
-                          <Link className="h-4 w-4 text-primary" />
-                          <span className="font-semibold text-foreground">Pedido por link</span>
-                          <span className="hidden text-xs text-muted-foreground sm:inline">
-                            · o cliente preenche os dados
-                          </span>
-                        </span>
-                        <Switch checked={createViaLink} onCheckedChange={setCreateViaLink} />
-                      </label>
-                    )}
                   </div>
                 }
 
-                <div className="min-w-0 space-y-8">
+                <div className="min-w-0 space-y-5">
                   {
                     <div className="min-w-0 space-y-6">
                       <Section title="Entrega">
@@ -1512,7 +1569,7 @@ function OrderFormDialog({
                               type="button"
                               onClick={() => setDeliveryType("motoboy")}
                               className={cn(
-                                "relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all",
+                                "relative flex flex-col items-start gap-0.5 rounded-2xl border-2 p-4 text-left transition-all",
                                 deliveryType === "motoboy"
                                   ? "border-primary bg-primary/10"
                                   : "border-border bg-card hover:bg-secondary",
@@ -1525,7 +1582,7 @@ function OrderFormDialog({
                               )}
                               <Bike
                                 className={cn(
-                                  "mb-2 h-8 w-8",
+                                  "mb-1.5 h-6 w-6",
                                   deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground",
                                 )}
                               />
@@ -1538,15 +1595,12 @@ function OrderFormDialog({
                               >
                                 Entrega no mesmo dia
                               </span>
-                              <span className="mt-2 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
-                                Mais rápido
-                              </span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeliveryType("standard")}
                               className={cn(
-                                "relative flex flex-col items-start gap-1 rounded-2xl border-2 p-5 text-left transition-all",
+                                "relative flex flex-col items-start gap-0.5 rounded-2xl border-2 p-4 text-left transition-all",
                                 deliveryType === "standard"
                                   ? "border-primary bg-primary/10"
                                   : "border-border bg-card hover:bg-secondary",
@@ -1559,7 +1613,7 @@ function OrderFormDialog({
                               )}
                               <Package
                                 className={cn(
-                                  "mb-2 h-8 w-8",
+                                  "mb-1.5 h-6 w-6",
                                   deliveryType === "standard" ? "text-primary" : "text-muted-foreground",
                                 )}
                               />
@@ -1792,37 +1846,37 @@ function OrderFormDialog({
                 </div>
               </div>
               <aside className="min-w-0 lg:sticky lg:top-0">
-                <div className="min-w-0 space-y-5 rounded-[24px] bg-gradient-to-br from-primary to-primary/70 p-4 text-primary-foreground sm:p-5">
+                <div className="min-w-0 space-y-5 rounded-[24px] border border-border bg-card/80 p-4 text-foreground shadow-xl sm:p-5">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                     <h3 className="text-lg font-bold">Resumo do pedido</h3>
                     {items.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setItems([])}
-                        className="flex items-center gap-1.5 text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground"
+                        className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Limpar tudo
                       </button>
                     )}
                   </div>
                   {items.length === 0 ? (
-                    <p className="rounded-xl bg-primary-foreground/10 py-6 text-center text-xs text-primary-foreground/75">
+                    <p className="rounded-xl bg-secondary/60 py-6 text-center text-xs text-muted-foreground">
                       Adicione produtos ao pedido.
                     </p>
                   ) : (
-                    <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar divide-y divide-primary-foreground/15">
+                    <ul className="max-h-64 space-y-1 overflow-y-auto custom-scrollbar divide-y divide-border/60">
                       {items.map((it) => {
                         const prod = products.find((x) => x.id === it.productId);
                         return (
                           <li key={it._key} className="flex items-center gap-3 py-2">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-foreground">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-white">
                               {prod?.image ? (
                                 <img src={prod.image} alt="" className="h-full w-full object-contain" />
                               ) : null}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold">{it.name}</span>
-                              <span className="num flex items-center gap-1 text-xs text-primary-foreground/75">
+                              <span className="num flex items-center gap-1 text-xs text-muted-foreground">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -1830,15 +1884,15 @@ function OrderFormDialog({
                                       ? patch(it._key, { quantity: it.quantity - 1 })
                                       : removeItem(it._key)
                                   }
-                                  className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"
+                                  className="grid h-5 w-5 place-items-center rounded bg-secondary hover:bg-secondary/70"
                                 >
                                   <Minus className="h-3 w-3" />
                                 </button>
-                                <span className="w-4 text-center font-bold text-primary-foreground">{it.quantity}</span>
+                                <span className="w-4 text-center font-bold text-foreground">{it.quantity}</span>
                                 <button
                                   type="button"
                                   onClick={() => patch(it._key, { quantity: it.quantity + 1 })}
-                                  className="grid h-5 w-5 place-items-center rounded bg-primary-foreground/15 hover:bg-primary-foreground/25"
+                                  className="grid h-5 w-5 place-items-center rounded bg-secondary hover:bg-secondary/70"
                                 >
                                   <Plus className="h-3 w-3" />
                                 </button>
@@ -1851,33 +1905,33 @@ function OrderFormDialog({
                       })}
                     </ul>
                   )}
-                  <div className="space-y-1.5 border-t border-primary-foreground/20 pt-3 text-sm">
-                    <div className="flex justify-between text-primary-foreground/80">
+                  <div className="space-y-1.5 border-t border-border/60 pt-3 text-sm">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Subtotal</span>
-                      <span className="num font-semibold text-primary-foreground">
+                      <span className="num font-semibold text-foreground">
                         {brl(totals.subtotal + promoSavings(items))}
                       </span>
                     </div>
-                    <div className="flex justify-between text-primary-foreground/80">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Frete ({deliveryType === "motoboy" ? "Motoboy" : "Transportadora"})</span>
-                      <span className="num font-semibold text-primary-foreground">
+                      <span className="num font-semibold text-foreground">
                         {coupon?.type === "free_shipping" ? "Grátis (cupom)" : brl(totals.deliveryFee)}
                       </span>
                     </div>
                     {promoSavings(items) + totals.discountAmount > 0 && (
-                      <div className="flex justify-between text-primary-foreground/80">
+                      <div className="flex justify-between text-muted-foreground">
                         <span>Desconto</span>
-                        <span className="num font-semibold text-primary-foreground">
+                        <span className="num font-semibold text-foreground">
                           -{brl(promoSavings(items) + totals.discountAmount)}
                         </span>
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-col gap-1 border-t border-primary-foreground/20 pt-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex flex-col gap-1 border-t border-border/60 pt-3 sm:flex-row sm:items-end sm:justify-between">
                     <span className="text-sm font-semibold">Total do pedido</span>
-                    <span className="num text-3xl font-extrabold">{brl(totals.total)}</span>
+                    <span className="num text-3xl font-extrabold text-primary">{brl(totals.total)}</span>
                   </div>
-                  <div className="space-y-3 border-t border-primary-foreground/20 pt-4">
+                  <div className="space-y-3 border-t border-border/60 pt-4">
                     <h4 className="text-sm font-bold">Forma de pagamento</h4>
                     {!createViaLink && (
                       <div className="space-y-3">
@@ -1897,8 +1951,8 @@ function OrderFormDialog({
                               className={cn(
                                 "relative grid h-auto min-h-16 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-3 gap-y-1 whitespace-normal rounded-2xl border-2 p-3 pr-10 text-left shadow-none sm:flex sm:flex-col sm:items-start sm:gap-1 sm:p-4",
                                 paymentMethod === method
-                                  ? "border-primary-foreground bg-primary-foreground hover:bg-primary-foreground"
-                                  : "border-transparent bg-background/90 hover:bg-background",
+                                  ? "border-primary bg-primary/10 hover:bg-primary/15"
+                                  : "border-border bg-background/60 hover:bg-background",
                               )}
                             >
                               {paymentMethod === method && (
@@ -2080,7 +2134,7 @@ function OrderFormDialog({
                   <Button
                     onClick={submit}
                     disabled={saving}
-                    className="h-12 w-full rounded-2xl bg-primary-foreground text-base font-bold text-primary hover:bg-primary-foreground/90"
+                    className="h-12 w-full rounded-2xl bg-primary text-base font-bold text-primary-foreground hover:bg-primary/90"
                   >
                     <Save className="mr-2 h-4 w-4" />
                     {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
@@ -2089,7 +2143,7 @@ function OrderFormDialog({
                     type="button"
                     variant="ghost"
                     onClick={onClose}
-                    className="h-11 w-full text-center text-xs text-primary-foreground/75 shadow-none hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                    className="h-11 w-full text-center text-xs text-muted-foreground shadow-none hover:bg-secondary hover:text-foreground"
                   >
                     Cancelar
                   </Button>
