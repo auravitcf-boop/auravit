@@ -989,6 +989,50 @@ export type Database = {
         }
         Relationships: []
       }
+      order_status_history: {
+        Row: {
+          changed_by: string | null
+          changed_by_name: string | null
+          created_at: string
+          event_type: string
+          id: string
+          order_id: string
+          previous_status: string | null
+          source: string
+          status: string
+        }
+        Insert: {
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          order_id: string
+          previous_status?: string | null
+          source?: string
+          status: string
+        }
+        Update: {
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          order_id?: string
+          previous_status?: string | null
+          source?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           amount_2: number | null
@@ -1413,31 +1457,44 @@ export type Database = {
         Row: {
           created_at: string
           error: string | null
+          history_id: string | null
           id: string
           ok: boolean | null
           order_id: string
+          queue_id: number | null
           sent_at: string | null
           status: string
         }
         Insert: {
           created_at?: string
           error?: string | null
+          history_id?: string | null
           id?: string
           ok?: boolean | null
           order_id: string
+          queue_id?: number | null
           sent_at?: string | null
           status: string
         }
         Update: {
           created_at?: string
           error?: string | null
+          history_id?: string | null
           id?: string
           ok?: boolean | null
           order_id?: string
+          queue_id?: number | null
           sent_at?: string | null
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "whatsapp_notifications_history_id_fkey"
+            columns: ["history_id"]
+            isOneToOne: false
+            referencedRelation: "order_status_history"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "whatsapp_notifications_order_id_fkey"
             columns: ["order_id"]
@@ -1621,6 +1678,7 @@ export type Database = {
       format_person_name: { Args: { _n: string }; Returns: string }
       get_carrier_fee: { Args: never; Returns: number }
       get_order_by_token: { Args: { _token: string }; Returns: Json }
+      get_order_history: { Args: { _order_id: string }; Returns: Json }
       get_route_by_token: {
         Args: { _route_id: string; _token: string }
         Returns: Json

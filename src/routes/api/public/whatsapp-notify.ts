@@ -10,6 +10,7 @@ import {
 
 const Body = z.object({
   orderId: z.string().uuid(),
+  historyId: z.string().uuid().nullable().optional(),
   status: z.enum(["confirmed", "delivering", "delivered", "dispatched"]),
 });
 
@@ -26,10 +27,12 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
         if (!s.enabled) return new Response(null, { status: 204 });
 
         const { orderId, status } = parsed.data;
+        const { data: history } = parsed.data.historyId ? await supabaseAdmin
+          .from("order_status_history").select("id").eq("id", parsed.data.historyId).eq("order_id", orderId).eq("status", status).maybeSingle() : { data: null };
         // Reserve (order,status) once — duplicates are skipped.
         const { error: resErr } = await supabaseAdmin
           .from("whatsapp_notifications")
-          .insert({ order_id: orderId, status });
+          .insert({ order_id: orderId, status, history_id: history?.id ?? null });
         if (resErr) return new Response(null, { status: 204 });
 
         const { data: orderRow } = await supabaseAdmin
@@ -50,7 +53,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
           pickup_point: Parameters<typeof pickupPointText>[0];
         } | null;
         const phone = normalizePhone(o?.client_phone ?? "");
-        let result: { ok: boolean; error?: string } = { ok: false, error: "Pedido sem telefone" };
+        let result: { ok: boolean; error?: string; queueId?: number } = { ok: false, error: "Pedido sem telefone" };
         if (o && phone) {
           const { data: custom } = await supabaseAdmin
             .from("order_message_templates")
@@ -86,7 +89,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
         }
         await supabaseAdmin
           .from("whatsapp_notifications")
-          .update({ ok: result.ok, error: result.error ?? null, sent_at: new Date().toISOString() })
+          .update({ ok: result.ok, error: result.error ?? null, queue_id: result.queueId ?? null, sent_at: new Date().toISOString() })
           .eq("order_id", orderId)
           .eq("status", status);
         if (!result.ok) console.error("[whatsapp-notify]", orderId, status, result.error);

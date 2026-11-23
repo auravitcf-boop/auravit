@@ -204,6 +204,20 @@
       "when": 1795453860763,
       "tag": "0028_whatsapp_msg_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795455753809,
+      "tag": "0029_order_history_minimal",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795455819187,
+      "tag": "0030_history_update_sources",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Roadmap
 - [x] Preparar e conferir versão minimalista do histórico vertical escolhido, com origem e resultado em uma linha sem pílulas; imagem ilustrativa.
-- [ ] Aplicar histórico minimalista — aguarda aprovação visual do usuário.
+- [ ] Aplicar e verificar histórico minimalista aprovado, com origem e resultado reais.
 - [x] Criar três opções visuais da setinha no cartão superior e de pagamento/entrega simplificados; imagens conferidas com dados reais.
 - [ ] Aplicar a opção de pagamento/entrega e setinha — aguarda escolha do usuário; tela anterior preservada.
 - [x] Renomear o status para somente Despachado

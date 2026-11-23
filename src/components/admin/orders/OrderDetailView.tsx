@@ -5,6 +5,7 @@ import {
   Banknote,
   Check,
   ChevronDown,
+  History,
   Copy,
   CreditCard,
   Link as LinkIcon,
@@ -121,6 +122,7 @@ export function OrderDetailView({
   onDelete,
   onClose,
   onOpenClient,
+  onOpenHistory,
   loading = false,
 }: {
   order: Order | null;
@@ -131,6 +133,7 @@ export function OrderDetailView({
   onClose: () => void;
   /** "Ver perfil": abre o perfil do cliente por cima do painel. */
   onOpenClient?: (o: Order) => void;
+  onOpenHistory?: (o: Order) => void;
 }) {
   const [delivererName, setDelivererName] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -390,6 +393,10 @@ export function OrderDetailView({
             </button>
             {moreOpen && (
               <div className="absolute right-0 top-11 z-30 min-w-44 rounded-xl border border-border bg-popover p-1 shadow-xl">
+                {onOpenHistory && <Button variant="ghost" className="w-full justify-start gap-2" onClick={() => {
+                  setMoreOpen(false);
+                  onOpenHistory(o);
+                }}><History className="h-4 w-4" />Histórico do pedido</Button>}
                 <button
                   type="button"
                   onClick={() => {

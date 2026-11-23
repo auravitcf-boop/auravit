@@ -9,6 +9,8 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
+- Load order history only when its dialog opens; correlate notifications by history ID and queue ID, because repeated statuses and queue acceptance are not proof of a new successful send.
+
 - Keep `/rotas` light by default and persist its independent light/dark choice in `auravit:routes-theme`, because delivery visibility must adapt to daylight without affecting `/admin`.
 - Read shared orders through the token-scoped `get_order_by_token` RPC instead of direct table access, so links work independently of the visitor session without broad public reads.
 - Render public routes independently of session initialization and bound order-link loading with cancellation, an error state, and retry, so authentication or network failures never leave visitors waiting indefinitely.
