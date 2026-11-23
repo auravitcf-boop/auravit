@@ -68,11 +68,11 @@ export function CouponsSection() {
   const sentence = `${typeText}${min > 0 ? ` em compras a partir de ${brl(min)}` : ""}, ${scopeText}, ${limitText}.`;
 
   const choice = (active: boolean) =>
-    `flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${active ? "border-primary bg-primary/15 text-primary" : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"}`;
+    `flex min-h-16 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-xs font-semibold leading-tight transition ${active ? "border-primary bg-primary/15 text-primary" : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"}`;
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <div className="grid gap-4">
         <div className="min-w-0 space-y-4">
           <Step n={1} title="Código e tipo" subtitle="Defina o código e o tipo de desconto.">
             <div className="space-y-1.5">
@@ -82,7 +82,7 @@ export function CouponsSection() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Tipo de desconto</Label>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2">
                 {TYPES.map((t) => {
                   const Icon = t.id === "percent" ? Percent : t.id === "amount" ? DollarSign : Truck;
                   return (
@@ -126,7 +126,7 @@ export function CouponsSection() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Vale para</Label>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2">
                 {SCOPES.map((t) => {
                   const Icon = t.id === "motoboy" ? Bike : t.id === "carrier" ? Truck : Globe;
                   return (
@@ -140,7 +140,7 @@ export function CouponsSection() {
           </Step>
         </div>
 
-        <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-0">
+        <aside className="space-y-4 rounded-2xl border border-primary/30 bg-card p-5">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary"><FileText className="h-5 w-5" /></div>
             <div>
@@ -154,7 +154,7 @@ export function CouponsSection() {
               {code && <span className="font-mono text-primary">{code}: </span>}{sentence}
             </p>
           </div>
-          <dl className="space-y-2.5 text-sm">
+          <dl className="grid gap-2.5 text-sm sm:grid-cols-2 sm:gap-x-6">
             <Row icon={Percent} label="Tipo" value={TYPES.find((t) => t.id === type)?.label ?? ""} />
             {type !== "free_shipping" && <Row icon={DollarSign} label="Valor" value={v > 0 ? (type === "percent" ? `${v}%` : brl(v)) : "—"} />}
             <Row icon={ShoppingCart} label="Compra mínima" value={min > 0 ? brl(min) : "Sem mínimo"} />
@@ -174,7 +174,7 @@ export function CouponsSection() {
         ) : coupons.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border py-6 text-center text-xs text-muted-foreground">Nenhum cupom criado.</p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {coupons.map((c) => (
               <div key={c.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-start justify-between gap-2">

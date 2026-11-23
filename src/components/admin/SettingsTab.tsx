@@ -231,7 +231,7 @@ export function SettingsTab() {
       <Sheet open={!!current} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent
           side="right"
-          className={`admin-shell-content w-full overflow-y-auto sm:max-w-xl ${current?.id === "coupons" || current?.id === "messages" ? "lg:max-w-3xl" : ""}`}
+          className={`admin-shell-content w-full overflow-y-auto sm:max-w-xl ${current?.id === "messages" ? "lg:max-w-3xl" : ""}`}
         >
           <SheetHeader className="mb-4 text-left">
             <SheetTitle>{current?.title}</SheetTitle>
