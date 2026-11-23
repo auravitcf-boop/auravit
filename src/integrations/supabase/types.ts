@@ -1691,6 +1691,7 @@ export type Database = {
         Returns: boolean
       }
       is_my_deliverer: { Args: { _user_id: string }; Returns: boolean }
+      mark_carrier_delivered: { Args: { _order_id: string }; Returns: boolean }
       merge_clients: {
         Args: { _others: string[]; _primary: string }
         Returns: undefined

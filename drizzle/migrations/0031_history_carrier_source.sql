@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.mark_carrier_delivered(_order_id uuid) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ DECLARE changed integer; prev text:=current_setting('auravit.history_source',true); BEGIN PERFORM set_config('auravit.history_source','carrier',true); UPDATE public.orders SET status='delivered' WHERE id=_order_id AND status='dispatched'; GET DIAGNOSTICS changed=ROW_COUNT; PERFORM set_config('auravit.history_source',coalesce(prev,''),true); RETURN changed>0; END $$;
+REVOKE ALL ON FUNCTION public.mark_carrier_delivered(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.mark_carrier_delivered(uuid) TO service_role;

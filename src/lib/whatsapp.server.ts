@@ -28,14 +28,9 @@ export async function markDeliveredFromCarrier(admin: any, orderId: string, key?
   const patch: Record<string, unknown> = { whatsapp_rastreio: false };
   if (key) patch.whatsapp_rastreio_ultimo = key;
   await admin.from("orders").update(patch).eq("id", orderId);
-  const { data, error } = await admin
-    .from("orders")
-    .update({ status: "delivered" })
-    .eq("id", orderId)
-    .eq("status", "dispatched")
-    .select("id");
+  const { data, error } = await admin.rpc("mark_carrier_delivered", { _order_id: orderId });
   if (error) console.error("entregue transportadora", error.message);
-  return !!data?.length;
+  return data === true;
 }
 
 /** Avisos do rastreio: para cada pedido com o aviso ligado, manda no WhatsApp a novidade nova da SPX.
