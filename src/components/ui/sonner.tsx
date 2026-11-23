@@ -7,12 +7,11 @@ const Dot = ({ cls, children }: { cls: string; children: React.ReactNode }) => (
   <span className={`toast-dot ${cls}`}>{children}</span>
 );
 
-/** Avisos no modelo "Vidro com barra": ícone em círculo, título, descrição, X e barra de tempo. */
+/** Avisos no modelo "Pílula no topo": pequena, centralizada, ícone colorido. */
 const Toaster = (props: ToasterProps) => (
   <Sonner
     position="top-center"
-    duration={4000}
-    closeButton
+    duration={2500}
     className="toaster auravit-toaster"
     icons={{
       success: <Dot cls="bg-success"><Check className="h-4 w-4" strokeWidth={3} /></Dot>,
@@ -25,8 +24,8 @@ const Toaster = (props: ToasterProps) => (
       unstyled: true,
       classNames: {
         toast: "auravit-toast",
-        title: "text-[15px] font-bold leading-snug text-foreground",
-        description: "mt-0.5 text-[13px] text-muted-foreground",
+        title: "text-sm font-bold leading-snug text-foreground",
+        description: "text-xs text-muted-foreground",
         closeButton: "auravit-toast-close",
         actionButton: "rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground",
         cancelButton: "rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground",
