@@ -2,8 +2,11 @@ import { orderDisplayName, orderCode } from "@/utils/format";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  Banknote,
   Check,
+  ChevronDown,
   Copy,
+  CreditCard,
   Link as LinkIcon,
   MapPin,
   Package,
@@ -18,6 +21,7 @@ import {
   MessageCircle,
   MoreHorizontal,
   Store,
+  Wallet,
   X,
 } from "lucide-react";
 import { pickupText } from "@/utils/tracking";
@@ -130,6 +134,8 @@ export function OrderDetailView({
 }) {
   const [delivererName, setDelivererName] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  // Subtotal, desconto e frete ficam recolhidos; o total já aparece no topo.
+  const [totalsOpen, setTotalsOpen] = useState(false);
 
   // Esc fecha o painel; a página atrás não rola enquanto ele está aberto.
   useEffect(() => {
@@ -439,9 +445,18 @@ export function OrderDetailView({
       <ul className="space-y-2">
         {o.items.map((it, i) => (
           <li key={it.id ?? i} className="flex items-center gap-3 rounded-xl p-1.5 text-sm">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
-              <Package className="h-4 w-4" />
-            </span>
+            {it.productImage ? (
+              <img
+                src={it.productImage}
+                alt=""
+                loading="lazy"
+                className="h-14 w-14 shrink-0 rounded-xl border border-border/50 object-cover"
+              />
+            ) : (
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                <Package className="h-5 w-5" />
+              </span>
+            )}
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-foreground">
                 {it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}
@@ -454,43 +469,151 @@ export function OrderDetailView({
           </li>
         ))}
       </ul>
-      <dl className="mt-3 space-y-2 px-1 text-sm">
-        <div className="flex justify-between">
-          <dt className="text-muted-foreground">Subtotal</dt>
-          <dd className="num text-foreground">{brl(o.subtotal + promoSavings(o.items))}</dd>
-        </div>
-        {promoSavings(o.items) + o.discountAmount > 0 && (
+      <button
+        type="button"
+        onClick={() => setTotalsOpen((v) => !v)}
+        aria-expanded={totalsOpen}
+        aria-label={totalsOpen ? "Ocultar subtotal, desconto e frete" : "Ver subtotal, desconto e frete"}
+        className="mt-3 flex w-full items-center justify-between gap-3 border-t border-border/60 pt-3 text-left"
+      >
+        <span className="text-base font-bold text-foreground">Total</span>
+        <span className="flex flex-col items-end">
+          <span className="flex items-center gap-1.5">
+            <span className="num font-display text-lg font-extrabold text-primary">{brl(o.total)}</span>
+            <ChevronDown
+              className={cn("h-4 w-4 text-muted-foreground transition-transform", totalsOpen && "rotate-180")}
+            />
+          </span>
+          <span className="text-xs text-muted-foreground">{totalsOpen ? "Ocultar detalhes" : "Ver detalhes"}</span>
+        </span>
+      </button>
+      {totalsOpen && (
+        <dl className="mt-3 space-y-2 px-1 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Desconto</dt>
-            <dd className="num text-destructive">−{brl(promoSavings(o.items) + o.discountAmount)}</dd>
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd className="num text-foreground">{brl(o.subtotal + promoSavings(o.items))}</dd>
           </div>
-        )}
-        <div className="flex justify-between">
-          <dt className="text-muted-foreground">Frete</dt>
-          <dd className="num text-foreground">{brl(o.deliveryFee)}</dd>
-        </div>
-        <div className="flex justify-between border-t border-border/60 pt-3 text-base font-bold">
-          <dt className="text-foreground">Total</dt>
-          <dd className="num font-display text-lg text-primary">{brl(o.total)}</dd>
-        </div>
-      </dl>
+          {promoSavings(o.items) + o.discountAmount > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Desconto</dt>
+              <dd className="num text-destructive">−{brl(promoSavings(o.items) + o.discountAmount)}</dd>
+            </div>
+          )}
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Frete</dt>
+            <dd className="num text-foreground">{brl(o.deliveryFee)}</dd>
+          </div>
+        </dl>
+      )}
     </>
   );
 
-  const payment = (
-    <>
-      <p className="text-sm font-semibold text-foreground">
-        {payLabel}
-        <span className="font-normal text-muted-foreground">{o.paymentReceived ? " · pago" : " · a receber"}</span>
-      </p>
+  const PayIcon =
+    o.paymentMethod === "pix"
+      ? QrCode
+      : o.paymentMethod === "cartao"
+        ? CreditCard
+        : o.paymentMethod === "dinheiro"
+          ? Banknote
+          : Wallet;
+
+  const iconCircle =
+    "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground";
+
+  const paymentCard = (
+    <div className="min-w-0 rounded-[18px] border border-border/60 bg-muted/20 p-4">
+      <div className="flex items-center gap-3">
+        <span className={iconCircle}>
+          <PayIcon className="h-5 w-5" />
+        </span>
+        <p className="min-w-0 text-sm">
+          <span className="block truncate font-semibold text-foreground">{payLabel}</span>
+          <span className={cn("block text-xs font-bold", o.paymentReceived ? "text-success" : "text-muted-foreground")}>
+            {o.paymentReceived ? "Pago" : "A receber"}
+          </span>
+        </p>
+      </div>
       {credit?.isValid && (
-        <p className="num mt-1 text-xs text-muted-foreground">
+        <p className="num mt-2 text-xs text-muted-foreground">
           Cobrar {brl(credit.charge)}
           {(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}
         </p>
       )}
       <PaidToggle orderId={o.id} paid={!!o.paymentReceived} />
-    </>
+    </div>
+  );
+
+  const deliveryCard = (
+    <div className="min-w-0 rounded-[18px] border border-border/60 bg-muted/20 p-4">
+      <div className="flex items-center gap-3">
+        <span className={iconCircle}>
+          <Truck className="h-5 w-5" />
+        </span>
+        <p className="min-w-0 truncate text-sm font-semibold text-foreground">{deliveryLabel}</p>
+      </div>
+    </div>
+  );
+
+  const addressCard = (
+    <div className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
+      <div className="flex items-start gap-3">
+        <span className={iconCircle}>
+          <MapPin className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 text-sm">
+          {addressLine || cityLine ? (
+            <>
+              <p className="break-words font-semibold text-foreground">
+                {[
+                  addressLine ? addressLine + (o.deliveryComplement ? ` · ${o.deliveryComplement}` : "") : null,
+                  cityLine || null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {(o.deliveryCep || o.deliveryReference) && (
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {[
+                    o.deliveryCep ? `CEP ${o.deliveryCep}` : null,
+                    o.deliveryReference ? `Ref.: ${o.deliveryReference}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-muted-foreground">Endereço não informado</p>
+          )}
+        </div>
+      </div>
+      {o.pickupPoint && (
+        <div className="mt-3 flex items-start gap-3 border-t border-border/60 pt-3 text-sm">
+          <span className={iconCircle}>
+            <Store className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Retirada no ponto
+            </div>
+            <div className="font-semibold text-foreground">{o.pickupPoint.nome}</div>
+            <div className="text-muted-foreground">{o.pickupPoint.endereco}</div>
+            {o.pickupPoint.cep && <div className="text-muted-foreground">CEP {o.pickupPoint.cep}</div>}
+            {o.pickupPoint.horarios && <div className="text-muted-foreground">{o.pickupPoint.horarios}</div>}
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(pickupText(o.pickupPoint!));
+                toast.success("Endereço do ponto copiado");
+              }}
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:opacity-75"
+            >
+              <Copy className="h-3 w-3" /> Copiar endereço do ponto
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
   const clientRows = (
     <div className="space-y-3">
@@ -498,50 +621,6 @@ export function OrderDetailView({
       <Row icon={Phone}>{o.clientPhone || "—"}</Row>
       {o.clientEmail && <Row icon={Mail}>{o.clientEmail}</Row>}
       {o.clientCpf && <Row icon={FileText}>CPF {o.clientCpf}</Row>}
-    </div>
-  );
-
-  const deliveryRows = (
-    <div className="space-y-3">
-      <Row icon={Truck}>{deliveryLabel}</Row>
-      <Row icon={MapPin}>
-        {addressLine || cityLine ? (
-          <>
-            {addressLine && (
-              <div>
-                {addressLine}
-                {o.deliveryComplement ? ` · ${o.deliveryComplement}` : ""}
-              </div>
-            )}
-            {cityLine && <div className="text-muted-foreground">{cityLine}</div>}
-            {o.deliveryCep && <div className="text-muted-foreground">CEP {o.deliveryCep}</div>}
-            {o.deliveryReference && <div className="text-muted-foreground">Ref.: {o.deliveryReference}</div>}
-          </>
-        ) : (
-          "Endereço não informado"
-        )}
-      </Row>
-      {o.pickupPoint && (
-        <Row icon={Store}>
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            Retirada no ponto
-          </div>
-          <div className="font-semibold">{o.pickupPoint.nome}</div>
-          <div className="text-muted-foreground">{o.pickupPoint.endereco}</div>
-          {o.pickupPoint.cep && <div className="text-muted-foreground">CEP {o.pickupPoint.cep}</div>}
-          {o.pickupPoint.horarios && <div className="text-muted-foreground">{o.pickupPoint.horarios}</div>}
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard.writeText(pickupText(o.pickupPoint!));
-              toast.success("Endereço do ponto copiado");
-            }}
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:opacity-75"
-          >
-            <Copy className="h-3 w-3" /> Copiar endereço do ponto
-          </button>
-        </Row>
-      )}
     </div>
   );
 
@@ -570,16 +649,16 @@ export function OrderDetailView({
           <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Produtos</h3>
           <div className="rounded-[18px] border border-border/60 bg-muted/20 p-3">{productsList}</div>
         </section>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Pagamento</h3>
-            {payment}
-          </section>
-          <section className="min-w-0 rounded-[18px] border border-border/60 bg-muted/20 p-4">
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Entrega</h3>
-            {deliveryRows}
-          </section>
-        </div>
+        <section>
+          <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            Pagamento e entrega
+          </h3>
+          <div className="grid grid-cols-2 gap-3">
+            {paymentCard}
+            {deliveryCard}
+          </div>
+          <div className="mt-3">{addressCard}</div>
+        </section>
         <div className="pb-2">{stepper}</div>
       </div>
       {nextStatus && (

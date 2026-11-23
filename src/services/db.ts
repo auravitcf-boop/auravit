@@ -245,7 +245,8 @@ export function mapOrderItem(r: any): OrderItem {
     lineTotal: Number(r.line_total ?? 0),
     listPrice: r.list_price != null ? Number(r.list_price) : undefined,
     unitCost: r.unit_cost != null ? Number(r.unit_cost) + Number(r.unit_shipping_cost ?? 0) : undefined,
-    productImage: r.product_image ?? undefined,
+    // A foto vem do link público (product_image) ou do join com products nas consultas internas.
+    productImage: r.product_image ?? r.products?.image ?? undefined,
   };
 }
 
@@ -548,7 +549,7 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 export async function listOrders(): Promise<Order[]> {
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*), deliverers(name), whatsapp_template")
+    .select("*, order_items(*, products(image)), deliverers(name), whatsapp_template")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r: any) =>
@@ -669,7 +670,7 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
 
   // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
-  const { data: fresh } = await supabase.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
+  const { data: fresh } = await supabase.from("orders").select("*, order_items(*, products(image))").eq("id", orderId).maybeSingle();
 
   if (fresh) {
     return mapOrder(fresh, ((fresh as any).order_items ?? []).map(mapOrderItem));
@@ -991,7 +992,7 @@ export async function listMyOrders(): Promise<Order[]> {
   if (!client) return [];
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*)")
+    .select("*, order_items(*, products(image))")
     .eq("client_id", client.id)
     .order("created_at", { ascending: false });
   if (error) throw error;
