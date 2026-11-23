@@ -7,7 +7,9 @@ import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import {
   ChevronDown,
   History,
+  MessageSquareText,
   Pencil,
+  Percent,
   Plus,
   Search,
   Trash2,
@@ -29,6 +31,7 @@ import {
   Link,
   Copy,
   CheckCircle2,
+  ShoppingBag,
   Truck,
   FileText,
   Eye,
@@ -95,7 +98,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
-import { MonthFolder, DaySummary } from "./orders/MonthViews";
+import { MonthHero, MonthFolder } from "./orders/MonthViews";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { MoreHorizontal } from "lucide-react";
 
@@ -487,16 +490,20 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     const d = new Date(o.createdAt);
     return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
   });
-  const dayOrders = orders.filter((o) => new Date(o.createdAt).toDateString() === now.toDateString());
-  const delivering = orders.filter((o) => o.status === "delivering").length;
-  const waiting = orders.filter((o) => o.status === "waiting_client" || o.status === "pending").length;
-  const prevTotal = orders
-    .filter((o) => {
-      const d = new Date(o.createdAt);
-      const p = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      return d.getFullYear() === p.getFullYear() && d.getMonth() === p.getMonth();
-    })
-    .reduce((s, o) => s + o.total, 0);
+  const stats = [
+    { label: "Pedidos no mês", value: monthOrders.length, icon: ShoppingBag },
+    { label: "Entregues", value: monthOrders.filter((o) => isOrderCompleted(o.status)).length, icon: CheckCircle2 },
+    {
+      label: "Em andamento",
+      value: monthOrders.filter((o) => o.status === "confirmed" || o.status === "delivering").length,
+      icon: Truck,
+    },
+    {
+      label: "Aguardando",
+      value: monthOrders.filter((o) => o.status === "waiting_client" || o.status === "pending").length,
+      icon: MessageSquareText,
+    },
+  ];
   // Detalhe em painel lateral: clicar abre por cima da lista, sem trocar de página.
   // O endereço /admin/pedidos/<id> continua funcionando (abre a lista com o painel aberto).
   const openOrder = (o: Order) => setPanelId(o.id);
@@ -608,12 +615,16 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       />
       {
         <>
-          <DaySummary
-            dayOrders={dayOrders}
-            monthOrders={monthOrders}
-            prevTotal={prevTotal}
-            delivering={delivering}
-            waiting={waiting}
+          <MonthHero
+            label={now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+            orders={monthOrders}
+            prevTotal={orders
+              .filter((o) => {
+                const d = new Date(o.createdAt);
+                const p = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                return d.getFullYear() === p.getFullYear() && d.getMonth() === p.getMonth();
+              })
+              .reduce((s, o) => s + o.total, 0)}
           />
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -622,7 +633,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Buscar cliente, telefone ou #AV..."
+                placeholder="Buscar por cliente, telefone ou código (#AV...)"
                 className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground"
               />
             </div>
@@ -647,9 +658,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   orders={group.orders}
                   defaultOpen={group.current}
                   renderCard={(o) => {
+                    const names = (o.items ?? []).map((i) => i.name.replace(/ · (Caixa|Ampola)$/, ""));
+                    const product = names[0] ? names[0] + (names.length > 1 ? ` +${names.length - 1}` : "") : "—";
                     const d = new Date(o.createdAt);
-                    const when = `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
-                    const phone = o.clientPhone ? maskPhone(o.clientPhone) : "";
+                    const when = `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}, ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
                     return (
                       <div
                         key={o.id}
@@ -659,47 +671,31 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                         onKeyDown={(e) => {
                           if (e.key === "Enter") openOrder(o);
                         }}
-                        className="flex cursor-pointer items-start gap-2 px-3 py-3 transition hover:bg-secondary/40 sm:gap-3 sm:px-5"
+                        className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3.5 transition hover:bg-secondary/40 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_180px_110px_36px]"
                       >
-                        <span className="num mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
-                          {initials(o.clientName || "?")}
-                        </span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0">
                           <p className="truncate text-[15px] font-bold text-foreground">{orderDisplayName(o)}</p>
                           <p className="num truncate text-xs text-muted-foreground">
-                            {phone ? `${phone} · ` : ""}
-                            {orderCode(o)}
-                            <span className="hidden sm:inline">
-                              {" · "}
-                              {when}
-                            </span>
+                            {orderCode(o)} · {when}
                           </p>
-                          <div
-                            className="mt-1.5 flex items-center gap-2 sm:hidden"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <OrderStatusPicker
-                              compact
-                              orderId={o.id}
-                              status={o.status}
-                              trackingCode={o.trackingCode}
-                              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                            />
-                            <span className="num whitespace-nowrap text-[11px] text-muted-foreground">{when}</span>
-                          </div>
                         </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <p className="num text-[15px] font-bold text-foreground">{brl(o.total)}</p>
-                          <div className="hidden sm:block" onClick={(e) => e.stopPropagation()}>
-                            <OrderStatusPicker
-                              compact
-                              orderId={o.id}
-                              status={o.status}
-                              trackingCode={o.trackingCode}
-                              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                            />
-                          </div>
-                          <div onClick={(e) => e.stopPropagation()}>{rowMenu(o)}</div>
+                        <p className="hidden truncate text-sm text-muted-foreground md:block">{product}</p>
+                        <div
+                          className="col-start-1 row-start-2 min-w-0 md:col-start-auto md:row-start-auto"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <OrderStatusPicker
+                            orderId={o.id}
+                            status={o.status}
+                            trackingCode={o.trackingCode}
+                            orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                          />
+                        </div>
+                        <p className="num col-start-2 row-start-1 text-right text-[15px] font-bold text-foreground md:col-start-auto md:row-start-auto">
+                          {brl(o.total)}
+                        </p>
+                        <div className="col-start-2 row-start-2 flex justify-end md:col-start-auto md:row-start-auto">
+                          {rowMenu(o)}
                         </div>
                       </div>
                     );
