@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Criar três opções visuais da setinha no cartão superior e de pagamento/entrega simplificados; imagens conferidas com dados reais.
+- [ ] Aplicar a opção de pagamento/entrega e setinha — aguarda escolha do usuário; tela anterior preservada.
 - [x] Renomear o status para somente Despachado
 - [x] Atualizar e conferir os pedidos existentes por transportadora como Despachado (12 de 12)
 - [x] Otimização de velocidade
