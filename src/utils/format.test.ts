@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatPersonName, monthYearLabel } from "./format";
+import { formatPersonName, monthYearLabel, fullDeliveryAddress } from "./format";
 
 describe("formatPersonName", () => {
   it("capitaliza a primeira letra de cada nome", () => {
@@ -14,5 +14,38 @@ describe("monthYearLabel", () => {
   it("mostra mês e ano sem o 'de' e com inicial maiúscula", () => {
     expect(monthYearLabel(new Date(2026, 10, 23))).toBe("Novembro 2026");
     expect(monthYearLabel(new Date(2026, 0, 5))).toBe("Janeiro 2026");
+  });
+});
+
+describe("fullDeliveryAddress", () => {
+  it("monta o endereço completo em uma linha", () => {
+    expect(
+      fullDeliveryAddress({
+        deliveryStreet: "Rod. Amaral Peixoto",
+        deliveryNumber: "6701",
+        deliveryComplement: "Fundos",
+        deliveryNeighborhood: "Samburá",
+        deliveryCity: "Cabo Frio",
+        deliveryState: "RJ",
+        deliveryCep: "28922-100",
+      }),
+    ).toBe("Rod. Amaral Peixoto, 6701 · Fundos · Samburá, Cabo Frio - RJ · CEP 28922-100");
+  });
+
+  it("inclui a referência quando há", () => {
+    expect(
+      fullDeliveryAddress({
+        deliveryStreet: "Rua A",
+        deliveryNumber: "10",
+        deliveryCity: "Cabo Frio",
+        deliveryState: "RJ",
+        deliveryReference: "Portão azul",
+      }),
+    ).toBe("Rua A, 10 · Cabo Frio - RJ · Ref.: Portão azul");
+  });
+
+  it("retorna null quando não há endereço", () => {
+    expect(fullDeliveryAddress({})).toBeNull();
+    expect(fullDeliveryAddress({ deliveryStreet: "  " })).toBeNull();
   });
 });

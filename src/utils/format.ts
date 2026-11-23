@@ -112,3 +112,32 @@ export function orderDisplayName(o: { id: string; clientName?: string | null }):
   const n = (o.clientName ?? "").trim();
   return n || "Aguardando cliente";
 }
+
+/**
+ * Endereço de entrega completo em uma linha, pronto para colar no WhatsApp.
+ * Ex.: "Rod. Amaral Peixoto, 6701 · Samburá, Cabo Frio - RJ · CEP 28922-100".
+ * Retorna null quando o pedido não tem endereço informado.
+ */
+export function fullDeliveryAddress(o: {
+  deliveryStreet?: string;
+  deliveryNumber?: string;
+  deliveryComplement?: string;
+  deliveryNeighborhood?: string;
+  deliveryCity?: string;
+  deliveryState?: string;
+  deliveryCep?: string;
+  deliveryReference?: string;
+}): string | null {
+  const street = [o.deliveryStreet, o.deliveryNumber].filter(Boolean).join(", ");
+  const streetLine = street && o.deliveryComplement ? `${street} · ${o.deliveryComplement}` : street;
+  const cityLine = [o.deliveryCity, o.deliveryState].filter(Boolean).join(" - ");
+  const regionLine = [o.deliveryNeighborhood, cityLine].filter(Boolean).join(", ");
+  const extras = [
+    o.deliveryCep ? `CEP ${o.deliveryCep}` : "",
+    o.deliveryReference ? `Ref.: ${o.deliveryReference}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const parts = [streetLine, regionLine, extras].map((s) => (s ?? "").trim()).filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}

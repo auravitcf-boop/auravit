@@ -29,7 +29,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 import { computeLineTotal, ORDER_STATUS_LABEL, promoSavings } from "@/types";
-import { brl, formatDate, maskPhone, waLink } from "@/utils/format";
+import { brl, formatDate, fullDeliveryAddress, maskPhone, waLink } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
@@ -234,6 +234,17 @@ export function OrderDetailView({
   const cityLine = [o.deliveryNeighborhood, [o.deliveryCity, o.deliveryState].filter(Boolean).join(" - ")]
     .filter(Boolean)
     .join(", ");
+  const fullAddress = fullDeliveryAddress(o);
+
+  const copyAddress = async () => {
+    if (!fullAddress) return;
+    try {
+      await navigator.clipboard.writeText(fullAddress);
+      toast.success("Endereço copiado");
+    } catch {
+      toast.error("Falha ao copiar endereço");
+    }
+  };
 
   const copyLink = async () => {
     if (!o.secureToken) return;
@@ -584,6 +595,15 @@ export function OrderDetailView({
             </>
           ) : (
             <p className="text-muted-foreground">Endereço não informado</p>
+          )}
+          {fullAddress && (
+            <button
+              type="button"
+              onClick={() => void copyAddress()}
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:opacity-75"
+            >
+              <Copy className="h-3 w-3" /> Copiar endereço completo
+            </button>
           )}
         </div>
       </div>
