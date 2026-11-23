@@ -28,6 +28,8 @@ import {
   AlertCircle,
   ArrowRight,
   LayoutList,
+  LayoutGrid,
+  Rows3,
   Link,
   Copy,
   CheckCircle2,
@@ -56,7 +58,7 @@ import {
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP, monthYearLabel } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { StatusBadge } from "./DashboardTab";
-import { OrderStatusPicker } from "./OrderStatusPicker";
+import { OrderStatusPicker, statusTone } from "./OrderStatusPicker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -100,6 +102,7 @@ import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
 import { MonthFolder, itemsSummary } from "./orders/MonthViews";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
+import { readOrdersView, writeOrdersView, type OrdersView } from "@/utils/orders-view";
 
 const STATUSES: OrderStatus[] = [
   "pending",
@@ -350,6 +353,17 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const [profileOf, setProfileOf] = useState<Client | null>(null);
   const [editClient, setEditClient] = useState<Client | null>(null);
   const [createFor, setCreateFor] = useState<Client | null>(null);
+  const [view, setView] = useState<OrdersView>("grid");
+
+  // A preferência é lida só no navegador para evitar divergir da pré-renderização.
+  useEffect(() => {
+    setView(readOrdersView());
+  }, []);
+
+  const changeView = (v: OrdersView) => {
+    setView(v);
+    writeOrdersView(v);
+  };
 
   // Vindo do perfil na tela Clientes (/admin/pedidos?novo=<id>): abre o Novo pedido com a cliente escolhida.
   useEffect(() => {
@@ -570,14 +584,52 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       {
         <>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative w-full lg:max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Buscar por cliente, telefone ou código (#AV...)"
-                className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground"
-              />
+            <div className="flex w-full items-center gap-2 lg:w-auto lg:max-w-sm">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+                <Input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Buscar por cliente, telefone ou código (#AV...)"
+                  className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground"
+                />
+              </div>
+              <div className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-secondary p-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Ver em grade"
+                  aria-pressed={view === "grid"}
+                  title="Ver em grade"
+                  onClick={() => changeView("grid")}
+                  className={cn(
+                    "h-7 w-7 rounded-full p-0",
+                    view === "grid"
+                      ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Ver em lista"
+                  aria-pressed={view === "list"}
+                  title="Ver em lista"
+                  onClick={() => changeView("list")}
+                  className={cn(
+                    "h-7 w-7 rounded-full p-0",
+                    view === "list"
+                      ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  <Rows3 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
             <StatusFilterMain {...filterProps} />
             <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
@@ -599,11 +651,97 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   label={group.label}
                   orders={group.orders}
                   defaultOpen={group.current}
-                  renderCard={(o) => {
+                  view={view}
+                  renderCard={(o, index, total) => {
                     const { qty, names } = itemsSummary(o);
                     const city = o.deliveryCity || clients.find((c) => c.id === o.clientId)?.city;
                     const when = new Date(o.createdAt).toLocaleDateString("pt-BR") + ", " + new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
                     const actionClass = "h-8 w-8 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground";
+                    if (view === "list") {
+                      const dot = statusTone(o.status);
+                      return (
+                        <div key={o.id} className="flex min-w-0 gap-2">
+                          <div className="relative w-4 shrink-0" aria-hidden="true">
+                            <span
+                              className="absolute left-1/2 w-px -translate-x-1/2 bg-border"
+                              style={{ top: -25, height: 44, display: index === 0 ? "none" : undefined }}
+                            />
+                            <span
+                              className="absolute left-1/2 w-px -translate-x-1/2 bg-border"
+                              style={{ top: 19, bottom: -25, display: index === total - 1 ? "none" : undefined }}
+                            />
+                            <span
+                              className="absolute left-1/2 top-3.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full"
+                              style={{ backgroundColor: dot.color, boxShadow: `0 0 0 3px ${dot.color}26` }}
+                            />
+                          </div>
+                          <div
+                            role="button"
+                            aria-label={`Abrir pedido ${orderCode(o)}`}
+                            tabIndex={0}
+                            onClick={() => openOrder(o)}
+                            onKeyDown={(e) => {
+                              if (e.target !== e.currentTarget) return;
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                openOrder(o);
+                              }
+                            }}
+                            className="min-w-0 flex-1 cursor-pointer rounded-2xl border border-border/50 bg-secondary/30 px-3 py-2.5 transition hover:border-border hover:bg-secondary/60"
+                          >
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+                              <div className="min-w-0 basis-40 flex-1">
+                                <p className="break-words text-sm font-bold text-foreground">{orderDisplayName(o)}</p>
+                                <p className="num min-w-0 text-[10px] font-semibold text-muted-foreground">
+                                  {orderCode(o)} · {when}
+                                </p>
+                              </div>
+                              <div className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                {o.clientPhone && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={() => setMessageFor(o)}
+                                    title="Mensagens pelo WhatsApp"
+                                    className="h-auto min-h-6 max-w-full gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success hover:bg-success/20 hover:text-success"
+                                  >
+                                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                                    {maskPhone(o.clientPhone)}
+                                  </Button>
+                                )}
+                                {city && (
+                                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
+                                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="break-words">{city}</span>
+                                  </span>
+                                )}
+                              </div>
+                              <p className="min-w-0 basis-full flex-1 break-words text-xs text-muted-foreground sm:basis-auto">
+                                {qty} {qty === 1 ? "produto" : "produtos"} · {names || "—"}
+                              </p>
+                              <div className="ml-auto flex w-full min-w-0 flex-wrap items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
+                                <p className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</p>
+                                <div onClick={(e) => e.stopPropagation()}>
+                                  <OrderStatusPicker
+                                    orderId={o.id}
+                                    status={o.status}
+                                    trackingCode={o.trackingCode}
+                                    orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                                  />
+                                </div>
+                                <div className="flex flex-wrap items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
+                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Mensagens prontas" aria-label="Mensagens prontas" onClick={() => setMessageFor(o)}><MessageCircle className="h-4 w-4" /></Button>
+                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
+                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
+                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
+                                  <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
                     return (
                       <div
                         key={o.id}

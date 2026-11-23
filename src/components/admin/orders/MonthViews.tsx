@@ -39,12 +39,15 @@ export function MonthFolder({
   orders,
   defaultOpen,
   renderCard,
+  view = "grid",
 }: {
   monthKey: string;
   label: string;
   orders: Order[];
   defaultOpen: boolean;
-  renderCard: (o: Order) => React.ReactNode;
+  renderCard: (o: Order, index: number, total: number) => React.ReactNode;
+  /** "grid" = cartões em duas colunas; "list" = uma linha por pedido. */
+  view?: "grid" | "list";
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const total = orders.reduce((s, o) => s + o.total, 0);
@@ -73,7 +76,17 @@ export function MonthFolder({
         </span>
       </Button>
       {open && (
-        <div data-order-grid className="grid grid-cols-1 gap-3 border-t border-border/60 p-3 sm:grid-cols-2">{orders.map((o) => renderCard(o))}</div>
+        <div
+          data-order-grid={view === "list" ? undefined : ""}
+          data-order-list={view === "list" ? "" : undefined}
+          className={
+            view === "list"
+              ? "flex flex-col gap-1.5 border-t border-border/60 p-2"
+              : "grid grid-cols-1 gap-3 border-t border-border/60 p-3 sm:grid-cols-2"
+          }
+        >
+          {orders.map((o, i) => renderCard(o, i, orders.length))}
+        </div>
       )}
     </section>
   );
