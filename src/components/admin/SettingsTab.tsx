@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Loader2, Percent, Save, MessageSquare, QrCode, Bike, ChevronRight, Ticket } from "lucide-react";
 import { MessageTemplateSection } from "@/components/admin/MessageTemplateSection";
+import { AutoMessagesSection } from "@/components/admin/AutoMessagesSection";
 import { toast } from "sonner";
 import { useAppSettings, useSettingsMutations, useDeliveryRules, useCoupons } from "@/hooks/useDb";
 import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
@@ -170,10 +171,11 @@ export function SettingsTab() {
       id: "messages",
       icon: <MessageSquare className="h-6 w-6" />,
       title: "Modelo de Mensagens",
-      description: "Personalize a mensagem de finalização de pedido no WhatsApp.",
+      description: "Todas as mensagens do WhatsApp: finalização, status, rastreio e follow-up.",
       status: hasTemplate ? "Modelo personalizado" : "Modelo padrão",
       ok: hasTemplate,
       content: (
+        <div className="grid gap-6">
         <MessageTemplateSection
           initialValue={appSettings?.whatsappTemplate || ""}
           onSave={async (val) => {
@@ -182,13 +184,15 @@ export function SettingsTab() {
           isSaving={updateFees.isPending}
           onCancel={() => setOpen(null)}
         />
+        <AutoMessagesSection />
+        </div>
       ),
     },
     {
       id: "wa-auto",
       icon: <Send className="h-6 w-6" />,
       title: "WhatsApp automático",
-      description: "Avisa o cliente sozinho quando o pedido é confirmado, sai para entrega ou é entregue.",
+      description: "Liga ou desliga o envio automático das mensagens.",
       status: wa?.enabled ? "Ligado" : "Desligado (manual)",
       ok: !!wa?.enabled,
       content: <WhatsappAutoSection />,

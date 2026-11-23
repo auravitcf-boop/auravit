@@ -1,0 +1,1 @@
+ALTER TABLE public.whatsapp_settings ADD COLUMN IF NOT EXISTS msg_tracking text NOT NULL DEFAULT E'📦 *Pedido #{codigo}*\n{novidade}{local}\n\nAcompanhe: {link_rastreio}';

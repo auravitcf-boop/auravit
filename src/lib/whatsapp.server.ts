@@ -38,6 +38,9 @@ export async function runTrackingUpdates(
     .limit(60);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as any[];
+  const { data: ws } = await admin.from("whatsapp_settings").select("msg_tracking").eq("id", 1).single();
+  const tpl: string =
+    ws?.msg_tracking?.trim() || "📦 *Pedido #{codigo}*\n{novidade}{local}\n\nAcompanhe: {link_rastreio}";
   let enviados = 0;
   let desligados = 0;
   const limite = Date.now() - 45 * 86400000;
@@ -57,7 +60,12 @@ export async function runTrackingUpdates(
           if (key === (o.whatsapp_rastreio_ultimo ?? "")) return;
           const code = `AV${String(o.id).slice(0, 6).toUpperCase()}`;
           const local = e.city ? `\n📍 ${e.city}` : "";
-          const msg = `📦 *Pedido #${code}*\n${e.description}${local}\n\nAcompanhe: auravit.site/r/${code}`;
+          const msg = tpl
+            .split("{codigo}").join(code)
+            .split("{novidade}").join(e.description)
+            .split("{local}").join(local)
+            .split("{cidade}").join(e.city ?? "")
+            .split("{link_rastreio}").join(`auravit.site/r/${code}`);
           const r = await sendViaExtension(null, String(o.client_phone ?? ""), msg, "pedido");
           if (!r.ok) {
             console.error("wa rastreio envio", r.error);

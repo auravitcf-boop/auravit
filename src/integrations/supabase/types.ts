@@ -1464,6 +1464,7 @@ export type Database = {
           msg_delivering: string
           msg_dispatched: string
           msg_followup: string
+          msg_tracking: string
           updated_at: string
         }
         Insert: {
@@ -1482,6 +1483,7 @@ export type Database = {
           msg_delivering?: string
           msg_dispatched?: string
           msg_followup?: string
+          msg_tracking?: string
           updated_at?: string
         }
         Update: {
@@ -1500,6 +1502,7 @@ export type Database = {
           msg_delivering?: string
           msg_dispatched?: string
           msg_followup?: string
+          msg_tracking?: string
           updated_at?: string
         }
         Relationships: []
