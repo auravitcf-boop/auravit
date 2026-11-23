@@ -54,13 +54,23 @@ export const trackOrder = createServerFn({ method: "GET" })
     try {
       const { events, eta } = await fetchSpxEvents(String(r.tracking_code));
       if (!events.length) return { kind: "unavailable", code, wa };
+      let status = r.status;
+      if (r.status === "dispatched" && isDeliveredText(events[0].description)) {
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { markDeliveredFromCarrier } = await import("@/lib/whatsapp.server");
+          if (await markDeliveredFromCarrier(supabaseAdmin, r.id, eventKey(events[0]))) status = "delivered";
+        } catch (e) {
+          console.error("entregue transportadora", (e as Error).message);
+        }
+      }
       return {
         kind: "ok",
         code,
         current: events[0].description,
         events: events.slice(0, 40),
         eta,
-        status: r.status,
+        status,
         wa: isDeliveredText(events[0].description) ? null : wa,
       };
     } catch (e) {

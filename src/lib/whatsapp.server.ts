@@ -21,6 +21,22 @@ export async function sendViaExtension(
   }
 }
 
+/** Transportadora confirmou entrega: pedido despachado vira "Entregue".
+ *  A mensagem ao cliente sai só pelo trigger de status (modelo "Entregue"), uma única vez. */
+export async function markDeliveredFromCarrier(admin: any, orderId: string, key?: string): Promise<boolean> {
+  const patch: Record<string, unknown> = { whatsapp_rastreio: false };
+  if (key) patch.whatsapp_rastreio_ultimo = key;
+  await admin.from("orders").update(patch).eq("id", orderId);
+  const { data, error } = await admin
+    .from("orders")
+    .update({ status: "delivered" })
+    .eq("id", orderId)
+    .eq("status", "dispatched")
+    .select("id");
+  if (error) console.error("entregue transportadora", error.message);
+  return !!data?.length;
+}
+
 /** Avisos do rastreio: para cada pedido com o aviso ligado, manda no WhatsApp a novidade nova da SPX.
  *  Roda pelo cron a cada 30 min (/api/public/whatsapp-followups?tipo=rastreio). */
 export async function runTrackingUpdates(
@@ -29,13 +45,13 @@ export async function runTrackingUpdates(
   const { fetchSpxEvents, eventKey, isDeliveredText } = await import("@/utils/tracking");
   const { data, error } = await admin
     .from("orders")
-    .select("id, client_phone, tracking_code, status, created_at, whatsapp_rastreio_ultimo")
-    .eq("whatsapp_rastreio", true)
+    .select("id, client_phone, tracking_code, status, created_at, whatsapp_rastreio, whatsapp_rastreio_ultimo")
+    .or("whatsapp_rastreio.eq.true,status.eq.dispatched")
     .eq("delivery_type", "standard")
     .not("tracking_code", "is", null)
-    .neq("status", "cancelled")
+    .not("status", "in", "(cancelled,delivered)")
     .order("created_at", { ascending: false })
-    .limit(60);
+    .limit(80);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as any[];
   const { data: ws } = await admin.from("whatsapp_settings").select("msg_tracking").eq("id", 1).single();
@@ -57,6 +73,13 @@ export async function runTrackingUpdates(
           const e = events[0];
           if (!e) return;
           const key = eventKey(e);
+          // Entregue: só muda o status; a mensagem vem do modelo "Entregue", nunca a do rastreio.
+          if (isDeliveredText(e.description)) {
+            await markDeliveredFromCarrier(admin, o.id, key);
+            desligados++;
+            return;
+          }
+          if (!o.whatsapp_rastreio) return;
           if (key === (o.whatsapp_rastreio_ultimo ?? "")) return;
           const code = `AV${String(o.id).slice(0, 6).toUpperCase()}`;
           const local = e.city ? `\n📍 ${e.city}` : "";
@@ -72,11 +95,9 @@ export async function runTrackingUpdates(
             return;
           }
           enviados++;
-          const fim = isDeliveredText(e.description);
-          if (fim) desligados++;
           await admin
             .from("orders")
-            .update({ whatsapp_rastreio_ultimo: key, ...(fim ? { whatsapp_rastreio: false } : {}) })
+            .update({ whatsapp_rastreio_ultimo: key })
             .eq("id", o.id);
         } catch (err) {
           console.error("wa rastreio", o.id, (err as Error).message);
