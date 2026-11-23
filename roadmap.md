@@ -13,3 +13,4 @@
 - [x] Botão grade/lista na tela de Pedidos: grade é o padrão e a escolha fica salva (auravit:orders-view); lista em cartões largos conforme a imagem de referência (nome, telefone, cidade e produtos à esquerda; status, valor e ações à direita). Conferido em 1280/360 px, sem rolagem horizontal.
 - [x] Detalhe do pedido: foto do produto + setinha de detalhes (opcao 2 ajustada)
 - [x] Detalhe do pedido: aplicar layout da imagem-241 (Total + Ver detalhes, Pagamento e entrega em 2 cartoes, endereco em cartao proprio)
+- [x] Detalhe do pedido: botao "Copiar endereco completo" no cartao de endereco (fullDeliveryAddress em src/utils/format.ts, 7 testes); conferido no computador e em 360 px, sem rolagem lateral

@@ -48,4 +48,16 @@ describe("fullDeliveryAddress", () => {
     expect(fullDeliveryAddress({})).toBeNull();
     expect(fullDeliveryAddress({ deliveryStreet: "  " })).toBeNull();
   });
+
+  it("remove espaços sobrando dos campos do cadastro", () => {
+    expect(
+      fullDeliveryAddress({
+        deliveryStreet: "Rod. Amaral Peixoto",
+        deliveryNumber: "6701",
+        deliveryNeighborhood: "Samburá ",
+        deliveryCity: "Cabo Frio",
+        deliveryState: "RJ",
+      }),
+    ).toBe("Rod. Amaral Peixoto, 6701 · Samburá, Cabo Frio - RJ");
+  });
 });

@@ -128,16 +128,17 @@ export function fullDeliveryAddress(o: {
   deliveryCep?: string;
   deliveryReference?: string;
 }): string | null {
-  const street = [o.deliveryStreet, o.deliveryNumber].filter(Boolean).join(", ");
-  const streetLine = street && o.deliveryComplement ? `${street} · ${o.deliveryComplement}` : street;
-  const cityLine = [o.deliveryCity, o.deliveryState].filter(Boolean).join(" - ");
-  const regionLine = [o.deliveryNeighborhood, cityLine].filter(Boolean).join(", ");
+  const t = (v?: string) => (v ?? "").trim();
+  const street = [t(o.deliveryStreet), t(o.deliveryNumber)].filter(Boolean).join(", ");
+  const streetLine = street && t(o.deliveryComplement) ? `${street} · ${t(o.deliveryComplement)}` : street;
+  const cityLine = [t(o.deliveryCity), t(o.deliveryState)].filter(Boolean).join(" - ");
+  const regionLine = [t(o.deliveryNeighborhood), cityLine].filter(Boolean).join(", ");
   const extras = [
-    o.deliveryCep ? `CEP ${o.deliveryCep}` : "",
-    o.deliveryReference ? `Ref.: ${o.deliveryReference}` : "",
+    t(o.deliveryCep) ? `CEP ${t(o.deliveryCep)}` : "",
+    t(o.deliveryReference) ? `Ref.: ${t(o.deliveryReference)}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
-  const parts = [streetLine, regionLine, extras].map((s) => (s ?? "").trim()).filter(Boolean);
+  const parts = [streetLine, regionLine, extras].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;
 }
