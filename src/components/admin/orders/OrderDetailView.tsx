@@ -1,5 +1,5 @@
 import { orderDisplayName, orderCode } from "@/utils/format";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Banknote,
@@ -29,42 +29,41 @@ import { pickupText } from "@/utils/tracking";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
-import { computeLineTotal, ORDER_STATUS_LABEL, promoSavings } from "@/types";
+import { ORDER_STATUS_LABEL, promoSavings } from "@/types";
 import { brl, formatDate, fullDeliveryAddress, maskPhone, waLink } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { OrderStatusPicker, TrackingCodeDialog } from "../OrderStatusPicker";
-import { Switch } from "@/components/ui/switch";
 import { useOrderMutations, useOrderOperationMutations } from "@/hooks/useDb";
 
 // O gerador de QR Code só é carregado quando o botão é usado.
 const PixQrDialog = lazy(() => import("@/components/routes/PixQrDialog").then((m) => ({ default: m.PixQrDialog })));
 
-function PaidToggle({ orderId, paid }: { orderId: string; paid: boolean }) {
+function PaidCard({ orderId, paid, children }: { orderId: string; paid: boolean; children: ReactNode }) {
   const { markPayment } = useOrderOperationMutations();
+  const toggle = () =>
+    markPayment.mutate(
+      { id: orderId, received: !paid },
+      {
+        onSuccess: () => toast.success(!paid ? "Marcado como pago" : "Marcado como não pago"),
+        onError: () => toast.error("Não foi possível salvar"),
+      },
+    );
   return (
-    <label
-      className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
-      title="Pedido pago: o entregador não verá o valor nem a cobrança"
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={markPayment.isPending}
+      aria-pressed={paid}
+      title={paid ? "Toque para desmarcar como pago" : "Toque para marcar como pago"}
+      className={cn(
+        "min-w-0 rounded-[18px] border bg-muted/20 p-4 text-left transition-colors disabled:opacity-60",
+        paid ? "border-success/70" : "border-border/60 hover:border-primary/50",
+      )}
     >
-      <Switch
-        checked={paid}
-        disabled={markPayment.isPending}
-        onCheckedChange={(v) =>
-          markPayment.mutate(
-            { id: orderId, received: v },
-            {
-              onSuccess: () => toast.success(v ? "Marcado como pago" : "Marcado como não pago"),
-              onError: () => toast.error("Não foi possível salvar"),
-            },
-          )
-        }
-      />
-      <span className={cn("font-semibold", paid ? "text-success" : "text-muted-foreground")}>
-        {paid ? "Pago" : "Marcar como pago"}
-      </span>
-    </label>
+      {children}
+    </button>
   );
 }
 
@@ -93,7 +92,7 @@ export const STATUS_DOT: Record<string, string> = {
 };
 
 /** Bloco do painel lateral: título pequeno e conteúdo já aberto. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-b border-border/60 py-4 last:border-b-0">
       <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</h3>
@@ -102,7 +101,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Row({ icon: Icon, children }: { icon: typeof User; children: React.ReactNode }) {
+function Row({ icon: Icon, children }: { icon: typeof User; children: ReactNode }) {
   return (
     <div className="flex items-start gap-3 text-sm text-foreground">
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -483,7 +482,6 @@ export function OrderDetailView({
                 {it.variant === "unit" ? "Ampola" : "Caixa"} · {it.quantity}x
               </span>
             </span>
-            <span className="num shrink-0 font-bold text-foreground">{brl(computeLineTotal(it))}</span>
           </li>
         ))}
       </ul>
@@ -539,7 +537,7 @@ export function OrderDetailView({
     "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground";
 
   const paymentCard = (
-    <div className="min-w-0 rounded-[18px] border border-border/60 bg-muted/20 p-4">
+    <PaidCard orderId={o.id} paid={!!o.paymentReceived}>
       <div className="flex items-center gap-3">
         <span className={iconCircle}>
           <PayIcon className="h-5 w-5" />
@@ -547,7 +545,7 @@ export function OrderDetailView({
         <p className="min-w-0 text-sm">
           <span className="block truncate font-semibold text-foreground">{payLabel}</span>
           <span className={cn("block text-xs font-bold", o.paymentReceived ? "text-success" : "text-muted-foreground")}>
-            {o.paymentReceived ? "Pago" : "A receber"}
+            {o.paymentReceived ? "Pago ✓" : "Toque para marcar pago"}
           </span>
         </p>
       </div>
@@ -557,8 +555,7 @@ export function OrderDetailView({
           {(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}
         </p>
       )}
-      <PaidToggle orderId={o.id} paid={!!o.paymentReceived} />
-    </div>
+    </PaidCard>
   );
 
   const deliveryCard = (
@@ -573,7 +570,7 @@ export function OrderDetailView({
   );
 
   const addressCard = (
-    <div className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
+    <div className="rounded-[18px] border border-border/60 bg-muted/20 px-4 py-3">
       <div className="flex items-start gap-3">
         <span className={iconCircle}>
           <MapPin className="h-5 w-5" />
@@ -603,16 +600,18 @@ export function OrderDetailView({
           ) : (
             <p className="text-muted-foreground">Endereço não informado</p>
           )}
-          {fullAddress && (
-            <button
-              type="button"
-              onClick={() => void copyAddress()}
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:opacity-75"
-            >
-              <Copy className="h-3 w-3" /> Copiar endereço completo
-            </button>
-          )}
         </div>
+        {fullAddress && (
+          <button
+            type="button"
+            onClick={() => void copyAddress()}
+            aria-label="Copiar endereço"
+            title="Copiar endereço"
+            className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"
+          >
+            <Copy className="h-4 w-4" />
+          </button>
+        )}
       </div>
       {o.pickupPoint && (
         <div className="mt-3 flex items-start gap-3 border-t border-border/60 pt-3 text-sm">
