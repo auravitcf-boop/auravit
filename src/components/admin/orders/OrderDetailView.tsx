@@ -352,7 +352,6 @@ export function OrderDetailView({
           </button>
           <span>· {dateLabel}</span>
         </div>
-        <span className="num shrink-0 font-display text-2xl font-extrabold text-foreground">{brl(o.total)}</span>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
         <OrderStatusPicker
