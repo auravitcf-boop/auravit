@@ -204,11 +204,11 @@ export function DeliveryAreasSection() {
                       <button
                         type="button"
                         onClick={() => setExpanded(prev => ({ ...prev, [group.key]: !prev[group.key] }))}
-                        className="flex flex-1 min-w-0 items-center gap-3 text-left"
+                        className="flex basis-full min-w-0 items-center gap-3 text-left"
                       >
                         <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`} />
                         <div className="min-w-0">
-                          <div className="font-bold text-foreground truncate">{group.city}</div>
+                          <div className="font-bold text-foreground break-words">{group.city}</div>
                           <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground mt-0.5">
                             {group.districts.length} {group.districts.length === 1 ? "bairro" : "bairros"}
                             {" · "}
@@ -220,7 +220,7 @@ export function DeliveryAreasSection() {
                       </button>
 
                       {group.cityRule && (
-                        <div className="flex items-center gap-3">
+                        <div className="flex w-full flex-wrap items-end gap-3 pl-7">
                           <div className="flex items-center gap-2 pr-2 border-r border-border">
                             <Switch
                               checked={group.cityRule.isActive}
@@ -234,7 +234,7 @@ export function DeliveryAreasSection() {
 
                           <div className="space-y-0.5">
                             <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Motoboy</span>
-                            <div className="relative w-28">
+                            <div className="relative w-24 sm:w-28">
                               <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                               <Input
                                 type="number"
@@ -250,7 +250,7 @@ export function DeliveryAreasSection() {
 
                           <div className="space-y-0.5">
                             <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Transportadora</span>
-                            <div className="relative w-28">
+                            <div className="relative w-24 sm:w-28">
                               <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                               <Input
                                 type="number"
