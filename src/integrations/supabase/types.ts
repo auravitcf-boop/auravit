@@ -680,6 +680,7 @@ export type Database = {
           released: boolean
           route_date: string
           secure_token: string | null
+          short_code: string | null
           started_at: string | null
           status: string
           updated_at: string
@@ -694,6 +695,7 @@ export type Database = {
           released?: boolean
           route_date?: string
           secure_token?: string | null
+          short_code?: string | null
           started_at?: string | null
           status?: string
           updated_at?: string
@@ -708,6 +710,7 @@ export type Database = {
           released?: boolean
           route_date?: string
           secure_token?: string | null
+          short_code?: string | null
           started_at?: string | null
           status?: string
           updated_at?: string
@@ -1025,14 +1028,19 @@ export type Database = {
           payment_mode: string | null
           payment_received: boolean
           payment_status: string
+          pickup_point: Json | null
           receipt_url: string | null
           secure_token: string | null
+          short_code: string | null
           status: Database["public"]["Enums"]["order_status"]
+          stock_skip: boolean
           subtotal: number
           total: number
           tracking_code: string | null
           transaction_nsu: string | null
           updated_at: string
+          whatsapp_rastreio: boolean
+          whatsapp_rastreio_ultimo: string | null
           whatsapp_template: string | null
         }
         Insert: {
@@ -1073,14 +1081,19 @@ export type Database = {
           payment_mode?: string | null
           payment_received?: boolean
           payment_status?: string
+          pickup_point?: Json | null
           receipt_url?: string | null
           secure_token?: string | null
+          short_code?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          stock_skip?: boolean
           subtotal?: number
           total?: number
           tracking_code?: string | null
           transaction_nsu?: string | null
           updated_at?: string
+          whatsapp_rastreio?: boolean
+          whatsapp_rastreio_ultimo?: string | null
           whatsapp_template?: string | null
         }
         Update: {
@@ -1121,14 +1134,19 @@ export type Database = {
           payment_mode?: string | null
           payment_received?: boolean
           payment_status?: string
+          pickup_point?: Json | null
           receipt_url?: string | null
           secure_token?: string | null
+          short_code?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          stock_skip?: boolean
           subtotal?: number
           total?: number
           tracking_code?: string | null
           transaction_nsu?: string | null
           updated_at?: string
+          whatsapp_rastreio?: boolean
+          whatsapp_rastreio_ultimo?: string | null
           whatsapp_template?: string | null
         }
         Relationships: [
@@ -1158,6 +1176,7 @@ export type Database = {
           available: boolean
           brand: string
           category: string
+          closed_boxes: number | null
           cost_price: number
           created_at: string
           description: string | null
@@ -1166,6 +1185,7 @@ export type Database = {
           id: string
           image: string | null
           list_price: number | null
+          loose_ampoules: number | null
           name: string
           price: number
           promo_price: number | null
@@ -1187,6 +1207,7 @@ export type Database = {
           available?: boolean
           brand?: string
           category?: string
+          closed_boxes?: number | null
           cost_price?: number
           created_at?: string
           description?: string | null
@@ -1195,6 +1216,7 @@ export type Database = {
           id?: string
           image?: string | null
           list_price?: number | null
+          loose_ampoules?: number | null
           name: string
           price?: number
           promo_price?: number | null
@@ -1216,6 +1238,7 @@ export type Database = {
           available?: boolean
           brand?: string
           category?: string
+          closed_boxes?: number | null
           cost_price?: number
           created_at?: string
           description?: string | null
@@ -1224,6 +1247,7 @@ export type Database = {
           id?: string
           image?: string | null
           list_price?: number | null
+          loose_ampoules?: number | null
           name?: string
           price?: number
           promo_price?: number | null
@@ -1258,6 +1282,60 @@ export type Database = {
           name?: string | null
         }
         Relationships: []
+      }
+      stock_movements: {
+        Row: {
+          ampoules_delta: number
+          boxes_delta: number
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          order_id: string | null
+          order_item_id: string | null
+          product_id: string
+          reason: string
+        }
+        Insert: {
+          ampoules_delta?: number
+          boxes_delta?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string | null
+          order_item_id?: string | null
+          product_id: string
+          reason: string
+        }
+        Update: {
+          ampoules_delta?: number
+          boxes_delta?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string | null
+          order_item_id?: string | null
+          product_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products_public"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subcategories: {
         Row: {
@@ -1436,6 +1514,7 @@ export type Database = {
           available: boolean | null
           brand: string | null
           category: string | null
+          closed_boxes: number | null
           created_at: string | null
           description: string | null
           doses_per_unit: number | null
@@ -1443,6 +1522,7 @@ export type Database = {
           id: string | null
           image: string | null
           list_price: number | null
+          loose_ampoules: number | null
           name: string | null
           price: number | null
           promo_price: number | null
@@ -1460,6 +1540,7 @@ export type Database = {
           available?: boolean | null
           brand?: string | null
           category?: string | null
+          closed_boxes?: number | null
           created_at?: string | null
           description?: string | null
           doses_per_unit?: number | null
@@ -1467,6 +1548,7 @@ export type Database = {
           id?: string | null
           image?: string | null
           list_price?: number | null
+          loose_ampoules?: number | null
           name?: string | null
           price?: number | null
           promo_price?: number | null
@@ -1484,6 +1566,7 @@ export type Database = {
           available?: boolean | null
           brand?: string | null
           category?: string | null
+          closed_boxes?: number | null
           created_at?: string | null
           description?: string | null
           doses_per_unit?: number | null
@@ -1491,6 +1574,7 @@ export type Database = {
           id?: string | null
           image?: string | null
           list_price?: number | null
+          loose_ampoules?: number | null
           name?: string | null
           price?: number | null
           promo_price?: number | null
@@ -1550,9 +1634,15 @@ export type Database = {
         Args: { _others: string[]; _primary: string }
         Returns: undefined
       }
+      order_token_by_code: { Args: { _code: string }; Returns: string }
+      route_link_by_code: { Args: { _code: string }; Returns: Json }
       route_token_valid: {
         Args: { _route_id: string; _token: string }
         Returns: boolean
+      }
+      set_order_pickup_by_token: {
+        Args: { _point: Json; _token: string }
+        Returns: undefined
       }
       start_route_by_phone: {
         Args: { _phone: string; _route_id: string }
@@ -1561,6 +1651,16 @@ export type Database = {
       start_route_by_token: {
         Args: { _route_id: string; _token: string }
         Returns: string
+      }
+      stock_entry: {
+        Args: {
+          p_ampoules?: number
+          p_boxes: number
+          p_note?: string
+          p_product_id: string
+          p_reason?: string
+        }
+        Returns: undefined
       }
       stop_done_by_token: {
         Args: {
@@ -1583,6 +1683,251 @@ export type Database = {
       }
       track_order_by_code: { Args: { _code: string }; Returns: Json }
       validate_coupon: { Args: { _code: string }; Returns: Json }
+      wa_enviar: {
+        Args: {
+          p_agendar_para?: string
+          p_mensagem?: string
+          p_midia_base64?: string
+          p_midia_nome?: string
+          p_midia_url?: string
+          p_origem?: string
+          p_telefone: string
+          p_tipo?: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      wa_enviar_admin: {
+        Args: {
+          p_agendar_para?: string
+          p_mensagem?: string
+          p_midia_base64?: string
+          p_midia_nome?: string
+          p_midia_url?: string
+          p_origem?: string
+          p_telefone: string
+          p_tipo?: string
+        }
+        Returns: Json
+      }
+      wa_enviar_servidor: {
+        Args: { p_mensagem: string; p_origem?: string; p_telefone: string }
+        Returns: Json
+      }
+      wa_enviar_site: {
+        Args: { p_mensagem: string; p_telefone: string }
+        Returns: Json
+      }
+      wa_ext_api: { Args: { p_token: string }; Returns: Json }
+      wa_ext_api_ativar: {
+        Args: { p_ativo: boolean; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_api_gerar: { Args: { p_token: string }; Returns: string }
+      wa_ext_cancelar_lote: {
+        Args: { p_lote: number; p_token: string }
+        Returns: number
+      }
+      wa_ext_catalogo: { Args: { p_token: string }; Returns: Json }
+      wa_ext_chatbot_ativar: {
+        Args: { p_ativo: boolean; p_id: number; p_token: string }
+        Returns: undefined
+      }
+      wa_ext_chatbot_excluir: {
+        Args: { p_id: number; p_token: string }
+        Returns: undefined
+      }
+      wa_ext_chatbot_listar: { Args: { p_token: string }; Returns: Json }
+      wa_ext_chatbot_salvar: {
+        Args: {
+          p_ativo: boolean
+          p_dados: Json
+          p_id: number
+          p_nome: string
+          p_token: string
+        }
+        Returns: number
+      }
+      wa_ext_chatbot_sessao: {
+        Args: { p_telefone: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_chatbot_sessao_salvar: {
+        Args: {
+          p_bloco: string
+          p_estado: string
+          p_evento: string
+          p_fluxo: number
+          p_telefone: string
+          p_tentativas: number
+          p_token: string
+          p_vars: Json
+        }
+        Returns: undefined
+      }
+      wa_ext_cliente: {
+        Args: { p_telefone: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_cliente_salvar: {
+        Args: { p_dados: Json; p_id: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_cupom: {
+        Args: { p_codigo: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_entregador_excluir: {
+        Args: { p_id: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_entregador_salvar: {
+        Args: {
+          p_ativo: boolean
+          p_id: string
+          p_nome: string
+          p_telefone: string
+          p_token: string
+        }
+        Returns: string
+      }
+      wa_ext_entregas: { Args: { p_token: string }; Returns: Json }
+      wa_ext_followup_feito: {
+        Args: { p_feito: boolean; p_pedido: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_historico: {
+        Args: { p_limite?: number; p_lote?: number; p_token: string }
+        Returns: Json
+      }
+      wa_ext_lote: {
+        Args: {
+          p_acoes: Json
+          p_agendar_para?: string
+          p_itens: Json
+          p_nome: string
+          p_ritmo?: Json
+          p_token: string
+        }
+        Returns: Json
+      }
+      wa_ext_lotes: {
+        Args: { p_limite?: number; p_token: string }
+        Returns: Json
+      }
+      wa_ext_parada_feita: {
+        Args: { p_feita: boolean; p_id: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pausar_lote: {
+        Args: { p_lote: number; p_pausar?: boolean; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_pedido_criar: {
+        Args: { p_cliente: Json; p_items: Json; p_order: Json; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_enviar: {
+        Args: { p_id: string; p_rastreio?: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_rastreio: {
+        Args: { p_id: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_status: {
+        Args: { p_id: string; p_status: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pegar: {
+        Args: { p_limite?: number; p_so_sistema?: boolean; p_token: string }
+        Returns: Json
+      }
+      wa_ext_ping: {
+        Args: { p_numero?: string; p_token: string; p_versao?: string }
+        Returns: boolean
+      }
+      wa_ext_rastreios: { Args: { p_token: string }; Returns: Json }
+      wa_ext_resposta_excluir: {
+        Args: { p_id: number; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_resposta_salvar: {
+        Args: {
+          p_categoria: string
+          p_id: number
+          p_midia_base64?: string
+          p_midia_nome?: string
+          p_texto: string
+          p_tipo: string
+          p_titulo: string
+          p_token: string
+        }
+        Returns: number
+      }
+      wa_ext_resposta_usar: {
+        Args: { p_id: number; p_token: string }
+        Returns: Json
+      }
+      wa_ext_respostas: { Args: { p_token: string }; Returns: Json }
+      wa_ext_resultado: {
+        Args: {
+          p_erro?: string
+          p_id: number
+          p_ok: boolean
+          p_token: string
+          p_wa_msg_id?: string
+        }
+        Returns: boolean
+      }
+      wa_ext_rota_arquivar: {
+        Args: { p_id: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_rota_codigo: {
+        Args: { p_id: string; p_token: string }
+        Returns: string
+      }
+      wa_ext_rota_desarquivar: {
+        Args: { p_id: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_rota_excluir: {
+        Args: { p_id: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_rota_liberar: {
+        Args: { p_id: string; p_liberar: boolean; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_rota_salvar: {
+        Args: {
+          p_data: string
+          p_entregador: string
+          p_id: string
+          p_liberar?: boolean
+          p_nome: string
+          p_paradas: Json
+          p_token: string
+        }
+        Returns: Json
+      }
+      wa_ext_rota_seguranca: {
+        Args: {
+          p_expira: string
+          p_id: string
+          p_novo_link: boolean
+          p_token: string
+        }
+        Returns: Json
+      }
+      wa_ext_status_pedidos: { Args: { p_token: string }; Returns: Json }
+      wa_ext_taxa_cartao: { Args: { p_token: string }; Returns: Json }
+      wa_ext_taxa_cartao_salvar: {
+        Args: { p_cabecalho: string; p_rodape: string; p_token: string }
+        Returns: boolean
+      }
+      wa_status: { Args: { p_id: number; p_token?: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
