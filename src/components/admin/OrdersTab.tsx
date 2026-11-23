@@ -53,7 +53,7 @@ import {
   ORDER_STATUS_LABEL,
   isOrderCompleted,
 } from "@/types";
-import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP, monthYearLabel } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { StatusBadge } from "./DashboardTab";
 import { OrderStatusPicker } from "./OrderStatusPicker";
@@ -439,7 +439,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       const d = new Date(o.createdAt);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       groups[key] ??= {
-        label: d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+        label: monthYearLabel(d),
         orders: [],
         current: d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(),
       };
@@ -460,10 +460,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       if (!groups[key])
         groups[key] = {
           label: isCurrentDelivered
-            ? `Entregues · ${date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`
+            ? `Entregues · ${monthYearLabel(date)}`
             : isCurrentMonth
-              ? `Mês atual · ${date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`
-              : `Arquivo · ${date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`,
+              ? `Mês atual · ${monthYearLabel(date)}`
+              : `Arquivo · ${monthYearLabel(date)}`,
           orders: [],
           open: isCurrentMonth && !isCurrentDelivered,
         };
@@ -616,7 +616,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       {
         <>
           <MonthHero
-            label={now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+            label={monthYearLabel(now)}
             orders={monthOrders}
             prevTotal={orders
               .filter((o) => {

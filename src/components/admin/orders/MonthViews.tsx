@@ -11,7 +11,7 @@ export function MonthHero({ label, orders, prevTotal }: { label: string; orders:
   const total = orders.reduce((s, o) => s + o.total, 0);
   const clients = new Set(orders.map((o) => o.clientId || o.clientPhone)).size;
   const diff = prevTotal > 0 ? Math.round(((total - prevTotal) / prevTotal) * 100) : null;
-  const month = label.replace(/\s+de\s+\d{4}$/i, "");
+  const month = label.replace(/\s*(?:de\s+)?\d{4}$/i, "");
   return (
     <p className="border-b border-border/60 pb-4 text-sm text-muted-foreground">
       <span className="capitalize">{month}</span>: <span className="num font-bold text-foreground">{brl(total)}</span>

@@ -48,6 +48,14 @@ export function formatDate(ts: number) {
   });
 }
 
+/** "novembro de 2026" -> "Novembro 2026" (sem o "de" e com a primeira letra maiúscula). */
+export function monthYearLabel(d: Date): string {
+  const s = d
+    .toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+    .replace(/\s+de\s+/i, " ");
+  return s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1);
+}
+
 export function maskCEP(v: string) {
   const d = digitsOnly(v).slice(0, 8);
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
