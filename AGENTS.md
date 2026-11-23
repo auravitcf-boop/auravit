@@ -25,3 +25,5 @@
 - Automatic WhatsApp status messages are sent by an orders trigger (pg_net) calling `/api/public/whatsapp-notify`, verified by `whatsapp_settings.hook_token` and deduplicated per order+status, so every status-change path (admin, routes, links) notifies once and failures never block the status change.
 - Customer messages (follow-ups, order link, order menu templates) go through the `sendWhatsappMessage` server fn with a toast fallback to wa.me, and order menu templates live in `order_message_templates` (optional `auto_status` overrides the status text), so sending works on any device and API failures never block the admin.
 - Automatic follow-ups run once per day (10h São Paulo) via `runFollowupsOncePerDay`, claimed by `whatsapp_settings.followups_last_run` and deduplicated by the `whatsapp_messages_log` unique (kind, ref_id) index; it is triggered when an admin opens the panel or by `/api/public/whatsapp-followups`, because no managed scheduler was available.
+
+- Keep the orders month container responsible for the responsive two-column grid and OrdersTab responsible for card actions, so list refactors cannot silently replace the selected card layout.

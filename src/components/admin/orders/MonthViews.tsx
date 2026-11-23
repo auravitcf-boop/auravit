@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import type { Order } from "@/types";
 import { brl, formatDate } from "@/utils/format";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -46,29 +47,35 @@ export function MonthFolder({
   renderCard: (o: Order) => React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
-  const [y, m] = monthKey.split("-").map(Number);
   const total = orders.reduce((s, o) => s + o.total, 0);
 
   return (
-    <div className="glass-surface overflow-hidden rounded-[24px]">
-      <button
+    <section aria-label={label} className="overflow-hidden rounded-3xl border border-border bg-card/40">
+      <Button
+        variant="ghost"
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+        className="grid h-auto w-full grid-cols-[auto_minmax(0,1fr)] items-center justify-start gap-3 rounded-none px-5 py-4 text-left hover:bg-secondary/40 sm:flex"
       >
         <ChevronDown
           className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")}
         />
-        <h3 className="min-w-0 flex-1 truncate text-base font-bold capitalize text-foreground">{label}</h3>
-        <span className="shrink-0 text-xs text-muted-foreground">
-          <span className="num">{plural(orders.length, "pedido", "pedidos")}</span> ·{" "}
-          <span className="num text-sm font-bold text-foreground">{brl(total)}</span>
+        <h3 className="min-w-0 flex-1 whitespace-normal text-sm font-bold text-foreground">{label}</h3>
+        <span className="col-span-2 ml-auto flex shrink-0 items-start gap-4 text-right">
+          <span className="flex flex-col">
+            <span className="num text-sm font-bold text-foreground">{orders.length}</span>
+            <span className="text-[10px] font-normal text-muted-foreground">pedidos</span>
+          </span>
+          <span className="flex flex-col">
+            <span className="num text-sm font-bold text-foreground">{brl(total)}</span>
+            <span className="text-[10px] font-normal text-muted-foreground">total</span>
+          </span>
         </span>
-      </button>
+      </Button>
       {open && (
-        <div className="divide-y divide-border/50 border-t border-border/60">{orders.map((o) => renderCard(o))}</div>
+        <div data-order-grid className="grid grid-cols-1 gap-3 border-t border-border/60 p-3 sm:grid-cols-2">{orders.map((o) => renderCard(o))}</div>
       )}
-    </div>
+    </section>
   );
 }
 
