@@ -58,7 +58,7 @@ import {
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP, monthYearLabel } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { StatusBadge } from "./DashboardTab";
-import { OrderStatusPicker, statusTone } from "./OrderStatusPicker";
+import { OrderStatusPicker } from "./OrderStatusPicker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -652,91 +652,75 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   orders={group.orders}
                   defaultOpen={group.current}
                   view={view}
-                  renderCard={(o, index, total) => {
+                  renderCard={(o) => {
                     const { qty, names } = itemsSummary(o);
                     const city = o.deliveryCity || clients.find((c) => c.id === o.clientId)?.city;
                     const when = new Date(o.createdAt).toLocaleDateString("pt-BR") + ", " + new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
                     const actionClass = "h-8 w-8 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground";
                     if (view === "list") {
-                      const dot = statusTone(o.status);
+                      // Lista (imagem de referência): cartão largo por pedido — nome, telefone,
+                      // cidade e produtos à esquerda; status, valor e ações à direita.
                       return (
-                        <div key={o.id} className="flex min-w-0 gap-2">
-                          <div className="relative w-4 shrink-0" aria-hidden="true">
-                            <span
-                              className="absolute left-1/2 w-px -translate-x-1/2 bg-border"
-                              style={{ top: -25, height: 44, display: index === 0 ? "none" : undefined }}
-                            />
-                            <span
-                              className="absolute left-1/2 w-px -translate-x-1/2 bg-border"
-                              style={{ top: 19, bottom: -25, display: index === total - 1 ? "none" : undefined }}
-                            />
-                            <span
-                              className="absolute left-1/2 top-3.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full"
-                              style={{ backgroundColor: dot.color, boxShadow: `0 0 0 3px ${dot.color}26` }}
-                            />
-                          </div>
-                          <div
-                            role="button"
-                            aria-label={`Abrir pedido ${orderCode(o)}`}
-                            tabIndex={0}
-                            onClick={() => openOrder(o)}
-                            onKeyDown={(e) => {
-                              if (e.target !== e.currentTarget) return;
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                openOrder(o);
-                              }
-                            }}
-                            className="min-w-0 flex-1 cursor-pointer rounded-2xl border border-border/50 bg-secondary/30 px-3 py-2.5 transition hover:border-border hover:bg-secondary/60"
-                          >
-                            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-                              <div className="min-w-0 basis-40 flex-1">
-                                <p className="break-words text-sm font-bold text-foreground">{orderDisplayName(o)}</p>
-                                <p className="num min-w-0 text-[10px] font-semibold text-muted-foreground">
-                                  {orderCode(o)} · {when}
-                                </p>
-                              </div>
-                              <div className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                                {o.clientPhone && (
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    onClick={() => setMessageFor(o)}
-                                    title="Mensagens pelo WhatsApp"
-                                    className="h-auto min-h-6 max-w-full gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success hover:bg-success/20 hover:text-success"
-                                  >
-                                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                                    {maskPhone(o.clientPhone)}
-                                  </Button>
-                                )}
-                                {city && (
-                                  <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
-                                    <MapPin className="h-3.5 w-3.5 shrink-0" />
-                                    <span className="break-words">{city}</span>
-                                  </span>
-                                )}
-                              </div>
-                              <p className="min-w-0 basis-full flex-1 break-words text-xs text-muted-foreground sm:basis-auto">
+                        <div
+                          key={o.id}
+                          role="button"
+                          aria-label={`Abrir pedido ${orderCode(o)}`}
+                          tabIndex={0}
+                          onClick={() => openOrder(o)}
+                          onKeyDown={(e) => {
+                            if (e.target !== e.currentTarget) return;
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openOrder(o);
+                            }
+                          }}
+                          className="flex min-w-0 cursor-pointer flex-col gap-2 rounded-2xl border border-border/50 bg-secondary/30 px-4 py-3 transition hover:border-border hover:bg-secondary/60 sm:flex-row sm:items-center sm:gap-4"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="break-words text-sm font-bold text-foreground">{orderDisplayName(o)}</p>
+                            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                              {o.clientPhone && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => setMessageFor(o)}
+                                  title="Mensagens pelo WhatsApp"
+                                  className="h-auto min-h-6 max-w-full gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success hover:bg-success/20 hover:text-success"
+                                >
+                                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                                  {maskPhone(o.clientPhone)}
+                                </Button>
+                              )}
+                              {city && (
+                                <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
+                                  <MapPin className="h-3.5 w-3.5 shrink-0" />
+                                  <span className="break-words">{city}</span>
+                                </span>
+                              )}
+                              <p className="min-w-0 break-words text-xs text-muted-foreground">
                                 {qty} {qty === 1 ? "produto" : "produtos"} · {names || "—"}
                               </p>
-                              <div className="ml-auto flex w-full min-w-0 flex-wrap items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
-                                <p className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</p>
-                                <div onClick={(e) => e.stopPropagation()}>
-                                  <OrderStatusPicker
-                                    orderId={o.id}
-                                    status={o.status}
-                                    trackingCode={o.trackingCode}
-                                    orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                                  />
-                                </div>
-                                <div className="flex flex-wrap items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Mensagens prontas" aria-label="Mensagens prontas" onClick={() => setMessageFor(o)}><MessageCircle className="h-4 w-4" /></Button>
-                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
-                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
-                                  <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
-                                  <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
-                                </div>
-                              </div>
+                            </div>
+                            <p className="num mt-1 text-[10px] font-semibold text-muted-foreground">
+                              {orderCode(o)} · {when}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center sm:gap-1.5">
+                            <div onClick={(e) => e.stopPropagation()}>
+                              <OrderStatusPicker
+                                orderId={o.id}
+                                status={o.status}
+                                trackingCode={o.trackingCode}
+                                orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                              />
+                            </div>
+                            <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
+                            <div className="flex flex-wrap items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
+                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Mensagens prontas" aria-label="Mensagens prontas" onClick={() => setMessageFor(o)}><MessageCircle className="h-4 w-4" /></Button>
+                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
+                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
+                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
+                              <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
                             </div>
                           </div>
                         </div>

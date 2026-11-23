@@ -81,7 +81,7 @@ export function MonthFolder({
           data-order-list={view === "list" ? "" : undefined}
           className={
             view === "list"
-              ? "flex flex-col gap-1.5 border-t border-border/60 p-2"
+              ? "flex flex-col gap-2 border-t border-border/60 p-3"
               : "grid grid-cols-1 gap-3 border-t border-border/60 p-3 sm:grid-cols-2"
           }
         >

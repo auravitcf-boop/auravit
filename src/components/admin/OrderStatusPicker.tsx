@@ -28,8 +28,6 @@ const TONE: Record<string, { color: string; icon: typeof Clock }> = {
   cancelled: { color: "#ff6464", icon: X },
 };
 const tone = (s: string) => TONE[s] ?? TONE.pending;
-/** Cor/ícone de um status, para quem precisa do ponto de status fora do menu. */
-export const statusTone = tone;
 const label = (s: string) => ORDER_STATUS_LABEL[s as OrderStatus] ?? s;
 
 function Badge({ status }: { status: string }) {

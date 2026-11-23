@@ -10,4 +10,4 @@
 - [ ] Conferir as três janelas com sessão do administrador (aguarda acesso à conta)
 
 - [x] Restaurar e conferir os cartões de Pedidos conforme a imagem enviada, com telefone, cidade e ações visíveis; prévia com pedidos reais em 1228, 360 e 320 px.
-- [x] Botão grade/lista na tela de Pedidos: grade é o padrão e a escolha fica salva (auravit:orders-view); lista no formato "3 · Trilho à esquerda" (linha vertical + ponto colorido por status), escolhido pelo usuário. Conferido em 1440/360 px, com teste da preferência (5 testes).
+- [x] Botão grade/lista na tela de Pedidos: grade é o padrão e a escolha fica salva (auravit:orders-view); lista em cartões largos conforme a imagem de referência (nome, telefone, cidade e produtos à esquerda; status, valor e ações à direita). Conferido em 1280/360 px, sem rolagem horizontal.
