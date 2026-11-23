@@ -2,9 +2,7 @@
 
 ## O que muda
 - Quando o rastreio da transportadora mostrar que o pacote foi **entregue**, o pedido passa sozinho de "Despachado" para **"Entregue"** na tela de Pedidos.
-- O cliente recebe **apenas uma** mensagem de entregue:
-  - Se o aviso do rastreio estiver ligado no pedido, vai só a mensagem do rastreio ("Pedido entregue…"); a mensagem automática de status "Entregue" não é enviada.
-  - Se o aviso do rastreio estiver desligado, vai só a mensagem de status "Entregue" (a do Modelo de Mensagens).
+- O cliente recebe **apenas uma** mensagem de entregue: a de "Entregue" do Modelo de Mensagens. A novidade de entrega do rastreio nunca é enviada.
 - Pedidos de motoboy não mudam.
 
 ## Quando acontece
@@ -12,6 +10,6 @@
 - Passa a verificar todos os pedidos despachados com código de rastreio (não só os com aviso ligado), até 45 dias.
 
 ## Detalhes técnicos
-- `runTrackingUpdates` (`src/lib/whatsapp.server.ts`): incluir pedidos `status='dispatched'` com `tracking_code`; ao detectar `isDeliveredText`, se o aviso do rastreio foi enviado, registrar antes a linha de deduplicação em `whatsapp_notifications` (order_id, status `delivered`) e depois atualizar `status='delivered'` — o trigger/webhook vê a linha existente e não envia de novo.
-- Mesma lógica na consulta da página `/rastreio` (`tracking.functions.ts`), via helper compartilhado `markDeliveredFromCarrier(admin, orderId, skipStatusMsg)`.
-- Teste em `src/utils/tracking.test.ts`: evento entregue gera status delivered e marca para pular a 2ª mensagem.
+- `runTrackingUpdates` (`src/lib/whatsapp.server.ts`): incluir pedidos `status='dispatched'` com `tracking_code`; ao detectar `isDeliveredText`, não enviar a mensagem do rastreio; só gravar `whatsapp_rastreio_ultimo`, desligar o aviso e atualizar `status='delivered'` — o trigger existente envia a mensagem "Entregue" uma única vez (deduplicação por pedido+status).
+- Mesma lógica na consulta da página `/rastreio` (`tracking.functions.ts`), via helper compartilhado `markDeliveredFromCarrier(admin, orderId)`.
+- Teste em `src/utils/tracking.test.ts`: evento entregue gera status delivered e não gera mensagem de rastreio.
