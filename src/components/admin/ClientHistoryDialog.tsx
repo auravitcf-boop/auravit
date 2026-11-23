@@ -268,6 +268,8 @@ export function ClientHistoryDialog({
               )}
             </div>
             <div className="space-y-2.5 rounded-[18px] border border-border/60 bg-muted/20 p-4 text-sm">
+              {client.cpf && <InfoRow icon={FileText}>CPF {client.cpf}</InfoRow>}
+              {client.email && <InfoRow icon={Mail}>{client.email}</InfoRow>}
               <InfoRow icon={MapPin}>
                 {street || cityLine ? (
                   <>
@@ -286,8 +288,6 @@ export function ClientHistoryDialog({
                   <span className="text-muted-foreground">Endereço não informado</span>
                 )}
               </InfoRow>
-              {client.email && <InfoRow icon={Mail}>{client.email}</InfoRow>}
-              {client.cpf && <InfoRow icon={FileText}>CPF {client.cpf}</InfoRow>}
             </div>
           </section>
 
