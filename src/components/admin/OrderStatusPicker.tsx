@@ -30,12 +30,17 @@ const TONE: Record<string, { color: string; icon: typeof Clock }> = {
 const tone = (s: string) => TONE[s] ?? TONE.pending;
 const label = (s: string) => ORDER_STATUS_LABEL[s as OrderStatus] ?? s;
 
-function Badge({ status }: { status: string }) {
+function Badge({ status, compact }: { status: string; compact?: boolean }) {
   const it = tone(status);
   const Icon = it.icon;
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-widest"
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border font-bold",
+        compact
+          ? "px-2.5 py-0.5 text-[11px] tracking-normal"
+          : "px-3 py-1 text-[9px] uppercase tracking-widest",
+      )}
       style={{ color: it.color, backgroundColor: `${it.color}1a`, borderColor: `${it.color}33` }}
     >
       <Icon className="h-3 w-3" /> {label(status)}
@@ -131,12 +136,14 @@ export function OrderStatusPicker({
   trackingCode,
   orderLabel,
   className,
+  compact,
 }: {
   orderId: string;
   status: OrderStatus;
   trackingCode?: string;
   orderLabel?: string;
   className?: string;
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [askTracking, setAskTracking] = useState(false);
@@ -190,7 +197,7 @@ export function OrderStatusPicker({
               className,
             )}
           >
-            <Badge status={status} />
+            <Badge status={status} compact={compact} />
             {pending && (
               <span className="absolute inset-0 inline-flex items-center justify-center">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-foreground" />
