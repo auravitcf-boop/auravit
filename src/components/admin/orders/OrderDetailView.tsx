@@ -20,7 +20,6 @@ import {
   User,
   FileText,
   MessageCircle,
-  MoreHorizontal,
   Store,
   Wallet,
   X,
@@ -135,7 +134,6 @@ export function OrderDetailView({
   onOpenHistory?: (o: Order) => void;
 }) {
   const [delivererName, setDelivererName] = useState<string | null>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
   // Subtotal, desconto e frete ficam recolhidos; o total já aparece no topo.
   const [totalsOpen, setTotalsOpen] = useState(false);
 
@@ -385,29 +383,26 @@ export function OrderDetailView({
               <QrCode className="h-4 w-4" />
             </button>
           )}
-          <div className="relative">
-            <button type="button" aria-label="Mais ações" onClick={() => setMoreOpen(!moreOpen)} className={iconBtn}>
-              <MoreHorizontal className="h-4 w-4" />
+          {onOpenHistory && (
+            <button
+              type="button"
+              onClick={() => onOpenHistory(o)}
+              className={iconBtn}
+              title="Histórico do pedido"
+              aria-label="Histórico do pedido"
+            >
+              <History className="h-4 w-4" />
             </button>
-            {moreOpen && (
-              <div className="absolute right-0 top-11 z-30 min-w-44 rounded-xl border border-border bg-popover p-1 shadow-xl">
-                {onOpenHistory && <Button variant="ghost" className="w-full justify-start gap-2" onClick={() => {
-                  setMoreOpen(false);
-                  onOpenHistory(o);
-                }}><History className="h-4 w-4" />Histórico do pedido</Button>}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    onDelete(o);
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
-                >
-                  <Trash2 className="h-4 w-4" /> Excluir pedido
-                </button>
-              </div>
-            )}
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={() => onDelete(o)}
+            className={cn(iconBtn, "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive")}
+            title="Excluir pedido"
+            aria-label="Excluir pedido"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </section>

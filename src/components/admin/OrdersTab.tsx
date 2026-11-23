@@ -722,6 +722,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                               <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
                               <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
                               <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
+                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Histórico do pedido" aria-label="Histórico do pedido" onClick={() => setHistoryFor(o)}><History className="h-4 w-4" /></Button>
                               <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
                             </div>
                           </div>
@@ -786,6 +787,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                             <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
                             <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
                             <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
+                            <Button type="button" variant="ghost" size="icon" className={actionClass} title="Histórico do pedido" aria-label="Histórico do pedido" onClick={() => setHistoryFor(o)}><History className="h-4 w-4" /></Button>
                             <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
                           </div>
                         </div>
