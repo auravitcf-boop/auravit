@@ -462,7 +462,9 @@
   margin: 0 auto;
   padding: 8px 16px 8px 8px;
   border-radius: 9999px;
-  background: var(--card);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  backdrop-filter: none;
   border: 1px solid var(--border);
   box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 30%, transparent);
   font-family: inherit;
