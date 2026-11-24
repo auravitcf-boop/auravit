@@ -1,5 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { formatPersonName, monthYearLabel, fullDeliveryAddress } from "./format";
+import { formatPersonName, monthYearLabel, fullDeliveryAddress, isValidCPF } from "./format";
+
+describe("validação de CPF usada no checkout", () => {
+  it("não aceita CPF vazio", () => {
+    expect(isValidCPF("")).toBe(false);
+    expect(isValidCPF("   ")).toBe(false);
+  });
+  it("aceita CPF completo com dígitos verificadores válidos", () => {
+    expect(isValidCPF("529.982.247-25")).toBe(true);
+  });
+});
 
 describe("formatPersonName", () => {
   it("capitaliza a primeira letra de cada nome", () => {

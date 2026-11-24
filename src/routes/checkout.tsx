@@ -879,6 +879,8 @@ function CheckoutPage() {
                 <Field id="ck-cpf" label="CPF" required error={errors.cpf}>
                   <Input
                     id="ck-cpf"
+                    required
+                    aria-required="true"
                     value={cpf}
                     inputMode="numeric"
                     placeholder="000.000.000-00"

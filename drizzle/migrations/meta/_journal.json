@@ -225,6 +225,13 @@
       "when": 1795455963233,
       "tag": "0031_history_carrier_source",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795550727250,
+      "tag": "0032_require_cpf_order_link_confirmation",
+      "breakpoints": true
     }
   ]
 }

@@ -352,9 +352,10 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     );
   }
 
-  const missingNow = missingOrderLinkFields({ name, whatsapp, cep, street, number, neighborhood, city, state });
-  const dataMissing = missingNow.some((m) => m === "Nome completo" || m === "WhatsApp com DDD");
-  const addressMissing = missingNow.some((m) => m !== "Nome completo" && m !== "WhatsApp com DDD");
+  const missingNow = missingOrderLinkFields({ name, whatsapp, cpf, cep, street, number, neighborhood, city, state });
+  const personalFields = ["Nome completo", "WhatsApp com DDD", "CPF", "CPF inválido"];
+  const dataMissing = missingNow.some((m) => personalFields.includes(m));
+  const addressMissing = missingNow.some((m) => !personalFields.includes(m));
   const dataOpen = editData || dataMissing;
   const addressOpen = editAddress || addressMissing;
   const fieldErrors: Record<string, string> = {};
@@ -665,9 +666,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                     className={inputCls}
                   />
                 </Field>
-                <Field id="pl-cpf" label="CPF">
+                <Field id="pl-cpf" label="CPF" required error={fieldErrors["pl-cpf"]}>
                   <Input
                     id="pl-cpf"
+                    required
+                    aria-required="true"
                     value={cpf}
                     inputMode="numeric"
                     placeholder="000.000.000-00"
@@ -1038,6 +1041,8 @@ function Field({
 const FIELD_IDS: Record<string, string> = {
   "Nome completo": "pl-name",
   "WhatsApp com DDD": "pl-phone",
+  CPF: "pl-cpf",
+  "CPF inválido": "pl-cpf",
   CEP: "pl-cep",
   Rua: "pl-street",
   Número: "pl-number",
@@ -1048,6 +1053,8 @@ const FIELD_IDS: Record<string, string> = {
 const FIELD_MSGS: Record<string, string> = {
   "Nome completo": "Informe seu nome completo",
   "WhatsApp com DDD": "Informe o WhatsApp com DDD",
+  CPF: "Informe seu CPF",
+  "CPF inválido": "CPF inválido",
   CEP: "Informe o CEP",
   Rua: "Informe a rua",
   Número: "Informe o número",
