@@ -1059,6 +1059,7 @@ export type Database = {
           discount_type: Database["public"]["Enums"]["discount_type"]
           discount_value: number
           follow_up_done: boolean
+          freight_pending: boolean
           id: string
           installments: number | null
           installments_2: number | null
@@ -1112,6 +1113,7 @@ export type Database = {
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
           follow_up_done?: boolean
+          freight_pending?: boolean
           id?: string
           installments?: number | null
           installments_2?: number | null
@@ -1165,6 +1167,7 @@ export type Database = {
           discount_type?: Database["public"]["Enums"]["discount_type"]
           discount_value?: number
           follow_up_done?: boolean
+          freight_pending?: boolean
           id?: string
           installments?: number | null
           installments_2?: number | null
@@ -1697,6 +1700,10 @@ export type Database = {
         Returns: undefined
       }
       order_token_by_code: { Args: { _code: string }; Returns: string }
+      quote_delivery_fee: {
+        Args: { _city: string; _neighborhood: string }
+        Returns: Json
+      }
       route_link_by_code: { Args: { _code: string }; Returns: Json }
       route_token_valid: {
         Args: { _route_id: string; _token: string }
