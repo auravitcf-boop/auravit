@@ -9,6 +9,12 @@ describe("public tracking access", () => {
     expect(isPublicPath("/p/K7m2Qx9a")).toBe(true);
     expect(isPublicPath("/e/K7m2Qx9a")).toBe(true);
   });
+  it("opens the catalog without an account", () => {
+    expect(isPublicPath("/")).toBe(true);
+    expect(isPublicPath("/produto/abc")).toBe(true);
+    expect(isPublicPath("/checkout")).toBe(false);
+    expect(isPublicPath("/minha-conta")).toBe(false);
+  });
   it("keeps admin pages protected", () => {
     expect(isPublicPath("/admin")).toBe(false);
     expect(isPublicPath("/admin/pedidos")).toBe(false);
