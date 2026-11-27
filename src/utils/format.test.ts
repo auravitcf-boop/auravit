@@ -71,3 +71,12 @@ describe("fullDeliveryAddress", () => {
     ).toBe("Rod. Amaral Peixoto, 6701 · Samburá, Cabo Frio - RJ");
   });
 });
+
+import { maskPhone as _mp } from "./format";
+describe("maskPhone com código do país", () => {
+  it("remove o 55 do início", () => {
+    expect(_mp("5522992000025")).toBe("(22) 99200-0025");
+    expect(_mp("+55 22 2920-0025")).toBe("(22) 2920-0025");
+    expect(_mp("22992000025")).toBe("(22) 99200-0025");
+  });
+});

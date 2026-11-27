@@ -2,7 +2,10 @@ export const brl = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function maskPhone(v: string) {
-  const d = v.replace(/\D/g, "").slice(0, 11);
+  let d = v.replace(/\D/g, "");
+  // Remove o código do país (55) quando vem junto: 55 + DDD + número.
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(0, 11);
   if (d.length <= 2) return d;
   if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
   if (d.length <= 10)

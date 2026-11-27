@@ -1045,7 +1045,8 @@ function DelivererManager({
           .toUpperCase()
       : n.trim().slice(0, 2).toUpperCase();
   const fmt = (p: string) => {
-    const d = p.replace(/\D/g, "");
+    let d = p.replace(/\D/g, "");
+    if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
     return d.length === 11
       ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
       : d.length === 10
