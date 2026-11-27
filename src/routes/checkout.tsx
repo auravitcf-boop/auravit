@@ -552,7 +552,7 @@ function CheckoutPage() {
         couponCode: coupon?.code ?? null,
         deliveryFee: shipping,
         notes: "",
-        status: "confirmed",
+        status: "pending",
         paymentMethod: paymentMethod === "cartao" ? "cartao" : (paymentMethod as any),
         installments: isCredit ? installments : null,
         deliveryType: shippingMethod,
