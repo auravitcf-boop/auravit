@@ -716,6 +716,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                                 orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
                               />
                             </div>
+                            {o.freightPending && <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">Frete a combinar</span>}
                             <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
                             <div className="flex flex-wrap items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
                               <Button type="button" variant="ghost" size="icon" className={actionClass} title="Mensagens prontas" aria-label="Mensagens prontas" onClick={() => setMessageFor(o)}><MessageCircle className="h-4 w-4" /></Button>
@@ -759,6 +760,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                           </div>
                         </div>
                         <p className="break-words text-base font-bold text-foreground">{orderDisplayName(o)}</p>
+                        {o.freightPending && <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">Frete a combinar</span>}
                         <div className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                           {o.clientPhone && (
                             <Button

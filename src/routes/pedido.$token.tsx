@@ -15,6 +15,8 @@ import { promoSavings } from "@/types";
 import { brl, maskCPF, maskPhone, orderCode, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
+import { resolveLinkFreight, type FreightQuote } from "@/utils/link-freight";
+import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/brand/Logo";
 import {
   AlertCircle,
@@ -266,7 +268,30 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     };
   }, [token, loadAttempt]);
 
-  const isCarrier = order?.deliveryType === "standard";
+  // Frete pela cidade/bairro do CEP quando o admin ainda não definiu a taxa.
+  const [quote, setQuote] = useState<FreightQuote>(null);
+  const needsQuote = !!order && !(order.deliveryFee > 0 && order.deliveryType);
+  useEffect(() => {
+    if (!needsQuote || !city.trim()) {
+      setQuote(null);
+      return;
+    }
+    let alive = true;
+    const t = window.setTimeout(async () => {
+      const { data } = await supabase.rpc("quote_delivery_fee", { _city: city, _neighborhood: neighborhood });
+      if (alive) setQuote((data as FreightQuote) ?? null);
+    }, 400);
+    return () => {
+      alive = false;
+      window.clearTimeout(t);
+    };
+  }, [needsQuote, city, neighborhood]);
+  const freight = resolveLinkFreight(
+    { deliveryFee: order?.deliveryFee ?? 0, deliveryType: order?.deliveryType, total: order?.total ?? 0 },
+    quote,
+  );
+  const freightLabel = freight.pending ? "A combinar" : brl(freight.fee);
+  const isCarrier = freight.type === "standard";
   const cepDigits = cep.replace(/\D/g, "");
   const fullAddress =
     cepDigits.length === 8 && street.trim() && number.trim() && city.trim()
@@ -307,7 +332,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
 
   const isCredit = paymentMethod === "cartao";
   const feeSettings = settings as unknown as Record<string, unknown> | undefined;
-  const charge = (n: number) => calculateCreditCharge(order?.total ?? 0, n, feeSettings);
+  const charge = (n: number) => calculateCreditCharge(freight.total, n, feeSettings);
 
   if (loading) {
     return (
@@ -364,7 +389,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const pickupChosen = isCarrier && deliveryMode === "ponto" ? pickup : null;
   const nearbyPoints = pickupSearch?.kind === "ok" ? pickupSearch.pontos.slice(0, 10) : [];
   const credit = charge(installments);
-  const payableTotal = isCredit ? credit.charge : order.total;
+  const payableTotal = isCredit ? credit.charge : freight.total;
   const code = orderCode(order);
 
   const handleConfirm = async () => {
@@ -419,7 +444,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   // Desconto de promoção dos itens (preço cheio − preço cobrado), somado ao desconto do pedido no resumo.
   const promoOff = promoSavings(order.items);
   const shippingLabel =
-    order.deliveryType === "motoboy"
+    freight.type === "motoboy"
       ? "Motoboy"
       : pickupChosen
         ? "Frete · retirada no ponto"
@@ -465,13 +490,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
       {promoOff + order.discountAmount > 0 && (
         <SummaryRow label="Desconto" value={`− ${brl(promoOff + order.discountAmount)}`} muted />
       )}
-      {(order.deliveryFee > 0 || order.deliveryType) && (
-        <SummaryRow
-          label={shippingLabel}
-          value={order.deliveryFee > 0 ? brl(order.deliveryFee) : "Grátis"}
-          muted={!(order.deliveryFee > 0)}
-        />
-      )}
+      <SummaryRow label={freight.pending ? "Frete" : shippingLabel} value={freightLabel} muted={freight.pending} />
       <div className="flex items-start justify-between gap-3 border-t border-border pt-3.5">
         <span className="text-[18px] font-extrabold text-foreground">Total</span>
         <span className="text-right">
@@ -483,6 +502,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           )}
         </span>
       </div>
+      {freight.pending && (
+        <p className="rounded-[12px] bg-muted px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
+          O frete será combinado pelo WhatsApp. O valor final é confirmado antes do envio.
+        </p>
+      )}
     </div>
   );
 
@@ -823,7 +847,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                       icon={Home}
                       title="Receber em casa"
                       description="Transportadora, com rastreio"
-                      price={order.deliveryFee > 0 ? brl(order.deliveryFee) : "Grátis"}
+                      price={freightLabel}
                     />
                     <ChoiceCard
                       selected={deliveryMode === "ponto"}
@@ -837,7 +861,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                             ? `${nearbyPoints.length} ${nearbyPoints.length === 1 ? "ponto perto" : "pontos perto"}, o mais perto a ${fmtDistance(nearbyPoints[0].distancia)}`
                             : "Busque o pedido num ponto perto de você"
                       }
-                      price={order.deliveryFee > 0 ? brl(order.deliveryFee) : "Grátis"}
+                      price={freightLabel}
                     />
                   </div>
                   {deliveryMode === "ponto" && (
@@ -853,14 +877,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                     />
                   )}
                 </div>
-              ) : order.deliveryType === "motoboy" ? (
+              ) : freight.type === "motoboy" ? (
                 <div className="flex items-center justify-between gap-3 rounded-[14px] border border-border px-4 py-3.5">
                   <span>
                     <span className="block text-[14px] font-bold text-foreground">Motoboy</span>
                     <span className="block text-[13px] text-muted-foreground">Entrega combinada pelo WhatsApp</span>
                   </span>
                   <span className="text-[14px] font-extrabold text-foreground">
-                    {order.deliveryFee > 0 ? brl(order.deliveryFee) : "Grátis"}
+                    {freightLabel}
                   </span>
                 </div>
               ) : null}
@@ -874,7 +898,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   onSelect={() => setPaymentMethod("pix")}
                   title="Pix"
                   description="Sem taxas"
-                  right={brl(order.total)}
+                  right={brl(freight.total)}
                   free
                 />
                 <RadioRow

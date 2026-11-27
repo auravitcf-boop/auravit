@@ -189,6 +189,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     installments: r.installments ?? null,
     deliveryType: r.delivery_type ?? null,
     trackingCode: r.tracking_code ?? "",
+    freightPending: !!r.freight_pending,
     clientEmail: r.client_email ?? "",
     clientCpf: r.client_cpf ?? "",
     deliveryCep: r.delivery_cep ?? "",

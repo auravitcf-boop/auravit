@@ -131,6 +131,8 @@ export type Order = {
   /** Parte paga no Pix quando o pagamento é dividido com cartão. */
   deliveryType?: "standard" | "motoboy" | null;
   trackingCode?: string;
+  /** Pedido confirmado pelo link sem taxa de entrega definida. */
+  freightPending?: boolean;
   clientEmail?: string;
   clientCpf?: string;
   deliveryCep?: string;
