@@ -455,16 +455,7 @@ export async function listClients(): Promise<Client[]> {
   if (error) throw error;
   return (data ?? []).map(mapClient);
 }
-export class DuplicateClientError extends Error {
-  client: Client;
-  constructor(client: Client) {
-    super(`Já existe um cliente cadastrado com este WhatsApp: ${client.name}`);
-    this.name = "DuplicateClientError";
-    this.client = client;
-  }
-}
-
-export type UpsertClientResult = Client & { existed?: boolean };
+export type UpsertClientResult = Client & { existed?: boolean; duplicateOf?: Client };
 
 export async function upsertClient(
   c: Partial<Client> & { name: string; whatsapp: string },
@@ -487,11 +478,13 @@ export async function upsertClient(
   const existing = await findClientByPhone(digitsOnly(c.whatsapp || ""));
 
   if (c.id) {
-    if (existing && existing.id !== c.id) throw new DuplicateClientError(existing);
     const { data, error } = await supabase.from("clients").update(payload).eq("id", c.id).select().maybeSingle();
     if (error) throw error;
     if (!data) throw new Error("Cliente não encontrado para atualização");
-    return mapClient(data);
+    const updated = mapClient(data);
+    // O mesmo WhatsApp em outro cadastro é um duplicado antigo: não bloqueia a
+    // edição do pedido. Devolvemos o cadastro conflictante para quem salva avisar.
+    return existing && existing.id !== c.id ? { ...updated, duplicateOf: existing } : updated;
   }
 
   if (existing) {

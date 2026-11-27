@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { digitsOnly, maskPhone } from "@/utils/format";
+import { clientDuplicateNotice } from "@/utils/client-duplicates";
 import type { Client } from "@/types";
 import { useClientMutations } from "@/hooks/useDb";
 
@@ -80,7 +81,16 @@ export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
         });
         return;
       }
-      toast.success(editing ? "Cliente atualizado" : "Cliente cadastrado");
+      const duplicateNotice = clientDuplicateNotice({
+        duplicateName: saved?.duplicateOf?.name,
+        typedPhone: parsed.data.whatsapp,
+        storedPhone: editing?.whatsapp ?? "",
+      });
+      if (editing) {
+        toast.success(duplicateNotice ? `Cliente atualizado. ${duplicateNotice}` : "Cliente atualizado");
+      } else {
+        toast.success("Cliente cadastrado");
+      }
       onOpenChange(false); onSaved?.(saved as Client);
     } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
   };

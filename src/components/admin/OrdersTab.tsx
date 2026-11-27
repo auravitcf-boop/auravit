@@ -2,6 +2,7 @@ import { OrderHistoryDialog } from "./orders/OrderHistoryDialog";
 import { ClientEditDialog } from "./ClientEditDialog";
 import { ClientSearchResults } from "./ClientSearchResults";
 import { orderDisplayName, waLink } from "@/utils/format";
+import { clientDuplicateNotice } from "@/utils/client-duplicates";
 import { MessageCircle } from "lucide-react";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
@@ -1390,9 +1391,17 @@ function OrderFormDialog({
         state: state?.trim() || "",
       } as any);
       if (savedClient.existed && !clientId) {
-        toast.info(`Cliente já cadastrado como ${savedClient.name}. O cadastro existente será utilizado.`);
+        toast.info(`Cliente já cadastrado como ${savedClient.name}. O cadastro existente será utilizado.`, {
+          id: "client-reused",
+        });
         fillFromClient(savedClient);
       }
+      const duplicateNotice = clientDuplicateNotice({
+        duplicateName: savedClient.duplicateOf?.name,
+        typedPhone: clientPhone,
+        storedPhone: initial?.clientPhone ?? "",
+      });
+      if (duplicateNotice) toast.info(duplicateNotice, { id: "client-duplicate" });
 
       const addressSource = savedClient.existed && !clientId ? savedClient : null;
 
