@@ -1686,6 +1686,12 @@ export type Database = {
         Args: { _route_id: string; _token: string }
         Returns: Json
       }
+      google_duplicates_delete: {
+        Args: { _resource_names: string[] }
+        Returns: number
+      }
+      google_duplicates_scan_result: { Args: never; Returns: Json }
+      google_duplicates_scan_start: { Args: never; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

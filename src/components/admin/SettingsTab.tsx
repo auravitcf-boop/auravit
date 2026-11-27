@@ -9,7 +9,8 @@ import { CouponsSection } from "@/components/admin/CouponsSection";
 import { BareSectionContext } from "@/components/admin/CollapsibleSection";
 import { PixSettingsSection } from "@/components/admin/PixSettingsSection";
 import { WhatsappAutoSection, useWhatsappSettings } from "@/components/admin/WhatsappAutoSection";
-import { Send } from "lucide-react";
+import { Send, Contact } from "lucide-react";
+import { GoogleDuplicatesSection } from "@/components/admin/GoogleDuplicatesSection";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 import { Button } from "@/components/ui/button";
@@ -196,6 +197,15 @@ export function SettingsTab() {
       status: wa?.enabled ? "Ligado" : "Desligado (manual)",
       ok: !!wa?.enabled,
       content: <WhatsappAutoSection />,
+    },
+    {
+      id: "google-contatos",
+      icon: <Contact className="h-6 w-6" />,
+      title: "Google Contatos",
+      description: "Procura contatos repetidos no Google e apaga os extras.",
+      status: "Um contato por cliente",
+      ok: true,
+      content: <GoogleDuplicatesSection />,
     },
   ];
   const current = blocks.find((b) => b.id === open);
