@@ -172,7 +172,7 @@ export function AuthScreen({
 
               <div className="px-3.5 pb-4 pt-6">
                 <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight text-foreground">
-                  {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
+                  {isSignup ? "Crie sua conta" : "Que bom te ver!"}
                 </h1>
                 <p className="mt-2 text-[15px] text-muted-foreground">
                   {isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}
@@ -361,7 +361,7 @@ export function AuthScreen({
                 </button>
               )}
               <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[34px]">
-                {isSignup ? "Crie sua conta" : "Bem-vindo de volta!"}
+                {isSignup ? "Crie sua conta" : "Que bom te ver!"}
               </h1>
               <p className="mt-3 text-sm text-muted-foreground">
                 {isSignup ? "Leva menos de 1 minuto." : "Entre para continuar"}
