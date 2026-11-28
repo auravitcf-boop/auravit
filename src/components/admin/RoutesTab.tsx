@@ -366,8 +366,12 @@ export function RoutesTab() {
     { label: "Concluídas", value: activeRoutes.filter((r) => r.status === "completed").length, icon: Check },
   ];
   const [orderQuery, setOrderQuery] = useState("");
+  // Pedidos que já estão em outra rota ativa não aparecem, para não ir em duas rotas.
+  const inOtherRoute = new Set(
+    activeRoutes.filter((r) => r.id !== editing?.id).flatMap((r) => r.stops.map((s) => s.orderId).filter(Boolean)),
+  );
   const visibleCandidates = candidateOrders.filter((o) => {
-    if (stops.some((s) => s.orderId === o.id)) return false;
+    if (stops.some((s) => s.orderId === o.id) || inOtherRoute.has(o.id)) return false;
     const q = orderQuery.trim().toLowerCase();
     return !q || o.clientName.toLowerCase().includes(q) || (o.deliveryNeighborhood ?? "").toLowerCase().includes(q);
   });
