@@ -687,6 +687,8 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                     const city = o.deliveryCity || clients.find((c) => c.id === o.clientId)?.city;
                     const when = new Date(o.createdAt).toLocaleDateString("pt-BR") + ", " + new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
                     const actionClass = "h-8 w-8 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground";
+                    // A pílula de telefone abre a conversa direto, sem mensagem preenchida.
+                    const waHref = waLink(o.clientPhone);
                     if (view === "list") {
                       // Lista (imagem de referência): cartão largo por pedido — nome, telefone,
                       // cidade e produtos à esquerda; status, valor e ações à direita.
@@ -709,17 +711,17 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                           <div className="min-w-0 flex-1">
                             <p className="break-words text-sm font-bold text-foreground">{orderDisplayName(o)}</p>
                             <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                              {o.clientPhone && (
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  onClick={() => setMessageFor(o)}
-                                  title="Mensagens pelo WhatsApp"
-                                  className="h-auto min-h-6 max-w-full gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success hover:bg-success/20 hover:text-success"
+                              {waHref && (
+                                <a
+                                  href={waHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Abrir conversa no WhatsApp"
+                                  className="inline-flex h-auto min-h-6 max-w-full items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success transition hover:bg-success/20 hover:text-success"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                                   {maskPhone(o.clientPhone)}
-                                </Button>
+                                </a>
                               )}
                               {city && (
                                 <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
@@ -790,17 +792,17 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                         <p className="break-words text-base font-bold text-foreground">{orderDisplayName(o)}</p>
                         {o.freightPending && <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">Frete a combinar</span>}
                         <div className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          {o.clientPhone && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              onClick={() => setMessageFor(o)}
-                              title="Mensagens pelo WhatsApp"
-                              className="h-auto min-h-6 max-w-full gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success hover:bg-success/20 hover:text-success"
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Abrir conversa no WhatsApp"
+                              className="inline-flex h-auto min-h-6 max-w-full items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success transition hover:bg-success/20 hover:text-success"
                             >
                               <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                               {maskPhone(o.clientPhone)}
-                            </Button>
+                            </a>
                           )}
                           {city && (
                             <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">

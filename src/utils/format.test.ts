@@ -80,3 +80,15 @@ describe("maskPhone com código do país", () => {
     expect(_mp("22992000025")).toBe("(22) 99200-0025");
   });
 });
+
+import { waLink } from "./format";
+describe("link do WhatsApp da pílula de telefone", () => {
+  it("abre a conversa sem mensagem preenchida", () => {
+    const href = waLink("(22) 97401-5824");
+    expect(href).toBe("https://wa.me/5522974015824");
+    expect(href).not.toContain("?text=");
+  });
+  it("só anexa texto quando uma mensagem é passada de propósito", () => {
+    expect(waLink("(22) 97401-5824", "Olá")?.startsWith("https://wa.me/5522974015824?text=")).toBe(true);
+  });
+});
