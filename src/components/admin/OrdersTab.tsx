@@ -1,3 +1,4 @@
+import { matchesDelivery, type DeliveryFilter } from "@/utils/delivery-kind";
 import { OrderHistoryDialog } from "./orders/OrderHistoryDialog";
 import { ClientEditDialog } from "./ClientEditDialog";
 import { ClientSearchResults } from "./ClientSearchResults";
@@ -230,6 +231,40 @@ function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
 
 const LABEL = ORDER_STATUS_LABEL;
 
+/** Símbolo do tipo de entrega ao lado do código do pedido. */
+function DeliveryIcon({ type }: { type?: string | null }) {
+  if (type === "motoboy")
+    return <span title="Motoboy" aria-label="Motoboy" className="ml-1 inline-flex align-middle text-primary"><Bike className="h-3.5 w-3.5" /></span>;
+  if (type === "standard")
+    return <span title="Transportadora" aria-label="Transportadora" className="ml-1 inline-flex align-middle text-foreground"><Truck className="h-3.5 w-3.5" /></span>;
+  return <span className="ml-1 rounded-full bg-secondary px-1.5 py-0.5 align-middle text-[9px] font-bold text-muted-foreground">A definir</span>;
+}
+
+const DELIVERY_KEY = "auravit:orders-delivery-filter";
+
+function DeliveryFilterBar({ value, onChange, count }: { value: DeliveryFilter; onChange: (v: DeliveryFilter) => void; count: (f: DeliveryFilter) => number }) {
+  const opts: { key: DeliveryFilter; label: string; icon: typeof Bike }[] = [
+    { key: "all", label: "Todos", icon: LayoutList },
+    { key: "motoboy", label: "Motoboy", icon: Bike },
+    { key: "standard", label: "Transportadora", icon: Truck },
+  ];
+  return (
+    <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Tipo de entrega">
+      {opts.map((o) => {
+        const on = value === o.key;
+        const Icon = o.icon;
+        return (
+          <button key={o.key} type="button" aria-pressed={on} onClick={() => onChange(o.key)}
+            className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
+              on ? "bg-secondary text-foreground ring-1 ring-primary/60" : "text-muted-foreground hover:text-foreground")}>
+            <Icon className="h-3.5 w-3.5" /> {o.label} <CountBadge n={count(o.key)} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function toLocalDateTimeInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
@@ -342,6 +377,17 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
 
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<StatusGroupKey>("all");
+  const [delivery, setDeliveryState] = useState<DeliveryFilter>("all");
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(DELIVERY_KEY);
+      if (v === "motoboy" || v === "standard") setDeliveryState(v);
+    } catch {}
+  }, []);
+  const setDelivery = (v: DeliveryFilter) => {
+    setDeliveryState(v);
+    try { localStorage.setItem(DELIVERY_KEY, v); } catch {}
+  };
   const [sub, setSub] = useState<SubKey | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Order | null>(null);
@@ -409,6 +455,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
 
   const filtered = useMemo(() => {
     return orders
+      .filter((o) => matchesDelivery(o, delivery))
       .filter((o) => {
         if (group === "all") return true;
         if (sub) return matchesSub(o, sub);
@@ -435,7 +482,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         );
       })
       .sort((a, b) => b.createdAt - a.createdAt);
-  }, [orders, group, sub, q]);
+  }, [orders, group, sub, q, delivery]);
   const filterProps: FilterProps = {
     group,
     sub,
@@ -640,6 +687,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
             </Button>
           </div>
           <StatusFilterSub {...filterProps} />
+          <DeliveryFilterBar value={delivery} onChange={setDelivery} count={(f) => orders.filter((o) => matchesDelivery(o, f)).length} />
 
           {filtered.length === 0 ? (
             <div className="glass-surface rounded-[22px] p-10 text-center text-sm text-muted-foreground">
@@ -705,7 +753,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                               </p>
                             </div>
                             <p className="num mt-1 text-[10px] font-semibold text-muted-foreground">
-                              {orderCode(o)} · {when}
+                              {orderCode(o)} · {when} <DeliveryIcon type={o.deliveryType} />
                             </p>
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center sm:gap-1.5">
@@ -749,7 +797,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="num min-w-0 text-[10px] font-semibold text-muted-foreground">
-                            {orderCode(o)} · {when}
+                            {orderCode(o)} · {when} <DeliveryIcon type={o.deliveryType} />
                           </p>
                           <div onClick={(e) => e.stopPropagation()}>
                             <OrderStatusPicker

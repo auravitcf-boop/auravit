@@ -1,3 +1,4 @@
+import { isRouteCandidate } from "@/utils/delivery-kind";
 import { orderDisplayName } from "@/utils/format";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -212,7 +213,7 @@ export function RoutesTab() {
   };
 
   const candidateOrders = useMemo(
-    () => orders.filter((o) => o.status === "confirmed" || o.status === "delivering").slice(0, 60),
+    () => orders.filter(isRouteCandidate).slice(0, 60),
     [orders],
   );
 
