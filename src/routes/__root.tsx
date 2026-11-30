@@ -28,6 +28,9 @@ const FONT_LOADER_SCRIPT = `(function(){try{if(document.querySelector('link[data
  * Antes de desenhar a página: se há sessão salva, marca <html data-session> e esconde a
  * tela de entrada que vem do servidor (evita o login "piscar" para quem já está logado).
  */
+/** No painel (/admin) o tema escuro entra antes de desenhar a página, sem piscar a tela clara. */
+const ADMIN_THEME_SCRIPT = `(function(){try{if(location.pathname.indexOf('/admin')===0){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
 const SESSION_HINT_SCRIPT = `(function(){try{var d=document.documentElement;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k)){d.setAttribute('data-session','1');break;}}var s=document.createElement('style');s.textContent='html[data-session] .ssr-auth>*{visibility:hidden}';document.head.appendChild(s);}catch(e){}})();`;
 
 function NotFoundComponent() {
@@ -212,6 +215,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       { children: STORAGE_GUARD_SCRIPT },
       { children: FONT_LOADER_SCRIPT },
+      { children: ADMIN_THEME_SCRIPT },
       { children: SESSION_HINT_SCRIPT },
       {
         type: "application/ld+json",
