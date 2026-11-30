@@ -449,11 +449,26 @@ export async function deleteBrand(name: string) {
   await (supabase as any).from("brands").delete().eq("name", name);
 }
 
+/** Busca todas as linhas em lotes de 1.000 (o banco corta cada resposta em 1.000 linhas). */
+async function fetchAllRows<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const size = 1000;
+  const all: T[] = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    if (error) throw error;
+    all.push(...(data ?? []));
+    if (!data || data.length < size) return all;
+  }
+}
+
 // ---------- Clients ----------
 export async function listClients(): Promise<Client[]> {
-  const { data, error } = await supabase.from("clients").select("*").order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map(mapClient);
+  const rows = await fetchAllRows((from, to) =>
+    supabase.from("clients").select("*").order("created_at", { ascending: false }).order("id").range(from, to),
+  );
+  return rows.map(mapClient);
 }
 export type UpsertClientResult = Client & { existed?: boolean; duplicateOf?: Client };
 
@@ -541,12 +556,15 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 
 // ---------- Orders ----------
 export async function listOrders(): Promise<Order[]> {
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*, order_items(*, products(image)), deliverers(name), whatsapp_template")
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map((r: any) =>
+  const data = await fetchAllRows<any>((from, to) =>
+    supabase
+      .from("orders")
+      .select("*, order_items(*, products(image)), deliverers(name), whatsapp_template")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  return data.map((r: any) =>
     mapOrder(
       r,
       (r.order_items ?? [])
@@ -664,7 +682,11 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
 
   // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
-  const { data: fresh } = await supabase.from("orders").select("*, order_items(*, products(image))").eq("id", orderId).maybeSingle();
+  const { data: fresh } = await supabase
+    .from("orders")
+    .select("*, order_items(*, products(image))")
+    .eq("id", orderId)
+    .maybeSingle();
 
   if (fresh) {
     return mapOrder(fresh, ((fresh as any).order_items ?? []).map(mapOrderItem));
