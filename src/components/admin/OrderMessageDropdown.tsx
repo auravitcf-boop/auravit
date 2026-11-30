@@ -98,7 +98,7 @@ const STATUS_LABEL: Record<AutoStatus, string> = {
   confirmed: "Confirmado",
   delivering: "Motoboy",
   delivered: "Entregue",
-  dispatched: "Transportadora",
+  dispatched: "Despachado",
 };
 
 export function OrderMessageDropdown({ order, trigger }: { order: Order; trigger?: React.ReactNode }) {
