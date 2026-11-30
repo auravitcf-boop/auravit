@@ -141,7 +141,7 @@ const SUB_TAB: Record<string, { label: string; icon: typeof Clock }> = {
   waiting_client: { label: "Aguardando", icon: Clock },
   confirmed: { label: "Confirmado", icon: Check },
   delivering: { label: "Motoboy", icon: Bike },
-  dispatched: { label: "Transportadora", icon: Truck },
+  dispatched: { label: "Despachado", icon: Truck },
   via_motoboy: { label: "Motoboy", icon: Bike },
   via_transportadora: { label: "Transportadora", icon: Truck },
 };
@@ -177,7 +177,18 @@ function CountBadge({ n, on }: { n: number; on?: boolean }) {
 }
 
 /** Grupos, na barra ao lado da busca. */
-function StatusFilterMain({ group, count, onChange, delivery, onDelivery, deliveryCount }: FilterProps & { delivery: DeliveryFilter; onDelivery: (v: DeliveryFilter) => void; deliveryCount: (f: DeliveryFilter) => number }) {
+function StatusFilterMain({
+  group,
+  count,
+  onChange,
+  delivery,
+  onDelivery,
+  deliveryCount,
+}: FilterProps & {
+  delivery: DeliveryFilter;
+  onDelivery: (v: DeliveryFilter) => void;
+  deliveryCount: (f: DeliveryFilter) => number;
+}) {
   const tabs = [{ key: "all" as const, label: "Todos", icon: LayoutList, items: null }, ...STATUS_GROUPS];
   return (
     <div className="flex flex-1 gap-2 overflow-x-auto pb-1 lg:pb-0">
@@ -199,12 +210,26 @@ function StatusFilterMain({ group, count, onChange, delivery, onDelivery, delive
         );
       })}
       <span className="mx-1 w-px shrink-0 self-stretch bg-border" aria-hidden />
-      {([["motoboy", "Motoboy", Bike], ["standard", "Transportadora", Truck]] as const).map(([k, label, Icon]) => {
+      {(
+        [
+          ["motoboy", "Motoboy", Bike],
+          ["standard", "Transportadora", Truck],
+        ] as const
+      ).map(([k, label, Icon]) => {
         const on = delivery === k;
         return (
-          <button key={k} type="button" title={label} aria-label={label} aria-pressed={on} onClick={() => onDelivery(k)}
-            className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition",
-              on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground")}>
+          <button
+            key={k}
+            type="button"
+            title={label}
+            aria-label={label}
+            aria-pressed={on}
+            onClick={() => onDelivery(k)}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition",
+              on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
+            )}
+          >
             <Icon className="h-3.5 w-3.5" /> <CountBadge n={deliveryCount(k)} on={on} />
           </button>
         );
@@ -243,7 +268,6 @@ function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
 const LABEL = ORDER_STATUS_LABEL;
 
 const DELIVERY_KEY = "auravit:orders-delivery-filter";
-
 
 function toLocalDateTimeInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -366,7 +390,9 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   }, []);
   const setDelivery = (v: DeliveryFilter) => {
     setDeliveryState(v);
-    try { localStorage.setItem(DELIVERY_KEY, v); } catch {}
+    try {
+      localStorage.setItem(DELIVERY_KEY, v);
+    } catch {}
   };
   const [sub, setSub] = useState<SubKey | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -661,7 +687,12 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                 </Button>
               </div>
             </div>
-            <StatusFilterMain {...filterProps} delivery={delivery} onDelivery={(v) => setDelivery(delivery === v ? "all" : v)} deliveryCount={(f) => orders.filter((o) => matchesDelivery(o, f)).length} />
+            <StatusFilterMain
+              {...filterProps}
+              delivery={delivery}
+              onDelivery={(v) => setDelivery(delivery === v ? "all" : v)}
+              deliveryCount={(f) => orders.filter((o) => matchesDelivery(o, f)).length}
+            />
             <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
               <Plus className="mr-2 h-4 w-4" /> Novo pedido
             </Button>
@@ -685,8 +716,12 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   renderCard={(o) => {
                     const { qty, names } = itemsSummary(o);
                     const city = o.deliveryCity || clients.find((c) => c.id === o.clientId)?.city;
-                    const when = new Date(o.createdAt).toLocaleDateString("pt-BR") + ", " + new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-                    const actionClass = "h-8 w-8 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground";
+                    const when =
+                      new Date(o.createdAt).toLocaleDateString("pt-BR") +
+                      ", " +
+                      new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                    const actionClass =
+                      "h-8 w-8 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground";
                     // A pílula de telefone abre a conversa direto, sem mensagem preenchida.
                     const waHref = waLink(o.clientPhone);
                     if (view === "list") {
@@ -710,7 +745,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                         >
                           <div className="min-w-0 flex-1">
                             <p className="break-words text-sm font-bold text-foreground">{orderDisplayName(o)}</p>
-                            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                            <div
+                              className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               {waHref && (
                                 <a
                                   href={waHref}
@@ -746,15 +784,83 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                                 orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
                               />
                             </div>
-                            {o.freightPending && <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">Frete a combinar</span>}
+                            {o.freightPending && (
+                              <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
+                                Frete a combinar
+                              </span>
+                            )}
                             <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
-                            <div className="flex flex-wrap items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Mensagens prontas" aria-label="Mensagens prontas" onClick={() => setMessageFor(o)}><MessageCircle className="h-4 w-4" /></Button>
-                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
-                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
-                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
-                              <Button type="button" variant="ghost" size="icon" className={actionClass} title="Histórico do pedido" aria-label="Histórico do pedido" onClick={() => setHistoryFor(o)}><History className="h-4 w-4" /></Button>
-                              <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
+                            <div
+                              className="flex flex-wrap items-center justify-end gap-0.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={actionClass}
+                                title="Mensagens prontas"
+                                aria-label="Mensagens prontas"
+                                onClick={() => setMessageFor(o)}
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={actionClass}
+                                title="Copiar link do pedido"
+                                aria-label="Copiar link do pedido"
+                                disabled={!o.secureToken}
+                                onClick={() => void copyLink(o)}
+                              >
+                                <Link className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={actionClass}
+                                title="Ver separação"
+                                aria-label="Ver separação"
+                                onClick={() => setViewing(o)}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={actionClass}
+                                title="Editar pedido"
+                                aria-label="Editar pedido"
+                                onClick={() => setEditing(o)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={actionClass}
+                                title="Histórico do pedido"
+                                aria-label="Histórico do pedido"
+                                onClick={() => setHistoryFor(o)}
+                              >
+                                <History className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={cn(actionClass, "hover:text-destructive")}
+                                title="Excluir pedido"
+                                aria-label="Excluir pedido"
+                                onClick={() => setToDelete(o)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
                             </div>
                           </div>
                         </div>
@@ -790,8 +896,15 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                           </div>
                         </div>
                         <p className="break-words text-base font-bold text-foreground">{orderDisplayName(o)}</p>
-                        {o.freightPending && <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">Frete a combinar</span>}
-                        <div className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        {o.freightPending && (
+                          <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
+                            Frete a combinar
+                          </span>
+                        )}
+                        <div
+                          className="flex min-w-0 flex-wrap items-center gap-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           {waHref && (
                             <a
                               href={waHref}
@@ -811,16 +924,79 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                             </span>
                           )}
                         </div>
-                        <p className="break-words text-xs text-muted-foreground">{qty} {qty === 1 ? "produto" : "produtos"} · {names || "—"}</p>
+                        <p className="break-words text-xs text-muted-foreground">
+                          {qty} {qty === 1 ? "produto" : "produtos"} · {names || "—"}
+                        </p>
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
                           <p className="num text-base font-bold text-foreground">{brl(o.total)}</p>
                           <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-                            <Button type="button" variant="ghost" size="icon" className={actionClass} title="Mensagens prontas" aria-label="Mensagens prontas" onClick={() => setMessageFor(o)}><MessageCircle className="h-4 w-4" /></Button>
-                            <Button type="button" variant="ghost" size="icon" className={actionClass} title="Copiar link do pedido" aria-label="Copiar link do pedido" disabled={!o.secureToken} onClick={() => void copyLink(o)}><Link className="h-4 w-4" /></Button>
-                            <Button type="button" variant="ghost" size="icon" className={actionClass} title="Ver separação" aria-label="Ver separação" onClick={() => setViewing(o)}><Eye className="h-4 w-4" /></Button>
-                            <Button type="button" variant="ghost" size="icon" className={actionClass} title="Editar pedido" aria-label="Editar pedido" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" /></Button>
-                            <Button type="button" variant="ghost" size="icon" className={actionClass} title="Histórico do pedido" aria-label="Histórico do pedido" onClick={() => setHistoryFor(o)}><History className="h-4 w-4" /></Button>
-                            <Button type="button" variant="ghost" size="icon" className={cn(actionClass, "hover:text-destructive")} title="Excluir pedido" aria-label="Excluir pedido" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className={actionClass}
+                              title="Mensagens prontas"
+                              aria-label="Mensagens prontas"
+                              onClick={() => setMessageFor(o)}
+                            >
+                              <MessageCircle className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className={actionClass}
+                              title="Copiar link do pedido"
+                              aria-label="Copiar link do pedido"
+                              disabled={!o.secureToken}
+                              onClick={() => void copyLink(o)}
+                            >
+                              <Link className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className={actionClass}
+                              title="Ver separação"
+                              aria-label="Ver separação"
+                              onClick={() => setViewing(o)}
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className={actionClass}
+                              title="Editar pedido"
+                              aria-label="Editar pedido"
+                              onClick={() => setEditing(o)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className={actionClass}
+                              title="Histórico do pedido"
+                              aria-label="Histórico do pedido"
+                              onClick={() => setHistoryFor(o)}
+                            >
+                              <History className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className={cn(actionClass, "hover:text-destructive")}
+                              title="Excluir pedido"
+                              aria-label="Excluir pedido"
+                              onClick={() => setToDelete(o)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
                         </div>
                       </div>
