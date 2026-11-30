@@ -527,8 +527,7 @@ export function OrderDetailView({
           ? Banknote
           : Wallet;
 
-  const iconCircle =
-    "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground";
+  const iconCircle = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground";
 
   const paymentCard = (
     <PaidCard orderId={o.id} paid={!!o.paymentReceived}>
@@ -700,7 +699,7 @@ export function OrderDetailView({
             {
               onSuccess: () => {
                 setAskTracking(false);
-                toast.success(code ? `Transportadora · rastreio ${code}` : "Status: Transportadora");
+                toast.success(code ? `Despachado · rastreio ${code}` : "Status: Despachado");
               },
               onError: () => toast.error("Não foi possível mudar o status"),
             },
