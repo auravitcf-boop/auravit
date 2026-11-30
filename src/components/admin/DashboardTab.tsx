@@ -231,7 +231,7 @@ const ORDER_PILL: Record<string, { label: string; cls: string }> = {
   confirmed: { label: "Confirmado", cls: "bg-primary/15 text-primary" },
   delivering: { label: "Motoboy", cls: "bg-primary/15 text-primary" },
   delivered: { label: "Entregue", cls: "bg-success/15 text-success" },
-  dispatched: { label: "Transportadora", cls: "bg-success/15 text-success" },
+  dispatched: { label: "Despachado", cls: "bg-success/15 text-success" },
   cancelled: { label: "Cancelado", cls: "bg-destructive/15 text-destructive" },
 };
 
@@ -585,7 +585,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
       border: "#36d98b/20",
     },
     dispatched: {
-      label: "Transportadora",
+      label: "Despachado",
       tone: "success",
       icon: CheckCircle2,
       color: "#2dd4bf",
