@@ -55,7 +55,7 @@ const NEXT: Record<string, OrderStatus[]> = {
   dispatched: ["delivered"],
 };
 
-/** Pede o código de rastreio (opcional) ao marcar o pedido como "Transportadora". */
+/** Pede o código de rastreio (opcional) ao marcar o pedido como "Despachado". */
 export function TrackingCodeDialog({
   open,
   onOpenChange,
@@ -89,7 +89,7 @@ export function TrackingCodeDialog({
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Truck className="h-5 w-5 text-primary" /> Transportadora
+              <Truck className="h-5 w-5 text-primary" /> Despachado
             </DialogTitle>
             <DialogDescription>{orderLabel || "Confirme o envio do pedido."}</DialogDescription>
           </DialogHeader>
@@ -161,7 +161,7 @@ export function OrderStatusPicker({
       {
         onSuccess: () => {
           setAskTracking(false);
-          toast.success(code ? `Transportadora · rastreio ${code}` : "Status: Transportadora");
+          toast.success(code ? `Despachado · rastreio ${code}` : "Status: Despachado");
         },
         onError: () => toast.error("Não foi possível mudar o status"),
       },
