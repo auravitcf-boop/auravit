@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl } from "@/utils/format";
-import { computeOrderProfit, isOrderCompleted, type Order } from "@/types";
+import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, type Order, type Product } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
 import { cn } from "@/lib/utils";
@@ -410,6 +410,12 @@ export function DashboardTab() {
             <AttentionCard alerts={alerts} />
           </div>
 
+          <MonthRanking
+            orders={validMonth}
+            products={products}
+            monthName={new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" })}
+          />
+
           <section className="rounded-2xl border border-border bg-card p-5">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground">Últimos pedidos</h3>
@@ -604,5 +610,91 @@ export function StatusBadge({ status, className }: { status: string; className?:
     >
       {Icon && <Icon className="h-3 w-3" />} {it.label}
     </span>
+  );
+}
+
+type RankRow = { key: string; name: string; qty: number; boxes: number; ampoules: number };
+
+/** Unidades vendidas por produto nos pedidos do mês (sem os cancelados). */
+function rankProducts(orders: Order[], products: Product[]): RankRow[] {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const rows = new Map<string, RankRow>();
+  for (const o of orders) {
+    for (const it of o.items) {
+      const qty = Number(it.quantity) || 0;
+      if (qty <= 0) continue;
+      const p = it.productId ? byId.get(it.productId) : undefined;
+      const key = it.productId || it.name;
+      const row = rows.get(key) ?? {
+        key,
+        name: p?.name ?? it.name.replace(/\s*·\s*(Caixa|Ampola)$/i, ""),
+        qty: 0,
+        boxes: 0,
+        ampoules: 0,
+      };
+      row.qty += qty;
+      if (it.variant === "unit" && p && hasAmpouleVariant(p)) row.ampoules += qty;
+      else row.boxes += qty;
+      rows.set(key, row);
+    }
+  }
+  return [...rows.values()].sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
+}
+
+const RANK_COLORS = ["text-[#f2c14e]", "text-[#c3ccd6]", "text-[#d08a52]"];
+
+function MonthRanking({ orders, products, monthName }: { orders: Order[]; products: Product[]; monthName: string }) {
+  const [all, setAll] = useState(false);
+  const rows = rankProducts(orders, products);
+  const shown = all ? rows : rows.slice(0, 5);
+  const max = Math.max(1, ...rows.map((r) => r.qty));
+  const split = (r: RankRow) =>
+    [r.boxes ? `${r.boxes} cx` : "", r.ampoules ? `${r.ampoules} amp` : ""].filter(Boolean).join(" + ");
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-foreground">Mais vendidos do mês</h3>
+          <p className="text-sm text-muted-foreground">Unidades vendidas em {monthName}</p>
+        </div>
+        {rows.length > 5 && (
+          <button
+            type="button"
+            onClick={() => setAll((v) => !v)}
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
+          >
+            {all ? "Ver menos" : "Ver todos"} <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+      {rows.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma venda neste mês.</p>
+      ) : (
+        <ol className="space-y-1">
+          {shown.map((r, i) => (
+            <li
+              key={r.key}
+              className="grid grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-secondary/30"
+            >
+              <span className={cn("num text-center text-sm font-bold text-muted-foreground", RANK_COLORS[i])}>
+                {i + 1}º
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-foreground">{r.name}</span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-secondary/60">
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${(r.qty / max) * 100}%` }} />
+                </span>
+              </span>
+              <span className="num text-right">
+                <span className="block whitespace-nowrap text-sm font-bold text-foreground">
+                  {r.qty} {r.qty === 1 ? "venda" : "vendas"}
+                </span>
+                <span className="block whitespace-nowrap text-[11px] text-muted-foreground">{split(r)}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
