@@ -1,24 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  AlarmClock,
-  Package,
-  ShoppingCart,
-  Users,
-  Clock,
-  CheckCircle2,
-  TrendingUp,
-  CalendarDays,
-  Wallet,
-  ArrowRight,
-  ArrowUpRight,
-  ArrowDownRight,
-  Hourglass,
-  Receipt,
-  UserPlus,
-  Sparkles,
-  ChevronRight,
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, ArrowRight, Hourglass, Sparkles } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl } from "@/utils/format";
 import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, type Order, type Product } from "@/types";
@@ -33,218 +15,90 @@ function trendPct(cur: number, prev: number) {
   return Math.round(((cur - prev) / prev) * 100);
 }
 
-function Sparkline({ values, className }: { values: number[]; className?: string }) {
-  const max = Math.max(1, ...values);
-  const w = 100,
-    h = 32;
-  const pts = values
-    .map((v, i) => `${(i / Math.max(1, values.length - 1)) * w},${h - (v / max) * (h - 4) - 2}`)
-    .join(" ");
+/** Cor do ponto de cada situação do pedido (mesmas cores do restante do painel). */
+const STATUS_DOT: Record<string, { label: string; color: string }> = {
+  pending: { label: "Aguardando", color: "#fb923c" },
+  waiting_client: { label: "Aguardando", color: "#fb923c" },
+  confirmed: { label: "Confirmado", color: "#4c9aff" },
+  delivering: { label: "Motoboy", color: "#a78bfa" },
+  delivered: { label: "Entregue", color: "#36d98b" },
+  dispatched: { label: "Despachado", color: "#2dd4bf" },
+  cancelled: { label: "Cancelado", color: "#ff6464" },
+};
+
+function StatusDot({ status }: { status: string }) {
+  const s = STATUS_DOT[status] ?? STATUS_DOT.pending;
   return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      preserveAspectRatio="none"
-      className={cn("h-8 w-24 text-primary", className)}
-      aria-hidden
-    >
-      <polyline
-        points={pts}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold" style={{ color: s.color }}>
+      <span className="h-[7px] w-[7px] rounded-full" style={{ backgroundColor: s.color }} />
+      {s.label}
+    </span>
   );
 }
 
-function AreaChart({ values }: { values: number[] }) {
-  const max = Math.max(1, ...values);
-  const w = 1000,
-    h = 220;
-  const x = (i: number) => (i / Math.max(1, values.length - 1)) * w;
-  const y = (v: number) => h - (v / max) * (h - 16) - 8;
-  const line = values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join(" ");
-  const area = `${line} L${w},${h} L0,${h} Z`;
-  return (
-    <div>
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        preserveAspectRatio="none"
-        className="h-56 w-full text-primary"
-        aria-label="Receita diária"
-      >
-        <defs>
-          <linearGradient id="dashArea" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[0.25, 0.5, 0.75].map((f) => (
-          <line
-            key={f}
-            x1="0"
-            x2={w}
-            y1={h * f}
-            y2={h * f}
-            className="stroke-border"
-            strokeDasharray="4 6"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        <path d={area} fill="url(#dashArea)" />
-        <path
-          d={line}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <div className="num mt-2 flex justify-between text-[10px] text-muted-foreground">
-        {values.map((_, i) =>
-          i % 5 === 0 || i === values.length - 1 ? <span key={i}>{String(i + 1).padStart(2, "0")}</span> : null,
-        )}
-      </div>
-    </div>
-  );
-}
-
-const HEAT_LEVELS = [
-  "bg-muted/40 text-muted-foreground",
-  "bg-primary/25 text-foreground",
-  "bg-primary/45 text-foreground",
-  "bg-primary/70 text-primary-foreground",
-  "bg-primary text-primary-foreground",
-];
-function heatLevel(v: number, max: number) {
-  if (v <= 0 || max <= 0) return 0;
-  return Math.min(4, Math.max(1, Math.ceil((v / max) * 4)));
-}
-
-function HeatCalendar({ values, firstWeekday }: { values: number[]; firstWeekday: number }) {
-  const max = Math.max(0, ...values);
-  const cells: (number | null)[] = [...Array.from({ length: firstWeekday }, () => null), ...values.map((_, i) => i)];
-  while (cells.length % 7) cells.push(null);
-  return (
-    <div>
-      <div className="mb-2 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
-        menos{" "}
-        {HEAT_LEVELS.map((c, i) => (
-          <span key={i} className={cn("h-3 w-3 rounded", c.split(" ")[0])} />
-        ))}{" "}
-        mais
-      </div>
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-        {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((d) => (
-          <div key={d} className="pb-1 text-center text-[10px] font-medium text-muted-foreground sm:text-xs">
-            {d}
-          </div>
-        ))}
-        {cells.map((i, k) =>
-          i === null ? (
-            <div key={k} className="h-9 rounded-lg bg-muted/15 sm:h-11" />
-          ) : (
-            <div
-              key={k}
-              title={`${String(i + 1).padStart(2, "0")}: ${brl(values[i])}`}
-              className={cn(
-                "num grid h-9 place-items-center rounded-lg text-xs font-semibold sm:h-11 sm:text-sm",
-                HEAT_LEVELS[heatLevel(values[i], max)],
-              )}
-            >
-              {i + 1}
-            </div>
-          ),
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Kpi({
-  icon: Icon,
+/** Um dos 4 números da faixa do mês. */
+function MonthNumber({
   label,
   value,
   trend,
-  spark,
+  prevName,
+  note,
 }: {
-  icon: any;
   label: string;
   value: string;
-  trend: number | null;
-  spark: number[];
+  trend?: number | null;
+  prevName?: string;
+  note?: string;
 }) {
   return (
-    <div className="glass rounded-2xl border border-border bg-card p-5">
-      <div className="flex items-center gap-3">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 text-primary">
-          <Icon className="h-4 w-4" />
-        </div>
-        <p className="text-sm text-muted-foreground">{label}</p>
+    <div className="min-w-0 px-4 py-4 sm:px-5">
+      <p className="text-xs text-muted-foreground sm:text-[13px]">{label}</p>
+      <p className="num mt-1 truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">{value}</p>
+      <p className="mt-1 truncate text-xs">
+        {note ? (
+          <span className="text-muted-foreground">{note}</span>
+        ) : trend == null ? (
+          <span className="text-muted-foreground">Sem mês anterior</span>
+        ) : (
+          <>
+            <span className={cn("font-semibold", trend >= 0 ? "text-success" : "text-destructive")}>
+              {trend >= 0 ? "↑" : "↓"} {Math.abs(trend)}%
+            </span>
+            <span className="ml-1 text-muted-foreground">vs. {prevName}</span>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** Vendas por dia em barras. */
+function DailyBars({ values }: { values: number[] }) {
+  const max = Math.max(0, ...values);
+  const n = values.length;
+  return (
+    <div>
+      <div className="flex h-36 items-end gap-[3px] sm:gap-1">
+        {values.map((v, i) => (
+          <div
+            key={i}
+            title={`${String(i + 1).padStart(2, "0")}: ${brl(v)}`}
+            className={cn("min-w-0 flex-1 rounded-t-[3px]", v > 0 ? "bg-primary/85 hover:bg-primary" : "bg-muted/40")}
+            style={{ height: v > 0 && max > 0 ? `${Math.max(6, (v / max) * 100)}%` : "3px" }}
+          />
+        ))}
       </div>
-      <div className="num mt-4 text-2xl font-bold tracking-tight text-foreground">{value}</div>
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <div className="text-xs">
-          {trend === null ? (
-            <span className="text-muted-foreground">Mês atual</span>
-          ) : (
-            <>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-0.5 font-semibold",
-                  trend >= 0 ? "text-success" : "text-destructive",
-                )}
-              >
-                {trend >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                {trend >= 0 ? "+" : ""}
-                {trend}%
-              </span>
-              <span className="ml-1 block text-muted-foreground">vs. mês anterior</span>
-            </>
-          )}
-        </div>
-        <Sparkline values={spark} />
+      <div className="num mt-2 flex justify-between text-[11px] text-muted-foreground">
+        <span>1</span>
+        <span>10</span>
+        <span>20</span>
+        <span>{n}</span>
       </div>
     </div>
   );
 }
 
-function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/30 p-4">
-      <Icon className="h-5 w-5 shrink-0 text-primary" />
-      <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="num truncate text-lg font-bold text-foreground">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-const ORDER_PILL: Record<string, { label: string; cls: string }> = {
-  pending: { label: "Pendente", cls: "bg-warning/15 text-warning" },
-  waiting_client: { label: "Aguardando", cls: "bg-warning/15 text-warning" },
-  confirmed: { label: "Confirmado", cls: "bg-primary/15 text-primary" },
-  delivering: { label: "Motoboy", cls: "bg-primary/15 text-primary" },
-  delivered: { label: "Entregue", cls: "bg-success/15 text-success" },
-  dispatched: { label: "Despachado", cls: "bg-success/15 text-success" },
-  cancelled: { label: "Cancelado", cls: "bg-destructive/15 text-destructive" },
-};
-
-function initials(name: string) {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() ?? "")
-      .join("") || "?"
-  );
-}
+type Alert = { color: string; title: string; desc: string; to: string; action: string };
 
 export function DashboardTab() {
   const navigate = useNavigate();
@@ -278,6 +132,8 @@ export function DashboardTab() {
   const nextStart = new Date(y, m + 1, 1).getTime();
   const prevStart = new Date(y, m - 1, 1).getTime();
   const days = new Date(y, m + 1, 0).getDate();
+  const monthName = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" });
+  const prevName = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
 
   const inRange = (o: Order, a: number, b: number) => o.createdAt >= a && o.createdAt < b;
   const monthOrders = orders.filter((o) => inRange(o, monthStart, nextStart));
@@ -292,64 +148,74 @@ export function DashboardTab() {
   const profit = delivered.reduce((s, o) => s + profitOf(o), 0);
   const prevProfit = prevOrders.filter((o) => isOrderCompleted(o.status)).reduce((s, o) => s + profitOf(o), 0);
 
-  const daily = (fn: (o: Order) => number, list: Order[]) => {
-    const arr = Array.from({ length: days }, () => 0);
-    for (const o of list) arr[new Date(o.createdAt).getDate() - 1] += fn(o);
-    return arr;
-  };
-  const revDaily = daily((o) => o.total, valid(monthOrders));
-  const profitDaily = daily(profitOf, delivered);
-  const countDaily = daily(() => 1, monthOrders);
+  const revDaily = Array.from({ length: days }, () => 0);
+  for (const o of valid(monthOrders)) revDaily[new Date(o.createdAt).getDate() - 1] += o.total;
 
   const validMonth = valid(monthOrders);
   const ticket = validMonth.length ? revenue / validMonth.length : 0;
   const uniqueClients = new Set(validMonth.map((o) => o.clientPhone || o.clientName)).size;
-  const unitsSold = validMonth.reduce((s, o) => s + o.items.reduce((a, it) => a + it.quantity, 0), 0);
   const newClients = clients.filter((c) => c.createdAt >= monthStart && c.createdAt < nextStart).length;
 
   const followUps = orders.filter((o) => {
     const s = followUpStatus(o as Order);
     return s === "due" || s === "overdue";
   }).length;
-  const waiting = orders.filter((o) => o.status === "waiting_client").length;
+  const waitingList = orders.filter((o) => o.status === "waiting_client" || o.status === "pending");
+  const waiting = waitingList.length;
+  const onRoute = orders.filter((o) => o.status === "delivering").length;
   const lowStock = products.filter(
     (p) => p.available && typeof p.stockQuantity === "number" && p.stockQuantity <= LOW_STOCK,
   );
+  const plural = (n: number, s: string, p: string) => (n === 1 ? s : p);
 
   const alerts = [
-    followUps > 0 && {
-      icon: AlarmClock,
-      tone: "bg-primary text-primary-foreground",
-      title: `${followUps} follow-up${followUps > 1 ? "s" : ""} pendente${followUps > 1 ? "s" : ""}`,
-      desc: "Clientes para entrar em contato.",
-      to: "/admin/follow-ups",
-    },
     waiting > 0 && {
-      icon: Hourglass,
-      tone: "bg-warning text-primary-foreground",
-      title: `${waiting} pedido${waiting > 1 ? "s" : ""} aguardando cliente`,
-      desc: "Esperando confirmação do cliente.",
+      color: "#fb923c",
+      title: `${waiting} ${plural(waiting, "pedido em aberto", "pedidos em aberto")}`,
+      desc:
+        waiting === 1 && waitingList[0].clientName.trim()
+          ? `${waitingList[0].clientName.split(/\s+/).slice(0, 2).join(" ")} · ${brl(waitingList[0].total)}`
+          : "Esperando confirmação do cliente",
       to: "/admin/pedidos",
+      action: "Abrir",
+    },
+    onRoute > 0 && {
+      color: "#a78bfa",
+      title: `${onRoute} ${plural(onRoute, "entrega no motoboy", "entregas no motoboy")}`,
+      desc: "Acompanhe na rota do dia",
+      to: "/admin/rotas",
+      action: "Ver rota",
+    },
+    followUps > 0 && {
+      color: "#4c9aff",
+      title: `${followUps} ${plural(followUps, "follow-up para hoje", "follow-ups para hoje")}`,
+      desc: "Clientes para entrar em contato",
+      to: "/admin/follow-ups",
+      action: "Chamar",
     },
     lowStock.length > 0 && {
-      icon: Package,
-      tone: "bg-destructive text-destructive-foreground",
-      title: `${lowStock.length} produto${lowStock.length > 1 ? "s" : ""} com estoque baixo`,
+      color: "#ff6464",
+      title: `${lowStock.length} ${plural(lowStock.length, "produto com estoque baixo", "produtos com estoque baixo")}`,
       desc: lowStock
         .slice(0, 2)
         .map((p) => `${p.name} (${p.stockQuantity})`)
         .join(", "),
       to: "/admin/produtos",
+      action: "Ver",
     },
-  ].filter(Boolean) as { icon: any; tone: string; title: string; desc: string; to: string }[];
+  ].filter(Boolean) as Alert[];
 
   const recent = [...monthOrders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+  const box = "min-w-0 rounded-xl border border-border bg-card";
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-end">
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          Início
+        </h1>
         <Select value={selKey} onValueChange={setSelKey}>
-          <SelectTrigger className="h-11 w-auto min-w-[200px] gap-3 rounded-xl border-border bg-card px-4 text-sm font-medium text-foreground">
+          <SelectTrigger className="h-[38px] w-auto gap-2 rounded-[10px] border-border bg-card px-3 text-sm font-medium text-foreground">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
             <SelectValue>{labelOf(selKey)}</SelectValue>
           </SelectTrigger>
@@ -362,197 +228,121 @@ export function DashboardTab() {
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0 space-y-6">
-          <section className="grid gap-4 md:grid-cols-3">
-            <Kpi
-              icon={TrendingUp}
-              label="Receita bruta"
-              value={brl(revenue)}
-              trend={trendPct(revenue, prevRevenue)}
-              spark={revDaily}
-            />
-            <Kpi
-              icon={Wallet}
-              label="Lucro entregue"
-              value={brl(profit)}
-              trend={trendPct(profit, prevProfit)}
-              spark={profitDaily}
-            />
-            <Kpi
-              icon={ShoppingCart}
-              label="Pedidos do mês"
-              value={String(monthOrders.length)}
-              trend={trendPct(monthOrders.length, prevOrders.length)}
-              spark={countDaily}
-            />
-          </section>
 
-          <div className="xl:hidden">
-            <AttentionCard alerts={alerts} />
-          </div>
+      <section
+        className={cn(
+          box,
+          "grid grid-cols-2 lg:grid-cols-4 [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+2)]:border-l lg:[&>*:nth-child(n+3)]:border-t-0 [&>*]:border-border",
+        )}
+      >
+        <MonthNumber
+          label="Receita do mês"
+          value={brl(revenue)}
+          trend={trendPct(revenue, prevRevenue)}
+          prevName={prevName}
+        />
+        <MonthNumber
+          label="Lucro entregue"
+          value={brl(profit)}
+          trend={trendPct(profit, prevProfit)}
+          prevName={prevName}
+        />
+        <MonthNumber
+          label="Pedidos"
+          value={String(monthOrders.length)}
+          trend={trendPct(monthOrders.length, prevOrders.length)}
+          prevName={prevName}
+        />
+        <MonthNumber
+          label="Ticket médio"
+          value={brl(ticket)}
+          note={`${uniqueClients} ${plural(uniqueClients, "cliente", "clientes")} · ${newClients} ${plural(newClients, "novo", "novos")}`}
+        />
+      </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <h2 className="text-lg font-bold text-foreground">Receita diária</h2>
-            <p className="mb-4 text-sm text-muted-foreground">Evolução da receita ao longo do mês.</p>
-            <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat icon={Receipt} label="Ticket médio" value={brl(ticket)} />
-              <Stat icon={Users} label="Clientes únicos" value={String(uniqueClients)} />
-              <Stat icon={Package} label="Produtos vendidos" value={String(unitsSold)} />
-              <Stat icon={UserPlus} label="Novos clientes" value={String(newClients)} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={box}>
+          <h2 className="px-4 pb-2 pt-4 text-[15px] font-bold text-foreground sm:px-5">Precisa da sua atenção</h2>
+          {alerts.length === 0 ? (
+            <div className="flex items-center gap-3 px-4 pb-5 pt-2 sm:px-5">
+              <Sparkles className="h-5 w-5 shrink-0 text-success" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">Tudo em dia</p>
+                <p className="text-xs text-muted-foreground">Nenhuma pendência agora.</p>
+              </div>
             </div>
-          </section>
-        </div>
+          ) : (
+            <ul className="pb-1">
+              {alerts.map((a) => (
+                <li key={a.title} className="border-t border-border/60 first:border-t-0">
+                  <Link
+                    to={a.to as any}
+                    className="flex items-center gap-3 px-4 py-3 transition hover:bg-accent/40 sm:px-5"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: a.color }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-foreground">{a.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{a.desc}</span>
+                    </span>
+                    <span className="shrink-0 text-[13px] font-bold text-primary">{a.action}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        <aside className="min-w-0 space-y-6">
-          <div className="hidden xl:block">
-            <AttentionCard alerts={alerts} />
+        <section className={box}>
+          <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
+            <h2 className="text-[15px] font-bold text-foreground">Últimos pedidos</h2>
+            <Link to="/admin/pedidos" className="text-[13px] font-bold text-primary hover:underline">
+              Ver todos
+            </Link>
           </div>
+          {recent.length === 0 ? (
+            <p className="px-4 pb-6 pt-2 text-sm text-muted-foreground sm:px-5">Nenhum pedido neste mês.</p>
+          ) : (
+            <ul className="pb-1">
+              {recent.map((o) => (
+                <li key={o.id} className="border-t border-border/60 first:border-t-0">
+                  <button
+                    type="button"
+                    onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-accent/40 sm:px-5"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-foreground">
+                        {o.clientName.trim()
+                          ? o.clientName.split(/\s+/).slice(0, 3).join(" ")
+                          : `#${o.id.slice(0, 8).toUpperCase()}`}
+                      </span>
+                      <span className="num flex items-center gap-1.5 text-xs text-muted-foreground">
+                        {new Date(o.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}{" "}
+                        {new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} ·
+                        <StatusDot status={o.status} />
+                      </span>
+                    </span>
+                    <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
-          <MonthRanking
-            orders={validMonth}
-            products={products}
-            monthName={new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" })}
-          />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className={cn(box, "p-4 sm:p-5")}>
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <h2 className="text-[15px] font-bold text-foreground">Vendas por dia</h2>
+            <span className="text-xs text-muted-foreground">{monthName}</span>
+          </div>
+          <DailyBars values={revDaily} />
+        </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-foreground">Últimos pedidos</h3>
-              <Link
-                to="/admin/pedidos"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-              >
-                Ver todos <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            {recent.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Nenhum pedido neste mês.</p>
-            ) : (
-              <>
-                <ul className="space-y-2 sm:hidden">
-                  {recent.map((o) => {
-                    const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
-                    const name = o.clientName.trim()
-                      ? o.clientName.split(/\s+/).slice(0, 2).join(" ")
-                      : "Aguardando cliente";
-                    return (
-                      <li key={o.id}>
-                        <button
-                          type="button"
-                          onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
-                          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-xl bg-secondary/30 p-3 text-left"
-                        >
-                          <span className="min-w-0 truncate text-sm font-semibold text-foreground">{name}</span>
-                          <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
-                          <span className="num min-w-0 truncate text-xs text-muted-foreground">
-                            #{o.id.slice(0, 4).toUpperCase()} · {new Date(o.createdAt).toLocaleDateString("pt-BR")}
-                          </span>
-                          <span
-                            className={cn(
-                              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium",
-                              pill.cls,
-                            )}
-                          >
-                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                            {pill.label}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="hidden overflow-x-auto sm:block">
-                  <table className="w-full text-left text-[13px]">
-                    <thead>
-                      <tr className="text-xs text-muted-foreground">
-                        <th className="pb-3 font-medium">#Pedido</th>
-                        <th className="pb-3 font-medium">Cliente</th>
-                        <th className="pb-3 font-medium">Data</th>
-                        <th className="pb-3 font-medium">Status</th>
-                        <th className="pb-3 text-right font-medium">Valor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recent.map((o) => {
-                        const pill = ORDER_PILL[o.status] ?? ORDER_PILL.pending;
-                        const go = () => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } });
-                        return (
-                          <tr key={o.id} onClick={go} className="cursor-pointer transition hover:bg-secondary/40">
-                            <td className="num py-2.5 pr-2 font-bold text-foreground">
-                              #{o.id.slice(0, 4).toUpperCase()}
-                            </td>
-                            <td className="max-w-[110px] truncate py-2.5 pr-2 text-foreground">
-                              {o.clientName.trim()
-                                ? o.clientName.split(/\s+/).slice(0, 2).join(" ")
-                                : `#${o.id.slice(0, 8).toUpperCase()}`}
-                            </td>
-                            <td className="num py-2.5 pr-2 text-muted-foreground">
-                              {new Date(o.createdAt).toLocaleDateString("pt-BR")}
-                            </td>
-                            <td className="py-2.5 pr-2">
-                              <span
-                                className={cn(
-                                  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium",
-                                  pill.cls,
-                                )}
-                              >
-                                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                                {pill.label}
-                              </span>
-                            </td>
-                            <td className="num whitespace-nowrap py-2.5 text-right text-foreground">{brl(o.total)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
-          </section>
-        </aside>
+        <MonthRanking orders={validMonth} products={products} monthName={monthName} />
       </div>
     </div>
-  );
-}
-
-function AttentionCard({ alerts }: { alerts: { icon: any; tone: string; title: string; desc: string; to: string }[] }) {
-  return (
-    <section className="rounded-2xl border border-border bg-card p-4">
-      <h3 className="mb-3 px-1 text-base font-bold text-foreground">Precisa da sua atenção</h3>
-      {alerts.length === 0 ? (
-        <div className="flex items-center gap-3 rounded-xl bg-secondary/30 p-4">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-success/15 text-success">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="font-semibold text-foreground">Tudo em dia</p>
-            <p className="text-xs text-muted-foreground">Nenhuma pendência agora.</p>
-          </div>
-        </div>
-      ) : (
-        <ul className="space-y-2">
-          {alerts.map((a) => (
-            <li key={a.title}>
-              <Link
-                to={a.to as any}
-                className="flex items-center gap-3 rounded-xl bg-secondary/30 p-3 transition hover:bg-secondary/60"
-              >
-                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a.tone)}>
-                  <a.icon className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-foreground">{a.title}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{a.desc}</span>
-                </span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 
@@ -651,17 +441,17 @@ function MonthRanking({ orders, products, monthName }: { orders: Order[]; produc
   const split = (r: RankRow) =>
     [r.boxes ? `${r.boxes} cx` : "", r.ampoules ? `${r.ampoules} amp` : ""].filter(Boolean).join(" + ");
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
+    <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-foreground">Mais vendidos do mês</h3>
-          <p className="text-sm text-muted-foreground">Unidades vendidas em {monthName}</p>
+          <h2 className="text-[15px] font-bold text-foreground">Mais vendidos</h2>
+          <p className="text-xs text-muted-foreground">Unidades em {monthName}</p>
         </div>
         {rows.length > 5 && (
           <button
             type="button"
             onClick={() => setAll((v) => !v)}
-            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-primary hover:underline"
           >
             {all ? "Ver menos" : "Ver todos"} <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -674,7 +464,7 @@ function MonthRanking({ orders, products, monthName }: { orders: Order[]; produc
           {shown.map((r, i) => (
             <li
               key={r.key}
-              className="grid grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-secondary/30"
+              className="grid grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] px-2 py-2 transition hover:bg-secondary/30"
             >
               <span className={cn("num text-center text-sm font-bold text-muted-foreground", RANK_COLORS[i])}>
                 {i + 1}º
