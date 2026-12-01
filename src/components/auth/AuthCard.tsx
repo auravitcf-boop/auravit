@@ -1,13 +1,11 @@
 import type { ElementType, ReactNode } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import heroGirlImg from "@/assets/login-hero-girl.webp";
 
 /** Boneca estática usada na tela de entrada. */
 export function HeroGirl({ className = "" }: { className?: string }) {
-  return (
-    <img src={heroGirlImg} alt="" width={712} height={996} className={`w-auto object-contain ${className}`} />
-  );
+  return <img src={heroGirlImg} alt="" width={712} height={996} className={`w-auto object-contain ${className}`} />;
 }
 
 export function AuthShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -43,65 +41,36 @@ export function AuthCard({ children, aside }: { children: ReactNode; aside?: Rea
   );
 }
 
-/** Painel lateral azul da tela de entrada, usado em telas largas. */
-export function AuthPromo({ girlSrc, className = "" }: { girlSrc?: string; className?: string } = {}) {
+/** Painel azul da tela de entrada: mascote + vantagens (no celular vira uma faixa baixa). */
+export function AuthPromo() {
   return (
-    <aside className={`brand-gradient relative flex-col overflow-hidden rounded-[28px] p-7 text-primary-foreground sm:p-9 ${className || "flex"}`}>
-      <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
-      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary-foreground/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
-      <div className="pointer-events-none absolute right-7 top-9 h-14 w-14 rotate-12 rounded-[18px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md" />
-
-      <div className="relative">
-        <h2 className="font-display text-[34px] font-extrabold leading-[1.05] tracking-tight">
-          Olá!
+    <aside className="flex items-end gap-2 bg-[linear-gradient(135deg,#0870c9,#1a8fe0)] px-[18px] pt-[18px] text-white md:flex-col md:items-stretch md:gap-0 md:px-8 md:pt-[34px]">
+      <div className="min-w-0 flex-1 pb-4 md:flex-none md:pb-0">
+        <h2 className="font-display text-[19px] font-extrabold leading-tight tracking-tight md:text-[26px]">
+          Sua conta Auravit
         </h2>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 210 12"
-          className="mt-1.5 h-3 w-44 text-primary-foreground/80"
-          fill="none"
-        >
-          <path
-            d="M3 8.5C40 3.2 104 2.2 207 6.4"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </svg>
-        <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-primary-foreground/85">
-          Acesse sua conta Auravit para acompanhar seus pedidos e finalizar compras com mais
-          rapidez.
-        </p>
+        <ul className="mt-4 hidden flex-col gap-2.5 text-sm font-semibold text-white/90 md:flex">
+          <li className="flex items-center gap-2">
+            <Check className="h-4 w-4 shrink-0" /> Acompanhe seus pedidos
+          </li>
+          <li className="flex items-center gap-2">
+            <Check className="h-4 w-4 shrink-0" /> Finalize compras mais rápido
+          </li>
+          <li className="flex items-center gap-2">
+            <Check className="h-4 w-4 shrink-0" /> Rastreio de cada entrega
+          </li>
+        </ul>
       </div>
-
-      {girlSrc ? (
-        <img src={girlSrc} alt="" width={857} height={1184} className="relative mx-auto mt-auto h-64 w-auto object-contain drop-shadow-2xl xl:h-80" />
-      ) : (
-        <HeroGirl className="relative mx-auto mt-auto h-64 drop-shadow-2xl xl:h-80" />
-      )}
-
-
-      <p className="relative mt-3 text-center text-[11px] leading-relaxed text-primary-foreground/70">
-        Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
-        <span className="font-semibold text-primary-foreground">LGPD</span>.
-      </p>
+      <HeroGirl className="h-[134px] shrink-0 md:mx-auto md:mt-auto md:h-[320px] md:pt-6" />
     </aside>
   );
 }
-
 export function BrandMark() {
   return (
     <div className="flex items-center gap-3">
       <div className="relative">
         <div className="absolute inset-0 rounded-full bg-primary/25 blur-lg" />
-        <img
-          src={logoAsset.url}
-          alt="Auravit"
-          width={56}
-          height={56}
-          className="relative h-14 w-14 rounded-full"
-        />
+        <img src={logoAsset.url} alt="Auravit" width={56} height={56} className="relative h-14 w-14 rounded-full" />
       </div>
       <div className="text-left">
         <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
@@ -109,7 +78,6 @@ export function BrandMark() {
           Saúde &amp; Performance
         </div>
       </div>
-
     </div>
   );
 }
@@ -123,13 +91,7 @@ export function BrandBadge({ children, icon: Icon = ShieldCheck }: { children: R
   );
 }
 
-export function AuthHeader({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle: string;
-}) {
+export function AuthHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="flex flex-col items-center text-center">
       <BrandMark />
@@ -142,13 +104,10 @@ export function AuthHeader({
         {title}
       </h1>
       <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
-
     </div>
   );
 }
 
 export function AuthLegal({ children }: { children: ReactNode }) {
-  return (
-    <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">{children}</p>
-  );
+  return <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">{children}</p>;
 }
