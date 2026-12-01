@@ -30,18 +30,22 @@ const TONE: Record<string, { color: string; icon: typeof Clock }> = {
 const tone = (s: string) => TONE[s] ?? TONE.pending;
 const label = (s: string) => ORDER_STATUS_LABEL[s as OrderStatus] ?? s;
 
+/** Status = ponto colorido + nome (padrão do painel). */
 function Badge({ status }: { status: string }) {
   const it = tone(status);
-  const Icon = it.icon;
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-widest"
-      style={{ color: it.color, backgroundColor: `${it.color}1a`, borderColor: `${it.color}33` }}
+      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-0.5 py-1 text-[13px] font-bold"
+      style={{ color: it.color }}
     >
-      <Icon className="h-3 w-3" /> {label(status)}
+      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: it.color }} />
+      {label(status)}
     </span>
   );
 }
+
+/** Cor de cada status, para quem precisa pintar algo com ela. */
+export const statusColor = (s: string) => tone(s).color;
 
 /** Menu na ordem do caminho do pedido. Os códigos salvos no banco não mudam. */
 const MENU: OrderStatus[] = ["waiting_client", "confirmed", "delivering", "dispatched", "delivered"];
