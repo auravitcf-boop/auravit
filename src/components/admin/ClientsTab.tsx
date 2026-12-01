@@ -13,7 +13,9 @@ import {
   Mail,
   Phone,
   User,
-  MoreVertical,
+  MoreHorizontal,
+  MessageCircle,
+  Contact,
   Users,
   ShoppingCart,
   Clock,
@@ -66,10 +68,39 @@ import { ClientEditDialog } from "./ClientEditDialog";
 import { useClients, useClientMutations, useDuplicateIgnores, useOrders } from "@/hooks/useDb";
 import { DuplicateClientsDialog, findDuplicateGroups } from "./DuplicateClientsDialog";
 import { AlertTriangle } from "lucide-react";
-import { GoogleContactButton } from "./GoogleContactButton";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Pencil as PencilIcon } from "lucide-react";
+
+/** Situação do cliente a partir do último pedido (não cancelado). */
+type Situation = { label: string; color: string };
+const DAY = 86400000;
+function clientSituation(last: number | undefined, monthStart: number): Situation {
+  if (!last) return { label: "Nunca comprou", color: "#6f7780" };
+  const age = Date.now() - last;
+  if (last >= monthStart) return { label: "Comprou este mês", color: "#36d98b" };
+  if (age < 30 * DAY) return { label: "Comprou há pouco", color: "#36d98b" };
+  if (age < 90 * DAY) return { label: "Hora da recompra", color: "#f5b544" };
+  return { label: "Sumido 90+ dias", color: "#ff6464" };
+}
+
+function SituationTag({ s }: { s: Situation }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold"
+      style={{ color: s.color }}
+    >
+      <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+      {s.label}
+    </span>
+  );
+}
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
@@ -162,6 +193,7 @@ export function ClientsTab() {
     return { withCount, boughtMonth, inactive, newMonth };
   }, [clients, stats]);
   const cutoff90 = Date.now() - 90 * 86400000;
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
   const shown = useMemo(() => {
     const list = filtered.filter((c) => {
       const s = stats.get(c.id);
@@ -242,7 +274,7 @@ export function ClientsTab() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nome, WhatsApp ou cidade..."
-            className="h-10 rounded-xl border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/40"
+            className="h-[38px] rounded-[10px] border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/50"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -259,7 +291,7 @@ export function ClientsTab() {
               type="button"
               onClick={() => setFilter(id)}
               className={cn(
-                "h-9 rounded-full border px-3.5 text-[13px] font-semibold transition",
+                "h-[34px] rounded-lg border px-3 text-[13px] font-semibold transition",
                 filter === id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -275,7 +307,7 @@ export function ClientsTab() {
               onClick={() => setDupOpen(true)}
               title="Clientes duplicados"
               aria-label="Ver clientes duplicados"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20"
+              className="relative flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20"
             >
               <AlertTriangle className="h-5 w-5" />
               <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-black">
@@ -283,27 +315,21 @@ export function ClientsTab() {
               </span>
             </button>
           )}
-          <Button onClick={openNew} className="h-10 rounded-xl px-5 font-bold">
+          <Button onClick={openNew} className="h-[38px] rounded-[10px] px-4 font-bold">
             <Plus className="mr-2 h-4 w-4" /> Novo cliente
           </Button>
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        <span className="num font-semibold text-foreground">{clients.length}</span> clientes ·{" "}
-        <span className="num">{kpis.newMonth}</span> novos este mês · <span className="num">{kpis.boughtMonth}</span>{" "}
-        compraram este mês · <span className="num">{kpis.inactive}</span> sem pedido há 90 dias
-      </p>
-
       {shown.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-12">
+        <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-12">
           {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+              <tr className="border-b border-border text-left text-xs font-semibold text-muted-foreground">
                 {(
                   [
                     ["name", "Cliente", ""],
@@ -320,7 +346,7 @@ export function ClientsTab() {
                       <button
                         type="button"
                         onClick={() => toggleSort(key)}
-                        className="inline-flex items-center gap-1 uppercase hover:text-foreground"
+                        className="inline-flex items-center gap-1 hover:text-foreground"
                       >
                         {label}
                         {sort.key === key && <span aria-hidden>{sort.dir === 1 ? "▲" : "▼"}</span>}
@@ -328,6 +354,7 @@ export function ClientsTab() {
                     )}
                   </th>
                 ))}
+                <th className="hidden px-4 py-3 lg:table-cell">Situação</th>
                 <th className="px-4 py-3">
                   <span className="sr-only">Ações</span>
                 </th>
@@ -346,6 +373,7 @@ export function ClientsTab() {
                   .map((p) => p[0]?.toUpperCase() ?? "")
                   .join("");
                 const wa = waLink(c.whatsapp);
+                const sit = clientSituation(st.last || undefined, monthStart);
                 return (
                   <tr
                     key={c.id}
@@ -354,7 +382,7 @@ export function ClientsTab() {
                   >
                     <td className="px-4 py-2.5">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
                           {initials}
                         </span>
                         <div className="min-w-0">
@@ -362,6 +390,9 @@ export function ClientsTab() {
                           <p className="num truncate text-xs text-muted-foreground">
                             {maskPhone(c.whatsapp || "") || "—"}
                             {city !== "—" && <span className="xl:hidden"> · {(c as any).city}</span>}
+                          </p>
+                          <p className="mt-0.5 lg:hidden">
+                            <SituationTag s={sit} />
                           </p>
                         </div>
                       </div>
@@ -379,6 +410,9 @@ export function ClientsTab() {
                     >
                       {st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}
                     </td>
+                    <td className="hidden px-4 py-2.5 lg:table-cell">
+                      <SituationTag s={sit} />
+                    </td>
                     <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1">
                         {wa && (
@@ -388,49 +422,52 @@ export function ClientsTab() {
                             rel="noreferrer"
                             aria-label="WhatsApp"
                             title="WhatsApp"
-                            className="grid h-8 w-8 place-items-center rounded-full text-success transition hover:bg-success/10"
+                            className="grid h-8 w-8 place-items-center rounded-[10px] bg-success/15 text-success transition hover:bg-success/25"
                           >
-                            <Phone className="h-4 w-4" />
+                            <MessageCircle className="h-4 w-4" />
                           </a>
                         )}
-                        <Popover>
-                          <PopoverTrigger asChild>
+                        <DropdownMenu modal={false}>
+                          <DropdownMenuTrigger asChild>
                             <button
+                              type="button"
                               aria-label="Mais ações"
-                              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                              className="grid h-8 w-8 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
                             >
-                              <MoreVertical className="h-4 w-4" />
+                              <MoreHorizontal className="h-4 w-4" />
                             </button>
-                          </PopoverTrigger>
-                          <PopoverContent
-                            align="end"
-                            side="left"
-                            className="w-auto rounded-xl border-border bg-popover p-1.5"
-                          >
-                            <div className="flex items-center gap-0.5">
-                              <GoogleContactButton
-                                client={c}
-                                onChanged={() => qc.invalidateQueries({ queryKey: ["clients"] })}
-                              />
-                              <button
-                                onClick={() => openEdit(c)}
-                                className="rounded-lg p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                                aria-label="Editar"
-                                title="Editar"
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button
-                                onClick={() => setToDelete(c)}
-                                className="rounded-lg p-2 text-destructive/80 transition hover:bg-destructive/10 hover:text-destructive"
-                                aria-label="Excluir"
-                                title="Excluir"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </PopoverContent>
-                        </Popover>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-56 rounded-[10px] border-border bg-card p-1.5">
+                            <DropdownMenuItem onClick={() => setHistoryOf(c)} className="gap-2.5 py-2 font-semibold">
+                              <User className="h-4 w-4" /> Ver perfil
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(c)} className="gap-2.5 py-2 font-semibold">
+                              <Pencil className="h-4 w-4" /> Editar cliente
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={!c.googleContactId}
+                              onClick={() =>
+                                c.googleContactId &&
+                                window.open(
+                                  `https://contacts.google.com/person/${encodeURIComponent(c.googleContactId.replace(/^people\//, ""))}`,
+                                  "_blank",
+                                  "noopener,noreferrer",
+                                )
+                              }
+                              className="gap-2.5 py-2 font-semibold"
+                            >
+                              <Contact className="h-4 w-4" />
+                              {c.googleContactId ? "Abrir no Google Contatos" : "Google Contatos: sincronizando"}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => setToDelete(c)}
+                              className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" /> Excluir cliente
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </td>
                   </tr>
