@@ -1,31 +1,44 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { 
-  Heart, LogOut, Package, RefreshCw, ShieldCheck, 
-  ShoppingBag, User, MapPin, CreditCard, UserRound,
-  Settings, ChevronRight, Bell, Clock, Search, MessageCircle
-} from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Heart, LayoutGrid, LogOut, MessageCircle, Package, RefreshCw, ShoppingBag, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
-import { Logo } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Tabs, TabsContent, TabsList, TabsTrigger,
-} from "@/components/ui/tabs";
-import { StatusBadge } from "@/components/admin/DashboardTab";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartCount } from "@/hooks/useCart";
 import {
-  useFavorites, useFavoriteMutations, useMyClient, useMyClientMutations,
-  useMyOrders, useProducts, useSignOut,
+  useFavorites,
+  useFavoriteMutations,
+  useMyClient,
+  useMyClientMutations,
+  useMyOrders,
+  useProducts,
+  useSignOut,
 } from "@/hooks/useDb";
 import { cartStorage } from "@/services/storage";
-import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
+import { STORE_WHATSAPP } from "@/config/store";
+import { brl, digitsOnly, formatDate, maskPhone, waLink } from "@/utils/format";
 import { cartKey, ORDER_STATUS_LABEL, type Order, type Product, type Client } from "@/types";
-import { cn } from "@/lib/utils";
+
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
 type TabValue = "orders" | "favorites" | "profile" | "settings";
+
+/** Cor do ponto de cada situação do pedido. */
+const STATUS_DOT: Record<string, string> = {
+  pending: "bg-amber-500",
+  waiting_client: "bg-amber-500",
+  confirmed: "bg-sky-500",
+  delivering: "bg-violet-500",
+  dispatched: "bg-violet-500",
+  delivered: "bg-emerald-500",
+  cancelled: "bg-rose-500",
+};
+
+const HELP_URL =
+  waLink(STORE_WHATSAPP, "Olá! Preciso de ajuda com a minha conta.") ?? `https://wa.me/${STORE_WHATSAPP}`;
 
 export const Route = createFileRoute("/minha-conta")({
   validateSearch: (s: Record<string, unknown>): { tab?: TabValue } => {
@@ -57,7 +70,9 @@ function MyAccountPage() {
   const { data: products = [] } = useProducts(true);
   const { remove: rmFav } = useFavoriteMutations();
   const signOut = useSignOut();
-  
+  const cartCount = useCartCount();
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
   const [activeTab, setActiveTab] = useState<TabValue>(() => {
     if (typeof window === "undefined") return "orders";
     const p = new URLSearchParams(window.location.search).get("tab");
@@ -67,6 +82,12 @@ function MyAccountPage() {
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
   }, [session, loading, navigate]);
+
+  useEffect(() => {
+    const handler = () => setIsCartOpen(true);
+    window.addEventListener("auravit:open-cart", handler);
+    return () => window.removeEventListener("auravit:open-cart", handler);
+  }, []);
 
   const favProducts = useMemo(
     () => favs.map((f) => products.find((p) => p.id === f.productId)).filter(Boolean) as Product[],
@@ -96,304 +117,285 @@ function MyAccountPage() {
     }
   };
 
-  if (loading || !session) return (
-    <div className="page-aurora flex min-h-screen items-center justify-center">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-    </div>
+  if (loading || !session)
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
+      </div>
+    );
+
+  const fullName = client?.name?.trim() || "Cliente";
+  const email = session.user?.email ?? "";
+  const initials = (client?.name ?? email ?? "A")
+    .split(" ")
+    .map((s) => s[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const openTab = (t: TabValue) => {
+    setActiveTab(t);
+    window.history.replaceState(null, "", `?tab=${t}`);
+  };
+
+  const tabs = [
+    { v: "orders" as const, label: "Meus pedidos", icon: Package, count: orders.length },
+    { v: "favorites" as const, label: "Favoritos", icon: Heart, count: favProducts.length },
+    { v: "profile" as const, label: "Dados pessoais", icon: UserRound, count: undefined },
+  ];
+  const current = activeTab === "favorites" || activeTab === "profile" ? activeTab : "orders";
+  const itemCls = "flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-bold transition";
+  const avatar = (size: string) => (
+    <span className={`grid shrink-0 place-items-center rounded-full bg-primary/10 font-extrabold text-primary ${size}`}>
+      {initials}
+    </span>
   );
 
-  const firstName = client?.name ? client.name.split(" ")[0] : "";
-  const initials = (client?.name ?? session.user?.email ?? "A")
-    .split(" ").map((s) => s[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
-
   return (
-    <div className="page-aurora min-h-screen">
-      {/* Dynamic Header */}
-      <header className="sticky top-3 z-40 w-full px-3 pt-3 sm:px-6">
-        <nav className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 rounded-full border border-border bg-card py-2 pl-3 pr-2 sm:pl-5">
-          <Link to="/" aria-label="Auravit — início" className="min-w-0 shrink">
-            <Logo />
-          </Link>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <span className="hidden h-6 w-px bg-border sm:block" />
-            <Link to="/" className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex">Loja</Link>
-            <Link to="/minha-conta" aria-label="Minha conta" className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-muted text-sm font-medium text-foreground sm:w-auto sm:px-3 text-sm font-medium text-foreground">
-              <UserRound className="h-5 w-5 sm:hidden" />
-              <span className="hidden sm:inline">Minha conta</span>
-            </Link>
-            {isAdmin && (
-              <Link to="/admin" aria-label="Painel administrativo" title="Painel administrativo"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10">
-                <ShieldCheck className="h-5 w-5" />
-              </Link>
-            )}
-            <button onClick={handleSignOut} aria-label="Sair" title="Sair"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-destructive">
-              <LogOut className="h-5 w-5" />
-            </button>
-            <span className="hidden h-6 w-px bg-border sm:block" />
-            <Link to="/"
-              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-95 active:scale-[0.97] sm:px-5">
-              <ShoppingBag className="h-4 w-4" />
-              <span className="hidden min-[400px]:inline">Carrinho</span>
-            </Link>
-          </div>
-        </nav>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Hero */}
-        <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-primary/80 p-6 text-primary-foreground sm:p-8">
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:14px_14px] [mask-image:linear-gradient(90deg,black,transparent_40%,transparent_60%,black)]" />
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-card text-primary">
-                <span className="font-display text-3xl font-bold">{initials}</span>
-              </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-14 pt-5 sm:px-6 sm:pt-7">
+        {/* Celular: nome, Painel e Sair numa linha */}
+        <div className="mb-4 flex items-center gap-3 md:hidden">
+          {avatar("h-10 w-10 text-sm")}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-extrabold text-foreground">{fullName}</p>
+            <p className="truncate text-[12.5px] font-semibold text-muted-foreground">{email}</p>
+          </div>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              aria-label="Painel"
+              className="grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-card text-muted-foreground"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            aria-label="Sair"
+            className="grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-card text-muted-foreground"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid items-start gap-4 md:grid-cols-[240px_minmax(0,1fr)] md:gap-7">
+          <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 md:block md:p-2.5">
+            <div className="mb-2 hidden items-center gap-2.5 border-b border-border px-2 pb-3.5 pt-2 md:flex">
+              {avatar("h-[38px] w-[38px] text-sm")}
               <div className="min-w-0">
-                <h1 className="truncate font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                  Olá, {firstName || "Cliente"}
-                </h1>
-                <p className="truncate text-sm text-primary-foreground/85">{session.user?.email}</p>
+                <p className="truncate text-sm font-extrabold text-foreground">{fullName}</p>
+                <p className="truncate text-xs font-semibold text-muted-foreground">{email}</p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { label: "Pedidos", value: orders.length, icon: <Package className="h-5 w-5" /> },
-                { label: favProducts.length === 1 ? "Favorito" : "Favoritos", value: favProducts.length, icon: <Heart className="h-5 w-5" /> },
-              ].map((s) => (
-                <div key={s.label} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 text-foreground sm:min-w-44">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">{s.icon}</span>
-                  <div>
-                    <p className="font-display text-xl font-bold tabular-nums">{s.value}</p>
-                    <p className="text-xs text-muted-foreground">{s.label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <div className="grid grid-cols-1 gap-6">
-          <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-            {([
-              { v: "orders", label: "Meus pedidos", icon: <Package className="h-4 w-4" /> },
-              { v: "favorites", label: "Favoritos", icon: <Heart className="h-4 w-4" /> },
-              { v: "profile", label: "Dados pessoais", icon: <UserRound className="h-4 w-4" /> },
-            ] as const).map((t) => (
-              <button
-                key={t.v}
-                type="button"
-                onClick={() => { setActiveTab(t.v as TabValue); window.history.replaceState(null, "", `?tab=${t.v}`); }}
-                className={`flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${activeTab === t.v ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/70"}`}
+            {tabs.map((t) => {
+              const on = current === t.v;
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.v}
+                  type="button"
+                  onClick={() => openTab(t.v)}
+                  aria-current={on ? "page" : undefined}
+                  className={`${itemCls} shrink-0 whitespace-nowrap max-md:h-9 max-md:w-auto ${
+                    on ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  {t.label}
+                  {t.count !== undefined && (
+                    <span className="ml-1 text-xs font-bold tabular-nums text-muted-foreground md:ml-auto">
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            <div className="hidden md:block">
+              <div className="my-2 border-t border-border" />
+              <a
+                href={HELP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${itemCls} text-emerald-600 hover:bg-emerald-50`}
               >
-                {t.icon} {t.label}
+                <MessageCircle className="h-[18px] w-[18px]" /> Ajuda no WhatsApp
+              </a>
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className={`${itemCls} text-muted-foreground hover:bg-secondary hover:text-foreground`}
+                >
+                  <LayoutGrid className="h-[18px] w-[18px]" /> Painel
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className={`${itemCls} text-muted-foreground hover:bg-secondary hover:text-destructive`}
+              >
+                <LogOut className="h-[18px] w-[18px]" /> Sair
               </button>
-            ))}
+            </div>
           </nav>
 
-          <div className="min-w-0 rounded-3xl border border-border bg-card p-5 sm:p-8">
-            <Tabs value={activeTab} className="w-full">
-              {/* ORDERS CONTENT */}
-              <TabsContent value="orders" className="mt-0 space-y-6 focus-visible:outline-none">
-                <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
-                  <div>
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Pedidos recentes</h2>
-                    <p className="text-sm text-muted-foreground">Acompanhe o status e histórico de suas compras.</p>
-                  </div>
-                  <div className="glass-surface flex items-center gap-2 rounded-full px-3 py-1.5">
-                    <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="text-xs font-medium text-muted-foreground">Últimos 12 meses</span>
-                  </div>
-                </header>
-
+          <section className="min-w-0">
+            {current === "orders" && (
+              <>
+                <h2 className="mb-3.5 text-lg font-extrabold text-foreground">Meus pedidos</h2>
                 {orders.length === 0 ? (
-                  <div className="glass-surface flex flex-col items-center justify-center rounded-3xl py-20">
-                    <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5">
-                      <ShoppingBag className="h-10 w-10 text-muted-foreground" />
-                    </div>
-                    <h3 className="text-lg font-bold text-foreground">Nenhum pedido ainda</h3>
-                    <p className="text-sm text-muted-foreground mt-1 mb-8">Comece a explorar nosso catálogo exclusivo.</p>
-                    <Link to="/">
-                      <Button className="h-12 rounded-full bg-primary px-8 font-bold shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] transition-all hover:scale-[1.03] active:scale-95">
-                        Ir para o Catálogo
-                      </Button>
-                    </Link>
-                  </div>
+                  <EmptyBox
+                    icon={ShoppingBag}
+                    title="Nenhum pedido ainda"
+                    text="Quando você comprar, seus pedidos aparecem aqui."
+                  />
                 ) : (
-                  <div className="grid gap-4">
+                  <div className="space-y-2.5">
                     {orders.map((o) => (
                       <OrderCard key={o.id} order={o} onRepeat={() => repeatOrder(o)} />
                     ))}
                   </div>
                 )}
-              </TabsContent>
+              </>
+            )}
 
-              {/* FAVORITES CONTENT */}
-              <TabsContent value="favorites" className="mt-0 space-y-6 focus-visible:outline-none">
-                 <header className="mb-2">
-                  <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Meus Favoritos</h2>
-                  <p className="text-sm text-muted-foreground">Produtos que você salvou para comprar depois.</p>
-                </header>
-
+            {current === "favorites" && (
+              <>
+                <h2 className="mb-3.5 text-lg font-extrabold text-foreground">Favoritos</h2>
                 {favProducts.length === 0 ? (
-                  <div className="glass-surface flex flex-col items-center justify-center rounded-3xl py-20">
-                    <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5">
-                      <Heart className="h-10 w-10 text-muted-foreground" />
-                    </div>
-                    <h3 className="text-lg font-bold text-foreground">Lista vazia</h3>
-                    <p className="text-sm text-muted-foreground mt-1 mb-8">Marque com um coração seus itens favoritos no catálogo.</p>
-                    <Link to="/">
-                      <Button variant="outline" className="h-12 rounded-full border-white/70 bg-card/60 px-8 font-bold backdrop-blur hover:bg-card">
-                        Explorar Produtos
-                      </Button>
-                    </Link>
-                  </div>
+                  <EmptyBox
+                    icon={Heart}
+                    title="Nenhum favorito ainda"
+                    text="Toque no coração de um produto da loja para guardar aqui."
+                  />
                 ) : (
-                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {favProducts.map((p) => (
                       <FavoriteCard key={p.id} product={p} onRemove={() => rmFav.mutate(p.id)} />
                     ))}
                   </div>
                 )}
-              </TabsContent>
+              </>
+            )}
 
-              {/* PROFILE CONTENT */}
-              <TabsContent value="profile" className="mt-0 space-y-6 focus-visible:outline-none">
-                <header className="mb-2">
-                  <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Minhas Informações</h2>
-                  <p className="text-sm text-muted-foreground">Gerencie seus dados de contato e endereço de entrega.</p>
-                </header>
-
-                <div className="glass-strong rounded-3xl p-8">
+            {current === "profile" && (
+              <>
+                <h2 className="mb-3.5 text-lg font-extrabold text-foreground">Dados pessoais</h2>
+                <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
                   <ProfileForm
                     key={client?.id ?? "loading"}
                     initialData={client ?? {}}
-                    email={session.user?.email ?? ""}
+                    email={email}
                     onSave={async (clientData) => {
                       await updateClient.mutateAsync(clientData);
                       toast.success("Seus dados foram atualizados com sucesso!");
                     }}
                   />
                 </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-        </div>
+              </>
+            )}
 
-        <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-success text-primary-foreground">
-              <MessageCircle className="h-6 w-6" />
-            </span>
-            <div>
-              <h3 className="font-display text-base font-bold text-foreground">Precisa de ajuda?</h3>
-              <p className="text-sm text-muted-foreground">Fale com a nossa equipe pelo WhatsApp.</p>
-            </div>
-          </div>
-          <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary/10" onClick={() => window.open("https://wa.me/5522988367127", "_blank")}>
-            Conversar no WhatsApp
-          </Button>
-        </section>
+            {/* Celular: ajuda no fim */}
+            <a
+              href={HELP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-sm font-bold text-foreground md:hidden"
+            >
+              <MessageCircle className="h-[18px] w-[18px] text-emerald-600" />
+              <span className="flex-1">Precisa de ajuda?</span>
+              <span className="text-[13px] text-emerald-600">Conversar no WhatsApp</span>
+            </a>
+          </section>
+        </div>
       </main>
+
+      <SiteFooter />
+
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
 
-function NavButton({ active, onClick, icon, label, count }: { 
-  active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number;
-}) {
+function EmptyBox({ icon: Icon, title, text }: { icon: React.ElementType; title: string; text: string }) {
   return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all group",
-        active 
-          ? "bg-primary text-primary-foreground shadow-[0_14px_28px_-16px_rgba(8,112,201,0.95)]" 
-          : "text-muted-foreground hover:bg-card/70 hover:text-foreground"
-      )}
-    >
-      <div className="flex items-center gap-3">
-        <span className={cn("transition-colors", active ? "text-white" : "text-muted-foreground group-hover:text-primary")}>
-          {icon}
-        </span>
-        {label}
-      </div>
-      {count !== undefined && (
-        <span className={cn(
-          "flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums",
-          active ? "bg-card/20 text-white" : "bg-secondary text-muted-foreground"
-        )}>
-          {count}
-        </span>
-      )}
-    </button>
+    <div className="rounded-xl border border-border bg-card px-6 py-10 text-center">
+      <span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-secondary text-muted-foreground">
+        <Icon className="h-5 w-5" />
+      </span>
+      <p className="mt-3 text-[15px] font-extrabold text-foreground">{title}</p>
+      <p className="mt-1 text-[13.5px] text-muted-foreground">{text}</p>
+      <Link
+        to="/"
+        className="mt-5 inline-flex h-10 items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
+      >
+        Ver produtos
+      </Link>
+    </div>
   );
 }
 
 function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) {
   const [expanded, setExpanded] = useState(false);
+  const summary = order.items
+    .map(
+      (it) =>
+        `${it.quantity}× ${it.name}${it.variant === "box" ? " · Caixa" : it.variant === "unit" ? " · Ampola" : ""}`,
+    )
+    .join(", ");
 
   return (
-    <div className="group glass-surface glass-hover overflow-hidden rounded-3xl">
-      <div className="p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-secondary flex items-center justify-center border border-border/40 group-hover:bg-primary/5 transition-colors">
-              <Package className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-sm font-bold text-foreground">Pedido #{order.id.slice(0, 8).toUpperCase()}</span>
-                <StatusBadge status={order.status} />
-              </div>
-              <p className="text-xs text-muted-foreground font-medium">{formatDate(order.createdAt)}</p>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">Total</p>
-            <p className="text-lg font-bold text-foreground num">{brl(order.total)}</p>
-          </div>
-        </div>
+    <div className="rounded-xl border border-border bg-card">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 px-4 pt-3.5">
+        <span className="text-sm font-extrabold text-foreground">Pedido #{order.id.slice(0, 8).toUpperCase()}</span>
+        <span className="text-[12.5px] font-semibold text-muted-foreground">{formatDate(order.createdAt)}</span>
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-foreground">
+          <span className={`h-2 w-2 rounded-full ${STATUS_DOT[order.status] ?? "bg-muted-foreground"}`} />
+          {ORDER_STATUS_LABEL[order.status] ?? order.status}
+        </span>
+        <span className="ml-auto text-[15px] font-extrabold tabular-nums text-foreground">{brl(order.total)}</span>
+      </div>
+      <p className="line-clamp-2 px-4 pb-3 pt-1.5 text-[13.5px] font-semibold text-muted-foreground">{summary}</p>
 
-        <div className="space-y-3">
-          {order.items.slice(0, expanded ? undefined : 2).map((it, i) => (
-            <div key={i} className="flex items-center justify-between text-sm py-1 border-b border-border last:border-0">
-              <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-secondary text-[10px] font-bold text-muted-foreground">
-                  {it.quantity}x
-                </span>
-                <span className="font-medium text-foreground truncate max-w-[200px] sm:max-w-md">{it.name}</span>
-              </div>
-              <span className="font-bold text-foreground tabular-nums">{brl(Number(it.lineTotal ?? it.price * it.quantity))}</span>
+      {expanded && (
+        <div className="mx-4 mb-3 divide-y divide-border rounded-[10px] border border-border">
+          {order.items.map((it, i) => (
+            <div key={i} className="flex items-center justify-between gap-3 px-3 py-2 text-[13.5px]">
+              <span className="min-w-0 truncate font-semibold text-foreground">
+                {it.quantity}× {it.name}
+              </span>
+              <span className="shrink-0 font-bold tabular-nums text-foreground">
+                {brl(Number(it.lineTotal ?? it.price * it.quantity))}
+              </span>
             </div>
           ))}
         </div>
+      )}
 
-        {order.items.length > 2 && (
-          <button 
-            onClick={() => setExpanded(!expanded)}
-            className="mt-4 text-xs font-bold text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
-          >
-            {expanded ? "Ver menos" : `Ver mais ${order.items.length - 2} itens`}
-            <ChevronRight className={cn("h-3 w-3 transition-transform", expanded && "rotate-90")} />
-          </button>
-        )}
-
-        <div className="mt-6 pt-6 border-t border-border flex items-center justify-between gap-4">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={onRepeat}
-            className="h-10 rounded-full border-white/70 bg-card/60 px-4 text-xs font-bold backdrop-blur transition-all hover:bg-card active:scale-95"
-          >
-            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Repetir Pedido
-          </Button>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
-             <Bell className="h-3.5 w-3.5" />
-             Status: {ORDER_STATUS_LABEL[order.status] ?? order.status}
-          </div>
-        </div>
+      <div className="flex items-center gap-2 border-t border-border px-4 py-2.5">
+        <button
+          type="button"
+          onClick={onRepeat}
+          className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] border border-border bg-card px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary"
+        >
+          <RefreshCw className="h-[15px] w-[15px]" /> Repetir pedido
+        </button>
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="ml-auto text-[13px] font-bold text-primary hover:opacity-75"
+        >
+          {expanded ? "Ocultar itens" : "Ver itens"}
+        </button>
       </div>
     </div>
   );
@@ -401,42 +403,37 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
 
 function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () => void }) {
   return (
-    <div className="group glass-surface glass-hover overflow-hidden rounded-3xl">
-      <div className="aspect-[4/3] overflow-hidden relative">
-        <img 
-          src={product.image} 
-          alt={product.name} 
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
-        />
-        <div className="absolute top-3 right-3">
-          <button 
-            onClick={onRemove}
-            className="h-8 w-8 rounded-full bg-card/90 backdrop-blur shadow-sm flex items-center justify-center text-rose-500 hover:bg-rose-500 hover:text-white transition-all active:scale-90"
-          >
-            <Heart className="h-4 w-4 fill-current" />
-          </button>
+    <div className="relative overflow-hidden rounded-xl border border-border bg-card">
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label="Remover dos favoritos"
+        className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/90 text-rose-500 shadow-sm transition hover:bg-card"
+      >
+        <Heart className="h-4 w-4 fill-current" />
+      </button>
+      <Link to="/produto/$id" params={{ id: product.id }} className="block">
+        <div className="aspect-square border-b border-border">
+          <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain p-3" />
         </div>
-      </div>
-      <div className="p-5">
-        <h3 className="text-sm font-bold text-foreground truncate mb-1">{product.name}</h3>
-        <p className="text-xs text-muted-foreground line-clamp-1 mb-4">{product.description}</p>
-        <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-primary tabular-nums">{brl(product.price)}</span>
-          <Link to="/">
-            <Button size="sm" variant="ghost" className="h-8 rounded-lg text-xs font-bold hover:text-primary hover:bg-primary/5">
-              Ver Detalhes
-            </Button>
-          </Link>
+        <div className="p-3">
+          <p className="line-clamp-2 text-sm font-extrabold leading-tight text-foreground">{product.name}</p>
+          <p className="mt-1.5 text-[13px] font-bold tabular-nums text-muted-foreground">
+            {product.available ? brl(product.price) : "Indisponível"}
+          </p>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }
 
 function ProfileForm({
-  initialData, email, onSave,
+  initialData,
+  email,
+  onSave,
 }: {
-  initialData: Partial<Client>; email: string;
+  initialData: Partial<Client>;
+  email: string;
   onSave: (clientData: Partial<Client>) => Promise<void>;
 }) {
   const [formData, setFormData] = useState<Partial<Client>>(initialData);
@@ -456,23 +453,27 @@ function ProfileForm({
       return;
     }
     setBusy(true);
-    try { await onSave({ ...formData, name: cleanName, whatsapp: digits }); } 
-    catch { toast.error("Erro ao salvar dados."); }
-    finally { setBusy(false); }
+    try {
+      await onSave({ ...formData, name: cleanName, whatsapp: digits });
+    } catch {
+      toast.error("Erro ao salvar dados.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const update = (field: keyof Client, val: any) => {
-    setFormData(p => ({ ...p, [field]: val }));
-    
+    setFormData((p) => ({ ...p, [field]: val }));
+
     // Auto-fetch address when CEP is 8 digits
     if (field === "cep") {
       const digits = digitsOnly(val);
       if (digits.length === 8) {
         fetch(`https://viacep.com.br/ws/${digits}/json/`)
-          .then(res => res.json())
-          .then(data => {
+          .then((res) => res.json())
+          .then((data) => {
             if (!data.erro) {
-              setFormData(p => ({
+              setFormData((p) => ({
                 ...p,
                 street: data.logradouro,
                 neighborhood: data.bairro,
@@ -486,69 +487,121 @@ function ProfileForm({
     }
   };
 
+  const labelCls = "mb-1.5 block text-[13px] font-bold text-muted-foreground";
+  const inputCls =
+    "h-11 rounded-[10px] border-border bg-card text-[15px] shadow-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
+
   return (
-    <form onSubmit={submit} className="space-y-8">
-      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Conta de Acesso</Label>
-          <div className="mt-2 flex items-center gap-3 rounded-2xl border border-white/70 bg-card/50 p-4">
-            <UserRound className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm font-medium text-muted-foreground">{email}</span>
-            <span className="ml-auto text-[10px] font-bold text-muted-foreground uppercase tracking-tight">Email de Login</span>
-          </div>
-        </div>
-
-        <div>
-          <Label htmlFor="pf-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Nome Completo</Label>
-          <Input id="pf-name" value={formData.name || ""} onChange={(e) => update("name", e.target.value)} className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" placeholder="Como você quer ser chamado?" />
-        </div>
-
-        <div>
-          <Label htmlFor="pf-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">WhatsApp</Label>
-          <Input id="pf-phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" />
-        </div>
-
-        <div>
-          <Label htmlFor="pf-cpf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">CPF</Label>
-          <Input id="pf-cpf" value={formData.cpf || ""} onChange={(e) => update("cpf", e.target.value)} placeholder="000.000.000-00" className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" />
-        </div>
-
-        <div>
-          <Label htmlFor="pf-cep" className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">CEP</Label>
-          <Input id="pf-cep" value={formData.cep || ""} onChange={(e) => update("cep", e.target.value)} placeholder="00000-000" className="mt-2 h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card focus:ring-primary/20" />
-        </div>
-
-        <div className="sm:col-span-2 space-y-4">
-           <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground/70">Endereço de Entrega</Label>
-           <div className="grid gap-4 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <Input value={formData.street || ""} onChange={(e) => update("street", e.target.value)} placeholder="Rua / Avenida" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
-              </div>
-              <div>
-                <Input value={formData.number || ""} onChange={(e) => update("number", e.target.value)} placeholder="Número" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
-              </div>
-              <div>
-                <Input value={formData.neighborhood || ""} onChange={(e) => update("neighborhood", e.target.value)} placeholder="Bairro" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
-              </div>
-              <div>
-                <Input value={formData.city || ""} onChange={(e) => update("city", e.target.value)} placeholder="Cidade" className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
-              </div>
-              <div>
-                <Input value={formData.state || ""} onChange={(e) => update("state", e.target.value)} placeholder="Estado (UF)" maxLength={2} className="h-11 rounded-xl border-white/70 bg-card/60 focus:bg-card" />
-              </div>
-           </div>
+    <form onSubmit={submit} className="space-y-5">
+      <div>
+        <p className={labelCls}>E-mail de acesso</p>
+        <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-border bg-secondary px-3 text-sm font-semibold text-muted-foreground">
+          <UserRound className="h-4 w-4 shrink-0" />
+          <span className="truncate">{email}</span>
         </div>
       </div>
 
-      <div className="pt-4">
-        <Button 
-          type="submit" 
-          disabled={busy} 
-          className="h-12 w-full min-w-[200px] rounded-full bg-primary font-bold text-primary-foreground shadow-[0_16px_34px_-18px_rgba(8,112,201,0.95)] transition-all hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
-        >
-          {busy ? "Salvando..." : "Salvar Alterações"}
-        </Button>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="pf-name" className={labelCls}>
+            Nome completo
+          </Label>
+          <Input
+            id="pf-name"
+            value={formData.name || ""}
+            onChange={(e) => update("name", e.target.value)}
+            className={inputCls}
+            placeholder="Como você quer ser chamado?"
+          />
+        </div>
+        <div>
+          <Label htmlFor="pf-phone" className={labelCls}>
+            WhatsApp
+          </Label>
+          <Input
+            id="pf-phone"
+            value={phone}
+            onChange={(e) => setPhone(maskPhone(e.target.value))}
+            placeholder="(00) 00000-0000"
+            inputMode="tel"
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <Label htmlFor="pf-cpf" className={labelCls}>
+            CPF
+          </Label>
+          <Input
+            id="pf-cpf"
+            value={formData.cpf || ""}
+            onChange={(e) => update("cpf", e.target.value)}
+            placeholder="000.000.000-00"
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <Label htmlFor="pf-cep" className={labelCls}>
+            CEP
+          </Label>
+          <Input
+            id="pf-cep"
+            value={formData.cep || ""}
+            onChange={(e) => update("cep", e.target.value)}
+            placeholder="00000-000"
+            className={inputCls}
+          />
+        </div>
       </div>
+
+      <div>
+        <p className={labelCls}>Endereço de entrega</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Input
+            aria-label="Rua"
+            value={formData.street || ""}
+            onChange={(e) => update("street", e.target.value)}
+            placeholder="Rua / Avenida"
+            className={`${inputCls} sm:col-span-2`}
+          />
+          <Input
+            aria-label="Número"
+            value={formData.number || ""}
+            onChange={(e) => update("number", e.target.value)}
+            placeholder="Número"
+            className={inputCls}
+          />
+          <Input
+            aria-label="Bairro"
+            value={formData.neighborhood || ""}
+            onChange={(e) => update("neighborhood", e.target.value)}
+            placeholder="Bairro"
+            className={inputCls}
+          />
+          <Input
+            aria-label="Cidade"
+            value={formData.city || ""}
+            onChange={(e) => update("city", e.target.value)}
+            placeholder="Cidade"
+            className={inputCls}
+          />
+          <Input
+            aria-label="Estado"
+            value={formData.state || ""}
+            onChange={(e) => update("state", e.target.value)}
+            placeholder="Estado (UF)"
+            maxLength={2}
+            className={inputCls}
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={busy}
+        className="inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-primary px-6 text-[15px] font-bold text-primary-foreground transition hover:opacity-95 disabled:opacity-60 sm:w-auto"
+      >
+        {busy ? "Salvando..." : "Salvar alterações"}
+      </button>
     </form>
   );
 }
