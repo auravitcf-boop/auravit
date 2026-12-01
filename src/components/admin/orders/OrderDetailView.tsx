@@ -99,14 +99,20 @@ export function OrderDetailView({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       // Se uma janela (editar, QR Pix, rastreio) estiver aberta, o Esc fecha só ela.
-      if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return;
+      if (
+        document.querySelector(
+          '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"]',
+        )
+      )
+        return;
       onClose();
     };
-    window.addEventListener("keydown", onKey);
+    // captura: roda antes do menu "⋯" se fechar, para o Esc fechar só o menu
+    window.addEventListener("keydown", onKey, true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       document.body.style.overflow = prev;
     };
   }, [onClose]);
