@@ -305,7 +305,7 @@ function AdminRail({ tab, setTab, onLogout }: { tab: Tab; setTab: (t: Tab) => vo
   return (
     <nav
       aria-label="Menu do painel"
-      className="fixed bottom-3 left-3 top-3 z-40 hidden w-16 flex-col items-center rounded-2xl border border-border bg-card px-2 py-3 md:flex"
+      className="fixed bottom-3 left-3 top-3 z-40 hidden w-16 flex-col items-center rounded-2xl border border-border bg-[#161b21] px-2 py-3 md:flex"
     >
       <div className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
         {NAV.map((item) => icon(item.label, tab === item.id, item.icon, { onClick: () => setTab(item.id) }))}
@@ -349,7 +349,7 @@ function AdminTabBar({
         <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)}>
           <div className="absolute inset-0 bg-black/55" />
           <div
-            className="absolute bottom-[84px] left-3 right-3 rounded-2xl border border-border bg-card p-2 shadow-2xl"
+            className="absolute bottom-[84px] left-3 right-3 rounded-2xl border border-border bg-[#161b21] p-2 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {rest.map((n) => (
@@ -387,7 +387,7 @@ function AdminTabBar({
 
       <nav
         aria-label="Menu do painel"
-        className="fixed bottom-3 left-3 right-3 z-40 flex h-[62px] items-center justify-around rounded-2xl border border-border bg-card shadow-2xl"
+        className="fixed bottom-3 left-3 right-3 z-40 flex h-[62px] items-center justify-around rounded-2xl border border-border bg-[#161b21] shadow-2xl"
       >
         {main.map((n) => (
           <button
