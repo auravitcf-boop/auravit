@@ -255,7 +255,7 @@ export function OrderDetailView({
   const contact = [o.clientPhone ? maskPhone(o.clientPhone) : null, o.deliveryCity || null].filter(Boolean).join(" · ");
   const orderLabel = `Pedido ${orderCode(o)} · ${orderDisplayName(o)}`;
   const actBtn =
-    "inline-flex h-[38px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[10px] border border-border bg-secondary/60 px-3 text-sm font-bold text-foreground transition hover:bg-secondary disabled:opacity-40";
+    "inline-flex h-[38px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border bg-secondary/60 px-2 text-[13px] font-bold text-foreground transition hover:bg-secondary disabled:opacity-40";
   const blk = "border-b border-border/60 py-4 last:border-b-0";
   const blkTitle = "mb-2.5 text-xs font-bold text-muted-foreground";
   const linkBtn = "shrink-0 text-[13px] font-bold text-primary transition hover:opacity-75 disabled:opacity-50";
@@ -354,13 +354,13 @@ export function OrderDetailView({
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         {wa ? (
           <a
             href={wa}
             target="_blank"
             rel="noreferrer"
-            className={cn(actBtn, "border-transparent bg-success/15 text-success hover:bg-success/25")}
+            className={cn(actBtn, "border-transparent bg-success/15 text-success hover:bg-success/25 sm:flex-[1.3]")}
           >
             <MessageCircle className="h-4 w-4 shrink-0" /> <span className="truncate">WhatsApp</span>
           </a>
