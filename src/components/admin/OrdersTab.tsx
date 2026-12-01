@@ -1677,7 +1677,7 @@ function OrderFormDialog({
         onInteractOutside={(e) => {
           if (quickEdit) e.preventDefault();
         }}
-        className="admin-shell-content bg-[#12161b] border border-border rounded-none sm:rounded-[14px] shadow-2xl max-w-[1240px] p-0 overflow-hidden w-screen sm:w-[94vw] h-[100svh] sm:h-[94svh] [&>button:last-child]:right-4 [&>button:last-child]:top-3.5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-[38px] [&>button:last-child]:w-[38px] [&>button:last-child]:place-items-center [&>button:last-child]:rounded-[10px] [&>button:last-child]:border [&>button:last-child]:border-border [&>button:last-child]:bg-secondary/50"
+        className="admin-shell-content bg-[#12161b] border border-border rounded-none sm:rounded-[14px] shadow-2xl max-w-[1240px] p-0 overflow-hidden w-screen sm:w-[94vw] h-[100dvh] max-h-[100dvh] sm:h-[94svh] [&>button:last-child]:right-4 [&>button:last-child]:top-3.5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-[38px] [&>button:last-child]:w-[38px] [&>button:last-child]:place-items-center [&>button:last-child]:rounded-[10px] [&>button:last-child]:border [&>button:last-child]:border-border [&>button:last-child]:bg-secondary/50"
       >
         <ClientEditDialog
           open={!!quickEdit}
