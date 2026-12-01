@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   ChevronDown,
+  ChevronLeft,
   Loader2,
   Lock,
   MessageCircle,
@@ -662,13 +663,13 @@ function CheckoutPage() {
   if (lines.length === 0) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
-        <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/8 text-primary">
+        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <ShoppingBag className="h-6 w-6" />
           </div>
           <p className="font-display text-lg font-bold text-foreground">Seu carrinho está vazio</p>
           <p className="mt-2 text-sm text-muted-foreground">Adicione produtos para continuar com o pedido.</p>
-          <Button asChild className="mt-6 h-12 w-full rounded-full font-semibold">
+          <Button asChild className="mt-6 h-11 w-full rounded-[10px] font-bold">
             <Link to="/">Ver catálogo</Link>
           </Button>
         </div>
@@ -783,7 +784,7 @@ function CheckoutPage() {
     !session && !authLoading ? (
       <Button
         onClick={() => navigate({ to: "/auth" })}
-        className="h-[52px] w-full rounded-full text-[15px] font-extrabold shadow-none"
+        className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
       >
         Entrar para finalizar
       </Button>
@@ -791,7 +792,7 @@ function CheckoutPage() {
       <Button
         onClick={submit}
         disabled={busy}
-        className="h-[52px] w-full rounded-full bg-emerald-600 text-[15px] font-extrabold text-white shadow-none hover:bg-emerald-700"
+        className="h-12 w-full rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white shadow-none hover:bg-emerald-700"
       >
         {busy ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -806,9 +807,17 @@ function CheckoutPage() {
     <div className="min-h-screen bg-background font-sans text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-4 sm:h-16 sm:px-7">
-          <Link to="/" aria-label="Voltar à loja">
-            <Logo tagline={false} />
-          </Link>
+          <div className="flex items-center gap-5">
+            <Link to="/" aria-label="Auravit — loja">
+              <Logo tagline={false} />
+            </Link>
+            <Link
+              to="/"
+              className="hidden items-center gap-1 text-[13px] font-bold text-muted-foreground transition hover:text-foreground sm:inline-flex"
+            >
+              <ChevronLeft className="h-4 w-4" /> Voltar à loja
+            </Link>
+          </div>
           <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground">
             <Lock className="h-3.5 w-3.5" /> Compra segura
           </span>
@@ -842,7 +851,6 @@ function CheckoutPage() {
         <main className="min-w-0">
           <div className="hidden px-4 sm:block sm:px-0">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">Finalizar pedido</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Confira seus dados e escolha como receber e pagar.</p>
           </div>
 
           <div className="mt-2 space-y-2 sm:mt-5 sm:space-y-3.5">
@@ -1084,7 +1092,7 @@ function CheckoutPage() {
                   />
                 )}
                 {motoboyAvailable && (
-                  <div className="overflow-hidden rounded-[14px] border border-border">
+                  <div className="overflow-hidden rounded-[10px] border border-border">
                     <RadioRow
                       selected={shippingMethod === "motoboy"}
                       onSelect={() => {
@@ -1102,7 +1110,7 @@ function CheckoutPage() {
 
             {/* ---------- Pagamento ---------- */}
             <Block n={3} title="Pagamento">
-              <div className="overflow-hidden rounded-[14px] border border-border">
+              <div className="overflow-hidden rounded-[10px] border border-border">
                 <RadioRow
                   selected={paymentMethod === "pix"}
                   onSelect={() => setPaymentMethod("pix")}
@@ -1150,12 +1158,12 @@ function CheckoutPage() {
           <div className="space-y-3 px-4 sm:px-0">
             <ErrorBanner show={!!submitError} message={submitError ?? ""} />
             {pendingWaUrl && (
-              <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
+              <div className="mt-5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
                 <p className="font-semibold">Pedido criado com sucesso!</p>
                 <p className="mt-1">O navegador bloqueou a abertura automática do WhatsApp.</p>
                 <Button
                   asChild
-                  className="mt-3 h-10 w-full rounded-full bg-emerald-600 text-[13px] font-bold text-white hover:bg-emerald-700"
+                  className="mt-3 h-10 w-full rounded-[10px] bg-emerald-600 text-[13px] font-bold text-white hover:bg-emerald-700"
                 >
                   <a href={pendingWaUrl} target="_blank" rel="noreferrer" onClick={() => cartStorage.set({})}>
                     <MessageCircle className="mr-2 h-4 w-4" /> Abrir WhatsApp
@@ -1163,22 +1171,22 @@ function CheckoutPage() {
                 </Button>
               </div>
             )}
-            <div className="hidden space-y-3 pt-5 lg:block">
-              {finishButton}
-              <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
-                <Lock className="h-3 w-3" /> Você confirma tudo com nosso time antes de pagar.
-              </p>
-            </div>
           </div>
         </main>
 
         {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 rounded-[18px] border border-border bg-card p-[22px] lg:block">
+        <aside className="sticky top-6 hidden space-y-4 rounded-xl border border-border bg-card p-5 lg:block">
           <h2 className="text-[15px] font-extrabold text-foreground">Resumo do pedido</h2>
           {productList}
           <div className="border-t border-border" />
           {couponBox}
           {totals}
+          <div className="space-y-2 pt-1">
+            {finishButton}
+            <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
+              <Lock className="h-3 w-3" /> Você confirma tudo com nosso time antes de pagar.
+            </p>
+          </div>
         </aside>
       </div>
 
@@ -1197,9 +1205,9 @@ function CheckoutPage() {
 /** Bloco numerado da página (Contato, Entrega, Pagamento). */
 function Block({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="border-y border-border bg-card sm:rounded-[18px] sm:border">
+    <section className="border-y border-border bg-card sm:rounded-xl sm:border">
       <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
+        <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-primary/10 text-[12px] font-extrabold text-primary">
           {n}
         </span>
         <h2 className="text-base font-extrabold text-foreground">{title}</h2>
@@ -1256,7 +1264,7 @@ function RadioRow({
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-12 rounded-xl border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-primary/15 ${
+  `h-11 rounded-[10px] border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-primary/15 ${
     invalid ? "border-destructive focus-visible:ring-destructive/15" : "border-border focus:border-primary"
   }`;
 
@@ -1265,7 +1273,7 @@ function ErrorBanner({ show, message }: { show: boolean; message: string }) {
   return (
     <div
       role="alert"
-      className="mt-5 flex items-start gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive animate-in fade-in duration-200"
+      className="mt-5 flex items-start gap-2.5 rounded-[10px] border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive animate-in fade-in duration-200"
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
@@ -1338,7 +1346,7 @@ function PickupList({
 }) {
   const points = search?.kind === "ok" ? search.pontos.slice(0, 10) : [];
   const [more, setMore] = useState(() => points.findIndex((p) => p.id === selectedId) >= 5);
-  const box = "rounded-[14px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
+  const box = "rounded-[10px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
   if (!cepOk) return <p className={box}>Preencha o CEP para ver os pontos perto de você.</p>;
   if (!points.length && (loading || !search))
     return (
@@ -1367,7 +1375,7 @@ function PickupList({
       <div
         role="radiogroup"
         aria-label="Pontos de retirada"
-        className="overflow-hidden rounded-[14px] border border-border"
+        className="overflow-hidden rounded-[10px] border border-border"
       >
         {shown.map((p) => {
           const on = p.id === selectedId;
@@ -1437,15 +1445,15 @@ function ChoiceCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`relative grid content-start gap-2.5 rounded-2xl border-[1.5px] bg-card p-[18px] text-left transition-[border-color,box-shadow] ${
-        selected ? "border-primary shadow-[0_0_0_3px_rgba(8,112,201,0.12)]" : "border-border hover:border-foreground/20"
+      className={`relative grid content-start gap-2.5 rounded-[10px] border bg-card p-4 text-left transition-[border-color,box-shadow] ${
+        selected ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/20"
       }`}
     >
       <span
-        className={`absolute right-[18px] top-[18px] h-5 w-5 rounded-full border bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
+        className={`absolute right-4 top-4 h-5 w-5 rounded-full border bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
       />
       <span
-        className={`grid h-10 w-10 place-items-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+        className={`grid h-9 w-9 place-items-center rounded-lg ${selected ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground"}`}
       >
         <Icon className="h-[18px] w-[18px]" />
       </span>
