@@ -104,17 +104,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") add(e as unknown as React.MouseEvent);
       }}
-      className="group cursor-pointer relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card transition hover:-translate-y-0.5"
+      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card transition hover:border-primary/30"
     >
       {/* Media */}
-      <div className="relative m-2 aspect-square overflow-hidden rounded-[1.25rem] bg-card">
+      <div className="relative aspect-square overflow-hidden border-b border-border bg-card">
         {/* Badges */}
         {badges.length > 0 && (
           <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
             {badges.map((b) => (
               <span
                 key={b.label}
-                className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm ${
+                className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold text-white ${
                   b.tone === "premium"
                     ? "bg-primary"
                     : b.tone === "novo"
@@ -155,7 +155,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
         {!product.available && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-[2px]">
-            <span className="rounded-md bg-card border border-border px-3 py-1 text-[11px] font-semibold text-foreground">
+            <span className="rounded-md border border-border bg-card px-3 py-1 text-[12px] font-bold text-muted-foreground">
               Indisponível
             </span>
           </div>
@@ -165,25 +165,23 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       {/* Body */}
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         {product.brand && (
-          <p className="line-clamp-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            {product.brand}
-          </p>
+          <p className="line-clamp-1 text-[12px] font-semibold text-muted-foreground">{product.brand}</p>
         )}
-        <h3 className="mt-1 line-clamp-2 font-display text-[15px] sm:text-[17px] font-bold leading-tight text-foreground">
+        <h3 className="mt-0.5 line-clamp-2 font-display text-[15px] font-extrabold leading-tight text-foreground sm:text-base">
           {product.name}
         </h3>
 
-        <div className="mt-3 flex w-full rounded-full bg-primary/10 p-1 text-[11px] sm:text-[12.5px] font-semibold">
+        <div className="mt-3 flex w-full gap-1 rounded-[10px] border border-border bg-secondary p-1 text-[12px] font-bold sm:text-[12.5px]">
           <button
             onClick={(e) => pick(e, "box")}
-            className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "box" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"} ${stockOf(product, "box") === 0 ? "opacity-50 line-through" : ""}`}
+            className={`flex-1 rounded-lg px-2 py-1.5 transition ${variant === "box" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"} ${stockOf(product, "box") === 0 ? "opacity-50 line-through" : ""}`}
           >
             Caixa{product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}
           </button>
           {withAmpoule && (
             <button
               onClick={(e) => pick(e, "unit")}
-              className={`flex-1 rounded-full px-2 py-1.5 transition ${variant === "unit" ? "bg-primary text-primary-foreground shadow-sm" : "text-primary"} ${stockOf(product, "unit") === 0 ? "opacity-50 line-through" : ""}`}
+              className={`flex-1 rounded-lg px-2 py-1.5 transition ${variant === "unit" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"} ${stockOf(product, "unit") === 0 ? "opacity-50 line-through" : ""}`}
             >
               Ampola
             </button>
@@ -204,7 +202,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
                 {brl(listPrice)}
               </span>
             )}
-            <span className="font-display text-[18px] sm:text-[22px] font-bold leading-none tracking-tight tabular-nums text-primary">
+            <span className="font-display text-[17px] font-extrabold leading-none tracking-tight tabular-nums text-foreground sm:text-[19px]">
               {!product.available ? "Indisponível" : brl(activePrice)}
             </span>
           </div>
@@ -212,7 +210,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
             onClick={add}
             disabled={!product.available || variantUnavailable}
             aria-label="Adicionar ao carrinho"
-            className="inline-flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
           >
             <Plus className="h-5 w-5" />
           </button>
