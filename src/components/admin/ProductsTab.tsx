@@ -4,7 +4,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreVertical } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import {
   Check,
@@ -195,6 +195,18 @@ const isOnSale = (p: Product) => p.available && p.publicVisible;
 /** Por que não está à venda (etiqueta na lista). */
 const offReason = (p: Product) =>
   !p.publicVisible ? "Oculto" : isSoldOut(p) ? "Esgotado" : !p.available ? "Indisponível" : "";
+
+/** Situação do produto na lista (ponto colorido + nome). */
+type ProductSituation = "sale" | "soldout" | "hidden";
+const situationOf = (p: Product): ProductSituation =>
+  !p.publicVisible ? "hidden" : isOnSale(p) && !isSoldOut(p) ? "sale" : "soldout";
+function situationTag(p: Product): { label: string; color: string } {
+  const s = situationOf(p);
+  if (s === "hidden") return { label: p.stock === "preorder" ? "Oculto · encomenda" : "Oculto", color: "#6f7780" };
+  if (s === "soldout") return { label: isSoldOut(p) ? "Esgotado" : "Indisponível", color: "#f5b544" };
+  if (p.stock === "preorder") return { label: "Encomenda", color: "#4db3ff" };
+  return { label: hasStockControl(p) ? `À venda · ${stockLabel(p, true)}` : "À venda", color: "#3ccf7a" };
+}
 
 /* ---------- Estoque: caixas fechadas + ampolas soltas ---------- */
 const toInt = (v: string) => {
@@ -427,14 +439,17 @@ function StockPopover({ p }: { p: Product }) {
         <button
           type="button"
           onClick={(e) => e.stopPropagation()}
-          className="rounded-lg transition hover:ring-2 hover:ring-primary/30"
+          title="Ver e ajustar o estoque"
+          className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md text-xs font-bold transition hover:opacity-80"
+          style={{ color: situationTag(p).color }}
         >
-          <StockPill p={p} />
+          <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ backgroundColor: situationTag(p).color }} />
+          <span className="truncate">{situationTag(p).label}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent
-        align="end"
-        className="w-80 rounded-2xl border-border bg-popover p-4"
+        align="start"
+        className="w-80 rounded-xl border-border bg-popover p-4"
         onClick={(e) => e.stopPropagation()}
       >
         <p className="mb-3 truncate text-sm font-bold text-foreground">{p.name}</p>
@@ -444,7 +459,7 @@ function StockPopover({ p }: { p: Product }) {
   );
 }
 
-/** Uma linha da lista de produtos: foto, nome, preço, custo e lucro. */
+/** Uma linha do bloco: foto, nome, situação · marca, lucro, preço e ⋯. */
 function ProductRow({
   p,
   onEdit,
@@ -456,68 +471,86 @@ function ProductRow({
 }) {
   const sale = effectivePrice(p.price, p.promoPrice);
   const profit = productProfit({ ...p, price: sale });
-  const pct = sale > 0 ? Math.max(0, Math.min(100, Math.round((profit / sale) * 100))) : 0;
-  const off = offReason(p);
+  const pct = sale > 0 ? Math.round((profit / sale) * 100) : 0;
+  const noPrice = !(sale > 0);
+  const extra = [p.brand, p.ampoulePrice ? `ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : ""]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <div className="flex items-center gap-3 border-b border-border/60 px-3 py-2.5 last:border-b-0 hover:bg-secondary/30">
-      <img
-        src={p.image}
-        alt={p.name}
-        loading="lazy"
-        decoding="async"
-        className="h-12 w-12 shrink-0 rounded-xl bg-background object-cover"
-      />
-      <button type="button" onClick={() => onEdit(p)} className="min-w-0 flex-1 text-left">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="truncate text-sm font-bold text-foreground">{p.name}</span>
-          {p.stock === "preorder" && (
-            <span className="rounded-lg border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">
-              Encomenda
-            </span>
-          )}
-          {off && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-              <EyeOff className="h-3 w-3" /> {off}
-            </span>
-          )}
-        </div>
-        <div className="truncate text-xs text-muted-foreground">
-          {[p.brand, p.ampoulePrice != null ? `ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : ""]
-            .filter(Boolean)
-            .join(" · ")}
-        </div>
+    <div className="flex items-center gap-3 border-t border-border/60 px-3 py-3 first:border-t-0 hover:bg-secondary/30 sm:gap-3.5 sm:px-4">
+      <button type="button" onClick={() => onEdit(p)} className="shrink-0" aria-label={`Editar ${p.name}`}>
+        {p.image ? (
+          <img
+            src={p.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-10 w-10 rounded-[10px] bg-white object-contain p-0.5"
+          />
+        ) : (
+          <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-[#1b2129] text-muted-foreground">
+            <Package className="h-4 w-4" />
+          </span>
+        )}
       </button>
-      <div className="w-24 text-right">
-        <StockPopover p={p} />
-      </div>
-      <div className="hidden w-24 text-right sm:block">
-        <div className="num text-sm font-bold text-primary">{brl(sale)}</div>
-        {sale < p.price && <div className="num text-[11px] text-muted-foreground line-through">{brl(p.price)}</div>}
-      </div>
-      <div className="hidden w-24 text-right md:block">
-        <div className="num text-xs text-muted-foreground">{brl(p.costPrice)}</div>
-      </div>
-      <div className="w-24 text-right">
-        <div className={cn("num text-sm font-bold", profit >= 0 ? "text-success" : "text-destructive")}>
-          {brl(profit)}
+      <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={() => onEdit(p)}
+          className="block max-w-full truncate text-left text-sm font-bold text-foreground"
+        >
+          {p.name}
+        </button>
+        <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          <StockPopover p={p} />
+          {extra && <span className="truncate">· {extra}</span>}
         </div>
-        <div className="num text-[11px] text-muted-foreground">{pct}%</div>
       </div>
-      <DropdownMenu>
+      <div className="hidden min-w-[110px] text-right md:block">
+        <div className="text-xs text-muted-foreground">Lucro</div>
+        <div className="num whitespace-nowrap text-sm font-bold text-foreground">
+          {noPrice ? "—" : brl(profit)}{" "}
+          {!noPrice && (
+            <span className={cn("text-xs font-semibold", profit >= 0 ? "text-muted-foreground" : "text-destructive")}>
+              {pct}%
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="min-w-[84px] text-right sm:min-w-[110px]">
+        <div className="text-xs text-muted-foreground">Preço</div>
+        {noPrice ? (
+          <div className="text-sm font-bold text-warning">sem preço</div>
+        ) : (
+          <div className="num whitespace-nowrap text-sm font-bold text-foreground">
+            {brl(sale)}
+            {sale < p.price && (
+              <span className="ml-1.5 hidden text-xs font-medium text-muted-foreground line-through sm:inline">
+                {brl(p.price)}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button
-            aria-label="Ações"
-            className="rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            type="button"
+            aria-label="Mais ações"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
           >
-            <MoreVertical className="h-4 w-4" />
+            <MoreHorizontal className="h-4 w-4" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => onEdit(p)}>
-            <Pencil className="mr-2 h-4 w-4" /> Editar
+        <DropdownMenuContent align="end" className="w-48 rounded-[10px] p-1.5">
+          <DropdownMenuItem onClick={() => onEdit(p)} className="gap-2.5 py-2 font-semibold">
+            <Pencil className="h-4 w-4" /> Editar produto
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onDelete(p)} className="text-destructive">
-            <Trash2 className="mr-2 h-4 w-4" /> Excluir
+          <DropdownMenuItem
+            onClick={() => onDelete(p)}
+            className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+          >
+            <Trash2 className="h-4 w-4" /> Excluir produto
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -525,36 +558,10 @@ function ProductRow({
   );
 }
 
-/** Tabela com cabeçalho; usada para os produtos à venda e para os fora da vitrine. */
-function ProductTable({
-  items,
-  onEdit,
-  onDelete,
-}: {
-  items: Product[];
-  onEdit: (p: Product) => void;
-  onDelete: (p: Product) => void;
-}) {
-  return (
-    <div className="overflow-hidden rounded-[20px] border border-border bg-card">
-      <div className="flex items-center gap-3 border-b border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground">
-        <span className="w-12" />
-        <span className="flex-1">Produto</span>
-        <span className="w-24 text-right">Estoque</span>
-        <span className="hidden w-24 text-right sm:block">Venda</span>
-        <span className="hidden w-24 text-right md:block">Custo</span>
-        <span className="w-24 text-right">Lucro</span>
-        <span className="w-6" />
-      </div>
-      {items.map((p) => (
-        <ProductRow key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} />
-      ))}
-    </div>
-  );
-}
+const SITUATION_ORDER: Record<ProductSituation, number> = { sale: 0, soldout: 1, hidden: 2 };
 
-/** Lista compacta: à venda em cima; ocultos e indisponíveis recolhidos no fim. */
-function ProductList({
+/** Um bloco por categoria; dentro dele, à venda primeiro, depois esgotados e ocultos. */
+function ProductGroups({
   products,
   onEdit,
   onDelete,
@@ -563,35 +570,35 @@ function ProductList({
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
 }) {
-  const [offOpen, setOffOpen] = useState(false);
-  const on = products.filter(isOnSale);
-  const off = products.filter((p) => !isOnSale(p));
+  const groups = new Map<string, Product[]>();
+  for (const p of products) {
+    const k = p.category || "Sem categoria";
+    groups.set(k, [...(groups.get(k) ?? []), p]);
+  }
+  const names = [...groups.keys()].sort((a, b) =>
+    a === "Sem categoria" ? 1 : b === "Sem categoria" ? -1 : a.localeCompare(b, "pt-BR"),
+  );
   return (
-    <div>
-      {on.length > 0 ? (
-        <ProductTable items={on} onEdit={onEdit} onDelete={onDelete} />
-      ) : (
-        <div className="surface p-6 text-center text-sm text-muted-foreground">Nenhum produto à venda nesta busca.</div>
-      )}
-      {off.length > 0 && (
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => setOffOpen((o) => !o)}
-            className="flex w-full items-center gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-left text-sm font-semibold text-muted-foreground transition hover:text-foreground"
-          >
-            <EyeOff className="h-4 w-4" />
-            <span className="flex-1">Fora da vitrine ({off.length})</span>
-            <span className="text-xs font-normal">ocultos ou indisponíveis</span>
-            <ChevronDown className={cn("h-4 w-4 transition", offOpen && "rotate-180")} />
-          </button>
-          {offOpen && (
-            <div className="mt-3 opacity-80">
-              <ProductTable items={off} onEdit={onEdit} onDelete={onDelete} />
+    <div className="space-y-5">
+      {names.map((name) => {
+        const list = [...groups.get(name)!].sort(
+          (a, b) =>
+            SITUATION_ORDER[situationOf(a)] - SITUATION_ORDER[situationOf(b)] || a.name.localeCompare(b.name, "pt-BR"),
+        );
+        return (
+          <section key={name}>
+            <h2 className="mb-2 flex items-baseline gap-2 px-0.5 text-sm font-extrabold text-foreground">
+              {name}
+              <span className="num text-xs font-bold text-muted-foreground">{list.length}</span>
+            </h2>
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              {list.map((p) => (
+                <ProductRow key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} />
+              ))}
             </div>
-          )}
-        </div>
-      )}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -611,6 +618,7 @@ export function ProductsTab() {
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterSubcategory, setFilterSubcategory] = useState<string>("");
   const [filterBrand, setFilterBrand] = useState<string>("");
+  const [filterSituation, setFilterSituation] = useState<"" | ProductSituation>("");
   // o produto aberto no cadastro acompanha a lista (estoque atualizado após lançar)
   const editingLive = editing ? (products.find((p) => p.id === editing.id) ?? editing) : null;
 
@@ -649,6 +657,13 @@ export function ProductsTab() {
       return matchQ && matchCat && matchSub && matchBrand;
     });
   }, [products, q, filterCategory, filterSubcategory, filterBrand]);
+  const shown = filterSituation ? filtered.filter((p) => situationOf(p) === filterSituation) : filtered;
+  const situationChips = [
+    { id: "" as const, label: "Todos", n: filtered.length },
+    { id: "sale" as const, label: "À venda", n: filtered.filter((p) => situationOf(p) === "sale").length },
+    { id: "soldout" as const, label: "Esgotados", n: filtered.filter((p) => situationOf(p) === "soldout").length },
+    { id: "hidden" as const, label: "Ocultos", n: filtered.filter((p) => situationOf(p) === "hidden").length },
+  ];
 
   const openNew = () => {
     setEditing(null);
@@ -793,51 +808,74 @@ export function ProductsTab() {
   const ampouleMargin = form.hasAmpoule && ampSale > 0 ? (previewAmpouleProfit / ampSale) * 100 : 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: "", label: "Todos", n: products.length },
-            ...categoryOptions.map((c) => ({ id: c, label: c, n: products.filter((p) => p.category === c).length })),
-          ].map((c) => (
+    <div className="space-y-5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          Produtos
+        </h1>
+        <span className="num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-bold text-[#c6ccd2]">
+          {products.length}
+        </span>
+        <Button onClick={openNew} className="ml-auto h-[38px] shrink-0 rounded-[10px] px-4 font-bold">
+          <Plus className="mr-1.5 h-4 w-4" /> Novo produto
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
+          {situationChips.map((s) => (
             <button
-              key={c.id || "all"}
+              key={s.id || "all"}
               type="button"
-              onClick={() => {
-                setFilterCategory(c.id);
-                setFilterSubcategory("");
-                setFilterBrand("");
-              }}
+              onClick={() => setFilterSituation(s.id)}
               className={cn(
-                "h-9 rounded-full border px-3.5 text-[13px] font-semibold transition",
-                filterCategory === c.id
+                "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-semibold transition",
+                filterSituation === s.id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
-              {c.label} <span className="num ml-1 opacity-70">{c.n}</span>
+              {s.label} <span className="num text-[11px] opacity-70">{s.n}</span>
             </button>
           ))}
+          <Select
+            value={filterCategory || "__all"}
+            onValueChange={(v) => {
+              setFilterCategory(v === "__all" ? "" : v);
+              setFilterSubcategory("");
+              setFilterBrand("");
+            }}
+          >
+            <SelectTrigger className="h-8 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-2.5 text-[13px] font-semibold text-[#c6ccd2]">
+              <span className="whitespace-nowrap">Categoria: {filterCategory || "todas"}</span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all">Todas</SelectItem>
+              {categoryOptions.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  {cat}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <div className="flex items-center gap-2 lg:ml-auto">
-          <div className="relative w-full lg:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar produto ou marca..."
-              className="h-10 rounded-xl border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/40"
-            />
-          </div>
-          <Button onClick={openNew} className="h-10 shrink-0 rounded-xl px-5 font-bold">
-            <Plus className="mr-2 h-4 w-4" /> Novo produto
-          </Button>
+        <div className="relative w-full lg:ml-auto lg:w-[230px] lg:shrink-0">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar produto ou marca"
+            className="h-[38px] rounded-[10px] border-border bg-card pl-9 text-sm text-foreground placeholder:text-muted-foreground/50"
+          />
         </div>
       </div>
-      {filtered.length === 0 ? (
-        <div className="surface p-6 sm:p-12 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</div>
+
+      {shown.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-10">
+          Nenhum produto encontrado.
+        </div>
       ) : (
-        <ProductList products={filtered} onEdit={openEdit} onDelete={setToDelete} />
+        <ProductGroups products={shown} onEdit={openEdit} onDelete={setToDelete} />
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
