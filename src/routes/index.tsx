@@ -12,25 +12,15 @@
  * ## 3. REGRA ABSOLUTA
  * Não misture os dois temas. O preto, grafite e superfícies escuras NÃO devem aparecer nas páginas públicas.
  */
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Logo } from "@/components/brand/Logo";
+import { createFileRoute } from "@tanstack/react-router";
+import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import {
-  ArrowDown,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkle,
-  Truck,
-  MessageCircle,
-  UserRound,
-  HeartHandshake,
-} from "lucide-react";
+import { ArrowDown, Sparkle, Truck, MessageCircle, HeartHandshake } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
-import { useAuth } from "@/hooks/useAuth";
 import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
@@ -58,7 +48,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const cartCount = useCartCount();
-  const { isAdmin } = useAuth();
   const { data: products = [], isLoading } = useProducts(true);
 
   const sortedProducts = useMemo(() => {
@@ -89,49 +78,7 @@ function Index() {
 
   return (
     <div className="page-aurora flex min-h-screen flex-col">
-      <header className="sticky top-3 z-40 w-full px-3 pt-3 sm:px-6">
-        <nav className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 rounded-full border border-border bg-card py-2 pl-3 pr-2 sm:pl-5">
-          <Link to="/" aria-label="Auravit — início" className="shrink-0">
-            <Logo />
-          </Link>
-          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-            <span className="hidden h-6 w-px bg-border sm:block" />
-            <Link
-              to="/"
-              className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted sm:inline-flex"
-            >
-              Loja
-            </Link>
-            <Link
-              to="/minha-conta"
-              aria-label="Minha conta"
-              className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground transition hover:bg-muted"
-            >
-              <UserRound className="h-5 w-5 sm:hidden" />
-              <span className="hidden sm:inline">Minha conta</span>
-            </Link>
-            {isAdmin && (
-              <Link
-                to="/admin"
-                aria-label="Painel administrativo"
-                title="Painel administrativo"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary transition hover:bg-primary/10"
-              >
-                <ShieldCheck className="h-5 w-5" />
-              </Link>
-            )}
-            <span className="hidden h-6 w-px bg-border sm:block" />
-            <button
-              onClick={() => setIsCartOpen(true)}
-              aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:opacity-95 active:scale-[0.97] sm:px-5"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              <span>Carrinho{cartCount > 0 ? ` · ${cartCount > 99 ? "99+" : cartCount}` : ""}</span>
-            </button>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" />
 
       <main className="flex-1">
         {/* Hero compacto */}
@@ -232,15 +179,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="glass-surface !rounded-none !border-x-0 !border-b-0">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-6 sm:px-6">
-          <Logo tagline={false} />
-          <Link to="/rastreio" search={{ pedido: "" }} className="text-xs font-semibold text-primary hover:underline">
-            Rastrear pedido
-          </Link>
-          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Auravit</p>
-        </div>
-      </footer>
+      <SiteFooter />
 
       {isCartOpen && (
         <Suspense fallback={null}>
