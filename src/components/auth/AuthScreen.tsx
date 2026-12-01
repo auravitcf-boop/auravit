@@ -1,18 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
 
 import { AuthPromo } from "@/components/auth/AuthCard";
-import { SiteHeader } from "@/components/brand/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useCartCount } from "@/hooks/useCart";
 import { digitsOnly, maskPhone } from "@/utils/format";
-
-const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
 // Validação sem a biblioteca zod (assim ela não entra no carregamento inicial do site).
 // Mesmas regras e mensagens de antes; devolve a primeira mensagem de erro ou null.
@@ -54,8 +50,6 @@ export function AuthScreen({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
-  const cartCount = useCartCount();
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isWide, setIsWide] = useState(false);
 
@@ -131,8 +125,6 @@ export function AuthScreen({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
-
       <main className="flex flex-1 items-start justify-center px-4 py-5 sm:px-6 md:items-center md:py-10">
         <div className="grid w-full max-w-[900px] overflow-hidden rounded-xl border border-border bg-card md:grid-cols-2">
           <AuthPromo />
@@ -274,18 +266,12 @@ export function AuthScreen({
               </button>
             </form>
 
-            <p className="mt-[18px] text-center text-xs text-muted-foreground">
+            <p className="mt-[18px] text-center text-xs text-muted-foreground md:hidden">
               Seus dados são tratados conforme a LGPD.
             </p>
           </div>
         </div>
       </main>
-
-      {isCartOpen && (
-        <Suspense fallback={null}>
-          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
-        </Suspense>
-      )}
     </div>
   );
 }
