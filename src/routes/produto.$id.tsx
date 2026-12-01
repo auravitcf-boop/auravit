@@ -1,24 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  CalendarDays,
-  Check,
-  FlaskConical,
-  Minus,
-  Package,
-  Plus,
-  ShoppingBag,
-  ShoppingCart,
-  Syringe,
-} from "lucide-react";
+import { ChevronLeft, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
 import { useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
-import { Logo } from "@/components/brand/Logo";
+import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
+import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockRoom, type Product } from "@/types";
-import { brl } from "@/utils/format";
+import { brl, waLink } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
@@ -113,38 +103,44 @@ function ProductPage() {
   const loaded = Route.useLoaderData();
   const product = products.find((p) => p.id === id && p.publicVisible) ?? loaded ?? undefined;
 
+  const shell = (children: React.ReactNode, withBar = false) => (
+    <div className={`flex min-h-screen flex-col bg-background ${withBar ? "pb-[76px] md:pb-0" : ""}`}>
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setCartOpen(true)} current="loja" />
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
+      {cartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+        </Suspense>
+      )}
+    </div>
+  );
+
   if (isLoading && !product) {
-    return (
-      <div className="min-h-screen">
-        <Header cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
-        <div className="mx-auto max-w-3xl px-4 py-24 text-center text-sm text-muted-foreground">Carregando…</div>
-      </div>
+    return shell(
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center text-sm text-muted-foreground">Carregando…</div>,
     );
   }
 
   if (!product) {
-    return (
-      <div className="min-h-screen">
-        <Header cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
-        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-          <p className="font-display text-2xl">Produto não encontrado</p>
-          <p className="mt-2 text-sm text-muted-foreground">O produto pode ter sido removido.</p>
-          <button
-            onClick={() => navigate({ to: "/" })}
-            className="mt-8 inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 text-sm font-medium transition hover:bg-muted shadow-sm"
-          >
-            <ArrowLeft className="h-4 w-4" /> Voltar ao catálogo
-          </button>
-        </div>
-      </div>
+    return shell(
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+        <p className="font-display text-2xl font-extrabold">Produto não encontrado</p>
+        <p className="mt-2 text-sm text-muted-foreground">O produto pode ter sido removido.</p>
+        <button
+          onClick={() => navigate({ to: "/" })}
+          className="mt-8 inline-flex h-11 items-center gap-2 rounded-[10px] border border-border bg-card px-5 text-sm font-bold transition hover:bg-muted"
+        >
+          <ChevronLeft className="h-4 w-4" /> Voltar à loja
+        </button>
+      </div>,
     );
   }
 
   const withAmpoule = hasAmpouleVariant(product);
-  const activePrice =
-    variant === "unit" && withAmpoule
-      ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice)
-      : effectivePrice(product.price, product.promoPrice);
+  const boxPrice = effectivePrice(product.price, product.promoPrice);
+  const unitPrice = effectivePrice(product.ampoulePrice, product.ampoulePromoPrice);
+  const activePrice = variant === "unit" && withAmpoule ? unitPrice : boxPrice;
 
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant);
@@ -164,207 +160,183 @@ function ProductPage() {
     setCartOpen(true);
   };
 
-  return (
-    <div className="min-h-screen">
-      <Header cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
+  const soldOutLink =
+    waLink(STORE_WHATSAPP, `Olá! Quero saber quando o ${product.name} volta ao estoque.`) ?? undefined;
+  const variantName =
+    variant === "unit" && withAmpoule ? "Ampola" : `Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`;
 
-      <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" /> Catálogo
-        </Link>
+  const qtyBox = (
+    <div className="flex h-12 w-[132px] shrink-0 items-center justify-between rounded-[10px] border border-border bg-card px-1.5">
+      <button
+        onClick={() => setQty((q) => Math.max(1, q - 1))}
+        aria-label="Diminuir"
+        className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+      <span className="num text-base font-bold text-foreground">{qty}</span>
+      <button
+        onClick={() => setQty((q) => (room != null && q >= room ? q : q + 1))}
+        aria-label="Aumentar"
+        className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  );
 
-        <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-          <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-primary/15 via-primary/5 to-background">
-            <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(var(--primary)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-2/3 w-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl" />
-            <div className="relative flex aspect-square items-center justify-center p-8 sm:p-12">
-              <img
-                src={product.image}
-                alt={product.name}
-                fetchPriority="high"
-                decoding="async"
-                className="max-h-full max-w-full rounded-2xl object-contain drop-shadow-2xl"
-              />
-            </div>
+  const buyButton = (label: string) =>
+    product.available ? (
+      <button
+        onClick={add}
+        disabled={room === 0}
+        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-[15px] font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <ShoppingCart className="h-[18px] w-[18px]" /> {label}
+      </button>
+    ) : (
+      <a
+        href={soldOutLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700"
+      >
+        <MessageCircle className="h-[18px] w-[18px]" /> Esgotado · avisar pelo WhatsApp
+      </a>
+    );
+
+  const specs: [string, string][] = [];
+  if (product.dosesPerUnit > 0) specs.push(["Doses", `Até ${product.dosesPerUnit} por ampola`]);
+  if (product.weeksPerDose > 0)
+    specs.push(["Intervalo", `${product.weeksPerDose} semana${product.weeksPerDose > 1 ? "s" : ""} entre doses`]);
+  if (withAmpoule && product.unitsPerBox) specs.push(["Caixa", `${product.unitsPerBox} ampolas`]);
+
+  return shell(
+    <>
+      <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 md:pb-16">
+        <nav className="flex items-center gap-1.5 py-5 text-[13px] font-semibold text-muted-foreground">
+          <Link to="/" className="inline-flex items-center gap-1 transition hover:text-foreground">
+            <ChevronLeft className="h-4 w-4" /> Loja
+          </Link>
+          {product.category && (
+            <>
+              <span>/</span>
+              <span className="text-foreground/80">{product.category}</span>
+            </>
+          )}
+        </nav>
+
+        <div className="grid gap-6 md:grid-cols-2 md:gap-12">
+          <div className="relative flex aspect-[4/3] items-center justify-center rounded-xl border border-border bg-card p-6 sm:aspect-square sm:p-10">
+            <img
+              src={product.image}
+              alt={product.name}
+              fetchPriority="high"
+              decoding="async"
+              className={`max-h-full max-w-full object-contain ${product.available ? "" : "opacity-60 grayscale"}`}
+            />
             {!product.available && (
-              <div className="absolute inset-0 flex items-center justify-center bg-foreground/40">
-                <span className="rounded-full bg-card/95 px-4 py-1.5 text-xs font-medium">Indisponível</span>
-              </div>
+              <span className="absolute left-3 top-3 rounded-lg bg-secondary px-2.5 py-1 text-xs font-extrabold text-muted-foreground">
+                Esgotado
+              </span>
             )}
           </div>
 
           <div className="flex flex-col">
-            <span className="w-fit rounded-full bg-primary/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
-              {product.category}
-            </span>
-            <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl">
+            {product.category && <span className="text-[13px] font-bold text-primary">{product.category}</span>}
+            <h1 className="mt-1 font-display text-[26px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[34px]">
               {product.name}
             </h1>
             {product.description && (
-              <p className="mt-4 text-base leading-relaxed text-muted-foreground">{product.description}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{product.description}</p>
             )}
 
-            {withAmpoule ? (
-              <div className="mt-7 grid grid-cols-2 gap-3">
-                <VariantOption
-                  active={variant === "box"}
-                  onClick={() => setVariant("box")}
-                  icon={Package}
-                  label={`Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`}
-                  sub={product.unitsPerBox ? `${product.unitsPerBox} ampolas` : "Caixa completa"}
-                  price={brl(effectivePrice(product.price, product.promoPrice))}
-                />
-                <VariantOption
-                  active={variant === "unit"}
-                  onClick={() => setVariant("unit")}
-                  icon={FlaskConical}
-                  label="Ampola"
-                  sub="1 ampola"
-                  price={brl(effectivePrice(product.ampoulePrice, product.ampoulePromoPrice))}
-                />
-              </div>
-            ) : (
-              <p className="mt-7 font-display text-4xl font-extrabold tabular-nums text-foreground">
-                {brl(activePrice)}
+            <p className="mt-5 font-display text-[28px] font-extrabold tabular-nums text-foreground sm:text-[30px]">
+              {brl(activePrice)}
+            </p>
+
+            {withAmpoule && (
+              <>
+                <p className="mb-2 mt-5 text-[13px] font-bold text-muted-foreground">Formato</p>
+                <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-border bg-secondary p-1">
+                  {(
+                    [
+                      ["box", `Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`, boxPrice],
+                      ["unit", "Ampola", unitPrice],
+                    ] as const
+                  ).map(([v, label, price]) => (
+                    <button
+                      key={v}
+                      onClick={() => setVariant(v)}
+                      aria-pressed={variant === v}
+                      className={`flex h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm font-bold transition ${
+                        variant === v
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span className="truncate">{label}</span>
+                      <span className="shrink-0 text-[13px] tabular-nums">{brl(price)}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {product.available && (
+              <p className="mb-2 mt-5 flex gap-2 text-[13px] font-bold text-muted-foreground">
+                Quantidade
+                {hint && <span className="text-amber-600">{hint}</span>}
               </p>
             )}
-
-            <p className="mt-6 text-sm font-medium text-foreground">
-              Quantidade
-              {product.available && hint && <span className="ml-2 text-xs font-semibold text-amber-600">{hint}</span>}
-            </p>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-              <div className="flex h-14 items-center justify-between rounded-2xl border border-border bg-card px-2 shadow-sm sm:w-40">
-                <button
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  aria-label="Diminuir"
-                  className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="num text-base font-semibold text-foreground">{qty}</span>
-                <button
-                  onClick={() => setQty((q) => (room != null && q >= room ? q : q + 1))}
-                  aria-label="Aumentar"
-                  className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-              <button
-                onClick={add}
-                disabled={!product.available || room === 0}
-                className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ShoppingCart className="h-5 w-5" /> Adicionar ao carrinho · {brl(activePrice * qty)}
-              </button>
+            <div className={`hidden gap-2.5 md:flex ${product.available ? "" : "mt-6"}`}>
+              {product.available && qtyBox}
+              {buyButton(`Adicionar · ${brl(activePrice * qty)}`)}
             </div>
+            {product.available && <div className="md:hidden">{qtyBox}</div>}
 
-            {(product.dosesPerUnit > 0 || product.weeksPerDose > 0) && (
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {product.dosesPerUnit > 0 && (
-                  <InfoCard icon={Syringe} title={`Até ${product.dosesPerUnit} doses`} sub="por ampola" />
-                )}
-                {product.weeksPerDose > 0 && (
-                  <InfoCard
-                    icon={CalendarDays}
-                    title={`${product.weeksPerDose} semana${product.weeksPerDose > 1 ? "s" : ""}`}
-                    sub="entre doses"
-                  />
-                )}
-              </div>
+            {specs.length > 0 && (
+              <dl className="mt-6 border-t border-border">
+                {specs.map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 border-b border-border py-3 text-sm">
+                    <dt className="font-semibold text-muted-foreground">{k}</dt>
+                    <dd className="text-right font-bold text-foreground">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
+
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-muted-foreground">
+              <li className="flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-primary" /> Original e lacrado
+              </li>
+              <li className="flex items-center gap-1.5">
+                <MessageCircle className="h-4 w-4 text-primary" /> Atendimento pelo WhatsApp
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Truck className="h-4 w-4 text-primary" /> Entrega com rastreio
+              </li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {cartOpen && (
-        <Suspense fallback={null}>
-          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-        </Suspense>
-      )}
-    </div>
-  );
-}
-
-function InfoCard({ icon: Icon, title, sub }: { icon: typeof Package; title: string; sub: string }) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card/70 p-4 shadow-sm">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-        <Icon className="h-5 w-5" />
-      </span>
-      <span>
-        <span className="block text-sm font-bold text-foreground">{title}</span>
-        <span className="block text-sm text-muted-foreground">{sub}</span>
-      </span>
-    </div>
-  );
-}
-
-function VariantOption({
-  active,
-  onClick,
-  label,
-  sub,
-  price,
-  icon: Icon,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  sub: string;
-  price: string;
-  icon: typeof Package;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`relative flex flex-col items-start rounded-2xl border-2 p-4 text-left transition sm:p-5 ${
-        active ? "border-primary bg-card shadow-md" : "border-border bg-card/70 hover:border-primary/30"
-      }`}
-    >
-      <span
-        className={`absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full border-2 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
-      >
-        {active && <Check className="h-3.5 w-3.5" />}
-      </span>
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-        <Icon className="h-5 w-5" />
-      </span>
-      <span className="mt-3 text-base font-bold text-foreground">{label}</span>
-      <span className="text-xs text-muted-foreground">{sub}</span>
-      <span className="mt-2 font-display text-xl font-extrabold tabular-nums text-foreground sm:text-2xl">{price}</span>
-    </button>
-  );
-}
-
-function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () => void }) {
-  return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link to="/">
-          <Logo />
-        </Link>
-        <button
-          onClick={onOpenCart}
-          aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
-          className="relative rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium transition hover:bg-muted shadow-sm"
-        >
-          <ShoppingBag className="mr-1.5 inline h-4 w-4" />
-          <span className="hidden sm:inline">Carrinho</span>
-          {cartCount > 0 && (
-            <span
-              key={cartCount}
-              className="absolute -right-1 -top-1 flex h-5 min-w-5 animate-in zoom-in-50 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground"
-            >
-              {cartCount > 99 ? "99+" : cartCount}
-            </span>
-          )}
-        </button>
+      {/* Celular: preço e botão presos no pé da tela */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-border bg-card px-4 pb-4 pt-3 md:hidden">
+        {product.available && (
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-bold text-muted-foreground">
+              {qty}× {variantName}
+            </p>
+            <p className="text-lg font-extrabold tabular-nums text-foreground">{brl(activePrice * qty)}</p>
+          </div>
+        )}
+        {buyButton("Adicionar")}
       </div>
-    </header>
+    </>,
+    true,
   );
 }
+
+// Mantido para o tipo Product continuar importado (usado pelo loader).
+export type { Product };
