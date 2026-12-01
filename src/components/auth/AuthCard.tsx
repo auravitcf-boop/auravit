@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from "react";
-import { Check, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import heroGirlImg from "@/assets/login-hero-girl.webp";
 
@@ -41,30 +41,40 @@ export function AuthCard({ children, aside }: { children: ReactNode; aside?: Rea
   );
 }
 
-/** Painel azul da tela de entrada: mascote + vantagens (no celular vira uma faixa baixa). */
+/** Painel azul da tela de entrada ("Olá!" + mascote). No celular fica mais curto. */
 export function AuthPromo() {
   return (
-    <aside className="flex items-end gap-2 bg-[linear-gradient(135deg,#0870c9,#1a8fe0)] px-[18px] pt-[18px] text-white md:flex-col md:items-stretch md:gap-0 md:px-8 md:pt-[34px]">
-      <div className="min-w-0 flex-1 pb-4 md:flex-none md:pb-0">
-        <h2 className="font-display text-[19px] font-extrabold leading-tight tracking-tight md:text-[26px]">
-          Sua conta Auravit
-        </h2>
-        <ul className="mt-4 hidden flex-col gap-2.5 text-sm font-semibold text-white/90 md:flex">
-          <li className="flex items-center gap-2">
-            <Check className="h-4 w-4 shrink-0" /> Acompanhe seus pedidos
-          </li>
-          <li className="flex items-center gap-2">
-            <Check className="h-4 w-4 shrink-0" /> Finalize compras mais rápido
-          </li>
-          <li className="flex items-center gap-2">
-            <Check className="h-4 w-4 shrink-0" /> Rastreio de cada entrega
-          </li>
-        </ul>
+    <aside className="brand-gradient relative flex flex-col overflow-hidden px-5 pt-6 text-primary-foreground md:p-9">
+      <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
+      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary-foreground/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
+      <div className="pointer-events-none absolute right-5 top-6 h-11 w-11 rotate-12 rounded-[14px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md md:right-7 md:top-9 md:h-14 md:w-14 md:rounded-[18px]" />
+
+      <div className="relative">
+        <h2 className="font-display text-[30px] font-extrabold leading-[1.05] tracking-tight md:text-[34px]">Olá!</h2>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 210 12"
+          className="mt-1.5 h-3 w-32 text-primary-foreground/80 md:w-44"
+          fill="none"
+        >
+          <path d="M3 8.5C40 3.2 104 2.2 207 6.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+        <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-primary-foreground/85 md:mt-4 md:text-[15px]">
+          Acesse sua conta Auravit para acompanhar seus pedidos e finalizar compras com mais rapidez.
+        </p>
       </div>
-      <HeroGirl className="h-[134px] shrink-0 md:mx-auto md:mt-auto md:h-[320px] md:pt-6" />
+
+      <HeroGirl className="relative mx-auto mt-3 h-[150px] drop-shadow-2xl md:mt-auto md:h-64 xl:h-80" />
+
+      <p className="relative mt-3 hidden text-center text-[11px] leading-relaxed text-primary-foreground/70 md:block">
+        Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
+        <span className="font-semibold text-primary-foreground">LGPD</span>.
+      </p>
     </aside>
   );
 }
+
 export function BrandMark() {
   return (
     <div className="flex items-center gap-3">
