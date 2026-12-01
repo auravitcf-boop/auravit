@@ -3,24 +3,20 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Banknote,
-  Check,
   ChevronDown,
   History,
   Copy,
   CreditCard,
   Link as LinkIcon,
   MapPin,
+  MoreHorizontal,
   Package,
   Pencil,
-  Phone,
-  Mail,
   QrCode,
   Trash2,
   Truck,
   User,
-  FileText,
   MessageCircle,
-  Store,
   Wallet,
   X,
 } from "lucide-react";
@@ -33,38 +29,18 @@ import { brl, formatDate, fullDeliveryAddress, maskPhone, waLink } from "@/utils
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
-import { OrderStatusPicker, TrackingCodeDialog } from "../OrderStatusPicker";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { OrderStatusPicker, TrackingCodeDialog, statusColor } from "../OrderStatusPicker";
 import { useOrderMutations, useOrderOperationMutations } from "@/hooks/useDb";
 
 // O gerador de QR Code só é carregado quando o botão é usado.
 const PixQrDialog = lazy(() => import("@/components/routes/PixQrDialog").then((m) => ({ default: m.PixQrDialog })));
-
-function PaidCard({ orderId, paid, children }: { orderId: string; paid: boolean; children: ReactNode }) {
-  const { markPayment } = useOrderOperationMutations();
-  const toggle = () =>
-    markPayment.mutate(
-      { id: orderId, received: !paid },
-      {
-        onSuccess: () => toast.success(!paid ? "Marcado como pago" : "Marcado como não pago"),
-        onError: () => toast.error("Não foi possível salvar"),
-      },
-    );
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      disabled={markPayment.isPending}
-      aria-pressed={paid}
-      title={paid ? "Toque para desmarcar como pago" : "Toque para marcar como pago"}
-      className={cn(
-        "min-w-0 rounded-[18px] border bg-muted/20 p-4 text-left transition-colors disabled:opacity-60",
-        paid ? "border-success/70" : "border-border/60 hover:border-primary/50",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 export { orderCode } from "@/utils/format";
 export const initials = (name: string) =>
@@ -89,25 +65,6 @@ export const STATUS_DOT: Record<string, string> = {
   dispatched: "bg-primary",
   cancelled: "bg-destructive",
 };
-
-/** Bloco do painel lateral: título pequeno e conteúdo já aberto. */
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-b border-border/60 py-4 last:border-b-0">
-      <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function Row({ icon: Icon, children }: { icon: typeof User; children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-3 text-sm text-foreground">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 break-words">{children}</div>
-    </div>
-  );
-}
 
 /**
  * Detalhe do pedido em painel lateral (layout B, escolhido em 21/11/2026).
@@ -156,6 +113,7 @@ export function OrderDetailView({
   const [askTracking, setAskTracking] = useState(false);
   const { setStatus } = useOrderMutations();
   const [pixOpen, setPixOpen] = useState(false);
+  const { markPayment } = useOrderOperationMutations();
   const orderId = order?.id;
   const fallbackDelivererId = order?.delivererId;
   useEffect(() => {
@@ -192,7 +150,7 @@ export function OrderDetailView({
       type="button"
       onClick={onClose}
       aria-label="Fechar"
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border/60 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+      className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
     >
       <X className="h-4 w-4" />
     </button>
@@ -205,7 +163,7 @@ export function OrderDetailView({
       <aside
         role="complementary"
         aria-label="Detalhes do pedido"
-        className="relative flex h-full w-full max-w-[480px] flex-col border-l border-border bg-background shadow-2xl animate-in slide-in-from-right duration-200"
+        className="relative flex h-full w-full max-w-[460px] flex-col border-l border-border bg-[#12161b] shadow-2xl animate-in slide-in-from-right duration-200"
       >
         {content}
       </aside>
@@ -292,187 +250,193 @@ export function OrderDetailView({
     setPixOpen(true);
   };
 
-  const iconBtn =
-    "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border/60 bg-secondary/40 text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-40";
   const wa = waLink(o.clientPhone);
-  const contact = [o.clientPhone ? maskPhone(o.clientPhone) : null, o.clientEmail || null].filter(Boolean).join(" · ");
+  const timeLabel = new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const contact = [o.clientPhone ? maskPhone(o.clientPhone) : null, o.deliveryCity || null].filter(Boolean).join(" · ");
+  const orderLabel = `Pedido ${orderCode(o)} · ${orderDisplayName(o)}`;
+  const actBtn =
+    "inline-flex h-[38px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[10px] border border-border bg-secondary/60 px-3 text-sm font-bold text-foreground transition hover:bg-secondary disabled:opacity-40";
+  const blk = "border-b border-border/60 py-4 last:border-b-0";
+  const blkTitle = "mb-2.5 text-xs font-bold text-muted-foreground";
+  const linkBtn = "shrink-0 text-[13px] font-bold text-primary transition hover:opacity-75 disabled:opacity-50";
 
-  // Detalhe A (22/11/2026): a cliente fica no topo, o pedido logo abaixo.
+  const copyText = async (text: string, ok: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(ok);
+    } catch {
+      toast.error("Não foi possível copiar");
+    }
+  };
+  const togglePaid = () =>
+    markPayment.mutate(
+      { id: o.id, received: !o.paymentReceived },
+      {
+        onSuccess: () => toast.success(!o.paymentReceived ? "Marcado como pago" : "Marcado como não pago"),
+        onError: () => toast.error("Não foi possível salvar"),
+      },
+    );
+
+  // 1) código, data, status, ⋯ e fechar · 2) cliente · 3) 4 botões com nome
   const header = (
-    <div className="border-b border-border/60 px-5 pb-4 pt-5">
-      <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+    <div className="border-b border-border/60 px-5 pb-4 pt-[18px]">
+      <div className="mb-3.5 flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => void copyText(orderCode(o), "Código copiado")}
+          className="num text-[15px] font-extrabold text-foreground hover:text-primary"
+          title="Copiar código"
+        >
+          {orderCode(o)}
+        </button>
+        <span className="num truncate text-[13px] text-muted-foreground">
+          {dateLabel.slice(0, 5)} · {timeLabel}
+        </span>
+        <OrderStatusPicker orderId={o.id} status={o.status} trackingCode={o.trackingCode} orderLabel={orderLabel} />
+        <span className="ml-auto" />
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Mais ações"
+              className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="z-[60] w-56 rounded-[10px] border-border bg-card p-1.5">
+            <DropdownMenuItem onClick={() => onEdit(o)} className="gap-2.5 py-2 font-semibold">
+              <Pencil className="h-4 w-4" /> Editar pedido
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!o.secureToken}
+              onClick={() => void copyLink()}
+              className="gap-2.5 py-2 font-semibold"
+            >
+              <LinkIcon className="h-4 w-4" /> Copiar link do pedido
+            </DropdownMenuItem>
+            {canShowPix && (
+              <DropdownMenuItem onClick={openPix} className="gap-2.5 py-2 font-semibold">
+                <QrCode className="h-4 w-4" /> QR Code Pix
+              </DropdownMenuItem>
+            )}
+            {onOpenHistory && (
+              <DropdownMenuItem onClick={() => onOpenHistory(o)} className="gap-2.5 py-2 font-semibold">
+                <History className="h-4 w-4" /> Histórico
+              </DropdownMenuItem>
+            )}
+            {onOpenClient && (o.clientId || o.clientPhone) && (
+              <DropdownMenuItem onClick={() => onOpenClient(o)} className="gap-2.5 py-2 font-semibold">
+                <User className="h-4 w-4" /> Ver perfil do cliente
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete(o)}
+              className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" /> Excluir pedido
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {closeBtn}
+      </div>
+
+      <div className="mb-3.5 flex items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-sm font-extrabold text-[#9cc9f5]">
           {initials(orderDisplayName(o))}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-xl font-bold text-foreground">{orderDisplayName(o)}</h2>
-          <p className="num truncate text-xs text-muted-foreground">
+          <h2 className="truncate text-[17px] font-extrabold text-foreground">{orderDisplayName(o)}</h2>
+          <p className="num truncate text-[13px] text-muted-foreground">
             {contact || "O cliente ainda não preencheu os dados"}
           </p>
         </div>
-        {closeBtn}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {wa && (
+
+      <div className="flex gap-2">
+        {wa ? (
           <a
             href={wa}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-[#25d366] px-4 text-sm font-bold text-[#04210f] transition hover:opacity-90"
+            className={cn(actBtn, "border-transparent bg-success/15 text-success hover:bg-success/25")}
           >
-            <MessageCircle className="h-4 w-4" /> WhatsApp
+            <MessageCircle className="h-4 w-4 shrink-0" /> <span className="truncate">WhatsApp</span>
           </a>
+        ) : (
+          <button type="button" disabled className={actBtn}>
+            <MessageCircle className="h-4 w-4 shrink-0" /> <span className="truncate">WhatsApp</span>
+          </button>
         )}
-        {onOpenClient && (o.clientId || o.clientPhone) && (
-          <Button variant="outline" onClick={() => onOpenClient(o)} className="h-9 gap-2 rounded-full px-4">
-            <User className="h-4 w-4" /> Ver perfil
-          </Button>
+        <button type="button" onClick={() => onEdit(o)} className={actBtn}>
+          <Pencil className="h-4 w-4 shrink-0" /> <span className="truncate">Editar</span>
+        </button>
+        <button type="button" disabled={!o.secureToken} onClick={() => void copyLink()} className={actBtn}>
+          <LinkIcon className="h-4 w-4 shrink-0" /> <span className="truncate">Link</span>
+        </button>
+        {canShowPix && (
+          <button type="button" onClick={openPix} className={actBtn}>
+            <QrCode className="h-4 w-4 shrink-0" /> <span className="truncate">Pix</span>
+          </button>
         )}
-        {o.clientCpf && <span className="num ml-auto text-xs text-muted-foreground">CPF {o.clientCpf}</span>}
       </div>
     </div>
   );
 
-  const orderBox = (
-    <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard.writeText(orderCode(o));
-              toast.success("Código copiado");
-            }}
-            className="inline-flex items-center gap-1 text-sm font-bold text-foreground/85 hover:text-foreground"
-            title="Copiar código"
-          >
-            {orderCode(o)} <Copy className="h-3 w-3" />
-          </button>
-          <span>· {dateLabel}</span>
-        </div>
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <OrderStatusPicker
-          orderId={o.id}
-          status={o.status}
-          trackingCode={o.trackingCode}
-          orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-        />
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onEdit(o)}
-            className={iconBtn}
-            title="Editar pedido"
-            aria-label="Editar pedido"
-          >
-            <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={!o.secureToken}
-            onClick={() => void copyLink()}
-            className={iconBtn}
-            title="Copiar link do pedido"
-            aria-label="Copiar link do pedido"
-          >
-            <LinkIcon className="h-4 w-4" />
-          </button>
-          {canShowPix && (
-            <button type="button" onClick={openPix} className={iconBtn} title="QR Pix" aria-label="QR Pix">
-              <QrCode className="h-4 w-4" />
-            </button>
-          )}
-          {onOpenHistory && (
-            <button
-              type="button"
-              onClick={() => onOpenHistory(o)}
-              className={iconBtn}
-              title="Histórico do pedido"
-              aria-label="Histórico do pedido"
-            >
-              <History className="h-4 w-4" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => onDelete(o)}
-            className={cn(iconBtn, "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive")}
-            title="Excluir pedido"
-            aria-label="Excluir pedido"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-
+  const stepColor = statusColor(o.status);
   const stepper =
     o.status !== "cancelled" ? (
-      <section className="rounded-[18px] border border-border/60 bg-muted/20 p-4">
-        <ol className="relative grid grid-cols-4 gap-2">
+      <div className={blk}>
+        <ol className="flex gap-1.5">
           {flow.map((s, i) => {
             const done = stepIndex >= i;
             const h = historyFor(s);
             return (
-              <li key={s} className="relative flex flex-col items-center text-center">
-                {i > 0 && (
-                  <span
-                    className={cn(
-                      "absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2",
-                      stepIndex >= i ? "bg-primary" : "bg-border",
-                    )}
-                  />
-                )}
+              <li
+                key={s}
+                className="flex min-w-0 flex-1 flex-col gap-1.5"
+                title={h ? formatDate(h.createdAt) : undefined}
+              >
                 <span
-                  className={cn(
-                    "relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold",
-                    done
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-muted-foreground",
-                  )}
-                >
-                  {done ? <Check className="h-4 w-4" /> : i + 1}
-                </span>
+                  className="h-1 rounded-full bg-secondary"
+                  style={done ? { backgroundColor: stepColor } : undefined}
+                />
                 <span
-                  className={cn(
-                    "mt-2 text-[11px] font-semibold leading-tight sm:text-xs",
-                    done ? "text-foreground" : "text-muted-foreground",
-                  )}
+                  className={cn("truncate text-[11px] font-bold", done ? "text-foreground" : "text-muted-foreground")}
                 >
                   {ORDER_STATUS_LABEL[s as keyof typeof ORDER_STATUS_LABEL]}
                 </span>
-                <span className="text-[10px] text-muted-foreground">{h ? formatDate(h.createdAt) : "—"}</span>
               </li>
             );
           })}
         </ol>
-      </section>
+      </div>
     ) : null;
 
-  const productsList = (
-    <>
-      <ul className="space-y-2">
+  const products = (
+    <div className={blk}>
+      <h3 className={blkTitle}>Produtos</h3>
+      <ul className="space-y-2.5">
         {o.items.map((it, i) => (
-          <li key={it.id ?? i} className="flex items-center gap-3 rounded-xl p-1.5 text-sm">
+          <li key={it.id ?? i} className="flex items-center gap-3 text-sm">
             {it.productImage ? (
               <img
                 src={it.productImage}
                 alt=""
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-xl border border-border/50 object-cover"
+                className="h-11 w-11 shrink-0 rounded-[10px] bg-white object-cover"
               />
             ) : (
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
                 <Package className="h-5 w-5" />
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold text-foreground">
+              <span className="block truncate font-bold text-foreground">
                 {it.name.replace(/\s*[·-]\s*(caixa|ampola)\s*$/i, "")}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-[13px] text-muted-foreground">
                 {it.variant === "unit" ? "Ampola" : "Caixa"} · {it.quantity}x
               </span>
             </span>
@@ -483,22 +447,16 @@ export function OrderDetailView({
         type="button"
         onClick={() => setTotalsOpen((v) => !v)}
         aria-expanded={totalsOpen}
-        aria-label={totalsOpen ? "Ocultar subtotal, desconto e frete" : "Ver subtotal, desconto e frete"}
-        className="mt-3 flex w-full items-center justify-between gap-3 border-t border-border/60 pt-3 text-left"
+        className="mt-3.5 flex w-full items-baseline justify-between gap-3 text-left"
       >
-        <span className="text-base font-bold text-foreground">Total</span>
-        <span className="flex flex-col items-end">
-          <span className="flex items-center gap-1.5">
-            <span className="num font-display text-lg font-extrabold text-primary">{brl(o.total)}</span>
-            <ChevronDown
-              className={cn("h-4 w-4 text-muted-foreground transition-transform", totalsOpen && "rotate-180")}
-            />
-          </span>
-          <span className="text-xs text-muted-foreground">{totalsOpen ? "Ocultar detalhes" : "Ver detalhes"}</span>
+        <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+          Total
+          <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", totalsOpen && "rotate-180")} />
         </span>
+        <span className="num text-xl font-extrabold text-foreground">{brl(o.total)}</span>
       </button>
       {totalsOpen && (
-        <dl className="mt-3 space-y-2 px-1 text-sm">
+        <dl className="mt-2 space-y-1.5 text-[13px]">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Subtotal</dt>
             <dd className="num text-foreground">{brl(o.subtotal + promoSavings(o.items))}</dd>
@@ -515,7 +473,7 @@ export function OrderDetailView({
           </div>
         </dl>
       )}
-    </>
+    </div>
   );
 
   const PayIcon =
@@ -527,121 +485,105 @@ export function OrderDetailView({
           ? Banknote
           : Wallet;
 
-  const iconCircle = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground";
+  const kv = "flex items-start gap-3 py-3 first:pt-0 last:pb-0";
+  const kvIcon = "mt-0.5 h-4 w-4 shrink-0 text-muted-foreground";
+  const small = "mt-0.5 block text-xs leading-relaxed text-muted-foreground";
+  const addressText = [
+    addressLine ? addressLine + (o.deliveryComplement ? ` · ${o.deliveryComplement}` : "") : null,
+    cityLine || null,
+    o.deliveryCep ? `CEP ${o.deliveryCep}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  const paymentCard = (
-    <PaidCard orderId={o.id} paid={!!o.paymentReceived}>
-      <div className="flex items-center gap-3">
-        <span className={iconCircle}>
-          <PayIcon className="h-5 w-5" />
-        </span>
-        <p className="min-w-0 text-sm">
-          <span className="block truncate font-semibold text-foreground">{payLabel}</span>
-          <span className={cn("block text-xs font-bold", o.paymentReceived ? "text-success" : "text-muted-foreground")}>
-            {o.paymentReceived ? "Pago ✓" : "Toque para marcar pago"}
-          </span>
-        </p>
-      </div>
-      {credit?.isValid && (
-        <p className="num mt-2 text-xs text-muted-foreground">
-          Cobrar {brl(credit.charge)}
-          {(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}
-        </p>
-      )}
-    </PaidCard>
-  );
+  const payDelivery = (
+    <div className={blk}>
+      <h3 className={blkTitle}>Pagamento e entrega</h3>
+      <div className="divide-y divide-border/50">
+        <div className={kv}>
+          <PayIcon className={kvIcon} />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-foreground">
+              {payLabel} ·{" "}
+              <span className={o.paymentReceived ? "text-success" : "text-muted-foreground"}>
+                {o.paymentReceived ? "pago" : "aguardando"}
+              </span>
+            </p>
+            {credit?.isValid && (
+              <span className={cn(small, "num")}>
+                Cobrar {brl(credit.charge)}
+                {(o.installments ?? 1) > 1 ? ` (${o.installments}x de ${brl(credit.perInstallment)})` : ""}
+              </span>
+            )}
+          </div>
+          <button type="button" onClick={togglePaid} disabled={markPayment.isPending} className={linkBtn}>
+            {o.paymentReceived ? "Desmarcar" : "Marcar pago"}
+          </button>
+        </div>
 
-  const deliveryCard = (
-    <div className="min-w-0 rounded-[18px] border border-border/60 bg-muted/20 p-4">
-      <div className="flex items-center gap-3">
-        <span className={iconCircle}>
-          <Truck className="h-5 w-5" />
-        </span>
-        <p className="min-w-0 truncate text-sm font-semibold text-foreground">{deliveryLabel}</p>
-      </div>
-    </div>
-  );
-
-  const addressCard = (
-    <div className="rounded-[18px] border border-border/60 bg-muted/20 px-4 py-3">
-      <div className="flex items-start gap-3">
-        <span className={iconCircle}>
-          <MapPin className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 text-sm">
-          {addressLine || cityLine ? (
-            <>
-              <p className="break-words font-semibold text-foreground">
-                {[
-                  addressLine ? addressLine + (o.deliveryComplement ? ` · ${o.deliveryComplement}` : "") : null,
-                  cityLine || null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {(o.deliveryCep || o.deliveryReference) && (
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {[
-                    o.deliveryCep ? `CEP ${o.deliveryCep}` : null,
-                    o.deliveryReference ? `Ref.: ${o.deliveryReference}` : null,
-                  ]
+        <div className={kv}>
+          <Truck className={kvIcon} />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-foreground">{deliveryLabel}</p>
+            {o.pickupPoint && (
+              <>
+                <span className={small}>
+                  {[o.pickupPoint.nome, o.pickupPoint.endereco, o.pickupPoint.cep ? `CEP ${o.pickupPoint.cep}` : null]
                     .filter(Boolean)
                     .join(" · ")}
-                </p>
-              )}
-            </>
-          ) : (
-            <p className="text-muted-foreground">Endereço não informado</p>
-          )}
-        </div>
-        {fullAddress && (
-          <button
-            type="button"
-            onClick={() => void copyAddress()}
-            aria-label="Copiar endereço"
-            title="Copiar endereço"
-            className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"
-          >
-            <Copy className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-      {o.pickupPoint && (
-        <div className="mt-3 flex items-start gap-3 border-t border-border/60 pt-3 text-sm">
-          <span className={iconCircle}>
-            <Store className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Retirada no ponto
-            </div>
-            <div className="font-semibold text-foreground">{o.pickupPoint.nome}</div>
-            <div className="text-muted-foreground">{o.pickupPoint.endereco}</div>
-            {o.pickupPoint.cep && <div className="text-muted-foreground">CEP {o.pickupPoint.cep}</div>}
-            {o.pickupPoint.horarios && <div className="text-muted-foreground">{o.pickupPoint.horarios}</div>}
+                </span>
+                {o.pickupPoint.horarios && <span className={small}>{o.pickupPoint.horarios}</span>}
+              </>
+            )}
+            {o.trackingCode && <span className={cn(small, "num")}>Rastreio {o.trackingCode}</span>}
+          </div>
+          {o.pickupPoint && (
             <button
               type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(pickupText(o.pickupPoint!));
-                toast.success("Endereço do ponto copiado");
-              }}
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:opacity-75"
+              onClick={() => void copyText(pickupText(o.pickupPoint!), "Endereço do ponto copiado")}
+              className={linkBtn}
             >
-              <Copy className="h-3 w-3" /> Copiar endereço do ponto
+              Copiar
             </button>
-          </div>
+          )}
         </div>
-      )}
+
+        <div className={kv}>
+          <MapPin className={kvIcon} />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-foreground">Endereço do cliente</p>
+            <span className={small}>{addressText || "Não informado"}</span>
+            {o.deliveryReference && <span className={small}>Ref.: {o.deliveryReference}</span>}
+          </div>
+          {fullAddress && (
+            <button type="button" onClick={() => void copyAddress()} className={linkBtn}>
+              Copiar
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
-  const clientRows = (
-    <div className="space-y-3">
-      <Row icon={User}>{orderDisplayName(o)}</Row>
-      <Row icon={Phone}>{o.clientPhone || "—"}</Row>
-      {o.clientEmail && <Row icon={Mail}>{o.clientEmail}</Row>}
-      {o.clientCpf && <Row icon={FileText}>CPF {o.clientCpf}</Row>}
-    </div>
-  );
+
+  const clientData =
+    o.clientEmail || o.clientCpf ? (
+      <div className={blk}>
+        <h3 className={blkTitle}>Dados do cliente</h3>
+        <div className="space-y-1 text-sm text-foreground">
+          {o.clientEmail && <p className="truncate">{o.clientEmail}</p>}
+          {o.clientCpf && (
+            <button
+              type="button"
+              onClick={() => void copyText(o.clientCpf!, "CPF copiado")}
+              className="num inline-flex items-center gap-1.5 hover:text-primary"
+              title="Copiar CPF"
+            >
+              CPF {o.clientCpf} <Copy className="h-3 w-3 text-muted-foreground" />
+            </button>
+          )}
+        </div>
+      </div>
+    ) : null;
 
   const nextLabel = nextStatus ? ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL] : "";
   const advance = () => {
@@ -662,27 +604,15 @@ export function OrderDetailView({
   return shell(
     <>
       {header}
-      <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto px-5 py-4">
-        {orderBox}
-        <section>
-          <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Produtos</h3>
-          <div className="rounded-[18px] border border-border/60 bg-muted/20 p-3">{productsList}</div>
-        </section>
-        <section>
-          <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            Pagamento e entrega
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            {paymentCard}
-            {deliveryCard}
-          </div>
-          <div className="mt-3">{addressCard}</div>
-        </section>
-        <div className="pb-2">{stepper}</div>
+      <div className="custom-scrollbar flex-1 overflow-y-auto px-5 pb-5 pt-1">
+        {stepper}
+        {products}
+        {payDelivery}
+        {clientData}
       </div>
       {nextStatus && (
-        <div className="border-t border-border/60 bg-background px-5 py-4">
-          <Button className="h-11 w-full rounded-xl" disabled={setStatus.isPending} onClick={advance}>
+        <div className="border-t border-border/60 px-5 py-3.5">
+          <Button className="h-[38px] w-full rounded-[10px] font-bold" disabled={setStatus.isPending} onClick={advance}>
             Marcar como {nextLabel.toLowerCase()}
           </Button>
         </div>
@@ -690,7 +620,7 @@ export function OrderDetailView({
       <TrackingCodeDialog
         open={askTracking}
         onOpenChange={setAskTracking}
-        orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+        orderLabel={orderLabel}
         initialCode={o.trackingCode ?? ""}
         pending={setStatus.isPending}
         onConfirm={(code) =>
