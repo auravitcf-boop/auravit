@@ -9,15 +9,13 @@ import {
   Calculator,
   FolderTree,
   LogOut,
+  MoreHorizontal,
   Package,
   ShoppingCart,
   Users,
   ArrowUpRight,
   Route as RouteIcon,
   Settings2,
-  ChevronRight,
-  PanelLeft,
-  PanelLeftClose,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -71,26 +69,22 @@ const PATH_TAB: Record<string, Tab> = Object.fromEntries(
   Object.entries(TAB_PATH).map(([tab, path]) => [path, tab as Tab]),
 ) as Record<string, Tab>;
 
-const NAV: { group: string; items: { id: Tab; label: string; icon: any }[] }[] = [
-  {
-    group: "Operacional",
-    items: [
-      { id: "dashboard", label: "Dashboard", icon: BarChart3 },
-      { id: "orders", label: "Pedidos", icon: ShoppingCart },
-    ],
-  },
-  { group: "Rotas de entregas", items: [{ id: "routes", label: "Entregas", icon: RouteIcon }] },
-  { group: "Financeiro", items: [{ id: "feeCalculator", label: "Calculadora", icon: Calculator }] },
-  { group: "Comercial", items: [{ id: "followups", label: "Follow-ups", icon: AlarmClock }] },
-  {
-    group: "Gestão",
-    items: [
-      { id: "clients", label: "Clientes", icon: Users },
-      { id: "products", label: "Produtos", icon: Package },
-      { id: "categories", label: "Categorias", icon: FolderTree },
-    ],
-  },
+type NavItem = { id: Tab; label: string; icon: any };
+
+/** Menu principal (computador), na ordem de uso. */
+const NAV: NavItem[] = [
+  { id: "dashboard", label: "Início", icon: BarChart3 },
+  { id: "orders", label: "Pedidos", icon: ShoppingCart },
+  { id: "clients", label: "Clientes", icon: Users },
+  { id: "followups", label: "Follow-ups", icon: AlarmClock },
+  { id: "products", label: "Produtos", icon: Package },
+  { id: "categories", label: "Categorias", icon: FolderTree },
+  { id: "routes", label: "Rotas", icon: RouteIcon },
+  { id: "feeCalculator", label: "Calculadora", icon: Calculator },
 ];
+
+/** Celular: os 4 mais usados ficam na barra de baixo; o resto vai para "Mais". */
+const MOBILE_MAIN: Tab[] = ["dashboard", "orders", "clients", "followups"];
 
 /** Padrão único de ícone/caixa para toda a navegação do admin. */
 const NAV_ICON = "h-[18px] w-[18px] shrink-0";
@@ -98,7 +92,7 @@ const NAV_ICON = "h-[18px] w-[18px] shrink-0";
 export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: string }> = {
   dashboard: {
     eyebrow: "Visão geral",
-    title: "Dashboard",
+    title: "Início",
     subtitle: "Resumo do que aconteceu: vendas, lucro e o que precisa da sua atenção hoje.",
   },
   products: {
@@ -119,7 +113,7 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   },
   routes: {
     eyebrow: "Logística",
-    title: "Rotas de Entrega",
+    title: "Rotas",
     subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento.",
   },
   followups: {
@@ -146,7 +140,7 @@ function AdminLayout() {
   const pathname = location.pathname.replace(/\/$/, "") || "/admin";
   const tab: Tab = PATH_TAB[pathname] ?? (pathname.startsWith("/admin/pedidos/") ? "orders" : "dashboard");
   const setTab = (next: Tab) => navigate({ to: TAB_PATH[next] });
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
@@ -163,7 +157,8 @@ function AdminLayout() {
           toast.success(`${r.sent} follow-up(s) enviados pelo WhatsApp`);
           queryClient.invalidateQueries();
         }
-        if (r && r.failed > 0) toast.warning(`${r.failed} follow-up(s) não foram enviados pela API — envie pelo botão.`);
+        if (r && r.failed > 0)
+          toast.warning(`${r.failed} follow-up(s) não foram enviados pela API — envie pelo botão.`);
       })
       .catch(() => {});
   }, [isAdmin]);
@@ -212,102 +207,24 @@ function AdminLayout() {
   return (
     <TooltipProvider delayDuration={150}>
       <div className="admin-shell flex min-h-screen w-full bg-background font-sans text-foreground">
-        <AdminSidebar
-          tab={tab}
-          setTab={setTab}
-          onLogout={logout}
-          mobileOpen={mobileSidebarOpen}
-          setMobileOpen={setMobileSidebarOpen}
-        />
+        <AdminRail tab={tab} setTab={setTab} onLogout={logout} />
 
-        <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden md:pl-[104px] lg:pl-28">
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-8">
-            <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => setMobileSidebarOpen((o) => !o)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-popover text-muted-foreground transition-colors hover:text-foreground md:hidden"
-                aria-label={mobileSidebarOpen ? "Fechar menu" : "Abrir menu"}
-              >
-                {mobileSidebarOpen ? (
-                  <PanelLeftClose className="h-[18px] w-[18px]" />
-                ) : (
-                  <PanelLeft className="h-[18px] w-[18px]" />
-                )}
-              </button>
-
-              <nav
-                aria-label="breadcrumb"
-                className="hidden min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] sm:flex"
-              >
-                <Link to="/admin" className="text-muted-foreground transition hover:text-foreground">
-                  ADMIN
-                </Link>
-                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30" />
-                <span className="truncate text-foreground">{meta.title}</span>
-              </nav>
-
-              <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground sm:hidden">{meta.title}</span>
-
-              <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-                <Link
-                  to="/admin/configuracoes"
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground ${tab === "settings" ? "ring-2 ring-primary/20 bg-muted/50 text-foreground" : ""}`}
-                  title="Configurações do sistema"
-                >
-                  <Settings2 className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/"
-                  title="Ir para a loja"
-                  className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-border bg-card text-[11px] font-bold uppercase tracking-wider text-muted-foreground transition-all hover:bg-muted/50 hover:text-foreground sm:w-auto sm:px-3"
-                >
-                  <span className="hidden sm:inline">Loja</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-                <button
-                  onClick={logout}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-destructive/20 bg-destructive/5 text-destructive transition-all hover:bg-destructive/10"
-                  title="Sair do sistema"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
+        <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden pb-24 md:pb-0 md:pl-[92px]">
+          <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
+            {tab !== "routes" && (
+              <div className="mb-5 flex min-w-0 items-center gap-3 sm:mb-7">
+                <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  {meta.title}
+                </h1>
+                <TabCount tab={tab} />
               </div>
-            </div>
-          </header>
+            )}
 
-          <div className="flex-1 overflow-y-auto custom-scrollbar">
-            <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
-              {tab !== "routes" && (
-                <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border/40 pb-5 sm:mb-8 sm:gap-6 sm:pb-6">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-3xl">
-                        {meta.title}
-                      </h1>
-                      <TabCount tab={tab} />
-                    </div>
-                    <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      {meta.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="hidden shrink-0 items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-500 sm:flex">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                    </span>
-                    <span>Sistema Online</span>
-                  </div>
-                </div>
-              )}
-
-              <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                <Outlet />
-              </div>
-            </div>
+            <Outlet />
           </div>
         </main>
+
+        <AdminTabBar tab={tab} setTab={setTab} onLogout={logout} moreOpen={moreOpen} setMoreOpen={setMoreOpen} />
       </div>
     </TooltipProvider>
   );
@@ -344,41 +261,42 @@ function TabCount({ tab }: { tab: Tab }) {
   );
 }
 
-function AdminSidebar({
-  tab,
-  setTab,
-  onLogout,
-  mobileOpen,
-  setMobileOpen,
-}: {
-  tab: Tab;
-  setTab: (t: Tab) => void;
-  onLogout: () => void;
-  mobileOpen: boolean;
-  setMobileOpen: (v: boolean) => void;
-}) {
-  const handleSelect = (id: Tab) => {
-    setTab(id);
-    setMobileOpen(false);
-  };
-
-  const pill = (label: string, active: boolean, onClick: () => void, Icon: any) => (
+/** Computador: trilho de ícones à esquerda; o nome aparece ao passar o mouse. */
+function AdminRail({ tab, setTab, onLogout }: { tab: Tab; setTab: (t: Tab) => void; onLogout: () => void }) {
+  const icon = (
+    label: string,
+    active: boolean,
+    Icon: any,
+    props: { onClick?: () => void; to?: string; danger?: boolean },
+  ) => (
     <Tooltip key={label}>
       <TooltipTrigger asChild>
-        <button
-          type="button"
-          onClick={onClick}
-          aria-label={label}
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200",
-            active
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-accent hover:text-foreground",
-          )}
-        >
-          <Icon className={NAV_ICON} />
-        </button>
+        {props.to ? (
+          <Link
+            to={props.to}
+            aria-label={label}
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <Icon className={NAV_ICON} />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={props.onClick}
+            aria-label={label}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-10 w-10 items-center justify-center rounded-[10px] transition-colors",
+              active
+                ? "bg-primary text-primary-foreground"
+                : props.danger
+                  ? "text-destructive hover:bg-destructive/10"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
+          >
+            <Icon className={NAV_ICON} />
+          </button>
+        )}
       </TooltipTrigger>
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
@@ -387,19 +305,118 @@ function AdminSidebar({
   return (
     <nav
       aria-label="Menu do painel"
-      className={cn(
-        "glass-strong fixed left-3 top-1/2 z-40 flex max-h-[calc(100dvh-6rem)] w-[68px] -translate-y-1/2 flex-col items-center gap-5 rounded-full px-2 py-4 sm:left-4",
-        mobileOpen ? "flex" : "hidden md:flex",
-      )}
+      className="fixed bottom-3 left-3 top-3 z-40 hidden w-16 flex-col items-center rounded-2xl border border-border bg-card px-2 py-3 md:flex"
     >
-      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto">
-        {NAV.map((g) => (
-          <div key={g.group} className="flex flex-col items-center gap-2">
-            {g.items.map((item) => pill(item.label, tab === item.id, () => handleSelect(item.id), item.icon))}
-          </div>
-        ))}
+      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
+        {NAV.map((item) => icon(item.label, tab === item.id, item.icon, { onClick: () => setTab(item.id) }))}
       </div>
-      {pill("Sair", false, onLogout, LogOut)}
+      <div className="mt-2 flex flex-col items-center gap-1 border-t border-border pt-2">
+        {icon("Configurações", tab === "settings", Settings2, { onClick: () => setTab("settings") })}
+        {icon("Ver loja", false, ArrowUpRight, { to: "/" })}
+        {icon("Sair", false, LogOut, { onClick: onLogout, danger: true })}
+      </div>
     </nav>
+  );
+}
+
+/** Celular: barra embaixo com os 4 mais usados e "Mais" para o resto. */
+function AdminTabBar({
+  tab,
+  setTab,
+  onLogout,
+  moreOpen,
+  setMoreOpen,
+}: {
+  tab: Tab;
+  setTab: (t: Tab) => void;
+  onLogout: () => void;
+  moreOpen: boolean;
+  setMoreOpen: (v: boolean) => void;
+}) {
+  const byId = Object.fromEntries(NAV.map((n) => [n.id, n])) as Record<Tab, NavItem>;
+  const main = MOBILE_MAIN.map((id) => byId[id]);
+  const rest = NAV.filter((n) => !MOBILE_MAIN.includes(n.id));
+  const inMore = !MOBILE_MAIN.includes(tab);
+  const go = (id: Tab) => {
+    setTab(id);
+    setMoreOpen(false);
+  };
+  const row = "flex h-12 w-full items-center gap-3 rounded-[10px] px-3 text-[15px] font-semibold transition-colors";
+
+  return (
+    <div className="md:hidden">
+      {moreOpen && (
+        <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)}>
+          <div className="absolute inset-0 bg-black/55" />
+          <div
+            className="absolute bottom-[84px] left-3 right-3 rounded-2xl border border-border bg-card p-2 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {rest.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => go(n.id)}
+                className={cn(
+                  row,
+                  tab === n.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent",
+                )}
+              >
+                <n.icon className={NAV_ICON} /> {n.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => go("settings")}
+              className={cn(
+                row,
+                tab === "settings" ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-accent",
+              )}
+            >
+              <Settings2 className={NAV_ICON} /> Configurações
+            </button>
+            <Link to="/" className={cn(row, "text-foreground hover:bg-accent")}>
+              <ArrowUpRight className={NAV_ICON} /> Ver loja
+            </Link>
+            <button type="button" onClick={onLogout} className={cn(row, "text-destructive hover:bg-destructive/10")}>
+              <LogOut className={NAV_ICON} /> Sair
+            </button>
+          </div>
+        </div>
+      )}
+
+      <nav
+        aria-label="Menu do painel"
+        className="fixed bottom-3 left-3 right-3 z-40 flex h-[62px] items-center justify-around rounded-2xl border border-border bg-card shadow-2xl"
+      >
+        {main.map((n) => (
+          <button
+            key={n.id}
+            type="button"
+            onClick={() => go(n.id)}
+            aria-current={tab === n.id ? "page" : undefined}
+            className={cn(
+              "flex w-16 flex-col items-center gap-1 text-[11px] font-semibold",
+              tab === n.id ? "text-primary" : "text-muted-foreground",
+            )}
+          >
+            <n.icon className={NAV_ICON} />
+            {n.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(!moreOpen)}
+          aria-expanded={moreOpen}
+          className={cn(
+            "flex w-16 flex-col items-center gap-1 text-[11px] font-semibold",
+            moreOpen || inMore ? "text-primary" : "text-muted-foreground",
+          )}
+        >
+          <MoreHorizontal className={NAV_ICON} />
+          Mais
+        </button>
+      </nav>
+    </div>
   );
 }
