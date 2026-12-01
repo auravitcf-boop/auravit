@@ -107,7 +107,7 @@ function ShortOrderLink({ code, pre }: { code: string; pre: PreloadedOrder | und
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
-        <Logo size={32} className="mx-auto" />
+        <Logo size={32} className="justify-center" />
         {state === "error" ? (
           <>
             <p className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</p>
@@ -342,7 +342,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
         <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center" role="alert">
-          <Logo size={32} className="mx-auto" />
+          <Logo size={32} className="justify-center" />
           <h1 className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Verifique sua conexão e tente novamente. Seu pedido não foi alterado.
@@ -362,7 +362,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
         <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
-          <Logo size={32} className="mx-auto" />
+          <Logo size={32} className="justify-center" />
           <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
           <p className="mt-2 text-sm text-muted-foreground">O link pode ter expirado ou o código está incorreto.</p>
           <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => (window.location.href = "/")}>
