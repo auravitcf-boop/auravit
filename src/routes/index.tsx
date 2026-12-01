@@ -16,7 +16,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { ArrowDown, Sparkle, Truck, MessageCircle, HeartHandshake } from "lucide-react";
+import { ArrowDown, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { STORE_WHATSAPP } from "@/config/store";
+import { waLink } from "@/utils/format";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -77,43 +79,38 @@ function Index() {
   }, []);
 
   return (
-    <div className="page-aurora flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" />
 
       <main className="flex-1">
-        {/* Hero compacto */}
-        <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="brand-gradient relative overflow-hidden rounded-[28px] px-6 pt-10 text-primary-foreground sm:px-10 lg:px-14 lg:pt-0">
-            <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
-            <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary-foreground/20 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
-            <div className="pointer-events-none absolute left-[52%] top-9 hidden h-14 w-14 rotate-12 rounded-[18px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md lg:block" />
-            <div className="pointer-events-none absolute right-6 top-6 h-12 w-12 rotate-12 rounded-[16px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md lg:hidden" />
-            <div className="relative grid items-end gap-6 lg:grid-cols-[1.15fr_1fr]">
-              <div className="lg:py-14">
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur-md">
-                  <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial
-                </span>
-                <h1 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
+        {/* Faixa de apresentação */}
+        <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+          <div className="overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0870c9,#1a8fe0)] text-white">
+            <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="px-5 pt-7 sm:px-10 sm:py-11">
+                <h1 className="max-w-xl font-display text-[28px] font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-[44px]">
                   Saúde e performance em poucos cliques.
                 </h1>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 210 12"
-                  className="mt-2 h-3 w-44 text-primary-foreground/80"
-                  fill="none"
-                >
-                  <path d="M3 8.5C40 3.2 104 2.2 207 6.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
-                  Produtos originais, lacrados e com atendimento próprio. Faça seu pedido pelo WhatsApp.
+                <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/85 sm:text-base">
+                  Produtos originais e lacrados, com atendimento próprio. Escolha aqui e finalize pelo WhatsApp.
                 </p>
                 <a
                   href="#catalogo"
-                  className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-card/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-card active:scale-[0.98]"
+                  className="mt-6 inline-flex h-11 items-center gap-2 rounded-[10px] bg-white px-5 text-sm font-bold text-primary transition hover:bg-white/90 active:scale-[0.98]"
                 >
-                  Ver catálogo <ArrowDown className="h-4 w-4" />
+                  Ver produtos <ArrowDown className="h-4 w-4" />
                 </a>
+                <ul className="mt-6 flex flex-col gap-2 text-[13px] font-semibold text-white/90 sm:flex-row sm:flex-wrap sm:gap-x-6">
+                  <li className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4" /> Originais e lacrados
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <MessageCircle className="h-4 w-4" /> Atendimento pelo WhatsApp
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Truck className="h-4 w-4" /> Rastreio do pedido
+                  </li>
+                </ul>
               </div>
               <img
                 src={heroGirlStanding}
@@ -123,45 +120,51 @@ function Index() {
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className="mx-auto h-60 w-auto object-contain drop-shadow-2xl sm:h-72 lg:h-[22rem]"
+                className="mx-auto h-44 w-auto object-contain sm:mr-10 sm:mt-6 sm:h-72 lg:h-80"
               />
             </div>
           </div>
         </section>
 
         {/* Catálogo */}
-        <section id="catalogo" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Catálogo</p>
-              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">Produtos</h2>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {isLoading ? "Carregando…" : `${onSale.length} disponíveis`}
-            </div>
+        <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:px-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">Produtos</h2>
+            <span className="text-[13px] font-semibold text-muted-foreground">
+              {isLoading ? "Carregando…" : `${onSale.length} ${onSale.length === 1 ? "disponível" : "disponíveis"}`}
+            </span>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {isLoading ? (
-              Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
-            ) : onSale.length === 0 ? (
-              <div className="glass-surface col-span-full rounded-3xl py-16 text-center text-sm text-muted-foreground">
-                Nenhum produto disponível no momento.
+          {!isLoading && onSale.length === 0 && (
+            <div className="mt-5 flex flex-col items-start gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
+              <div className="flex-1">
+                <p className="text-[15px] font-extrabold text-foreground">Estoque esgotado no momento</p>
+                <p className="mt-0.5 text-[13.5px] text-muted-foreground">
+                  Fale com a gente no WhatsApp para saber da próxima remessa.
+                </p>
               </div>
-            ) : (
-              onSale.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
-            )}
+              <a
+                href={waLink(STORE_WHATSAPP, "Olá! Quero saber quando chega a próxima remessa.") ?? "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-emerald-600 px-5 text-sm font-bold text-white transition hover:bg-emerald-700"
+              >
+                <MessageCircle className="h-4 w-4" /> Falar no WhatsApp
+              </a>
+            </div>
+          )}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            {isLoading
+              ? Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
+              : onSale.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}
           </div>
 
           {!isLoading && offSale.length > 0 && (
             <div className="mt-10">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                Esgotados no momento
-              </p>
+              <p className="text-[13px] font-bold text-muted-foreground">Esgotados no momento</p>
               <div className="mt-3 grid grid-cols-3 gap-2 opacity-60 sm:grid-cols-4 lg:grid-cols-6">
                 {offSale.map((p) => (
-                  <div key={p.id} className="rounded-2xl border border-border bg-card p-2 text-center">
+                  <div key={p.id} className="rounded-xl border border-border bg-card p-2 text-center">
                     <img
                       src={p.image}
                       alt={p.name}
