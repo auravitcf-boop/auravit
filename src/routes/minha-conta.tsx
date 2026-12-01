@@ -184,7 +184,7 @@ function MyAccountPage() {
         </div>
 
         <div className="grid items-start gap-4 md:grid-cols-[240px_minmax(0,1fr)] md:gap-7">
-          <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 md:block md:p-2.5">
+          <nav className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1 md:block md:p-2.5">
             <div className="mb-2 hidden items-center gap-2.5 border-b border-border px-2 pb-3.5 pt-2 md:flex">
               {avatar("h-[38px] w-[38px] text-sm")}
               <div className="min-w-0">
@@ -201,16 +201,14 @@ function MyAccountPage() {
                   type="button"
                   onClick={() => openTab(t.v)}
                   aria-current={on ? "page" : undefined}
-                  className={`${itemCls} shrink-0 whitespace-nowrap max-md:h-9 max-md:w-auto ${
+                  className={`${itemCls} whitespace-nowrap max-md:h-9 max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-[13px] ${
                     on ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <Icon className="h-[18px] w-[18px] shrink-0 max-md:hidden" />
                   {t.label}
                   {t.count !== undefined && (
-                    <span className="ml-1 text-xs font-bold tabular-nums text-muted-foreground md:ml-auto">
-                      {t.count}
-                    </span>
+                    <span className="text-xs font-bold tabular-nums text-muted-foreground md:ml-auto">{t.count}</span>
                   )}
                 </button>
               );
