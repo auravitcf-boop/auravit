@@ -344,17 +344,15 @@ function Section({
       </div>
     );
   }
-  // Novo pedido B (22/11/2026): cada parte num quadro, com o número numa bolinha.
+  // Novo pedido A (rodada 12): seções separadas só por linha, número discreto.
   return (
-    <section
-      className={cn("min-w-0 space-y-4 rounded-[22px] border border-border/70 bg-card/40 p-4 sm:p-5", className)}
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+    <section className={cn("min-w-0 space-y-4", className)}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-primary/20 text-xs font-extrabold text-[#7cc0ff]">
           {n}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-base font-bold text-foreground sm:text-lg">{title}</h3>
+          <h3 className="text-[15px] font-extrabold text-foreground">{title}</h3>
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
         {action}
@@ -1192,22 +1190,30 @@ function Fold({
   hint,
   icon: Icon = MapPin,
   solid,
+  plain,
   children,
 }: {
   title: string;
   hint?: string;
   icon?: React.ComponentType<{ className?: string }>;
   solid?: boolean;
+  /** Sem quadro: só a linha com título (usado em "Mais opções"). */
+  plain?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={cn("rounded-2xl border bg-card/40", solid ? "border-border" : "border-dashed border-border")}>
+    <div
+      className={cn(
+        plain ? "" : "rounded-xl border bg-card/40",
+        !plain && (solid ? "border-border" : "border-dashed border-border"),
+      )}
+    >
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+        className={cn("flex w-full items-center gap-3 text-left", plain ? "py-1" : "px-4 py-3.5")}
       >
         <Icon className="h-4 w-4 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
@@ -1218,7 +1224,7 @@ function Fold({
           className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
         />
       </button>
-      {open && <div className="border-t border-border px-4 py-5">{children}</div>}
+      {open && <div className={cn(plain ? "pt-4" : "border-t border-border px-4 py-5")}>{children}</div>}
     </div>
   );
 }
@@ -1671,7 +1677,7 @@ function OrderFormDialog({
         onInteractOutside={(e) => {
           if (quickEdit) e.preventDefault();
         }}
-        className="admin-shell-content bg-background border border-border rounded-2xl shadow-2xl max-w-[1240px] p-0 overflow-hidden w-[calc(100vw-1rem)] sm:w-[94vw] h-[94svh] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-muted/60"
+        className="admin-shell-content bg-[#12161b] border border-border rounded-none sm:rounded-[14px] shadow-2xl max-w-[1240px] p-0 overflow-hidden w-screen sm:w-[94vw] h-[100svh] sm:h-[94svh] [&>button:last-child]:right-4 [&>button:last-child]:top-3.5 [&>button:last-child]:z-20 [&>button:last-child]:grid [&>button:last-child]:h-[38px] [&>button:last-child]:w-[38px] [&>button:last-child]:place-items-center [&>button:last-child]:rounded-[10px] [&>button:last-child]:border [&>button:last-child]:border-border [&>button:last-child]:bg-secondary/50"
       >
         <ClientEditDialog
           open={!!quickEdit}
@@ -1684,22 +1690,17 @@ function OrderFormDialog({
           }}
         />
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
-          <DialogHeader className="shrink-0 z-10 border-b border-border bg-background px-4 py-4 sm:px-6 sm:py-5">
-            <div className="flex items-start justify-between gap-3 pr-8 sm:items-center">
-              <div className="min-w-0">
-                <DialogTitle className="font-display text-lg text-foreground sm:text-xl">
-                  {isEdit ? "Editar pedido" : "Novo pedido"}
-                </DialogTitle>
-                <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
-                  Selecione os produtos, informe o cliente e finalize o pedido
-                </p>
-              </div>
+          <DialogHeader className="shrink-0 z-10 border-b border-border/60 px-5 py-4">
+            <div className="flex items-center gap-3 pr-10">
+              <DialogTitle className="text-lg font-extrabold text-foreground">
+                {isEdit ? "Editar pedido" : "Novo pedido"}
+              </DialogTitle>
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-6 custom-scrollbar sm:px-8 sm:py-8">
-            <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start text-foreground">
-              <div className="min-w-0 space-y-5">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain custom-scrollbar text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:overflow-hidden">
+            <div className="contents">
+              <div className="min-w-0 space-y-5 px-4 py-5 sm:px-6 lg:h-full lg:overflow-y-auto custom-scrollbar [&>*+*]:border-t [&>*+*]:border-border/60 [&>*+*]:pt-5">
                 {
                   <div className="space-y-6 ">
                     <Section title="Produtos">
@@ -1733,7 +1734,7 @@ function OrderFormDialog({
                       }
                     >
                       {createViaLink && (
-                        <div className="rounded-lg bg-primary/10 p-4 text-xs leading-relaxed text-primary border border-primary/20">
+                        <div className="rounded-[10px] border border-primary/20 bg-primary/10 px-3.5 py-3 text-xs leading-relaxed text-primary">
                           <strong>Pedido por link:</strong>{" "}
                           {clientId
                             ? `o link vai pré-preenchido com os dados de ${clientName}. O cliente pode corrigir o que estiver errado.`
@@ -1747,7 +1748,7 @@ function OrderFormDialog({
                             placeholder="Buscar cliente por nome ou WhatsApp..."
                             onChange={(e) => setQ(e.target.value)}
                             value={q}
-                            className="h-11 pl-9 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                            className="h-[38px] rounded-[10px] pl-9 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                           />
 
                           {q.trim().length > 0 && !clientId && (
@@ -1764,8 +1765,8 @@ function OrderFormDialog({
                         </div>
 
                         {clientId ? (
-                          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
-                            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary text-lg font-bold text-foreground">
+                          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-xl border border-border bg-secondary/30 p-3.5 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-sm font-extrabold text-[#9cc9f5]">
                               {initials(clientName)}
                             </span>
                             <div className="min-w-0 flex-1">
@@ -1807,7 +1808,7 @@ function OrderFormDialog({
                             <Button
                               variant="outline"
                               onClick={clearSelectedClient}
-                              className="col-span-2 h-11 w-full rounded-xl border-border sm:w-auto"
+                              className="col-span-2 h-[38px] w-full rounded-[10px] border-border sm:w-auto"
                             >
                               Alterar cliente <ChevronRight className="ml-1 h-4 w-4" />
                             </Button>
@@ -1820,7 +1821,7 @@ function OrderFormDialog({
 
                 <div className="min-w-0 space-y-5">
                   {
-                    <div className="min-w-0 space-y-6">
+                    <div className="min-w-0 space-y-6 border-b border-border/60 pb-5">
                       <Section title="Entrega">
                         <div className="space-y-6">
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
@@ -1828,24 +1829,24 @@ function OrderFormDialog({
                               type="button"
                               onClick={() => setDeliveryType("motoboy")}
                               className={cn(
-                                "relative flex flex-col items-start gap-0.5 rounded-2xl border-2 p-4 text-left transition-all",
+                                "relative flex flex-col items-start gap-0.5 rounded-[10px] border p-3.5 text-left transition-all",
                                 deliveryType === "motoboy"
                                   ? "border-primary bg-primary/10"
                                   : "border-border bg-card hover:bg-secondary",
                               )}
                             >
                               {deliveryType === "motoboy" && (
-                                <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                                  <CheckCircle2 className="h-4 w-4" />
+                                <span className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground">
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
                                 </span>
                               )}
                               <Bike
                                 className={cn(
-                                  "mb-1.5 h-6 w-6",
+                                  "mb-1 h-5 w-5",
                                   deliveryType === "motoboy" ? "text-primary" : "text-muted-foreground",
                                 )}
                               />
-                              <span className="text-base font-bold text-foreground">Motoboy</span>
+                              <span className="text-sm font-bold text-foreground">Motoboy</span>
                               <span
                                 className={cn(
                                   "text-xs",
@@ -1859,24 +1860,24 @@ function OrderFormDialog({
                               type="button"
                               onClick={() => setDeliveryType("standard")}
                               className={cn(
-                                "relative flex flex-col items-start gap-0.5 rounded-2xl border-2 p-4 text-left transition-all",
+                                "relative flex flex-col items-start gap-0.5 rounded-[10px] border p-3.5 text-left transition-all",
                                 deliveryType === "standard"
                                   ? "border-primary bg-primary/10"
                                   : "border-border bg-card hover:bg-secondary",
                               )}
                             >
                               {deliveryType === "standard" && (
-                                <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                                  <CheckCircle2 className="h-4 w-4" />
+                                <span className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground">
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
                                 </span>
                               )}
                               <Package
                                 className={cn(
-                                  "mb-1.5 h-6 w-6",
+                                  "mb-1 h-5 w-5",
                                   deliveryType === "standard" ? "text-primary" : "text-muted-foreground",
                                 )}
                               />
-                              <span className="text-base font-bold text-foreground">Transportadora</span>
+                              <span className="text-sm font-bold text-foreground">Transportadora</span>
                               <span
                                 className={cn(
                                   "text-xs",
@@ -1890,24 +1891,24 @@ function OrderFormDialog({
 
                           {deliveryType === "standard" && (
                             <div className="space-y-2">
-                              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              <Label className="text-xs font-semibold text-muted-foreground">
                                 Código de rastreio (opcional)
                               </Label>
                               <Input
                                 value={trackingCode}
                                 onChange={(e) => setTrackingCode(e.target.value.toUpperCase())}
                                 placeholder="Ex.: BR123456789"
-                                className="h-11"
+                                className="h-[38px] rounded-[10px]"
                               />
                             </div>
                           )}
 
-                          <div className="space-y-4 rounded-xl bg-card p-4 sm:p-6 border border-border shadow-inner">
-                            <div className="flex items-center justify-between mb-2">
-                              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <Label className="text-xs font-semibold text-muted-foreground">
                                 {deliveryType === "motoboy"
-                                  ? "Taxa de Entrega (Motoboy)"
-                                  : "Taxa de Envio (Transportadora)"}
+                                  ? "Taxa de entrega (motoboy)"
+                                  : "Taxa de envio (transportadora)"}
                               </Label>
                               <span className="num text-xs font-bold text-foreground">{brl(deliveryFee)}</span>
                             </div>
@@ -1917,13 +1918,13 @@ function OrderFormDialog({
                                 value={deliveryFee || ""}
                                 onChange={(e) => setDeliveryFee(Number(e.target.value))}
                                 placeholder="R$ 0,00"
-                                className="h-11 flex-1 border-border bg-secondary text-foreground rounded-lg focus:bg-secondary/80"
+                                className="h-[38px] rounded-[10px] flex-1 border-border bg-secondary text-foreground rounded-lg focus:bg-secondary/80"
                               />
                               {deliveryType === "motoboy" && (
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  className="h-11 border-border bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
+                                  className="h-[38px] rounded-[10px] border-border bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
                                   onClick={() => {
                                     // Mesma regra do checkout: taxa do bairro na cidade, senão a taxa geral da cidade.
                                     if (!city.trim()) return toast.error("Preencha a cidade para calcular");
@@ -1954,9 +1955,7 @@ function OrderFormDialog({
                               <div className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                      CEP
-                                    </Label>
+                                    <Label className="text-xs font-semibold text-muted-foreground">CEP</Label>
                                     <Input
                                       value={cep}
                                       onChange={(e) => {
@@ -1977,66 +1976,60 @@ function OrderFormDialog({
                                         }
                                       }}
                                       placeholder="00000-000"
-                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                      className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                                     />
                                   </div>
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                      Rua
-                                    </Label>
+                                    <Label className="text-xs font-semibold text-muted-foreground">Rua</Label>
                                     <Input
                                       value={street}
                                       onChange={(e) => setStreet(e.target.value)}
                                       placeholder="Logradouro"
-                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                      className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                                     />
                                   </div>
                                 </div>
                                 <div className="grid gap-4 sm:grid-cols-3">
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                      Número
-                                    </Label>
+                                    <Label className="text-xs font-semibold text-muted-foreground">Número</Label>
                                     <Input
                                       value={number}
                                       onChange={(e) => setNumber(e.target.value)}
                                       placeholder="123"
-                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                      className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                                     />
                                   </div>
                                   <div className="space-y-2 sm:col-span-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                      Bairro
-                                    </Label>
+                                    <Label className="text-xs font-semibold text-muted-foreground">Bairro</Label>
                                     <Input
                                       value={neighborhood}
                                       onChange={(e) => setNeighborhood(e.target.value)}
                                       placeholder="Bairro"
-                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                      className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                                     />
                                   </div>
                                 </div>
                                 <div className="grid gap-4 sm:grid-cols-2">
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                    <Label className="text-xs font-semibold text-muted-foreground">
                                       Complemento (opcional)
                                     </Label>
                                     <Input
                                       value={complement}
                                       onChange={(e) => setComplement(e.target.value)}
                                       placeholder="Apto, bloco..."
-                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                      className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                                     />
                                   </div>
                                   <div className="space-y-2">
-                                    <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                    <Label className="text-xs font-semibold text-muted-foreground">
                                       Ponto de referência (opcional)
                                     </Label>
                                     <Input
                                       value={reference}
                                       onChange={(e) => setReference(e.target.value)}
                                       placeholder="Próximo à praça, portão azul..."
-                                      className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                                      className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                                     />
                                   </div>
                                 </div>
@@ -2051,13 +2044,11 @@ function OrderFormDialog({
                     title="Mais opções"
                     hint={`Observações, status e data · ${ORDER_STATUS_LABEL[status]}${notes.trim() ? " · com observação" : ""}`}
                     icon={LayoutList}
-                    solid
+                    plain
                   >
                     <div className="space-y-6">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Observações do Pedido
-                        </Label>
+                        <Label className="text-xs font-semibold text-muted-foreground">Observações do Pedido</Label>
                         <Textarea
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
@@ -2068,11 +2059,9 @@ function OrderFormDialog({
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Status do Pedido
-                          </Label>
+                          <Label className="text-xs font-semibold text-muted-foreground">Status do Pedido</Label>
                           <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
-                            <SelectTrigger className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
+                            <SelectTrigger className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent className="border-border bg-popover ">
@@ -2089,14 +2078,12 @@ function OrderFormDialog({
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Data do Pedido
-                          </Label>
+                          <Label className="text-xs font-semibold text-muted-foreground">Data do Pedido</Label>
                           <Input
                             type="datetime-local"
                             value={orderDate}
                             onChange={(e) => setOrderDate(e.target.value)}
-                            className="h-11 border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
+                            className="h-[38px] rounded-[10px] border-border bg-secondary text-foreground transition-all focus:bg-secondary/80"
                           />
                         </div>
                       </div>
@@ -2104,10 +2091,10 @@ function OrderFormDialog({
                   </Fold>
                 </div>
               </div>
-              <aside className="min-w-0 lg:sticky lg:top-0">
-                <div className="min-w-0 space-y-5 rounded-[24px] border border-border bg-card/80 p-4 text-foreground shadow-xl sm:p-5">
+              <aside className="min-w-0 border-t border-border/60 bg-white/[0.015] lg:flex lg:h-full lg:flex-col lg:overflow-hidden lg:border-l lg:border-t-0">
+                <div className="min-w-0 space-y-4 px-4 py-5 text-foreground sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto custom-scrollbar">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                    <h3 className="text-lg font-bold">Resumo do pedido</h3>
+                    <h3 className="text-[13px] font-bold text-muted-foreground">Resumo</h3>
                     {items.length > 0 && (
                       <button
                         type="button"
@@ -2187,11 +2174,11 @@ function OrderFormDialog({
                     )}
                   </div>
                   <div className="flex flex-col gap-1 border-t border-border/60 pt-3 sm:flex-row sm:items-end sm:justify-between">
-                    <span className="text-sm font-semibold">Total do pedido</span>
-                    <span className="num text-3xl font-extrabold text-primary">{brl(totals.total)}</span>
+                    <span className="text-sm font-semibold">Total</span>
+                    <span className="num text-2xl font-extrabold text-foreground">{brl(totals.total)}</span>
                   </div>
                   <div className="space-y-3 border-t border-border/60 pt-4">
-                    <h4 className="text-sm font-bold">Forma de pagamento</h4>
+                    <h3 className="text-[13px] font-bold text-muted-foreground">Pagamento</h3>
                     {!createViaLink && (
                       <div className="space-y-3">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -2208,20 +2195,20 @@ function OrderFormDialog({
                               aria-pressed={paymentMethod === method}
                               onClick={() => setPaymentMethod(method as PaymentMethod)}
                               className={cn(
-                                "relative grid h-auto min-h-16 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-3 gap-y-1 whitespace-normal rounded-2xl border-2 p-3 pr-10 text-left shadow-none sm:flex sm:flex-col sm:items-start sm:gap-1 sm:p-4",
+                                "relative grid h-auto min-h-14 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-3 gap-y-0.5 whitespace-normal rounded-[10px] border p-3 pr-9 text-left shadow-none",
                                 paymentMethod === method
                                   ? "border-primary bg-primary/10 hover:bg-primary/15"
                                   : "border-border bg-background/60 hover:bg-background",
                               )}
                             >
                               {paymentMethod === method && (
-                                <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                                  <CheckCircle2 className="h-4 w-4" />
+                                <span className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground">
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
                                 </span>
                               )}
                               <Icon
                                 className={cn(
-                                  "row-span-2 h-6 w-6 shrink-0 self-center sm:mb-2 sm:h-7 sm:w-7",
+                                  "row-span-2 h-5 w-5 shrink-0 self-center",
                                   paymentMethod === method ? "text-primary" : "text-muted-foreground",
                                 )}
                               />
@@ -2272,13 +2259,11 @@ function OrderFormDialog({
                       </div>
                     )}
                   </div>
-                  <div className="rounded-xl bg-background p-3 text-foreground space-y-3">
+                  <div className="space-y-3 border-t border-border/60 pt-4 text-foreground">
                     <div className="space-y-4">
                       {!isEdit && (
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Cupom de desconto
-                          </Label>
+                          <Label className="text-xs font-semibold text-muted-foreground">Cupom de desconto</Label>
                           {coupon ? (
                             <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2">
                               <span className="text-xs font-bold text-primary">{coupon.code} aplicado</span>
@@ -2307,14 +2292,14 @@ function OrderFormDialog({
                                 }}
                                 placeholder="Digite o cupom"
                                 aria-label="Cupom de desconto"
-                                className="h-10 min-w-0 flex-1 border-border bg-secondary text-xs text-foreground"
+                                className="h-[38px] min-w-0 flex-1 rounded-[10px] border-border bg-secondary text-xs text-foreground"
                               />
                               <Button
                                 type="button"
                                 variant="secondary"
                                 onClick={applyCouponCode}
                                 disabled={couponLoading || !couponInput.trim()}
-                                className="h-10 px-4 text-xs font-bold"
+                                className="h-[38px] rounded-[10px] px-4 text-xs font-bold"
                               >
                                 {couponLoading ? "..." : "Aplicar"}
                               </Button>
@@ -2326,11 +2311,9 @@ function OrderFormDialog({
 
                       {!coupon && (
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                          <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            Aplicar Desconto
-                          </Label>
+                          <Label className="text-xs font-semibold text-muted-foreground">Aplicar Desconto</Label>
                           <Select value={dt} onValueChange={(v) => setDt(v as DiscountType)}>
-                            <SelectTrigger className="h-11 w-full border-border bg-secondary text-[10px] uppercase font-bold tracking-wider text-foreground rounded-lg sm:w-32">
+                            <SelectTrigger className="h-[38px] w-full rounded-[10px] border-border bg-secondary text-xs font-semibold text-foreground sm:w-36">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent className="border-border bg-popover ">
@@ -2390,21 +2373,23 @@ function OrderFormDialog({
                       )}
                     </div>
                   </div>
-                  <Button
-                    onClick={submit}
-                    disabled={saving}
-                    className="h-12 w-full rounded-2xl bg-primary text-base font-bold text-primary-foreground hover:bg-primary/90"
-                  >
-                    <Save className="mr-2 h-4 w-4" />
-                    {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
-                  </Button>
+                </div>
+                <div className="sticky bottom-0 flex gap-2 border-t border-border/60 bg-[#12161b] px-4 py-3.5 sm:px-5 lg:static">
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={onClose}
-                    className="h-11 w-full text-center text-xs text-muted-foreground shadow-none hover:bg-secondary hover:text-foreground"
+                    className="h-[38px] rounded-[10px] px-4 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     Cancelar
+                  </Button>
+                  <Button
+                    onClick={submit}
+                    disabled={saving}
+                    className="h-[38px] flex-1 rounded-[10px] text-sm font-bold"
+                  >
+                    <Save className="mr-2 h-4 w-4" />
+                    {saving ? "Salvando..." : isEdit ? "Salvar alterações" : "Salvar pedido"}
                   </Button>
                 </div>
               </aside>
