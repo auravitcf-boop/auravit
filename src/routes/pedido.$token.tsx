@@ -30,7 +30,6 @@ import {
   Lock,
   MapPin,
   MessageCircle,
-  ShieldCheck,
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -107,13 +106,13 @@ function ShortOrderLink({ code, pre }: { code: string; pre: PreloadedOrder | und
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
-      <div className="w-full max-w-sm rounded-3xl border border-border/80 bg-card p-10 text-center shadow-[0_2px_40px_-24px_rgba(15,23,42,0.4)]">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
         <Logo size={32} className="mx-auto" />
         {state === "error" ? (
           <>
             <p className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</p>
             <p className="mt-2 text-sm text-muted-foreground">Verifique sua conexão e tente novamente.</p>
-            <Button className="mt-6 h-12 w-full rounded-full font-semibold" onClick={() => setAttempt((a) => a + 1)}>
+            <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => setAttempt((a) => a + 1)}>
               Tentar novamente
             </Button>
           </>
@@ -121,10 +120,7 @@ function ShortOrderLink({ code, pre }: { code: string; pre: PreloadedOrder | und
           <>
             <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
             <p className="mt-2 text-sm text-muted-foreground">Confira se o link foi copiado inteiro.</p>
-            <Button
-              className="mt-6 h-12 w-full rounded-full font-semibold"
-              onClick={() => (window.location.href = "/")}
-            >
+            <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => (window.location.href = "/")}>
               Ir para o início
             </Button>
           </>
@@ -345,14 +341,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   if (loadError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
-        <div className="w-full max-w-sm rounded-[18px] border border-border bg-card p-8 text-center" role="alert">
+        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center" role="alert">
           <Logo size={32} className="mx-auto" />
           <h1 className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Verifique sua conexão e tente novamente. Seu pedido não foi alterado.
           </p>
           <Button
-            className="mt-6 h-12 w-full rounded-full font-bold"
+            className="mt-6 h-11 w-full rounded-[10px] font-bold"
             onClick={() => setLoadAttempt((attempt) => attempt + 1)}
           >
             Tentar novamente
@@ -365,11 +361,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   if (!order) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
-        <div className="w-full max-w-sm rounded-[18px] border border-border bg-card p-10 text-center">
+        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
           <Logo size={32} className="mx-auto" />
           <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
           <p className="mt-2 text-sm text-muted-foreground">O link pode ter expirado ou o código está incorreto.</p>
-          <Button className="mt-6 h-12 w-full rounded-full font-bold" onClick={() => (window.location.href = "/")}>
+          <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => (window.location.href = "/")}>
             Ir para o início
           </Button>
         </div>
@@ -444,11 +440,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   // Desconto de promoção dos itens (preço cheio − preço cobrado), somado ao desconto do pedido no resumo.
   const promoOff = promoSavings(order.items);
   const shippingLabel =
-    freight.type === "motoboy"
-      ? "Motoboy"
-      : pickupChosen
-        ? "Frete · retirada no ponto"
-        : "Frete · transportadora";
+    freight.type === "motoboy" ? "Motoboy" : pickupChosen ? "Frete · retirada no ponto" : "Frete · transportadora";
   const itemCount = enrichedItems.reduce((n, i) => n + (i.quantity || 0), 0);
 
   const productList = (
@@ -503,7 +495,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         </span>
       </div>
       {freight.pending && (
-        <p className="rounded-[12px] bg-muted px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
+        <p className="rounded-[10px] bg-muted px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
           O frete será combinado pelo WhatsApp. O valor final é confirmado antes do envio.
         </p>
       )}
@@ -539,16 +531,16 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
       <div className="min-h-screen bg-background font-sans text-foreground">
         {header}
         <main className="mx-auto grid max-w-[560px] gap-3.5 px-4 pb-16 pt-8 sm:pt-10">
-          <div className="text-center animate-in fade-in zoom-in-95">
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-600 text-white">
-              <Check className="h-8 w-8" strokeWidth={3} />
+          <div className="text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-white">
+              <Check className="h-6 w-6" strokeWidth={3} />
             </span>
             <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">Pedido confirmado!</h1>
             <p className="mt-1.5 text-[14.5px] text-muted-foreground">
               A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp.
             </p>
           </div>
-          <section className="space-y-4 rounded-[18px] border border-border bg-card p-5 sm:p-[22px]">
+          <section className="space-y-4 rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[17px] font-extrabold text-foreground">Pedido {code}</p>
@@ -595,14 +587,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
           >
             <MessageCircle className="h-5 w-5" /> Falar com a Auravit no WhatsApp
           </a>
           {order.deliveryType === "standard" && (
             <Link
               to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-primary transition hover:bg-secondary/60"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-primary transition hover:bg-secondary/60"
             >
               Acompanhar entrega <ArrowRight className="h-4 w-4" />
             </Link>
@@ -616,7 +608,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     <Button
       onClick={handleConfirm}
       disabled={busy}
-      className="h-[52px] w-full rounded-full text-[15px] font-extrabold shadow-none"
+      className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
     >
       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Confirmar pedido
@@ -657,9 +649,6 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
             <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
               Confirme seu pedido
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              A Auravit montou este pedido para você. Confira e escolha como receber e pagar.
-            </p>
           </div>
 
           <div className="mt-4 space-y-2 sm:mt-5 sm:space-y-3.5">
@@ -878,21 +867,19 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   )}
                 </div>
               ) : freight.type === "motoboy" ? (
-                <div className="flex items-center justify-between gap-3 rounded-[14px] border border-border px-4 py-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border px-4 py-3.5">
                   <span>
                     <span className="block text-[14px] font-bold text-foreground">Motoboy</span>
                     <span className="block text-[13px] text-muted-foreground">Entrega combinada pelo WhatsApp</span>
                   </span>
-                  <span className="text-[14px] font-extrabold text-foreground">
-                    {freightLabel}
-                  </span>
+                  <span className="text-[14px] font-extrabold text-foreground">{freightLabel}</span>
                 </div>
               ) : null}
             </Block>
 
             {/* ---------- Pagamento ---------- */}
             <Block n={3} title="Pagamento">
-              <div className="overflow-hidden rounded-[14px] border border-border">
+              <div className="overflow-hidden rounded-[10px] border border-border">
                 <RadioRow
                   selected={paymentMethod === "pix"}
                   onSelect={() => setPaymentMethod("pix")}
@@ -937,29 +924,25 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           {showErrors && missingNow.length > 0 && (
             <p
               role="alert"
-              className="mx-4 mt-4 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] font-semibold text-destructive sm:mx-0"
+              className="mx-4 mt-4 flex items-center gap-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] font-semibold text-destructive sm:mx-0"
             >
               <AlertCircle className="h-4 w-4 shrink-0" /> Preencha os campos destacados
             </p>
           )}
-
-          <div className="hidden space-y-3 pt-5 lg:block">
-            {confirmButton}
-            <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
-              <Lock className="h-3 w-3" /> Você confirma e a Auravit recebe o pedido na hora.
-            </p>
-          </div>
         </main>
 
         {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 rounded-[18px] border border-border bg-card p-[22px] lg:block">
+        <aside className="sticky top-6 hidden space-y-4 rounded-xl border border-border bg-card p-5 lg:block">
           <h2 className="text-[15px] font-extrabold text-foreground">Resumo do pedido</h2>
           {productList}
           <div className="border-t border-border" />
           {totals}
-          <p className="flex items-center justify-center gap-1.5 text-[12px] font-semibold text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5" /> Pedido {code} · feito pela Auravit
-          </p>
+          <div className="space-y-2 pt-1">
+            {confirmButton}
+            <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
+              <Lock className="h-3 w-3" /> Pedido {code} · você confirma e a Auravit recebe na hora.
+            </p>
+          </div>
         </aside>
       </div>
 
@@ -995,14 +978,14 @@ function Block({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-y border-border bg-card sm:rounded-[18px] sm:border">
+    <section className="border-y border-border bg-card sm:rounded-xl sm:border">
       <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
         <span
-          className={`grid h-[26px] w-[26px] place-items-center rounded-full text-[12px] font-extrabold text-white ${
-            done ? "bg-emerald-600" : "bg-primary"
+          className={`grid h-[22px] w-[22px] place-items-center rounded-full text-[12px] font-extrabold ${
+            done ? "bg-emerald-600 text-white" : "bg-primary/10 text-primary"
           }`}
         >
-          {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : n}
+          {done ? <Check className="h-3 w-3" strokeWidth={3} /> : n}
         </span>
         <h2 className="flex-1 text-base font-extrabold text-foreground">{title}</h2>
         {onEdit && (
@@ -1012,7 +995,7 @@ function Block({
         )}
       </div>
       {done ? (
-        <div className="px-4 pb-4 pl-[52px] pt-1 text-[13.5px] leading-relaxed text-muted-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[60px]">
+        <div className="px-4 pb-4 pl-[50px] pt-1 text-[13.5px] leading-relaxed text-muted-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[56px]">
           {summary}
         </div>
       ) : (
@@ -1162,15 +1145,15 @@ function ChoiceCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`relative grid content-start gap-2.5 rounded-2xl border-[1.5px] bg-card p-[18px] text-left transition-[border-color,box-shadow] ${
-        selected ? "border-primary shadow-[0_0_0_3px_rgba(8,112,201,0.12)]" : "border-border hover:border-foreground/20"
+      className={`relative grid content-start gap-2.5 rounded-[10px] border bg-card p-4 text-left transition-[border-color,box-shadow] ${
+        selected ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/20"
       }`}
     >
       <span
-        className={`absolute right-[18px] top-[18px] h-5 w-5 rounded-full border bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
+        className={`absolute right-4 top-4 h-5 w-5 rounded-full border bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
       />
       <span
-        className={`grid h-10 w-10 place-items-center rounded-xl ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+        className={`grid h-9 w-9 place-items-center rounded-lg ${selected ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground"}`}
       >
         <Icon className="h-[18px] w-[18px]" />
       </span>
@@ -1197,7 +1180,7 @@ function PickupList({
 }) {
   const points = search?.kind === "ok" ? search.pontos.slice(0, 10) : [];
   const [more, setMore] = useState(() => points.findIndex((p) => p.id === selectedId) >= 5);
-  const box = "rounded-[14px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
+  const box = "rounded-[10px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
   if (!cepOk) return <p className={box}>Preencha o CEP para ver os pontos perto de você.</p>;
   if (!points.length && (loading || !search))
     return (
@@ -1226,7 +1209,7 @@ function PickupList({
       <div
         role="radiogroup"
         aria-label="Pontos de retirada"
-        className="overflow-hidden rounded-[14px] border border-border"
+        className="overflow-hidden rounded-[10px] border border-border"
       >
         {shown.map((p) => {
           const on = p.id === selectedId;
