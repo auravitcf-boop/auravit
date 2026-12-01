@@ -251,9 +251,11 @@ function ProductPage() {
               <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{product.description}</p>
             )}
 
-            <p className="mt-5 font-display text-[28px] font-extrabold tabular-nums text-foreground sm:text-[30px]">
-              {brl(activePrice)}
-            </p>
+            {product.available && (
+              <p className="mt-5 font-display text-[28px] font-extrabold tabular-nums text-foreground sm:text-[30px]">
+                {brl(activePrice)}
+              </p>
+            )}
 
             {withAmpoule && (
               <>
