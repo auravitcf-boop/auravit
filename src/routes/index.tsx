@@ -16,9 +16,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { ArrowDown, MessageCircle, Sparkle } from "lucide-react";
-import { STORE_WHATSAPP } from "@/config/store";
-import { waLink } from "@/utils/format";
+import { ArrowDown, Sparkle } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -148,21 +146,8 @@ function Index() {
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
             ) : onSale.length === 0 ? (
-              <div className="glass-surface col-span-full flex flex-col items-center gap-4 rounded-3xl px-6 py-12 text-center">
-                <div>
-                  <p className="font-display text-base font-bold text-foreground">Estoque esgotado no momento</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Fale com a gente no WhatsApp para saber da próxima remessa.
-                  </p>
-                </div>
-                <a
-                  href={waLink(STORE_WHATSAPP, "Olá! Quero saber quando chega a próxima remessa.") ?? "#"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-6 text-sm font-bold text-white transition hover:bg-emerald-700"
-                >
-                  <MessageCircle className="h-4 w-4" /> Falar no WhatsApp
-                </a>
+              <div className="glass-surface col-span-full rounded-3xl px-6 py-12 text-center">
+                <p className="font-display text-base font-bold text-foreground">Estoque esgotado no momento</p>
               </div>
             ) : (
               onSale.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
