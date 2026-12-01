@@ -1,12 +1,11 @@
-import { createFileRoute, Link, useLocation, useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, useLocation, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Search,
   Truck,
   AlertCircle,
   RotateCw,
-  ChevronLeft,
   Copy,
   LocateFixed,
   Navigation,
@@ -15,7 +14,8 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Logo } from "@/components/brand/Logo";
+import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { useCartCount } from "@/hooks/useCart";
 import { PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints, setTrackingWhatsapp, trackOrder } from "@/lib/tracking.functions";
 import {
@@ -70,6 +70,26 @@ const fmt = (iso: string | null, withTime = true) =>
 /** Endereço curto do rastreio: auravit.site/r/AV876C6B (rota registrada em src/router.tsx). */
 const trackPath = (code: string) => `/r/${encodeURIComponent(code.trim().replace(/^#/, ""))}`;
 
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
+
+/** Cabeçalho e rodapé únicos do site, com o carrinho, em volta do rastreio e dos pontos. */
+function SiteShell({ children }: { children: React.ReactNode }) {
+  const cartCount = useCartCount();
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  return (
+    <div className="flex min-h-dvh flex-col bg-background">
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="rastreio" />
+      <div className="flex-1">{children}</div>
+      <SiteFooter />
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
 /** /pontos usa o mesmo componente (rota registrada em src/router.tsx). */
 function TrackPage() {
   const { pathname } = useLocation();
@@ -111,24 +131,12 @@ function TrackOrderPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex h-[60px] max-w-[720px] items-center justify-between px-4 sm:px-5">
-          <Link
-            to="/"
-            aria-label="Voltar à loja"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-          >
-            <ChevronLeft className="h-4 w-4" /> Loja
-          </Link>
-          <Logo tagline={false} />
-        </div>
-      </header>
-      <main className="mx-auto grid max-w-[720px] gap-4 px-3.5 pb-16 pt-5 sm:px-5 sm:pt-7">
+    <SiteShell>
+      <main className="mx-auto grid max-w-[720px] gap-4 px-4 pb-16 pt-5 sm:px-6 sm:pt-7">
         <h1 className="font-display text-[22px] font-extrabold tracking-tight text-foreground">Rastrear pedido</h1>
         <form
           onSubmit={submit}
-          className="flex h-[50px] items-center gap-2 rounded-2xl border border-border bg-card pl-3.5 pr-1.5 focus-within:border-primary"
+          className="flex h-[50px] items-center gap-2 rounded-[10px] border border-border bg-card pl-3.5 pr-1.5 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
         >
           <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
           <input
@@ -149,18 +157,18 @@ function TrackOrderPage() {
         </form>
 
         {loading && (
-          <div className="rounded-[18px] border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
             Consultando a entrega…
           </div>
         )}
         {result && <ResultView r={result} number={value || pedido} onRetry={() => search(value || pedido)} />}
       </main>
-    </div>
+    </SiteShell>
   );
 }
 
-const cardCls = "rounded-[18px] border border-border bg-card p-[18px] sm:p-[22px]";
-const labelCls = "text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-muted-foreground";
+const cardCls = "rounded-xl border border-border bg-card p-4 sm:p-5";
+const labelCls = "text-[13px] font-bold text-muted-foreground";
 
 function Notice({
   title,
@@ -181,7 +189,7 @@ function Notice({
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+          className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
         >
           <RotateCw className="h-4 w-4" /> Tentar novamente
         </button>
@@ -254,7 +262,7 @@ function WhatsappCard({ number, wa }: { number: string; wa: { on: boolean; phone
   };
   return (
     <div className={`${cardCls} flex items-center gap-3.5`}>
-      <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-[#16a34a]/10 text-[#16a34a]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#16a34a]/10 text-[#16a34a]">
         <MessageCircle className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
@@ -317,11 +325,11 @@ function History({ events }: { events: TrackEvent[] }) {
   const shown = all ? groups : groups.slice(0, 2);
   return (
     <div className={cardCls}>
-      <p className={`${labelCls} mb-4`}>Histórico</p>
+      <p className="mb-3.5 text-[15px] font-extrabold text-foreground">Histórico</p>
       <ol className="m-0 list-none p-0">
         {shown.map((g, gi) => (
           <li key={g.day + gi} className="pb-1.5">
-            <span className={`${labelCls} block pb-2.5 tracking-[0.08em]`}>{g.day}</span>
+            <span className={`${labelCls} block pb-2.5`}>{g.day}</span>
             <ol className="m-0 list-none p-0">
               {g.items.map((e, k) => {
                 const first = gi === 0 && k === 0;
@@ -469,19 +477,8 @@ function PickupPage() {
   const shown = more ? filtered : filtered.slice(0, 5);
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-10 flex h-[60px] items-center justify-between border-b border-border bg-card px-5">
-        <Link
-          to="/"
-          aria-label="Voltar à loja"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Loja
-        </Link>
-        <Logo tagline={false} />
-        <span className="w-12" />
-      </header>
-      <main className="mx-auto max-w-[720px] px-4 pb-16 pt-6 md:px-5 md:pt-8">
+    <SiteShell>
+      <main className="mx-auto max-w-[720px] px-4 pb-16 pt-5 sm:px-6 sm:pt-7">
         <h1 className="font-display text-[22px] font-extrabold tracking-tight text-foreground md:text-[26px]">
           Pontos de retirada
         </h1>
@@ -490,7 +487,7 @@ function PickupPage() {
         </p>
         <form
           onSubmit={byCep}
-          className="flex h-[50px] items-center gap-2 rounded-[13px] border border-border bg-card pl-3.5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
+          className="flex h-[50px] items-center gap-2 rounded-[10px] border border-border bg-card pl-3.5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
         >
           <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
           <input
@@ -533,7 +530,7 @@ function PickupPage() {
           </p>
         )}
         {shown.length > 0 && (
-          <div className="overflow-hidden rounded-[16px] border border-border bg-card">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {shown.map((p) => {
               const on = p.id === selectedId;
               return (
@@ -590,7 +587,7 @@ function PickupPage() {
           </p>
         )}
       </main>
-    </div>
+    </SiteShell>
   );
 }
 
@@ -600,7 +597,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full border px-2.5 py-1 text-[12.5px] font-bold transition-colors ${
+      className={`rounded-lg border px-2.5 py-1 text-[12.5px] font-bold transition-colors ${
         on ? "border-primary bg-primary/[0.07] text-primary" : "border-border bg-card text-muted-foreground"
       }`}
     >
@@ -625,7 +622,7 @@ function PickupDetail({ point: p }: { point: PickupPoint }) {
           alt={`Fachada de ${p.nome}`}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-[160px] w-full rounded-[12px] bg-muted object-cover"
+          className="h-[160px] w-full rounded-[10px] bg-muted object-cover"
         />
       )}
       <div className="grid grid-cols-2 gap-2">
@@ -633,19 +630,19 @@ function PickupDetail({ point: p }: { point: PickupPoint }) {
           href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[11px] bg-primary text-[13.5px] font-bold text-primary-foreground"
+          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[10px] bg-primary text-[13.5px] font-bold text-primary-foreground"
         >
           <Navigation className="h-[15px] w-[15px]" /> Como chegar
         </a>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[11px] border border-border bg-card text-[13.5px] font-bold text-foreground"
+          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-[13.5px] font-bold text-foreground"
         >
           <Copy className="h-[15px] w-[15px]" /> Copiar endereço
         </button>
       </div>
-      <table className="w-full border-collapse overflow-hidden rounded-[12px] bg-card text-[13px] outline outline-1 outline-border">
+      <table className="w-full border-collapse overflow-hidden rounded-[10px] bg-card text-[13px] outline outline-1 outline-border">
         <tbody>
           {[1, 2, 3, 4, 5, 6, 0].map((d) => {
             const h = p.horas[d];
