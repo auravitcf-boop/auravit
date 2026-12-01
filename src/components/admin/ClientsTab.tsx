@@ -385,7 +385,7 @@ export function ClientsTab() {
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
                           {initials}
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 max-w-[220px] xl:max-w-[260px]">
                           <p className="truncate font-semibold text-foreground">{c.name}</p>
                           <p className="num truncate text-xs text-muted-foreground">
                             {maskPhone(c.whatsapp || "") || "—"}
@@ -397,7 +397,9 @@ export function ClientsTab() {
                         </div>
                       </div>
                     </td>
-                    <td className="hidden whitespace-nowrap px-4 py-2.5 text-muted-foreground xl:table-cell">{city}</td>
+                    <td className="hidden px-4 py-2.5 text-muted-foreground xl:table-cell">
+                      <span className="block max-w-[170px] truncate">{city}</span>
+                    </td>
                     <td className="num px-4 py-2.5 text-right text-foreground">{st.count}</td>
                     <td className="num whitespace-nowrap px-4 py-2.5 text-right font-semibold text-foreground">
                       {brl(st.total)}
