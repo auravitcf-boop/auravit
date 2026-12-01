@@ -332,10 +332,10 @@ export function ClientsTab() {
               <tr className="border-b border-border text-left text-xs font-semibold text-muted-foreground">
                 {(
                   [
-                    ["name", "Cliente", ""],
+                    ["name", "Cliente", "pl-3 sm:pl-4"],
                     ["city", "Cidade", "hidden xl:table-cell"],
-                    ["count", "Pedidos", "text-right"],
-                    ["total", "Gasto", "text-right"],
+                    ["count", "Pedidos", "hidden text-right sm:table-cell"],
+                    ["total", "Gasto", "hidden text-right sm:table-cell"],
                     ["last", "Último pedido", "hidden md:table-cell whitespace-nowrap"],
                   ] as const
                 ).map(([key, label, cls]) => (
@@ -380,19 +380,24 @@ export function ClientsTab() {
                     onClick={() => setHistoryOf(c)}
                     className="cursor-pointer border-b border-border/50 transition last:border-b-0 hover:bg-secondary/40"
                   >
-                    <td className="px-4 py-2.5">
+                    <td className="py-2.5 pl-3 pr-2 sm:px-4">
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
                           {initials}
                         </span>
-                        <div className="min-w-0 max-w-[220px] xl:max-w-[260px]">
+                        <div className="min-w-0 max-w-[180px] sm:max-w-[220px] xl:max-w-[260px]">
                           <p className="truncate font-semibold text-foreground">{c.name}</p>
                           <p className="num truncate text-xs text-muted-foreground">
                             {maskPhone(c.whatsapp || "") || "—"}
                             {city !== "—" && <span className="xl:hidden"> · {(c as any).city}</span>}
                           </p>
-                          <p className="mt-0.5 lg:hidden">
+                          <p className="mt-0.5 flex items-center gap-2 lg:hidden">
                             <SituationTag s={sit} />
+                            {st.count > 0 && (
+                              <span className="num text-xs font-semibold text-muted-foreground sm:hidden">
+                                {brl(st.total)}
+                              </span>
+                            )}
                           </p>
                         </div>
                       </div>
@@ -400,8 +405,8 @@ export function ClientsTab() {
                     <td className="hidden px-4 py-2.5 text-muted-foreground xl:table-cell">
                       <span className="block max-w-[170px] truncate">{city}</span>
                     </td>
-                    <td className="num px-4 py-2.5 text-right text-foreground">{st.count}</td>
-                    <td className="num whitespace-nowrap px-4 py-2.5 text-right font-semibold text-foreground">
+                    <td className="num hidden px-4 py-2.5 text-right text-foreground sm:table-cell">{st.count}</td>
+                    <td className="num hidden whitespace-nowrap px-4 py-2.5 text-right font-semibold text-foreground sm:table-cell">
                       {brl(st.total)}
                     </td>
                     <td
