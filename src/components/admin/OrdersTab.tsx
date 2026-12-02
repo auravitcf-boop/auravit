@@ -58,6 +58,7 @@ import {
   ORDER_STATUS_LABEL,
   isOrderCompleted,
 } from "@/types";
+import { findMotoboyRule } from "@/utils/link-freight";
 import { brl, digitsOnly, formatDate, maskPhone, maskCPF, maskCEP, monthYearLabel } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { StatusBadge } from "./DashboardTab";
@@ -1303,26 +1304,6 @@ function OrderFormDialog({
     if (client) fillFromClient(client);
   };
 
-  // Compara cidade e bairro sem diferenciar acentos e maiúsculas
-  const normalizeText = (t: string) =>
-    t
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim();
-
-  // Mesma regra do checkout (src/routes/checkout.tsx): regra do bairro na cidade, senão a regra geral da cidade.
-  const findMotoboyRule = () => {
-    const normalizedCity = normalizeText(city);
-    if (!normalizedCity) return null;
-    const cityRules = deliveryRules.filter((r) => r.isActive && normalizeText(r.city) === normalizedCity);
-    const normalizedDistrict = normalizeText(neighborhood);
-    const districtRule = normalizedDistrict
-      ? cityRules.find((r) => r.region && normalizeText(r.region) === normalizedDistrict)
-      : null;
-    return districtRule ?? cityRules.find((r) => !r.region) ?? null;
-  };
-
   const addProduct = (productId: string, variant: "unit" | "box") => {
     const p = products.find((x) => x.id === productId);
     if (!p) return;
@@ -1788,10 +1769,10 @@ function OrderFormDialog({
                                   onClick={() => {
                                     // Mesma regra do checkout: taxa do bairro na cidade, senão a taxa geral da cidade.
                                     if (!city.trim()) return toast.error("Preencha a cidade para calcular");
-                                    const rule = findMotoboyRule();
+                                    const rule = findMotoboyRule(deliveryRules, city, neighborhood);
                                     if (!rule)
                                       return toast.info(
-                                        `Sem taxa de motoboy cadastrada para ${city}. Taxa a consultar.`,
+                                        `Motoboy não atende este endereço: sem taxa cadastrada para ${city}.`,
                                       );
                                     setDeliveryFee(rule.fee);
                                     toast.success(`Taxa calculada: ${brl(rule.fee)}`);
