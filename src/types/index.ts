@@ -151,6 +151,8 @@ export type Order = {
   /** Código curto do link: auravit.site/p/<shortCode>. */
   shortCode?: string | null;
   origin?: "site" | "link";
+  /** Admin liberou "Pagar na entrega" neste pedido por link. */
+  allowPayOnDelivery?: boolean;
 };
 
 /** Ponto de retirada gravado no pedido (coluna orders.pickup_point). */
