@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
@@ -15,6 +15,8 @@ import {
   Search,
   LocateFixed,
   X,
+  Check,
+  Pencil,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -108,6 +110,8 @@ type Line = {
 };
 
 type Errors = Partial<Record<string, string>>;
+const CONTACT_KEYS = ["name", "phone", "cpf", "email"];
+const DELIVERY_KEYS = ["cep", "number", "street", "district", "city", "state", "pickup"];
 
 function CheckoutPage() {
   const navigate = useNavigate();
@@ -152,6 +156,18 @@ function CheckoutPage() {
   const [editAddress, setEditAddress] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mobileSummary, setMobileSummary] = useState(false);
+  /** Etapa aberta: 1 Contato, 2 Entrega, 3 Pagamento. */
+  const [step, setStep] = useState(1);
+  const firstStepRender = useRef(true);
+  useEffect(() => {
+    if (firstStepRender.current) {
+      firstStepRender.current = false;
+      return;
+    }
+    window.setTimeout(() => {
+      document.getElementById(`ck-step-${step}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 40);
+  }, [step]);
 
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
@@ -445,7 +461,7 @@ function CheckoutPage() {
   };
 
   /** Confere todos os campos; mostra o erro em cada um e leva a tela até o primeiro. */
-  const validateAll = (): boolean => {
+  const validateAll = (only?: string[]): boolean => {
     const next: Errors = {};
     if (!name.trim()) next.name = "Informe seu nome completo";
     else if (name.trim().length < 2) next.name = "Nome muito curto";
@@ -466,6 +482,7 @@ function CheckoutPage() {
     else if (uf.trim().length !== 2) next.state = "UF inválida";
     if (shippingMethod === "standard" && deliveryMode === "ponto" && !pickup)
       next.pickup = "Escolha o ponto de retirada ou selecione Receber em casa.";
+    if (only) for (const k of Object.keys(next)) if (!only.includes(k)) delete next[k];
     setErrors(next);
     const keys = Object.keys(next);
     if (!keys.length) return true;
@@ -485,6 +502,7 @@ function CheckoutPage() {
       pickup: "ck-entrega",
     };
     const first = order.find((k) => keys.includes(k)) ?? keys[0];
+    if (!only) setStep(CONTACT_KEYS.includes(first) ? 1 : 2);
     window.setTimeout(() => {
       const el = document.getElementById(ids[first] ?? "");
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -847,7 +865,7 @@ function CheckoutPage() {
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1080px] items-start gap-9 pb-32 sm:px-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
+      <div className="mx-auto grid max-w-[1080px] items-start gap-9 pb-12 sm:px-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
         <main className="min-w-0">
           <div className="hidden px-4 sm:block sm:px-0">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">Finalizar pedido</h1>
@@ -855,7 +873,20 @@ function CheckoutPage() {
 
           <div className="mt-2 space-y-2 sm:mt-5 sm:space-y-3.5">
             {/* ---------- Contato ---------- */}
-            <Block n={1} title="Contato">
+            <Block
+              n={1}
+              title="Contato"
+              state={step === 1 ? "open" : "done"}
+              onEdit={() => setStep(1)}
+              summary={
+                <>
+                  <b className="block text-[15px]">{name}</b>
+                  {phone} · {email}
+                  <br />
+                  CPF {cpf.slice(0, 3)}.***.***-{cpf.slice(-2)}
+                </>
+              }
+            >
               <Field id="ck-name" label="Nome completo" required error={errors.name}>
                 <Input
                   id="ck-name"
@@ -914,10 +945,50 @@ function CheckoutPage() {
                   className={inputCls(!!errors.email)}
                 />
               </Field>
+              <Button
+                type="button"
+                onClick={() => validateAll(CONTACT_KEYS) && setStep(2)}
+                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              >
+                Continuar
+              </Button>
             </Block>
 
             {/* ---------- Entrega ---------- */}
-            <Block n={2} title="Entrega">
+            <Block
+              n={2}
+              title="Entrega"
+              state={step === 2 ? "open" : step > 2 ? "done" : "wait"}
+              onEdit={() => setStep(2)}
+              summary={
+                <>
+                  {pickupChosen ? (
+                    <>
+                      <b>Retirada no ponto:</b> {pickupChosen.nome}
+                      <br />
+                      <span className="text-muted-foreground">
+                        {pickupChosen.rua}, {pickupChosen.bairro}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <b>Endereço:</b> {street}, {number}
+                      {complement ? ` · ${complement}` : ""} — {district}
+                      <br />
+                      <span className="text-muted-foreground">
+                        {city}
+                        {uf ? ` - ${uf}` : ""} · CEP {cep}
+                      </span>
+                    </>
+                  )}
+                  <br />
+                  <b>Forma de entrega:</b>{" "}
+                  {shippingMethod === "motoboy"
+                    ? `Motoboy · ${shippingPriceLabel}`
+                    : `Transportadora${pickupChosen ? ", retirada no ponto" : ""} · ${shippingPriceLabel}`}
+                </>
+              }
+            >
               <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-3.5 sm:grid-cols-[minmax(0,1fr)_130px]">
                 <Field id="ck-cep" label="CEP" required error={errors.cep}>
                   <div className="relative">
@@ -1055,19 +1126,17 @@ function CheckoutPage() {
                     <AlertTriangle className="h-4 w-4" /> {errors.pickup}
                   </p>
                 )}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <ChoiceCard
+                <div role="radiogroup" className="overflow-hidden rounded-[10px] border border-border">
+                  <RadioRow
                     selected={shippingMethod === "standard" && deliveryMode === "casa"}
                     onSelect={chooseHome}
-                    icon={Home}
                     title="Receber em casa"
                     description="Transportadora, com rastreio"
-                    price={carrierPrice}
+                    right={carrierPrice}
                   />
-                  <ChoiceCard
+                  <RadioRow
                     selected={shippingMethod === "standard" && deliveryMode === "ponto"}
                     onSelect={choosePoint}
-                    icon={Store}
                     title="Retirar em um ponto"
                     description={
                       pickupLoading && !pickupSearch
@@ -1076,8 +1145,20 @@ function CheckoutPage() {
                           ? `${nearbyPoints.length} ${nearbyPoints.length === 1 ? "ponto perto" : "pontos perto"}, o mais perto a ${fmtDistance(nearbyPoints[0].distancia)}`
                           : "Busque o pedido num ponto perto de você"
                     }
-                    price={carrierPrice}
+                    right={carrierPrice}
                   />
+                  {motoboyAvailable && (
+                    <RadioRow
+                      selected={shippingMethod === "motoboy"}
+                      onSelect={() => {
+                        setShippingMethod("motoboy");
+                        clearError("pickup");
+                      }}
+                      title="Motoboy"
+                      description={`Entrega em ${city}, combinada pelo WhatsApp`}
+                      right={motoboyFee === 0 ? "A consultar" : brl(motoboyFee)}
+                    />
+                  )}
                 </div>
                 {shippingMethod === "standard" && deliveryMode === "ponto" && (
                   <PickupList
@@ -1091,25 +1172,18 @@ function CheckoutPage() {
                     }}
                   />
                 )}
-                {motoboyAvailable && (
-                  <div className="overflow-hidden rounded-[10px] border border-border">
-                    <RadioRow
-                      selected={shippingMethod === "motoboy"}
-                      onSelect={() => {
-                        setShippingMethod("motoboy");
-                        clearError("pickup");
-                      }}
-                      title="Motoboy"
-                      description={`Entrega em ${city}, combinada pelo WhatsApp`}
-                      right={motoboyFee === 0 ? "A consultar" : brl(motoboyFee)}
-                    />
-                  </div>
-                )}
               </div>
+              <Button
+                type="button"
+                onClick={() => validateAll(DELIVERY_KEYS) && setStep(3)}
+                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              >
+                Continuar
+              </Button>
             </Block>
 
             {/* ---------- Pagamento ---------- */}
-            <Block n={3} title="Pagamento">
+            <Block n={3} title="Pagamento" state={step === 3 ? "open" : "wait"}>
               <div className="overflow-hidden rounded-[10px] border border-border">
                 <RadioRow
                   selected={paymentMethod === "pix"}
@@ -1152,6 +1226,12 @@ function CheckoutPage() {
                   </select>
                 </div>
               )}
+              <div className="space-y-2 pt-1">
+                {finishButton}
+                <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
+                  <Lock className="h-3 w-3" /> Você confirma tudo com nosso time antes de pagar.
+                </p>
+              </div>
             </Block>
           </div>
 
@@ -1181,33 +1261,70 @@ function CheckoutPage() {
           <div className="border-t border-border" />
           {couponBox}
           {totals}
-          <div className="space-y-2 pt-1">
-            {finishButton}
-            <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
-              <Lock className="h-3 w-3" /> Você confirma tudo com nosso time antes de pagar.
-            </p>
-          </div>
         </aside>
-      </div>
-
-      {/* Celular: total e botão presos embaixo */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-4 pb-4 pt-3 lg:hidden">
-        <div className="mb-2 flex items-center justify-between text-[13px] font-semibold text-muted-foreground">
-          <span>Total</span>
-          <span className="text-base font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
-        </div>
-        {finishButton}
       </div>
     </div>
   );
 }
 
-/** Bloco numerado da página (Contato, Entrega, Pagamento). */
-function Block({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+/** Etapa numerada (Contato, Entrega, Pagamento): aberta, pronta (resumo verde) ou ainda por vir. */
+function Block({
+  n,
+  title,
+  state = "open",
+  summary,
+  onEdit,
+  children,
+}: {
+  n: number;
+  title: string;
+  state?: "open" | "done" | "wait";
+  summary?: React.ReactNode;
+  onEdit?: () => void;
+  children?: React.ReactNode;
+}) {
+  if (state === "done")
+    return (
+      <section
+        id={`ck-step-${n}`}
+        className="scroll-mt-4 border-y border-transparent bg-emerald-50/70 sm:rounded-xl sm:border"
+      >
+        <div className="flex items-center gap-3 px-4 pt-4 sm:px-[22px] sm:pt-[18px]">
+          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-emerald-600 text-white">
+            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+          </span>
+          <h2 className="flex-1 text-base font-extrabold text-emerald-700">{title}</h2>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-bold text-muted-foreground transition hover:bg-black/5 hover:text-foreground"
+          >
+            <Pencil className="h-3.5 w-3.5" /> Alterar
+          </button>
+        </div>
+        <div className="px-4 pb-4 pt-2 text-[13.5px] leading-relaxed text-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[56px]">
+          {summary}
+        </div>
+      </section>
+    );
+  if (state === "wait")
+    return (
+      <section id={`ck-step-${n}`} className="border-y border-border bg-card opacity-55 sm:rounded-xl sm:border">
+        <div className="flex items-center gap-3 px-4 py-4 sm:px-[22px]">
+          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-muted text-[12px] font-extrabold text-muted-foreground">
+            {n}
+          </span>
+          <h2 className="text-base font-extrabold text-muted-foreground">{title}</h2>
+        </div>
+      </section>
+    );
   return (
-    <section className="border-y border-border bg-card sm:rounded-xl sm:border">
+    <section
+      id={`ck-step-${n}`}
+      className="scroll-mt-4 border-y border-border bg-card sm:rounded-xl sm:border sm:border-foreground/25 sm:shadow-[0_1px_3px_rgba(0,0,0,.04)]"
+    >
       <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
-        <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-primary/10 text-[12px] font-extrabold text-primary">
+        <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
           {n}
         </span>
         <h2 className="text-base font-extrabold text-foreground">{title}</h2>
