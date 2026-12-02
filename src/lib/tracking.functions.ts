@@ -467,22 +467,47 @@ export const checkPix = createServerFn({ method: "POST" })
 
 const tokenSchema = z.object({ token: z.string().min(8).max(100) });
 
-/** Link do pedido: se o admin liberou "Pagar na entrega" e se já está pago. */
+/** Link do pedido: se o admin liberou "Pagar na entrega", a situação e se já está pago. */
 export const linkPayOptions = createServerFn({ method: "GET" })
   .inputValidator((d) => tokenSchema.parse(d))
-  .handler(async ({ data }): Promise<{ payOnDelivery: boolean; paid: boolean }> => {
-    try {
-      const db = await dbAdmin();
-      const { data: o } = await db
-        .from("orders")
-        .select("allow_pay_on_delivery, payment_received")
-        .eq("secure_token", data.token)
-        .maybeSingle();
-      return { payOnDelivery: !!o?.allow_pay_on_delivery, paid: !!o?.payment_received };
-    } catch {
-      return { payOnDelivery: false, paid: false };
-    }
-  });
+  .handler(
+    async ({
+      data,
+    }): Promise<{
+      payOnDelivery: boolean;
+      paid: boolean;
+      status: string;
+      payMode: string | null;
+      freeShipping: boolean;
+    }> => {
+      try {
+        const db = await dbAdmin();
+        const { data: o } = await db
+          .from("orders")
+          .select("allow_pay_on_delivery, payment_received, status, payment_mode, coupon_code")
+          .eq("secure_token", data.token)
+          .maybeSingle();
+        // Frete grátis só existe com cupom desse tipo (no pedido, o código fica em maiúsculas).
+        const { data: cup } = o?.coupon_code
+          ? await db
+              .from("coupons")
+              .select("code")
+              .eq("type", "free_shipping")
+              .ilike("code", String(o.coupon_code).replace(/[%_\\]/g, "\\$&"))
+              .maybeSingle()
+          : { data: null };
+        return {
+          freeShipping: !!cup,
+          payOnDelivery: !!o?.allow_pay_on_delivery,
+          paid: !!o?.payment_received,
+          status: o?.status ?? "",
+          payMode: o?.payment_mode ?? null,
+        };
+      } catch {
+        return { payOnDelivery: false, paid: false, status: "", payMode: null, freeShipping: false };
+      }
+    },
+  );
 
 /** Cliente escolheu "Pagar na entrega" no link (só vale se o admin liberou neste pedido). */
 export const linkPayOnDelivery = createServerFn({ method: "POST" })
