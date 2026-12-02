@@ -245,3 +245,263 @@ export const nearbyPickupPoints = createServerFn({ method: "GET" })
       return { kind: "indisponivel" };
     }
   });
+
+/* ================= Pix automático (BrasPay) =================
+ * Segredo BRASPAY_API_KEY (permissões cobranca.pix.criar, cobranca.consultar, cobranca.cancelar).
+ * A confirmação principal chega pelo webhook (src/routes/api/public/test-route.tsx);
+ * checkPix pergunta à BrasPay de vez em quando, para quem está com a tela do Pix aberta.
+ */
+const BRASPAY = "https://api.braspay.com.py";
+const PIX_SEGUNDOS = 1800;
+const ERRO_PIX = "Não foi possível gerar o Pix agora. Tente de novo em instantes.";
+
+export type PixInfo =
+  | {
+      kind: "ok";
+      chargeId: string;
+      status: "pending" | "paid";
+      copyPaste: string;
+      expiresAt: string | null;
+      amount: number;
+      code: string;
+    }
+  | { kind: "pago"; code: string }
+  | { kind: "erro"; error: string; motivo?: "valor_diferente" | "sem_pedido" };
+
+const dinheiro = (v: unknown) => Math.round(Number(v) * 100) / 100;
+
+async function dbAdmin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  // Tabelas da SQL 18 ainda não estão nos tipos gerados.
+  return supabaseAdmin as any;
+}
+
+async function braspay(caminho: string, opt: { method: "GET" | "POST"; body?: unknown; idem?: string }) {
+  const key = process.env.BRASPAY_API_KEY?.trim();
+  if (!key) throw new Error("BRASPAY_API_KEY não configurada");
+  const headers: Record<string, string> = { authorization: `Bearer ${key}`, accept: "application/json" };
+  if (opt.body !== undefined) headers["content-type"] = "application/json";
+  if (opt.idem) headers["idempotency-key"] = opt.idem;
+  const r = await fetch(BRASPAY + caminho, {
+    method: opt.method,
+    headers,
+    body: opt.body === undefined ? undefined : JSON.stringify(opt.body),
+    signal: AbortSignal.timeout(9000),
+  });
+  const body = (await r.json().catch(() => null)) as any;
+  return { status: r.status, body };
+}
+
+function pixInfo(c: any, code: string): PixInfo {
+  return {
+    kind: "ok",
+    chargeId: c.id,
+    status: c.status === "paid" ? "paid" : "pending",
+    copyPaste: c.copy_paste ?? "",
+    expiresAt: c.expires_at ?? null,
+    amount: dinheiro(c.amount),
+    code,
+  };
+}
+
+type PixAlvo = { orderId?: string; token?: string; stopId?: string; expected?: number };
+
+async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
+  const db = await dbAdmin();
+  let origem: "site" | "link" | "rota" = d.token ? "link" : "site";
+  let stopId: string | null = null;
+  let valorParada: number | null = null;
+  let orderId = d.orderId ?? null;
+
+  if (d.stopId) {
+    const { data: s } = await db
+      .from("delivery_route_stops")
+      .select("id, order_id, amount, prepaid")
+      .eq("id", d.stopId)
+      .maybeSingle();
+    if (!s?.order_id) return { kind: "erro", error: "Esta entrega não está ligada a um pedido.", motivo: "sem_pedido" };
+    origem = "rota";
+    stopId = s.id;
+    valorParada = dinheiro(s.amount);
+    orderId = s.order_id;
+  }
+
+  let q = db.from("orders").select("id, total, status, payment_received");
+  q = orderId ? q.eq("id", orderId) : q.eq("secure_token", d.token);
+  const { data: o } = await q.maybeSingle();
+  if (!o) return { kind: "erro", error: "Pedido não encontrado.", motivo: "sem_pedido" };
+  const code = codeOf(o.id);
+  if (o.payment_received) return { kind: "pago", code };
+  if (o.status === "cancelled") return { kind: "erro", error: "Este pedido foi cancelado." };
+
+  const valor = valorParada ?? dinheiro(o.total);
+  if (!(valor >= 1)) return { kind: "erro", error: "Valor inválido para Pix." };
+  // A tela mostra um valor; se o banco tiver outro, não cobra (ex.: frete ainda não gravado).
+  if (d.expected !== undefined && Math.abs(dinheiro(d.expected) - valor) > 0.009)
+    return { kind: "erro", error: "O valor do pedido mudou.", motivo: "valor_diferente" };
+
+  // Reaproveita a cobrança aberta do mesmo valor; as que não servem mais são canceladas.
+  let sel = db
+    .from("pix_charges")
+    .select("*")
+    .eq("order_id", o.id)
+    .in("status", ["pending", "creating"])
+    .order("created_at", { ascending: false });
+  sel = stopId ? sel.eq("stop_id", stopId) : sel.is("stop_id", null);
+  const { data: abertas } = await sel;
+  let linha: any = null;
+  const agora = Date.now();
+  for (const c of abertas ?? []) {
+    const mesmoValor = dinheiro(c.amount) === valor;
+    const viva = c.status === "pending" && c.expires_at && new Date(c.expires_at).getTime() - agora > 120_000;
+    const criando = c.status === "creating" && agora - new Date(c.created_at).getTime() < 10 * 60_000;
+    if (!linha && mesmoValor && viva) return pixInfo(c, code);
+    if (!linha && mesmoValor && criando) {
+      linha = c;
+      continue;
+    }
+    if (c.braspay_id && c.status === "pending")
+      await braspay(`/api/v2/charges/${c.braspay_id}/cancel`, { method: "POST" }).catch(() => null);
+    await db.from("pix_charges").update({ status: "canceled", updated_at: new Date().toISOString() }).eq("id", c.id);
+  }
+
+  if (!linha) {
+    // A chave de idempotência nasce gravada com a cobrança, antes de chamar a BrasPay.
+    const { data: nova, error } = await db
+      .from("pix_charges")
+      .insert({ order_id: o.id, stop_id: stopId, origem, amount: valor })
+      .select("*")
+      .single();
+    if (error) throw error;
+    linha = nova;
+  }
+
+  const r = await braspay("/api/v2/charges/pix", {
+    method: "POST",
+    idem: linha.idempotency_key,
+    body: {
+      amount: { value: valor.toFixed(2), currency: "BRL" },
+      externalReference: `${code.replace("#", "")}-${String(linha.id).slice(0, 8)}`,
+      description: `Pedido ${code} · Auravit`,
+      expiresInSeconds: PIX_SEGUNDOS,
+    },
+  });
+  const ch = r.body;
+  if ((r.status === 200 || r.status === 201) && ch?.id && ch?.pix?.copyPaste) {
+    const upd = {
+      braspay_id: String(ch.id),
+      status: ch.status === "paid" ? "paid" : "pending",
+      copy_paste: String(ch.pix.copyPaste),
+      expires_at: ch.expiresAt ?? null,
+      updated_at: new Date().toISOString(),
+    };
+    await db.from("pix_charges").update(upd).eq("id", linha.id);
+    return pixInfo({ ...linha, ...upd }, code);
+  }
+  console.error("braspay criar", r.status, ch?.code ?? "", ch?.detail ?? ch?.title ?? "");
+  // Falha passageira: a linha fica "creating" e a próxima tentativa repete com a mesma chave.
+  const passageira = r.status >= 500 || r.status === 429 || ch?.code === "idempotency_key_in_progress";
+  if (!passageira)
+    await db.from("pix_charges").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", linha.id);
+  return { kind: "erro", error: ERRO_PIX };
+}
+
+/** Cria (ou reaproveita) o Pix do pedido: checkout do site (orderId), link (token) ou rota do motoboy (stopId). */
+export const startPix = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        orderId: z.string().uuid().optional(),
+        token: z.string().min(8).max(100).optional(),
+        stopId: z.string().uuid().optional(),
+        expected: z.number().min(0).max(1_000_000).optional(),
+      })
+      .refine((v) => !!(v.orderId || v.token || v.stopId), "pedido")
+      .parse(d),
+  )
+  .handler(async ({ data }): Promise<PixInfo> => {
+    try {
+      return await iniciarPix(data);
+    } catch (e) {
+      console.error("pix iniciar", (e as Error).message);
+      return { kind: "erro", error: ERRO_PIX };
+    }
+  });
+
+/** Situação do Pix para a tela aberta. Pergunta à BrasPay no máximo a cada 30 s por cobrança. */
+export const checkPix = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ chargeId: z.string().uuid() }).parse(d))
+  .handler(async ({ data }): Promise<{ status: "pending" | "paid" | "expired" }> => {
+    try {
+      const db = await dbAdmin();
+      const { data: c } = await db.from("pix_charges").select("*").eq("id", data.chargeId).maybeSingle();
+      if (!c) return { status: "expired" };
+      if (c.status === "paid") return { status: "paid" };
+      if (c.status === "expired" || c.status === "canceled" || c.status === "failed") return { status: "expired" };
+      if (!c.braspay_id) return { status: "pending" };
+      const agora = Date.now();
+      if (agora - new Date(c.created_at).getTime() < 20_000 || agora - new Date(c.updated_at).getTime() < 30_000)
+        return { status: "pending" };
+      await db.from("pix_charges").update({ updated_at: new Date().toISOString() }).eq("id", c.id);
+      const r = await braspay(`/api/v2/charges/${c.braspay_id}/refresh`, { method: "POST" });
+      const ch = r.body;
+      if (r.status === 200 && (ch?.refreshOutcome === "paid" || ch?.status === "paid")) {
+        const { error } = await db.rpc("pix_mark_paid", {
+          _braspay_id: c.braspay_id,
+          _paid_at: ch.paidAt ?? new Date().toISOString(),
+          _end_to_end: ch.pix?.endToEndId ?? null,
+        });
+        if (error) throw error;
+        return { status: "paid" };
+      }
+      if (r.status === 200 && ch?.refreshOutcome === "expired") {
+        await db.from("pix_charges").update({ status: "expired" }).eq("id", c.id).eq("status", "pending");
+        return { status: "expired" };
+      }
+      return { status: "pending" };
+    } catch (e) {
+      console.error("pix conferir", (e as Error).message);
+      return { status: "pending" };
+    }
+  });
+
+const tokenSchema = z.object({ token: z.string().min(8).max(100) });
+
+/** Link do pedido: se o admin liberou "Pagar na entrega" e se já está pago. */
+export const linkPayOptions = createServerFn({ method: "GET" })
+  .inputValidator((d) => tokenSchema.parse(d))
+  .handler(async ({ data }): Promise<{ payOnDelivery: boolean; paid: boolean }> => {
+    try {
+      const db = await dbAdmin();
+      const { data: o } = await db
+        .from("orders")
+        .select("allow_pay_on_delivery, payment_received")
+        .eq("secure_token", data.token)
+        .maybeSingle();
+      return { payOnDelivery: !!o?.allow_pay_on_delivery, paid: !!o?.payment_received };
+    } catch {
+      return { payOnDelivery: false, paid: false };
+    }
+  });
+
+/** Cliente escolheu "Pagar na entrega" no link (só vale se o admin liberou neste pedido). */
+export const linkPayOnDelivery = createServerFn({ method: "POST" })
+  .inputValidator((d) => tokenSchema.parse(d))
+  .handler(async ({ data }): Promise<{ ok: boolean }> => {
+    try {
+      const db = await dbAdmin();
+      const { data: o } = await db
+        .from("orders")
+        .select("id, allow_pay_on_delivery")
+        .eq("secure_token", data.token)
+        .maybeSingle();
+      if (!o?.allow_pay_on_delivery) return { ok: false };
+      const { error } = await db
+        .from("orders")
+        .update({ payment_mode: "entrega", payment_method: null })
+        .eq("id", o.id);
+      return { ok: !error };
+    } catch {
+      return { ok: false };
+    }
+  });
