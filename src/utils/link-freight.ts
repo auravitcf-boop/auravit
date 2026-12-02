@@ -63,3 +63,21 @@ export function linkStage(s: LinkState, missingData: boolean, freightDefined: bo
   if (missingData) return "aberto";
   return !s.paid && s.payMode !== "entrega" && freightDefined ? "pagar" : "fechado";
 }
+
+/**
+ * Andamento na tela do pedido. "Pago" só fica marcado com o pagamento registrado: no "Pagar na entrega"
+ * vai para o fim, e some quando o pedido já saiu sem pagamento registrado.
+ */
+export function orderSteps(s: LinkState): { label: string; done: boolean }[] {
+  const onTheWay = s.status === "delivering" || s.status === "dispatched" || s.status === "delivered";
+  const delivered = s.status === "delivered";
+  const paid = { label: "Pago", done: s.paid };
+  const rest = [
+    { label: "A caminho", done: onTheWay },
+    { label: "Entregue", done: delivered },
+  ];
+  const first = { label: "Confirmado", done: true };
+  if (s.paid) return [first, paid, ...rest];
+  if (s.payMode === "entrega") return [first, ...rest, paid];
+  return onTheWay ? [first, ...rest] : [first, paid, ...rest];
+}
