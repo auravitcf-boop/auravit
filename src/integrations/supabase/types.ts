@@ -40,6 +40,7 @@ export type Database = {
           updated_at: string | null
           whatsapp_template: string | null
         }
+        ComputedFields: never
         Insert: {
           fee_credit_10x?: number | null
           fee_credit_11x?: number | null
@@ -98,6 +99,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -110,6 +112,28 @@ export type Database = {
         }
         Relationships: []
       }
+      braspay_webhook_events: {
+        Row: {
+          braspay_id: string | null
+          id: string
+          received_at: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          braspay_id?: string | null
+          id: string
+          received_at?: string
+          type: string
+        }
+        Update: {
+          braspay_id?: string | null
+          id?: string
+          received_at?: string
+          type?: string
+        }
+        Relationships: []
+      }
       carriers: {
         Row: {
           active: boolean
@@ -119,6 +143,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -143,6 +168,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -160,6 +186,7 @@ export type Database = {
           created_at: string
           group_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_key: string
@@ -190,6 +217,7 @@ export type Database = {
           user_id: string | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           cep?: string | null
           city?: string | null
@@ -237,6 +265,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -264,6 +293,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           city_id: string
@@ -307,6 +337,7 @@ export type Database = {
           store_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -359,6 +390,7 @@ export type Database = {
           website: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           city_id: string
@@ -405,6 +437,7 @@ export type Database = {
           used_count: number
           value: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -447,6 +480,7 @@ export type Database = {
           template_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name: string
@@ -493,6 +527,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -529,6 +564,7 @@ export type Database = {
           state: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           base_fee?: number | null
@@ -572,6 +608,7 @@ export type Database = {
           state: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city_name: string
           created_at?: string
@@ -614,6 +651,7 @@ export type Database = {
           route_id: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           amount?: number
@@ -685,6 +723,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deliverer_id: string
@@ -739,6 +778,7 @@ export type Database = {
           rule_type: Database["public"]["Enums"]["delivery_rule_type"]
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           carrier_fee?: number | null
           city: string
@@ -780,6 +820,7 @@ export type Database = {
           total_value: number
           unit_value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -813,6 +854,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -854,6 +896,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           client_id?: string | null
@@ -905,6 +948,7 @@ export type Database = {
           variant: string
           weeks_per_dose: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           doses_per_unit?: number
@@ -973,6 +1017,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           auto_status?: string | null
           content: string
@@ -1001,6 +1046,7 @@ export type Database = {
           source: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           changed_by_name?: string | null
@@ -1035,6 +1081,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          allow_pay_on_delivery: boolean
           amount_2: number | null
           client_cpf: string | null
           client_email: string | null
@@ -1088,7 +1135,9 @@ export type Database = {
           whatsapp_rastreio_ultimo: string | null
           whatsapp_template: string | null
         }
+        ComputedFields: never
         Insert: {
+          allow_pay_on_delivery?: boolean
           amount_2?: number | null
           client_cpf?: string | null
           client_email?: string | null
@@ -1143,6 +1192,7 @@ export type Database = {
           whatsapp_template?: string | null
         }
         Update: {
+          allow_pay_on_delivery?: boolean
           amount_2?: number | null
           client_cpf?: string | null
           client_email?: string | null
@@ -1213,6 +1263,73 @@ export type Database = {
           },
         ]
       }
+      pix_charges: {
+        Row: {
+          amount: number
+          braspay_id: string | null
+          copy_paste: string | null
+          created_at: string
+          end_to_end_id: string | null
+          expires_at: string | null
+          id: string
+          idempotency_key: string
+          order_id: string
+          origem: string
+          paid_at: string | null
+          status: string
+          stop_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          braspay_id?: string | null
+          copy_paste?: string | null
+          created_at?: string
+          end_to_end_id?: string | null
+          expires_at?: string | null
+          id?: string
+          idempotency_key?: string
+          order_id: string
+          origem: string
+          paid_at?: string | null
+          status?: string
+          stop_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          braspay_id?: string | null
+          copy_paste?: string | null
+          created_at?: string
+          end_to_end_id?: string | null
+          expires_at?: string | null
+          id?: string
+          idempotency_key?: string
+          order_id?: string
+          origem?: string
+          paid_at?: string | null
+          status?: string
+          stop_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pix_charges_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pix_charges_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_route_stops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           ampoule_cost_price: number | null
@@ -1245,6 +1362,7 @@ export type Database = {
           updated_at: string
           weeks_per_dose: number
         }
+        ComputedFields: never
         Insert: {
           ampoule_cost_price?: number | null
           ampoule_list_price?: number | null
@@ -1316,6 +1434,7 @@ export type Database = {
           id: string
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1343,6 +1462,7 @@ export type Database = {
           product_id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           ampoules_delta?: number
           boxes_delta?: number
@@ -1391,6 +1511,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           category_name: string
           created_at?: string
@@ -1412,6 +1533,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1436,6 +1558,7 @@ export type Database = {
           phone: string
           ref_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -1468,6 +1591,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -1527,6 +1651,7 @@ export type Database = {
           msg_tracking: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_header?: string
           auth_prefix?: string
@@ -1596,6 +1721,7 @@ export type Database = {
           units_per_box: number | null
           weeks_per_dose: number | null
         }
+        ComputedFields: never
         Insert: {
           ampoule_list_price?: number | null
           ampoule_price?: number | null
@@ -1679,7 +1805,7 @@ export type Database = {
         Returns: string
       }
       format_person_name: { Args: { _n: string }; Returns: string }
-      get_carrier_fee: { Args: never; Returns: number }
+      get_carrier_fee: { Args: Record<PropertyKey, never>; Returns: number }
       get_order_by_token: { Args: { _token: string }; Returns: Json }
       get_order_history: { Args: { _order_id: string }; Returns: Json }
       get_route_by_token: {
@@ -1690,8 +1816,14 @@ export type Database = {
         Args: { _resource_names: string[] }
         Returns: number
       }
-      google_duplicates_scan_result: { Args: never; Returns: Json }
-      google_duplicates_scan_start: { Args: never; Returns: boolean }
+      google_duplicates_scan_result: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      google_duplicates_scan_start: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1706,6 +1838,10 @@ export type Database = {
         Returns: undefined
       }
       order_token_by_code: { Args: { _code: string }; Returns: string }
+      pix_mark_paid: {
+        Args: { _braspay_id: string; _end_to_end?: string; _paid_at?: string }
+        Returns: Json
+      }
       quote_delivery_fee: {
         Args: { _city: string; _neighborhood: string }
         Returns: Json
@@ -1793,6 +1929,24 @@ export type Database = {
         Args: { p_mensagem: string; p_telefone: string }
         Returns: Json
       }
+      wa_ext_aba_excluir: {
+        Args: { p_id: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_aba_marcar: {
+        Args: {
+          p_colocar: string[]
+          p_id: string
+          p_tirar: string[]
+          p_token: string
+        }
+        Returns: Json
+      }
+      wa_ext_aba_salvar: {
+        Args: { p_id: string; p_nome: string; p_token: string }
+        Returns: string
+      }
+      wa_ext_abas: { Args: { p_token: string }; Returns: Json }
       wa_ext_api: { Args: { p_token: string }; Returns: Json }
       wa_ext_api_ativar: {
         Args: { p_ativo: boolean; p_token: string }
