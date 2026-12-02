@@ -22,6 +22,7 @@ export function mapsLink(address: string) {
 }
 
 export function StopCard({
+  stopId,
   index,
   clientName,
   whatsapp,
@@ -37,6 +38,8 @@ export function StopCard({
   open,
   onOpenChange,
 }: {
+  /** Parada da rota: o Pix sai da BrasPay e confirma sozinho. */
+  stopId?: string;
   index: number;
   clientName: string;
   whatsapp: string;
@@ -54,6 +57,8 @@ export function StopCard({
 }) {
   const { data: fees } = useAppSettings();
   const [pixOpen, setPixOpen] = useState(false);
+  const [pagoPix, setPagoPix] = useState(false);
+  if (pagoPix) prepaid = true;
   const [localOpen, setLocalOpen] = useState(false);
   const isOpen = open ?? localOpen;
   const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setLocalOpen(v));
@@ -174,7 +179,7 @@ export function StopCard({
                 <button
                   type="button"
                   onClick={() => {
-                    if (!fees?.pixKey || !fees?.pixName || !fees?.pixCity)
+                    if (!stopId && (!fees?.pixKey || !fees?.pixName || !fees?.pixCity))
                       return toast.error("Cadastre a chave Pix em Configurações");
                     setPixOpen(true);
                   }}
@@ -266,15 +271,17 @@ export function StopCard({
         </div>
       )}
 
-      {pixOpen && fees && (
+      {pixOpen && (
         <PixQrDialog
           open={pixOpen}
           onClose={() => setPixOpen(false)}
           amount={amount}
           clientName={clientName}
-          pixKey={fees.pixKey}
-          pixName={fees.pixName}
-          pixCity={fees.pixCity}
+          pixKey={fees?.pixKey ?? ""}
+          pixName={fees?.pixName ?? ""}
+          pixCity={fees?.pixCity ?? ""}
+          stopId={stopId}
+          onPaid={() => setPagoPix(true)}
         />
       )}
     </div>
