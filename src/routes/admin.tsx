@@ -211,14 +211,18 @@ function AdminLayout() {
 
         <main className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden pb-24 md:pb-0 md:pl-[92px]">
           <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
-            {tab !== "routes" && tab !== "dashboard" && tab !== "followups" && tab !== "products" && (
-              <div className="mb-5 flex min-w-0 items-center gap-3 sm:mb-7">
-                <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                  {meta.title}
-                </h1>
-                <TabCount tab={tab} />
-              </div>
-            )}
+            {tab !== "routes" &&
+              tab !== "dashboard" &&
+              tab !== "followups" &&
+              tab !== "products" &&
+              tab !== "feeCalculator" && (
+                <div className="mb-5 flex min-w-0 items-center gap-3 sm:mb-7">
+                  <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                    {meta.title}
+                  </h1>
+                  <TabCount tab={tab} />
+                </div>
+              )}
 
             <Outlet />
           </div>
