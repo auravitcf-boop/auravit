@@ -1113,6 +1113,7 @@ function OrderFormDialog({
   const [orderDate, setOrderDate] = useState<string>(() => toLocalDateTimeInput(new Date()));
   const [deliveryDate, setDeliveryDate] = useState<string>("");
   const [createViaLink, setCreateViaLink] = useState(false);
+  const [payOnDelivery, setPayOnDelivery] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
   const [installments, setInstallments] = useState(1);
   const { data: appSettings } = useAppSettings();
@@ -1200,6 +1201,7 @@ function OrderFormDialog({
     setOrderDate(toLocalDateTimeInput(new Date()));
     setDeliveryDate("");
     setCreateViaLink(false);
+    setPayOnDelivery(false);
     setPaymentMethod("pix");
     setInstallments(1);
   };
@@ -1221,6 +1223,7 @@ function OrderFormDialog({
       setDeliveryDate(initial.deliveryDate ?? "");
       setPaymentMethod(initial.paymentMethod ?? "pix");
       setInstallments(initial.installments ?? 1);
+      setPayOnDelivery(!!initial.allowPayOnDelivery);
       setDeliveryType(initial.deliveryType ?? "standard");
       setTrackingCode(initial.trackingCode ?? "");
       const linkedClient = clients.find((c) => c.id === initial.clientId);
@@ -1381,6 +1384,7 @@ function OrderFormDialog({
           deliveryFee,
           status: "waiting_client",
           origin: "link",
+          allowPayOnDelivery: payOnDelivery,
           notes: notes?.trim() || "",
           paymentMethod: null,
           installments: null,
@@ -1406,6 +1410,7 @@ function OrderFormDialog({
           deliveryFee,
           status: "waiting_client",
           origin: initial?.origin ?? "link",
+          allowPayOnDelivery: payOnDelivery,
           notes: notes?.trim() || "",
           paymentMethod: null,
           installments: null,
@@ -1459,6 +1464,7 @@ function OrderFormDialog({
         deliveryFee,
         status: createViaLink ? "waiting_client" : status,
         origin: createViaLink ? "link" : "site",
+        ...(createViaLink || initial?.origin === "link" ? { allowPayOnDelivery: payOnDelivery } : {}),
         notes: notes?.trim() || "",
         paymentMethod: createViaLink ? null : paymentMethod,
         installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
@@ -2011,6 +2017,13 @@ function OrderFormDialog({
                   </div>
                   <div className="space-y-3 border-t border-border/60 pt-4">
                     <h3 className="text-[13px] font-bold text-muted-foreground">Pagamento</h3>
+                    {(createViaLink || initial?.origin === "link") && (
+                      <label className="flex cursor-pointer items-center gap-3 rounded-[10px] border border-border bg-background/60 p-3">
+                        <Banknote className="h-5 w-5 shrink-0 text-muted-foreground" />
+                        <span className="flex-1 text-sm font-bold text-foreground">Pagar na entrega</span>
+                        <Switch checked={payOnDelivery} onCheckedChange={setPayOnDelivery} />
+                      </label>
+                    )}
                     {!createViaLink && (
                       <div className="space-y-3">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
