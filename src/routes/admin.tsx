@@ -215,7 +215,8 @@ function AdminLayout() {
               tab !== "dashboard" &&
               tab !== "followups" &&
               tab !== "products" &&
-              tab !== "feeCalculator" && (
+              tab !== "feeCalculator" &&
+              tab !== "orders" && (
                 <div className="mb-5 flex min-w-0 items-center gap-3 sm:mb-7">
                   <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                     {meta.title}
