@@ -287,87 +287,88 @@ export function DashboardTab() {
         />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className={box}>
-          <h2 className="px-4 pb-2 pt-4 text-[15px] font-bold text-foreground sm:px-5">Precisa da sua atenção</h2>
-          {alerts.length === 0 ? (
-            <div className="flex items-center gap-3 px-4 pb-5 pt-2 sm:px-5">
-              <Sparkles className="h-5 w-5 shrink-0 text-success" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">Tudo em dia</p>
-                <p className="text-xs text-muted-foreground">Nenhuma pendência agora.</p>
-              </div>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className={cn(box, "p-4 sm:p-5")}>
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h2 className="text-[15px] font-bold text-foreground">Vendas por dia</h2>
+              <span className="text-xs text-muted-foreground">{monthName}</span>
             </div>
-          ) : (
-            <ul className="pb-1">
-              {alerts.map((a) => (
-                <li key={a.title} className="border-t border-border/60 first:border-t-0">
-                  <Link
-                    to={a.to as any}
-                    className="flex items-center gap-3 px-4 py-3 transition hover:bg-accent/40 sm:px-5"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: a.color }} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-foreground">{a.title}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{a.desc}</span>
-                    </span>
-                    <span className="shrink-0 text-[13px] font-bold text-primary">{a.action}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+            <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
+          </section>
 
-        <section className={box}>
-          <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
-            <h2 className="text-[15px] font-bold text-foreground">Últimos pedidos</h2>
-            <Link to="/admin/pedidos" className="text-[13px] font-bold text-primary hover:underline">
-              Ver todos
-            </Link>
-          </div>
-          {recent.length === 0 ? (
-            <p className="px-4 pb-6 pt-2 text-sm text-muted-foreground sm:px-5">Nenhum pedido neste mês.</p>
-          ) : (
-            <ul className="pb-1">
-              {recent.map((o) => (
-                <li key={o.id} className="border-t border-border/60 first:border-t-0">
-                  <button
-                    type="button"
-                    onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-accent/40 sm:px-5"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-foreground">
-                        {o.clientName.trim()
-                          ? o.clientName.split(/\s+/).slice(0, 3).join(" ")
-                          : `#${o.id.slice(0, 8).toUpperCase()}`}
+          <section className={box}>
+            <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
+              <h2 className="text-[15px] font-bold text-foreground">Últimos pedidos</h2>
+              <Link to="/admin/pedidos" className="text-[13px] font-bold text-primary hover:underline">
+                Ver todos
+              </Link>
+            </div>
+            {recent.length === 0 ? (
+              <p className="px-4 pb-6 pt-2 text-sm text-muted-foreground sm:px-5">Nenhum pedido neste mês.</p>
+            ) : (
+              <ul className="pb-1">
+                {recent.map((o) => (
+                  <li key={o.id} className="border-t border-border/60 first:border-t-0">
+                    <button
+                      type="button"
+                      onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
+                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-accent/40 sm:px-5"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-foreground">
+                          {o.clientName.trim()
+                            ? o.clientName.split(/\s+/).slice(0, 3).join(" ")
+                            : `#${o.id.slice(0, 8).toUpperCase()}`}
+                        </span>
+                        <span className="num flex items-center gap-1.5 text-xs text-muted-foreground">
+                          {new Date(o.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}{" "}
+                          {new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} ·
+                          <StatusDot status={o.status} />
+                        </span>
                       </span>
-                      <span className="num flex items-center gap-1.5 text-xs text-muted-foreground">
-                        {new Date(o.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}{" "}
-                        {new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} ·
-                        <StatusDot status={o.status} />
+                      <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className={box}>
+            <h2 className="px-4 pb-2 pt-4 text-[15px] font-bold text-foreground sm:px-5">Precisa da sua atenção</h2>
+            {alerts.length === 0 ? (
+              <div className="flex items-center gap-3 px-4 pb-5 pt-2 sm:px-5">
+                <Sparkles className="h-5 w-5 shrink-0 text-success" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Tudo em dia</p>
+                  <p className="text-xs text-muted-foreground">Nenhuma pendência agora.</p>
+                </div>
+              </div>
+            ) : (
+              <ul className="pb-1">
+                {alerts.map((a) => (
+                  <li key={a.title} className="border-t border-border/60 first:border-t-0">
+                    <Link
+                      to={a.to as any}
+                      className="flex items-center gap-3 px-4 py-3 transition hover:bg-accent/40 sm:px-5"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: a.color }} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-foreground">{a.title}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{a.desc}</span>
                       </span>
-                    </span>
-                    <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+                      <span className="shrink-0 text-[13px] font-bold text-primary">{a.action}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className={cn(box, "p-4 sm:p-5")}>
-          <div className="mb-4 flex items-baseline justify-between gap-3">
-            <h2 className="text-[15px] font-bold text-foreground">Vendas por dia</h2>
-            <span className="text-xs text-muted-foreground">{monthName}</span>
-          </div>
-          <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
-        </section>
-
-        <MonthRanking orders={validMonth} products={products} monthName={monthName} />
+          <MonthRanking orders={validMonth} products={products} monthName={monthName} />
+        </div>
       </div>
     </div>
   );
