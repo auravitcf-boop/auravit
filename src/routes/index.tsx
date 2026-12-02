@@ -16,7 +16,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { ArrowDown, Sparkle } from "lucide-react";
+import { ArrowDown, Package, Sparkle } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -146,8 +146,16 @@ function Index() {
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
             ) : onSale.length === 0 ? (
-              <div className="glass-surface col-span-full rounded-3xl px-6 py-12 text-center">
-                <p className="font-display text-base font-bold text-foreground">Estoque esgotado no momento</p>
+              <div className="col-span-full rounded-3xl border border-border bg-card px-6 py-11 text-center">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+                  <Package className="h-7 w-7" />
+                </span>
+                <p className="mt-4 font-display text-xl font-extrabold tracking-tight text-foreground">
+                  Uau, nosso estoque esgotou!
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Saiu tudo. A reposição já está a caminho — volte em breve.
+                </p>
               </div>
             ) : (
               onSale.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
