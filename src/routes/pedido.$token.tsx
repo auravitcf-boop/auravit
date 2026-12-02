@@ -192,9 +192,9 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   // Por enquanto só Pix (cartão depois). "Pagar na entrega" só quando o admin liberou no pedido.
   const [paymentMethod] = useState<PaymentMethod>("pix");
   const [installments] = useState(1);
-  const [pay, setPay] = useState<"pix" | "entrega">("pix");
+  const [payPick, setPay] = useState<"pix" | "entrega">("pix");
   const [pixView, setPixView] = useState(false);
-  const [payOnDelivery, setPayOnDelivery] = useState(false);
+  const [entregaLiberada, setPayOnDelivery] = useState(false);
   const payOptions = useServerFn(linkPayOptions);
   const choosePayOnDelivery = useServerFn(linkPayOnDelivery);
   useEffect(() => {
@@ -321,6 +321,9 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   );
   const freightLabel = freight.pending ? "A combinar" : brl(freight.fee);
   const isCarrier = freight.type === "standard";
+  // "Pagar na entrega": só motoboy, e só se o admin liberou neste pedido.
+  const payOnDelivery = entregaLiberada && freight.type === "motoboy";
+  const pay = payOnDelivery ? payPick : "pix";
   const cepDigits = cep.replace(/\D/g, "");
   const fullAddress =
     cepDigits.length === 8 && street.trim() && number.trim() && city.trim()
