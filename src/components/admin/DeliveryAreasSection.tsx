@@ -6,9 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAlert } from "@/components/ui/AlertProvider";
-import {
-  useDeliveryRules, useDeliveryRuleMutations
-} from "@/hooks/useDb";
+import { useDeliveryRules, useDeliveryRuleMutations } from "@/hooks/useDb";
 import { CollapsibleSection } from "@/components/admin/CollapsibleSection";
 import { CarriersSection } from "@/components/admin/CarriersSection";
 import { brl } from "@/utils/format";
@@ -17,7 +15,11 @@ import type { DeliveryRule } from "@/services/db";
 const FIELD = "bg-input border-border text-foreground placeholder:text-muted-foreground/50 focus:bg-input";
 
 const normalize = (t: string) =>
-  t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 
 type CityGroup = {
   key: string;
@@ -52,8 +54,8 @@ export function DeliveryAreasSection() {
         city: cityName,
         fee: feeValue,
         isActive: true,
-        ruleType: 'fixed',
-        priority: 0
+        ruleType: "fixed",
+        priority: 0,
       });
       setCity("");
       setFee("");
@@ -77,10 +79,10 @@ export function DeliveryAreasSection() {
         region: name,
         fee: feeValue,
         isActive: true,
-        ruleType: 'fixed',
+        ruleType: "fixed",
         priority: 10,
       });
-      setDistrictDraft(prev => ({ ...prev, [group.key]: { name: "", fee: "" } }));
+      setDistrictDraft((prev) => ({ ...prev, [group.key]: { name: "", fee: "" } }));
       showAlert({ title: "Sucesso", description: "Bairro adicionado com sucesso.", type: "success" });
     } catch {
       showAlert({ title: "Erro", description: "Não foi possível adicionar o bairro.", type: "error" });
@@ -105,9 +107,9 @@ export function DeliveryAreasSection() {
   const filteredGroups = useMemo(() => {
     if (!term) return groups;
     return groups
-      .map(g => {
+      .map((g) => {
         const cityMatch = normalize(g.city).includes(term);
-        const districts = cityMatch ? g.districts : g.districts.filter(d => normalize(d.region ?? "").includes(term));
+        const districts = cityMatch ? g.districts : g.districts.filter((d) => normalize(d.region ?? "").includes(term));
         return cityMatch || districts.length > 0 ? { ...g, districts } : null;
       })
       .filter(Boolean) as CityGroup[];
@@ -126,7 +128,9 @@ export function DeliveryAreasSection() {
         <div className="grid gap-4 rounded-lg border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-2">
             <Plus className="h-4 w-4 text-primary" />
-            <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Adicionar Nova Cidade</h4>
+            <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+              Adicionar Nova Cidade
+            </h4>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,18 +144,22 @@ export function DeliveryAreasSection() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Taxa padrão (R$)</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Taxa padrão (R$)
+              </Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
                 <Input
                   type="number"
                   value={fee}
                   onChange={(e) => setFee(e.target.value)}
-                  placeholder="0,00 (0 = consultar)"
+                  placeholder="0,00"
                   className={`${FIELD} pl-8`}
                 />
               </div>
-              <p className="text-[9px] text-muted-foreground">Usada quando o bairro não estiver cadastrado. 0 = "Consulte o valor".</p>
+              <p className="text-[9px] text-muted-foreground">
+                Usada quando o bairro não estiver cadastrado. Sem taxa, o motoboy atende só os bairros cadastrados.
+              </p>
             </div>
             <div className="flex items-end">
               <Button
@@ -171,7 +179,9 @@ export function DeliveryAreasSection() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-primary" />
-              <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Cidades Cadastradas</h4>
+              <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                Cidades Cadastradas
+              </h4>
             </div>
             <div className="relative w-48">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
@@ -203,18 +213,22 @@ export function DeliveryAreasSection() {
                     <div className="flex flex-wrap items-center gap-3 p-4">
                       <button
                         type="button"
-                        onClick={() => setExpanded(prev => ({ ...prev, [group.key]: !prev[group.key] }))}
+                        onClick={() => setExpanded((prev) => ({ ...prev, [group.key]: !prev[group.key] }))}
                         className="flex basis-full min-w-0 items-center gap-3 text-left"
                       >
-                        <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`} />
+                        <ChevronRight
+                          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
+                        />
                         <div className="min-w-0">
                           <div className="font-bold text-foreground break-words">{group.city}</div>
                           <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground mt-0.5">
                             {group.districts.length} {group.districts.length === 1 ? "bairro" : "bairros"}
                             {" · "}
                             {group.cityRule
-                              ? (group.cityRule.fee > 0 ? `Padrão ${brl(group.cityRule.fee)}` : "Padrão a consultar")
-                              : "Sem taxa padrão"}
+                              ? group.cityRule.fee > 0
+                                ? `Padrão ${brl(group.cityRule.fee)}`
+                                : "Só os bairros cadastrados"
+                              : "Só os bairros cadastrados"}
                           </div>
                         </div>
                       </button>
@@ -233,15 +247,20 @@ export function DeliveryAreasSection() {
                           </div>
 
                           <div className="space-y-0.5">
-                            <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Motoboy</span>
+                            <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Motoboy
+                            </span>
                             <div className="relative w-24 sm:w-28">
-                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">
+                                R$
+                              </span>
                               <Input
                                 type="number"
                                 defaultValue={group.cityRule.fee}
                                 onBlur={(e) => {
                                   const val = Number(e.target.value);
-                                  if (val !== group.cityRule!.fee) upsertRule.mutate({ id: group.cityRule!.id, fee: val });
+                                  if (val !== group.cityRule!.fee)
+                                    upsertRule.mutate({ id: group.cityRule!.id, fee: val });
                                 }}
                                 className="h-8 pl-7 pr-2 bg-input border-border text-right text-xs font-bold text-foreground"
                               />
@@ -249,9 +268,13 @@ export function DeliveryAreasSection() {
                           </div>
 
                           <div className="space-y-0.5">
-                            <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">Transportadora</span>
+                            <span className="block text-[8px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Transportadora
+                            </span>
                             <div className="relative w-24 sm:w-28">
-                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">
+                                R$
+                              </span>
                               <Input
                                 type="number"
                                 aria-label="Valor transportadora"
@@ -260,24 +283,34 @@ export function DeliveryAreasSection() {
                                 onBlur={(e) => {
                                   const raw = e.target.value.trim();
                                   const val = raw === "" ? null : Number(raw.replace(",", "."));
-                                  if (val !== (group.cityRule!.carrierFee ?? null)) upsertRule.mutate({ id: group.cityRule!.id, carrierFee: val });
+                                  if (val !== (group.cityRule!.carrierFee ?? null))
+                                    upsertRule.mutate({ id: group.cityRule!.id, carrierFee: val });
                                 }}
                                 className="h-8 pl-7 pr-2 bg-input border-border text-right text-xs font-bold text-foreground"
                               />
                             </div>
                           </div>
 
-
                           {confirmId === group.cityRule.id ? (
                             <div className="flex items-center gap-1">
                               <Button
                                 size="sm"
-                                onClick={() => { removeRule.mutate(group.cityRule!.id); setConfirmId(null); }}
+                                onClick={() => {
+                                  removeRule.mutate(group.cityRule!.id);
+                                  setConfirmId(null);
+                                }}
                                 className="h-8 bg-rose-500 hover:bg-rose-600 text-white text-[10px] px-2 rounded-md"
                               >
                                 Confirmar
                               </Button>
-                              <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-muted-foreground hover:text-foreground text-[10px]">X</Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => setConfirmId(null)}
+                                className="h-8 text-muted-foreground hover:text-foreground text-[10px]"
+                              >
+                                X
+                              </Button>
                             </div>
                           ) : (
                             <Button
@@ -297,14 +330,21 @@ export function DeliveryAreasSection() {
                     {open && (
                       <div className="border-t border-border bg-background/40 p-4 space-y-2">
                         {group.districts.length === 0 ? (
-                          <p className="text-[11px] text-muted-foreground">Nenhum bairro cadastrado — a taxa padrão da cidade será usada.</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {group.cityRule && group.cityRule.fee > 0
+                              ? "Nenhum bairro cadastrado: vale a taxa da cidade."
+                              : "Sem taxa da cidade e sem bairros: o motoboy não atende aqui."}
+                          </p>
                         ) : (
                           group.districts.map((d) => (
-                            <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2">
+                            <div
+                              key={d.id}
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2"
+                            >
                               <div className="flex-1 min-w-0">
                                 <div className="text-sm font-semibold text-foreground truncate">{d.region}</div>
                                 <div className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground">
-                                  {d.fee > 0 ? brl(d.fee) : "Valor a consultar"}
+                                  {d.fee > 0 ? brl(d.fee) : "Sem taxa"}
                                 </div>
                               </div>
                               <div className="flex items-center gap-3">
@@ -314,7 +354,9 @@ export function DeliveryAreasSection() {
                                   className="data-[state=checked]:bg-primary scale-75"
                                 />
                                 <div className="relative w-24">
-                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
+                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">
+                                    R$
+                                  </span>
                                   <Input
                                     type="number"
                                     defaultValue={d.fee}
@@ -329,12 +371,22 @@ export function DeliveryAreasSection() {
                                   <div className="flex items-center gap-1">
                                     <Button
                                       size="sm"
-                                      onClick={() => { removeRule.mutate(d.id); setConfirmId(null); }}
+                                      onClick={() => {
+                                        removeRule.mutate(d.id);
+                                        setConfirmId(null);
+                                      }}
                                       className="h-8 bg-rose-500 hover:bg-rose-600 text-white text-[10px] px-2 rounded-md"
                                     >
                                       Confirmar
                                     </Button>
-                                    <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)} className="h-8 text-muted-foreground hover:text-foreground text-[10px]">X</Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => setConfirmId(null)}
+                                      className="h-8 text-muted-foreground hover:text-foreground text-[10px]"
+                                    >
+                                      X
+                                    </Button>
                                   </div>
                                 ) : (
                                   <Button
@@ -354,22 +406,38 @@ export function DeliveryAreasSection() {
                         {/* Adicionar bairro */}
                         <div className="flex flex-wrap items-end gap-2 pt-2">
                           <div className="flex-1 min-w-[160px] space-y-1">
-                            <Label className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Novo bairro</Label>
+                            <Label className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Novo bairro
+                            </Label>
                             <Input
                               value={draft.name}
-                              onChange={(e) => setDistrictDraft(prev => ({ ...prev, [group.key]: { ...draft, name: e.target.value } }))}
+                              onChange={(e) =>
+                                setDistrictDraft((prev) => ({
+                                  ...prev,
+                                  [group.key]: { ...draft, name: e.target.value },
+                                }))
+                              }
                               placeholder="Ex: Centro"
                               className={`${FIELD} h-9 text-xs`}
                             />
                           </div>
                           <div className="w-28 space-y-1">
-                            <Label className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Taxa</Label>
+                            <Label className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Taxa
+                            </Label>
                             <div className="relative">
-                              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">R$</span>
+                              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">
+                                R$
+                              </span>
                               <Input
                                 type="number"
                                 value={draft.fee}
-                                onChange={(e) => setDistrictDraft(prev => ({ ...prev, [group.key]: { ...draft, fee: e.target.value } }))}
+                                onChange={(e) =>
+                                  setDistrictDraft((prev) => ({
+                                    ...prev,
+                                    [group.key]: { ...draft, fee: e.target.value },
+                                  }))
+                                }
                                 placeholder="0,00"
                                 className={`${FIELD} h-9 pl-6 text-xs`}
                               />
