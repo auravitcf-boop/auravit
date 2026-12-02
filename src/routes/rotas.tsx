@@ -429,6 +429,7 @@ function RouteList({
                   .map((s, i) => (
                     <StopCard
                       key={s.id}
+                      stopId={s.id}
                       index={i}
                       clientName={s.clientName}
                       whatsapp={s.whatsapp}
