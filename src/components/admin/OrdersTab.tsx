@@ -392,6 +392,8 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const [q, setQ] = useState("");
   /** Mês escolhido no calendário ("2026-12"); null = automático. */
   const [month, setMonth] = useState<string | null>(null);
+  /** Mostrando o que ficou sem entregar em outros meses (aviso "Ver"). */
+  const [others, setOthers] = useState(false);
   const [group, setGroup] = useState<StatusGroupKey>("all");
   const [delivery, setDeliveryState] = useState<DeliveryFilter>("all");
   useEffect(() => {
@@ -501,17 +503,6 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       })
       .sort((a, b) => b.createdAt - a.createdAt);
   }, [orders, group, sub, q, delivery]);
-  const filterProps: FilterProps = {
-    group,
-    sub,
-    count: (items) => (items ? orders.filter((o) => items.some((s) => matchesSub(o, s))).length : orders.length),
-    onChange: (g, s) => {
-      setGroup(g);
-      setSub(s);
-      setMonth(null);
-    },
-  };
-
   const monthKeyOf = (ts: number) => {
     const d = new Date(ts);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -522,16 +513,32 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [orders],
   );
-  // Sem escolha: em "Todos" mostra o mês atual (ou o mais recente com pedidos); com filtro, todos os meses.
-  // A busca sempre procura em todos os meses.
-  const autoMonth =
-    group === "all" && delivery === "all"
-      ? monthKeys.includes(currentMonth)
-        ? currentMonth
-        : (monthKeys[0] ?? null)
-      : null;
-  const shownMonth = q.trim() ? null : (month ?? autoMonth);
-  const visible = shownMonth ? filtered.filter((o) => monthKeyOf(o.createdAt) === shownMonth) : filtered;
+  // Sem escolha, o mês atual (ou o mais recente com pedidos). A busca procura em todos os meses.
+  const baseMonth = month ?? (monthKeys.includes(currentMonth) ? currentMonth : (monthKeys[0] ?? null));
+  const searching = !!q.trim();
+  const shownMonth = searching || others ? null : baseMonth;
+  const inMonth = (o: Order) => !baseMonth || monthKeyOf(o.createdAt) === baseMonth;
+  // Não entregues de outros meses: em aberto e enviados, conforme o filtro.
+  const groupOf = (o: Order) =>
+    STATUS_GROUPS.find((g) => g.key !== "delivered" && g.items.some((s) => matchesStatus(o.status, s)))?.key;
+  const otherOrders = searching ? [] : filtered.filter((o) => !inMonth(o) && !!groupOf(o));
+  const nOpen = otherOrders.filter((o) => groupOf(o) === "open").length;
+  const nSent = otherOrders.length - nOpen;
+  const othersLabel = [nOpen && `${nOpen} em aberto`, nSent && `${nSent} ${nSent === 1 ? "enviado" : "enviados"}`]
+    .filter(Boolean)
+    .join(" e ");
+  const visible = searching ? filtered : others ? otherOrders : filtered.filter(inMonth);
+  const counted = searching ? orders : orders.filter(inMonth);
+  const filterProps: FilterProps = {
+    group,
+    sub,
+    count: (items) => (items ? counted.filter((o) => items.some((s) => matchesSub(o, s))).length : counted.length),
+    onChange: (g, s) => {
+      setGroup(g);
+      setSub(s);
+      setOthers(false);
+    },
+  };
   const monthLabel = (k: string) => {
     const [y, m] = k.split("-").map(Number);
     const s = new Date(y, m - 1, 1)
@@ -665,7 +672,9 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Pedidos</h1>
-          <p className="text-[13px] text-muted-foreground">{shownMonth ? monthLabel(shownMonth) : "Todos os meses"}</p>
+          <p className="text-[13px] text-muted-foreground">
+            {shownMonth ? monthLabel(shownMonth) : others && !searching ? "Outros meses" : "Todos os meses"}
+          </p>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -685,6 +694,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                 onClick={() => {
                   setQ("");
                   setMonth(k);
+                  setOthers(false);
                 }}
                 className={cn("py-2", k === shownMonth && "font-bold text-primary")}
               >
@@ -705,9 +715,9 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
           delivery={delivery}
           onDelivery={(v) => {
             setDelivery(delivery === v ? "all" : v);
-            setMonth(null);
+            setOthers(false);
           }}
-          deliveryCount={(f) => orders.filter((o) => matchesDelivery(o, f)).length}
+          deliveryCount={(f) => counted.filter((o) => matchesDelivery(o, f)).length}
         />
         <div className="relative w-full shrink-0 lg:w-[260px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
@@ -720,6 +730,14 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         </div>
       </div>
       <StatusFilterSub {...filterProps} />
+      {!searching && (others || otherOrders.length > 0) && (
+        <p className="-mt-1 text-[13px] text-muted-foreground">
+          {others ? "Não entregues de outros meses" : `${othersLabel} de outros meses`} ·{" "}
+          <button type="button" onClick={() => setOthers(!others)} className="font-bold text-primary hover:underline">
+            {others ? "Voltar ao mês" : "Ver"}
+          </button>
+        </p>
+      )}
 
       {visible.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
