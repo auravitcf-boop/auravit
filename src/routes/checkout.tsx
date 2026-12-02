@@ -29,7 +29,8 @@ import { Label } from "@/components/ui/label";
 
 import { cartStorage } from "@/services/storage";
 import { effectivePrice, parseCartKey, type Product } from "@/types";
-import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, normalizeText } from "@/utils/format";
+import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
+import { findMotoboyRule, normalizePlace } from "@/utils/link-freight";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import {
   useProducts,
@@ -323,16 +324,7 @@ function CheckoutPage() {
   // Desconto de promoção: diferença entre o preço cheio e o promocional cobrado.
   const promoDiscount = lines.reduce((s, l) => s + Math.max(0, l.listPrice - l.unitPrice) * l.qty, 0);
 
-  const motoboyRule = useMemo(() => {
-    const normalizedCity = normalizeText(city);
-    if (!normalizedCity) return null;
-    const cityRules = deliveryRules.filter((r) => r.isActive && normalizeText(r.city) === normalizedCity);
-    const normalizedDistrict = normalizeText(district);
-    const districtRule = normalizedDistrict
-      ? cityRules.find((r) => r.region && normalizeText(r.region) === normalizedDistrict)
-      : null;
-    return districtRule ?? cityRules.find((r) => !r.region) ?? null;
-  }, [deliveryRules, city, district]);
+  const motoboyRule = useMemo(() => findMotoboyRule(deliveryRules, city, district), [deliveryRules, city, district]);
 
   const motoboyFee = motoboyRule ? motoboyRule.fee : 0;
   const motoboyAvailable = !!motoboyRule;
@@ -343,9 +335,9 @@ function CheckoutPage() {
 
   // Transportadora: valor da cidade (se cadastrado) ou o valor fixo de Configurações.
   const cityCarrierFee = useMemo(() => {
-    const n = normalizeText(city);
+    const n = normalizePlace(city);
     if (!n) return null;
-    return deliveryRules.find((r) => normalizeText(r.city) === n && !r.region)?.carrierFee ?? null;
+    return deliveryRules.find((r) => normalizePlace(r.city) === n && !r.region)?.carrierFee ?? null;
   }, [deliveryRules, city]);
   const standardShippingRaw = resolveCarrierFee(cityCarrierFee, carrierFee);
   const carrierToConsult = standardShippingRaw == null;
@@ -1229,7 +1221,7 @@ function CheckoutPage() {
                       }}
                       title="Motoboy"
                       description={`Entrega em ${city}, combinada pelo WhatsApp`}
-                      right={motoboyFee === 0 ? "A consultar" : brl(motoboyFee)}
+                      right={brl(motoboyFee)}
                     />
                   )}
                 </div>
