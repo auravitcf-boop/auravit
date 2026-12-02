@@ -71,6 +71,7 @@ export function SettingsTab() {
 
   const blocks: {
     id: string;
+    group: "Pagamentos" | "Entrega" | "WhatsApp" | "Integrações";
     icon: React.ReactNode;
     title: string;
     description: string;
@@ -80,10 +81,11 @@ export function SettingsTab() {
   }[] = [
     {
       id: "fees",
+      group: "Pagamentos",
       icon: <Percent className="h-6 w-6" />,
-      title: "Configuração de Taxas",
-      description: "Defina as taxas para pagamentos via cartão.",
-      status: configuredFees ? `${configuredFees} parcelas configuradas` : "Nenhuma taxa configurada",
+      title: "Taxas do cartão",
+      description: "Parcelas de 1x a 12x",
+      status: configuredFees ? `${configuredFees} ${configuredFees === 1 ? "parcela" : "parcelas"}` : "Sem taxas",
       ok: configuredFees > 0,
       content: (
         <>
@@ -141,27 +143,30 @@ export function SettingsTab() {
     },
     {
       id: "pix",
+      group: "Pagamentos",
       icon: <QrCode className="h-6 w-6" />,
       title: "Chave Pix",
-      description: "Usada para gerar o QR Code Pix com o valor da entrega em Rotas.",
-      status: hasPix ? "Chave cadastrada" : "Sem chave",
+      description: "QR Code nos pedidos e nas rotas",
+      status: hasPix ? "Cadastrada" : "Sem chave",
       ok: hasPix,
       content: <PixSettingsSection />,
     },
     {
       id: "areas",
+      group: "Entrega",
       icon: <Bike className="h-6 w-6" />,
-      title: "Áreas de entrega — Motoboy",
-      description: "Gerencie as cidades e bairros atendidos pelo motoboy.",
-      status: activeAreas ? `${activeAreas} ${activeAreas === 1 ? "área ativa" : "áreas ativas"}` : "Nenhuma área",
+      title: "Áreas do motoboy",
+      description: "Cidades e bairros atendidos",
+      status: activeAreas ? `${activeAreas} ${activeAreas === 1 ? "área" : "áreas"}` : "Nenhuma área",
       ok: activeAreas > 0,
       content: <DeliveryAreasSection />,
     },
     {
       id: "coupons",
+      group: "Pagamentos",
       icon: <Ticket className="h-6 w-6" />,
       title: "Cupons de desconto",
-      description: "Crie cupons de frete grátis, desconto em R$ ou porcentagem.",
+      description: "Frete grátis, R$ ou %",
       status: activeCoupons
         ? `${activeCoupons} ${activeCoupons === 1 ? "cupom ativo" : "cupons ativos"}`
         : "Nenhum cupom",
@@ -170,73 +175,88 @@ export function SettingsTab() {
     },
     {
       id: "messages",
+      group: "WhatsApp",
       icon: <MessageSquare className="h-6 w-6" />,
-      title: "Modelo de Mensagens",
-      description: "Todas as mensagens do WhatsApp: finalização, status, rastreio e follow-up.",
-      status: hasTemplate ? "Modelo personalizado" : "Modelo padrão",
+      title: "Modelos de mensagem",
+      description: "Finalização, status, rastreio e follow-up",
+      status: hasTemplate ? "Personalizado" : "Padrão",
       ok: hasTemplate,
       content: (
         <div className="grid gap-6">
-        <MessageTemplateSection
-          initialValue={appSettings?.whatsappTemplate || ""}
-          onSave={async (val) => {
-            await updateFees.mutateAsync({ whatsappTemplate: val });
-          }}
-          isSaving={updateFees.isPending}
-          onCancel={() => setOpen(null)}
-        />
-        <AutoMessagesSection />
+          <MessageTemplateSection
+            initialValue={appSettings?.whatsappTemplate || ""}
+            onSave={async (val) => {
+              await updateFees.mutateAsync({ whatsappTemplate: val });
+            }}
+            isSaving={updateFees.isPending}
+            onCancel={() => setOpen(null)}
+          />
+          <AutoMessagesSection />
         </div>
       ),
     },
     {
       id: "wa-auto",
+      group: "WhatsApp",
       icon: <Send className="h-6 w-6" />,
-      title: "WhatsApp automático",
-      description: "Liga ou desliga o envio automático das mensagens.",
-      status: wa?.enabled ? "Ligado" : "Desligado (manual)",
+      title: "Envio automático",
+      description: "Liga ou desliga as mensagens automáticas",
+      status: wa?.enabled ? "Ligado" : "Desligado",
       ok: !!wa?.enabled,
       content: <WhatsappAutoSection />,
     },
     {
       id: "google-contatos",
+      group: "Integrações",
       icon: <Contact className="h-6 w-6" />,
       title: "Google Contatos",
-      description: "Procura contatos repetidos no Google e apaga os extras.",
-      status: "Um contato por cliente",
+      description: "Um contato por cliente, sem repetidos",
+      status: "Ativo",
       ok: true,
       content: <GoogleDuplicatesSection />,
     },
   ];
   const current = blocks.find((b) => b.id === open);
 
-  // Lista de ajustes (layout A, escolhido em 21/11/2026): uma linha por ajuste, painel lateral para editar.
+  // Lista agrupada (rodada 9, opção A): grupos, nomes curtos, situação com ponto; cada item abre no painel lateral.
+  const GROUPS = ["Pagamentos", "Entrega", "WhatsApp", "Integrações"] as const;
   return (
-    <div className="mx-auto max-w-3xl">
-      <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card">
-        {blocks.map((b) => (
-          <li key={b.id}>
-            <button
-              type="button"
-              onClick={() => setOpen(b.id)}
-              className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-secondary/40"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary [&>svg]:h-5 [&>svg]:w-5">
-                {b.icon}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-foreground">{b.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{b.description}</span>
-              </span>
-              <span className="hidden items-center gap-2 whitespace-nowrap text-sm text-muted-foreground sm:flex">
-                <span className={`h-2 w-2 rounded-full ${b.ok ? "bg-success" : "bg-muted-foreground/50"}`} />
-                {b.status}
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="max-w-[760px]">
+      {GROUPS.map((g) => {
+        const items = blocks.filter((b) => b.group === g);
+        if (!items.length) return null;
+        return (
+          <section key={g} className="mb-5">
+            <h2 className="mx-1 mb-2 text-xs font-bold text-muted-foreground">{g}</h2>
+            <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-card">
+              {items.map((b) => (
+                <li key={b.id}>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(b.id)}
+                    className="flex w-full items-center gap-3.5 px-4 py-3 text-left transition hover:bg-white/[0.025]"
+                  >
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white/5 text-[#c6ccd2] [&>svg]:h-4 [&>svg]:w-4">
+                      {b.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold text-foreground">{b.title}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">{b.description}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-muted-foreground">
+                      <span
+                        className={`h-[7px] w-[7px] rounded-full ${b.ok ? "bg-success" : "bg-muted-foreground/40"}`}
+                      />
+                      {b.status}
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
 
       <Sheet open={!!current} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent
