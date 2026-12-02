@@ -1,6 +1,6 @@
 import { missingOrderLinkFields } from "@/utils/order-link-validation";
 import { createFileRoute, Link, useLoaderData, useParams } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getOrderByToken,
@@ -15,9 +15,10 @@ import { promoSavings } from "@/types";
 import { brl, maskCPF, maskPhone, orderCode, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
-import { linkStage, resolveLinkFreight, type FreightQuote, type LinkState } from "@/utils/link-freight";
+import { linkStage, orderSteps, resolveLinkFreight, type FreightQuote, type LinkState } from "@/utils/link-freight";
 import { supabase } from "@/integrations/supabase/client";
-import { Logo } from "@/components/brand/Logo";
+import { Logo, SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { useCartCount } from "@/hooks/useCart";
 import {
   AlertCircle,
   AlertTriangle,
@@ -42,6 +43,8 @@ import { PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints, linkPayOptions, linkPayOnDelivery } from "@/lib/tracking.functions";
 import { PixTela } from "@/components/routes/PixQrDialog";
 import { fmtDistance, pickupChoiceOf, type PickupPoint, type PickupSearch } from "@/utils/tracking";
+
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
 export const Route = createFileRoute("/pedido/$token")({
   head: () => ({
@@ -633,7 +636,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   /* ---------- Pedido confirmado ---------- */
   if (done || (closed && !pixView)) {
     const when = new Date(order.createdAt || Date.now());
-    const whenTxt = `${when.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })} às ${when.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+    const whenTxt = `${when.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })} às ${when.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}`;
     const payTxt =
       (done ? pay : linkState?.payMode) === "entrega"
         ? "Na entrega"
@@ -655,99 +658,135 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               ? "Pagamento recebido!"
               : "Pedido confirmado!";
     const point = pickupChosen ? pickupChoiceOf(pickupChosen) : order.pickupPoint;
+    const cancelled = !done && situation.status === "cancelled";
+    const payMode = done ? pay : (linkState?.payMode ?? null);
+    const steps = orderSteps({ status: done ? "confirmed" : situation.status, paid: paidNow, payMode });
+    const payNote = cancelled
+      ? "Pedido cancelado"
+      : paidNow
+        ? "Pagamento recebido"
+        : stage === "pagar" && !done
+          ? "Aguardando pagamento"
+          : "";
     return (
-      <div className="min-h-screen bg-background font-sans text-foreground">
-        {header}
-        <main className="mx-auto grid max-w-[560px] gap-3.5 px-4 pb-16 pt-8 sm:pt-10">
-          <div className="text-center">
-            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-white">
-              <Check className="h-6 w-6" strokeWidth={3} />
-            </span>
-            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">{title}</h1>
-            <p className="mt-1.5 text-[14.5px] text-muted-foreground">
-              {stage === "pagar" && !done
-                ? "Falta só o pagamento para a Auravit separar seu pedido."
-                : situation.status === "cancelled"
-                  ? "Se tiver dúvida, fale com a Auravit pelo WhatsApp."
-                  : !done && situation.status === "delivered"
-                    ? "Obrigada pela compra! Qualquer dúvida, fale com a Auravit pelo WhatsApp."
-                    : !done && (situation.status === "delivering" || situation.status === "dispatched")
-                      ? "Seu pedido já saiu. Qualquer dúvida, fale com a Auravit pelo WhatsApp."
-                      : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
-            </p>
-          </div>
-          <section className="space-y-4 rounded-xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[17px] font-extrabold text-foreground">Pedido {code}</p>
-                <p className="mt-0.5 text-[12.5px] font-semibold text-muted-foreground">{whenTxt}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  void navigator.clipboard?.writeText(code);
-                  toast.success("Código copiado");
-                }}
-                className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-primary hover:opacity-75"
-              >
-                <Copy className="h-4 w-4" /> Copiar
-              </button>
+      <ShopShell>
+        <div className="mx-auto grid w-full max-w-6xl items-start gap-4 px-4 pb-14 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-9">
+          <main className="min-w-0 space-y-3.5">
+            <div className="pb-1">
+              <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
+                {title}
+              </h1>
+              <p className="mt-1.5 text-[14.5px] text-muted-foreground">
+                {stage === "pagar" && !done
+                  ? "Falta só o pagamento para a Auravit separar seu pedido."
+                  : situation.status === "cancelled"
+                    ? "Se tiver dúvida, fale com a Auravit pelo WhatsApp."
+                    : !done && situation.status === "delivered"
+                      ? "Obrigada pela compra! Qualquer dúvida, fale com a Auravit pelo WhatsApp."
+                      : !done && (situation.status === "delivering" || situation.status === "dispatched")
+                        ? "Seu pedido já saiu. Qualquer dúvida, fale com a Auravit pelo WhatsApp."
+                        : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
+              </p>
             </div>
-            <div className="border-t border-border" />
+            <section className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[15px] font-extrabold text-foreground">Pedido {code}</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(code);
+                    toast.success("Código copiado");
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-primary hover:opacity-75"
+                >
+                  <Copy className="h-4 w-4" /> Copiar
+                </button>
+              </div>
+              <p className="mt-0.5 text-[12.5px] font-semibold text-muted-foreground">{whenTxt}</p>
+              {!cancelled && (
+                <ol className="mt-5 flex">
+                  {steps.map((s, idx) => (
+                    <li
+                      key={s.label}
+                      className={`relative flex-1 text-center text-[11.5px] font-bold sm:text-[12.5px] ${s.done ? "text-foreground" : "text-muted-foreground"}`}
+                    >
+                      {idx > 0 && (
+                        <span
+                          aria-hidden
+                          className={`absolute right-1/2 top-3 h-0.5 w-full ${s.done && steps[idx - 1].done ? "bg-primary" : "bg-border"}`}
+                        />
+                      )}
+                      <span
+                        className={`relative mx-auto mb-1.5 grid h-[26px] w-[26px] place-items-center rounded-full ${s.done ? "bg-primary text-primary-foreground" : "bg-border"}`}
+                      >
+                        {s.done && <Check className="h-3.5 w-3.5" strokeWidth={3.2} />}
+                      </span>
+                      {s.label}
+                      <span className="sr-only">{s.done ? " (feito)" : " (ainda não)"}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {stage === "pagar" && !done && (
+                <Button
+                  onClick={() => {
+                    setPixView(true);
+                    window.scrollTo({ top: 0 });
+                  }}
+                  className="mt-5 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                >
+                  Pagar com Pix · {brl(freight.total)}
+                </Button>
+              )}
+              {order.deliveryType === "standard" && !cancelled && (
+                <Link
+                  to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
+                  className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-primary transition hover:bg-secondary/60"
+                >
+                  Acompanhar entrega <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
+            </section>
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <section className="rounded-xl border border-border bg-card p-5 text-[13.5px] leading-relaxed">
+                <h2 className="mb-1.5 text-[15px] font-extrabold text-foreground">Entrega</h2>
+                <p className="font-bold text-foreground">
+                  {point ? `Retirada: ${point.nome}` : [street, number].filter(Boolean).join(", ")}
+                </p>
+                <p className="text-muted-foreground">
+                  {point
+                    ? point.endereco
+                    : [neighborhood, [city, state].filter(Boolean).join(" - ")].filter(Boolean).join(" · ")}
+                </p>
+                {(order.deliveryType === "motoboy" || order.deliveryType === "standard") && (
+                  <p className="text-muted-foreground">
+                    {order.deliveryType === "motoboy" ? "Motoboy" : "Transportadora"}
+                  </p>
+                )}
+              </section>
+              <section className="rounded-xl border border-border bg-card p-5 text-[13.5px] leading-relaxed">
+                <h2 className="mb-1.5 text-[15px] font-extrabold text-foreground">Pagamento</h2>
+                <p className="font-bold text-foreground">{payTxt}</p>
+                {payNote && <p className="text-muted-foreground">{payNote}</p>}
+              </section>
+            </div>
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-foreground transition hover:bg-secondary/60"
+            >
+              <MessageCircle className="h-4 w-4 text-emerald-600" /> Falar com a Auravit
+            </a>
+          </main>
+          <aside className="space-y-4 rounded-xl border border-border bg-card p-5">
+            <h2 className="text-[15px] font-extrabold text-foreground">Resumo do pedido</h2>
             {productList}
             <div className="border-t border-border" />
             {totals}
-            <div className="space-y-2.5 border-t border-border pt-3.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Pagamento</span>
-                <span className="font-bold text-foreground">{payTxt}</span>
-              </div>
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Entrega</span>
-                <span className="text-right font-bold text-foreground">
-                  {point ? `Retirada: ${point.nome}` : [street, number].filter(Boolean).join(", ")}
-                  <span className="block text-[12.5px] font-semibold text-muted-foreground">
-                    {point
-                      ? point.endereco
-                      : order.deliveryType === "motoboy"
-                        ? "Motoboy"
-                        : order.deliveryType === "standard"
-                          ? "Transportadora"
-                          : [neighborhood, city].filter(Boolean).join(", ")}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </section>
-          {stage === "pagar" && !done && (
-            <Button
-              onClick={() => {
-                setPixView(true);
-                window.scrollTo({ top: 0 });
-              }}
-              className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
-            >
-              Pagar com Pix · {brl(freight.total)}
-            </Button>
-          )}
-          <a
-            href={wa}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
-          >
-            <MessageCircle className="h-5 w-5" /> Falar com a Auravit no WhatsApp
-          </a>
-          {order.deliveryType === "standard" && (
-            <Link
-              to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-primary transition hover:bg-secondary/60"
-            >
-              Acompanhar entrega <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
-        </main>
-      </div>
+          </aside>
+        </div>
+      </ShopShell>
     );
   }
 
@@ -1316,6 +1355,24 @@ function RadioRow({
         </span>
       )}
     </button>
+  );
+}
+
+/** Cabeçalho e rodapé da loja em volta do pedido já confirmado. */
+function ShopShell({ children }: { children: React.ReactNode }) {
+  const cartCount = useCartCount();
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  return (
+    <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
+      <div className="flex-1">{children}</div>
+      <SiteFooter />
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
+      )}
+    </div>
   );
 }
 
