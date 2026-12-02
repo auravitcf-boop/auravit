@@ -72,27 +72,54 @@ function MonthNumber({
   );
 }
 
-/** Vendas por dia em barras. */
-function DailyBars({ values }: { values: number[] }) {
+/** Vendas por dia: calendário do mês, cor mais forte = mais vendas (como era antes). */
+const HEAT_LEVELS = [
+  "bg-muted/40 text-muted-foreground",
+  "bg-primary/25 text-foreground",
+  "bg-primary/45 text-foreground",
+  "bg-primary/70 text-primary-foreground",
+  "bg-primary text-primary-foreground",
+];
+function heatLevel(v: number, max: number) {
+  if (v <= 0 || max <= 0) return 0;
+  return Math.min(4, Math.max(1, Math.ceil((v / max) * 4)));
+}
+
+function HeatCalendar({ values, firstWeekday }: { values: number[]; firstWeekday: number }) {
   const max = Math.max(0, ...values);
-  const n = values.length;
+  const cells: (number | null)[] = [...Array.from({ length: firstWeekday }, () => null), ...values.map((_, i) => i)];
+  while (cells.length % 7) cells.push(null);
   return (
     <div>
-      <div className="flex h-36 items-end gap-[3px] sm:gap-1">
-        {values.map((v, i) => (
-          <div
-            key={i}
-            title={`${String(i + 1).padStart(2, "0")}: ${brl(v)}`}
-            className={cn("min-w-0 flex-1 rounded-t-[3px]", v > 0 ? "bg-primary/85 hover:bg-primary" : "bg-muted/40")}
-            style={{ height: v > 0 && max > 0 ? `${Math.max(6, (v / max) * 100)}%` : "3px" }}
-          />
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((d) => (
+          <div key={d} className="pb-1 text-center text-[11px] font-semibold text-muted-foreground sm:text-xs">
+            {d}
+          </div>
         ))}
+        {cells.map((i, k) =>
+          i === null ? (
+            <div key={k} className="h-9 rounded-lg bg-muted/15 sm:h-11" />
+          ) : (
+            <div
+              key={k}
+              title={`${String(i + 1).padStart(2, "0")}: ${brl(values[i])}`}
+              className={cn(
+                "num grid h-9 place-items-center rounded-lg text-xs font-semibold sm:h-11 sm:text-sm",
+                HEAT_LEVELS[heatLevel(values[i], max)],
+              )}
+            >
+              {i + 1}
+            </div>
+          ),
+        )}
       </div>
-      <div className="num mt-2 flex justify-between text-[11px] text-muted-foreground">
-        <span>1</span>
-        <span>10</span>
-        <span>20</span>
-        <span>{n}</span>
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
+        menos
+        {HEAT_LEVELS.map((cl, i) => (
+          <span key={i} className={cn("h-3 w-3 rounded", cl.split(" ")[0])} />
+        ))}
+        mais
       </div>
     </div>
   );
@@ -337,7 +364,7 @@ export function DashboardTab() {
             <h2 className="text-[15px] font-bold text-foreground">Vendas por dia</h2>
             <span className="text-xs text-muted-foreground">{monthName}</span>
           </div>
-          <DailyBars values={revDaily} />
+          <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
         </section>
 
         <MonthRanking orders={validMonth} products={products} monthName={monthName} />
