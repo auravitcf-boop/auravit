@@ -206,6 +206,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     secureToken: r.secure_token,
     shortCode: r.short_code ?? null,
     origin: r.origin,
+    allowPayOnDelivery: !!r.allow_pay_on_delivery,
   };
 }
 
@@ -606,6 +607,8 @@ export type OrderInput = {
   whatsapp_template?: string | null;
   origin?: "site" | "link";
   couponCode?: string | null;
+  /** Pedido por link: libera "Pagar na entrega" para o cliente. */
+  allowPayOnDelivery?: boolean;
 };
 
 export async function createOrder(input: OrderInput): Promise<Order> {
@@ -680,6 +683,13 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   });
   if (error) throw error;
   if (!orderId) throw new Error("O banco não confirmou a criação do pedido");
+  if (input.allowPayOnDelivery) {
+    const { error: eLib } = await (supabase as any)
+      .from("orders")
+      .update({ allow_pay_on_delivery: true })
+      .eq("id", orderId);
+    if (eLib) throw eLib;
+  }
 
   // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
   const { data: fresh } = await supabase
@@ -846,6 +856,13 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     .eq("id", id);
 
   if (error) throw error;
+  if (input.allowPayOnDelivery !== undefined) {
+    const { error: eLib } = await (supabase as any)
+      .from("orders")
+      .update({ allow_pay_on_delivery: input.allowPayOnDelivery })
+      .eq("id", id);
+    if (eLib) throw eLib;
+  }
 
   // Substitui os itens: apaga os antigos e re-insere.
   const { error: eDel } = await supabase.from("order_items").delete().eq("order_id", id);
