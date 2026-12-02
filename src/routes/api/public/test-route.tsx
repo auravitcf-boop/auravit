@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { startPix, checkPix } from "@/lib/tracking.functions";
 
 /*
  * Webhook da BrasPay (versão 2): https://auravit.site/api/public/test-route
@@ -43,6 +44,105 @@ async function assinaturaValida(raw: Uint8Array, header: string | null, secret: 
   return iguais(await hmacHex(secret, msg), partes.v1.toLowerCase());
 }
 
+/*
+ * Pix da extensão do WhatsApp: mesmo endereço, com o cabeçalho x-auravit-ext (token da extensão).
+ * criar = Pix de um pedido · avulso = Pix com valor digitado, sem pedido · conferir = situação.
+ */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const json = (status: number, corpo: unknown) =>
+  new Response(JSON.stringify(corpo), {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
+
+async function pixAvulso(db: any, valor: number, idem: string) {
+  const info = (c: any) => ({
+    kind: "ok",
+    chargeId: c.id,
+    status: c.status === "paid" ? "paid" : "pending",
+    copyPaste: c.copy_paste ?? "",
+    expiresAt: c.expires_at ?? null,
+    amount: Number(c.amount),
+    code: "",
+  });
+  const falha = { kind: "erro", error: "Não foi possível gerar o Pix agora. Tente de novo em instantes." };
+  const key = process.env.BRASPAY_API_KEY?.trim();
+  if (!key) return falha;
+  const { data: antiga } = await db.from("pix_charges").select("*").eq("idempotency_key", idem).maybeSingle();
+  let linha = antiga;
+  if (linha) {
+    if (linha.origem !== "avulso" || Number(linha.amount) !== valor) return falha;
+    if (linha.copy_paste && (linha.status === "pending" || linha.status === "paid")) return info(linha);
+    if (linha.status !== "creating") return falha;
+  } else {
+    const { data, error } = await db
+      .from("pix_charges")
+      .insert({ origem: "avulso", amount: valor, idempotency_key: idem })
+      .select("*")
+      .single();
+    if (error) throw error;
+    linha = data;
+  }
+  const r = await fetch("https://api.braspay.com.py/api/v2/charges/pix", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${key}`,
+      accept: "application/json",
+      "content-type": "application/json",
+      "idempotency-key": idem,
+    },
+    body: JSON.stringify({
+      amount: { value: valor.toFixed(2), currency: "BRL" },
+      externalReference: `AVULSO-${String(linha.id).slice(0, 8)}`,
+      description: "Pix · Auravit",
+      expiresInSeconds: 1800,
+    }),
+    signal: AbortSignal.timeout(9000),
+  });
+  const ch = (await r.json().catch(() => null)) as any;
+  if (r.ok && ch?.id && ch?.pix?.copyPaste) {
+    const upd = {
+      braspay_id: String(ch.id),
+      status: ch.status === "paid" ? "paid" : "pending",
+      copy_paste: String(ch.pix.copyPaste),
+      expires_at: ch.expiresAt ?? null,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await db.from("pix_charges").update(upd).eq("id", linha.id);
+    if (error) throw error;
+    return info({ ...linha, ...upd });
+  }
+  console.error("braspay avulso", r.status, ch?.code ?? "");
+  if (r.status < 500 && r.status !== 429 && ch?.code !== "idempotency_key_in_progress")
+    await db.from("pix_charges").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", linha.id);
+  return falha;
+}
+
+async function pixExtensao(request: Request, token: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  const { data: ok } = await db.rpc("wa_ext_pix_autorizar", { p_token: token });
+  if (ok !== true) return json(401, { erro: "token inválido" });
+  const b = (await request.json().catch(() => null)) as any;
+  try {
+    if (b?.acao === "criar" && UUID.test(String(b.pedido))) {
+      const expected = Number(b.valor);
+      return json(200, await startPix({ data: { orderId: b.pedido, ...(expected > 0 ? { expected } : {}) } }));
+    }
+    if (b?.acao === "conferir" && UUID.test(String(b.cobranca)))
+      return json(200, await checkPix({ data: { chargeId: b.cobranca } }));
+    if (b?.acao === "avulso" && UUID.test(String(b.idem))) {
+      const valor = Math.round(Number(b.valor) * 100) / 100;
+      if (!(valor >= 1 && valor <= 100000)) return json(400, { erro: "valor inválido" });
+      return json(200, await pixAvulso(db, valor, b.idem));
+    }
+  } catch (e) {
+    console.error("pix extensao", (e as Error).message);
+    return json(500, { erro: "Não foi possível gerar o Pix agora." });
+  }
+  return json(400, { erro: "pedido inválido" });
+}
+
 const resp = (status: number, txt = "ok") => new Response(txt, { status });
 
 export const Route = createFileRoute("/api/public/test-route")({
@@ -50,6 +150,8 @@ export const Route = createFileRoute("/api/public/test-route")({
     handlers: {
       GET: () => new Response("Not found", { status: 404 }),
       POST: async ({ request }) => {
+        const tokenExt = request.headers.get("x-auravit-ext");
+        if (tokenExt) return pixExtensao(request, tokenExt);
         const secret = process.env.BRASPAY_WEBHOOK_SECRET?.trim();
         if (!secret) return resp(503, "not configured");
         const raw = new Uint8Array(await request.arrayBuffer());
