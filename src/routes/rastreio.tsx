@@ -12,6 +12,8 @@ import {
   Check,
   CalendarDays,
   MessageCircle,
+  Package,
+  Home,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
@@ -132,11 +134,11 @@ function TrackOrderPage() {
 
   return (
     <SiteShell>
-      <main className="mx-auto grid max-w-[720px] gap-4 px-4 pb-16 pt-5 sm:px-6 sm:pt-7">
+      <main className="mx-auto grid max-w-[540px] gap-4 px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
         <h1 className="font-display text-[22px] font-extrabold tracking-tight text-foreground">Rastrear pedido</h1>
         <form
           onSubmit={submit}
-          className="flex h-[50px] items-center gap-2 rounded-[10px] border border-border bg-card pl-3.5 pr-1.5 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
+          className="flex h-[52px] items-center gap-2 rounded-full border border-border bg-card pl-4 pr-1.5 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
         >
           <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
           <input
@@ -150,7 +152,7 @@ function TrackOrderPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-[38px] shrink-0 items-center gap-2 rounded-[10px] bg-primary px-4 text-[13.5px] font-bold text-primary-foreground disabled:opacity-60"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-[13.5px] font-bold text-primary-foreground disabled:opacity-60"
           >
             {loading && <RotateCw className="h-4 w-4 animate-spin" />} Rastrear
           </button>
@@ -201,37 +203,46 @@ function Notice({
 const STAGES = ["Confirmado", "Enviado", "Em trânsito", "Entregue"];
 const STAGE_TITLES = ["Pedido confirmado", "Pedido enviado", "A caminho", "Entregue"];
 
-/** Barra de 4 etapas: Confirmado, Enviado, Em trânsito, Entregue. */
+const STAGE_ICONS = [Check, Package, Truck, Home];
+
+/** Círculo de progresso com o ícone da etapa atual (estilo app de entrega). */
+function ProgressRing({ at }: { at: number }) {
+  const pct = at >= 3 ? 100 : Math.round(((at + 1) / 4) * 100);
+  const Icon = STAGE_ICONS[Math.min(at, 3)];
+  return (
+    <div
+      className="mx-auto grid h-[132px] w-[132px] place-items-center rounded-full"
+      style={{ background: `conic-gradient(var(--primary) 0 ${pct}%, var(--muted) ${pct}% 100%)` }}
+    >
+      <div className="grid h-[108px] w-[108px] place-items-center rounded-full bg-card text-primary">
+        <Icon className="h-11 w-11" strokeWidth={1.7} />
+      </div>
+    </div>
+  );
+}
+
+/** As 4 etapas em etiquetas: Confirmado, Enviado, Em trânsito, Entregue. */
 function Stages({ at }: { at: number }) {
   const done = at >= 3;
   return (
-    <div className="relative mt-[22px] grid grid-cols-4">
-      <div className="absolute left-[12.5%] right-[12.5%] top-[11px] h-[3px] rounded bg-muted">
-        <i className="block h-full rounded bg-primary" style={{ width: `${(at / 3) * 100}%` }} />
-      </div>
+    <div className="mt-4 flex flex-wrap justify-center gap-1.5">
       {STAGES.map((n, i) => {
         const ok = i < at || (done && i === 3);
         const cur = i === at && !done;
         return (
-          <div
+          <span
             key={n}
-            className={`relative grid justify-items-center gap-2 text-center text-[11px] font-bold sm:text-[12.5px] ${
-              ok ? "text-foreground" : cur ? "text-primary" : "text-muted-foreground"
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+              cur
+                ? "bg-primary text-primary-foreground"
+                : ok
+                  ? "bg-primary/10 text-primary"
+                  : "bg-muted text-muted-foreground"
             }`}
           >
-            <b
-              className={`grid h-[25px] w-[25px] place-items-center rounded-full border-[3px] ${
-                ok
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : cur
-                    ? "border-primary bg-card ring-[5px] ring-primary/15"
-                    : "border-muted bg-card"
-              }`}
-            >
-              {ok && <Check className="h-3 w-3" strokeWidth={3} />}
-            </b>
+            {ok && "✓ "}
             {n}
-          </div>
+          </span>
         );
       })}
     </div>
@@ -311,7 +322,7 @@ const hourOf = (iso: string | null) =>
 
 /** Histórico agrupado por dia; mostra os 2 primeiros dias e o resto no "Ver histórico completo". */
 function History({ events }: { events: TrackEvent[] }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(true);
   const groups = useMemo(() => {
     const out: { day: string; items: TrackEvent[] }[] = [];
     for (const e of events) {
@@ -382,34 +393,58 @@ function ResultView({ r, number, onRetry }: { r: TrackResult; number: string; on
   const at = trackStage(r);
   const title = STAGE_TITLES[at];
   return (
-    <div className="grid gap-4">
-      <div className={cardCls}>
-        <span className={labelCls}>Pedido {r.code}</span>
-        <p className="mt-1.5 font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {title}
-        </p>
+    <div className="grid gap-3">
+      <div className={`${cardCls} px-5 py-7 text-center`}>
+        <ProgressRing at={at} />
+        <p className="mt-4 font-display text-[23px] font-extrabold tracking-tight text-foreground">{title}</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">Pedido {r.code}</p>
+        <Stages at={at} />
         {r.kind === "ok" && r.eta && at < 3 && (
-          <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-            <CalendarDays className="h-4 w-4" /> Previsão de entrega: {fmt(r.eta, false)}
-          </span>
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-muted/60 px-4 py-3 text-left text-[13.5px]">
+            <span className="inline-flex items-center gap-2 text-muted-foreground">
+              <CalendarDays className="h-4 w-4" /> Previsão de entrega
+            </span>
+            <b className="text-primary">{fmt(r.eta, false)}</b>
+          </div>
         )}
         {r.kind === "no_tracking" && (
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-4 text-sm text-muted-foreground">
             Estamos preparando seu pedido. Assim que ele for enviado, o rastreio aparece aqui.
           </p>
         )}
         {r.kind === "unavailable" && (
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-4 text-sm text-muted-foreground">
             A transportadora ainda não mandou atualizações.{" "}
             <button onClick={onRetry} className="font-bold text-primary">
               Tentar de novo
             </button>
           </p>
         )}
-        <Stages at={at} />
       </div>
+      {r.kind === "ok" && r.events.length > 0 && <LastUpdate events={r.events} />}
       {r.wa && <WhatsappCard number={number} wa={r.wa} />}
-      {r.kind === "ok" && <History events={r.events} />}
+    </div>
+  );
+}
+
+/** Só a última atualização; o histórico completo abre num toque. */
+function LastUpdate({ events }: { events: TrackEvent[] }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <History events={events} />;
+  const e = events[0];
+  return (
+    <div className={cardCls}>
+      <span className="text-xs font-bold text-muted-foreground">
+        Última atualização · {dayLabel(e.at).toLowerCase()}
+        {hourOf(e.at) ? `, ${hourOf(e.at)}` : ""}
+      </span>
+      <b className="mt-1 block text-[15px] font-extrabold text-foreground">{e.description}</b>
+      {e.city && <span className="block text-[12.5px] text-muted-foreground">{e.city}</span>}
+      {events.length > 1 && (
+        <button onClick={() => setOpen(true)} className="mt-2.5 text-[13.5px] font-bold text-primary">
+          Ver histórico completo
+        </button>
+      )}
     </div>
   );
 }
