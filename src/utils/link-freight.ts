@@ -7,9 +7,12 @@ export type FreightQuote = { type: "motoboy" | "standard"; fee: number } | null;
 export function resolveLinkFreight(
   order: { deliveryFee: number; deliveryType?: string | null; total: number },
   quote: FreightQuote,
+  /** Pedido com cupom de frete grátis: o único caso de frete zero. */
+  freeShipping = false,
 ) {
   const fee = Number(order.deliveryFee) || 0;
   const type = order.deliveryType || null;
+  if (freeShipping) return { fee: 0, type: type ?? quote?.type ?? null, pending: false, total: order.total - fee };
   if (fee > 0 && type) return { fee, type, pending: false, total: order.total };
   if (quote && quote.fee > 0 && (!type || type === quote.type)) {
     return { fee: quote.fee, type: quote.type, pending: false, total: order.total - fee + quote.fee };
@@ -45,4 +48,18 @@ export function findMotoboyRule<T extends { city: string; region?: string | null
       inCity.find((r) => r.region && normalizePlace(r.region.replace(/\([^)]*\)/g, " ")) === d))
     : null;
   return byDistrict ?? inCity.find((r) => !r.region) ?? null;
+}
+
+export type LinkState = { status: string; paid: boolean; payMode: string | null };
+
+/**
+ * Link reaberto. "aberto": a cliente ainda preenche e confirma. "pagar": confirmado e falta o Pix.
+ * "fechado": só mostra a situação. Pedido confirmado pelo painel com dados faltando continua aberto.
+ */
+export function linkStage(s: LinkState, missingData: boolean, freightDefined: boolean): "aberto" | "pagar" | "fechado" {
+  if (s.status === "waiting_client") return s.paid && !missingData ? "fechado" : "aberto";
+  // A confirmação pelo link deixa o pedido em "pending" até o Pix cair ou o admin confirmar.
+  if (s.status !== "confirmed" && s.status !== "pending") return "fechado";
+  if (missingData) return "aberto";
+  return !s.paid && s.payMode !== "entrega" && freightDefined ? "pagar" : "fechado";
 }
