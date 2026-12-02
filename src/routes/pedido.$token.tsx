@@ -307,14 +307,16 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     }
     let alive = true;
     const t = window.setTimeout(async () => {
-      const { data } = await supabase.rpc("quote_delivery_fee", { _city: city, _neighborhood: neighborhood });
+      // _type: pedido já marcado como motoboy/transportadora cota só esse tipo (SQL 20; ainda fora dos tipos gerados).
+      const args = { _city: city, _neighborhood: neighborhood, _type: order?.deliveryType || "" };
+      const { data } = await supabase.rpc("quote_delivery_fee", args);
       if (alive) setQuote((data as FreightQuote) ?? null);
     }, 400);
     return () => {
       alive = false;
       window.clearTimeout(t);
     };
-  }, [needsQuote, city, neighborhood]);
+  }, [needsQuote, city, neighborhood, order?.deliveryType]);
   const freight = resolveLinkFreight(
     { deliveryFee: order?.deliveryFee ?? 0, deliveryType: order?.deliveryType, total: order?.total ?? 0 },
     quote,
