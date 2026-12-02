@@ -53,6 +53,7 @@ import { createOrder, ensureMyClient } from "@/services/db";
 import { STORE_WHATSAPP } from "@/config/store";
 import { PickupMap, PickupRow, PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints } from "@/lib/tracking.functions";
+import { PixTela } from "@/components/routes/PixQrDialog";
 import {
   fmtDistance,
   hoursSummary,
@@ -138,6 +139,17 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pendingWaUrl, setPendingWaUrl] = useState<string | null>(null);
+  /** Pedido feito, esperando o Pix (volta para esta tela se a cliente recarregar). */
+  const [pixOrder, setPixOrder] = useState<{ orderId: string; expected: number; at: number } | null>(null);
+  useEffect(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem("auravit:pix") || "null");
+      const cartEmpty = Object.keys(cartStorage.get() || {}).length === 0;
+      if (p?.orderId && cartEmpty && Date.now() - Number(p.at) < 40 * 60_000) setPixOrder(p);
+    } catch {
+      /* sem Pix guardado */
+    }
+  }, []);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -453,6 +465,8 @@ function CheckoutPage() {
       : shipping === 0
         ? "Grátis"
         : brl(shipping);
+  // Frete a consultar: o valor final ainda não existe, então segue pelo WhatsApp como antes.
+  const viaPix = shippingPriceLabel !== "A consultar";
 
   const waUrl = (message: string) => {
     const text = encodeURIComponent(message);
@@ -543,7 +557,7 @@ function CheckoutPage() {
       return;
     }
     // Abre a aba já no clique para não ser bloqueada pelo navegador
-    const waWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
+    const waWindow = !viaPix && typeof window !== "undefined" ? window.open("", "_blank") : null;
     setBusy(true);
     try {
       const client = myClient ?? (await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone }));
@@ -602,6 +616,19 @@ function CheckoutPage() {
           };
         }),
       });
+
+      if (viaPix && created?.id) {
+        const p = { orderId: created.id, expected: total, at: Date.now() };
+        try {
+          localStorage.setItem("auravit:pix", JSON.stringify(p));
+        } catch {
+          /* sem armazenamento: a tela segue mesmo assim */
+        }
+        cartStorage.set({});
+        setPixOrder(p);
+        window.scrollTo({ top: 0 });
+        return;
+      }
 
       const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
       const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installmentLabel})`;
@@ -676,6 +703,50 @@ function CheckoutPage() {
       setBusy(false);
     }
   };
+
+  /* ---------------- Tela do Pix ---------------- */
+  if (pixOrder) {
+    const codigo = `#AV${pixOrder.orderId.slice(0, 6).toUpperCase()}`;
+    return (
+      <div className="min-h-screen bg-background font-sans text-foreground">
+        <header className="border-b border-border bg-card">
+          <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-4 sm:h-16 sm:px-7">
+            <Link to="/" aria-label="Auravit — loja">
+              <Logo tagline={false} />
+            </Link>
+            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground">
+              <Lock className="h-3.5 w-3.5" /> Compra segura
+            </span>
+          </div>
+        </header>
+        <PixTela
+          alvo={{ orderId: pixOrder.orderId, expected: pixOrder.expected }}
+          onPaid={() => {
+            try {
+              localStorage.removeItem("auravit:pix");
+            } catch {
+              /* nada */
+            }
+          }}
+          pago={
+            <Button asChild className="h-12 rounded-[10px] text-[15px] font-extrabold shadow-none">
+              <Link to="/minha-conta">Ver meus pedidos</Link>
+            </Button>
+          }
+          semPix={
+            <Button
+              asChild
+              className="h-12 rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white shadow-none hover:bg-emerald-700"
+            >
+              <a href={waUrl(`Olá! Fiz o pedido ${codigo} no site e quero pagar.`)} target="_blank" rel="noreferrer">
+                <MessageCircle className="mr-2 h-[18px] w-[18px]" /> Falar com a Auravit no WhatsApp
+              </a>
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
 
   /* ---------------- Empty state ---------------- */
   if (lines.length === 0) {
@@ -810,14 +881,16 @@ function CheckoutPage() {
       <Button
         onClick={submit}
         disabled={busy}
-        className="h-12 w-full rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white shadow-none hover:bg-emerald-700"
+        className={`h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none ${
+          viaPix ? "" : "bg-emerald-600 text-white hover:bg-emerald-700"
+        }`}
       >
         {busy ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
+        ) : viaPix ? null : (
           <MessageCircle className="mr-2 h-[18px] w-[18px]" />
         )}
-        Finalizar pelo WhatsApp
+        {viaPix ? `Pagar com Pix · ${brl(total)}` : "Finalizar pelo WhatsApp"}
       </Button>
     );
 
@@ -1186,50 +1259,25 @@ function CheckoutPage() {
             <Block n={3} title="Pagamento" state={step === 3 ? "open" : "wait"}>
               <div className="overflow-hidden rounded-[10px] border border-border">
                 <RadioRow
-                  selected={paymentMethod === "pix"}
+                  selected
                   onSelect={() => setPaymentMethod("pix")}
                   title="Pix"
-                  description="Sem taxas"
+                  description={
+                    viaPix
+                      ? "Aprovação na hora · QR Code ou copia e cola"
+                      : "O Pix é enviado pelo WhatsApp depois de combinar o frete"
+                  }
                   right={brl(total)}
-                  free
-                />
-                <RadioRow
-                  selected={isCredit}
-                  onSelect={() => {
-                    setPaymentMethod("cartao");
-                    if (installments < 1) setInstallments(1);
-                  }}
-                  title="Cartão de crédito"
-                  description="Em até 12x"
-                  right="até 12x"
                 />
               </div>
-              {isCredit && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="ck-parcelas" className="text-[13px] font-bold text-foreground">
-                    Parcelas
-                  </Label>
-                  <select
-                    id="ck-parcelas"
-                    value={installments}
-                    onChange={(e) => setInstallments(Number(e.target.value))}
-                    className="h-12 w-full rounded-xl border border-border bg-card px-3 text-[15px] font-semibold text-foreground outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/15"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
-                      const { perInstallment, totalWithFee } = priceFor(n);
-                      return (
-                        <option key={n} value={n}>
-                          {n === 1 ? `À vista · ${brl(totalWithFee)}` : `${n}x de ${brl(perInstallment)}`}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-              )}
+              <p className="text-[12.5px] text-muted-foreground">Cartão de crédito em breve.</p>
               <div className="space-y-2 pt-1">
                 {finishButton}
                 <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
-                  <Lock className="h-3 w-3" /> Você confirma tudo com nosso time antes de pagar.
+                  <Lock className="h-3 w-3" />{" "}
+                  {viaPix
+                    ? "Pagamento processado com segurança pela BrasPay"
+                    : "Você confirma tudo com nosso time antes de pagar."}
                 </p>
               </div>
             </Block>
