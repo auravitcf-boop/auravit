@@ -1384,7 +1384,7 @@ function OrderFormDialog({
           deliveryFee,
           status: "waiting_client",
           origin: "link",
-          allowPayOnDelivery: payOnDelivery,
+          allowPayOnDelivery: payOnDelivery && deliveryType === "motoboy",
           notes: notes?.trim() || "",
           paymentMethod: null,
           installments: null,
@@ -1410,7 +1410,7 @@ function OrderFormDialog({
           deliveryFee,
           status: "waiting_client",
           origin: initial?.origin ?? "link",
-          allowPayOnDelivery: payOnDelivery,
+          allowPayOnDelivery: payOnDelivery && deliveryType === "motoboy",
           notes: notes?.trim() || "",
           paymentMethod: null,
           installments: null,
@@ -1464,7 +1464,9 @@ function OrderFormDialog({
         deliveryFee,
         status: createViaLink ? "waiting_client" : status,
         origin: createViaLink ? "link" : "site",
-        ...(createViaLink || initial?.origin === "link" ? { allowPayOnDelivery: payOnDelivery } : {}),
+        ...(createViaLink || initial?.origin === "link"
+          ? { allowPayOnDelivery: payOnDelivery && deliveryType === "motoboy" }
+          : {}),
         notes: notes?.trim() || "",
         paymentMethod: createViaLink ? null : paymentMethod,
         installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
@@ -2017,7 +2019,7 @@ function OrderFormDialog({
                   </div>
                   <div className="space-y-3 border-t border-border/60 pt-4">
                     <h3 className="text-[13px] font-bold text-muted-foreground">Pagamento</h3>
-                    {(createViaLink || initial?.origin === "link") && (
+                    {deliveryType === "motoboy" && (createViaLink || initial?.origin === "link") && (
                       <label className="flex cursor-pointer items-center gap-3 rounded-[10px] border border-border bg-background/60 p-3">
                         <Banknote className="h-5 w-5 shrink-0 text-muted-foreground" />
                         <span className="flex-1 text-sm font-bold text-foreground">Pagar na entrega</span>
