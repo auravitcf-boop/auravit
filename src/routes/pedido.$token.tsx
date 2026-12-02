@@ -15,7 +15,7 @@ import { promoSavings } from "@/types";
 import { brl, maskCPF, maskPhone, orderCode, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
-import { resolveLinkFreight, type FreightQuote } from "@/utils/link-freight";
+import { linkStage, resolveLinkFreight, type FreightQuote, type LinkState } from "@/utils/link-freight";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/brand/Logo";
 import {
@@ -195,12 +195,20 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const [payPick, setPay] = useState<"pix" | "entrega">("pix");
   const [pixView, setPixView] = useState(false);
   const [entregaLiberada, setPayOnDelivery] = useState(false);
+  const [freeShipping, setFreeShipping] = useState(false);
+  /** Situação do pedido ao abrir o link (null = ainda não veio). */
+  const [linkState, setLinkState] = useState<LinkState | null>(null);
   const payOptions = useServerFn(linkPayOptions);
   const choosePayOnDelivery = useServerFn(linkPayOnDelivery);
   useEffect(() => {
     let vivo = true;
     payOptions({ data: { token } })
-      .then((r) => vivo && setPayOnDelivery(r.payOnDelivery))
+      .then((r) => {
+        if (!vivo) return;
+        setPayOnDelivery(r.payOnDelivery);
+        setFreeShipping(r.freeShipping);
+        if (r.status) setLinkState({ status: r.status, paid: r.paid, payMode: r.payMode });
+      })
       .catch(() => {});
     return () => {
       vivo = false;
@@ -320,8 +328,9 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const freight = resolveLinkFreight(
     { deliveryFee: order?.deliveryFee ?? 0, deliveryType: order?.deliveryType, total: order?.total ?? 0 },
     quote,
+    freeShipping,
   );
-  const freightLabel = freight.pending ? "A combinar" : brl(freight.fee);
+  const freightLabel = freight.pending ? "A combinar" : freeShipping ? "Grátis (cupom)" : brl(freight.fee);
   const isCarrier = freight.type === "standard";
   // "Pagar na entrega": só motoboy, e só se o admin liberou neste pedido.
   const payOnDelivery = entregaLiberada && freight.type === "motoboy";
@@ -414,6 +423,12 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const missingNow = missingOrderLinkFields({ name, whatsapp, cpf, cep, street, number, neighborhood, city, state });
   const addressMissing = missingNow.some((m) => !PERSONAL.includes(m));
   const addressOpen = editAddress || addressMissing;
+  const freightDefined = (freeShipping || order.deliveryFee > 0) && !!order.deliveryType;
+  // Até a situação chegar do servidor, vale a do pedido, sem oferecer Pix.
+  const situation: LinkState = linkState ?? { status: order.status, paid: !!order.paymentReceived, payMode: "entrega" };
+  const stage = linkStage(situation, missingOrderLinkFields(formFromOrder(order)).length > 0, freightDefined);
+  const closed = stage !== "aberto";
+  const paidNow = situation.paid;
   const fieldErrors: Record<string, string> = {};
   if (showErrors) for (const m of missingNow) fieldErrors[FIELD_IDS[m]] = FIELD_MSGS[m];
 
@@ -574,7 +589,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     `https://wa.me/?text=${encodeURIComponent(`Pedido ${code}`)}`;
 
   /* ---------- Tela do Pix ---------- */
-  if (pixView && !done) {
+  if (pixView && !done && !paidNow) {
     return (
       <div className="min-h-screen bg-background font-sans text-foreground">
         {header}
@@ -616,11 +631,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   }
 
   /* ---------- Pedido confirmado ---------- */
-  if (done) {
+  if (done || (closed && !pixView)) {
     const when = new Date(order.createdAt || Date.now());
     const whenTxt = `${when.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })} às ${when.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
     const payTxt =
-      pay === "entrega"
+      (done ? pay : linkState?.payMode) === "entrega"
         ? "Na entrega"
         : order.paymentMethod === "cartao"
           ? `Cartão${order.installments && order.installments > 1 ? ` · ${order.installments}x` : ""}`
@@ -628,6 +643,17 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
             ? "Dinheiro"
             : "Pix";
     const wa = waOrder;
+    const title = done
+      ? "Pedido confirmado!"
+      : situation.status === "cancelled"
+        ? "Pedido cancelado"
+        : situation.status === "delivered"
+          ? "Pedido entregue"
+          : situation.status === "delivering" || situation.status === "dispatched"
+            ? "Pedido a caminho"
+            : paidNow
+              ? "Pagamento recebido!"
+              : "Pedido confirmado!";
     const point = pickupChosen ? pickupChoiceOf(pickupChosen) : order.pickupPoint;
     return (
       <div className="min-h-screen bg-background font-sans text-foreground">
@@ -637,9 +663,13 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-white">
               <Check className="h-6 w-6" strokeWidth={3} />
             </span>
-            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">Pedido confirmado!</h1>
+            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight">{title}</h1>
             <p className="mt-1.5 text-[14.5px] text-muted-foreground">
-              A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp.
+              {stage === "pagar" && !done
+                ? "Falta só o pagamento para a Auravit separar seu pedido."
+                : situation.status === "cancelled"
+                  ? "Se tiver dúvida, fale com a Auravit pelo WhatsApp."
+                  : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
             </p>
           </div>
           <section className="space-y-4 rounded-xl border border-border bg-card p-5">
@@ -685,6 +715,17 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               </div>
             </div>
           </section>
+          {stage === "pagar" && !done && (
+            <Button
+              onClick={() => {
+                setPixView(true);
+                window.scrollTo({ top: 0 });
+              }}
+              className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+            >
+              Pagar com Pix · {brl(freight.total)}
+            </Button>
+          )}
           <a
             href={wa}
             target="_blank"
