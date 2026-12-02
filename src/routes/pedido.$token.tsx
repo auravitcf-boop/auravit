@@ -1,6 +1,6 @@
 import { missingOrderLinkFields } from "@/utils/order-link-validation";
 import { createFileRoute, Link, useLoaderData, useParams } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getOrderByToken,
@@ -30,6 +30,7 @@ import {
   Lock,
   MapPin,
   MessageCircle,
+  Pencil,
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAppSettings, useProducts } from "@/hooks/useDb";
 import { PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
-import { nearbyPickupPoints } from "@/lib/tracking.functions";
+import { nearbyPickupPoints, linkPayOptions, linkPayOnDelivery } from "@/lib/tracking.functions";
+import { PixTela } from "@/components/routes/PixQrDialog";
 import { fmtDistance, pickupChoiceOf, type PickupPoint, type PickupSearch } from "@/utils/tracking";
 
 export const Route = createFileRoute("/pedido/$token")({
@@ -187,8 +189,39 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const [editData, setEditData] = useState(false);
   const [editAddress, setEditAddress] = useState(false);
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
-  const [installments, setInstallments] = useState(1);
+  // Por enquanto só Pix (cartão depois). "Pagar na entrega" só quando o admin liberou no pedido.
+  const [paymentMethod] = useState<PaymentMethod>("pix");
+  const [installments] = useState(1);
+  const [pay, setPay] = useState<"pix" | "entrega">("pix");
+  const [pixView, setPixView] = useState(false);
+  const [payOnDelivery, setPayOnDelivery] = useState(false);
+  const payOptions = useServerFn(linkPayOptions);
+  const choosePayOnDelivery = useServerFn(linkPayOnDelivery);
+  useEffect(() => {
+    let vivo = true;
+    payOptions({ data: { token } })
+      .then((r) => vivo && setPayOnDelivery(r.payOnDelivery))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+  /** Etapa aberta: 1 Seus dados, 2 Entrega, 3 Pagamento (o que já veio preenchido começa pronto). */
+  const [step, setStep] = useState(() => {
+    const m = missingOrderLinkFields(init);
+    return m.some((x) => PERSONAL.includes(x)) ? 1 : m.length ? 2 : 3;
+  });
+  const firstStepRender = useRef(true);
+  useEffect(() => {
+    if (firstStepRender.current) {
+      firstStepRender.current = false;
+      return;
+    }
+    window.setTimeout(() => {
+      document.getElementById(`pl-step-${step}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 40);
+  }, [step]);
 
   // Transportadora: receber em casa ou retirar num ponto da SPX.
   const [deliveryMode, setDeliveryMode] = useState<"casa" | "ponto">(initialOrder?.pickupPoint ? "ponto" : "casa");
@@ -374,10 +407,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   }
 
   const missingNow = missingOrderLinkFields({ name, whatsapp, cpf, cep, street, number, neighborhood, city, state });
-  const personalFields = ["Nome completo", "WhatsApp com DDD", "CPF", "CPF inválido"];
-  const dataMissing = missingNow.some((m) => personalFields.includes(m));
-  const addressMissing = missingNow.some((m) => !personalFields.includes(m));
-  const dataOpen = editData || dataMissing;
+  const addressMissing = missingNow.some((m) => !PERSONAL.includes(m));
   const addressOpen = editAddress || addressMissing;
   const fieldErrors: Record<string, string> = {};
   if (showErrors) for (const m of missingNow) fieldErrors[FIELD_IDS[m]] = FIELD_MSGS[m];
@@ -388,21 +418,36 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const payableTotal = isCredit ? credit.charge : freight.total;
   const code = orderCode(order);
 
-  const handleConfirm = async () => {
-    if (missingNow.length) {
+  const focusField = (m: string) =>
+    setTimeout(() => {
+      const el = document.getElementById(FIELD_IDS[m]);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    }, 60);
+  /** Confere a etapa 1 (dados) ou 2 (entrega); se faltar algo, abre a etapa e leva até o campo. */
+  const checkStep = (n: 1 | 2): boolean => {
+    const miss = missingNow.filter((m) => (n === 1 ? PERSONAL.includes(m) : !PERSONAL.includes(m)));
+    if (miss.length) {
       setShowErrors(true);
-      setTimeout(() => {
-        const el = document.getElementById(FIELD_IDS[missingNow[0]]);
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        el?.focus({ preventScroll: true });
-      }, 50);
-      return;
+      if (n === 2) setEditAddress(true);
+      setStep(n);
+      focusField(miss[0]);
+      return false;
     }
-    if (isCarrier && deliveryMode === "ponto" && !pickup) {
+    if (n === 2 && isCarrier && deliveryMode === "ponto" && !pickup) {
       setPickupError(true);
-      document.getElementById("pl-entrega")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
+      setStep(2);
+      setTimeout(
+        () => document.getElementById("pl-entrega")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        60,
+      );
+      return false;
     }
+    return true;
+  };
+
+  const handleConfirm = async () => {
+    if (!checkStep(1) || !checkStep(2)) return;
     setBusy(true);
     try {
       // Grava (ou apaga) o ponto antes de confirmar: se falhar, o pedido não é confirmado pela metade.
@@ -425,10 +470,16 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         paymentMethod,
         installments,
       });
+      if (pay === "entrega" && payOnDelivery) await choosePayOnDelivery({ data: { token } }).catch(() => null);
       const refreshed = await getOrderByToken(token).catch(() => null);
       if (refreshed) setOrder(refreshed);
-      setDone(true);
       window.scrollTo({ top: 0 });
+      // Pix com frete já definido: abre a tela do Pix. Frete a combinar: o Pix vai pelo WhatsApp.
+      if (pay === "pix" && !freight.pending) {
+        setPixView(true);
+        return;
+      }
+      setDone(true);
       toast.success("Pedido confirmado com sucesso!");
     } catch (e: any) {
       toast.error(e?.message && !/fetch|network/i.test(e.message) ? e.message : "Erro ao confirmar pedido");
@@ -513,19 +564,65 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     </header>
   );
 
+  const waOrder =
+    waLink(STORE_WHATSAPP, `Olá! Acabei de confirmar o pedido ${code}.`) ??
+    `https://wa.me/?text=${encodeURIComponent(`Pedido ${code}`)}`;
+
+  /* ---------- Tela do Pix ---------- */
+  if (pixView && !done) {
+    return (
+      <div className="min-h-screen bg-background font-sans text-foreground">
+        {header}
+        <PixTela
+          alvo={{ token, expected: freight.total }}
+          pago={
+            <>
+              {order.deliveryType === "standard" && (
+                <Link
+                  to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-[15px] font-extrabold text-primary-foreground transition hover:opacity-90"
+                >
+                  Acompanhar entrega <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
+              <a
+                href={waOrder}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-foreground transition hover:bg-secondary/60"
+              >
+                <MessageCircle className="h-4 w-4" /> Falar com a Auravit
+              </a>
+            </>
+          }
+          semPix={
+            <a
+              href={waOrder}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
+            >
+              <MessageCircle className="h-5 w-5" /> Falar com a Auravit no WhatsApp
+            </a>
+          }
+        />
+      </div>
+    );
+  }
+
   /* ---------- Pedido confirmado ---------- */
   if (done) {
     const when = new Date(order.createdAt || Date.now());
     const whenTxt = `${when.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })} às ${when.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
     const payTxt =
-      order.paymentMethod === "cartao"
-        ? `Cartão${order.installments && order.installments > 1 ? ` · ${order.installments}x` : ""}`
-        : order.paymentMethod === "dinheiro"
-          ? "Dinheiro"
-          : "Pix";
-    const wa =
-      waLink(STORE_WHATSAPP, `Olá! Acabei de confirmar o pedido ${code}.`) ??
-      `https://wa.me/?text=${encodeURIComponent(`Pedido ${code}`)}`;
+      pay === "entrega"
+        ? "Na entrega"
+        : order.paymentMethod === "cartao"
+          ? `Cartão${order.installments && order.installments > 1 ? ` · ${order.installments}x` : ""}`
+          : order.paymentMethod === "dinheiro"
+            ? "Dinheiro"
+            : "Pix";
+    const wa = waOrder;
     const point = pickupChosen ? pickupChoiceOf(pickupChosen) : order.pickupPoint;
     return (
       <div className="min-h-screen bg-background font-sans text-foreground">
@@ -611,7 +708,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
       className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
     >
       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      Confirmar pedido
+      {pay === "pix" && !freight.pending ? `Pagar com Pix · ${brl(freight.total)}` : "Confirmar pedido"}
     </Button>
   );
 
@@ -643,11 +740,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1080px] items-start gap-9 pb-36 sm:px-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
+      <div className="mx-auto grid max-w-[1080px] items-start gap-9 pb-12 sm:px-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
         <main className="min-w-0">
           <div className="px-4 pt-5 sm:px-0 sm:pt-0">
             <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
-              Confirme seu pedido
+              Seu pedido {code}
             </h1>
           </div>
 
@@ -656,12 +753,18 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
             <Block
               n={1}
               title="Seus dados"
-              done={!dataOpen}
-              onEdit={!dataOpen ? () => setEditData(true) : undefined}
+              state={step === 1 ? "open" : "done"}
+              onEdit={() => setStep(1)}
               summary={
                 <>
-                  <b className="font-bold text-foreground">{name}</b>
-                  {contactLine && <span className="block">{contactLine}</span>}
+                  <b className="block text-[15px]">{name}</b>
+                  {contactLine}
+                  {cpf && (
+                    <>
+                      <br />
+                      CPF {cpf.slice(0, 3)}.***.***-{cpf.slice(-2)}
+                    </>
+                  )}
                 </>
               }
             >
@@ -702,10 +805,52 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   className={inputCls}
                 />
               </Field>
+              <Button
+                type="button"
+                onClick={() => checkStep(1) && setStep(2)}
+                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              >
+                Continuar
+              </Button>
             </Block>
 
             {/* ---------- Entrega ---------- */}
-            <Block n={2} title="Entrega">
+            <Block
+              n={2}
+              title="Entrega"
+              state={step === 2 ? "open" : step > 2 ? "done" : "wait"}
+              onEdit={() => setStep(2)}
+              summary={
+                <>
+                  {pickupChosen ? (
+                    <>
+                      <b>Retirada no ponto:</b> {pickupChosen.nome}
+                      <br />
+                      <span className="text-muted-foreground">
+                        {pickupChosen.rua}, {pickupChosen.bairro}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <b>Endereço:</b> {street}, {number}
+                      {complement ? ` · ${complement}` : ""} — {neighborhood}
+                      <br />
+                      <span className="text-muted-foreground">
+                        {city}
+                        {state ? ` - ${state}` : ""} · CEP {cep}
+                      </span>
+                    </>
+                  )}
+                  <br />
+                  <b>Forma de entrega:</b>{" "}
+                  {freight.type === "motoboy"
+                    ? `Motoboy · ${freightLabel}`
+                    : freight.type === "standard"
+                      ? `Transportadora${pickupChosen ? ", retirada no ponto" : ""} · ${freightLabel}`
+                      : freightLabel}
+                </>
+              }
+            >
               {!addressOpen ? (
                 <div className="flex items-start gap-3 rounded-xl bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
                   <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
@@ -875,49 +1020,48 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   <span className="text-[14px] font-extrabold text-foreground">{freightLabel}</span>
                 </div>
               ) : null}
+              <Button
+                type="button"
+                onClick={() => checkStep(2) && setStep(3)}
+                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              >
+                Continuar
+              </Button>
             </Block>
 
             {/* ---------- Pagamento ---------- */}
-            <Block n={3} title="Pagamento">
+            <Block n={3} title="Pagamento" state={step === 3 ? "open" : "wait"}>
               <div className="overflow-hidden rounded-[10px] border border-border">
                 <RadioRow
-                  selected={paymentMethod === "pix"}
-                  onSelect={() => setPaymentMethod("pix")}
+                  selected={pay === "pix"}
+                  onSelect={() => setPay("pix")}
                   title="Pix"
-                  description="Sem taxas"
+                  description={
+                    freight.pending
+                      ? "O Pix é enviado pelo WhatsApp depois de combinar o frete"
+                      : "Aprovação na hora · QR Code ou copia e cola"
+                  }
                   right={brl(freight.total)}
-                  free
                 />
-                <RadioRow
-                  selected={isCredit}
-                  onSelect={() => setPaymentMethod("cartao")}
-                  title="Cartão de crédito"
-                  description="Em até 12x"
-                  right="até 12x"
-                />
+                {payOnDelivery && (
+                  <RadioRow
+                    selected={pay === "entrega"}
+                    onSelect={() => setPay("entrega")}
+                    title="Pagar na entrega"
+                    description=""
+                    right={brl(freight.total)}
+                  />
+                )}
               </div>
-              {isCredit && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="pl-parcelas" className="text-[13px] font-bold text-foreground">
-                    Parcelas
-                  </Label>
-                  <select
-                    id="pl-parcelas"
-                    value={installments}
-                    onChange={(e) => setInstallments(Number(e.target.value))}
-                    className="h-12 w-full rounded-xl border border-border bg-card px-3 text-[15px] font-semibold text-foreground outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/15"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => {
-                      const c = charge(n);
-                      return (
-                        <option key={n} value={n}>
-                          {n === 1 ? `À vista · ${brl(c.charge)}` : `${n}x de ${brl(c.perInstallment)}`}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-              )}
+              <div className="space-y-2 pt-1">
+                {confirmButton}
+                <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
+                  <Lock className="h-3 w-3" />{" "}
+                  {pay === "pix" && !freight.pending
+                    ? "Pagamento processado com segurança pela BrasPay"
+                    : `Pedido ${code} · a Auravit recebe na hora.`}
+                </p>
+              </div>
             </Block>
           </div>
 
@@ -937,22 +1081,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           {productList}
           <div className="border-t border-border" />
           {totals}
-          <div className="space-y-2 pt-1">
-            {confirmButton}
-            <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">
-              <Lock className="h-3 w-3" /> Pedido {code} · você confirma e a Auravit recebe na hora.
-            </p>
-          </div>
         </aside>
-      </div>
-
-      {/* Celular: total e botão presos embaixo */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-4 pb-4 pt-3 lg:hidden">
-        <div className="mb-2 flex items-center justify-between text-[13px] font-semibold text-muted-foreground">
-          <span>Total</span>
-          <span className="text-base font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
-        </div>
-        {confirmButton}
       </div>
     </div>
   );
@@ -961,46 +1090,69 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
 const inputCls =
   "h-12 rounded-xl border border-border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15";
 
-/** Bloco numerado (Seus dados, Entrega, Pagamento). Fechado = mostra o resumo e "Alterar". */
+/** Etapa numerada (igual ao checkout): aberta, pronta (resumo verde) ou ainda por vir. */
 function Block({
   n,
   title,
-  done,
-  onEdit,
+  state = "open",
   summary,
+  onEdit,
   children,
 }: {
   n: number;
   title: string;
-  done?: boolean;
-  onEdit?: () => void;
+  state?: "open" | "done" | "wait";
   summary?: React.ReactNode;
-  children: React.ReactNode;
+  onEdit?: () => void;
+  children?: React.ReactNode;
 }) {
-  return (
-    <section className="border-y border-border bg-card sm:rounded-xl sm:border">
-      <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
-        <span
-          className={`grid h-[22px] w-[22px] place-items-center rounded-full text-[12px] font-extrabold ${
-            done ? "bg-emerald-600 text-white" : "bg-primary/10 text-primary"
-          }`}
-        >
-          {done ? <Check className="h-3 w-3" strokeWidth={3} /> : n}
-        </span>
-        <h2 className="flex-1 text-base font-extrabold text-foreground">{title}</h2>
-        {onEdit && (
-          <button type="button" onClick={onEdit} className="text-[13.5px] font-bold text-primary hover:opacity-75">
-            Alterar
+  if (state === "done")
+    return (
+      <section
+        id={`pl-step-${n}`}
+        className="scroll-mt-4 border-y border-transparent bg-emerald-50/70 sm:rounded-xl sm:border"
+      >
+        <div className="flex items-center gap-3 px-4 pt-4 sm:px-[22px] sm:pt-[18px]">
+          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-emerald-600 text-white">
+            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+          </span>
+          <h2 className="flex-1 text-base font-extrabold text-emerald-700">{title}</h2>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-bold text-muted-foreground transition hover:bg-black/5 hover:text-foreground"
+          >
+            <Pencil className="h-3.5 w-3.5" /> Alterar
           </button>
-        )}
-      </div>
-      {done ? (
-        <div className="px-4 pb-4 pl-[50px] pt-1 text-[13.5px] leading-relaxed text-muted-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[56px]">
+        </div>
+        <div className="px-4 pb-4 pt-2 text-[13.5px] leading-relaxed text-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[56px]">
           {summary}
         </div>
-      ) : (
-        <div className="space-y-3.5 px-4 pb-5 pt-3 sm:px-[22px] sm:pb-[22px]">{children}</div>
-      )}
+      </section>
+    );
+  if (state === "wait")
+    return (
+      <section id={`pl-step-${n}`} className="border-y border-border bg-card opacity-55 sm:rounded-xl sm:border">
+        <div className="flex items-center gap-3 px-4 py-4 sm:px-[22px]">
+          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-muted text-[12px] font-extrabold text-muted-foreground">
+            {n}
+          </span>
+          <h2 className="text-base font-extrabold text-muted-foreground">{title}</h2>
+        </div>
+      </section>
+    );
+  return (
+    <section
+      id={`pl-step-${n}`}
+      className="scroll-mt-4 border-y border-border bg-card sm:rounded-xl sm:border sm:border-foreground/25 sm:shadow-[0_1px_3px_rgba(0,0,0,.04)]"
+    >
+      <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
+        <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
+          {n}
+        </span>
+        <h2 className="text-base font-extrabold text-foreground">{title}</h2>
+      </div>
+      <div className="space-y-3.5 px-4 pb-5 pt-3 sm:px-[22px] sm:pb-[22px]">{children}</div>
     </section>
   );
 }
@@ -1044,6 +1196,9 @@ function Field({
     </div>
   );
 }
+
+/** Campos da etapa 1 (os outros são da entrega). */
+const PERSONAL = ["Nome completo", "WhatsApp com DDD", "CPF", "CPF inválido"];
 
 const FIELD_IDS: Record<string, string> = {
   "Nome completo": "pl-name",
@@ -1101,7 +1256,7 @@ function RadioRow({
       />
       <span className="min-w-0">
         <span className="block text-[14.5px] font-bold text-foreground">{title}</span>
-        <span className="mt-0.5 block text-[13px] text-muted-foreground">{description}</span>
+        {description && <span className="mt-0.5 block text-[13px] text-muted-foreground">{description}</span>}
       </span>
       {right && (
         <span
