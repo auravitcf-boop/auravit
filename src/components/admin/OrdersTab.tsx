@@ -103,7 +103,16 @@ import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
 import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
-import { MonthFolder, itemsSummary } from "./orders/MonthViews";
+import { itemsSummary } from "./orders/MonthViews";
+import { statusColor } from "./OrderStatusPicker";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { readOrdersView, writeOrdersView, type OrdersView } from "@/utils/orders-view";
 
@@ -191,21 +200,22 @@ function StatusFilterMain({
 }) {
   const tabs = [{ key: "all" as const, label: "Todos", icon: LayoutList, items: null }, ...STATUS_GROUPS];
   return (
-    <div className="flex flex-1 gap-2 overflow-x-auto pb-1 lg:pb-0">
+    <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map((g) => {
         const on = group === g.key;
-        const Icon = g.icon;
         return (
           <button
             key={g.key}
             type="button"
             onClick={() => onChange(g.key, null)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition",
-              on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition",
+              on
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
-            <Icon className="h-3.5 w-3.5" /> {g.label} <CountBadge n={count(g.items)} on={on} />
+            {g.label} <span className="num text-[11px] opacity-70">{count(g.items)}</span>
           </button>
         );
       })}
@@ -226,11 +236,13 @@ function StatusFilterMain({
             aria-pressed={on}
             onClick={() => onDelivery(k)}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition",
-              on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-semibold transition",
+              on
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
-            <Icon className="h-3.5 w-3.5" /> <CountBadge n={deliveryCount(k)} on={on} />
+            <Icon className="h-3.5 w-3.5" /> <span className="num text-[11px] opacity-70">{deliveryCount(k)}</span>
           </button>
         );
       })}
@@ -245,11 +257,11 @@ function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
   if (!g || subs.length < 2) return null;
   const pill = (on: boolean) =>
     cn(
-      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
-      on ? "bg-secondary text-foreground ring-1 ring-primary/60" : "text-muted-foreground hover:text-foreground",
+      "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition",
+      on ? "bg-[#1b2129] text-foreground" : "text-muted-foreground hover:text-foreground",
     );
   return (
-    <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-border bg-card/40 p-1.5">
+    <div className="-mt-1 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <button type="button" onClick={() => onChange(g.key, null)} className={pill(sub === null)}>
         Todos de {g.label.toLowerCase()} <CountBadge n={count(g.items)} />
       </button>
@@ -598,7 +610,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   };
 
   return (
-    <div className="space-y-6 text-muted-foreground">
+    <div className="space-y-5 text-muted-foreground">
       {shownId && (
         <OrderDetailView
           order={orders.find((o) => o.id === shownId) ?? null}
@@ -635,377 +647,163 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
           if (c?.id && profileOf?.id === c.id) setProfileOf(c);
         }}
       />
-      {
-        <>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="flex w-full items-center gap-2 lg:w-auto lg:max-w-sm">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
-                <Input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Buscar por cliente, telefone ou código (#AV...)"
-                  className="h-10 rounded-full border-border bg-secondary pl-10 text-sm text-foreground"
-                />
-              </div>
-              <div className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-secondary p-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Ver em grade"
-                  aria-pressed={view === "grid"}
-                  title="Ver em grade"
-                  onClick={() => changeView("grid")}
-                  className={cn(
-                    "h-7 w-7 rounded-full p-0",
-                    view === "grid"
-                      ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Ver em lista"
-                  aria-pressed={view === "list"}
-                  title="Ver em lista"
-                  onClick={() => changeView("list")}
-                  className={cn(
-                    "h-7 w-7 rounded-full p-0",
-                    view === "list"
-                      ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  <Rows3 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-            <StatusFilterMain
-              {...filterProps}
-              delivery={delivery}
-              onDelivery={(v) => setDelivery(delivery === v ? "all" : v)}
-              deliveryCount={(f) => orders.filter((o) => matchesDelivery(o, f)).length}
-            />
-            <Button onClick={() => setCreating(true)} className="h-10 rounded-full px-6 font-bold">
-              <Plus className="mr-2 h-4 w-4" /> Novo pedido
-            </Button>
-          </div>
-          <StatusFilterSub {...filterProps} />
+      <div className="flex items-center gap-3">
+        <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Pedidos</h1>
+        <span className="num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-bold text-foreground/80">
+          {orders.length}
+        </span>
+        <Button onClick={() => setCreating(true)} className="ml-auto h-[38px] gap-2 rounded-[10px] px-4 font-bold">
+          <Plus className="h-4 w-4" /> Novo pedido
+        </Button>
+      </div>
 
-          {filtered.length === 0 ? (
-            <div className="glass-surface rounded-[22px] p-10 text-center text-sm text-muted-foreground">
-              Nenhum pedido encontrado.
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {monthGroups.map(([monthKey, group]) => (
-                <MonthFolder
-                  key={monthKey}
-                  monthKey={monthKey}
-                  label={group.label}
-                  orders={group.orders}
-                  defaultOpen={group.current}
-                  view={view}
-                  renderCard={(o) => {
-                    const { qty, names } = itemsSummary(o);
-                    const city = o.deliveryCity || clients.find((c) => c.id === o.clientId)?.city;
-                    const when =
-                      new Date(o.createdAt).toLocaleDateString("pt-BR") +
-                      ", " +
-                      new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-                    const actionClass =
-                      "h-8 w-8 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground";
-                    // A pílula de telefone abre a conversa direto, sem mensagem preenchida.
-                    const waHref = waLink(o.clientPhone);
-                    if (view === "list") {
-                      // Lista (imagem de referência): cartão largo por pedido — nome, telefone,
-                      // cidade e produtos à esquerda; status, valor e ações à direita.
-                      return (
-                        <div
-                          key={o.id}
-                          role="button"
-                          aria-label={`Abrir pedido ${orderCode(o)}`}
-                          tabIndex={0}
-                          onClick={() => openOrder(o)}
-                          onKeyDown={(e) => {
-                            if (e.target !== e.currentTarget) return;
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              openOrder(o);
-                            }
-                          }}
-                          className="flex min-w-0 cursor-pointer flex-col gap-2 rounded-2xl border border-border/50 bg-secondary/30 px-4 py-3 transition hover:border-border hover:bg-secondary/60 sm:flex-row sm:items-center sm:gap-4"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="break-words text-sm font-bold text-foreground">{orderDisplayName(o)}</p>
-                            <div
-                              className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {waHref && (
-                                <a
-                                  href={waHref}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  title="Abrir conversa no WhatsApp"
-                                  className="inline-flex h-auto min-h-6 max-w-full items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success transition hover:bg-success/20 hover:text-success"
-                                >
-                                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                                  {maskPhone(o.clientPhone)}
-                                </a>
-                              )}
-                              {city && (
-                                <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
-                                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                                  <span className="break-words">{city}</span>
-                                </span>
-                              )}
-                              <p className="min-w-0 break-words text-xs text-muted-foreground">
-                                {qty} {qty === 1 ? "produto" : "produtos"} · {names || "—"}
-                              </p>
-                            </div>
-                            <p className="num mt-1 text-[10px] font-semibold text-muted-foreground">
-                              {orderCode(o)} · {when}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center sm:gap-1.5">
-                            <div onClick={(e) => e.stopPropagation()}>
-                              <OrderStatusPicker
-                                orderId={o.id}
-                                status={o.status}
-                                trackingCode={o.trackingCode}
-                                orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                              />
-                            </div>
-                            {o.freightPending && (
-                              <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
-                                Frete a combinar
-                              </span>
-                            )}
-                            <p className="num text-sm font-bold text-foreground">{brl(o.total)}</p>
-                            <div
-                              className="flex flex-wrap items-center justify-end gap-0.5"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={actionClass}
-                                title="Mensagens prontas"
-                                aria-label="Mensagens prontas"
-                                onClick={() => setMessageFor(o)}
-                              >
-                                <MessageCircle className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={actionClass}
-                                title="Copiar link do pedido"
-                                aria-label="Copiar link do pedido"
-                                disabled={!o.secureToken}
-                                onClick={() => void copyLink(o)}
-                              >
-                                <Link className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={actionClass}
-                                title="Ver separação"
-                                aria-label="Ver separação"
-                                onClick={() => setViewing(o)}
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={actionClass}
-                                title="Editar pedido"
-                                aria-label="Editar pedido"
-                                onClick={() => setEditing(o)}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={actionClass}
-                                title="Histórico do pedido"
-                                aria-label="Histórico do pedido"
-                                onClick={() => setHistoryFor(o)}
-                              >
-                                <History className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={cn(actionClass, "hover:text-destructive")}
-                                title="Excluir pedido"
-                                aria-label="Excluir pedido"
-                                onClick={() => setToDelete(o)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return (
-                      <div
-                        key={o.id}
-                        role="button"
-                        aria-label={`Abrir pedido ${orderCode(o)}`}
-                        tabIndex={0}
-                        onClick={() => openOrder(o)}
-                        onKeyDown={(e) => {
-                          if (e.target !== e.currentTarget) return;
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            openOrder(o);
-                          }
-                        }}
-                        className="flex min-w-0 cursor-pointer flex-col gap-2 rounded-3xl border border-border/60 bg-secondary/40 p-4 transition hover:border-border hover:bg-secondary/60"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="num min-w-0 text-[10px] font-semibold text-muted-foreground">
-                            {orderCode(o)} · {when}
-                          </p>
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <OrderStatusPicker
-                              orderId={o.id}
-                              status={o.status}
-                              trackingCode={o.trackingCode}
-                              orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                            />
-                          </div>
-                        </div>
-                        <p className="break-words text-base font-bold text-foreground">{orderDisplayName(o)}</p>
-                        {o.freightPending && (
-                          <span className="self-start rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
-                            Frete a combinar
-                          </span>
-                        )}
-                        <div
-                          className="flex min-w-0 flex-wrap items-center gap-1.5"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {waHref && (
-                            <a
-                              href={waHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="Abrir conversa no WhatsApp"
-                              className="inline-flex h-auto min-h-6 max-w-full items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-xs font-medium text-success transition hover:bg-success/20 hover:text-success"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                              {maskPhone(o.clientPhone)}
-                            </a>
-                          )}
-                          {city && (
-                            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
-                              <MapPin className="h-3.5 w-3.5 shrink-0" />
-                              <span className="break-words">{city}</span>
-                            </span>
-                          )}
-                        </div>
-                        <p className="break-words text-xs text-muted-foreground">
-                          {qty} {qty === 1 ? "produto" : "produtos"} · {names || "—"}
-                        </p>
-                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-                          <p className="num text-base font-bold text-foreground">{brl(o.total)}</p>
-                          <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={actionClass}
-                              title="Mensagens prontas"
-                              aria-label="Mensagens prontas"
-                              onClick={() => setMessageFor(o)}
-                            >
-                              <MessageCircle className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={actionClass}
-                              title="Copiar link do pedido"
-                              aria-label="Copiar link do pedido"
-                              disabled={!o.secureToken}
-                              onClick={() => void copyLink(o)}
-                            >
-                              <Link className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={actionClass}
-                              title="Ver separação"
-                              aria-label="Ver separação"
-                              onClick={() => setViewing(o)}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={actionClass}
-                              title="Editar pedido"
-                              aria-label="Editar pedido"
-                              onClick={() => setEditing(o)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={actionClass}
-                              title="Histórico do pedido"
-                              aria-label="Histórico do pedido"
-                              onClick={() => setHistoryFor(o)}
-                            >
-                              <History className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className={cn(actionClass, "hover:text-destructive")}
-                              title="Excluir pedido"
-                              aria-label="Excluir pedido"
-                              onClick={() => setToDelete(o)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
+      <div className="-mt-2 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <StatusFilterMain
+          {...filterProps}
+          delivery={delivery}
+          onDelivery={(v) => setDelivery(delivery === v ? "all" : v)}
+          deliveryCount={(f) => orders.filter((o) => matchesDelivery(o, f)).length}
+        />
+        <div className="relative w-full shrink-0 lg:w-[260px]">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar cliente, telefone ou código"
+            className="h-[38px] rounded-[10px] border-border bg-card pl-9 text-sm text-foreground"
+          />
+        </div>
+      </div>
+      <StatusFilterSub {...filterProps} />
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          Nenhum pedido encontrado.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {monthGroups.map(([monthKey, g]) => (
+            <OrdersMonth
+              key={monthKey}
+              label={g.label}
+              orders={g.orders}
+              defaultOpen={g.current || monthGroups[0][0] === monthKey}
+            >
+              {g.orders.map((o) => {
+                const { qty, names } = itemsSummary(o);
+                const city = o.deliveryCity || clients.find((cl) => cl.id === o.clientId)?.city;
+                const d = new Date(o.createdAt);
+                const when =
+                  d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) +
+                  " " +
+                  d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                const waHref = waLink(o.clientPhone);
+                const sub = [city, `${qty} ${qty === 1 ? "item" : "itens"}`, names.split(", ")[0] || null]
+                  .filter(Boolean)
+                  .join(" · ");
+                const iconBtn =
+                  "grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[10px] bg-white/[0.05] text-muted-foreground transition hover:bg-white/[0.1] hover:text-foreground disabled:opacity-30";
+                return (
+                  <div
+                    key={o.id}
+                    role="button"
+                    aria-label={`Abrir pedido ${orderCode(o)}`}
+                    tabIndex={0}
+                    onClick={() => openOrder(o)}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openOrder(o);
+                      }
+                    }}
+                    className="relative min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-card py-3.5 pl-5 pr-4 transition hover:border-white/15"
+                  >
+                    <span
+                      aria-hidden
+                      className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r"
+                      style={{ backgroundColor: statusColor(o.status) }}
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="num min-w-0 truncate text-xs text-muted-foreground">
+                        {orderCode(o)} · {when}
+                      </span>
+                      <div className="-my-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <OrderStatusPicker
+                          orderId={o.id}
+                          status={o.status}
+                          trackingCode={o.trackingCode}
+                          orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
+                        />
                       </div>
-                    );
-                  }}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      }
+                    </div>
+                    <p className="mt-1 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
+                    <p className="mt-0.5 truncate text-[13px] text-muted-foreground" title={names}>
+                      {sub}
+                      {o.freightPending && <span className="font-semibold text-warning"> · Frete a combinar</span>}
+                    </p>
+                    <div className="mt-3 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <span className="num mr-auto whitespace-nowrap text-lg font-extrabold text-foreground">
+                        {brl(o.total)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMessageFor(o)}
+                        title="Mensagens prontas"
+                        className="inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[10px] bg-success/[0.13] px-3 text-[13px] font-bold text-success transition hover:bg-success/20"
+                      >
+                        <MessageCircle className="h-4 w-4" /> WhatsApp
+                      </button>
+                      <button
+                        type="button"
+                        className={iconBtn}
+                        title="Copiar link do pedido"
+                        aria-label="Copiar link do pedido"
+                        disabled={!o.secureToken}
+                        onClick={() => void copyLink(o)}
+                      >
+                        <Link className="h-4 w-4" />
+                      </button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button type="button" className={iconBtn} aria-label="Mais ações">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                          {waHref && (
+                            <DropdownMenuItem asChild>
+                              <a href={waHref} target="_blank" rel="noopener noreferrer">
+                                <MessageCircle className="mr-2 h-4 w-4" /> Abrir conversa
+                              </a>
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem onClick={() => setViewing(o)}>
+                            <Eye className="mr-2 h-4 w-4" /> Ver separação
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setEditing(o)}>
+                            <Pencil className="mr-2 h-4 w-4" /> Editar pedido
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setHistoryFor(o)}>
+                            <History className="mr-2 h-4 w-4" /> Histórico
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            onClick={() => setToDelete(o)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" /> Excluir pedido
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                );
+              })}
+            </OrdersMonth>
+          ))}
+        </div>
+      )}
       {linkOrder && <OrderLinkDialog order={linkOrder} open={!!linkOrder} onClose={() => setLinkOrder(null)} />}
 
       <OrderFormDialog
@@ -1068,6 +866,40 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         onClose={() => setViewing(null)}
       />
     </div>
+  );
+}
+
+/** Mês: título simples com total à direita; meses antigos começam fechados. */
+function OrdersMonth({
+  label,
+  orders,
+  defaultOpen,
+  children,
+}: {
+  label: string;
+  orders: Order[];
+  defaultOpen: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const total = orders.reduce((s, o) => s + o.total, 0);
+  return (
+    <section aria-label={label}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="mb-2.5 flex w-full items-center gap-2 px-0.5 text-left"
+      >
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")}
+        />
+        <span className="flex-1 text-[15px] font-bold capitalize text-foreground">{label}</span>
+        <span className="num text-[13px] font-semibold text-muted-foreground">
+          {orders.length} {orders.length === 1 ? "pedido" : "pedidos"} · {brl(total)}
+        </span>
+      </button>
+      {open && <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{children}</div>}
+    </section>
   );
 }
 
