@@ -669,7 +669,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                 ? "Falta só o pagamento para a Auravit separar seu pedido."
                 : situation.status === "cancelled"
                   ? "Se tiver dúvida, fale com a Auravit pelo WhatsApp."
-                  : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
+                  : !done && situation.status === "delivered"
+                    ? "Obrigada pela compra! Qualquer dúvida, fale com a Auravit pelo WhatsApp."
+                    : !done && (situation.status === "delivering" || situation.status === "dispatched")
+                      ? "Seu pedido já saiu. Qualquer dúvida, fale com a Auravit pelo WhatsApp."
+                      : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
             </p>
           </div>
           <section className="space-y-4 rounded-xl border border-border bg-card p-5">
