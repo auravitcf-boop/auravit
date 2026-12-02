@@ -102,7 +102,7 @@ import { buildOrderLink } from "@/lib/public-url";
 import { useNavigate } from "@tanstack/react-router";
 import { OrderDetailView, initials, orderCode } from "./orders/OrderDetailView";
 import { ProductRowList } from "./orders/ProductRowList";
-import { Bike, Banknote, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
+import { Bike, Banknote, CalendarDays, Clock, Inbox, QrCode, Send, ShoppingCart, Save } from "lucide-react";
 import { itemsSummary } from "./orders/MonthViews";
 import { statusColor } from "./OrderStatusPicker";
 import {
@@ -209,7 +209,7 @@ function StatusFilterMain({
             type="button"
             onClick={() => onChange(g.key, null)}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition",
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-semibold transition",
               on
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -236,7 +236,7 @@ function StatusFilterMain({
             aria-pressed={on}
             onClick={() => onDelivery(k)}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-semibold transition",
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] font-semibold transition",
               on
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -390,6 +390,8 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const { upsert: upsertClient } = useClientMutations();
 
   const [q, setQ] = useState("");
+  /** Mês escolhido no calendário ("2026-12"); null = automático. */
+  const [month, setMonth] = useState<string | null>(null);
   const [group, setGroup] = useState<StatusGroupKey>("all");
   const [delivery, setDeliveryState] = useState<DeliveryFilter>("all");
   useEffect(() => {
@@ -506,24 +508,37 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
     onChange: (g, s) => {
       setGroup(g);
       setSub(s);
+      setMonth(null);
     },
   };
 
-  const monthGroups = useMemo(() => {
-    const groups: Record<string, { label: string; orders: Order[]; current: boolean }> = {};
-    const n = new Date();
-    filtered.forEach((o) => {
-      const d = new Date(o.createdAt);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      groups[key] ??= {
-        label: monthYearLabel(d),
-        orders: [],
-        current: d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(),
-      };
-      groups[key].orders.push(o);
-    });
-    return Object.entries(groups).sort(([a], [b]) => b.localeCompare(a));
-  }, [filtered]);
+  const monthKeyOf = (ts: number) => {
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  };
+  const currentMonth = monthKeyOf(Date.now());
+  const monthKeys = useMemo(
+    () => Array.from(new Set(orders.map((o) => monthKeyOf(o.createdAt)))).sort((a, b) => b.localeCompare(a)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [orders],
+  );
+  // Sem escolha: em "Todos" mostra o mês atual (ou o mais recente com pedidos); com filtro, todos os meses.
+  // A busca sempre procura em todos os meses.
+  const autoMonth =
+    group === "all" && delivery === "all"
+      ? monthKeys.includes(currentMonth)
+        ? currentMonth
+        : (monthKeys[0] ?? null)
+      : null;
+  const shownMonth = q.trim() ? null : (month ?? autoMonth);
+  const visible = shownMonth ? filtered.filter((o) => monthKeyOf(o.createdAt) === shownMonth) : filtered;
+  const monthLabel = (k: string) => {
+    const [y, m] = k.split("-").map(Number);
+    const s = new Date(y, m - 1, 1)
+      .toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+      .replace(" de ", " ");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
 
   const groupedOrders = useMemo(() => {
     const groups: Record<string, { label: string; orders: Order[]; open: boolean }> = {};
@@ -648,11 +663,38 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         }}
       />
       <div className="flex items-center gap-3">
-        <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Pedidos</h1>
-        <span className="num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-bold text-foreground/80">
-          {orders.length}
-        </span>
-        <Button onClick={() => setCreating(true)} className="ml-auto h-[38px] gap-2 rounded-[10px] px-4 font-bold">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Pedidos</h1>
+          <p className="text-[13px] text-muted-foreground">{shownMonth ? monthLabel(shownMonth) : "Todos os meses"}</p>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              title="Escolher mês"
+              aria-label="Escolher mês"
+              className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] border border-border bg-card text-muted-foreground transition hover:text-foreground"
+            >
+              <CalendarDays className="h-[18px] w-[18px]" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="max-h-72 w-48 overflow-y-auto">
+            {monthKeys.map((k) => (
+              <DropdownMenuItem
+                key={k}
+                onClick={() => {
+                  setQ("");
+                  setMonth(k);
+                }}
+                className={cn("py-2", k === shownMonth && "font-bold text-primary")}
+              >
+                <span className="flex-1">{monthLabel(k)}</span>
+                {k === shownMonth && <Check className="h-4 w-4" />}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button onClick={() => setCreating(true)} className="h-[38px] shrink-0 gap-2 rounded-[10px] px-4 font-bold">
           <Plus className="h-4 w-4" /> Novo pedido
         </Button>
       </div>
@@ -661,7 +703,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         <StatusFilterMain
           {...filterProps}
           delivery={delivery}
-          onDelivery={(v) => setDelivery(delivery === v ? "all" : v)}
+          onDelivery={(v) => {
+            setDelivery(delivery === v ? "all" : v);
+            setMonth(null);
+          }}
           deliveryCount={(f) => orders.filter((o) => matchesDelivery(o, f)).length}
         />
         <div className="relative w-full shrink-0 lg:w-[260px]">
@@ -676,132 +721,123 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
       </div>
       <StatusFilterSub {...filterProps} />
 
-      {filtered.length === 0 ? (
+      {visible.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
           Nenhum pedido encontrado.
         </div>
       ) : (
-        <div className="space-y-6">
-          {monthGroups.map(([monthKey, g]) => (
-            <OrdersMonth
-              key={monthKey}
-              label={g.label}
-              orders={g.orders}
-              defaultOpen={g.current || monthGroups[0][0] === monthKey}
-            >
-              {g.orders.map((o) => {
-                const { qty, names } = itemsSummary(o);
-                const city = o.deliveryCity || clients.find((cl) => cl.id === o.clientId)?.city;
-                const d = new Date(o.createdAt);
-                const when =
-                  d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) +
-                  " " +
-                  d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-                const waHref = waLink(o.clientPhone);
-                const sub = [city, `${qty} ${qty === 1 ? "item" : "itens"}`, names.split(", ")[0] || null]
-                  .filter(Boolean)
-                  .join(" · ");
-                const iconBtn =
-                  "grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[10px] bg-white/[0.05] text-muted-foreground transition hover:bg-white/[0.1] hover:text-foreground disabled:opacity-30";
-                return (
-                  <div
-                    key={o.id}
-                    role="button"
-                    aria-label={`Abrir pedido ${orderCode(o)}`}
-                    tabIndex={0}
-                    onClick={() => openOrder(o)}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openOrder(o);
-                      }
-                    }}
-                    className="relative min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-card py-3.5 pl-5 pr-4 transition hover:border-white/15"
-                  >
-                    <span
-                      aria-hidden
-                      className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r"
-                      style={{ backgroundColor: statusColor(o.status) }}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {visible.map((o) => {
+            const { qty, names } = itemsSummary(o);
+            const city = o.deliveryCity || clients.find((cl) => cl.id === o.clientId)?.city;
+            const d = new Date(o.createdAt);
+            const when =
+              d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) +
+              " " +
+              d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            const waHref = waLink(o.clientPhone);
+            const sub = [city, `${qty} ${qty === 1 ? "item" : "itens"}`, names.split(", ")[0] || null]
+              .filter(Boolean)
+              .join(" · ");
+            const iconBtn =
+              "grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[10px] bg-white/[0.05] text-muted-foreground transition hover:bg-white/[0.1] hover:text-foreground disabled:opacity-30";
+            return (
+              <div
+                key={o.id}
+                role="button"
+                aria-label={`Abrir pedido ${orderCode(o)}`}
+                tabIndex={0}
+                onClick={() => openOrder(o)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openOrder(o);
+                  }
+                }}
+                className="relative min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-card py-3.5 pl-5 pr-4 transition hover:border-white/15"
+              >
+                <span
+                  aria-hidden
+                  className="absolute bottom-3.5 left-0 top-3.5 w-[3px] rounded-r"
+                  style={{ backgroundColor: statusColor(o.status) }}
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="num min-w-0 truncate text-xs text-muted-foreground">
+                    {orderCode(o)} · {when}
+                  </span>
+                  <div className="-my-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <OrderStatusPicker
+                      orderId={o.id}
+                      status={o.status}
+                      trackingCode={o.trackingCode}
+                      orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
                     />
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="num min-w-0 truncate text-xs text-muted-foreground">
-                        {orderCode(o)} · {when}
-                      </span>
-                      <div className="-my-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                        <OrderStatusPicker
-                          orderId={o.id}
-                          status={o.status}
-                          trackingCode={o.trackingCode}
-                          orderLabel={`Pedido ${orderCode(o)} · ${orderDisplayName(o)}`}
-                        />
-                      </div>
-                    </div>
-                    <p className="mt-1 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
-                    <p className="mt-0.5 truncate text-[13px] text-muted-foreground" title={names}>
-                      {sub}
-                      {o.freightPending && <span className="font-semibold text-warning"> · Frete a combinar</span>}
-                    </p>
-                    <div className="mt-3 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                      <span className="num mr-auto whitespace-nowrap text-lg font-extrabold text-foreground">
-                        {brl(o.total)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setMessageFor(o)}
-                        title="Mensagens prontas"
-                        className="inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[10px] bg-success/[0.13] px-3 text-[13px] font-bold text-success transition hover:bg-success/20"
-                      >
-                        <MessageCircle className="h-4 w-4" /> WhatsApp
-                      </button>
-                      <button
-                        type="button"
-                        className={iconBtn}
-                        title="Copiar link do pedido"
-                        aria-label="Copiar link do pedido"
-                        disabled={!o.secureToken}
-                        onClick={() => void copyLink(o)}
-                      >
-                        <Link className="h-4 w-4" />
-                      </button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button type="button" className={iconBtn} aria-label="Mais ações">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
-                          {waHref && (
-                            <DropdownMenuItem asChild>
-                              <a href={waHref} target="_blank" rel="noopener noreferrer">
-                                <MessageCircle className="mr-2 h-4 w-4" /> Abrir conversa
-                              </a>
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem onClick={() => setViewing(o)}>
-                            <Eye className="mr-2 h-4 w-4" /> Ver separação
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setEditing(o)}>
-                            <Pencil className="mr-2 h-4 w-4" /> Editar pedido
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setHistoryFor(o)}>
-                            <History className="mr-2 h-4 w-4" /> Histórico
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={() => setToDelete(o)}
-                            className="text-destructive focus:text-destructive"
-                          >
-                            <Trash2 className="mr-2 h-4 w-4" /> Excluir pedido
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
                   </div>
-                );
-              })}
-            </OrdersMonth>
-          ))}
+                </div>
+                <p className="mt-1 truncate text-base font-bold text-foreground">{orderDisplayName(o)}</p>
+                <p className="mt-0.5 truncate text-[13px] text-muted-foreground" title={names}>
+                  {sub}
+                  {o.freightPending && <span className="font-semibold text-warning"> · Frete a combinar</span>}
+                </p>
+                <div className="mt-3 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <span className="num mr-auto whitespace-nowrap text-lg font-extrabold text-foreground">
+                    {brl(o.total)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMessageFor(o)}
+                    title="Mensagens prontas"
+                    className="inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[10px] bg-success/[0.13] px-3 text-[13px] font-bold text-success transition hover:bg-success/20"
+                  >
+                    <MessageCircle className="h-4 w-4" /> WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    className={iconBtn}
+                    title="Copiar link do pedido"
+                    aria-label="Copiar link do pedido"
+                    disabled={!o.secureToken}
+                    onClick={() => void copyLink(o)}
+                  >
+                    <Link className="h-4 w-4" />
+                  </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button type="button" className={iconBtn} aria-label="Mais ações">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      {waHref && (
+                        <DropdownMenuItem asChild>
+                          <a href={waHref} target="_blank" rel="noopener noreferrer">
+                            <MessageCircle className="mr-2 h-4 w-4" /> Abrir conversa
+                          </a>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem onClick={() => setViewing(o)}>
+                        <Eye className="mr-2 h-4 w-4" /> Ver separação
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setEditing(o)}>
+                        <Pencil className="mr-2 h-4 w-4" /> Editar pedido
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setHistoryFor(o)}>
+                        <History className="mr-2 h-4 w-4" /> Histórico
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setToDelete(o)}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" /> Excluir pedido
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
       {linkOrder && <OrderLinkDialog order={linkOrder} open={!!linkOrder} onClose={() => setLinkOrder(null)} />}
@@ -866,40 +902,6 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         onClose={() => setViewing(null)}
       />
     </div>
-  );
-}
-
-/** Mês: título simples com total à direita; meses antigos começam fechados. */
-function OrdersMonth({
-  label,
-  orders,
-  defaultOpen,
-  children,
-}: {
-  label: string;
-  orders: Order[];
-  defaultOpen: boolean;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const total = orders.reduce((s, o) => s + o.total, 0);
-  return (
-    <section aria-label={label}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="mb-2.5 flex w-full items-center gap-2 px-0.5 text-left"
-      >
-        <ChevronDown
-          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")}
-        />
-        <span className="flex-1 text-[15px] font-bold capitalize text-foreground">{label}</span>
-        <span className="num text-[13px] font-semibold text-muted-foreground">
-          {orders.length} {orders.length === 1 ? "pedido" : "pedidos"} · {brl(total)}
-        </span>
-      </button>
-      {open && <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{children}</div>}
-    </section>
   );
 }
 
