@@ -492,10 +492,10 @@ export const linkPayOnDelivery = createServerFn({ method: "POST" })
       const db = await dbAdmin();
       const { data: o } = await db
         .from("orders")
-        .select("id, allow_pay_on_delivery")
+        .select("id, allow_pay_on_delivery, delivery_type")
         .eq("secure_token", data.token)
         .maybeSingle();
-      if (!o?.allow_pay_on_delivery) return { ok: false };
+      if (!o?.allow_pay_on_delivery || o.delivery_type !== "motoboy") return { ok: false };
       const { error } = await db
         .from("orders")
         .update({ payment_mode: "entrega", payment_method: null })
