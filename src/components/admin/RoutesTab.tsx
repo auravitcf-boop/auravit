@@ -6,8 +6,11 @@ import {
   ArchiveRestore,
   CalendarDays,
   Check,
+  ChevronLeft,
   ChevronRight,
   Copy,
+  MoreHorizontal,
+  Pencil,
   Link2,
   MapPin,
   Package,
@@ -34,6 +37,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -112,6 +118,7 @@ export function RoutesTab() {
   const [released, setReleased] = useState(false);
   const [stops, setStops] = useState<StopInput[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [day, setDay] = useState(today());
 
   const activeDeliverers = deliverers.filter((d) => d.active);
 
@@ -212,148 +219,103 @@ export function RoutesTab() {
     }
   };
 
-  const candidateOrders = useMemo(
-    () => orders.filter(isRouteCandidate).slice(0, 60),
-    [orders],
-  );
+  const candidateOrders = useMemo(() => orders.filter(isRouteCandidate).slice(0, 60), [orders]);
 
-  const routeActions = (r: (typeof routes)[number], open: boolean) => {
+  const routeMenu = (r: (typeof routes)[number], open: boolean) => {
     const finished = r.status === "completed";
+    const setExpiry = (hours: number | null) => {
+      const d = new Date();
+      if (hours) d.setHours(d.getHours() + hours);
+      updateSecurity.mutate(
+        { id: r.id, token: r.secureToken ?? crypto.randomUUID(), expiresAt: hours ? d.toISOString() : null },
+        { onSuccess: () => toast.success(hours ? `Link vale por ${hours}h` : "Link sem validade") },
+      );
+    };
     return (
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-          onClick={() => {
-            const url = buildRouteLink(r);
-            navigator.clipboard.writeText(url);
-            toast.success("Link da rota copiado!");
-          }}
-          title="Copiar link da rota"
-        >
-          <Copy className="mr-1.5 h-3.5 w-3.5" /> Link
-        </Button>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-8 w-8 rounded-full border border-border/60 bg-secondary/50 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
-              aria-label="Segurança do link"
-            >
-              <Shield className="h-3.5 w-3.5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 rounded-md border border-border bg-popover">
-            <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              Segurança do Link
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator className="mx-1 bg-border" />
-            <DropdownMenuItem
-              className="rounded-md text-xs text-destructive focus:bg-accent"
-              onClick={() =>
-                updateSecurity.mutate({
-                  id: r.id,
-                  token: r.secureToken ?? crypto.randomUUID(),
-                  expiresAt: r.expiresAt ?? null,
-                })
-              }
-            >
-              <RefreshCw className="mr-2 h-3.5 w-3.5" /> Atualizar Segurança
-            </DropdownMenuItem>
-            <div className="px-2 py-2">
-              <Label className="mb-1.5 block text-[10px] font-bold uppercase text-muted-foreground">Expiração</Label>
-              <select
-                className="h-8 w-full rounded-md border border-border bg-muted/30 px-2 text-[11px] text-foreground outline-none transition-all hover:bg-muted/50"
-                value={r.expiresAt ? new Date(r.expiresAt).toISOString().slice(0, 16) : ""}
-                onChange={(e) => {
-                  const val = e.target.value;
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Mais ações da rota"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60 rounded-[10px] p-1.5">
+          <DropdownMenuItem onClick={() => setExpanded(open ? null : r.id)} className="gap-2.5 py-2 font-semibold">
+            <MapPin className="h-4 w-4" /> {open ? "Ocultar entregas" : "Ver entregas"}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => openEdit(r.id)} className="gap-2.5 py-2 font-semibold">
+            <Pencil className="h-4 w-4" /> Editar rota
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={finished}
+            onClick={() => release.mutate({ id: r.id, released: !r.released })}
+            className="gap-2.5 py-2 font-semibold"
+          >
+            {r.released ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {r.released ? "Bloquear link do entregador" : "Liberar link do entregador"}
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="gap-2.5 py-2 font-semibold">
+              <Shield className="h-4 w-4" /> Segurança do link
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-52 rounded-[10px] p-1.5">
+              <DropdownMenuItem
+                onClick={() =>
                   updateSecurity.mutate({
                     id: r.id,
                     token: r.secureToken ?? crypto.randomUUID(),
-                    expiresAt: val ? new Date(val).toISOString() : null,
-                  });
-                }}
+                    expiresAt: r.expiresAt ?? null,
+                  })
+                }
+                className="gap-2.5 py-2 font-semibold"
               >
-                <option value="">Sem expiração</option>
-                {[1, 6, 12, 24, 48].map((hours) => {
-                  const date = new Date();
-                  date.setHours(date.getHours() + hours);
-                  return (
-                    <option key={hours} value={date.toISOString().slice(0, 16)}>
-                      Em {hours}h
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={finished}
-          title={finished ? "Rota finalizada" : undefined}
-          className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
-          onClick={() => release.mutate({ id: r.id, released: !r.released })}
-        >
-          {release.isPending ? (
-            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-          ) : r.released ? (
-            <>
-              <EyeOff className="mr-1.5 h-3.5 w-3.5" /> Bloquear
-            </>
-          ) : (
-            <>
-              <Eye className="mr-1.5 h-3.5 w-3.5" /> Liberar
-            </>
+                <RefreshCw className="h-4 w-4" /> Atualizar segurança
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold text-muted-foreground">
+                {r.expiresAt
+                  ? `Vale até ${new Date(r.expiresAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+                  : "Sem validade"}
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => setExpiry(null)} className="py-2">
+                Sem validade
+              </DropdownMenuItem>
+              {[1, 6, 12, 24, 48].map((h) => (
+                <DropdownMenuItem key={h} onClick={() => setExpiry(h)} className="py-2">
+                  Vale por {h}h
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          {finished && (
+            <DropdownMenuItem
+              onClick={() => archive.mutate({ id: r.id, archived: true })}
+              className="gap-2.5 py-2 font-semibold"
+            >
+              <Archive className="h-4 w-4" /> Arquivar rota
+            </DropdownMenuItem>
           )}
-        </Button>
-        {finished && (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-8 rounded-md border border-primary/40 bg-primary/10 px-2.5 text-[11px] text-primary hover:bg-primary/20"
-            onClick={() => archive.mutate({ id: r.id, archived: true })}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={() => {
+              if (confirm("Excluir esta rota?")) remove.mutate(r.id);
+            }}
+            className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
           >
-            <Archive className="mr-1.5 h-3.5 w-3.5" /> Arquivar
-          </Button>
-        )}
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-          onClick={() => openEdit(r.id)}
-        >
-          Editar
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 rounded-full border border-border/60 bg-secondary/50 px-2.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-          onClick={() => setExpanded(open ? null : r.id)}
-        >
-          {open ? "Ocultar" : "Ver entregas"}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 w-8 rounded-full border border-border/60 bg-secondary/50 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
-          onClick={() => {
-            if (confirm("Excluir esta rota?")) remove.mutate(r.id);
-          }}
-          aria-label="Excluir rota"
-        >
-          <Trash2 className="h-4 w-4 text-destructive" />
-        </Button>
-      </div>
+            <Trash2 className="h-4 w-4" /> Excluir rota
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   };
 
   const todayIso = today();
+  const dayRoutes = activeRoutes.filter(
+    (r) => r.routeDate === day || (day === todayIso && r.routeDate < todayIso && r.status !== "completed"),
+  );
   const allStops = activeRoutes.flatMap((r) => r.stops);
   const stats = [
     { label: "Rotas de hoje", value: activeRoutes.filter((r) => r.routeDate === todayIso).length, icon: CalendarDays },
@@ -402,75 +364,88 @@ export function RoutesTab() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Rotas de Entrega
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Monte, libere e acompanhe as rotas dos entregadores.
-          </p>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-          <DelivererManager deliverers={deliverers} />
-          <Button onClick={openNew} className="h-11 w-full rounded-full px-7 font-bold sm:w-auto">
-            <Plus className="mr-2 h-4 w-4" /> Nova rota
-          </Button>
-        </div>
-      </section>
+      {(() => {
+        const d = new Date(`${day}T12:00:00`);
+        const shift = (n: number) => {
+          const x = new Date(`${day}T12:00:00`);
+          x.setDate(x.getDate() + n);
+          setDay(
+            `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`,
+          );
+          setExpanded(null);
+        };
+        const label =
+          (day === todayIso ? "Hoje, " : d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") + ", ") +
+          d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+        return (
+          <section className="flex flex-wrap items-center gap-2.5">
+            <h1 className="mr-auto font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Rotas</h1>
+            <div className="order-last flex h-[38px] w-full items-center justify-between gap-1 rounded-[10px] border border-border bg-card px-1.5 sm:order-none sm:w-auto">
+              <button
+                type="button"
+                onClick={() => shift(-1)}
+                aria-label="Dia anterior"
+                className="grid h-7 w-7 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setDay(todayIso)}
+                title="Voltar para hoje"
+                className="min-w-[96px] px-1 text-center text-sm font-bold capitalize text-foreground"
+              >
+                {label}
+              </button>
+              <button
+                type="button"
+                onClick={() => shift(1)}
+                aria-label="Próximo dia"
+                className="grid h-7 w-7 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <DelivererManager deliverers={deliverers} />
+            <Button onClick={openNew} className="h-[38px] rounded-[10px] px-4 font-bold">
+              <Plus className="mr-1.5 h-4 w-4" /> Nova rota
+            </Button>
+          </section>
+        );
+      })()}
 
       {(() => {
-        const todays = activeRoutes.filter((r) => r.routeDate === todayIso);
-        const base = todays.length ? todays : activeRoutes.filter((r) => r.status !== "completed");
-        const st = base.flatMap((r) => r.stops);
+        const st = dayRoutes.flatMap((r) => r.stops);
         const doneN = st.filter((x) => x.done).length;
         const pct = st.length ? Math.round((doneN / st.length) * 100) : 0;
         const toReceive = st.filter((x) => !x.done).reduce((acc, x) => acc + x.amount, 0);
+        const cells = [
+          { label: "Rotas", value: String(dayRoutes.length) },
+          { label: "Entregas", value: `${doneN} de ${st.length}` },
+          { label: "A receber", value: brl(toReceive) },
+        ];
         return (
-          <section className="relative overflow-hidden rounded-[24px] brand-gradient shadow-none p-6 text-primary-foreground sm:p-7">
-            <div
-              className="pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-40"
-              style={{
-                backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
-                backgroundSize: "14px 14px",
-                maskImage: "linear-gradient(to left, black, transparent)",
-              }}
-            />
-            <div className="relative grid gap-6 sm:grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr_1.4fr] md:items-center">
-              <div>
-                <div className="flex items-center gap-3">
-                  <CalendarDays className="h-7 w-7" />
-                  <span className="font-display text-3xl font-bold">Hoje</span>
-                </div>
-                <p className="mt-1 text-sm opacity-85">Resumo das rotas de entrega</p>
+          <section className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card md:grid-cols-4">
+            {cells.map((x, i) => (
+              <div
+                key={x.label}
+                className={cn(
+                  "px-4 py-3.5 sm:px-[18px]",
+                  i % 2 === 1 && "border-l border-border",
+                  i >= 2 && "border-t border-border md:border-t-0",
+                  i === 2 && "md:border-l",
+                )}
+              >
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">{x.label}</p>
+                <p className="num truncate text-lg font-extrabold text-foreground sm:text-xl">{x.value}</p>
               </div>
-              <div className="flex items-center gap-3">
-                <Truck className="h-7 w-7 opacity-90" />
-                <div>
-                  <p className="num font-display text-3xl font-bold">{base.length}</p>
-                  <p className="text-sm opacity-85">rotas</p>
-                </div>
+            ))}
+            <div className="border-l border-t border-border px-4 py-3.5 sm:px-[18px] md:border-t-0">
+              <p className="mb-1 text-xs font-semibold text-muted-foreground">Concluído</p>
+              <p className="num text-lg font-extrabold text-foreground sm:text-xl">{pct}%</p>
+              <div className="mt-2 h-[5px] overflow-hidden rounded-full bg-white/[0.07]">
+                <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
               </div>
-              <div className="flex items-center gap-3">
-                <Package className="h-7 w-7 opacity-90" />
-                <div>
-                  <p className="num font-display text-3xl font-bold">{st.length}</p>
-                  <p className="text-sm opacity-85">entregas</p>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm opacity-85">A receber</p>
-                <p className="num font-display text-3xl font-bold">{brl(toReceive)}</p>
-              </div>
-            </div>
-            <div className="relative mt-6 flex items-center gap-4">
-              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-primary-foreground/20">
-                <div
-                  className="h-full rounded-full bg-primary-foreground/80 transition-all"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              <span className="num text-sm font-semibold">{pct}% concluído</span>
             </div>
           </section>
         );
@@ -772,159 +747,167 @@ export function RoutesTab() {
 
       {isLoading ? (
         <div className="grid min-h-[30vh] place-items-center text-sm text-muted-foreground">Carregando rotas…</div>
-      ) : activeRoutes.length === 0 && archivedRoutes.length === 0 ? (
-        <div className="glass-surface rounded-[24px] p-10 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Truck className="h-7 w-7" />
-          </span>
-          <p className="mt-3 font-display text-foreground">Nenhuma rota criada</p>
-          <p className="mt-1 text-sm text-muted-foreground">Crie a primeira rota e libere para o entregador.</p>
+      ) : dayRoutes.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
+          <p className="text-sm text-muted-foreground">Nenhuma rota neste dia.</p>
+          <button type="button" onClick={openNew} className="mt-2 text-[13px] font-bold text-[#4db3ff]">
+            Criar uma rota
+          </button>
         </div>
       ) : (
-        <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-foreground">
-            Entregadores e rotas ({activeRoutes.length})
-          </h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {activeRoutes.map((r) => {
-              const total = r.stops.filter((x) => !x.done).reduce((acc, x) => acc + x.amount, 0);
-              const doneN = r.stops.filter((x) => x.done).length;
-              const pct = r.stops.length ? Math.round((doneN / r.stops.length) * 100) : 0;
-              const open = expanded === r.id;
-              const finished = r.status === "completed";
-              const phone = deliverers.find((d) => d.id === (r as any).delivererId)?.phone;
-              return (
-                <div
-                  key={r.id}
-                  className={cn(
-                    "glass-surface flex flex-col gap-4 rounded-[24px] p-5",
-                    open && "md:col-span-2 xl:col-span-3",
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary font-display text-base font-bold text-foreground">
-                        {initialsOf(r.delivererName)}
-                        {r.released && !finished && (
-                          <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-card bg-success" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-display text-lg font-bold text-foreground">
-                          {r.delivererName ?? "Sem entregador"}
-                        </p>
-                        <p className="num truncate text-sm text-muted-foreground">
-                          {phone ?? new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/60 px-3 py-1 text-xs font-semibold text-foreground">
-                      <span
-                        className={cn(
-                          "h-2 w-2 rounded-full",
-                          finished ? "bg-primary" : r.released ? "bg-success" : "bg-warning",
-                        )}
-                      />
-                      {finished ? "Concluída" : r.released ? "Em rota" : "Montando"}
-                    </span>
-                  </div>
+        <section className="space-y-3">
+          {dayRoutes.map((r) => {
+            const toReceive = r.stops.filter((x) => !x.done).reduce((acc, x) => acc + x.amount, 0);
+            const doneN = r.stops.filter((x) => x.done).length;
+            const pct = r.stops.length ? Math.round((doneN / r.stops.length) * 100) : 0;
+            const open = expanded === r.id;
+            const finished = r.status === "completed";
+            const status = finished
+              ? { label: "Concluída", color: "#4db3ff" }
+              : r.released
+                ? { label: "Em rota", color: "#b38bff" }
+                : { label: "Montando", color: "#f5b544" };
+            const late = r.routeDate !== day;
+            return (
+              <div key={r.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_120px_auto] md:gap-4">
                   <button
                     type="button"
                     onClick={() => setExpanded(open ? null : r.id)}
-                    className="flex items-center gap-3 rounded-2xl bg-secondary/40 p-3 text-left transition hover:bg-secondary/70"
+                    className="flex min-w-0 items-center gap-3 text-left"
                   >
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/15 text-primary">
-                      <MapPin className="h-5 w-5" />
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
+                      {initialsOf(r.delivererName)}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs text-muted-foreground">
-                        Rota atual · {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold text-foreground">{r.name}</span>
+                      <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                        <span className="truncate">{r.delivererName ?? "Sem entregador"}</span>·
+                        <span
+                          className="inline-flex shrink-0 items-center gap-1.5 font-bold"
+                          style={{ color: status.color }}
+                        >
+                          <span className="h-[7px] w-[7px] rounded-full" style={{ backgroundColor: status.color }} />
+                          {status.label}
+                        </span>
+                        {late && (
+                          <span className="shrink-0">
+                            ·{" "}
+                            {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR", {
+                              day: "2-digit",
+                              month: "2-digit",
+                            })}
+                          </span>
+                        )}
                       </span>
-                      <span className="block truncate font-semibold text-foreground">{r.name}</span>
                     </span>
-                    <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition", open && "rotate-90")} />
                   </button>
-                  <div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold text-foreground">
-                        {doneN} de {r.stops.length} entregues
-                      </span>
-                      <span className="num text-muted-foreground">{pct}%</span>
+                  <div className="col-span-2 row-start-2 flex flex-col gap-1.5 md:col-span-1 md:row-start-auto">
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      {doneN} de {r.stops.length} entregues
+                    </span>
+                    <div className="h-[5px] overflow-hidden rounded-full bg-white/[0.07]">
+                      <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-                    </div>
-                    <p className="num mt-2 text-xs text-muted-foreground">A receber {brl(total)}</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      variant="outline"
-                      className="h-11 rounded-xl border-border"
+                  <div className="hidden text-right md:block">
+                    <span className="block text-xs text-muted-foreground">A receber</span>
+                    <b className="num block text-[15px] text-foreground">{brl(toReceive)}</b>
+                  </div>
+                  <div className="col-start-2 row-start-1 flex items-center gap-1.5 md:col-start-auto md:row-start-auto">
+                    <button
+                      type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(buildRouteLink(r));
                         toast.success("Link da rota copiado!");
                       }}
+                      className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-border bg-[#1b2129] px-2.5 text-[13px] font-semibold text-[#e6eaee] transition hover:bg-accent"
                     >
-                      <Link2 className="mr-2 h-4 w-4" /> Copiar link
-                    </Button>
-                    <Button className="h-11 rounded-xl font-bold" onClick={() => setExpanded(open ? null : r.id)}>
-                      <Send className="mr-2 h-4 w-4" /> {open ? "Fechar rota" : "Abrir rota"}
-                    </Button>
+                      <Link2 className="h-4 w-4" />
+                      <span className="hidden sm:inline">Copiar link</span>
+                      <span className="sm:hidden">Link</span>
+                    </button>
+                    {routeMenu(r, open)}
                   </div>
-                  <div className="border-t border-border/50 pt-3">{routeActions(r, open)}</div>
-                  {open && (
-                    <div className="space-y-3">
-                      {r.stops.map((x, i) => (
-                        <StopCard
-                          key={x.id}
-                          index={i}
-                          clientName={x.clientName}
-                          whatsapp={x.whatsapp}
-                          address={x.address}
-                          amount={x.amount}
-                          paymentMethod={x.paymentMethod}
-                          done={x.done}
-                          onToggleDone={() => stopDone.mutate({ id: x.id, done: !x.done })}
-                        />
-                      ))}
-                    </div>
-                  )}
                 </div>
-              );
-            })}
-            <button
-              type="button"
-              onClick={openNew}
-              className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-[24px] border-2 border-dashed border-border/70 p-6 text-center transition hover:border-primary/60"
-            >
-              <Truck className="h-14 w-14 text-muted-foreground" />
-              <p className="font-display text-lg font-bold text-foreground">
-                {activeRoutes.length ? "Nova rota" : "Nenhuma rota hoje"}
-              </p>
-              <p className="max-w-xs text-sm text-muted-foreground">
-                Crie uma nova rota para um entregador e comece a distribuir as entregas.
-              </p>
-              <span className="mt-2 inline-flex items-center gap-2 rounded-xl border border-dashed border-primary/60 px-6 py-2.5 text-sm font-semibold text-primary">
-                <Plus className="h-4 w-4" /> Criar nova rota
-              </span>
-            </button>
-          </div>
+                {open ? (
+                  <ul className="border-t border-border/60">
+                    {r.stops.map((x, i) => (
+                      <li
+                        key={x.id}
+                        className="flex items-center gap-3 border-t border-border/60 py-2.5 pl-4 pr-4 first:border-t-0 sm:pl-5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => stopDone.mutate({ id: x.id, done: !x.done })}
+                          aria-label={x.done ? "Marcar como não entregue" : "Marcar como entregue"}
+                          className={cn(
+                            "grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 transition",
+                            x.done
+                              ? "border-success bg-success text-[#06210f]"
+                              : "border-white/20 hover:border-success",
+                          )}
+                        >
+                          {x.done && <Check className="h-3 w-3" strokeWidth={3} />}
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={cn(
+                              "truncate text-sm font-bold",
+                              x.done ? "text-muted-foreground line-through" : "text-foreground",
+                            )}
+                          >
+                            <span className="mr-1.5 text-xs font-bold text-muted-foreground/70">{i + 1}</span>
+                            {x.clientName || "Sem nome"}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">{x.address || "Sem endereço"}</p>
+                        </div>
+                        {x.paymentMethod && (
+                          <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold text-[#c6ccd2] sm:inline">
+                            {PAYMENT_LABELS[x.paymentMethod as PaymentMethod] ?? x.paymentMethod}
+                          </span>
+                        )}
+                        <span className="num shrink-0 whitespace-nowrap text-sm font-bold text-foreground">
+                          {x.amount ? brl(x.amount) : "—"}
+                        </span>
+                      </li>
+                    ))}
+                    <li className="border-t border-border/60">
+                      <button
+                        type="button"
+                        onClick={() => setExpanded(null)}
+                        className="w-full py-2.5 text-[13px] font-bold text-[#4db3ff]"
+                      >
+                        Ocultar entregas
+                      </button>
+                    </li>
+                  </ul>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded(r.id)}
+                    className="w-full border-t border-border/60 py-2.5 text-[13px] font-bold text-[#4db3ff]"
+                  >
+                    Ver as {r.stops.length} entregas
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </section>
       )}
 
       {archivedRoutes.length > 0 && (
-        <div className="glass-surface overflow-hidden rounded-[24px]">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
-            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-accent/40"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-accent/40"
           >
-            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+            <span className="inline-flex items-center gap-2 text-[13px] font-bold text-muted-foreground">
               <Archive className="h-3.5 w-3.5" /> Arquivadas ({archivedRoutes.length})
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-secondary/50 px-3 py-1 text-[11px] text-muted-foreground">
-              {showArchived ? "Ocultar" : "Mostrar"}
-            </span>
+            <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition", showArchived && "rotate-90")} />
           </button>
           {showArchived && (
             <div className="space-y-2 border-t border-border/50 p-4">
@@ -1063,11 +1046,11 @@ function DelivererManager({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1.5 rounded-md border border-border bg-input text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground"
+          variant="outline"
+          className="h-[38px] gap-1.5 rounded-[10px] border-border bg-[#1b2129] px-3 font-semibold text-[#e6eaee] hover:bg-accent sm:px-3.5"
+          aria-label="Entregadores"
         >
-          <UserCog className="h-3.5 w-3.5" /> Gestão de Entregadores
+          <UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Entregadores</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="admin-shell-content flex max-h-[92svh] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-2xl">
