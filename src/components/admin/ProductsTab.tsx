@@ -205,9 +205,9 @@ const situationOf = (p: Product): ProductSituation =>
 function situationTag(p: Product): { label: string; color: string } {
   const s = situationOf(p);
   if (s === "hidden") return { label: p.stock === "preorder" ? "Oculto · encomenda" : "Oculto", color: "#6f7780" };
-  if (s === "soldout") return { label: isSoldOut(p) ? "Esgotado" : "Indisponível", color: "#f5b544" };
-  if (p.stock === "preorder") return { label: "Encomenda", color: "#4db3ff" };
-  return { label: hasStockControl(p) ? `À venda · ${stockLabel(p, true)}` : "À venda", color: "#3ccf7a" };
+  if (s === "soldout") return { label: isSoldOut(p) ? "Esgotado" : "Indisponível", color: "#f7bd5a" };
+  if (p.stock === "preorder") return { label: "Encomenda", color: "#6db5f7" };
+  return { label: hasStockControl(p) ? `À venda · ${stockLabel(p, true)}` : "À venda", color: "#4ade9c" };
 }
 
 /* ---------- Estoque: caixas fechadas + ampolas soltas ---------- */
@@ -432,7 +432,55 @@ function StockEditor({
   );
 }
 
-/** Etiqueta do estoque na lista; clicando abre o editor num balão. */
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Cor do ponto do estoque: verde em estoque, amarelo pouco, vermelho esgotado, azul encomenda, cinza sem controle. */
+function stockColor(p: Product) {
+  if (isSoldOut(p)) return "#ff8585";
+  if (p.stock === "preorder") return "#6db5f7";
+  if (!hasStockControl(p)) return "#6f7780";
+  return (p.closedBoxes ?? 0) <= 1 ? "#f7bd5a" : "#4ade9c";
+}
+
+/** "12 caixas"; ao passar o mouse na linha (ou tocar, no celular) mostra o total em ampolas. */
+function StockText({ p, flipped }: { p: Product; flipped?: boolean }) {
+  if (isSoldOut(p)) return <span>Esgotado</span>;
+  if (p.stock === "preorder") return <span>Encomenda</span>;
+  if (!hasStockControl(p)) return <span>Lançar</span>;
+  const boxes = p.closedBoxes ?? 0;
+  const loose = p.looseAmpoules ?? 0;
+  const main = boxes > 0 ? plural(boxes, "caixa", "caixas") : plural(loose, "ampola", "ampolas");
+  const perBox = p.unitsPerBox ?? 0;
+  if (boxes <= 0 || !perBox) return <span>{main}</span>;
+  const total = plural(boxes * perBox + loose, "ampola", "ampolas");
+  if (flipped != null) return <span>{flipped ? total : main}</span>;
+  return (
+    <span className="inline-grid text-right">
+      <span className="transition-opacity [grid-area:1/1] group-hover/row:opacity-0">{main}</span>
+      <span className="opacity-0 transition-opacity [grid-area:1/1] group-hover/row:opacity-100">{total}</span>
+    </span>
+  );
+}
+
+/** Celular: "12 caixas ●" na linha do preço; o toque alterna para ampolas. */
+function StockInline({ p }: { p: Product }) {
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        setFlipped((v) => !v);
+      }}
+      className="num inline-flex items-center gap-1.5 whitespace-nowrap"
+    >
+      <StockText p={p} flipped={flipped} />
+      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stockColor(p) }} />
+    </button>
+  );
+}
+
+/** Estoque na lista; clicando abre o editor num balão. */
 function StockPopover({ p }: { p: Product }) {
   const [open, setOpen] = useState(false);
   return (
@@ -442,16 +490,15 @@ function StockPopover({ p }: { p: Product }) {
           type="button"
           onClick={(e) => e.stopPropagation()}
           title="Ver e ajustar o estoque"
-          className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md text-xs font-bold transition hover:opacity-80"
-          style={{ color: situationTag(p).color }}
+          className="group/stock num inline-flex max-w-full items-center justify-end gap-2 whitespace-nowrap rounded-md text-sm font-bold text-foreground"
         >
-          <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ backgroundColor: situationTag(p).color }} />
-          <span className="truncate">{situationTag(p).label}</span>
+          <StockText p={p} />
+          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stockColor(p) }} />
         </button>
       </PopoverTrigger>
       <PopoverContent
-        align="start"
-        className="w-80 rounded-xl border-border bg-popover p-4"
+        align="end"
+        className="w-80 max-w-[calc(100vw-2rem)] rounded-xl border-border bg-popover p-4"
         onClick={(e) => e.stopPropagation()}
       >
         <p className="mb-3 truncate text-sm font-bold text-foreground">{p.name}</p>
@@ -475,11 +522,13 @@ function ProductRow({
   const profit = productProfit({ ...p, price: sale });
   const pct = sale > 0 ? Math.round((profit / sale) * 100) : 0;
   const noPrice = !(sale > 0);
+  const tag = situationTag(p);
+  const [stockOpen, setStockOpen] = useState(false);
   const extra = [p.brand, p.ampoulePrice ? `ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : ""]
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="flex items-center gap-3 border-t border-border/60 px-3 py-3 first:border-t-0 hover:bg-secondary/30 sm:gap-3.5 sm:px-4">
+    <div className="group/row flex items-center gap-3 border-t border-[#222931] px-4 py-3 transition first:border-t-0 hover:bg-white/[0.025] sm:gap-4">
       <button type="button" onClick={() => onEdit(p)} className="shrink-0" aria-label={`Editar ${p.name}`}>
         {p.image ? (
           <img
@@ -487,10 +536,10 @@ function ProductRow({
             alt=""
             loading="lazy"
             decoding="async"
-            className="h-10 w-10 rounded-[10px] bg-white object-contain p-0.5"
+            className="h-12 w-12 rounded-[10px] bg-white object-contain p-0.5"
           />
         ) : (
-          <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-[#1b2129] text-muted-foreground">
+          <span className="grid h-12 w-12 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
             <Package className="h-4 w-4" />
           </span>
         )}
@@ -499,16 +548,26 @@ function ProductRow({
         <button
           type="button"
           onClick={() => onEdit(p)}
-          className="block max-w-full truncate text-left text-sm font-bold text-foreground"
+          className="block max-w-full truncate text-left text-[15px] font-bold text-foreground"
         >
           {p.name}
         </button>
-        <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          <StockPopover p={p} />
-          {extra && <span className="truncate">· {extra}</span>}
+        <p className="truncate text-[13px] text-muted-foreground">
+          {situationOf(p) !== "sale" && !(isSoldOut(p) && p.publicVisible) && (
+            <span className="font-semibold" style={{ color: tag.color }}>
+              {tag.label}
+              {extra && " · "}
+            </span>
+          )}
+          {extra}
+        </p>
+        <div className="num mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] font-bold text-foreground md:hidden">
+          {noPrice ? <span className="text-warning">sem preço</span> : brl(sale)}
+          <span className="text-muted-foreground">·</span>
+          <StockInline p={p} />
         </div>
       </div>
-      <div className="hidden min-w-[110px] text-right md:block">
+      <div className="hidden w-[130px] shrink-0 text-right md:block">
         <div className="text-xs text-muted-foreground">Lucro</div>
         <div className="num whitespace-nowrap text-sm font-bold text-foreground">
           {noPrice ? "—" : brl(profit)}{" "}
@@ -519,20 +578,22 @@ function ProductRow({
           )}
         </div>
       </div>
-      <div className="min-w-[84px] text-right sm:min-w-[110px]">
+      <div className="hidden w-[150px] shrink-0 text-right md:block">
         <div className="text-xs text-muted-foreground">Preço</div>
         {noPrice ? (
           <div className="text-sm font-bold text-warning">sem preço</div>
         ) : (
           <div className="num whitespace-nowrap text-sm font-bold text-foreground">
-            {brl(sale)}
             {sale < p.price && (
-              <span className="ml-1.5 hidden text-xs font-medium text-muted-foreground line-through sm:inline">
-                {brl(p.price)}
-              </span>
+              <span className="mr-1.5 text-xs font-medium text-muted-foreground line-through">{brl(p.price)}</span>
             )}
+            {brl(sale)}
           </div>
         )}
+      </div>
+      <div className="hidden w-[116px] shrink-0 text-right md:block">
+        <div className="text-xs text-muted-foreground">Estoque</div>
+        <StockPopover p={p} />
       </div>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
@@ -548,6 +609,9 @@ function ProductRow({
           <DropdownMenuItem onClick={() => onEdit(p)} className="gap-2.5 py-2 font-semibold">
             <Pencil className="h-4 w-4" /> Editar produto
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setStockOpen(true)} className="gap-2.5 py-2 font-semibold">
+            <PackagePlus className="h-4 w-4" /> Ajustar estoque
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => onDelete(p)}
             className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
@@ -556,6 +620,14 @@ function ProductRow({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <Dialog open={stockOpen} onOpenChange={setStockOpen}>
+        <DialogContent className="max-w-sm rounded-xl border-border bg-popover p-5">
+          <DialogHeader>
+            <DialogTitle className="truncate pr-6 text-left text-base font-extrabold">{p.name}</DialogTitle>
+          </DialogHeader>
+          <StockEditor product={p} onDone={() => setStockOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -589,7 +661,7 @@ function ProductGroups({
         );
         return (
           <section key={name}>
-            <h2 className="mb-2 flex items-baseline gap-2 px-0.5 text-sm font-extrabold text-foreground">
+            <h2 className="mb-2.5 flex items-baseline gap-2 px-0.5 text-base font-extrabold text-foreground">
               {name}
               <span className="num text-xs font-bold text-muted-foreground">{list.length}</span>
             </h2>
@@ -823,18 +895,44 @@ export function ProductsTab() {
   return (
     <div className="space-y-5">
       <div className="flex min-w-0 items-center gap-2.5">
-        <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
           Produtos
         </h1>
-        <span className="num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-bold text-[#c6ccd2]">
+        <span className="num rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
           {products.length}
         </span>
-        <Button onClick={openNew} className="ml-auto h-[38px] shrink-0 rounded-[10px] px-4 font-bold">
+        <Button onClick={openNew} className="ml-auto h-11 shrink-0 rounded-[10px] px-4 font-bold">
           <Plus className="mr-1.5 h-4 w-4" /> Novo produto
         </Button>
       </div>
 
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-foreground">Aviso de poucas unidades</span>
+          <span className="mt-0.5 block text-[13px] text-muted-foreground">
+            Mostra “Só restam 2 caixas” no catálogo e na página do produto
+          </span>
+        </span>
+        <Switch
+          checked={
+            updateSettings.isPending ? !!updateSettings.variables?.showLowStock : (appSettings?.showLowStock ?? true)
+          }
+          disabled={!appSettings || updateSettings.isPending}
+          onCheckedChange={toggleLowStock}
+          aria-label="Aviso de poucas unidades no catálogo"
+        />
+      </label>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Buscar produto ou marca"
+          className="h-[46px] rounded-full border-border bg-card pl-11 pr-4 text-sm text-foreground shadow-none"
+        />
+      </div>
+      <div>
         <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
           {situationChips.map((s) => (
             <button
@@ -842,7 +940,7 @@ export function ProductsTab() {
               type="button"
               onClick={() => setFilterSituation(s.id)}
               className={cn(
-                "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-semibold transition",
+                "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-bold transition",
                 filterSituation === s.id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -859,7 +957,7 @@ export function ProductsTab() {
               setFilterBrand("");
             }}
           >
-            <SelectTrigger className="h-8 w-auto shrink-0 gap-1.5 rounded-lg border-border bg-card px-2.5 text-[13px] font-semibold text-[#c6ccd2]">
+            <SelectTrigger className="h-9 w-auto shrink-0 gap-1.5 rounded-full border-border bg-card px-3.5 text-[13px] font-bold text-muted-foreground">
               <span className="whitespace-nowrap">Categoria: {filterCategory || "todas"}</span>
             </SelectTrigger>
             <SelectContent>
@@ -872,33 +970,7 @@ export function ProductsTab() {
             </SelectContent>
           </Select>
         </div>
-        <div className="relative w-full lg:ml-auto lg:w-[230px] lg:shrink-0">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar produto ou marca"
-            className="h-[38px] rounded-[10px] border-border bg-card pl-9 text-sm text-foreground placeholder:text-muted-foreground/50"
-          />
-        </div>
       </div>
-
-      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-foreground">Aviso de poucas unidades</span>
-          <span className="mt-0.5 block text-xs text-muted-foreground">
-            Mostra “Só restam 2 caixas” no catálogo e na página do produto
-          </span>
-        </span>
-        <Switch
-          checked={
-            updateSettings.isPending ? !!updateSettings.variables?.showLowStock : (appSettings?.showLowStock ?? true)
-          }
-          disabled={!appSettings || updateSettings.isPending}
-          onCheckedChange={toggleLowStock}
-          aria-label="Aviso de poucas unidades no catálogo"
-        />
-      </label>
 
       {shown.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-10">
@@ -910,30 +982,30 @@ export function ProductsTab() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content grid max-h-[94svh] w-[calc(100vw-1rem)] max-w-5xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl border border-border bg-background p-0 shadow-none">
-          {/* Faixa azul com foto e nome */}
-          <DialogHeader className="brand-gradient relative space-y-0 p-5 text-left text-primary-foreground sm:p-7">
-            <DialogTitle className="text-xl font-bold tracking-tight text-primary-foreground sm:text-2xl">
+          {/* Cabeçalho com foto e nome */}
+          <DialogHeader className="relative space-y-0 border-b border-border bg-card p-5 text-left text-foreground sm:p-6">
+            <DialogTitle className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
               {editing ? "Editar produto" : "Novo produto"}
             </DialogTitle>
-            <p className="mt-1 text-xs text-primary-foreground/80 sm:text-sm">
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
               Cadastre as informações do produto para adicioná-lo ao seu catálogo.
             </p>
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
               <PhotoCircle value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <Label className="text-xs font-semibold text-primary-foreground/90">Nome do produto</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">Nome do produto</Label>
                 <Input
                   value={form.name}
                   maxLength={80}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Ex.: Tirzepatida 15mg"
-                  className="h-12 rounded-xl border-primary-foreground/25 bg-primary-foreground/10 text-base font-semibold text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-primary-foreground/40"
+                  className="h-12 rounded-[10px] border-border bg-[#12161b] text-base font-semibold text-foreground"
                 />
                 <Input
                   value={form.image}
                   onChange={(e) => setForm({ ...form, image: e.target.value })}
                   placeholder="ou cole a URL da imagem"
-                  className="h-9 rounded-lg border-primary-foreground/20 bg-primary-foreground/5 text-xs text-primary-foreground placeholder:text-primary-foreground/50"
+                  className="h-9 rounded-[10px] border-border bg-[#12161b] text-xs text-foreground"
                 />
               </div>
             </div>
@@ -1400,7 +1472,7 @@ function PhotoCircle({ value, onChange }: { value: string; onChange: (v: string)
     }
   };
   return (
-    <label className="group relative grid h-24 w-24 shrink-0 cursor-pointer place-items-center self-center overflow-hidden rounded-full border-2 border-primary-foreground/30 bg-background/80 text-foreground transition-colors hover:border-primary-foreground sm:self-auto">
+    <label className="group relative grid h-24 w-24 shrink-0 cursor-pointer place-items-center self-center overflow-hidden rounded-full border-2 border-border bg-[#12161b] text-foreground transition-colors hover:border-primary sm:self-auto">
       {value ? (
         <img src={value} alt="Foto do produto" className="h-full w-full object-cover" />
       ) : (
