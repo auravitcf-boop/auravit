@@ -19,26 +19,29 @@ import { cn } from "@/lib/utils";
 
 /** Cor e ícone de cada status. O nome vem de ORDER_STATUS_LABEL (o mesmo em todo o sistema). */
 const TONE: Record<string, { color: string; icon: typeof Clock }> = {
-  pending: { color: "#f5b800", icon: Hourglass },
-  waiting_client: { color: "#fb923c", icon: Clock },
-  confirmed: { color: "#4c9aff", icon: Check },
-  delivering: { color: "#a78bfa", icon: Bike },
-  dispatched: { color: "#2dd4bf", icon: Truck },
-  delivered: { color: "#36d98b", icon: CheckCircle2 },
-  cancelled: { color: "#ff6464", icon: X },
+  pending: { color: "#f7bd5a", icon: Hourglass },
+  waiting_client: { color: "#f7bd5a", icon: Clock },
+  confirmed: { color: "#6db5f7", icon: Check },
+  delivering: { color: "#bda8ff", icon: Bike },
+  dispatched: { color: "#4fd8c6", icon: Truck },
+  delivered: { color: "#4ade9c", icon: CheckCircle2 },
+  cancelled: { color: "#ff8585", icon: X },
 };
 const tone = (s: string) => TONE[s] ?? TONE.pending;
 const label = (s: string) => ORDER_STATUS_LABEL[s as OrderStatus] ?? s;
 
 /** Status = ponto colorido + nome (padrão do painel). */
-function Badge({ status }: { status: string }) {
+function Badge({ status, plain }: { status: string; plain?: boolean }) {
   const it = tone(status);
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-0.5 py-1 text-[13px] font-bold"
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-bold",
+        plain ? "py-0.5" : "px-0.5 py-1",
+      )}
       style={{ color: it.color }}
     >
-      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: it.color }} />
+      {!plain && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: it.color }} />}
       {label(status)}
     </span>
   );
@@ -135,12 +138,15 @@ export function OrderStatusPicker({
   trackingCode,
   orderLabel,
   className,
+  plain,
 }: {
   orderId: string;
   status: OrderStatus;
   trackingCode?: string;
   orderLabel?: string;
   className?: string;
+  /** Só o nome colorido, sem o ponto (lista de pedidos). */
+  plain?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [askTracking, setAskTracking] = useState(false);
@@ -194,7 +200,7 @@ export function OrderStatusPicker({
               className,
             )}
           >
-            <Badge status={status} />
+            <Badge status={status} plain={plain} />
             {pending && (
               <span className="absolute inset-0 inline-flex items-center justify-center">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-foreground" />
@@ -203,7 +209,7 @@ export function OrderStatusPicker({
           </button>
         </PopoverTrigger>
         <PopoverContent
-          align="end"
+          align={plain ? "start" : "end"}
           onClick={(e) => e.stopPropagation()}
           className="w-64 border-border bg-card p-1.5 text-foreground shadow-xl"
         >
