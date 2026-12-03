@@ -1,6 +1,17 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { CalendarDays, CheckCircle2, Clock, ArrowRight, Hourglass, Sparkles } from "lucide-react";
+import {
+  AlarmClock,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  Hourglass,
+  Package,
+  Route as RouteIcon,
+  ShoppingCart,
+  Sparkles,
+} from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl } from "@/utils/format";
 import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, type Order, type Product } from "@/types";
@@ -17,24 +28,34 @@ function trendPct(cur: number, prev: number) {
 
 /** Cor do ponto de cada situação do pedido (mesmas cores do restante do painel). */
 const STATUS_DOT: Record<string, { label: string; color: string }> = {
-  pending: { label: "Aguardando", color: "#fb923c" },
-  waiting_client: { label: "Aguardando", color: "#fb923c" },
-  confirmed: { label: "Confirmado", color: "#4c9aff" },
-  delivering: { label: "Motoboy", color: "#a78bfa" },
-  delivered: { label: "Entregue", color: "#36d98b" },
-  dispatched: { label: "Despachado", color: "#2dd4bf" },
-  cancelled: { label: "Cancelado", color: "#ff6464" },
+  pending: { label: "Aguardando", color: "#f7bd5a" },
+  waiting_client: { label: "Aguardando", color: "#f7bd5a" },
+  confirmed: { label: "Confirmado", color: "#6db5f7" },
+  delivering: { label: "Motoboy", color: "#bda8ff" },
+  delivered: { label: "Entregue", color: "#4ade9c" },
+  dispatched: { label: "Despachado", color: "#4fd8c6" },
+  cancelled: { label: "Cancelado", color: "#ff8585" },
 };
 
-function StatusDot({ status }: { status: string }) {
+function StatusPill({ status }: { status: string }) {
   const s = STATUS_DOT[status] ?? STATUS_DOT.pending;
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold" style={{ color: s.color }}>
-      <span className="h-[7px] w-[7px] rounded-full" style={{ backgroundColor: s.color }} />
+    <span
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold"
+      style={{ color: s.color, backgroundColor: `${s.color}22` }}
+    >
       {s.label}
     </span>
   );
 }
+
+const initialsOf = (n: string) =>
+  n
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("") || "?";
 
 /** Um dos 4 números da faixa do mês. */
 function MonthNumber({
@@ -51,9 +72,11 @@ function MonthNumber({
   note?: string;
 }) {
   return (
-    <div className="min-w-0 px-4 py-4 sm:px-5">
+    <div className="min-w-0 rounded-xl border border-border bg-card px-4 py-4 sm:px-5">
       <p className="text-xs text-muted-foreground sm:text-[13px]">{label}</p>
-      <p className="num mt-1 truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">{value}</p>
+      <p className="num mt-1.5 truncate text-xl font-extrabold tracking-tight text-foreground sm:text-[26px] sm:leading-8">
+        {value}
+      </p>
       <p className="mt-1 truncate text-xs">
         {note ? (
           <span className="text-muted-foreground">{note}</span>
@@ -125,7 +148,7 @@ function HeatCalendar({ values, firstWeekday }: { values: number[]; firstWeekday
   );
 }
 
-type Alert = { color: string; title: string; desc: string; to: string; action: string };
+type Alert = { color: string; icon: typeof Clock; title: string; desc: string; to: string; action: string };
 
 export function DashboardTab() {
   const navigate = useNavigate();
@@ -197,7 +220,8 @@ export function DashboardTab() {
 
   const alerts = [
     waiting > 0 && {
-      color: "#fb923c",
+      color: "#f7bd5a",
+      icon: ShoppingCart,
       title: `${waiting} ${plural(waiting, "pedido em aberto", "pedidos em aberto")}`,
       desc:
         waiting === 1 && waitingList[0].clientName.trim()
@@ -207,21 +231,24 @@ export function DashboardTab() {
       action: "Abrir",
     },
     onRoute > 0 && {
-      color: "#a78bfa",
+      color: "#bda8ff",
+      icon: RouteIcon,
       title: `${onRoute} ${plural(onRoute, "entrega no motoboy", "entregas no motoboy")}`,
       desc: "Acompanhe na rota do dia",
       to: "/admin/rotas",
       action: "Ver rota",
     },
     followUps > 0 && {
-      color: "#4c9aff",
+      color: "#6db5f7",
+      icon: AlarmClock,
       title: `${followUps} ${plural(followUps, "follow-up para hoje", "follow-ups para hoje")}`,
       desc: "Clientes para entrar em contato",
       to: "/admin/follow-ups",
       action: "Chamar",
     },
     lowStock.length > 0 && {
-      color: "#ff6464",
+      color: "#ff8585",
+      icon: Package,
       title: `${lowStock.length} ${plural(lowStock.length, "produto com estoque baixo", "produtos com estoque baixo")}`,
       desc: lowStock
         .slice(0, 2)
@@ -238,11 +265,11 @@ export function DashboardTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="min-w-0 flex-1 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
           Início
         </h1>
         <Select value={selKey} onValueChange={setSelKey}>
-          <SelectTrigger className="h-[38px] w-auto gap-2 rounded-[10px] border-border bg-card px-3 text-sm font-medium text-foreground">
+          <SelectTrigger className="h-11 w-auto gap-2 rounded-[10px] border-border bg-card px-3.5 text-sm font-bold text-foreground">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
             <SelectValue>{labelOf(selKey)}</SelectValue>
           </SelectTrigger>
@@ -256,12 +283,7 @@ export function DashboardTab() {
         </Select>
       </div>
 
-      <section
-        className={cn(
-          box,
-          "grid grid-cols-2 lg:grid-cols-4 [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+2)]:border-l lg:[&>*:nth-child(n+3)]:border-t-0 [&>*]:border-border",
-        )}
-      >
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MonthNumber
           label="Receita do mês"
           value={brl(revenue)}
@@ -291,7 +313,7 @@ export function DashboardTab() {
         <div className="flex min-w-0 flex-col gap-4">
           <section className={cn(box, "p-4 sm:p-5")}>
             <div className="mb-4 flex items-baseline justify-between gap-3">
-              <h2 className="text-[15px] font-bold text-foreground">Vendas por dia</h2>
+              <h2 className="text-base font-extrabold text-foreground">Vendas por dia</h2>
               <span className="text-xs text-muted-foreground">{monthName}</span>
             </div>
             <HeatCalendar values={revDaily} firstWeekday={new Date(y, m, 1).getDay()} />
@@ -299,7 +321,7 @@ export function DashboardTab() {
 
           <section className={box}>
             <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
-              <h2 className="text-[15px] font-bold text-foreground">Últimos pedidos</h2>
+              <h2 className="text-base font-extrabold text-foreground">Últimos pedidos</h2>
               <Link to="/admin/pedidos" className="text-[13px] font-bold text-primary hover:underline">
                 Ver todos
               </Link>
@@ -315,19 +337,26 @@ export function DashboardTab() {
                       onClick={() => navigate({ to: "/admin/pedidos/$orderId", params: { orderId: o.id } })}
                       className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-accent/40 sm:px-5"
                     >
+                      <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#15304a] text-sm font-extrabold text-[#6db5f7]">
+                        {initialsOf(o.clientName)}
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-foreground">
+                        <span className="block truncate text-sm font-bold text-foreground">
                           {o.clientName.trim()
                             ? o.clientName.split(/\s+/).slice(0, 3).join(" ")
                             : `#${o.id.slice(0, 8).toUpperCase()}`}
                         </span>
-                        <span className="num flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <span className="num block text-xs text-muted-foreground">
                           {new Date(o.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}{" "}
-                          {new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} ·
-                          <StatusDot status={o.status} />
+                          {new Date(o.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                         </span>
                       </span>
-                      <span className="num shrink-0 text-sm font-bold text-foreground">{brl(o.total)}</span>
+                      <span className="flex shrink-0 flex-col-reverse items-end gap-1 sm:flex-row sm:items-center sm:gap-5">
+                        <StatusPill status={o.status} />
+                        <span className="num text-sm font-extrabold text-foreground sm:min-w-[96px] sm:text-right">
+                          {brl(o.total)}
+                        </span>
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -337,7 +366,7 @@ export function DashboardTab() {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <section className={box}>
-            <h2 className="px-4 pb-2 pt-4 text-[15px] font-bold text-foreground sm:px-5">Precisa da sua atenção</h2>
+            <h2 className="px-4 pb-2 pt-4 text-base font-extrabold text-foreground sm:px-5">Precisa da sua atenção</h2>
             {alerts.length === 0 ? (
               <div className="flex items-center gap-3 px-4 pb-5 pt-2 sm:px-5">
                 <Sparkles className="h-5 w-5 shrink-0 text-success" />
@@ -354,12 +383,19 @@ export function DashboardTab() {
                       to={a.to as any}
                       className="flex items-center gap-3 px-4 py-3 transition hover:bg-accent/40 sm:px-5"
                     >
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: a.color }} />
+                      <span
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px]"
+                        style={{ color: a.color, backgroundColor: `${a.color}22` }}
+                      >
+                        <a.icon className="h-[18px] w-[18px]" />
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-foreground">{a.title}</span>
                         <span className="block truncate text-xs text-muted-foreground">{a.desc}</span>
                       </span>
-                      <span className="shrink-0 text-[13px] font-bold text-primary">{a.action}</span>
+                      <span className="inline-flex h-9 shrink-0 items-center rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground">
+                        {a.action}
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -388,29 +424,29 @@ export function StatusBadge({ status, className }: { status: string; className?:
       label: "Aguardando",
       tone: "warn",
       icon: Clock,
-      color: "#fb923c",
-      bg: "#fb923c/10",
-      border: "#fb923c/20",
+      color: "#f7bd5a",
+      bg: "#f7bd5a/10",
+      border: "#f7bd5a/20",
     },
-    confirmed: { label: "Confirmado", tone: "brand", color: "#4c9aff", bg: "#4c9aff/10", border: "#4c9aff/20" },
-    delivering: { label: "Motoboy", tone: "violet", color: "#a78bfa", bg: "#a78bfa/10", border: "#a78bfa/20" },
+    confirmed: { label: "Confirmado", tone: "brand", color: "#6db5f7", bg: "#6db5f7/10", border: "#6db5f7/20" },
+    delivering: { label: "Motoboy", tone: "violet", color: "#bda8ff", bg: "#bda8ff/10", border: "#bda8ff/20" },
     delivered: {
       label: "Entregue",
       tone: "success",
       icon: CheckCircle2,
-      color: "#36d98b",
-      bg: "#36d98b/10",
-      border: "#36d98b/20",
+      color: "#4ade9c",
+      bg: "#4ade9c/10",
+      border: "#4ade9c/20",
     },
     dispatched: {
       label: "Despachado",
       tone: "success",
       icon: CheckCircle2,
-      color: "#2dd4bf",
-      bg: "#2dd4bf/10",
-      border: "#2dd4bf/20",
+      color: "#4fd8c6",
+      bg: "#4fd8c6/10",
+      border: "#4fd8c6/20",
     },
-    cancelled: { label: "Cancelado", tone: "danger", color: "#ff6464", bg: "#ff6464/10", border: "#ff6464/20" },
+    cancelled: { label: "Cancelado", tone: "danger", color: "#ff8585", bg: "#ff8585/10", border: "#ff8585/20" },
   };
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
@@ -431,7 +467,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   );
 }
 
-type RankRow = { key: string; name: string; qty: number; boxes: number; ampoules: number };
+type RankRow = { key: string; name: string; image?: string; qty: number; boxes: number; ampoules: number };
 
 /** Unidades vendidas por produto nos pedidos do mês (sem os cancelados). */
 function rankProducts(orders: Order[], products: Product[]): RankRow[] {
@@ -445,6 +481,7 @@ function rankProducts(orders: Order[], products: Product[]): RankRow[] {
       const key = it.productId || it.name;
       const row = rows.get(key) ?? {
         key,
+        image: p?.image || it.productImage || undefined,
         name: p?.name ?? it.name.replace(/\s*·\s*(Caixa|Ampola)$/i, ""),
         qty: 0,
         boxes: 0,
@@ -472,7 +509,7 @@ function MonthRanking({ orders, products, monthName }: { orders: Order[]; produc
     <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[15px] font-bold text-foreground">Mais vendidos</h2>
+          <h2 className="text-base font-extrabold text-foreground">Mais vendidos</h2>
           <p className="text-xs text-muted-foreground">Unidades em {monthName}</p>
         </div>
         {rows.length > 5 && (
@@ -492,13 +529,25 @@ function MonthRanking({ orders, products, monthName }: { orders: Order[]; produc
           {shown.map((r, i) => (
             <li
               key={r.key}
-              className="grid grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] px-2 py-2 transition hover:bg-secondary/30"
+              className="grid grid-cols-[26px_40px_minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] px-1 py-2 transition hover:bg-secondary/30"
             >
               <span className={cn("num text-center text-sm font-bold text-muted-foreground", RANK_COLORS[i])}>
                 {i + 1}º
               </span>
+              {r.image ? (
+                <img
+                  src={r.image}
+                  alt=""
+                  loading="lazy"
+                  className="h-10 w-10 rounded-[10px] bg-white object-contain p-0.5"
+                />
+              ) : (
+                <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
+                  <Package className="h-4 w-4" />
+                </span>
+              )}
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-foreground">{r.name}</span>
+                <span className="block truncate text-sm font-bold text-foreground">{r.name}</span>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-secondary/60">
                   <span className="block h-full rounded-full bg-primary" style={{ width: `${(r.qty / max) * 100}%` }} />
                 </span>
