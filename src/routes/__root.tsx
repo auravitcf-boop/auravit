@@ -9,15 +9,17 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { errorCode, sendClientError } from "../lib/client-error-beacon";
+import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { AlertProvider } from "@/components/ui/AlertProvider";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartCount } from "@/hooks/useCart";
 
 /** Fonte Manrope (Google). Carregada sem bloquear a primeira pintura da tela. */
 const FONT_CSS_URL = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
@@ -33,21 +35,31 @@ const ADMIN_THEME_SCRIPT = `(function(){try{if(location.pathname.indexOf('/admin
 
 const SESSION_HINT_SCRIPT = `(function(){try{var d=document.documentElement;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k)){d.setAttribute('data-session','1');break;}}var s=document.createElement('style');s.textContent='html[data-session] .ssr-auth>*{visibility:hidden}';document.head.appendChild(s);}catch(e){}})();`;
 
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
+
 function NotFoundComponent() {
+  const cartCount = useCartCount();
+  const [isCartOpen, setIsCartOpen] = useState(false);
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="bg-card max-w-md rounded-2xl border border-border p-10 text-center shadow-lg">
-        <h1 className="font-display text-6xl font-bold text-foreground tracking-tight">404</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Não encontramos a página que você procurava.</p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-95 shadow-md shadow-primary/20"
-          >
-            Voltar ao início
-          </Link>
-        </div>
-      </div>
+    <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
+      <main className="grid flex-1 place-content-center justify-items-center px-5 py-16 text-center">
+        <p className="text-[64px] font-extrabold leading-tight tracking-tight text-primary">404</p>
+        <h1 className="text-[22px] font-extrabold text-foreground">Não encontramos esta página</h1>
+        <p className="mb-5 mt-2 text-sm text-muted-foreground">Confira o endereço ou volte para a loja.</p>
+        <Link
+          to="/"
+          className="inline-flex h-[46px] items-center justify-center rounded-[10px] bg-primary px-5 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
+        >
+          Voltar à loja
+        </Link>
+      </main>
+      <SiteFooter />
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
