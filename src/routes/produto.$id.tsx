@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
+import { Check, ChevronLeft, MessageCircle, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
 import { useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
@@ -8,6 +8,7 @@ const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m)
 import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockRoom, type Product } from "@/types";
+import { regularListPrice } from "@/components/catalog/ProductCard";
 import { brl, waLink } from "@/utils/format";
 import { useProducts } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
@@ -142,6 +143,9 @@ function ProductPage() {
   const unitPrice = effectivePrice(product.ampoulePrice, product.ampoulePromoPrice);
   const activePrice = variant === "unit" && withAmpoule ? unitPrice : boxPrice;
 
+  const listPrice = regularListPrice(product, variant);
+  const perAmpoule = withAmpoule && product.unitsPerBox ? boxPrice / product.unitsPerBox : 0;
+
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant);
   const add = () => {
@@ -213,21 +217,23 @@ function ProductPage() {
 
   return shell(
     <>
-      <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 md:pb-16">
-        <nav className="flex items-center gap-1.5 py-5 text-[13px] font-semibold text-muted-foreground">
-          <Link to="/" className="inline-flex items-center gap-1 transition hover:text-foreground">
-            <ChevronLeft className="h-4 w-4" /> Loja
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <nav className="flex flex-wrap items-center gap-1.5 py-5 text-[13px] font-semibold text-muted-foreground">
+          <Link to="/" className="transition hover:text-foreground">
+            Início
           </Link>
           {product.category && (
             <>
               <span>/</span>
-              <span className="text-foreground/80">{product.category}</span>
+              <span>{product.category}</span>
             </>
           )}
+          <span>/</span>
+          <b className="text-foreground">{product.name}</b>
         </nav>
 
-        <div className="grid gap-6 md:grid-cols-2 md:gap-12">
-          <div className="relative flex aspect-[4/3] items-center justify-center rounded-xl border border-border bg-card p-6 sm:aspect-square sm:p-10">
+        <div className="grid items-start gap-5 md:grid-cols-2 md:gap-8">
+          <div className="relative flex h-[260px] items-center justify-center rounded-[18px] border border-border bg-card p-6 sm:h-[460px] sm:p-10">
             <img
               src={product.image}
               alt={product.name}
@@ -243,60 +249,74 @@ function ProductPage() {
           </div>
 
           <div className="flex flex-col">
-            {product.category && <span className="text-[13px] font-bold text-primary">{product.category}</span>}
-            <h1 className="mt-1 font-display text-[26px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[34px]">
-              {product.name}
-            </h1>
-            {product.description && (
-              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{product.description}</p>
-            )}
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-foreground">{product.name}</h1>
 
             {product.available && (
-              <p className="mt-5 font-display text-[28px] font-extrabold tabular-nums text-foreground sm:text-[30px]">
-                {brl(activePrice)}
-              </p>
-            )}
-
-            {withAmpoule && (
               <>
-                <p className="mb-2 mt-5 text-[13px] font-bold text-muted-foreground">Formato</p>
-                <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-border bg-secondary p-1">
-                  {(
-                    [
-                      ["box", `Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`, boxPrice],
-                      ["unit", "Ampola", unitPrice],
-                    ] as const
-                  ).map(([v, label, price]) => (
-                    <button
-                      key={v}
-                      onClick={() => setVariant(v)}
-                      aria-pressed={variant === v}
-                      className={`flex h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm font-bold transition ${
-                        variant === v
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <span className="truncate">{label}</span>
-                      <span className="shrink-0 text-[13px] tabular-nums">{brl(price)}</span>
-                    </button>
-                  ))}
-                </div>
+                <p
+                  className={`mb-3 mt-2 flex items-center gap-1.5 text-sm font-bold ${hint ? "text-amber-700" : "text-emerald-700"}`}
+                >
+                  {!hint && <Check className="h-[18px] w-[18px]" />}
+                  {hint || "Em estoque"}
+                </p>
+                {listPrice && listPrice > activePrice ? (
+                  <s className="text-sm tabular-nums text-muted-foreground">{brl(listPrice)}</s>
+                ) : null}
+                <p className="flex flex-wrap items-center gap-2 text-[30px] font-extrabold leading-tight tabular-nums text-primary">
+                  {brl(activePrice)}
+                  <span className="rounded-full bg-primary px-2.5 py-1 text-xs leading-none text-primary-foreground">
+                    no Pix
+                  </span>
+                </p>
               </>
             )}
 
-            {product.available && (
-              <p className="mb-2 mt-5 flex gap-2 text-[13px] font-bold text-muted-foreground">
-                Quantidade
-                {hint && <span className="text-amber-600">{hint}</span>}
+            {withAmpoule && (
+              <div className="mt-[18px] grid grid-cols-2 gap-2.5">
+                {(
+                  [
+                    ["box", `Caixa${product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}`, boxPrice],
+                    ["unit", "Ampola", unitPrice],
+                  ] as const
+                ).map(([v, label, price]) => (
+                  <button
+                    key={v}
+                    onClick={() => setVariant(v)}
+                    aria-pressed={variant === v}
+                    className={`rounded-xl border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
+                      variant === v ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/50"
+                    }`}
+                  >
+                    {label}
+                    <span className="mt-0.5 block text-xs font-semibold tabular-nums text-muted-foreground">
+                      {brl(price)}
+                      {v === "box" && perAmpoule > 0 ? ` · ${brl(perAmpoule)} por ampola` : ""}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-[18px] hidden gap-2.5 md:flex">
+              {product.available && qtyBox}
+              {buyButton("Adicionar ao carrinho")}
+            </div>
+            {product.available && <div className="mt-[18px] md:hidden">{qtyBox}</div>}
+
+            <ul className="mt-4 grid gap-[11px] rounded-[14px] border border-border bg-card p-[17px] text-sm font-bold text-foreground">
+              <li className="flex items-center gap-2.5">
+                <Check className="h-[19px] w-[19px]" /> Original e lacrado
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Truck className="h-[19px] w-[19px]" /> Entrega com rastreio
+              </li>
+            </ul>
+
+            {product.description && (
+              <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">
+                {product.description}
               </p>
             )}
-            <div className={`hidden gap-2.5 md:flex ${product.available ? "" : "mt-6"}`}>
-              {product.available && qtyBox}
-              {buyButton(`Adicionar · ${brl(activePrice * qty)}`)}
-            </div>
-            {product.available && <div className="md:hidden">{qtyBox}</div>}
-
             {specs.length > 0 && (
               <dl className="mt-6 border-t border-border">
                 {specs.map(([k, v]) => (
@@ -307,18 +327,6 @@ function ProductPage() {
                 ))}
               </dl>
             )}
-
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-muted-foreground">
-              <li className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-primary" /> Original e lacrado
-              </li>
-              <li className="flex items-center gap-1.5">
-                <MessageCircle className="h-4 w-4 text-primary" /> Atendimento pelo WhatsApp
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Truck className="h-4 w-4 text-primary" /> Entrega com rastreio
-              </li>
-            </ul>
           </div>
         </div>
       </div>
