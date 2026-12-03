@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { toast } from "sonner";
-import { Check, Copy, Loader2, RefreshCw, Smartphone } from "lucide-react";
+import { Check, ChevronDown, Copy, Loader2, RefreshCw } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -124,7 +124,7 @@ function Aguardando() {
 }
 
 /**
- * Tela do Pix (checkout e link do pedido): "Quase lá…", prazo, QR Code, valor e "Copiar código".
+ * Tela do Pix (checkout e link do pedido): prazo, QR Code, valor e "Copiar código", com o resumo ao lado.
  * Muda sozinha para "Pagamento recebido" quando o Pix cai.
  */
 export function PixTela({
@@ -132,6 +132,9 @@ export function PixTela({
   onPaid,
   pago,
   semPix,
+  resumo,
+  resumoTotal,
+  resumoItens,
 }: {
   alvo: PixAlvo;
   onPaid?: () => void;
@@ -139,7 +142,12 @@ export function PixTela({
   pago?: ReactNode;
   /** O que mostrar quando o Pix não pode ser gerado (ex.: falar no WhatsApp). */
   semPix?: ReactNode;
+  /** Resumo do pedido (ao lado no computador, recolhido no celular). */
+  resumo?: ReactNode;
+  resumoTotal?: number;
+  resumoItens?: number;
 }) {
+  const [verResumo, setVerResumo] = useState(false);
   const { info, status, restante, novo } = usePixBraspay(alvo);
   const ok = info?.kind === "ok" ? info : null;
   const qr = useQr(ok?.copyPaste ?? "");
@@ -201,67 +209,88 @@ export function PixTela({
     );
 
   return (
-    <div className="mx-auto grid max-w-[1080px] items-start gap-6 px-4 pb-14 pt-6 sm:px-7 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-10">
-      <div className="lg:pt-8">
-        <h1 className="font-display text-[30px] font-extrabold tracking-tight text-foreground/80 sm:text-[42px]">
-          Quase lá…
-        </h1>
-        {status === "expired" ? (
-          <>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground sm:text-[19px]">
-              Este Pix expirou. Gere um novo para concluir sua compra.
-            </p>
-            <Button onClick={novo} className="mt-6 h-12 rounded-[10px] px-6 text-[15px] font-extrabold shadow-none">
-              <RefreshCw className="mr-2 h-4 w-4" /> Gerar novo Pix
-            </Button>
-          </>
-        ) : (
-          <>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground sm:text-[19px]">
-              Pague seu Pix dentro de <b className="text-foreground">{restante !== null ? mmss(restante) : "30:00"}</b>
-              <br />
-              para garantir sua compra.
-            </p>
-            <div className="mt-6 sm:mt-9">
-              <Aguardando />
+    <>
+      {resumo && (
+        <div className="border-b border-border bg-card lg:hidden">
+          <button
+            type="button"
+            onClick={() => setVerResumo((v) => !v)}
+            aria-expanded={verResumo}
+            className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-extrabold text-primary"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              {verResumo ? "Ocultar resumo" : "Ver resumo"}
+              {resumoItens ? ` · ${resumoItens} ${resumoItens === 1 ? "item" : "itens"}` : ""}
+              <ChevronDown className={`h-4 w-4 transition-transform ${verResumo ? "rotate-180" : ""}`} />
+            </span>
+            <span className="text-base font-extrabold tabular-nums text-foreground">
+              {brl(resumoTotal ?? ok!.amount)}
+            </span>
+          </button>
+          {verResumo && <div className="space-y-4 px-4 pb-4">{resumo}</div>}
+        </div>
+      )}
+      <div
+        className={`mx-auto grid items-start gap-7 px-4 pb-12 pt-4 sm:px-6 sm:pb-[60px] sm:pt-[26px] ${
+          resumo ? "max-w-[1200px] lg:grid-cols-[minmax(0,1fr)_370px]" : "max-w-[640px]"
+        }`}
+      >
+        <main className="min-w-0 rounded-[16px] border border-border bg-card p-[18px] text-center sm:p-[22px]">
+          <h1 className="text-left text-[17px] font-extrabold text-foreground">Pague com Pix</h1>
+          {status === "expired" ? (
+            <div className="mx-auto max-w-[420px] py-12">
+              <p className="text-lg font-extrabold text-foreground">Este Pix expirou</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">Gere um novo para concluir sua compra.</p>
+              <Button
+                onClick={novo}
+                className="mt-5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              >
+                <RefreshCw className="mr-2 h-4 w-4" /> Gerar novo Pix
+              </Button>
             </div>
-          </>
+          ) : (
+            <>
+              <p className="mt-4 text-sm font-semibold text-muted-foreground">Pague seu Pix dentro de</p>
+              <p className="text-[30px] font-extrabold leading-tight tabular-nums tracking-wide text-primary">
+                {restante !== null ? mmss(restante) : "30:00"}
+              </p>
+              <div className="mx-auto mt-3.5 grid h-[252px] w-[252px] place-items-center rounded-[16px] border border-border bg-white">
+                {qr ? (
+                  <img src={qr} alt="QR Code do Pix" className="h-[224px] w-[224px]" />
+                ) : (
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                )}
+              </div>
+              <p className="mt-3.5 text-sm text-muted-foreground">Aponte a câmera do seu celular</p>
+              <p className="mt-2.5 text-sm text-foreground">
+                Valor do Pix: <b className="font-extrabold">{brl(ok!.amount)}</b>
+              </p>
+              <p className="mt-3.5 truncate rounded-[10px] bg-[#f1f6fb] px-3.5 py-[13px] text-left text-[12.5px] text-muted-foreground">
+                {ok!.copyPaste}
+              </p>
+              <Button
+                onClick={() => copiar(ok!.copyPaste)}
+                className="mt-2.5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              >
+                <Copy className="mr-2 h-[18px] w-[18px]" /> Copiar código
+              </Button>
+              <p
+                className="mt-3.5 inline-flex items-center gap-2 text-sm font-bold text-muted-foreground"
+                role="status"
+              >
+                <Loader2 className="h-4 w-4 animate-spin text-primary" /> Aguardando pagamento
+              </p>
+            </>
+          )}
+        </main>
+        {resumo && (
+          <aside className="hidden space-y-4 rounded-[16px] border border-border bg-card p-[22px] lg:block">
+            <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
+            {resumo}
+          </aside>
         )}
       </div>
-
-      <div className={status === "expired" ? "pointer-events-none opacity-40" : ""}>
-        <div className="rounded-xl border border-border bg-card px-5 py-7 text-center sm:px-9 sm:py-9">
-          <p className="text-[15.5px] font-semibold leading-relaxed text-foreground">
-            Abra o aplicativo do seu banco, entre na área Pix e escolha{" "}
-            <b className="font-extrabold text-primary">Ler QR Code</b>
-          </p>
-          <p className="mt-5 inline-flex items-center gap-2 text-[14px] font-bold text-muted-foreground">
-            <Smartphone className="h-4 w-4" /> Aponte a câmera do seu celular
-          </p>
-          <div className="mx-auto mt-4 grid h-[220px] w-[220px] place-items-center">
-            {qr ? (
-              <img src={qr} alt="QR Code do Pix" className="h-[220px] w-[220px]" />
-            ) : (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            )}
-          </div>
-          <p className="mt-5 text-[16px] text-foreground">
-            Valor do Pix: <b className="font-extrabold text-primary">{brl(ok!.amount)}</b>
-          </p>
-        </div>
-        <p className="mx-auto mt-7 max-w-[420px] text-center text-[14px] leading-relaxed text-muted-foreground">
-          Você também pode pagar com <b className="text-foreground">Pix Copia e Cola</b> no app do seu banco. Copie o
-          código no botão abaixo:
-        </p>
-        <button
-          type="button"
-          onClick={() => copiar(ok!.copyPaste)}
-          className="mx-auto mt-3 flex items-center justify-center gap-2.5 text-[16px] font-extrabold text-foreground hover:opacity-75"
-        >
-          <Copy className="h-[18px] w-[18px]" /> Copiar código
-        </button>
-      </div>
-    </div>
+    </>
   );
 }
 
