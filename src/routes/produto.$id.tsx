@@ -144,7 +144,6 @@ function ProductPage() {
   const activePrice = variant === "unit" && withAmpoule ? unitPrice : boxPrice;
 
   const listPrice = regularListPrice(product, variant);
-  const perAmpoule = withAmpoule && product.unitsPerBox ? boxPrice / product.unitsPerBox : 0;
 
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant);
@@ -290,7 +289,6 @@ function ProductPage() {
                     {label}
                     <span className="mt-0.5 block text-xs font-semibold tabular-nums text-muted-foreground">
                       {brl(price)}
-                      {v === "box" && perAmpoule > 0 ? ` · ${brl(perAmpoule)} por ampola` : ""}
                     </span>
                   </button>
                 ))}
