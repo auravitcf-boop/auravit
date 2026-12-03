@@ -82,10 +82,9 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   };
 
   const pill = (v: "unit" | "box") =>
-    `flex-1 rounded-[8px] px-1.5 py-1.5 transition ${
+    `flex-1 rounded-[8px] px-1.5 transition ${
       variant === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
-  const boxName = `Caixa${product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}`;
 
   return (
     <article className="group relative flex flex-col rounded-[16px] border border-border bg-card p-2.5 sm:p-3.5">
@@ -125,16 +124,16 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </Link>
 
       {withAmpoule ? (
-        <div className="mt-2 flex w-full rounded-[10px] bg-secondary p-[3px] text-[11.5px] font-bold sm:text-[12.5px]">
+        <div className="mt-2 flex h-9 w-full rounded-[10px] bg-secondary p-[3px] text-[11.5px] font-bold sm:text-[12.5px]">
           <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={pill("box")}>
-            {boxName}
+            Caixa
           </button>
           <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={pill("unit")}>
             Ampola
           </button>
         </div>
       ) : (
-        <p className="mt-2 flex h-[33px] items-center text-[12.5px] text-muted-foreground">{boxName}</p>
+        <p className="mt-2 flex h-9 items-center text-[12.5px] text-muted-foreground">Caixa</p>
       )}
 
       <p
