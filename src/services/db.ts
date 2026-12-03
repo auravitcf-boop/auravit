@@ -191,6 +191,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     installments: r.installments ?? null,
     deliveryType: r.delivery_type ?? null,
     trackingCode: r.tracking_code ?? "",
+    pickedItems: r.picked_items ?? null,
     freightPending: !!r.freight_pending,
     clientEmail: r.client_email ?? "",
     clientCpf: r.client_cpf ?? "",
@@ -712,6 +713,44 @@ export async function updateOrderStatus(id: string, status: Order["status"], tra
   const patch = trackingCode === undefined ? { status } : { status, tracking_code: trackingCode.trim() || null };
   const { error } = await supabase.from("orders").update(patch).eq("id", id);
   if (error) throw error;
+}
+
+/** Expedição: marca (ou desmarca) o pedido como separado. Só vale enquanto ele está em Confirmado. */
+export async function setOrderPicked(id: string, pickedItems: string | null) {
+  const { data, error } = await (supabase as any)
+    .from("orders")
+    .update({ picked_items: pickedItems })
+    .eq("id", id)
+    .eq("status", "confirmed")
+    .select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("O pedido não está mais em Confirmado");
+}
+
+/** Expedição: despacha só se o pedido ainda estiver em Confirmado, para não repetir o envio. */
+export async function dispatchOrder(id: string, trackingCode: string) {
+  const { data, error } = await supabase
+    .from("orders")
+    .update({ status: "dispatched", tracking_code: trackingCode.trim() || null })
+    .eq("id", id)
+    .eq("status", "confirmed")
+    .select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("O pedido não está mais em Confirmado");
+}
+
+/** Expedição: pedidos que saíram hoje (despachados ou com o motoboy). */
+export async function listSentToday(): Promise<string[]> {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const { data, error } = await supabase
+    .from("order_status_history")
+    .select("order_id, created_at")
+    .in("status", ["dispatched", "delivering"])
+    .gte("created_at", start.toISOString())
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return [...new Set((data ?? []).map((r: any) => r.order_id as string))];
 }
 
 export async function updateOrderFollowUp(id: string, done: boolean) {
