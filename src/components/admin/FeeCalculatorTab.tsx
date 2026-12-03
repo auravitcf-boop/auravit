@@ -122,14 +122,14 @@ export function FeeCalculatorTab() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Calculadora</h1>
+      <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">Calculadora</h1>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         <section className="flex flex-col gap-3.5 rounded-xl border border-border bg-card p-5">
           <div>
             <Label htmlFor="net-value" className="mb-2 block text-[13px] font-bold text-muted-foreground">
               Quanto você quer receber
             </Label>
-            <div className="flex h-14 items-center gap-2 rounded-xl border border-primary bg-[#1b2129] px-4 shadow-[0_0_0_3px_rgba(43,139,230,.18)]">
+            <div className="flex h-14 items-center gap-2 rounded-xl border border-primary bg-[#12161b] px-4 shadow-[0_0_0_3px_rgba(43,139,230,.18)]">
               <span className="text-lg font-bold text-muted-foreground">R$</span>
               <input
                 id="net-value"
@@ -150,7 +150,7 @@ export function FeeCalculatorTab() {
               type="button"
               disabled={!hasValue}
               onClick={() => void handleCopy()}
-              className="h-[38px] flex-1 gap-2 rounded-[10px] font-bold"
+              className="h-11 flex-1 gap-2 rounded-[10px] font-bold"
             >
               <Copy className="h-4 w-4" /> Copiar mensagem para o cliente
             </Button>
@@ -163,7 +163,7 @@ export function FeeCalculatorTab() {
                       variant="outline"
                       size="icon"
                       aria-label="Editar mensagem"
-                      className="h-[38px] w-[38px] shrink-0 rounded-[10px] border-border bg-[#1b2129]"
+                      className="h-11 w-11 shrink-0 rounded-[10px] border-border bg-transparent"
                     >
                       <MessageSquareText className="h-4 w-4" />
                     </Button>
@@ -240,7 +240,7 @@ export function FeeCalculatorTab() {
           )}
           <p className="text-xs leading-relaxed text-muted-foreground">
             Taxas de{" "}
-            <Link to="/admin/configuracoes" className="font-bold text-[#4db3ff]">
+            <Link to="/admin/configuracoes" className="font-bold text-[#6db5f7]">
               Configurações › Taxas do cartão
             </Link>
             .
