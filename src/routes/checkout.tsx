@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   ChevronDown,
-  ChevronLeft,
   Loader2,
   Lock,
   MessageCircle,
@@ -16,13 +15,12 @@ import {
   LocateFixed,
   X,
   Check,
-  Pencil,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { Logo } from "@/components/brand/Logo";
+import { SecureHeader } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,6 +109,14 @@ type Line = {
   listPrice: number;
 };
 
+/** Pedido feito, esperando o Pix. O resumo é só para mostrar na tela (o carrinho já foi esvaziado). */
+type PixOrder = { orderId: string; expected: number; at: number; resumo?: Resumo };
+type Resumo = {
+  items: { key: string; name: string; image?: string; variant: string; qty: number; total: number }[];
+  rows: { label: string; value: string; muted?: boolean }[];
+  total: number;
+};
+
 type Errors = Partial<Record<string, string>>;
 const CONTACT_KEYS = ["name", "phone", "cpf", "email"];
 const DELIVERY_KEYS = ["cep", "number", "street", "district", "city", "state", "pickup"];
@@ -141,7 +147,7 @@ function CheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pendingWaUrl, setPendingWaUrl] = useState<string | null>(null);
   /** Pedido feito, esperando o Pix (volta para esta tela se a cliente recarregar). */
-  const [pixOrder, setPixOrder] = useState<{ orderId: string; expected: number; at: number } | null>(null);
+  const [pixOrder, setPixOrder] = useState<PixOrder | null>(null);
   useEffect(() => {
     try {
       const p = JSON.parse(localStorage.getItem("auravit:pix") || "null");
@@ -169,7 +175,7 @@ function CheckoutPage() {
   const [editAddress, setEditAddress] = useState(false);
   const [busy, setBusy] = useState(false);
   const [mobileSummary, setMobileSummary] = useState(false);
-  /** Etapa aberta: 1 Contato, 2 Entrega, 3 Pagamento. */
+  /** Etapa aberta: 1 Identificação, 2 Entrega, 3 Pagamento. */
   const [step, setStep] = useState(1);
   const firstStepRender = useRef(true);
   useEffect(() => {
@@ -460,6 +466,26 @@ function CheckoutPage() {
   // Frete a consultar: o valor final ainda não existe, então segue pelo WhatsApp como antes.
   const viaPix = shippingPriceLabel !== "A consultar";
 
+  const shippingRowLabel =
+    shippingMethod === "motoboy" ? "Motoboy" : pickupChosen ? "Frete · retirada no ponto" : "Frete · transportadora";
+  const resumo: Resumo = {
+    items: lines.map((l) => ({
+      key: l.key,
+      name: l.product.name,
+      image: l.product.image,
+      variant: l.variant === "box" ? "Caixa" : "Ampola",
+      qty: l.qty,
+      total: l.unitPrice * l.qty,
+    })),
+    rows: [
+      { label: "Subtotal", value: brl(subtotal + promoDiscount) },
+      ...(promoDiscount > 0 ? [{ label: "Desconto", value: `− ${brl(promoDiscount)}` }] : []),
+      ...(couponDiscount > 0 ? [{ label: `Cupom ${coupon?.code}`, value: `− ${brl(couponDiscount)}` }] : []),
+      { label: shippingRowLabel, value: shippingPriceLabel, muted: shipping === 0 },
+    ],
+    total,
+  };
+
   const waUrl = (message: string) => {
     const text = encodeURIComponent(message);
     const target = STORE_WHATSAPP ? digitsOnly(STORE_WHATSAPP) : "";
@@ -610,9 +636,11 @@ function CheckoutPage() {
       });
 
       if (viaPix && created?.id) {
-        const p = { orderId: created.id, expected: total, at: Date.now() };
+        const p: PixOrder = { orderId: created.id, expected: total, at: Date.now(), resumo };
         try {
-          localStorage.setItem("auravit:pix", JSON.stringify(p));
+          // Foto embutida pesa demais para o armazenamento do navegador: fica só na tela.
+          const leve = resumo.items.map((i) => (i.image?.startsWith("data:") ? { ...i, image: undefined } : i));
+          localStorage.setItem("auravit:pix", JSON.stringify({ ...p, resumo: { ...resumo, items: leve } }));
         } catch {
           /* sem armazenamento: a tela segue mesmo assim */
         }
@@ -698,21 +726,23 @@ function CheckoutPage() {
 
   /* ---------------- Tela do Pix ---------------- */
   if (pixOrder) {
+    const r = pixOrder.resumo;
     const codigo = `#AV${pixOrder.orderId.slice(0, 6).toUpperCase()}`;
     return (
       <div className="min-h-screen bg-background font-sans text-foreground">
-        <header className="border-b border-border bg-card">
-          <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-4 sm:h-16 sm:px-7">
-            <Link to="/" aria-label="Auravit — loja">
-              <Logo tagline={false} />
-            </Link>
-            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground">
-              <Lock className="h-3.5 w-3.5" /> Compra segura
-            </span>
-          </div>
-        </header>
+        <SecureHeader label="Pagamento seguro" />
         <PixTela
           alvo={{ orderId: pixOrder.orderId, expected: pixOrder.expected }}
+          resumo={
+            r && (
+              <>
+                <SummaryTotals rows={r.rows} total={r.total} />
+                <SummaryItems items={r.items} />
+              </>
+            )
+          }
+          resumoTotal={r?.total}
+          resumoItens={r?.items.reduce((s, i) => s + i.qty, 0)}
           onPaid={() => {
             try {
               localStorage.removeItem("auravit:pix");
@@ -764,7 +794,7 @@ function CheckoutPage() {
 
   /* ---------------- Resumo (direita / topo no celular) ---------------- */
   const couponBox = coupon ? (
-    <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/[0.07] px-3 py-2.5">
+    <div className="flex items-center justify-between rounded-[10px] border border-primary/30 bg-primary/[0.07] px-3 py-2.5">
       <span className="text-[13px] font-bold text-primary">Cupom {coupon.code} aplicado</span>
       <button
         type="button"
@@ -792,14 +822,14 @@ function CheckoutPage() {
           }}
           placeholder="Cupom de desconto"
           aria-label="Cupom de desconto"
-          className="h-[42px] rounded-[10px] text-[13.5px] font-semibold"
+          className="h-[46px] rounded-[10px] border border-border bg-card text-[13.5px] font-semibold shadow-none"
         />
         <Button
           type="button"
           variant="secondary"
           onClick={applyCouponCode}
           disabled={couponLoading || !couponInput.trim()}
-          className="h-[42px] rounded-[10px] px-4 text-[13px] font-bold"
+          className="h-[46px] rounded-[10px] px-4 text-[13px] font-extrabold shadow-none"
         >
           {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aplicar"}
         </Button>
@@ -808,64 +838,20 @@ function CheckoutPage() {
     </div>
   );
 
-  const productList = (
-    <ul className="space-y-3.5">
-      {lines.map((l) => (
-        <li key={l.key} className="flex items-center gap-3">
-          <div className="relative h-[52px] w-[52px] shrink-0 rounded-xl bg-secondary ring-1 ring-border">
-            {l.product.image ? (
-              <img
-                src={l.product.image}
-                alt={l.product.name}
-                loading="lazy"
-                className="h-full w-full rounded-xl object-cover"
-              />
-            ) : null}
-            <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[11px] font-extrabold text-background">
-              {l.qty}
-            </span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13.5px] font-bold text-foreground">{l.product.name}</p>
-            <p className="text-[12px] font-semibold text-muted-foreground">
-              {l.variant === "box" ? "Caixa" : "Ampola"}
-            </p>
-          </div>
-          <span className="shrink-0 text-[13.5px] font-bold tabular-nums text-foreground">
-            {brl(l.unitPrice * l.qty)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-
-  const shippingRowLabel =
-    shippingMethod === "motoboy" ? "Motoboy" : pickupChosen ? "Frete · retirada no ponto" : "Frete · transportadora";
+  const productList = <SummaryItems items={resumo.items} />;
   const totals = (
-    <div className="space-y-3 text-sm">
-      <SummaryRow label="Subtotal" value={brl(subtotal + promoDiscount)} />
-      {promoDiscount > 0 && <SummaryRow label="Desconto" value={`− ${brl(promoDiscount)}`} />}
-      {couponDiscount > 0 && <SummaryRow label={`Cupom ${coupon?.code}`} value={`− ${brl(couponDiscount)}`} />}
-      <SummaryRow label={shippingRowLabel} value={shippingPriceLabel} muted={shipping === 0} />
-      <div className="flex items-start justify-between gap-3 border-t border-border pt-3.5">
-        <span className="text-[18px] font-extrabold text-foreground">Total</span>
-        <span className="text-right">
-          <span className="block text-[18px] font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
-          {isCredit && installments > 1 && (
-            <span className="block text-[12px] font-semibold text-muted-foreground">
-              {installments}x de {brl(installmentValue)}
-            </span>
-          )}
-        </span>
-      </div>
-    </div>
+    <SummaryTotals
+      rows={resumo.rows}
+      total={payableTotal}
+      note={isCredit && installments > 1 ? `${installments}x de ${brl(installmentValue)}` : ""}
+    />
   );
 
   const finishButton =
     !session && !authLoading ? (
       <Button
         onClick={() => navigate({ to: "/auth" })}
-        className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+        className="h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
       >
         Entrar para finalizar
       </Button>
@@ -873,7 +859,7 @@ function CheckoutPage() {
       <Button
         onClick={submit}
         disabled={busy}
-        className={`h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none ${
+        className={`h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none ${
           viaPix ? "" : "bg-emerald-600 text-white hover:bg-emerald-700"
         }`}
       >
@@ -888,24 +874,7 @@ function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-4 sm:h-16 sm:px-7">
-          <div className="flex items-center gap-5">
-            <Link to="/" aria-label="Auravit — loja">
-              <Logo tagline={false} />
-            </Link>
-            <Link
-              to="/"
-              className="hidden items-center gap-1 text-[13px] font-bold text-muted-foreground transition hover:text-foreground sm:inline-flex"
-            >
-              <ChevronLeft className="h-4 w-4" /> Voltar à loja
-            </Link>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground">
-            <Lock className="h-3.5 w-3.5" /> Compra segura
-          </span>
-        </div>
-      </header>
+      <SecureHeader label="Pagamento seguro" />
 
       {/* Celular: resumo recolhido no topo */}
       <div className="border-b border-border bg-card lg:hidden">
@@ -913,7 +882,7 @@ function CheckoutPage() {
           type="button"
           onClick={() => setMobileSummary((v) => !v)}
           aria-expanded={mobileSummary}
-          className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-bold text-primary"
+          className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-extrabold text-primary"
         >
           <span className="inline-flex items-center gap-1.5">
             {mobileSummary ? "Ocultar resumo" : "Ver resumo"} · {itemCount} {itemCount === 1 ? "item" : "itens"}
@@ -923,34 +892,26 @@ function CheckoutPage() {
         </button>
         {mobileSummary && (
           <div className="space-y-4 px-4 pb-4">
-            {productList}
             {couponBox}
             {totals}
+            {productList}
           </div>
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1080px] items-start gap-9 pb-12 sm:px-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
+      <div className="mx-auto grid max-w-[1200px] items-start gap-7 px-4 pb-12 pt-4 sm:px-6 sm:pb-[60px] sm:pt-[26px] lg:grid-cols-[minmax(0,1fr)_370px]">
         <main className="min-w-0">
-          <div className="hidden px-4 sm:block sm:px-0">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">Finalizar pedido</h1>
-          </div>
+          <h1 className="sr-only">Finalizar pedido</h1>
 
-          <div className="mt-2 space-y-2 sm:mt-5 sm:space-y-3.5">
-            {/* ---------- Contato ---------- */}
+          <div className="space-y-3.5">
+            {/* ---------- Identificação ---------- */}
             <Block
               n={1}
-              title="Contato"
+              title="Identificação"
+              intro="Usamos seus dados para identificar o pedido e avisar sobre a entrega."
               state={step === 1 ? "open" : "done"}
               onEdit={() => setStep(1)}
-              summary={
-                <>
-                  <b className="block text-[15px]">{name}</b>
-                  {phone} · {email}
-                  <br />
-                  CPF {cpf.slice(0, 3)}.***.***-{cpf.slice(-2)}
-                </>
-              }
+              summary={[name, phone, email, `CPF ${cpf.slice(0, 3)}.***.***-${cpf.slice(-2)}`].filter(Boolean)}
             >
               <Field id="ck-name" label="Nome completo" required error={errors.name}>
                 <Input
@@ -1013,9 +974,9 @@ function CheckoutPage() {
               <Button
                 type="button"
                 onClick={() => validateAll(CONTACT_KEYS) && setStep(2)}
-                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
               >
-                Continuar
+                Ir para entrega
               </Button>
             </Block>
 
@@ -1024,35 +985,15 @@ function CheckoutPage() {
               n={2}
               title="Entrega"
               state={step === 2 ? "open" : step > 2 ? "done" : "wait"}
+              hint="Preencha seus dados para continuar"
               onEdit={() => setStep(2)}
-              summary={
-                <>
-                  {pickupChosen ? (
-                    <>
-                      <b>Retirada no ponto:</b> {pickupChosen.nome}
-                      <br />
-                      <span className="text-muted-foreground">
-                        {pickupChosen.rua}, {pickupChosen.bairro}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <b>Endereço:</b> {street}, {number}
-                      {complement ? ` · ${complement}` : ""} — {district}
-                      <br />
-                      <span className="text-muted-foreground">
-                        {city}
-                        {uf ? ` - ${uf}` : ""} · CEP {cep}
-                      </span>
-                    </>
-                  )}
-                  <br />
-                  <b>Forma de entrega:</b>{" "}
-                  {shippingMethod === "motoboy"
-                    ? `Motoboy · ${shippingPriceLabel}`
-                    : `Transportadora${pickupChosen ? ", retirada no ponto" : ""} · ${shippingPriceLabel}`}
-                </>
-              }
+              summary={[
+                pickupChosen
+                  ? `Retirada no ponto: ${pickupChosen.nome}, ${pickupChosen.rua}, ${pickupChosen.bairro}`
+                  : `${street}, ${number}${complement ? `, ${complement}` : ""}, ${district}`,
+                ...(pickupChosen ? [] : [`${city}${uf ? ` - ${uf}` : ""}`, `CEP ${cep}`]),
+                shippingMethod === "motoboy" ? `Motoboy ${shippingPriceLabel}` : `Transportadora ${shippingPriceLabel}`,
+              ].filter(Boolean)}
             >
               <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-3.5 sm:grid-cols-[minmax(0,1fr)_130px]">
                 <Field id="ck-cep" label="CEP" required error={errors.cep}>
@@ -1090,7 +1031,7 @@ function CheckoutPage() {
               </div>
 
               {addressReady ? (
-                <div className="flex items-start gap-3 rounded-xl bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                <div className="flex items-start gap-3 rounded-[12px] bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
                   <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-bold text-foreground">{street}</span>
@@ -1191,7 +1132,7 @@ function CheckoutPage() {
                     <AlertTriangle className="h-4 w-4" /> {errors.pickup}
                   </p>
                 )}
-                <div role="radiogroup" className="overflow-hidden rounded-[10px] border border-border">
+                <div role="radiogroup" aria-label="Como você quer receber?" className="grid gap-2.5">
                   <RadioRow
                     selected={shippingMethod === "standard" && deliveryMode === "casa"}
                     onSelect={chooseHome}
@@ -1241,15 +1182,20 @@ function CheckoutPage() {
               <Button
                 type="button"
                 onClick={() => validateAll(DELIVERY_KEYS) && setStep(3)}
-                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
               >
-                Continuar
+                Ir para pagamento
               </Button>
             </Block>
 
             {/* ---------- Pagamento ---------- */}
-            <Block n={3} title="Pagamento" state={step === 3 ? "open" : "wait"}>
-              <div className="overflow-hidden rounded-[10px] border border-border">
+            <Block
+              n={3}
+              title="Pagamento"
+              state={step === 3 ? "open" : "wait"}
+              hint={step === 1 ? "Preencha seus dados para continuar" : "Escolha a entrega para continuar"}
+            >
+              <div className="grid gap-2.5">
                 <RadioRow
                   selected
                   onSelect={() => setPaymentMethod("pix")}
@@ -1275,7 +1221,7 @@ function CheckoutPage() {
             </Block>
           </div>
 
-          <div className="space-y-3 px-4 sm:px-0">
+          <div className="space-y-3">
             <ErrorBanner show={!!submitError} message={submitError ?? ""} />
             {pendingWaUrl && (
               <div className="mt-5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
@@ -1295,31 +1241,36 @@ function CheckoutPage() {
         </main>
 
         {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 rounded-xl border border-border bg-card p-5 lg:block">
-          <h2 className="text-[15px] font-extrabold text-foreground">Resumo do pedido</h2>
-          {productList}
-          <div className="border-t border-border" />
+        <aside className="sticky top-6 hidden space-y-4 rounded-[16px] border border-border bg-card p-[22px] lg:block">
+          <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
           {couponBox}
           {totals}
+          {productList}
         </aside>
       </div>
     </div>
   );
 }
 
-/** Etapa numerada (Contato, Entrega, Pagamento): aberta, pronta (resumo verde) ou ainda por vir. */
+/** Etapa numerada (Identificação, Entrega, Pagamento): aberta, pronta (linha compacta) ou ainda por vir. */
 function Block({
   n,
   title,
   state = "open",
   summary,
+  hint,
+  intro,
   onEdit,
   children,
 }: {
   n: number;
   title: string;
   state?: "open" | "done" | "wait";
-  summary?: React.ReactNode;
+  summary?: string[];
+  /** Texto da etapa que ainda vai abrir. */
+  hint?: string;
+  /** Texto curto embaixo do título da etapa aberta. */
+  intro?: string;
   onEdit?: () => void;
   children?: React.ReactNode;
 }) {
@@ -1327,50 +1278,107 @@ function Block({
     return (
       <section
         id={`ck-step-${n}`}
-        className="scroll-mt-4 border-y border-transparent bg-emerald-50/70 sm:rounded-xl sm:border"
+        className="flex scroll-mt-4 items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-[15px] sm:px-[18px]"
       >
-        <div className="flex items-center gap-3 px-4 pt-4 sm:px-[22px] sm:pt-[18px]">
-          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-emerald-600 text-white">
-            <Check className="h-3.5 w-3.5" strokeWidth={3} />
-          </span>
-          <h2 className="flex-1 text-base font-extrabold text-emerald-700">{title}</h2>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-bold text-muted-foreground transition hover:bg-black/5 hover:text-foreground"
-          >
-            <Pencil className="h-3.5 w-3.5" /> Alterar
-          </button>
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white">
+          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[14.5px] font-extrabold text-foreground">{title}</h2>
+          <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+            {summary?.map((s, i) => (
+              <span key={i}>
+                <span className="inline-block">{i < summary.length - 1 ? `${s} ·` : s}</span>{" "}
+              </span>
+            ))}
+          </p>
         </div>
-        <div className="px-4 pb-4 pt-2 text-[13.5px] leading-relaxed text-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[56px]">
-          {summary}
-        </div>
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Alterar ${title}`}
+          className="h-9 shrink-0 rounded-[10px] border border-border px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-secondary"
+        >
+          Alterar
+        </button>
       </section>
     );
   if (state === "wait")
     return (
-      <section id={`ck-step-${n}`} className="border-y border-border bg-card opacity-55 sm:rounded-xl sm:border">
-        <div className="flex items-center gap-3 px-4 py-4 sm:px-[22px]">
-          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-muted text-[12px] font-extrabold text-muted-foreground">
+      <section
+        id={`ck-step-${n}`}
+        className="rounded-[16px] border border-border bg-card p-[18px] opacity-55 sm:p-[22px]"
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#dfe6ee] text-[12px] font-extrabold text-muted-foreground">
             {n}
           </span>
-          <h2 className="text-base font-extrabold text-muted-foreground">{title}</h2>
+          <h2 className="text-[17px] font-extrabold text-foreground">{title}</h2>
         </div>
+        {hint && <p className="mt-1.5 text-[13px] text-muted-foreground">{hint}</p>}
       </section>
     );
   return (
     <section
       id={`ck-step-${n}`}
-      className="scroll-mt-4 border-y border-border bg-card sm:rounded-xl sm:border sm:border-foreground/25 sm:shadow-[0_1px_3px_rgba(0,0,0,.04)]"
+      className="scroll-mt-4 rounded-[16px] border border-[#8fa5bb] bg-card p-[18px] sm:p-[22px]"
     >
-      <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
-        <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
           {n}
         </span>
-        <h2 className="text-base font-extrabold text-foreground">{title}</h2>
+        <h2 className="text-[17px] font-extrabold text-foreground">{title}</h2>
       </div>
-      <div className="space-y-3.5 px-4 pb-5 pt-3 sm:px-[22px] sm:pb-[22px]">{children}</div>
+      {intro && <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{intro}</p>}
+      <div className="mt-4 space-y-3.5">{children}</div>
     </section>
+  );
+}
+
+/** Produtos do resumo. */
+function SummaryItems({ items }: { items: Resumo["items"] }) {
+  return (
+    <ul className="space-y-3.5">
+      {items.map((l) => (
+        <li key={l.key} className="flex items-center gap-3">
+          <div className="relative h-14 w-14 shrink-0 rounded-[12px] bg-[#f1f6fb] p-1">
+            {l.image ? (
+              <img
+                src={l.image}
+                alt={l.name}
+                loading="lazy"
+                className="h-full w-full object-contain mix-blend-multiply"
+              />
+            ) : null}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 text-[13.5px] font-bold text-foreground">{l.name}</p>
+            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+              {l.variant} · {l.qty}x
+            </p>
+          </div>
+          <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums text-foreground">{brl(l.total)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Valores do resumo. */
+function SummaryTotals({ rows, total, note }: { rows: Resumo["rows"]; total: number; note?: string }) {
+  return (
+    <div className="space-y-2.5 rounded-[12px] bg-[#f1f6fb] p-4 text-sm">
+      {rows.map((r) => (
+        <SummaryRow key={r.label} label={r.label} value={r.value} muted={r.muted} />
+      ))}
+      <div className="flex items-start justify-between gap-3 pt-1">
+        <span className="text-[18px] font-extrabold text-primary">Total</span>
+        <span className="text-right">
+          <span className="block text-[18px] font-extrabold tabular-nums text-primary">{brl(total)}</span>
+          {note && <span className="block text-[12px] font-semibold text-muted-foreground">{note}</span>}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -1396,12 +1404,12 @@ function RadioRow({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 border-b border-border px-4 py-[15px] text-left transition-colors last:border-b-0 ${
-        selected ? "bg-primary/[0.07]" : "bg-card hover:bg-secondary/50"
+      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[12px] border-[1.5px] px-4 py-[14px] text-left transition-colors ${
+        selected ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/40"
       }`}
     >
       <span
-        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
+        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-[#cbd5e1]"}`}
       />
       <span className="min-w-0">
         <span className="block text-[14.5px] font-bold text-foreground">{title}</span>
@@ -1421,7 +1429,7 @@ function RadioRow({
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-11 rounded-[10px] border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-primary/15 ${
+  `h-[46px] rounded-[10px] border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-primary/15 ${
     invalid ? "border-destructive focus-visible:ring-destructive/15" : "border-border focus:border-primary"
   }`;
 
@@ -1456,7 +1464,7 @@ function Field({
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="text-[13px] font-semibold text-foreground">
+        <Label htmlFor={id} className="text-[12.5px] font-bold text-foreground">
           {label}
           {required && (
             <span className="ml-0.5 text-destructive" aria-hidden>
