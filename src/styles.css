@@ -101,6 +101,36 @@
   color-scheme: dark;
 }
 
+/* Painel administrativo: cores chapadas e cantos do visual de dez/2026 (não afeta /rotas nem a loja) */
+.dark:has(.admin-shell) {
+  --background: #0f1113;
+  --foreground: #f5f7f8;
+  --card: #171c22;
+  --tile: #ffffff;
+  --popover: #1a2027;
+  --primary: #2b8be6;
+  --secondary: #1e252d;
+  --muted: #1e252d;
+  --muted-foreground: #a3adb8;
+  --accent: #222a33;
+  --border: #2a323b;
+  --input: #2a323b;
+  --success: #4ade9c;
+  --warning: #f7bd5a;
+  --destructive: #ff8585;
+  --destructive-foreground: #2a0b0d;
+  --radius: 0.75rem;
+  --glass-surface: #171c22;
+  --glass-surface-strong: #171c22;
+  --glass-border: #2a323b;
+  --glass-shadow: none;
+  --glass-shadow-lg: none;
+  --page-glow: #0f1113;
+  --brand-gradient: linear-gradient(#2b8be6, #2b8be6);
+  --brand-gradient-soft: linear-gradient(#15304a, #15304a);
+  --brand-glow: none;
+}
+
 @layer base {
   select option,
   select optgroup {
@@ -452,7 +482,10 @@
 }
 
 /* Avisos — modelo "Pílula no topo" */
-.auravit-toaster { display: flex; justify-content: center; }
+.auravit-toaster {
+  display: flex;
+  justify-content: center;
+}
 .auravit-toast {
   display: flex;
   align-items: center;
@@ -469,11 +502,22 @@
   box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 30%, transparent);
   font-family: inherit;
 }
-.auravit-toast [data-icon] { width: 24px; height: 24px; margin: 0; flex-shrink: 0; }
-.auravit-toast [data-icon] svg { width: 13px; height: 13px; }
+.auravit-toast [data-icon] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.auravit-toast [data-icon] svg {
+  width: 13px;
+  height: 13px;
+}
 .toast-dot {
-  display: grid; place-items: center;
-  width: 24px; height: 24px; border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
   color: var(--primary-foreground);
 }
 @keyframes toast-progress {
