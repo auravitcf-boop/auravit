@@ -82,13 +82,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   };
 
   const pill = (v: "unit" | "box") =>
-    `flex-1 rounded-lg px-1.5 py-1.5 transition ${
+    `flex-1 rounded-[8px] px-1.5 py-1.5 transition ${
       variant === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
   const boxName = `Caixa${product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}`;
 
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-border bg-card p-2.5 sm:p-3.5">
+    <article className="group relative flex flex-col rounded-[16px] border border-border bg-card p-2.5 sm:p-3.5">
       {off > 0 && !variantUnavailable && (
         <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-primary px-2.5 py-1 text-[11.5px] font-extrabold leading-none text-primary-foreground sm:left-3.5 sm:top-3.5">
           -{off}%
@@ -106,7 +106,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </button>
 
       <Link to="/produto/$id" params={{ id: product.id }} className="flex flex-col">
-        <span className="grid h-[128px] place-items-center overflow-hidden rounded-xl bg-background p-2 sm:h-[170px] sm:p-3">
+        <span className="block h-[128px] overflow-hidden rounded-[12px] bg-background p-2 sm:h-[170px] sm:p-3">
           <img
             src={product.image}
             alt={product.name}
