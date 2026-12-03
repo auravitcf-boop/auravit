@@ -407,6 +407,12 @@ export function useAppSettings() {
   });
 }
 
+/** Chavinha do admin (Produtos): aviso de poucas unidades. Enquanto carrega, não mostra. */
+export function useShowLowStock() {
+  const { data, isPending } = useAppSettings();
+  return isPending ? false : (data?.showLowStock ?? true);
+}
+
 export function useSettingsMutations() {
   const qc = useQueryClient();
   return {
