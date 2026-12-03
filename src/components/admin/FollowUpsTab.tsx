@@ -56,6 +56,7 @@ import {
   type NoteStatus,
 } from "@/utils/customFollowUps";
 import { ClientSearchResults } from "./ClientSearchResults";
+import { SITUATIONS, clientSituation } from "./ClientsTab";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -160,6 +161,30 @@ export function FollowUpsTab() {
   const [editingFu, setEditingFu] = useState<CustomFollowUp | null>(null);
   const [tab, setTab] = useState<StatusKind>("overdue");
   const [q, setQ] = useState("");
+  /** Situação escolhida nos filtros ("" = agenda normal). */
+  const [situation, setSituation] = useState("");
+  const { data: clients = [] } = useClients();
+  const situations = useMemo(() => {
+    const byPhone = new Map(clients.map((c) => [digitsOnly(c.whatsapp || "").slice(-9), c.id]));
+    const last = new Map<string, number>();
+    for (const o of orders) {
+      if (o.status === "cancelled") continue;
+      const id = o.clientId ?? byPhone.get(digitsOnly(o.clientPhone || "").slice(-9));
+      if (id) last.set(id, Math.max(last.get(id) ?? 0, o.createdAt));
+    }
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    return clients
+      .map((c) => ({ c, last: last.get(c.id) ?? 0, s: clientSituation(last.get(c.id), monthStart) }))
+      .sort((a, b) => b.last - a.last || a.c.name.localeCompare(b.c.name, "pt-BR"));
+  }, [clients, orders]);
+  const situationList = situations.filter(({ c, s }) => {
+    if (s.label !== situation) return false;
+    const t = q.trim().toLowerCase();
+    if (!t) return true;
+    const digits = digitsOnly(t);
+    return c.name.toLowerCase().includes(t) || (!!digits && digitsOnly(c.whatsapp || "").includes(digits));
+  });
 
   const rows = useMemo<Row[]>(() => {
     const fromOrders: Row[] = orders
@@ -241,7 +266,7 @@ export function FollowUpsTab() {
   };
 
   const viewTabs = (
-    <div className="inline-flex max-w-full rounded-[10px] border border-border bg-card p-[3px]">
+    <div className="inline-flex max-w-full shrink-0 self-start rounded-full border border-border bg-card p-1">
       {(
         [
           { id: "clients", label: "Clientes", count: rows.filter((r) => r.status !== "done").length },
@@ -253,8 +278,8 @@ export function FollowUpsTab() {
           type="button"
           aria-pressed={view === t.id}
           onClick={() => setView(t.id)}
-          className={`flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-bold transition ${
-            view === t.id ? "bg-[#1b2129] text-foreground" : "text-muted-foreground hover:text-foreground"
+          className={`flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition ${
+            view === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {t.label}
@@ -266,7 +291,7 @@ export function FollowUpsTab() {
 
   const header = (withActions: boolean) => (
     <div className="flex min-w-0 items-center gap-2.5">
-      <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+      <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
         Follow-ups
       </h1>
       {withActions && (
@@ -275,7 +300,7 @@ export function FollowUpsTab() {
             variant="outline"
             onClick={() => setManageOpen(true)}
             aria-label="Modelos"
-            className="h-[38px] rounded-[10px] border-border bg-[#1b2129] px-3 font-semibold sm:px-3.5"
+            className="h-11 rounded-[10px] border-border bg-transparent px-3 font-bold sm:px-3.5"
           >
             <MessageCircle className="h-4 w-4 sm:mr-1.5" />
             <span className="hidden sm:inline">Modelos</span>
@@ -285,7 +310,7 @@ export function FollowUpsTab() {
               setEditingFu(null);
               setNewFuOpen(true);
             }}
-            className="h-[38px] rounded-[10px] px-4 font-bold"
+            className="h-11 rounded-[10px] px-4 font-bold"
           >
             <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
           </Button>
@@ -310,97 +335,183 @@ export function FollowUpsTab() {
   return (
     <div className="space-y-5 text-muted-foreground">
       {header(true)}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {TABS.map((t) => (
+          <div key={t.id} className="min-w-0 rounded-xl border border-border bg-card px-4 py-3.5 sm:px-5">
+            <p className="truncate text-[13px] text-muted-foreground">{t.label}</p>
+            <p
+              className={`num mt-1 text-2xl font-extrabold ${
+                t.id === "overdue" && buckets.overdue.length > 0 ? "text-destructive" : "text-foreground"
+              }`}
+            >
+              {buckets[t.id].length}
+            </p>
+          </div>
+        ))}
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {viewTabs}
-        <div className="relative w-full sm:ml-auto sm:w-[250px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative w-full sm:flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar cliente ou telefone"
-            className="h-[38px] rounded-[10px] border-border bg-card pl-9"
+            className="h-[46px] rounded-full border-border bg-card pl-11 pr-4 text-sm text-foreground shadow-none"
           />
         </div>
       </div>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {[
+          { id: "", label: "Todos", n: clients.length, color: "" },
+          ...SITUATIONS.map((s) => ({
+            id: s.label,
+            label: s.label,
+            n: situations.filter((x) => x.s.label === s.label).length,
+            color: s.color,
+          })),
+        ].map((c) => (
+          <button
+            key={c.id || "all"}
+            type="button"
+            aria-pressed={situation === c.id}
+            onClick={() => setSituation(c.id)}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-bold transition ${
+              situation === c.id
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {c.color && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />}
+            {c.label} <span className="num text-[11px] opacity-70">{c.n}</span>
+          </button>
+        ))}
+      </div>
 
-      {agenda.map((g) => {
-        const list = g.items.filter(matchQ);
-        const renderRow = (r: Row) => (
-          <AgendaRow
-            key={`${r.kind}-${r.id}`}
-            row={r}
-            templates={templates}
-            onOpen={openDetail}
-            onDone={markDone}
-            onReopen={reopen}
-            onEditCustom={(cf) => {
-              setEditingFu(cf);
-              setNewFuOpen(true);
-            }}
-            onDeleteCustom={(id) => removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") })}
-          />
-        );
-        const limit = g.id === "later" ? 3 : 8;
-        const showAll = !!expanded[g.id];
-        const more =
-          list.length > limit ? (
+      {situation && (
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          {situationList.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum cliente nesta situação.</p>
+          ) : (
+            <ul className="divide-y divide-[#222931]">
+              {(expanded.situation ? situationList : situationList.slice(0, 30)).map(({ c, s, last }) => {
+                const wa = waLink(c.whatsapp);
+                return (
+                  <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+                    <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#15304a] text-sm font-extrabold text-[#6db5f7]">
+                      {initialsOf(c.name)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-bold text-foreground">{c.name}</span>
+                      <span className="num block truncate text-[13px] text-muted-foreground">
+                        <span className="font-bold" style={{ color: s.color }}>
+                          {s.label}
+                        </span>
+                        {last > 0 && ` · última compra ${new Date(last).toLocaleDateString("pt-BR")}`}
+                      </span>
+                    </span>
+                    {wa && (
+                      <a
+                        href={wa}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`WhatsApp de ${c.name}`}
+                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25"
+                      >
+                        <MessageCircle className="h-4 w-4" /> <span className="hidden sm:inline">WhatsApp</span>
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {situationList.length > 30 && (
             <button
               type="button"
-              onClick={() => setExpanded((e) => ({ ...e, [g.id]: !showAll }))}
-              className="flex w-full items-center justify-center gap-1 border-t border-border/60 py-3 text-[13px] font-bold text-[#4db3ff]"
+              onClick={() => setExpanded((e) => ({ ...e, situation: !e.situation }))}
+              className="w-full border-t border-[#222931] py-3 text-[13px] font-bold text-[#6db5f7]"
             >
-              {showAll ? "Ver menos" : `Ver mais ${list.length - limit}`}
+              {expanded.situation ? "Ver menos" : `Ver mais ${situationList.length - 30}`}
             </button>
-          ) : null;
+          )}
+        </div>
+      )}
 
-        if (g.id === "done") {
-          if (list.length === 0) return null;
-          const isOpen = !!expanded["open-done"];
-          return (
-            <section key={g.id}>
-              <button
-                type="button"
-                onClick={() => setExpanded((e) => ({ ...e, "open-done": !isOpen }))}
-                aria-expanded={isOpen}
-                className="flex w-full items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-[13px] font-bold text-muted-foreground transition hover:text-foreground"
-              >
-                <span>
-                  Concluídos · <span className="num">{list.length}</span>
-                </span>
-                <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-              </button>
-              {isOpen && (
-                <div className="mt-2 overflow-hidden rounded-xl border border-border bg-card">
-                  <ul className="divide-y divide-border/60">
-                    {(showAll ? list : list.slice(0, limit)).map(renderRow)}
-                  </ul>
-                  {more}
-                </div>
-              )}
-            </section>
-          );
-        }
-
-        // "Hoje" aparece sempre (mesmo vazio); os outros grupos só quando têm contato
-        if (list.length === 0 && !(g.id === "due" && !q.trim())) return null;
-        return (
-          <section key={g.id}>
-            <h2 className="mb-2 flex items-center gap-2 px-0.5 text-[13px] font-extrabold text-foreground">
-              {g.label}
-              <span className="num text-xs font-bold text-muted-foreground">{list.length}</span>
-            </h2>
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              {list.length === 0 ? (
-                <p className="px-4 py-3.5 text-[13px] text-muted-foreground">Nenhum contato para hoje.</p>
-              ) : (
-                <ul className="divide-y divide-border/60">{(showAll ? list : list.slice(0, limit)).map(renderRow)}</ul>
-              )}
-              {more}
-            </div>
-          </section>
-        );
-      })}
-      {q.trim() && !anyMatch && (
+      {!situation && (
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          {agenda.map((g) => {
+            const list = g.items.filter(matchQ);
+            const renderRow = (r: Row) => (
+              <AgendaRow
+                key={`${r.kind}-${r.id}`}
+                row={r}
+                templates={templates}
+                onOpen={openDetail}
+                onDone={markDone}
+                onReopen={reopen}
+                onEditCustom={(cf) => {
+                  setEditingFu(cf);
+                  setNewFuOpen(true);
+                }}
+                onDeleteCustom={(id) => removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") })}
+              />
+            );
+            const limit = g.id === "later" ? 3 : 8;
+            const showAll = !!expanded[g.id];
+            const isDone = g.id === "done";
+            const isOpen = !isDone || !!expanded["open-done"];
+            // "Hoje" aparece sempre (mesmo vazio); os outros grupos só quando têm contato
+            if (list.length === 0 && !(g.id === "due" && !q.trim())) return null;
+            const band =
+              "flex w-full items-center gap-2 bg-[#12161b] px-4 py-2.5 text-left text-[13px] font-extrabold text-foreground";
+            const bandText = (
+              <>
+                <span className={`h-2 w-2 rounded-full ${g.dot}`} />
+                {g.label}
+                <span className="num text-xs font-bold text-muted-foreground">{list.length}</span>
+              </>
+            );
+            return (
+              <section key={g.id} className="border-t border-border first:border-t-0">
+                {isDone ? (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((e) => ({ ...e, "open-done": !isOpen }))}
+                    aria-expanded={isOpen}
+                    className={band}
+                  >
+                    {bandText}
+                    <ChevronDown
+                      className={`ml-auto h-4 w-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                ) : (
+                  <h2 className={band}>{bandText}</h2>
+                )}
+                {isOpen &&
+                  (list.length === 0 ? (
+                    <p className="px-4 py-4 text-[13px] text-muted-foreground">Nenhum contato para hoje.</p>
+                  ) : (
+                    <ul className="divide-y divide-[#222931]">
+                      {(showAll ? list : list.slice(0, limit)).map(renderRow)}
+                    </ul>
+                  ))}
+                {isOpen && list.length > limit && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((e) => ({ ...e, [g.id]: !showAll }))}
+                    className="flex w-full items-center justify-center gap-1 border-t border-[#222931] py-3 text-[13px] font-bold text-[#6db5f7]"
+                  >
+                    {showAll ? "Ver menos" : `Ver mais ${list.length - limit}`}
+                  </button>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {!situation && q.trim() && !anyMatch && (
         <p className="py-10 text-center text-sm text-muted-foreground">Nenhum follow-up encontrado.</p>
       )}
 
@@ -540,13 +651,13 @@ function AgendaRow({
   };
   const whenColor =
     status === "overdue"
-      ? "#ff6b6b"
+      ? "#ff8585"
       : status === "due"
-        ? "#f5b544"
+        ? "#f7bd5a"
         : status === "done"
-          ? "#3ccf7a"
+          ? "#4ade9c"
           : row.at <= Date.now() + 7 * DAY
-            ? "#4db3ff"
+            ? "#6db5f7"
             : "#9aa4ae";
 
   return (
@@ -554,17 +665,17 @@ function AgendaRow({
       className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2.5 px-4 py-3 transition hover:bg-secondary/30 sm:grid-cols-[minmax(0,1fr)_110px_auto] sm:gap-3.5 ${status === "done" ? "opacity-70" : ""}`}
     >
       <button type="button" onClick={() => onOpen(row)} className="flex min-w-0 items-center gap-3 text-left">
-        <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
+        <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#15304a] text-sm font-extrabold text-[#6db5f7]">
           {initialsOf(name)}
         </span>
         <span className="min-w-0">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-bold text-foreground">{name}</span>
-            <span className="shrink-0 rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold text-[#c6ccd2]">
+            <span className="truncate text-[15px] font-bold text-foreground">{name}</span>
+            <span className="shrink-0 rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold text-muted-foreground">
               {isOrder ? "Recompra" : "Manual"}
             </span>
           </span>
-          <span className="block truncate text-xs text-muted-foreground">{what}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">{what}</span>
         </span>
       </button>
       <span className="whitespace-nowrap text-right text-xs font-bold sm:text-left" style={{ color: whenColor }}>
@@ -574,14 +685,14 @@ function AgendaRow({
         {!emptyHref ? (
           <span
             title="Cliente sem WhatsApp válido"
-            className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold opacity-40 sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold opacity-40 sm:flex-none"
           >
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </span>
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25 sm:flex-none">
+              <button className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25 sm:flex-none">
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </button>
             </DropdownMenuTrigger>
@@ -625,7 +736,7 @@ function AgendaRow({
           <button
             type="button"
             onClick={() => onReopen(row)}
-            className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-[#e6eaee] transition hover:bg-secondary sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary sm:flex-none"
           >
             <AlarmClock className="h-4 w-4" /> Reabrir
           </button>
@@ -633,7 +744,7 @@ function AgendaRow({
           <button
             type="button"
             onClick={() => onDone(row)}
-            className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-[#e6eaee] transition hover:bg-secondary sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary sm:flex-none"
           >
             <Check className="h-4 w-4" /> Feito
           </button>
@@ -1502,7 +1613,7 @@ function FollowUpDetail({
   const [sending, setSending] = useState(false);
 
   return (
-    <section className="space-y-4 rounded-[22px] border border-border bg-card p-5">
+    <section className="space-y-4 rounded-xl border border-border bg-card p-5">
       <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-primary lg:hidden">
         <ArrowLeft className="h-4 w-4" /> Voltar
       </button>
@@ -1801,16 +1912,16 @@ function InternalNotesTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 rounded-[22px] bg-gradient-to-r from-[#c9962a] to-[#a97a1c] p-5 text-white sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-foreground sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/20 sm:h-14 sm:w-14">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[10px] bg-warning/15 text-warning sm:h-14 sm:w-14">
             <StickyNote className="h-6 w-6 sm:h-7 sm:w-7" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold leading-tight sm:text-xl">
               {needNow} anotaç{needNow === 1 ? "ão pede" : "ões pedem"} atenção hoje
             </h2>
-            <p className="text-sm text-white/85">Lembretes internos da equipe. O cliente não vê nada disso.</p>
+            <p className="text-sm text-muted-foreground">Lembretes internos da equipe. O cliente não vê nada disso.</p>
           </div>
         </div>
         <Button
@@ -1818,7 +1929,7 @@ function InternalNotesTab() {
             setEditing(null);
             setFormOpen(true);
           }}
-          className="h-11 rounded-xl bg-white px-5 font-bold text-amber-800 hover:bg-white/90"
+          className="h-11 rounded-[10px] px-4 font-extrabold"
         >
           <Plus className="mr-1.5 h-4 w-4" /> Nova anotação
         </Button>
@@ -1841,9 +1952,9 @@ function InternalNotesTab() {
               type="button"
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
-              className={`h-11 rounded-xl border px-3.5 text-sm font-semibold transition ${
+              className={`h-9 rounded-full border px-3.5 text-[13px] font-bold transition ${
                 filter === f.id
-                  ? "border-amber-300/50 bg-amber-300/15 text-amber-300"
+                  ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -1854,13 +1965,13 @@ function InternalNotesTab() {
       </div>
 
       {isError ? (
-        <p className="rounded-[22px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
           Não foi possível carregar as anotações.
         </p>
       ) : isLoading ? (
         <p className="p-10 text-center text-sm text-muted-foreground">Carregando anotações…</p>
       ) : visible.length === 0 ? (
-        <p className="rounded-[22px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
           Nenhuma anotação encontrada.
         </p>
       ) : (
