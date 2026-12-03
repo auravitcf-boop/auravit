@@ -41,36 +41,21 @@ export function AuthCard({ children, aside }: { children: ReactNode; aside?: Rea
   );
 }
 
-/** Painel azul da tela de entrada ("Olá!" + mascote). No celular fica mais curto. */
+/** Painel azul da tela de entrada ("Olá!" + mascote). No celular fica só o texto. */
 export function AuthPromo() {
   return (
-    <aside className="brand-gradient relative flex flex-col overflow-hidden px-5 pt-6 text-primary-foreground md:p-9">
-      <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
-      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary-foreground/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
-      <div className="pointer-events-none absolute right-5 top-6 h-11 w-11 rotate-12 rounded-[14px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md md:right-7 md:top-9 md:h-14 md:w-14 md:rounded-[18px]" />
-
+    <aside className="relative flex flex-col overflow-hidden bg-[linear-gradient(150deg,#053e78,#0870c9_55%,#0ea5e9)] p-6 text-white md:min-h-[430px] md:p-10 md:pb-0">
       <div className="relative">
-        <h2 className="font-display text-[30px] font-extrabold leading-[1.05] tracking-tight md:text-[34px]">Olá!</h2>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 210 12"
-          className="mt-1.5 h-3 w-32 text-primary-foreground/80 md:w-44"
-          fill="none"
-        >
-          <path d="M3 8.5C40 3.2 104 2.2 207 6.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-        <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-primary-foreground/85 md:mt-4 md:text-[15px]">
-          Acesse sua conta Auravit para acompanhar seus pedidos e finalizar compras com mais rapidez.
+        <h2 className="text-[26px] font-extrabold leading-tight tracking-tight md:text-[28px]">Olá!</h2>
+        <p className="mt-2 max-w-[300px] text-sm leading-normal text-white/90">
+          Acesse sua conta para acompanhar seus pedidos e comprar mais rápido.
         </p>
       </div>
 
-      <HeroGirl className="relative mx-auto mt-3 h-[150px] drop-shadow-2xl md:mt-auto md:h-64 xl:h-80" />
-
-      <p className="relative mt-3 hidden text-center text-[11px] leading-relaxed text-primary-foreground/70 md:block">
-        Ao continuar você concorda com o tratamento dos seus dados conforme a{" "}
-        <span className="font-semibold text-primary-foreground">LGPD</span>.
+      <p className="relative mt-3 hidden max-w-[300px] text-[12px] leading-relaxed text-white/75 md:block">
+        Ao continuar você concorda com o tratamento dos seus dados conforme a LGPD.
       </p>
+      <HeroGirl className="relative mx-auto mt-auto hidden h-56 md:block" />
     </aside>
   );
 }
