@@ -1,14 +1,18 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
 
+import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { AuthPromo } from "@/components/auth/AuthCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartCount } from "@/hooks/useCart";
 import { digitsOnly, maskPhone } from "@/utils/format";
+
+const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
 // Validação sem a biblioteca zod (assim ela não entra no carregamento inicial do site).
 // Mesmas regras e mensagens de antes; devolve a primeira mensagem de erro ou null.
@@ -51,6 +55,8 @@ export function AuthScreen({
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const cartCount = useCartCount();
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWide, setIsWide] = useState(false);
 
   useEffect(() => {
@@ -120,16 +126,17 @@ export function AuthScreen({
   };
 
   const fieldCls =
-    "h-11 w-full rounded-[10px] border border-border bg-card px-3 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
-  const fieldLabel = "mb-1.5 block text-[13px] font-bold text-muted-foreground";
+    "h-[46px] w-full rounded-[10px] border border-border bg-card px-3 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
+  const fieldLabel = "mb-1.5 block text-[12.5px] font-bold text-foreground";
 
   return (
     <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
-      <main className="flex flex-1 items-start justify-center px-4 py-5 sm:px-6 md:items-center md:py-10">
-        <div className="grid w-full max-w-[900px] overflow-hidden rounded-xl border border-border bg-card md:grid-cols-2">
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
+      <main className="flex flex-1 items-start justify-center px-4 py-4 sm:px-6 md:items-center md:py-10">
+        <div className="grid w-full max-w-[940px] overflow-hidden rounded-[20px] border border-border bg-card md:grid-cols-2">
           <AuthPromo />
 
-          <div className="px-[18px] py-[22px] md:px-9 md:py-9">
+          <div className="p-6 md:p-10">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
               {isSignup ? "Criar conta" : "Entrar"}
             </h1>
@@ -137,11 +144,7 @@ export function AuthScreen({
               {isSignup ? "Leva menos de 1 minuto." : "Para acompanhar pedidos e finalizar compras."}
             </p>
 
-            <div
-              role="tablist"
-              aria-label="Entrar ou criar conta"
-              className="mb-[18px] mt-5 grid grid-cols-2 gap-1 rounded-[10px] border border-border bg-secondary p-1"
-            >
+            <div role="tablist" aria-label="Entrar ou criar conta" className="mb-[18px] mt-5 flex flex-wrap gap-2">
               {(["login", "signup"] as const).map((m) => (
                 <button
                   key={m}
@@ -150,8 +153,10 @@ export function AuthScreen({
                   aria-selected={mode === m}
                   disabled={busy}
                   onClick={() => switchMode(m)}
-                  className={`h-9 rounded-lg text-sm font-bold transition ${
-                    mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  className={`rounded-full border px-[17px] py-[9px] text-[13px] font-bold transition ${
+                    mode === m
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary/40"
                   }`}
                 >
                   {m === "login" ? "Entrar" : "Criar conta"}
@@ -272,6 +277,12 @@ export function AuthScreen({
           </div>
         </div>
       </main>
+      <SiteFooter />
+      {isCartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
