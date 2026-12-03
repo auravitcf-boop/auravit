@@ -38,6 +38,8 @@ export type AppSettings = {
   pixCity: string;
   feeMessageHeader: string | null;
   feeMessageFooter: string | null;
+  /** Mostra "Só restam 2 caixas" no catálogo e na página do produto. */
+  showLowStock: boolean;
   updatedAt: string | null;
 };
 
@@ -1133,6 +1135,7 @@ export async function getAppSettings(): Promise<AppSettings> {
     pixCity: d.pix_city ?? "",
     feeMessageHeader: d.fee_message_header ?? null,
     feeMessageFooter: d.fee_message_footer ?? null,
+    showLowStock: d.show_low_stock ?? true,
     updatedAt: d.updated_at,
   };
 }
@@ -1159,6 +1162,7 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.pixCity !== undefined) row.pix_city = patch.pixCity;
   if (patch.feeMessageHeader !== undefined) row.fee_message_header = patch.feeMessageHeader;
   if (patch.feeMessageFooter !== undefined) row.fee_message_footer = patch.feeMessageFooter;
+  if (patch.showLowStock !== undefined) row.show_low_stock = patch.showLowStock;
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;
