@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Activity, Search, ShieldCheck, ShoppingBag, Truck, UserRound } from "lucide-react";
+import { Activity, Search, ShieldCheck, Lock, ShoppingBag, Truck, UserRound } from "lucide-react";
 import { useState } from "react";
 import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,6 +34,33 @@ export function Logo({
       )}
       <div className="font-display font-bold text-foreground tracking-tight transition-colors">Auravit</div>
     </div>
+  );
+}
+
+/** Cabeçalho azul das telas de compra (checkout, link do pedido e Pix), sem menu. */
+export function SecureHeader({ label, linkHome = true }: { label: string; linkHome?: boolean }) {
+  const logo = <Logo size={40} tagline={false} className="text-lg [&>div]:text-white" />;
+  const [first, ...rest] = label.split(" ");
+  return (
+    <header className="bg-primary text-primary-foreground">
+      <div className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-4 sm:h-[70px] sm:px-6">
+        {linkHome ? (
+          <Link to="/" aria-label="Auravit — loja">
+            {logo}
+          </Link>
+        ) : (
+          logo
+        )}
+        <span className="flex items-center gap-2 text-[12px] font-extrabold uppercase leading-tight">
+          <Lock className="h-[19px] w-[19px]" aria-hidden />
+          <span>
+            {first}
+            <br />
+            {rest.join(" ")}
+          </span>
+        </span>
+      </div>
+    </header>
   );
 }
 
