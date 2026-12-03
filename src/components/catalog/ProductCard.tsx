@@ -7,7 +7,7 @@ import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
-import { useFavorites, useFavoriteMutations } from "@/hooks/useDb";
+import { useFavorites, useFavoriteMutations, useShowLowStock } from "@/hooks/useDb";
 import { useCart } from "@/hooks/useCart";
 
 /** Valor "De": preço normal quando há promoção, senão o preço de lista. */
@@ -29,6 +29,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     withAmpoule && stockOf(product, "box") === 0 && (stockOf(product, "unit") ?? 0) > 0 ? "unit" : "box",
   );
   const cart = useCart();
+  const showLow = useShowLowStock();
   const activePrice =
     variant === "unit" && withAmpoule
       ? effectivePrice(product.ampoulePrice, product.ampoulePromoPrice)
@@ -44,7 +45,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const variantSoldOut = stockOf(product, variant) === 0;
   const variantUnavailable = (variant === "unit" && !withAmpoule) || variantSoldOut;
   const room = stockRoom(product, cart, variant);
-  const hint = stockHint(product, variant);
+  const hint = stockHint(product, variant, showLow);
   const add = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
