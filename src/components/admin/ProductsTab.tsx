@@ -97,6 +97,8 @@ import {
   useBrands,
   useStockAdjust,
   useStockMoves,
+  useAppSettings,
+  useSettingsMutations,
 } from "@/hooks/useDb";
 import { uploadProductImage } from "@/services/db";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
@@ -609,6 +611,17 @@ export function ProductsTab() {
   const { data: storedSubs = [] } = useSubcategories();
   const { data: storedBrands = [] } = useBrands();
   const { create, update, remove } = useProductMutations();
+  const { data: appSettings } = useAppSettings();
+  const { update: updateSettings } = useSettingsMutations();
+
+  const toggleLowStock = (on: boolean) =>
+    updateSettings.mutate(
+      { showLowStock: on },
+      {
+        onSuccess: () => toast.success(on ? "Aviso ligado no catálogo" : "Aviso desligado no catálogo"),
+        onError: () => toast.error("Não foi possível salvar. Tente de novo."),
+      },
+    );
 
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -869,6 +882,23 @@ export function ProductsTab() {
           />
         </div>
       </div>
+
+      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-foreground">Aviso de poucas unidades</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            Mostra “Só restam 2 caixas” no catálogo e na página do produto
+          </span>
+        </span>
+        <Switch
+          checked={
+            updateSettings.isPending ? !!updateSettings.variables?.showLowStock : (appSettings?.showLowStock ?? true)
+          }
+          disabled={!appSettings || updateSettings.isPending}
+          onCheckedChange={toggleLowStock}
+          aria-label="Aviso de poucas unidades no catálogo"
+        />
+      </label>
 
       {shown.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-10">
