@@ -379,8 +379,8 @@ export function RoutesTab() {
           d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
         return (
           <section className="flex flex-wrap items-center gap-2.5">
-            <h1 className="mr-auto font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">Rotas</h1>
-            <div className="order-last flex h-[38px] w-full items-center justify-between gap-1 rounded-[10px] border border-border bg-card px-1.5 sm:order-none sm:w-auto">
+            <h1 className="mr-auto font-display text-2xl font-extrabold tracking-tight text-foreground">Rotas</h1>
+            <div className="order-last flex h-11 w-full items-center justify-between gap-1 rounded-[10px] border border-border bg-card px-1.5 sm:order-none sm:w-auto">
               <button
                 type="button"
                 onClick={() => shift(-1)}
@@ -407,7 +407,7 @@ export function RoutesTab() {
               </button>
             </div>
             <DelivererManager deliverers={deliverers} />
-            <Button onClick={openNew} className="h-[38px] rounded-[10px] px-4 font-bold">
+            <Button onClick={openNew} className="h-11 rounded-[10px] px-4 font-bold">
               <Plus className="mr-1.5 h-4 w-4" /> Nova rota
             </Button>
           </section>
@@ -456,7 +456,7 @@ export function RoutesTab() {
           <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
           <div className="relative flex items-center justify-between border-b border-border/50 px-5 py-4 sm:px-7">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl brand-gradient text-primary-foreground">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                 <Truck className="h-5 w-5" />
               </span>
               <div>
@@ -561,7 +561,7 @@ export function RoutesTab() {
                       key={i}
                       className="relative rounded-2xl border border-border/50 bg-secondary/30 p-4 pl-14 animate-in fade-in slide-in-from-right-4 duration-300"
                     >
-                      <span className="absolute left-4 top-4 flex h-7 w-7 items-center justify-center rounded-full brand-gradient text-xs font-bold text-primary-foreground">
+                      <span className="absolute left-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                         {i + 1}
                       </span>
                       <div className="grid gap-3 md:grid-cols-2">
@@ -638,7 +638,7 @@ export function RoutesTab() {
 
             {/* Coluna lateral: resumo fixo + pedidos em aberto */}
             <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:self-start">
-              <div className="relative overflow-hidden rounded-[22px] brand-gradient shadow-none p-5 text-primary-foreground">
+              <div className="relative overflow-hidden rounded-xl bg-primary p-5 text-primary-foreground">
                 <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary-foreground/20 blur-2xl" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] opacity-80">A receber</p>
                 <p className="num mt-1 font-display text-3xl font-bold leading-none">{brl(stopsTotal)}</p>
@@ -750,7 +750,7 @@ export function RoutesTab() {
       ) : dayRoutes.length === 0 ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">Nenhuma rota neste dia.</p>
-          <button type="button" onClick={openNew} className="mt-2 text-[13px] font-bold text-[#4db3ff]">
+          <button type="button" onClick={openNew} className="mt-2 text-[13px] font-bold text-[#6db5f7]">
             Criar uma rota
           </button>
         </div>
@@ -763,10 +763,10 @@ export function RoutesTab() {
             const open = expanded === r.id;
             const finished = r.status === "completed";
             const status = finished
-              ? { label: "Concluída", color: "#4db3ff" }
+              ? { label: "Concluída", color: "#6db5f7" }
               : r.released
-                ? { label: "Em rota", color: "#b38bff" }
-                : { label: "Montando", color: "#f5b544" };
+                ? { label: "Em rota", color: "#bda8ff" }
+                : { label: "Montando", color: "#f7bd5a" };
             const late = r.routeDate !== day;
             return (
               <div key={r.id} className="overflow-hidden rounded-xl border border-border bg-card">
@@ -776,7 +776,7 @@ export function RoutesTab() {
                     onClick={() => setExpanded(open ? null : r.id)}
                     className="flex min-w-0 items-center gap-3 text-left"
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#15304a] text-xs font-extrabold text-[#6db5f7]">
                       {initialsOf(r.delivererName)}
                     </span>
                     <span className="min-w-0">
@@ -821,7 +821,7 @@ export function RoutesTab() {
                         navigator.clipboard.writeText(buildRouteLink(r));
                         toast.success("Link da rota copiado!");
                       }}
-                      className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-border bg-[#1b2129] px-2.5 text-[13px] font-semibold text-[#e6eaee] transition hover:bg-accent"
+                      className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-border bg-transparent px-2.5 text-[13px] font-semibold text-foreground transition hover:bg-accent"
                     >
                       <Link2 className="h-4 w-4" />
                       <span className="hidden sm:inline">Copiar link</span>
@@ -863,7 +863,7 @@ export function RoutesTab() {
                           <p className="truncate text-xs text-muted-foreground">{x.address || "Sem endereço"}</p>
                         </div>
                         {x.paymentMethod && (
-                          <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold text-[#c6ccd2] sm:inline">
+                          <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold text-muted-foreground sm:inline">
                             {PAYMENT_LABELS[x.paymentMethod as PaymentMethod] ?? x.paymentMethod}
                           </span>
                         )}
@@ -876,7 +876,7 @@ export function RoutesTab() {
                       <button
                         type="button"
                         onClick={() => setExpanded(null)}
-                        className="w-full py-2.5 text-[13px] font-bold text-[#4db3ff]"
+                        className="w-full py-2.5 text-[13px] font-bold text-[#6db5f7]"
                       >
                         Ocultar entregas
                       </button>
@@ -886,7 +886,7 @@ export function RoutesTab() {
                   <button
                     type="button"
                     onClick={() => setExpanded(r.id)}
-                    className="w-full border-t border-border/60 py-2.5 text-[13px] font-bold text-[#4db3ff]"
+                    className="w-full border-t border-border/60 py-2.5 text-[13px] font-bold text-[#6db5f7]"
                   >
                     Ver as {r.stops.length} entregas
                   </button>
@@ -1047,7 +1047,7 @@ function DelivererManager({
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-[38px] gap-1.5 rounded-[10px] border-border bg-[#1b2129] px-3 font-semibold text-[#e6eaee] hover:bg-accent sm:px-3.5"
+          className="h-11 gap-1.5 rounded-[10px] border-border bg-transparent px-3 font-bold text-foreground hover:bg-accent sm:px-3.5"
           aria-label="Entregadores"
         >
           <UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Entregadores</span>
