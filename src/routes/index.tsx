@@ -123,7 +123,7 @@ function Index() {
       <main className="flex-1">
         {/* Banner */}
         <section className="mx-auto max-w-[1200px] px-4 pt-[22px] sm:px-6">
-          <div className="relative min-h-[290px] overflow-hidden rounded-2xl bg-[linear-gradient(150deg,#053e78,#0870c9_55%,#0ea5e9)] p-5 text-white sm:min-h-[250px] sm:p-[38px]">
+          <div className="relative min-h-[290px] overflow-hidden rounded-[16px] bg-[linear-gradient(150deg,#053e78,#0870c9_55%,#0ea5e9)] p-5 text-white sm:min-h-[250px] sm:p-[38px]">
             <h1 className="relative z-10 text-2xl font-extrabold leading-[1.12] tracking-tight sm:text-[30px]">
               Saúde e performance
               <br />
@@ -201,7 +201,7 @@ function Index() {
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
             ) : onSale.length === 0 ? (
-              <div className="col-span-full rounded-2xl border border-border bg-card px-6 py-11 text-center">
+              <div className="col-span-full rounded-[16px] border border-border bg-card px-6 py-11 text-center">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
                   <Package className="h-7 w-7" />
                 </span>
@@ -213,7 +213,7 @@ function Index() {
                 </p>
               </div>
             ) : shown.length === 0 ? (
-              <div className="col-span-full rounded-2xl border border-border bg-card px-6 py-11 text-center">
+              <div className="col-span-full rounded-[16px] border border-border bg-card px-6 py-11 text-center">
                 <p className="text-lg font-extrabold text-foreground">Nenhum produto encontrado</p>
                 <button
                   type="button"
