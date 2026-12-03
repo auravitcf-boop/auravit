@@ -24,6 +24,9 @@ import {
   createOrder,
   updateOrder,
   updateOrderStatus,
+  setOrderPicked,
+  dispatchOrder,
+  listSentToday,
   updateOrderFollowUp,
   deleteOrder,
   updateOrderDiscount,
@@ -243,6 +246,33 @@ export function useOrderMutations() {
       onSuccess: invalidate,
     }),
   };
+}
+
+/** Expedição: separar e despachar. A tela muda na hora e volta atrás se o banco recusar. */
+export function useExpeditionMutations() {
+  const qc = useQueryClient();
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["orders"] });
+    void qc.invalidateQueries({ queryKey: ["sent-today"] });
+  };
+  return {
+    setPicked: useMutation({
+      mutationFn: ({ id, pickedItems }: { id: string; pickedItems: string | null }) => setOrderPicked(id, pickedItems),
+      onMutate: async ({ id, pickedItems }) => {
+        await qc.cancelQueries({ queryKey: ["orders"] });
+        qc.setQueryData<Order[]>(["orders"], (l) => l?.map((o) => (o.id === id ? { ...o, pickedItems } : o)));
+      },
+      onSettled: refresh,
+    }),
+    dispatch: useMutation({
+      mutationFn: ({ id, trackingCode }: { id: string; trackingCode: string }) => dispatchOrder(id, trackingCode),
+      onSettled: refresh,
+    }),
+  };
+}
+
+export function useSentToday() {
+  return useQuery({ queryKey: ["sent-today"], queryFn: listSentToday, staleTime: 15_000 });
 }
 
 export function useCustomFollowUps() {
