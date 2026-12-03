@@ -1,48 +1,6 @@
-import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { useMemo, useState } from "react";
-import {
-  History,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  UserPlus,
-  Check,
-  MapPin,
-  Building,
-  Mail,
-  Phone,
-  User,
-  MoreHorizontal,
-  MessageCircle,
-  Contact,
-  Users,
-  ShoppingCart,
-  Clock,
-} from "lucide-react";
+import { Pencil, Plus, Search, Trash2, User, MoreHorizontal, MessageCircle, Contact, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-function Section({
-  title,
-  description,
-  children,
-  className,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("space-y-6", className)}>
-      <div className="border-b border-border/40 pb-4">
-        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-foreground">{title}</h3>
-        {description && <p className="mt-1 text-xs text-muted-foreground/60">{description}</p>}
-      </div>
-      <div className="space-y-5">{children}</div>
-    </div>
-  );
-}
 
 import { toast } from "sonner";
 import { z } from "zod";
@@ -75,31 +33,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Pencil as PencilIcon } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useNavigate } from "@tanstack/react-router";
 
-/** Situação do cliente a partir do último pedido (não cancelado). */
-type Situation = { label: string; color: string };
+/** Situação do cliente a partir do último pedido (não cancelado). Usada nos Follow-ups. */
+export type Situation = { label: string; color: string };
 const DAY = 86400000;
-function clientSituation(last: number | undefined, monthStart: number): Situation {
-  if (!last) return { label: "Nunca comprou", color: "#6f7780" };
+export const SITUATIONS: Situation[] = [
+  { label: "Comprou este mês", color: "#4ade9c" },
+  { label: "Comprou há pouco", color: "#4fd8c6" },
+  { label: "Hora da recompra", color: "#f7bd5a" },
+  { label: "Sumido 90+ dias", color: "#ff8585" },
+  { label: "Nunca comprou", color: "#a3adb8" },
+];
+export function clientSituation(last: number | undefined, monthStart: number): Situation {
+  if (!last) return SITUATIONS[4];
   const age = Date.now() - last;
-  if (last >= monthStart) return { label: "Comprou este mês", color: "#36d98b" };
-  if (age < 30 * DAY) return { label: "Comprou há pouco", color: "#36d98b" };
-  if (age < 90 * DAY) return { label: "Hora da recompra", color: "#f5b544" };
-  return { label: "Sumido 90+ dias", color: "#ff6464" };
-}
-
-function SituationTag({ s }: { s: Situation }) {
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold"
-      style={{ color: s.color }}
-    >
-      <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
-      {s.label}
-    </span>
-  );
+  if (last >= monthStart) return SITUATIONS[0];
+  if (age < 30 * DAY) return SITUATIONS[1];
+  if (age < 90 * DAY) return SITUATIONS[2];
+  return SITUATIONS[3];
 }
 
 const schema = z.object({
@@ -118,7 +71,8 @@ const schema = z.object({
 });
 
 export function ClientsTab() {
-  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const newOrder = (c: Client) => void navigate({ to: "/admin/pedidos", search: { novo: c.id } as never });
   const { data: clients = [] } = useClients();
   const { upsert, remove } = useClientMutations();
   const { data: ignoredDups = [] } = useDuplicateIgnores();
@@ -156,9 +110,8 @@ export function ClientsTab() {
   }, [clients, q]);
 
   const { data: orders = [] } = useOrders();
-  const [filter, setFilter] = useState<"all" | "with" | "without" | "inactive">("all");
-  type SortKey = "default" | "name" | "count" | "total" | "last";
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "default", dir: -1 });
+  type SortKey = "last" | "name" | "total";
+  const [sort, setSort] = useState<SortKey>("last");
   const stats = useMemo(() => {
     const byPhone = new Map(clients.map((c) => [digitsOnly(c.whatsapp || "").slice(-9), c.id]));
     const m = new Map<string, { count: number; total: number; last: number }>();
@@ -174,50 +127,16 @@ export function ClientsTab() {
     }
     return m;
   }, [orders, clients]);
-  const kpis = useMemo(() => {
-    const now = new Date();
-    const ms = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-    const cutoff = Date.now() - 90 * 86400000;
-    let withCount = 0,
-      boughtMonth = 0,
-      inactive = 0;
-    for (const c of clients) {
-      const s = stats.get(c.id);
-      if (s) {
-        withCount++;
-        if (s.last >= ms) boughtMonth++;
-        if (s.last < cutoff) inactive++;
-      }
-    }
-    const newMonth = clients.filter((c) => (c as any).createdAt >= ms).length;
-    return { withCount, boughtMonth, inactive, newMonth };
-  }, [clients, stats]);
-  const cutoff90 = Date.now() - 90 * 86400000;
-  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
-  const shown = useMemo(() => {
-    const list = filtered.filter((c) => {
-      const s = stats.get(c.id);
-      if (filter === "with") return !!s;
-      if (filter === "without") return !s;
-      if (filter === "inactive") return !!s && s.last < cutoff90;
-      return true;
-    });
-    if (sort.key === "default") return list;
-    const val = (c: Client) => {
-      const s = stats.get(c.id);
-      if (sort.key === "name") return (c.name || "").toLowerCase();
-      if (sort.key === "count") return s?.count ?? 0;
-      if (sort.key === "total") return s?.total ?? 0;
-      return s?.last ?? 0;
-    };
-    return [...list].sort((a, b) => {
-      const x = val(a),
-        y = val(b);
-      return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
-    });
-  }, [filtered, stats, filter, sort, cutoff90]);
-  const toggleSort = (key: SortKey) =>
-    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "name" ? 1 : -1 }));
+  const shown = useMemo(
+    () =>
+      [...filtered].sort((a, b) => {
+        if (sort === "name") return (a.name || "").localeCompare(b.name || "", "pt-BR");
+        const x = stats.get(a.id);
+        const y = stats.get(b.id);
+        return sort === "total" ? (y?.total ?? 0) - (x?.total ?? 0) : (y?.last ?? 0) - (x?.last ?? 0);
+      }),
+    [filtered, stats, sort],
+  );
 
   const openNew = () => {
     setEditing(null);
@@ -265,60 +184,57 @@ export function ClientsTab() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <DuplicateClientsDialog open={dupOpen} onClose={() => setDupOpen(false)} groups={dupGroups} />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative w-full lg:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por nome, WhatsApp ou cidade..."
-            className="h-[38px] rounded-[10px] border-border bg-card pl-10 text-sm text-foreground placeholder:text-muted-foreground/50"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              ["all", "Todos", clients.length],
-              ["with", "Compraram", kpis.withCount],
-              ["without", "Nunca compraram", clients.length - kpis.withCount],
-              ["inactive", "Sumidos 90+ dias", kpis.inactive],
-            ] as const
-          ).map(([id, label, n]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setFilter(id)}
-              className={cn(
-                "h-[34px] rounded-lg border px-3 text-[13px] font-semibold transition",
-                filter === id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {label} <span className="num ml-1 opacity-70">{n}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2 lg:ml-auto">
+      <div className="flex items-center gap-2.5">
+        <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
+          Clientes
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           {dupGroups.length > 0 && (
             <button
               onClick={() => setDupOpen(true)}
               title="Clientes duplicados"
               aria-label="Ver clientes duplicados"
-              className="relative flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20"
+              className="relative flex h-11 w-11 items-center justify-center rounded-[10px] bg-warning/15 text-warning hover:bg-warning/25"
             >
               <AlertTriangle className="h-5 w-5" />
-              <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-black">
+              <span className="num absolute -right-1.5 -top-1.5 rounded-full bg-warning px-1.5 text-[10px] font-extrabold text-black">
                 {dupGroups.length}
               </span>
             </button>
           )}
-          <Button onClick={openNew} className="h-[38px] rounded-[10px] px-4 font-bold">
-            <Plus className="mr-2 h-4 w-4" /> Novo cliente
+          <Button onClick={openNew} className="h-11 rounded-[10px] px-4 font-extrabold">
+            <Plus className="mr-1.5 h-4 w-4" /> Novo cliente
           </Button>
         </div>
+      </div>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Buscar por nome, WhatsApp ou cidade"
+          className="h-[46px] rounded-full border-border bg-card pl-11 pr-4 text-sm text-foreground shadow-none"
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="num text-sm text-muted-foreground">
+          {shown.length} {shown.length === 1 ? "cliente" : "clientes"}
+        </p>
+        <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+          <SelectTrigger
+            aria-label="Ordenar clientes"
+            className="h-10 w-auto gap-2 rounded-[10px] border-border bg-card px-3 text-[13px] font-bold text-foreground"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="last">Último pedido</SelectItem>
+            <SelectItem value="name">Nome</SelectItem>
+            <SelectItem value="total">Maior total</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {shown.length === 0 ? (
@@ -326,162 +242,132 @@ export function ClientsTab() {
           {clients.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente corresponde à busca."}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs font-semibold text-muted-foreground">
-                {(
-                  [
-                    ["name", "Cliente", "pl-3 sm:pl-4"],
-                    ["city", "Cidade", "hidden xl:table-cell"],
-                    ["count", "Pedidos", "hidden text-right sm:table-cell"],
-                    ["total", "Gasto", "hidden text-right sm:table-cell"],
-                    ["last", "Último pedido", "hidden md:table-cell whitespace-nowrap"],
-                  ] as const
-                ).map(([key, label, cls]) => (
-                  <th key={key} className={cn("px-4 py-3", cls)}>
-                    {key === "city" ? (
-                      label
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => toggleSort(key)}
-                        className="inline-flex items-center gap-1 hover:text-foreground"
-                      >
-                        {label}
-                        {sort.key === key && <span aria-hidden>{sort.dir === 1 ? "▲" : "▼"}</span>}
-                      </button>
-                    )}
-                  </th>
-                ))}
-                <th className="hidden px-4 py-3 lg:table-cell">Situação</th>
-                <th className="px-4 py-3">
-                  <span className="sr-only">Ações</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((c) => {
-                const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 };
-                const city = (c as any).city
-                  ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}`
-                  : "—";
-                const initials = (c.name || "?")
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((p) => p[0]?.toUpperCase() ?? "")
-                  .join("");
-                const wa = waLink(c.whatsapp);
-                const sit = clientSituation(st.last || undefined, monthStart);
-                return (
-                  <tr
-                    key={c.id}
-                    onClick={() => setHistoryOf(c)}
-                    className="cursor-pointer border-b border-border/50 transition last:border-b-0 hover:bg-secondary/40"
-                  >
-                    <td className="py-2.5 pl-3 pr-2 sm:px-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-xs font-extrabold text-[#9cc9f5]">
-                          {initials}
-                        </span>
-                        <div className="min-w-0 max-w-[180px] sm:max-w-[220px] xl:max-w-[260px]">
-                          <p className="truncate font-semibold text-foreground">{c.name}</p>
-                          <p className="num truncate text-xs text-muted-foreground">
-                            {maskPhone(c.whatsapp || "") || "—"}
-                            {city !== "—" && <span className="xl:hidden"> · {(c as any).city}</span>}
-                          </p>
-                          <p className="mt-0.5 flex items-center gap-2 lg:hidden">
-                            <SituationTag s={sit} />
-                            {st.count > 0 && (
-                              <span className="num text-xs font-semibold text-muted-foreground sm:hidden">
-                                {brl(st.total)}
-                              </span>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="hidden px-4 py-2.5 text-muted-foreground xl:table-cell">
-                      <span className="block max-w-[170px] truncate">{city}</span>
-                    </td>
-                    <td className="num hidden px-4 py-2.5 text-right text-foreground sm:table-cell">{st.count}</td>
-                    <td className="num hidden whitespace-nowrap px-4 py-2.5 text-right font-semibold text-foreground sm:table-cell">
-                      {brl(st.total)}
-                    </td>
-                    <td
-                      className={cn(
-                        "num hidden whitespace-nowrap px-4 py-2.5 md:table-cell",
-                        st.last ? "text-muted-foreground" : "text-muted-foreground/50",
-                      )}
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="hidden grid-cols-[minmax(0,1fr)_170px_120px_80px_120px_124px] gap-4 border-b border-border px-4 py-3 text-xs font-bold text-muted-foreground lg:grid">
+            <span>Cliente</span>
+            <span>Cidade</span>
+            <span>Último pedido</span>
+            <span className="text-right">Pedidos</span>
+            <span className="text-right">Total</span>
+            <span />
+          </div>
+          {shown.map((c) => {
+            const st = stats.get(c.id) ?? { count: 0, total: 0, last: 0 };
+            const city = (c as any).city ? `${(c as any).city}${(c as any).state ? ` - ${(c as any).state}` : ""}` : "";
+            const initials = (c.name || "?")
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((p) => p[0]?.toUpperCase() ?? "")
+              .join("");
+            const wa = waLink(c.whatsapp);
+            const lastText = st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca";
+            const iconBtn =
+              "grid h-9 w-9 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground";
+            return (
+              <div
+                key={c.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Abrir ${c.name}`}
+                onClick={() => setHistoryOf(c)}
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    setHistoryOf(c);
+                  }
+                }}
+                className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-[#222931] px-4 py-3 transition first:border-t-0 hover:bg-white/[0.025] lg:grid-cols-[minmax(0,1fr)_170px_120px_80px_120px_124px] lg:gap-4 lg:[&:nth-child(2)]:border-t-0"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#15304a] text-sm font-extrabold text-[#6db5f7]">
+                    {initials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[15px] font-bold text-foreground">{c.name}</p>
+                    <p className="num truncate text-[13px] text-muted-foreground">
+                      {maskPhone(c.whatsapp || "") || "—"}
+                      {city && <span className="lg:hidden"> · {(c as any).city}</span>}
+                    </p>
+                    <p className="num truncate text-[13px] text-muted-foreground lg:hidden">
+                      {st.count > 0
+                        ? `${brl(st.total)} · ${st.count} ${st.count === 1 ? "pedido" : "pedidos"} · ${lastText}`
+                        : "Sem pedidos"}
+                    </p>
+                  </div>
+                </div>
+                <span className="hidden truncate text-sm text-muted-foreground lg:block">{city || "—"}</span>
+                <span className="num hidden text-sm text-muted-foreground lg:block">{lastText}</span>
+                <span className="num hidden text-right text-sm text-foreground lg:block">{st.count}</span>
+                <span className="num hidden text-right text-sm font-bold text-foreground lg:block">
+                  {brl(st.total)}
+                </span>
+                <div className="-mr-2 flex items-center justify-end lg:mr-0" onClick={(e) => e.stopPropagation()}>
+                  {wa && (
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="WhatsApp"
+                      title="WhatsApp"
+                      className={cn(iconBtn, "text-success hover:bg-success/15 hover:text-success")}
                     >
-                      {st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca"}
-                    </td>
-                    <td className="hidden px-4 py-2.5 lg:table-cell">
-                      <SituationTag s={sit} />
-                    </td>
-                    <td className="px-2 py-2.5" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1">
-                        {wa && (
-                          <a
-                            href={wa}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="WhatsApp"
-                            title="WhatsApp"
-                            className="grid h-8 w-8 place-items-center rounded-[10px] bg-success/15 text-success transition hover:bg-success/25"
-                          >
-                            <MessageCircle className="h-4 w-4" />
-                          </a>
-                        )}
-                        <DropdownMenu modal={false}>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              aria-label="Mais ações"
-                              className="grid h-8 w-8 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                            >
-                              <MoreHorizontal className="h-4 w-4" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-56 rounded-[10px] border-border bg-card p-1.5">
-                            <DropdownMenuItem onClick={() => setHistoryOf(c)} className="gap-2.5 py-2 font-semibold">
-                              <User className="h-4 w-4" /> Ver perfil
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openEdit(c)} className="gap-2.5 py-2 font-semibold">
-                              <Pencil className="h-4 w-4" /> Editar cliente
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              disabled={!c.googleContactId}
-                              onClick={() =>
-                                c.googleContactId &&
-                                window.open(
-                                  `https://contacts.google.com/person/${encodeURIComponent(c.googleContactId.replace(/^people\//, ""))}`,
-                                  "_blank",
-                                  "noopener,noreferrer",
-                                )
-                              }
-                              className="gap-2.5 py-2 font-semibold"
-                            >
-                              <Contact className="h-4 w-4" />
-                              {c.googleContactId ? "Abrir no Google Contatos" : "Google Contatos: sincronizando"}
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              onClick={() => setToDelete(c)}
-                              className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
-                            >
-                              <Trash2 className="h-4 w-4" /> Excluir cliente
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <MessageCircle className="h-[18px] w-[18px]" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Novo pedido"
+                    title="Novo pedido"
+                    onClick={() => newOrder(c)}
+                    className={cn(iconBtn, "hidden sm:grid")}
+                  >
+                    <ShoppingCart className="h-[18px] w-[18px]" />
+                  </button>
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                      <button type="button" aria-label="Mais ações" className={iconBtn}>
+                        <MoreHorizontal className="h-[18px] w-[18px]" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56 rounded-[10px] border-border bg-popover p-1.5">
+                      <DropdownMenuItem onClick={() => setHistoryOf(c)} className="gap-2.5 py-2 font-semibold">
+                        <User className="h-4 w-4" /> Ver perfil
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => newOrder(c)} className="gap-2.5 py-2 font-semibold">
+                        <ShoppingCart className="h-4 w-4" /> Novo pedido
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openEdit(c)} className="gap-2.5 py-2 font-semibold">
+                        <Pencil className="h-4 w-4" /> Editar cliente
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={!c.googleContactId}
+                        onClick={() =>
+                          c.googleContactId &&
+                          window.open(
+                            `https://contacts.google.com/person/${encodeURIComponent(c.googleContactId.replace(/^people\//, ""))}`,
+                            "_blank",
+                            "noopener,noreferrer",
+                          )
+                        }
+                        className="gap-2.5 py-2 font-semibold"
+                      >
+                        <Contact className="h-4 w-4" />
+                        {c.googleContactId ? "Abrir no Google Contatos" : "Google Contatos: sincronizando"}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setToDelete(c)}
+                        className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" /> Excluir cliente
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
       <ClientEditDialog open={open} onOpenChange={setOpen} client={editing} />
@@ -507,30 +393,6 @@ export function ClientsTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
-  );
-}
-
-function ClientKpi({
-  icon: Icon,
-  tone,
-  label,
-  value,
-}: {
-  icon: typeof Users;
-  tone: string;
-  label: string;
-  value: number;
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
-      <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-primary-foreground", tone)}>
-        <Icon className="h-6 w-6" />
-      </span>
-      <div>
-        <div className="text-sm text-muted-foreground">{label}</div>
-        <div className="num text-3xl font-bold leading-tight text-foreground">{value}</div>
-      </div>
     </div>
   );
 }
