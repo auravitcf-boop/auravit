@@ -216,9 +216,10 @@ function AdminLayout() {
               tab !== "followups" &&
               tab !== "products" &&
               tab !== "feeCalculator" &&
-              tab !== "orders" && (
-                <div className="mb-5 flex min-w-0 items-center gap-3 sm:mb-7">
-                  <h1 className="min-w-0 truncate font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              tab !== "orders" &&
+              tab !== "clients" && (
+                <div className="mb-5 flex min-w-0 items-center gap-3">
+                  <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
                     {meta.title}
                   </h1>
                   <TabCount tab={tab} />
@@ -260,7 +261,7 @@ function TabCount({ tab }: { tab: Tab }) {
   const n = map[tab];
   if (n == null) return null;
   return (
-    <span className="num rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+    <span className="num rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
       {n.toLocaleString("pt-BR")}
     </span>
   );
@@ -310,7 +311,7 @@ function AdminRail({ tab, setTab, onLogout }: { tab: Tab; setTab: (t: Tab) => vo
   return (
     <nav
       aria-label="Menu do painel"
-      className="fixed bottom-3 left-3 top-3 z-40 hidden w-16 flex-col items-center rounded-2xl border border-border bg-[#161b21] px-2 py-3 md:flex"
+      className="fixed bottom-3 left-3 top-3 z-40 hidden w-16 flex-col items-center rounded-2xl border border-border bg-card px-2 py-3 md:flex"
     >
       <div className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
         {NAV.map((item) => icon(item.label, tab === item.id, item.icon, { onClick: () => setTab(item.id) }))}
@@ -354,7 +355,7 @@ function AdminTabBar({
         <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)}>
           <div className="absolute inset-0 bg-black/55" />
           <div
-            className="absolute bottom-[84px] left-3 right-3 rounded-2xl border border-border bg-[#161b21] p-2 shadow-2xl"
+            className="absolute bottom-[84px] left-3 right-3 rounded-2xl border border-border bg-card p-2 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {rest.map((n) => (
@@ -392,7 +393,7 @@ function AdminTabBar({
 
       <nav
         aria-label="Menu do painel"
-        className="fixed bottom-3 left-3 right-3 z-40 flex h-[62px] items-center justify-around rounded-2xl border border-border bg-[#161b21] shadow-2xl"
+        className="fixed bottom-3 left-3 right-3 z-40 flex h-[62px] items-center justify-around rounded-2xl border border-border bg-card shadow-2xl"
       >
         {main.map((n) => (
           <button
