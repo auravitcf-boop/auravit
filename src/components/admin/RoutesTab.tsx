@@ -1,4 +1,4 @@
-import { isRouteCandidate } from "@/utils/delivery-kind";
+import { isRouteCandidate, orderAddress } from "@/utils/delivery-kind";
 import { orderDisplayName } from "@/utils/format";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -6,6 +6,7 @@ import {
   ArchiveRestore,
   CalendarDays,
   Check,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -58,37 +59,6 @@ import { buildRouteLink } from "@/lib/public-url";
 const selectCls =
   "h-10 w-full rounded-lg border border-border/50 bg-muted/20 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary/20 transition-all duration-200 hover:bg-muted/30 [&>option]:bg-popover [&>option]:text-foreground";
 
-function extractAddress(notes?: string | null) {
-  if (!notes) return "";
-  const line = notes.split("\n").find((l) => l.toLowerCase().replace(/ç/g, "c").startsWith("endereco:"));
-  return line ? line.slice(line.indexOf(":") + 1).trim() : "";
-}
-
-/** Monta o endereço a partir da ficha do cliente (fallback quando o pedido não tem nota). */
-function clientAddress(
-  c?: {
-    street?: string;
-    number?: string;
-    complement?: string;
-    reference?: string;
-    neighborhood?: string;
-    city?: string;
-    state?: string;
-    cep?: string;
-  } | null,
-) {
-  if (!c) return "";
-  const parts = [
-    [c.street, c.number].filter(Boolean).join(", "),
-    c.complement,
-    c.neighborhood,
-    [c.city, c.state].filter(Boolean).join("/"),
-    c.cep ? `CEP ${c.cep}` : "",
-    c.reference ? `Ref.: ${c.reference}` : "",
-  ].filter((p) => p && String(p).trim().length > 0);
-  return parts.join(" - ");
-}
-
 function today() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -100,7 +70,7 @@ function today() {
   return `${value.year}-${value.month}-${value.day}`;
 }
 
-export function RoutesTab() {
+export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
   const { data: routes = [], isLoading } = useRoutes();
   const { data: deliverers = [] } = useDeliverers();
   const { data: orders = [] } = useOrders();
@@ -163,15 +133,14 @@ export function RoutesTab() {
         orderId: o.id,
         clientName: o.clientName,
         whatsapp: o.clientPhone ?? "",
-        address:
-          extractAddress(o.notes) ||
-          clientAddress(
-            clients.find(
-              (c) =>
-                (o.clientId && c.id === o.clientId) ||
-                (o.clientPhone && digitsOnly(c.whatsapp) === digitsOnly(o.clientPhone)),
-            ),
+        address: orderAddress(
+          o,
+          clients.find(
+            (c) =>
+              (o.clientId && c.id === o.clientId) ||
+              (o.clientPhone && digitsOnly(c.whatsapp) === digitsOnly(o.clientPhone)),
           ),
+        ),
         amount: o.total ?? 0,
         paymentMethod: o.paymentMethod ?? null,
         installments: o.installments ?? null,
@@ -379,6 +348,16 @@ export function RoutesTab() {
           d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
         return (
           <section className="flex flex-wrap items-center gap-2.5">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Voltar para a Expedição"
+                className="grid h-10 w-10 place-items-center rounded-[10px] border border-border bg-card text-foreground hover:bg-accent"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+            )}
             <h1 className="mr-auto font-display text-2xl font-extrabold tracking-tight text-foreground">Rotas</h1>
             <div className="order-last flex h-11 w-full items-center justify-between gap-1 rounded-[10px] border border-border bg-card px-1.5 sm:order-none sm:w-auto">
               <button
