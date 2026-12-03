@@ -165,8 +165,7 @@ function ProductPage() {
 
   const soldOutLink =
     waLink(STORE_WHATSAPP, `Olá! Quero saber quando o ${product.name} volta ao estoque.`) ?? undefined;
-  const variantName =
-    variant === "unit" && withAmpoule ? "Ampola" : `Caixa${product.unitsPerBox ? ` (${product.unitsPerBox}x)` : ""}`;
+  const variantName = variant === "unit" && withAmpoule ? "Ampola" : "Caixa";
 
   const qtyBox = (
     <div className="flex h-12 w-[132px] shrink-0 items-center justify-between rounded-[10px] border border-border bg-card px-1.5">
@@ -274,7 +273,7 @@ function ProductPage() {
               <div className="mt-[18px] grid grid-cols-2 gap-2.5">
                 {(
                   [
-                    ["box", `Caixa${product.unitsPerBox ? ` ${product.unitsPerBox}x` : ""}`, boxPrice],
+                    ["box", "Caixa", boxPrice],
                     ["unit", "Ampola", unitPrice],
                   ] as const
                 ).map(([v, label, price]) => (
