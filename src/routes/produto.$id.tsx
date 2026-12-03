@@ -282,7 +282,7 @@ function ProductPage() {
                     key={v}
                     onClick={() => setVariant(v)}
                     aria-pressed={variant === v}
-                    className={`rounded-xl border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
+                    className={`rounded-[12px] border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
                       variant === v ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/50"
                     }`}
                   >
