@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Heart, LayoutGrid, LogOut, MessageCircle, Package, RefreshCw, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, LayoutGrid, LogOut, MessageCircle, Package, ShoppingBag, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
@@ -19,22 +19,22 @@ import {
 } from "@/hooks/useDb";
 import { cartStorage } from "@/services/storage";
 import { STORE_WHATSAPP } from "@/config/store";
-import { brl, digitsOnly, formatDate, maskPhone, waLink } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone, orderCode, waLink } from "@/utils/format";
 import { cartKey, ORDER_STATUS_LABEL, type Order, type Product, type Client } from "@/types";
 
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
 type TabValue = "orders" | "favorites" | "profile" | "settings";
 
-/** Cor do ponto de cada situação do pedido. */
-const STATUS_DOT: Record<string, string> = {
-  pending: "bg-amber-500",
-  waiting_client: "bg-amber-500",
-  confirmed: "bg-sky-500",
-  delivering: "bg-violet-500",
-  dispatched: "bg-violet-500",
-  delivered: "bg-emerald-500",
-  cancelled: "bg-rose-500",
+/** Cor da etiqueta de cada situação do pedido. */
+const STATUS_PILL: Record<string, string> = {
+  pending: "bg-[#fff4dc] text-[#9a6200]",
+  waiting_client: "bg-[#fff4dc] text-[#9a6200]",
+  confirmed: "bg-[#e5f0fc] text-primary",
+  delivering: "bg-[#e5f0fc] text-primary",
+  dispatched: "bg-[#e5f0fc] text-primary",
+  delivered: "bg-[#e6f6ed] text-emerald-700",
+  cancelled: "bg-[#fdeaea] text-[#b42318]",
 };
 
 const HELP_URL =
@@ -145,9 +145,9 @@ function MyAccountPage() {
     { v: "profile" as const, label: "Dados pessoais", icon: UserRound, count: undefined },
   ];
   const current = activeTab === "favorites" || activeTab === "profile" ? activeTab : "orders";
-  const itemCls = "flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-bold transition";
+  const itemCls = "flex h-11 w-full items-center gap-[11px] rounded-[10px] px-3 text-sm font-bold transition";
   const avatar = (size: string) => (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-primary/10 font-extrabold text-primary ${size}`}>
+    <span className={`grid shrink-0 place-items-center rounded-full bg-[#e5f0fc] font-extrabold text-primary ${size}`}>
       {initials}
     </span>
   );
@@ -156,7 +156,7 @@ function MyAccountPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-14 pt-5 sm:px-6 sm:pt-7">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
         {/* Celular: nome, Painel e Sair numa linha */}
         <div className="mb-4 flex items-center gap-3 md:hidden">
           {avatar("h-10 w-10 text-sm")}
@@ -183,10 +183,10 @@ function MyAccountPage() {
           </button>
         </div>
 
-        <div className="grid items-start gap-4 md:grid-cols-[240px_minmax(0,1fr)] md:gap-7">
-          <nav className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1 md:block md:p-2.5">
-            <div className="mb-2 hidden items-center gap-2.5 border-b border-border px-2 pb-3.5 pt-2 md:flex">
-              {avatar("h-[38px] w-[38px] text-sm")}
+        <div className="grid items-start gap-4 md:grid-cols-[250px_minmax(0,1fr)] md:gap-5">
+          <nav className="grid grid-cols-3 gap-1 rounded-[16px] border border-border bg-card p-1.5 md:block md:p-4">
+            <div className="hidden items-center gap-3 px-1 pb-4 pt-1 md:flex">
+              {avatar("h-[46px] w-[46px] text-[15px]")}
               <div className="min-w-0">
                 <p className="truncate text-sm font-extrabold text-foreground">{fullName}</p>
                 <p className="truncate text-xs font-semibold text-muted-foreground">{email}</p>
@@ -201,8 +201,8 @@ function MyAccountPage() {
                   type="button"
                   onClick={() => openTab(t.v)}
                   aria-current={on ? "page" : undefined}
-                  className={`${itemCls} whitespace-nowrap max-md:h-9 max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-[13px] ${
-                    on ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className={`${itemCls} whitespace-nowrap max-md:h-10 max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-[13px] ${
+                    on ? "bg-[#e5f0fc] text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0 max-md:hidden" />
@@ -214,12 +214,11 @@ function MyAccountPage() {
               );
             })}
             <div className="hidden md:block">
-              <div className="my-2 border-t border-border" />
               <a
                 href={HELP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${itemCls} text-emerald-600 hover:bg-emerald-50`}
+                className={`${itemCls} text-muted-foreground hover:bg-secondary hover:text-foreground`}
               >
                 <MessageCircle className="h-[18px] w-[18px]" /> Ajuda no WhatsApp
               </a>
@@ -243,8 +242,8 @@ function MyAccountPage() {
 
           <section className="min-w-0">
             {current === "orders" && (
-              <>
-                <h2 className="mb-3.5 text-lg font-extrabold text-foreground">Meus pedidos</h2>
+              <div className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+                <h2 className="text-[17px] font-extrabold text-foreground">Meus pedidos</h2>
                 {orders.length === 0 ? (
                   <EmptyBox
                     icon={ShoppingBag}
@@ -252,18 +251,25 @@ function MyAccountPage() {
                     text="Quando você comprar, seus pedidos aparecem aqui."
                   />
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="mt-1 divide-y divide-[#eef3f9]">
                     {orders.map((o) => (
-                      <OrderCard key={o.id} order={o} onRepeat={() => repeatOrder(o)} />
+                      <OrderCard
+                        key={o.id}
+                        order={o}
+                        image={
+                          o.items[0]?.productImage ?? products.find((p) => p.id === o.items[0]?.productId)?.image ?? ""
+                        }
+                        onRepeat={() => repeatOrder(o)}
+                      />
                     ))}
                   </div>
                 )}
-              </>
+              </div>
             )}
 
             {current === "favorites" && (
-              <>
-                <h2 className="mb-3.5 text-lg font-extrabold text-foreground">Favoritos</h2>
+              <div className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+                <h2 className="text-[17px] font-extrabold text-foreground">Favoritos</h2>
                 {favProducts.length === 0 ? (
                   <EmptyBox
                     icon={Heart}
@@ -271,19 +277,19 @@ function MyAccountPage() {
                     text="Toque no coração de um produto da loja para guardar aqui."
                   />
                 ) : (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {favProducts.map((p) => (
                       <FavoriteCard key={p.id} product={p} onRemove={() => rmFav.mutate(p.id)} />
                     ))}
                   </div>
                 )}
-              </>
+              </div>
             )}
 
             {current === "profile" && (
-              <>
-                <h2 className="mb-3.5 text-lg font-extrabold text-foreground">Dados pessoais</h2>
-                <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+              <div className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+                <h2 className="text-[17px] font-extrabold text-foreground">Dados pessoais</h2>
+                <div className="mt-4">
                   <ProfileForm
                     key={client?.id ?? "loading"}
                     initialData={client ?? {}}
@@ -294,7 +300,7 @@ function MyAccountPage() {
                     }}
                   />
                 </div>
-              </>
+              </div>
             )}
 
             {/* Celular: ajuda no fim */}
@@ -302,7 +308,7 @@ function MyAccountPage() {
               href={HELP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-sm font-bold text-foreground md:hidden"
+              className="mt-4 flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3.5 text-sm font-bold text-foreground md:hidden"
             >
               <MessageCircle className="h-[18px] w-[18px] text-emerald-600" />
               <span className="flex-1">Precisa de ajuda?</span>
@@ -325,15 +331,15 @@ function MyAccountPage() {
 
 function EmptyBox({ icon: Icon, title, text }: { icon: React.ElementType; title: string; text: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card px-6 py-10 text-center">
-      <span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-secondary text-muted-foreground">
+    <div className="px-6 py-10 text-center">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-[12px] bg-[#f1f6fb] text-muted-foreground">
         <Icon className="h-5 w-5" />
       </span>
       <p className="mt-3 text-[15px] font-extrabold text-foreground">{title}</p>
       <p className="mt-1 text-[13.5px] text-muted-foreground">{text}</p>
       <Link
         to="/"
-        className="mt-5 inline-flex h-10 items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
+        className="mt-5 inline-flex h-[46px] items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
       >
         Ver produtos
       </Link>
@@ -341,33 +347,71 @@ function EmptyBox({ icon: Icon, title, text }: { icon: React.ElementType; title:
   );
 }
 
-function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) {
+function OrderCard({ order, image, onRepeat }: { order: Order; image: string; onRepeat: () => void }) {
   const [expanded, setExpanded] = useState(false);
+  const code = orderCode(order);
+  const count = order.items.reduce((n, it) => n + Number(it.quantity ?? 1), 0);
   const summary = order.items
     .map(
       (it) =>
         `${it.quantity}× ${it.name}${it.variant === "box" ? " · Caixa" : it.variant === "unit" ? " · Ampola" : ""}`,
     )
     .join(", ");
+  const canTrack = order.deliveryType === "standard" && (order.status === "dispatched" || order.status === "delivered");
 
   return (
-    <div className="rounded-xl border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 px-4 pt-3.5">
-        <span className="text-sm font-extrabold text-foreground">Pedido #{order.id.slice(0, 8).toUpperCase()}</span>
-        <span className="text-[12.5px] font-semibold text-muted-foreground">{formatDate(order.createdAt)}</span>
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-foreground">
-          <span className={`h-2 w-2 rounded-full ${STATUS_DOT[order.status] ?? "bg-muted-foreground"}`} />
+    <div className="py-4 last:pb-0">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
+        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#f1f6fb] p-1">
+          {image && (
+            <img src={image} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />
+          )}
+        </span>
+        <span className="min-w-[150px] flex-1">
+          <b className="block text-sm font-extrabold text-foreground">{code}</b>
+          <span className="mt-0.5 block text-[12.5px] font-semibold text-muted-foreground">
+            {formatDate(order.createdAt)} · {count} {count === 1 ? "item" : "itens"} · {brl(order.total)}
+          </span>
+        </span>
+        <span
+          className={`whitespace-nowrap rounded-full px-3 py-[5px] text-xs font-extrabold ${STATUS_PILL[order.status] ?? "bg-secondary text-muted-foreground"}`}
+        >
           {ORDER_STATUS_LABEL[order.status] ?? order.status}
         </span>
-        <span className="ml-auto text-[15px] font-extrabold tabular-nums text-foreground">{brl(order.total)}</span>
+        <span className="flex items-center gap-2 max-sm:w-full">
+          {canTrack && (
+            <Link
+              to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
+              className="inline-flex h-10 items-center justify-center rounded-[10px] bg-primary px-4 text-[13px] font-extrabold text-primary-foreground transition hover:bg-primary/90 max-sm:flex-1"
+            >
+              Rastrear
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={onRepeat}
+            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[10px] border border-border bg-card px-4 text-[13px] font-extrabold text-foreground transition hover:bg-secondary max-sm:flex-1"
+          >
+            Repetir pedido
+          </button>
+        </span>
       </div>
-      <p className="line-clamp-2 px-4 pb-3 pt-1.5 text-[13.5px] font-semibold text-muted-foreground">{summary}</p>
-
+      <div className="mt-2 flex items-baseline gap-3 sm:pl-[70px]">
+        <p className="line-clamp-1 min-w-0 flex-1 text-[13px] text-muted-foreground">{summary}</p>
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="shrink-0 text-[13px] font-bold text-primary hover:opacity-75"
+        >
+          {expanded ? "Ocultar itens" : "Ver itens"}
+        </button>
+      </div>
       {expanded && (
-        <div className="mx-4 mb-3 divide-y divide-border rounded-[10px] border border-border">
+        <div className="mt-2.5 space-y-2 rounded-[12px] bg-[#f1f6fb] p-4 sm:ml-[70px]">
           {order.items.map((it, i) => (
-            <div key={i} className="flex items-center justify-between gap-3 px-3 py-2 text-[13.5px]">
-              <span className="min-w-0 truncate font-semibold text-foreground">
+            <div key={i} className="flex items-center justify-between gap-3 text-[13.5px]">
+              <span className="min-w-0 font-semibold text-foreground">
                 {it.quantity}× {it.name}
               </span>
               <span className="shrink-0 font-bold tabular-nums text-foreground">
@@ -377,31 +421,13 @@ function OrderCard({ order, onRepeat }: { order: Order; onRepeat: () => void }) 
           ))}
         </div>
       )}
-
-      <div className="flex items-center gap-2 border-t border-border px-4 py-2.5">
-        <button
-          type="button"
-          onClick={onRepeat}
-          className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] border border-border bg-card px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary"
-        >
-          <RefreshCw className="h-[15px] w-[15px]" /> Repetir pedido
-        </button>
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className="ml-auto text-[13px] font-bold text-primary hover:opacity-75"
-        >
-          {expanded ? "Ocultar itens" : "Ver itens"}
-        </button>
-      </div>
     </div>
   );
 }
 
 function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () => void }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-card">
+    <div className="relative overflow-hidden rounded-[16px] border border-border bg-card">
       <button
         type="button"
         onClick={onRemove}
@@ -411,12 +437,17 @@ function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () =>
         <Heart className="h-4 w-4 fill-current" />
       </button>
       <Link to="/produto/$id" params={{ id: product.id }} className="block">
-        <div className="aspect-square border-b border-border">
-          <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain p-3" />
+        <div className="m-2.5 h-[128px] rounded-[12px] bg-background sm:h-[170px]">
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="h-full w-full object-contain p-3 mix-blend-multiply"
+          />
         </div>
-        <div className="p-3">
+        <div className="px-3.5 pb-3.5">
           <p className="line-clamp-2 text-sm font-extrabold leading-tight text-foreground">{product.name}</p>
-          <p className="mt-1.5 text-[13px] font-bold tabular-nums text-muted-foreground">
+          <p className="mt-1.5 text-base font-extrabold tabular-nums text-primary">
             {product.available ? brl(product.price) : "Indisponível"}
           </p>
         </div>
@@ -485,15 +516,15 @@ function ProfileForm({
     }
   };
 
-  const labelCls = "mb-1.5 block text-[13px] font-bold text-muted-foreground";
+  const labelCls = "mb-1.5 block text-[12.5px] font-bold text-foreground";
   const inputCls =
-    "h-11 rounded-[10px] border-border bg-card text-[15px] shadow-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
+    "h-[46px] rounded-[10px] border border-border bg-card text-[15px] shadow-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
 
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
         <p className={labelCls}>E-mail de acesso</p>
-        <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-border bg-secondary px-3 text-sm font-semibold text-muted-foreground">
+        <div className="flex h-[46px] items-center gap-2.5 rounded-[10px] border border-border bg-secondary px-3 text-sm font-semibold text-muted-foreground">
           <UserRound className="h-4 w-4 shrink-0" />
           <span className="truncate">{email}</span>
         </div>
@@ -596,7 +627,7 @@ function ProfileForm({
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-primary px-6 text-[15px] font-bold text-primary-foreground transition hover:opacity-95 disabled:opacity-60 sm:w-auto"
+        className="inline-flex h-[46px] w-full items-center justify-center rounded-[10px] bg-primary px-6 text-[15px] font-extrabold text-primary-foreground transition hover:opacity-95 disabled:opacity-60 sm:w-auto"
       >
         {busy ? "Salvando..." : "Salvar alterações"}
       </button>
