@@ -30,15 +30,15 @@ export function ProductRowList({
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
         <Input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Buscar produto por nome ou marca..."
-          className="h-11 rounded-xl border-border bg-secondary/60 pl-10"
+          className="h-[46px] rounded-full border-border bg-[#12161b] pl-11 shadow-none"
         />
       </div>
-      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-2xl border border-border bg-card/40 p-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
+      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
         {list.map((p) => {
           const count = counts[p.id] ?? 0;
           // Mesmo preço do checkout: promocional quando preenchido e menor que a venda.
@@ -98,7 +98,7 @@ export function ProductRowList({
                         onPick(p.id, o.id);
                         setOpenId(null);
                       }}
-                      className="flex h-auto min-h-11 w-full items-center justify-between rounded-xl border border-border bg-secondary/50 px-3 py-2.5 text-left transition hover:border-primary hover:bg-primary/10"
+                      className="flex h-auto min-h-11 w-full items-center justify-between rounded-xl border border-border bg-transparent px-3 py-2.5 text-left transition hover:border-primary hover:bg-[#12273b]"
                     >
                       <span>
                         <span className="block text-sm font-bold text-foreground">{o.label}</span>
