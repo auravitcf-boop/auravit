@@ -156,7 +156,7 @@ export function OrderDetailView({
       type="button"
       onClick={onClose}
       aria-label="Fechar"
-      className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-border text-muted-foreground transition hover:bg-secondary hover:text-foreground"
     >
       <X className="h-4 w-4" />
     </button>
@@ -169,7 +169,7 @@ export function OrderDetailView({
       <aside
         role="complementary"
         aria-label="Detalhes do pedido"
-        className="relative flex h-full w-full max-w-[460px] flex-col border-l border-border bg-[#12161b] shadow-2xl animate-in slide-in-from-right duration-200"
+        className="relative flex h-full w-full max-w-[480px] flex-col border-l border-border bg-card shadow-2xl animate-in slide-in-from-right duration-200"
       >
         {content}
       </aside>
@@ -261,10 +261,10 @@ export function OrderDetailView({
   const contact = [o.clientPhone ? maskPhone(o.clientPhone) : null, o.deliveryCity || null].filter(Boolean).join(" · ");
   const orderLabel = `Pedido ${orderCode(o)} · ${orderDisplayName(o)}`;
   const actBtn =
-    "inline-flex h-[38px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border bg-secondary/60 px-2 text-[13px] font-bold text-foreground transition hover:bg-secondary disabled:opacity-40";
+    "inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border bg-transparent px-2 text-[13px] font-bold text-foreground transition hover:bg-secondary disabled:opacity-40";
   const blk = "border-b border-border/60 py-4 last:border-b-0";
-  const blkTitle = "mb-2.5 text-xs font-bold text-muted-foreground";
-  const linkBtn = "shrink-0 text-[13px] font-bold text-primary transition hover:opacity-75 disabled:opacity-50";
+  const blkTitle = "mb-3 text-base font-extrabold text-foreground";
+  const linkBtn = "shrink-0 text-[13px] font-bold text-[#6db5f7] transition hover:opacity-75 disabled:opacity-50";
 
   const copyText = async (text: string, ok: string) => {
     try {
@@ -305,7 +305,7 @@ export function OrderDetailView({
             <button
               type="button"
               aria-label="Mais ações"
-              className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-border text-muted-foreground transition hover:bg-secondary hover:text-foreground"
             >
               <MoreHorizontal className="h-4 w-4" />
             </button>
@@ -349,7 +349,7 @@ export function OrderDetailView({
       </div>
 
       <div className="mb-3.5 flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1d2a38] text-sm font-extrabold text-[#9cc9f5]">
+        <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#15304a] text-sm font-extrabold text-[#6db5f7]">
           {initials(orderDisplayName(o))}
         </span>
         <div className="min-w-0 flex-1">
@@ -618,7 +618,11 @@ export function OrderDetailView({
       </div>
       {nextStatus && (
         <div className="border-t border-border/60 px-5 py-3.5">
-          <Button className="h-[38px] w-full rounded-[10px] font-bold" disabled={setStatus.isPending} onClick={advance}>
+          <Button
+            className="h-[46px] w-full rounded-[10px] font-extrabold"
+            disabled={setStatus.isPending}
+            onClick={advance}
+          >
             Marcar como {nextLabel.toLowerCase()}
           </Button>
         </div>
