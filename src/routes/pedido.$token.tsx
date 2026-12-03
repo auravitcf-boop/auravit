@@ -17,7 +17,7 @@ import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { linkStage, orderSteps, resolveLinkFreight, type FreightQuote, type LinkState } from "@/utils/link-freight";
 import { supabase } from "@/integrations/supabase/client";
-import { Logo, SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { Logo, SecureHeader, SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { useCartCount } from "@/hooks/useCart";
 import {
   AlertCircle,
@@ -26,13 +26,10 @@ import {
   Check,
   ChevronDown,
   Copy,
-  Home,
   Loader2,
   Lock,
   MapPin,
   MessageCircle,
-  Pencil,
-  Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -521,28 +518,23 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     <ul className="space-y-3.5">
       {enrichedItems.map((item, idx) => (
         <li key={idx} className="flex items-center gap-3">
-          <div className="relative h-[52px] w-[52px] shrink-0 rounded-xl bg-secondary">
+          <div className="relative h-14 w-14 shrink-0 rounded-[12px] bg-[#f1f6fb] p-1">
             {item.product?.image || item.productImage ? (
               <img
                 src={item.product?.image || item.productImage}
                 alt={item.productName}
                 loading="lazy"
-                className="h-full w-full rounded-xl object-cover"
+                className="h-full w-full object-contain mix-blend-multiply"
               />
             ) : null}
-            {item.quantity > 1 && (
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[11px] font-extrabold text-background">
-                {item.quantity}
-              </span>
-            )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13.5px] font-bold text-foreground">{item.productName}</p>
-            <p className="text-[12px] font-semibold text-muted-foreground">
+            <p className="line-clamp-2 text-[13.5px] font-bold text-foreground">{item.productName}</p>
+            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
               {item.variantLabel} · {item.quantity}x
             </p>
           </div>
-          <span className="shrink-0 text-[13.5px] font-bold tabular-nums text-foreground">
+          <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums text-foreground">
             {brl(item.lineTotal || 0)}
           </span>
         </li>
@@ -551,16 +543,16 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   );
 
   const totals = (
-    <div className="space-y-3 text-sm">
+    <div className="space-y-2.5 rounded-[12px] bg-[#f1f6fb] p-4 text-sm">
       <SummaryRow label="Subtotal" value={brl(order.subtotal + promoOff)} />
       {promoOff + order.discountAmount > 0 && (
         <SummaryRow label="Desconto" value={`− ${brl(promoOff + order.discountAmount)}`} muted />
       )}
       <SummaryRow label={freight.pending ? "Frete" : shippingLabel} value={freightLabel} muted={freight.pending} />
-      <div className="flex items-start justify-between gap-3 border-t border-border pt-3.5">
-        <span className="text-[18px] font-extrabold text-foreground">Total</span>
+      <div className="flex items-start justify-between gap-3 pt-1">
+        <span className="text-[18px] font-extrabold text-primary">Total</span>
         <span className="text-right">
-          <span className="block text-[18px] font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
+          <span className="block text-[18px] font-extrabold tabular-nums text-primary">{brl(payableTotal)}</span>
           {isCredit && installments > 1 && (
             <span className="block text-[12px] font-semibold text-muted-foreground">
               {installments}x de {brl(credit.perInstallment)}
@@ -569,23 +561,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         </span>
       </div>
       {freight.pending && (
-        <p className="rounded-[10px] bg-muted px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
+        <p className="rounded-[10px] bg-card px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
           O frete será combinado pelo WhatsApp. O valor final é confirmado antes do envio.
         </p>
       )}
     </div>
   );
 
-  const header = (
-    <header className="border-b border-border bg-card">
-      <div className="mx-auto flex h-14 max-w-[1080px] items-center justify-between px-4 sm:h-16 sm:px-7">
-        <Logo tagline={false} />
-        <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground">
-          <Lock className="h-3.5 w-3.5" /> Pedido seguro
-        </span>
-      </div>
-    </header>
-  );
+  const header = <SecureHeader label="Pedido seguro" linkHome={false} />;
 
   const waOrder =
     waLink(STORE_WHATSAPP, `Olá! Acabei de confirmar o pedido ${code}.`) ??
@@ -598,6 +581,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         {header}
         <PixTela
           alvo={{ token, expected: freight.total }}
+          resumo={
+            <>
+              {totals}
+              {productList}
+            </>
+          }
+          resumoTotal={freight.total}
+          resumoItens={itemCount}
           pago={
             <>
               {order.deliveryType === "standard" && (
@@ -794,7 +785,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     <Button
       onClick={handleConfirm}
       disabled={busy}
-      className="h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+      className="h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
     >
       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       {pay === "pix" && !freight.pending ? `Pagar com Pix · ${brl(freight.total)}` : "Confirmar pedido"}
@@ -813,7 +804,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           type="button"
           onClick={() => setMobileSummary((v) => !v)}
           aria-expanded={mobileSummary}
-          className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-bold text-primary"
+          className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-extrabold text-primary"
         >
           <span className="inline-flex items-center gap-1.5">
             {mobileSummary ? "Ocultar resumo" : "Ver resumo"} · {itemCount} {itemCount === 1 ? "item" : "itens"}
@@ -823,39 +814,28 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         </button>
         {mobileSummary && (
           <div className="space-y-4 px-4 pb-4">
-            {productList}
             {totals}
+            {productList}
           </div>
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1080px] items-start gap-9 pb-12 sm:px-7 sm:py-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-16">
+      <div className="mx-auto grid max-w-[1200px] items-start gap-7 px-4 pb-12 pt-4 sm:px-6 sm:pb-[60px] sm:pt-[26px] lg:grid-cols-[minmax(0,1fr)_370px]">
         <main className="min-w-0">
-          <div className="px-4 pt-5 sm:px-0 sm:pt-0">
+          <div>
             <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
               Seu pedido {code}
             </h1>
           </div>
 
-          <div className="mt-4 space-y-2 sm:mt-5 sm:space-y-3.5">
+          <div className="mt-3.5 space-y-3.5">
             {/* ---------- Seus dados ---------- */}
             <Block
               n={1}
               title="Seus dados"
               state={step === 1 ? "open" : "done"}
               onEdit={() => setStep(1)}
-              summary={
-                <>
-                  <b className="block text-[15px]">{name}</b>
-                  {contactLine}
-                  {cpf && (
-                    <>
-                      <br />
-                      CPF {cpf.slice(0, 3)}.***.***-{cpf.slice(-2)}
-                    </>
-                  )}
-                </>
-              }
+              summary={[name, contactLine, cpf && `CPF ${cpf.slice(0, 3)}.***.***-${cpf.slice(-2)}`].filter(Boolean)}
             >
               <Field id="pl-name" error={fieldErrors["pl-name"]} label="Nome completo" required>
                 <Input id="pl-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
@@ -897,9 +877,9 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               <Button
                 type="button"
                 onClick={() => checkStep(1) && setStep(2)}
-                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
               >
-                Continuar
+                Ir para entrega
               </Button>
             </Block>
 
@@ -908,40 +888,22 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               n={2}
               title="Entrega"
               state={step === 2 ? "open" : step > 2 ? "done" : "wait"}
+              hint="Preencha seus dados para continuar"
               onEdit={() => setStep(2)}
-              summary={
-                <>
-                  {pickupChosen ? (
-                    <>
-                      <b>Retirada no ponto:</b> {pickupChosen.nome}
-                      <br />
-                      <span className="text-muted-foreground">
-                        {pickupChosen.rua}, {pickupChosen.bairro}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <b>Endereço:</b> {street}, {number}
-                      {complement ? ` · ${complement}` : ""} — {neighborhood}
-                      <br />
-                      <span className="text-muted-foreground">
-                        {city}
-                        {state ? ` - ${state}` : ""} · CEP {cep}
-                      </span>
-                    </>
-                  )}
-                  <br />
-                  <b>Forma de entrega:</b>{" "}
-                  {freight.type === "motoboy"
-                    ? `Motoboy · ${freightLabel}`
-                    : freight.type === "standard"
-                      ? `Transportadora${pickupChosen ? ", retirada no ponto" : ""} · ${freightLabel}`
-                      : freightLabel}
-                </>
-              }
+              summary={[
+                pickupChosen
+                  ? `Retirada no ponto: ${pickupChosen.nome}, ${pickupChosen.rua}, ${pickupChosen.bairro}`
+                  : `${street}, ${number}${complement ? `, ${complement}` : ""}, ${neighborhood}`,
+                ...(pickupChosen ? [] : [`${city}${state ? ` - ${state}` : ""}`, `CEP ${cep}`]),
+                freight.type === "motoboy"
+                  ? `Motoboy ${freightLabel}`
+                  : freight.type === "standard"
+                    ? `Transportadora ${freightLabel}`
+                    : `Frete ${freightLabel.toLowerCase()}`,
+              ].filter(Boolean)}
             >
               {!addressOpen ? (
-                <div className="flex items-start gap-3 rounded-xl bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                <div className="flex items-start gap-3 rounded-[12px] bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
                   <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-bold text-foreground">
@@ -1060,22 +1022,20 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                       <AlertTriangle className="h-4 w-4" /> Escolha o ponto de retirada ou selecione Receber em casa.
                     </p>
                   )}
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <ChoiceCard
+                  <div role="radiogroup" aria-label="Como você quer receber?" className="grid gap-2.5">
+                    <RadioRow
                       selected={deliveryMode === "casa"}
                       onSelect={() => {
                         setDeliveryMode("casa");
                         setPickupError(false);
                       }}
-                      icon={Home}
                       title="Receber em casa"
                       description="Transportadora, com rastreio"
-                      price={freightLabel}
+                      right={freightLabel}
                     />
-                    <ChoiceCard
+                    <RadioRow
                       selected={deliveryMode === "ponto"}
                       onSelect={() => setDeliveryMode("ponto")}
-                      icon={Store}
                       title="Retirar em um ponto"
                       description={
                         pickupLoading && !pickupSearch
@@ -1084,7 +1044,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                             ? `${nearbyPoints.length} ${nearbyPoints.length === 1 ? "ponto perto" : "pontos perto"}, o mais perto a ${fmtDistance(nearbyPoints[0].distancia)}`
                             : "Busque o pedido num ponto perto de você"
                       }
-                      price={freightLabel}
+                      right={freightLabel}
                     />
                   </div>
                   {deliveryMode === "ponto" && (
@@ -1112,15 +1072,20 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               <Button
                 type="button"
                 onClick={() => checkStep(2) && setStep(3)}
-                className="mt-1 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
               >
-                Continuar
+                Ir para pagamento
               </Button>
             </Block>
 
             {/* ---------- Pagamento ---------- */}
-            <Block n={3} title="Pagamento" state={step === 3 ? "open" : "wait"}>
-              <div className="overflow-hidden rounded-[10px] border border-border">
+            <Block
+              n={3}
+              title="Pagamento"
+              state={step === 3 ? "open" : "wait"}
+              hint={step === 1 ? "Preencha seus dados para continuar" : "Escolha a entrega para continuar"}
+            >
+              <div className="grid gap-2.5">
                 <RadioRow
                   selected={pay === "pix"}
                   onSelect={() => setPay("pix")}
@@ -1157,7 +1122,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           {showErrors && missingNow.length > 0 && (
             <p
               role="alert"
-              className="mx-4 mt-4 flex items-center gap-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] font-semibold text-destructive sm:mx-0"
+              className="mt-4 flex items-center gap-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] font-semibold text-destructive"
             >
               <AlertCircle className="h-4 w-4 shrink-0" /> Preencha os campos destacados
             </p>
@@ -1165,11 +1130,10 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         </main>
 
         {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 rounded-xl border border-border bg-card p-5 lg:block">
-          <h2 className="text-[15px] font-extrabold text-foreground">Resumo do pedido</h2>
-          {productList}
-          <div className="border-t border-border" />
+        <aside className="sticky top-6 hidden space-y-4 rounded-[16px] border border-border bg-card p-[22px] lg:block">
+          <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
           {totals}
+          {productList}
         </aside>
       </div>
     </div>
@@ -1177,21 +1141,27 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
 }
 
 const inputCls =
-  "h-12 rounded-xl border border-border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15";
+  "h-[46px] rounded-[10px] border border-border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15";
 
-/** Etapa numerada (igual ao checkout): aberta, pronta (resumo verde) ou ainda por vir. */
+/** Etapa numerada (igual ao checkout): aberta, pronta (linha compacta) ou ainda por vir. */
 function Block({
   n,
   title,
   state = "open",
   summary,
+  hint,
+  intro,
   onEdit,
   children,
 }: {
   n: number;
   title: string;
   state?: "open" | "done" | "wait";
-  summary?: React.ReactNode;
+  summary?: string[];
+  /** Texto da etapa que ainda vai abrir. */
+  hint?: string;
+  /** Texto curto embaixo do título da etapa aberta. */
+  intro?: string;
   onEdit?: () => void;
   children?: React.ReactNode;
 }) {
@@ -1199,49 +1169,59 @@ function Block({
     return (
       <section
         id={`pl-step-${n}`}
-        className="scroll-mt-4 border-y border-transparent bg-emerald-50/70 sm:rounded-xl sm:border"
+        className="flex scroll-mt-4 items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-[15px] sm:px-[18px]"
       >
-        <div className="flex items-center gap-3 px-4 pt-4 sm:px-[22px] sm:pt-[18px]">
-          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-emerald-600 text-white">
-            <Check className="h-3.5 w-3.5" strokeWidth={3} />
-          </span>
-          <h2 className="flex-1 text-base font-extrabold text-emerald-700">{title}</h2>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-bold text-muted-foreground transition hover:bg-black/5 hover:text-foreground"
-          >
-            <Pencil className="h-3.5 w-3.5" /> Alterar
-          </button>
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white">
+          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[14.5px] font-extrabold text-foreground">{title}</h2>
+          <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+            {summary?.map((s, i) => (
+              <span key={i}>
+                <span className="inline-block">{i < summary.length - 1 ? `${s} ·` : s}</span>{" "}
+              </span>
+            ))}
+          </p>
         </div>
-        <div className="px-4 pb-4 pt-2 text-[13.5px] leading-relaxed text-foreground sm:px-[22px] sm:pb-[18px] sm:pl-[56px]">
-          {summary}
-        </div>
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Alterar ${title}`}
+          className="h-9 shrink-0 rounded-[10px] border border-border px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-secondary"
+        >
+          Alterar
+        </button>
       </section>
     );
   if (state === "wait")
     return (
-      <section id={`pl-step-${n}`} className="border-y border-border bg-card opacity-55 sm:rounded-xl sm:border">
-        <div className="flex items-center gap-3 px-4 py-4 sm:px-[22px]">
-          <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-muted text-[12px] font-extrabold text-muted-foreground">
+      <section
+        id={`pl-step-${n}`}
+        className="rounded-[16px] border border-border bg-card p-[18px] opacity-55 sm:p-[22px]"
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#dfe6ee] text-[12px] font-extrabold text-muted-foreground">
             {n}
           </span>
-          <h2 className="text-base font-extrabold text-muted-foreground">{title}</h2>
+          <h2 className="text-[17px] font-extrabold text-foreground">{title}</h2>
         </div>
+        {hint && <p className="mt-1.5 text-[13px] text-muted-foreground">{hint}</p>}
       </section>
     );
   return (
     <section
       id={`pl-step-${n}`}
-      className="scroll-mt-4 border-y border-border bg-card sm:rounded-xl sm:border sm:border-foreground/25 sm:shadow-[0_1px_3px_rgba(0,0,0,.04)]"
+      className="scroll-mt-4 rounded-[16px] border border-[#8fa5bb] bg-card p-[18px] sm:p-[22px]"
     >
-      <div className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-[22px] sm:pt-[18px]">
-        <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
           {n}
         </span>
-        <h2 className="text-base font-extrabold text-foreground">{title}</h2>
+        <h2 className="text-[17px] font-extrabold text-foreground">{title}</h2>
       </div>
-      <div className="space-y-3.5 px-4 pb-5 pt-3 sm:px-[22px] sm:pb-[22px]">{children}</div>
+      {intro && <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{intro}</p>}
+      <div className="mt-4 space-y-3.5">{children}</div>
     </section>
   );
 }
@@ -1266,7 +1246,7 @@ function Field({
       }
     >
       <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id} className="text-[13px] font-semibold text-foreground">
+        <Label htmlFor={id} className="text-[12.5px] font-bold text-foreground">
           {label}
           {required && (
             <span className="ml-0.5 text-destructive" aria-hidden>
@@ -1336,12 +1316,12 @@ function RadioRow({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 border-b border-border px-4 py-[15px] text-left transition-colors last:border-b-0 ${
-        selected ? "bg-primary/[0.07]" : "bg-card hover:bg-secondary/50"
+      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[12px] border-[1.5px] px-4 py-[14px] text-left transition-colors ${
+        selected ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/40"
       }`}
     >
       <span
-        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
+        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-[#cbd5e1]"}`}
       />
       <span className="min-w-0">
         <span className="block text-[14.5px] font-bold text-foreground">{title}</span>
@@ -1382,47 +1362,6 @@ function SummaryRow({ label, value, muted }: { label: string; value: string; mut
       <span className="text-muted-foreground">{label}</span>
       <span className={`font-medium tabular-nums ${muted ? "text-emerald-600" : "text-foreground"}`}>{value}</span>
     </div>
-  );
-}
-
-/** Cartão grande da escolha de entrega (Receber em casa / Retirar em um ponto). */
-function ChoiceCard({
-  selected,
-  onSelect,
-  icon: Icon,
-  title,
-  description,
-  price,
-}: {
-  selected: boolean;
-  onSelect: () => void;
-  icon: React.ElementType;
-  title: string;
-  description: React.ReactNode;
-  price: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`relative grid content-start gap-2.5 rounded-[10px] border bg-card p-4 text-left transition-[border-color,box-shadow] ${
-        selected ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/20"
-      }`}
-    >
-      <span
-        className={`absolute right-4 top-4 h-5 w-5 rounded-full border bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
-      />
-      <span
-        className={`grid h-9 w-9 place-items-center rounded-lg ${selected ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground"}`}
-      >
-        <Icon className="h-[18px] w-[18px]" />
-      </span>
-      <span className="text-[15px] font-bold text-foreground">{title}</span>
-      <span className="text-[13px] leading-[1.45] text-muted-foreground">{description}</span>
-      <span className="text-[14px] font-extrabold text-foreground">{price}</span>
-    </button>
   );
 }
 
