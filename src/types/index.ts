@@ -319,12 +319,12 @@ export function stockOf(p: Product, variant: "unit" | "box"): number | null {
   return stockRoom(p, {}, variant);
 }
 
-/** Aviso curto para a vitrine: "Só restam 2 caixas" / "Caixa esgotada". */
-export function stockHint(p: Product, variant: "unit" | "box"): string {
+/** Aviso curto para a vitrine: "Só restam 2 caixas" / "Caixa esgotada". Com showLow = false, só avisa esgotado. */
+export function stockHint(p: Product, variant: "unit" | "box", showLow = true): string {
   const n = stockOf(p, variant);
   if (n == null) return "";
   const amp = variant === "unit" && hasAmpouleVariant(p);
   if (n <= 0) return amp ? "Ampola esgotada" : "Caixa esgotada";
-  if (n > 3) return "";
+  if (n > 3 || !showLow) return "";
   return n === 1 ? `Só resta 1 ${amp ? "ampola" : "caixa"}` : `Só restam ${n} ${amp ? "ampolas" : "caixas"}`;
 }
