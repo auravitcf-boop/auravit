@@ -227,21 +227,21 @@ export function SettingsTab() {
         if (!items.length) return null;
         return (
           <section key={g} className="mb-5">
-            <h2 className="mx-1 mb-2 text-xs font-bold text-muted-foreground">{g}</h2>
-            <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-card">
+            <h2 className="mx-1 mb-2.5 text-base font-extrabold text-foreground">{g}</h2>
+            <ul className="divide-y divide-[#222931] overflow-hidden rounded-xl border border-border bg-card">
               {items.map((b) => (
                 <li key={b.id}>
                   <button
                     type="button"
                     onClick={() => setOpen(b.id)}
-                    className="flex w-full items-center gap-3.5 px-4 py-3 text-left transition hover:bg-white/[0.025]"
+                    className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-white/[0.025]"
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white/5 text-[#c6ccd2] [&>svg]:h-4 [&>svg]:w-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#15304a] text-[#6db5f7] [&>svg]:h-4 [&>svg]:w-4">
                       {b.icon}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold text-foreground">{b.title}</span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">{b.description}</span>
+                      <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{b.description}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-muted-foreground">
                       <span
