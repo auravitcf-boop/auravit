@@ -14,7 +14,7 @@ import {
   ShoppingCart,
   Users,
   ArrowUpRight,
-  Route as RouteIcon,
+  PackageCheck,
   Settings2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -75,16 +75,16 @@ type NavItem = { id: Tab; label: string; icon: any };
 const NAV: NavItem[] = [
   { id: "dashboard", label: "Início", icon: BarChart3 },
   { id: "orders", label: "Pedidos", icon: ShoppingCart },
+  { id: "routes", label: "Expedição", icon: PackageCheck },
   { id: "clients", label: "Clientes", icon: Users },
   { id: "followups", label: "Follow-ups", icon: AlarmClock },
   { id: "products", label: "Produtos", icon: Package },
   { id: "categories", label: "Categorias", icon: FolderTree },
-  { id: "routes", label: "Rotas", icon: RouteIcon },
   { id: "feeCalculator", label: "Calculadora", icon: Calculator },
 ];
 
 /** Celular: os 4 mais usados ficam na barra de baixo; o resto vai para "Mais". */
-const MOBILE_MAIN: Tab[] = ["dashboard", "orders", "clients", "followups"];
+const MOBILE_MAIN: Tab[] = ["dashboard", "orders", "routes", "clients"];
 
 /** Padrão único de ícone/caixa para toda a navegação do admin. */
 const NAV_ICON = "h-[18px] w-[18px] shrink-0";
@@ -113,8 +113,8 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   },
   routes: {
     eyebrow: "Logística",
-    title: "Rotas",
-    subtitle: "Monte a rota do motoboy e compartilhe o link de acompanhamento.",
+    title: "Expedição",
+    subtitle: "Separe, despache e monte as rotas em um só lugar.",
   },
   followups: {
     eyebrow: "Vendas",
