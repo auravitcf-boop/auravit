@@ -661,7 +661,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           : "";
     return (
       <ShopShell>
-        <div className="mx-auto grid w-full max-w-6xl items-start gap-4 px-4 pb-14 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-9">
+        <div className="mx-auto grid w-full max-w-[1200px] items-start gap-4 px-4 pb-12 pt-4 sm:px-6 sm:pt-[26px] lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-7">
           <main className="min-w-0 space-y-3.5">
             <div className="pb-1">
               <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
@@ -679,7 +679,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                         : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
               </p>
             </div>
-            <section className="rounded-xl border border-border bg-card p-5">
+            <section className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[15px] font-extrabold text-foreground">Pedido {code}</h2>
                 <button
@@ -724,7 +724,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                     setPixView(true);
                     window.scrollTo({ top: 0 });
                   }}
-                  className="mt-5 h-12 w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                  className="mt-5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
                 >
                   Pagar com Pix · {brl(freight.total)}
                 </Button>
@@ -739,7 +739,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               )}
             </section>
             <div className="grid gap-3.5 sm:grid-cols-2">
-              <section className="rounded-xl border border-border bg-card p-5 text-[13.5px] leading-relaxed">
+              <section className="rounded-[16px] border border-border bg-card p-[18px] text-[13.5px] leading-relaxed sm:p-[22px]">
                 <h2 className="mb-1.5 text-[15px] font-extrabold text-foreground">Entrega</h2>
                 <p className="font-bold text-foreground">
                   {point ? `Retirada: ${point.nome}` : [street, number].filter(Boolean).join(", ")}
@@ -755,7 +755,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   </p>
                 )}
               </section>
-              <section className="rounded-xl border border-border bg-card p-5 text-[13.5px] leading-relaxed">
+              <section className="rounded-[16px] border border-border bg-card p-[18px] text-[13.5px] leading-relaxed sm:p-[22px]">
                 <h2 className="mb-1.5 text-[15px] font-extrabold text-foreground">Pagamento</h2>
                 <p className="font-bold text-foreground">{payTxt}</p>
                 {payNote && <p className="text-muted-foreground">{payNote}</p>}
@@ -770,11 +770,10 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               <MessageCircle className="h-4 w-4 text-emerald-600" /> Falar com a Auravit
             </a>
           </main>
-          <aside className="space-y-4 rounded-xl border border-border bg-card p-5">
-            <h2 className="text-[15px] font-extrabold text-foreground">Resumo do pedido</h2>
-            {productList}
-            <div className="border-t border-border" />
+          <aside className="space-y-4 rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+            <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
             {totals}
+            {productList}
           </aside>
         </div>
       </ShopShell>
