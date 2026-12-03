@@ -10,7 +10,7 @@ import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockRoom, type Product } from "@/types";
 import { regularListPrice } from "@/components/catalog/ProductCard";
 import { brl, waLink } from "@/utils/format";
-import { useProducts } from "@/hooks/useDb";
+import { useProducts, useShowLowStock } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/produto/$id")({
@@ -99,6 +99,7 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const cartCount = useCartCount();
   const cart = useCart();
+  const showLow = useShowLowStock();
 
   const { data: products = [], isLoading } = useProducts(true);
   const loaded = Route.useLoaderData();
@@ -146,7 +147,7 @@ function ProductPage() {
   const listPrice = regularListPrice(product, variant);
 
   const room = stockRoom(product, cart, variant);
-  const hint = stockHint(product, variant);
+  const hint = stockHint(product, variant, showLow);
   const add = () => {
     if (!product.available) return;
     if (room === 0) {
