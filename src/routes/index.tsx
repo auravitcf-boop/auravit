@@ -16,14 +16,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { ArrowDown, Package, Sparkle } from "lucide-react";
+import { Lock, MapPin, Package, Truck } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
-import { ProductCard } from "@/components/catalog/ProductCard";
+import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
+import { effectivePrice, hasAmpouleVariant, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 import { useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (s: Record<string, unknown>): { q?: string } =>
+    typeof s.q === "string" && s.q ? { q: s.q.slice(0, 60) } : {},
   component: Index,
   head: () => ({
     meta: [
@@ -44,6 +47,19 @@ export const Route = createFileRoute("/")({
     ],
   }),
 });
+
+/** Texto sem acento e em minúsculas, para a busca. */
+const plain = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+const onPromo = (p: Product) =>
+  (regularListPrice(p, "box") ?? 0) > effectivePrice(p.price, p.promoPrice) ||
+  (hasAmpouleVariant(p) && (regularListPrice(p, "unit") ?? 0) > effectivePrice(p.ampoulePrice, p.ampoulePromoPrice));
+
+const PROMO = "Promoções";
 
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -66,9 +82,27 @@ function Index() {
     });
   }, [products]);
 
+  const search = Route.useSearch();
+  const [q, setQ] = useState(search.q ?? "");
+  const [group, setGroup] = useState("");
+
   // Esgotados saem da vitrine principal e aparecem pequenos no fim do catálogo.
   const onSale = useMemo(() => sortedProducts.filter((p) => p.available), [sortedProducts]);
   const offSale = useMemo(() => sortedProducts.filter((p) => !p.available), [sortedProducts]);
+
+  const groups = useMemo(() => {
+    const cats = [...new Set(onSale.map((p) => p.category).filter(Boolean))];
+    return [...(onSale.some(onPromo) ? [PROMO] : []), ...(cats.length > 1 ? cats : [])];
+  }, [onSale]);
+  const activeGroup = groups.includes(group) ? group : "";
+  const shown = useMemo(() => {
+    const words = plain(q).split(/\s+/).filter(Boolean);
+    return onSale.filter((p) => {
+      if (activeGroup && (activeGroup === PROMO ? !onPromo(p) : p.category !== activeGroup)) return false;
+      const text = plain(`${p.name} ${p.category} ${p.subcategory} ${p.brand}`);
+      return words.every((w) => text.includes(w));
+    });
+  }, [onSale, q, activeGroup]);
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -77,76 +111,97 @@ function Index() {
   }, []);
 
   return (
-    <div className="page-aurora flex min-h-screen flex-col">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" />
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader
+        cartCount={cartCount}
+        onOpenCart={() => setIsCartOpen(true)}
+        current="loja"
+        query={q}
+        onQuery={setQ}
+      />
 
       <main className="flex-1">
-        {/* Hero compacto */}
-        <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <div className="brand-gradient relative overflow-hidden rounded-[28px] px-6 pt-10 text-primary-foreground sm:px-10 lg:px-14 lg:pt-0">
-            <div className="promo-grain pointer-events-none absolute inset-0 opacity-25" />
-            <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary-foreground/20 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-primary-glow/45 blur-3xl" />
-            <div className="pointer-events-none absolute left-[52%] top-9 hidden h-14 w-14 rotate-12 rounded-[18px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md lg:block" />
-            <div className="pointer-events-none absolute right-6 top-6 h-12 w-12 rotate-12 rounded-[16px] border border-primary-foreground/25 bg-primary-foreground/10 backdrop-blur-md lg:hidden" />
-            <div className="relative grid items-end gap-6 lg:grid-cols-[1.15fr_1fr]">
-              <div className="lg:py-14">
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur-md">
-                  <Sparkle className="h-3.5 w-3.5" /> Catálogo oficial
-                </span>
-                <h1 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
-                  Saúde e performance em poucos cliques.
-                </h1>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 210 12"
-                  className="mt-2 h-3 w-44 text-primary-foreground/80"
-                  fill="none"
-                >
-                  <path d="M3 8.5C40 3.2 104 2.2 207 6.4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
-                  Produtos originais, lacrados e com atendimento próprio. Faça seu pedido pelo WhatsApp.
-                </p>
-                <a
-                  href="#catalogo"
-                  className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-card/95 px-6 text-sm font-bold text-primary shadow-xl shadow-black/20 backdrop-blur-md transition hover:bg-card active:scale-[0.98]"
-                >
-                  Ver catálogo <ArrowDown className="h-4 w-4" />
-                </a>
-              </div>
-              <img
-                src={heroGirlStanding}
-                alt="Ilustração de uma cliente Auravit sorrindo com o celular"
-                width={712}
-                height={996}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="mx-auto h-60 w-auto object-contain drop-shadow-2xl sm:h-72 lg:h-[22rem]"
-              />
-            </div>
+        {/* Banner */}
+        <section className="mx-auto max-w-[1200px] px-4 pt-[22px] sm:px-6">
+          <div className="relative min-h-[290px] overflow-hidden rounded-2xl bg-[linear-gradient(150deg,#053e78,#0870c9_55%,#0ea5e9)] p-5 text-white sm:min-h-[250px] sm:p-[38px]">
+            <h1 className="relative z-10 text-2xl font-extrabold leading-[1.12] tracking-tight sm:text-[30px]">
+              Saúde e performance
+              <br />
+              em poucos cliques.
+            </h1>
+            <p className="relative z-10 mt-2 max-w-[190px] text-[13px] leading-normal text-white/90 sm:max-w-[300px] sm:text-sm">
+              Produtos lacrados e atendimento próprio.
+            </p>
+            <a
+              href="#catalogo"
+              className="relative z-10 mt-[18px] inline-flex h-[46px] items-center rounded-[10px] bg-white px-5 text-sm font-extrabold text-primary transition hover:bg-white/90"
+            >
+              Ver catálogo
+            </a>
+            <img
+              src={heroGirlStanding}
+              alt=""
+              width={712}
+              height={996}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute bottom-0 right-2 h-[56%] w-auto object-contain sm:right-6 sm:h-[92%]"
+            />
           </div>
+          <ul className="mt-[18px] grid gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+            {(
+              [
+                [Truck, "Motoboy e transportadora", "Calcule no checkout"],
+                [Lock, "Pix seguro", "QR Code ou copia e cola"],
+                [MapPin, "Entrega com rastreio", "Acompanhe pelo site"],
+              ] as const
+            ).map(([Icon, title, text]) => (
+              <li
+                key={title}
+                className="flex items-center gap-3 rounded-[14px] border border-border bg-card px-[18px] py-[15px]"
+              >
+                <Icon className="h-[23px] w-[23px] shrink-0 text-primary" />
+                <span className="text-[13.5px] font-bold text-foreground">
+                  {title}
+                  <span className="block text-[12.5px] font-medium text-muted-foreground">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Catálogo */}
-        <section id="catalogo" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Catálogo</p>
-              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">Produtos</h2>
+        <section
+          id="catalogo"
+          className="mx-auto max-w-[1200px] scroll-mt-32 px-4 pt-7 sm:scroll-mt-20 sm:px-6 sm:pt-[38px]"
+        >
+          <h2 className="text-[22px] font-extrabold tracking-tight text-foreground">Produtos</h2>
+          {groups.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {["", ...groups].map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGroup(g)}
+                  aria-pressed={activeGroup === g}
+                  className={`rounded-full border px-[17px] py-2 text-[13px] font-bold transition ${
+                    activeGroup === g
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary"
+                  }`}
+                >
+                  {g || "Todos"}
+                </button>
+              ))}
             </div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              {isLoading ? "Carregando…" : `${onSale.length} disponíveis`}
-            </div>
-          </div>
+          )}
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
             ) : onSale.length === 0 ? (
-              <div className="col-span-full rounded-3xl border border-border bg-card px-6 py-11 text-center">
+              <div className="col-span-full rounded-2xl border border-border bg-card px-6 py-11 text-center">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
                   <Package className="h-7 w-7" />
                 </span>
@@ -157,16 +212,28 @@ function Index() {
                   Saiu tudo. A reposição já está a caminho — volte em breve.
                 </p>
               </div>
+            ) : shown.length === 0 ? (
+              <div className="col-span-full rounded-2xl border border-border bg-card px-6 py-11 text-center">
+                <p className="text-lg font-extrabold text-foreground">Nenhum produto encontrado</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQ("");
+                    setGroup("");
+                  }}
+                  className="mt-4 inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
+                >
+                  Ver todos
+                </button>
+              </div>
             ) : (
-              onSale.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
+              shown.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
             )}
           </div>
 
-          {!isLoading && offSale.length > 0 && (
+          {!isLoading && !q && !activeGroup && offSale.length > 0 && (
             <div className="mt-10">
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                Esgotados no momento
-              </p>
+              <h3 className="text-base font-extrabold text-muted-foreground">Esgotados no momento</h3>
               <div className="mt-3 grid grid-cols-3 gap-2 opacity-60 sm:grid-cols-4 lg:grid-cols-6">
                 {offSale.map((p) => (
                   <div key={p.id} className="rounded-2xl border border-border bg-card p-2 text-center">
