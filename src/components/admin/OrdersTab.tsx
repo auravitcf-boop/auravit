@@ -308,20 +308,8 @@ function PixMark({ className }: { className?: string }) {
   );
 }
 
-/** Entrega, pagamento (borda verde = pago) e produtos do pedido, em círculos juntos. */
-function OrderMarks({
-  order: o,
-  products,
-  small,
-  className,
-}: {
-  order: Order;
-  products: Product[];
-  small?: boolean;
-  className?: string;
-}) {
-  const first = o.items[0];
-  const image = first?.productImage || products.find((p) => p.id === first?.productId)?.image;
+/** Entrega e pagamento (borda verde = pago) do pedido, em círculos juntos. */
+function OrderMarks({ order: o, small, className }: { order: Order; small?: boolean; className?: string }) {
   const ring = cn(
     "relative grid shrink-0 place-items-center rounded-full border border-border bg-secondary text-muted-foreground",
     small ? "h-[26px] w-[26px]" : "h-9 w-9",
@@ -348,23 +336,6 @@ function OrderMarks({
         )}
         <span className="sr-only">{payTitle}</span>
       </span>
-      {first && (
-        <span
-          className={cn(ring, image && "border-transparent bg-white")}
-          title={o.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
-        >
-          {image ? (
-            <img src={image} alt="" loading="lazy" className="h-full w-full rounded-full object-contain p-0.5" />
-          ) : (
-            <Package className={icon} />
-          )}
-          {o.items.length > 1 && (
-            <span className="num absolute -right-1.5 -top-1 rounded-full border-2 border-card bg-primary px-1 text-[9px] font-extrabold leading-[14px] text-primary-foreground">
-              +{o.items.length - 1}
-            </span>
-          )}
-        </span>
-      )}
     </div>
   );
 }
@@ -784,10 +755,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                       <span className="num whitespace-nowrap">· {when}</span>
                       {o.freightPending && <span className="font-semibold text-warning">Frete a combinar</span>}
                     </div>
-                    <OrderMarks order={o} products={products} className="mt-2 lg:hidden" small />
+                    <OrderMarks order={o} className="mt-2 lg:hidden" small />
                   </div>
                 </div>
-                <OrderMarks order={o} products={products} className="hidden lg:flex" />
+                <OrderMarks order={o} className="hidden lg:flex" />
                 <div className="flex flex-col items-end gap-2 self-stretch lg:contents">
                   <span className="num whitespace-nowrap pt-0.5 text-right text-[15px] font-extrabold text-foreground lg:pt-0 lg:text-base">
                     {brl(o.total)}
