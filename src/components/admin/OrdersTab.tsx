@@ -1,3 +1,4 @@
+import { isPixDirect } from "@/utils/link-freight";
 import { matchesDelivery, type DeliveryFilter } from "@/utils/delivery-kind";
 import { OrderHistoryDialog } from "./orders/OrderHistoryDialog";
 import { ClientEditDialog } from "./ClientEditDialog";
@@ -374,6 +375,8 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
   const [messageFor, setMessageFor] = useState<Order | null>(null);
+  // Mensagem logo após criar: pedido no Pix (sem pagar na entrega) vai só com o link do Pix.
+  const [messagePix, setMessagePix] = useState(false);
   const [linkOrder, setLinkOrder] = useState<Order | null>(null);
   const [historyFor, setHistoryFor] = useState<Order | null>(null);
   const [viewing, setViewing] = useState<Order | null>(null);
@@ -421,6 +424,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         } else {
           // Trigger the message dialog for the newly created order
           setTimeout(() => {
+            setMessagePix(isPixDirect(created) && !created.paymentReceived);
             setMessageFor(created);
           }, 500);
         }
@@ -769,7 +773,10 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
                   >
                     <button
                       type="button"
-                      onClick={() => setMessageFor(o)}
+                      onClick={() => {
+                        setMessagePix(false);
+                        setMessageFor(o);
+                      }}
                       title="Mensagens prontas"
                       aria-label="Mensagens prontas do WhatsApp"
                       className={cn(iconBtn, "text-success hover:bg-success/15 hover:text-success")}
@@ -878,7 +885,12 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         </AlertDialogContent>
       </AlertDialog>
 
-      <OrderMessageDialog open={!!messageFor} order={messageFor} onClose={() => setMessageFor(null)} />
+      <OrderMessageDialog
+        open={!!messageFor}
+        order={messageFor}
+        pixLink={messagePix}
+        onClose={() => setMessageFor(null)}
+      />
 
       <OrderHistoryDialog open={!!historyFor} order={historyFor} onClose={() => setHistoryFor(null)} />
 
