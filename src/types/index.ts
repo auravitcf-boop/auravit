@@ -256,14 +256,18 @@ export function computeOrderTotals(
   deliveryFee: number = 0,
 ) {
   const subtotal = items.reduce((s, it) => s + computeLineTotal(it), 0);
-  const discountAmount =
-    discountType === "amount"
-      ? Math.min(subtotal, discountValue)
-      : discountType === "percent"
-        ? subtotal * (discountValue / 100)
-        : 0;
   const fee = Math.max(0, Number(deliveryFee) || 0);
-  const total = Math.max(0, subtotal - discountAmount) + fee;
+  // Desconto manual em R$ pode chegar ao total do pedido, frete incluído.
+  // Em % ele vale sobre os produtos (até 100%).
+  const discountAmount = Math.max(
+    0,
+    discountType === "amount"
+      ? Math.min(subtotal + fee, Number(discountValue) || 0)
+      : discountType === "percent"
+        ? subtotal * (Math.min(100, Number(discountValue) || 0) / 100)
+        : 0,
+  );
+  const total = Math.max(0, subtotal + fee - discountAmount);
   return { subtotal, discountAmount, deliveryFee: fee, total };
 }
 
