@@ -8,6 +8,7 @@ describe("public tracking access", () => {
     expect(isPublicPath("/r/AV876C6B")).toBe(true);
     expect(isPublicPath("/p/K7m2Qx9a")).toBe(true);
     expect(isPublicPath("/e/K7m2Qx9a")).toBe(true);
+    expect(isPublicPath("/pix/3fe9b0b1-b7f4-4ecb-bb37-49307d888bbd")).toBe(true);
   });
   it("opens the catalog without an account", () => {
     expect(isPublicPath("/")).toBe(true);
