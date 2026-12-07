@@ -19,7 +19,7 @@ import {
 } from "@/hooks/useDb";
 import { cartStorage } from "@/services/storage";
 import { STORE_WHATSAPP } from "@/config/store";
-import { brl, digitsOnly, formatDate, maskPhone, orderCode, waLink } from "@/utils/format";
+import { brl, digitsOnly, formatDate, maskPhone, orderCode, previewImageMeta, waLink } from "@/utils/format";
 import { cartKey, ORDER_STATUS_LABEL, type Order, type Product, type Client } from "@/types";
 
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
@@ -47,12 +47,12 @@ export const Route = createFileRoute("/minha-conta")({
   },
   head: () => ({
     meta: [
-      { title: "Minha conta — Auravit" },
-      { name: "description", content: "Acompanhe seus pedidos e dados da conta Auravit." },
-      { property: "og:title", content: "Minha conta — Auravit" },
-      { property: "og:description", content: "Acompanhe seus pedidos e dados da conta Auravit." },
+      { title: "Minha conta · Auravit" },
+      { name: "description", content: "Acompanhe seus pedidos e seus dados." },
+      { property: "og:title", content: "Minha conta · Auravit" },
+      { property: "og:description", content: "Acompanhe seus pedidos e seus dados." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...previewImageMeta("conta"),
       { name: "robots", content: "noindex, nofollow" },
     ],
     links: [{ rel: "canonical", href: "https://auravit.lovable.app/minha-conta" }],
