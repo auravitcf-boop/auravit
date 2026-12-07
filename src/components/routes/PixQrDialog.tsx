@@ -104,7 +104,12 @@ async function copiar(texto: string) {
   }
 }
 
-const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+/** Tempo restante: 23:59:59 (com horas) ou 09:59 (menos de 1 hora). */
+const mmss = (s: number) => {
+  const p = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(s / 3600);
+  return h > 0 ? `${p(h)}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}` : `${p(Math.floor(s / 60))}:${p(s % 60)}`;
+};
 
 function Aguardando() {
   return (
@@ -252,7 +257,7 @@ export function PixTela({
             <>
               <p className="mt-4 text-sm font-semibold text-muted-foreground">Pague seu Pix dentro de</p>
               <p className="text-[30px] font-extrabold leading-tight tabular-nums tracking-wide text-primary">
-                {restante !== null ? mmss(restante) : "30:00"}
+                {restante !== null ? mmss(restante) : "24:00:00"}
               </p>
               <div className="mx-auto mt-3.5 grid h-[252px] w-[252px] place-items-center rounded-[16px] border border-border bg-white">
                 {qr ? (
