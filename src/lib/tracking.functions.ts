@@ -307,6 +307,58 @@ function pixInfo(c: any, code: string): PixInfo {
 
 type PixAlvo = { orderId?: string; token?: string; stopId?: string; expected?: number };
 
+/** Pergunta à BrasPay a situação da cobrança e grava (pago, vencido ou continua aguardando). */
+async function atualizarCobranca(db: any, c: any): Promise<"pending" | "paid" | "expired"> {
+  await db.from("pix_charges").update({ updated_at: new Date().toISOString() }).eq("id", c.id);
+  const r = await braspay(`/api/v2/charges/${c.braspay_id}/refresh`, { method: "POST" });
+  const ch = r.body;
+  if (r.status === 200 && (ch?.refreshOutcome === "paid" || ch?.status === "paid")) {
+    const { error } = await db.rpc("pix_mark_paid", {
+      _braspay_id: c.braspay_id,
+      _paid_at: ch.paidAt ?? new Date().toISOString(),
+      _end_to_end: ch.pix?.endToEndId ?? null,
+    });
+    if (error) throw error;
+    return "paid";
+  }
+  if (r.status === 200 && (ch?.refreshOutcome === "expired" || ch?.status === "expired")) {
+    await db.from("pix_charges").update({ status: "expired" }).eq("id", c.id).eq("status", "pending");
+    return "expired";
+  }
+  return "pending";
+}
+
+/**
+ * Conferência automática (chamada a cada minuto): pergunta à BrasPay pelos Pix ainda aguardando
+ * das últimas 48 h. Pega o pagamento mesmo com todas as telas do QR fechadas.
+ */
+export async function conferirPixPendentes(): Promise<{ conferidos: number; pagos: number; vencidos: number }> {
+  const db = await dbAdmin();
+  const desde = new Date(Date.now() - 48 * 3600_000).toISOString();
+  const parada = new Date(Date.now() - 50_000).toISOString();
+  const { data } = await db
+    .from("pix_charges")
+    .select("*")
+    .eq("status", "pending")
+    .not("braspay_id", "is", null)
+    .gte("created_at", desde)
+    .lt("updated_at", parada)
+    .order("updated_at", { ascending: true })
+    .limit(20);
+  const res = { conferidos: 0, pagos: 0, vencidos: 0 };
+  for (const c of data ?? []) {
+    try {
+      const st = await atualizarCobranca(db, c);
+      res.conferidos++;
+      if (st === "paid") res.pagos++;
+      if (st === "expired") res.vencidos++;
+    } catch (e) {
+      console.error("pix conferir auto", (e as Error).message);
+    }
+  }
+  return res;
+}
+
 async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
   const db = await dbAdmin();
   let origem: "site" | "link" | "rota" = d.token ? "link" : "site";
@@ -360,6 +412,12 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
     if (!linha && mesmoValor && criando) {
       linha = c;
       continue;
+    }
+    // Antes de cancelar, confere se essa cobrança já foi paga (evita cobrar duas vezes).
+    if (c.braspay_id && c.status === "pending") {
+      const st = await atualizarCobranca(db, c).catch(() => "pending" as const);
+      if (st === "paid") return { kind: "pago", code };
+      if (st === "expired") continue;
     }
     if (c.braspay_id && c.status === "pending")
       await braspay(`/api/v2/charges/${c.braspay_id}/cancel`, { method: "POST" }).catch(() => null);
@@ -443,23 +501,7 @@ export const checkPix = createServerFn({ method: "POST" })
       const agora = Date.now();
       if (agora - new Date(c.created_at).getTime() < 20_000 || agora - new Date(c.updated_at).getTime() < 30_000)
         return { status: "pending" };
-      await db.from("pix_charges").update({ updated_at: new Date().toISOString() }).eq("id", c.id);
-      const r = await braspay(`/api/v2/charges/${c.braspay_id}/refresh`, { method: "POST" });
-      const ch = r.body;
-      if (r.status === 200 && (ch?.refreshOutcome === "paid" || ch?.status === "paid")) {
-        const { error } = await db.rpc("pix_mark_paid", {
-          _braspay_id: c.braspay_id,
-          _paid_at: ch.paidAt ?? new Date().toISOString(),
-          _end_to_end: ch.pix?.endToEndId ?? null,
-        });
-        if (error) throw error;
-        return { status: "paid" };
-      }
-      if (r.status === 200 && ch?.refreshOutcome === "expired") {
-        await db.from("pix_charges").update({ status: "expired" }).eq("id", c.id).eq("status", "pending");
-        return { status: "expired" };
-      }
-      return { status: "pending" };
+      return { status: await atualizarCobranca(db, c) };
     } catch (e) {
       console.error("pix conferir", (e as Error).message);
       return { status: "pending" };
