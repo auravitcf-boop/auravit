@@ -130,7 +130,25 @@ export const previewOrderCode = (code: string | null | undefined) =>
     .slice(0, 12);
 
 /** Cabeçalho do link do pedido (/pedido/<token> e /p/<código>): título com o número do pedido. */
-export function orderLinkHead(order: { id: string } | null | undefined) {
+export function orderLinkHead(
+  order:
+    | { id: string; origin?: string | null; paymentMethod?: string | null; allowPayOnDelivery?: boolean }
+    | null
+    | undefined,
+) {
+  // Link só do Pix (pedido do admin): sem prévia no WhatsApp (sem imagem, título nem texto).
+  if (order && order.origin !== "link" && order.paymentMethod === "pix" && !order.allowPayOnDelivery) {
+    return {
+      meta: [
+        { title: "Auravit" },
+        { property: "og:title", content: "" },
+        { property: "og:description", content: "" },
+        { property: "og:image", content: "" },
+        { name: "twitter:card", content: "summary" },
+        { name: "robots", content: "noindex, nofollow" },
+      ],
+    };
+  }
   const code = order?.id ? previewOrderCode(orderCode(order)) : "";
   const title = code ? `Pedido ${code} · Auravit` : "Seu pedido · Auravit";
   const description = "Seus dados já estão preenchidos. Confira o endereço e escolha o pagamento.";
