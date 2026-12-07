@@ -222,6 +222,9 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
   const paidOrderIds = useMemo(() => new Set(orders.filter((o) => o.paymentReceived).map((o) => o.id)), [orders]);
   const isPaid = (s: { orderId?: string | null; prepaid?: boolean | null }) =>
     !!s.prepaid || (!!s.orderId && paidOrderIds.has(s.orderId));
+  // Taxa de entrega de cada parada (a do pedido): soma para pagar o entregador.
+  const feeByOrder = useMemo(() => new Map(orders.map((o) => [o.id, Number(o.deliveryFee) || 0])), [orders]);
+  const stopFee = (s: { orderId?: string | null }) => (s.orderId ? (feeByOrder.get(s.orderId) ?? 0) : 0);
 
   const routeMenu = (r: (typeof routes)[number], open: boolean) => {
     const finished = r.status === "completed";
@@ -854,6 +857,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
         <section className="space-y-3">
           {dayRoutes.map((r) => {
             const toReceive = r.stops.filter((x) => !x.done && !isPaid(x)).reduce((acc, x) => acc + x.amount, 0);
+            const fees = r.stops.reduce((acc, x) => acc + stopFee(x), 0);
             const doneN = r.stops.filter((x) => x.done).length;
             const pct = r.stops.length ? Math.round((doneN / r.stops.length) * 100) : 0;
             const open = expanded === r.id;
@@ -866,7 +870,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
             const late = r.routeDate !== day;
             return (
               <div key={r.id} className="overflow-hidden rounded-xl border border-border bg-card">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_120px_auto] md:gap-4">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-3.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_120px_120px_auto] md:gap-4">
                   <button
                     type="button"
                     onClick={() => setExpanded(open ? null : r.id)}
@@ -899,8 +903,13 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                     </span>
                   </button>
                   <div className="col-span-2 row-start-2 flex flex-col gap-1.5 md:col-span-1 md:row-start-auto">
-                    <span className="text-xs font-semibold text-muted-foreground">
-                      {doneN} de {r.stops.length} entregues
+                    <span className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+                      <span>
+                        {doneN} de {r.stops.length} entregues
+                      </span>
+                      <span className="md:hidden">
+                        Taxas <b className="num text-foreground">{brl(fees)}</b>
+                      </span>
                     </span>
                     <div className="h-[5px] overflow-hidden rounded-full bg-white/[0.07]">
                       <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
@@ -909,6 +918,10 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                   <div className="hidden text-right md:block">
                     <span className="block text-xs text-muted-foreground">A receber</span>
                     <b className="num block text-[15px] text-foreground">{brl(toReceive)}</b>
+                  </div>
+                  <div className="hidden text-right md:block">
+                    <span className="block text-xs text-muted-foreground">Taxas do entregador</span>
+                    <b className="num block text-[15px] text-foreground">{brl(fees)}</b>
                   </div>
                   <div className="col-start-2 row-start-1 flex items-center gap-1.5 md:col-start-auto md:row-start-auto">
                     <button
