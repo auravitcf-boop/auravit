@@ -252,7 +252,8 @@ export const nearbyPickupPoints = createServerFn({ method: "GET" })
  * checkPix pergunta à BrasPay de vez em quando, para quem está com a tela do Pix aberta.
  */
 const BRASPAY = "https://api.braspay.com.py";
-const PIX_SEGUNDOS = 1800;
+/** Validade de todo QR Code Pix: 24 horas. */
+const PIX_SEGUNDOS = 86400;
 const ERRO_PIX = "Não foi possível gerar o Pix agora. Tente de novo em instantes.";
 
 export type PixInfo =
