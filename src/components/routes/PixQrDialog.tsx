@@ -43,10 +43,26 @@ export function usePixBraspay(alvo: PixAlvo | null) {
   }, [chave, tentativa]);
 
   const chargeId = info?.kind === "ok" ? info.chargeId : null;
+  const [conferindo, setConferindo] = useState(false);
+  /** Pergunta ao site se o Pix já caiu. Devolve a situação. */
+  const conferirAgora = async (): Promise<PixStatus> => {
+    if (!chargeId) return status;
+    setConferindo(true);
+    try {
+      const r = await conferir({ data: { chargeId } });
+      if (r.status === "paid") setStatus("paid");
+      else if (r.status === "expired") setStatus("expired");
+      return r.status;
+    } catch {
+      return "pending";
+    } finally {
+      setConferindo(false);
+    }
+  };
   useEffect(() => {
     if (!chargeId || status !== "pending") return;
     let vivo = true;
-    const id = window.setInterval(async () => {
+    const tentar = async () => {
       try {
         const r = await conferir({ data: { chargeId } });
         if (!vivo) return;
@@ -55,10 +71,19 @@ export function usePixBraspay(alvo: PixAlvo | null) {
       } catch {
         /* sem internet agora: tenta na próxima */
       }
-    }, 5000);
+    };
+    const id = window.setInterval(tentar, 5000);
+    // Celular desbloqueado ou volta para a tela: confere na hora (com a tela apagada o navegador para).
+    const aoVoltar = () => {
+      if (document.visibilityState === "visible") void tentar();
+    };
+    document.addEventListener("visibilitychange", aoVoltar);
+    window.addEventListener("focus", aoVoltar);
     return () => {
       vivo = false;
       window.clearInterval(id);
+      document.removeEventListener("visibilitychange", aoVoltar);
+      window.removeEventListener("focus", aoVoltar);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargeId, status]);
@@ -69,7 +94,7 @@ export function usePixBraspay(alvo: PixAlvo | null) {
     if (status === "pending" && restante === 0) setStatus("expired");
   }, [restante, status]);
 
-  return { info, status, restante, novo: () => setTentativa((n) => n + 1) };
+  return { info, status, restante, conferindo, conferirAgora, novo: () => setTentativa((n) => n + 1) };
 }
 
 /** Segundos até vencer (null = sem prazo). */
@@ -380,7 +405,27 @@ export function PixQrDialog({
                   <RefreshCw className="mr-2 h-4 w-4" /> Pix expirou · gerar outro
                 </Button>
               ) : (
-                ok && <Aguardando />
+                ok && (
+                  <>
+                    <Aguardando />
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      disabled={bp.conferindo}
+                      onClick={async () => {
+                        const st = await bp.conferirAgora();
+                        if (st === "pending") toast("Ainda não apareceu. Confira de novo em alguns segundos.");
+                      }}
+                    >
+                      {bp.conferindo ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                      )}
+                      Cliente já pagou? Conferir agora
+                    </Button>
+                  </>
+                )
               )}
               <Button className="w-full" disabled={!payload} onClick={() => copiar(payload)}>
                 <Copy className="mr-2 h-4 w-4" /> Copiar código Pix
