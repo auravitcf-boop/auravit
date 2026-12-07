@@ -7,9 +7,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { brl } from "@/utils/format";
 import { buildPixPayload } from "@/utils/pix";
-import { startPix, checkPix, type PixInfo } from "@/lib/tracking.functions";
+import { startPix, checkPix, type PixInfo, type PixLinkData } from "@/lib/tracking.functions";
+import { useLoaderData, useParams } from "@tanstack/react-router";
+import { SecureHeader } from "@/components/brand/Logo";
+import { STORE_WHATSAPP } from "@/config/store";
+import { waLink } from "@/utils/format";
 
-export type PixAlvo = { orderId?: string; token?: string; stopId?: string; expected?: number };
+export type PixAlvo = { orderId?: string; token?: string; stopId?: string; chargeId?: string; expected?: number };
 type PixStatus = "pending" | "paid" | "expired";
 
 /** Cobrança Pix da BrasPay: cria (ou reaproveita) e confere o pagamento sozinha a cada 5 s. */
@@ -165,8 +169,17 @@ export function PixTela({
   resumo,
   resumoTotal,
   resumoItens,
+  subtitulo,
+  pagoTexto,
+  vencido,
 }: {
   alvo: PixAlvo;
+  /** Linha embaixo de "Pague com Pix" (ex.: "Pedido #AV876C6B"). */
+  subtitulo?: string;
+  /** Texto de "Pagamento recebido!" (padrão: o do pedido). */
+  pagoTexto?: string;
+  /** Pix vencido: troca "Gerar novo Pix" (ex.: Pix avulso só fala no WhatsApp). */
+  vencido?: { texto: string; acao: ReactNode };
   onPaid?: () => void;
   /** Conteúdo depois de pago (botões). */
   pago?: ReactNode;
@@ -205,7 +218,7 @@ export function PixTela({
           Pagamento recebido!
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-          Seu pedido {code} está confirmado. Você recebe as novidades da entrega pelo WhatsApp.
+          {pagoTexto ?? `Seu pedido ${code} está confirmado. Você recebe as novidades da entrega pelo WhatsApp.`}
         </p>
         {pago && <div className="mt-7 grid gap-2.5">{pago}</div>}
       </div>
@@ -267,16 +280,23 @@ export function PixTela({
       >
         <main className="min-w-0 rounded-[16px] border border-border bg-card p-[18px] text-center sm:p-[22px]">
           <h1 className="text-left text-[17px] font-extrabold text-foreground">Pague com Pix</h1>
+          {subtitulo && <p className="mt-1 text-left text-[13px] text-muted-foreground">{subtitulo}</p>}
           {status === "expired" ? (
             <div className="mx-auto max-w-[420px] py-12">
               <p className="text-lg font-extrabold text-foreground">Este Pix expirou</p>
-              <p className="mt-1.5 text-sm text-muted-foreground">Gere um novo para concluir sua compra.</p>
-              <Button
-                onClick={novo}
-                className="mt-5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
-              >
-                <RefreshCw className="mr-2 h-4 w-4" /> Gerar novo Pix
-              </Button>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {vencido?.texto ?? "Gere um novo para concluir sua compra."}
+              </p>
+              {vencido ? (
+                <div className="mt-5 grid gap-2.5">{vencido.acao}</div>
+              ) : (
+                <Button
+                  onClick={novo}
+                  className="mt-5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                >
+                  <RefreshCw className="mr-2 h-4 w-4" /> Gerar novo Pix
+                </Button>
+              )}
             </div>
           ) : (
             <>
@@ -435,5 +455,103 @@ export function PixQrDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* ================= Link do Pix: auravit.site/pix/<id> ================= */
+
+function LinhaResumo({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {
+  return (
+    <div
+      className={`flex items-start justify-between gap-3 ${forte ? "pt-1 text-[18px] font-extrabold text-primary" : "text-sm text-muted-foreground"}`}
+    >
+      <span>{rotulo}</span>
+      <span className="text-right tabular-nums">{valor}</span>
+    </div>
+  );
+}
+
+function ResumoPix({ pedido }: { pedido: NonNullable<PixLinkData["pedido"]> }) {
+  return (
+    <>
+      <ul className="space-y-3">
+        {pedido.itens.map((it, i) => (
+          <li key={i} className="flex items-start justify-between gap-3 text-sm">
+            <span className="min-w-0 text-foreground">
+              <b className="font-extrabold">{it.qtd}x</b> {it.nome}
+              <span className="block text-xs text-muted-foreground">{it.formato === "box" ? "Caixa" : "Ampola"}</span>
+            </span>
+            <span className="shrink-0 font-bold tabular-nums text-foreground">{brl(it.valor)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="space-y-2 border-t border-border pt-4">
+        <LinhaResumo rotulo="Subtotal" valor={brl(pedido.subtotal)} />
+        {pedido.desconto > 0 && <LinhaResumo rotulo="Desconto" valor={`− ${brl(pedido.desconto)}`} />}
+        <LinhaResumo rotulo="Frete" valor={pedido.frete > 0 ? brl(pedido.frete) : "Grátis"} />
+        <LinhaResumo rotulo="Total" valor={brl(pedido.total)} forte />
+      </div>
+    </>
+  );
+}
+
+/** Página do link do Pix (pedido ou avulso), mandado pela extensão do WhatsApp. */
+export function PixLinkPage() {
+  const info = useLoaderData({ strict: false }) as PixLinkData | undefined;
+  const { id } = useParams({ strict: false }) as { id: string };
+  const pedido = info?.pedido ?? null;
+  // Pix de pedido vencido: "Gerar novo Pix" cria outro para o mesmo pedido.
+  const [alvo, setAlvo] = useState<PixAlvo>({ chargeId: id });
+  const wa =
+    waLink(STORE_WHATSAPP, pedido ? `Olá! Sobre o Pix do pedido ${pedido.code}.` : "Olá! Sobre o meu Pix.") ??
+    "https://wa.me/";
+  const botaoWa = (rotulo: string) => (
+    <a
+      href={wa}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex h-12 w-full items-center justify-center rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
+    >
+      {rotulo}
+    </a>
+  );
+  const itens = pedido?.itens.reduce((n, it) => n + it.qtd, 0) ?? 0;
+  return (
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <SecureHeader label="Pagamento seguro" linkHome={false} />
+      <PixTela
+        key={alvo.chargeId ?? alvo.orderId}
+        alvo={alvo}
+        subtitulo={pedido ? `Pedido ${pedido.code}` : undefined}
+        resumo={pedido ? <ResumoPix pedido={pedido} /> : undefined}
+        resumoTotal={pedido?.total}
+        resumoItens={itens || undefined}
+        pagoTexto={
+          pedido
+            ? `Seu pedido ${pedido.code} está confirmado. Você recebe as novidades da entrega pelo WhatsApp.`
+            : "Recebemos o seu Pix. Obrigado!"
+        }
+        pago={botaoWa("Voltar para o WhatsApp")}
+        semPix={botaoWa("Falar com a Auravit no WhatsApp")}
+        vencido={
+          pedido
+            ? {
+                texto: "Gere um novo para concluir sua compra.",
+                acao: (
+                  <>
+                    <Button
+                      onClick={() => setAlvo({ orderId: pedido.orderId })}
+                      className="h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                    >
+                      <RefreshCw className="mr-2 h-4 w-4" /> Gerar novo Pix
+                    </Button>
+                    {botaoWa("Falar com a Auravit no WhatsApp")}
+                  </>
+                ),
+              }
+            : { texto: "Peça um novo Pix pelo WhatsApp.", acao: botaoWa("Falar com a Auravit no WhatsApp") }
+        }
+      />
+    </div>
   );
 }
