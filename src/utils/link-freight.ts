@@ -56,6 +56,16 @@ export type LinkState = { status: string; paid: boolean; payMode: string | null 
  * Link reaberto. "aberto": a cliente ainda preenche e confirma. "pagar": confirmado e falta o Pix.
  * "fechado": só mostra a situação. Pedido confirmado pelo painel com dados faltando continua aberto.
  */
+/**
+ * Pedido criado pelo admin (não é pedido por link) no Pix, sem "pagar na entrega":
+ * o link vai só com "Pague com Pix aqui" e abre direto na tela do Pix.
+ */
+export function isPixDirect(
+  o: { origin?: string | null; paymentMethod?: string | null; allowPayOnDelivery?: boolean } | null | undefined,
+): boolean {
+  return !!o && o.origin !== "link" && o.paymentMethod === "pix" && !o.allowPayOnDelivery;
+}
+
 export function linkStage(s: LinkState, missingData: boolean, freightDefined: boolean): "aberto" | "pagar" | "fechado" {
   if (s.status === "waiting_client") return s.paid && !missingData ? "fechado" : "aberto";
   // A confirmação pelo link deixa o pedido em "pending" até o Pix cair ou o admin confirmar.
