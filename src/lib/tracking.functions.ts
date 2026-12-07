@@ -305,7 +305,78 @@ function pixInfo(c: any, code: string): PixInfo {
   };
 }
 
-type PixAlvo = { orderId?: string; token?: string; stopId?: string; expected?: number };
+type PixAlvo = { orderId?: string; token?: string; stopId?: string; chargeId?: string; expected?: number };
+
+/** Link do Pix (auravit.site/pix/<id>): mostra a cobrança que já existe, sem criar outra. */
+async function abrirCobranca(db: any, id: string): Promise<PixInfo> {
+  const { data: c } = await db.from("pix_charges").select("*").eq("id", id).maybeSingle();
+  if (!c) return { kind: "erro", error: "Este Pix não existe.", motivo: "sem_pedido" };
+  const code = c.order_id ? codeOf(c.order_id) : "";
+  if (c.status === "paid") return { kind: "pago", code };
+  if (c.order_id) {
+    const { data: o } = await db.from("orders").select("payment_received").eq("id", c.order_id).maybeSingle();
+    if (o?.payment_received) return { kind: "pago", code };
+  }
+  if (c.status === "pending" && c.copy_paste) return pixInfo(c, code);
+  // Vencido, cancelado ou com falha: a tela mostra "Este Pix expirou".
+  return {
+    kind: "ok",
+    chargeId: c.id,
+    status: "pending",
+    copyPaste: "",
+    expiresAt: new Date(Date.now() - 1000).toISOString(),
+    amount: dinheiro(c.amount),
+    code,
+  };
+}
+
+export type PixLinkData = {
+  amount: number;
+  /** Pix avulso (sem pedido): sem resumo e sem "Pedido #…". */
+  avulso: boolean;
+  pedido: {
+    orderId: string;
+    code: string;
+    itens: { nome: string; qtd: number; formato: "unit" | "box"; valor: number }[];
+    subtotal: number;
+    desconto: number;
+    frete: number;
+    total: number;
+  } | null;
+};
+
+/** Dados públicos do link do Pix: valor e, se for de pedido, o resumo. Sem nome nem telefone. null = não existe. */
+export const pixLinkInfo = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }): Promise<PixLinkData | null> => {
+    const db = await dbAdmin();
+    const { data: c } = await db.from("pix_charges").select("id, order_id, amount").eq("id", data.id).maybeSingle();
+    if (!c) return null;
+    let pedido: PixLinkData["pedido"] = null;
+    if (c.order_id) {
+      const { data: o } = await db
+        .from("orders")
+        .select("id, subtotal, discount_amount, delivery_fee, total, order_items(name, quantity, variant, price)")
+        .eq("id", c.order_id)
+        .maybeSingle();
+      if (o)
+        pedido = {
+          orderId: o.id,
+          code: codeOf(o.id),
+          itens: ((o.order_items as any[]) ?? []).map((it) => ({
+            nome: String(it.name ?? "").replace(/\s*·\s*(Caixa|Ampola)\s*$/i, ""),
+            qtd: Number(it.quantity ?? 1),
+            formato: it.variant === "box" ? "box" : "unit",
+            valor: dinheiro(Number(it.price ?? 0) * Number(it.quantity ?? 1)),
+          })),
+          subtotal: dinheiro(o.subtotal),
+          desconto: dinheiro(o.discount_amount),
+          frete: dinheiro(o.delivery_fee),
+          total: dinheiro(o.total),
+        };
+    }
+    return { amount: dinheiro(c.amount), avulso: !c.order_id, pedido };
+  });
 
 /** Pergunta à BrasPay a situação da cobrança e grava (pago, vencido ou continua aguardando). */
 async function atualizarCobranca(db: any, c: any): Promise<"pending" | "paid" | "expired"> {
@@ -361,6 +432,7 @@ export async function conferirPixPendentes(): Promise<{ conferidos: number; pago
 
 async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
   const db = await dbAdmin();
+  if (d.chargeId) return abrirCobranca(db, d.chargeId);
   let origem: "site" | "link" | "rota" = d.token ? "link" : "site";
   let stopId: string | null = null;
   let valorParada: number | null = null;
@@ -473,9 +545,10 @@ export const startPix = createServerFn({ method: "POST" })
         orderId: z.string().uuid().optional(),
         token: z.string().min(8).max(100).optional(),
         stopId: z.string().uuid().optional(),
+        chargeId: z.string().uuid().optional(),
         expected: z.number().min(0).max(1_000_000).optional(),
       })
-      .refine((v) => !!(v.orderId || v.token || v.stopId), "pedido")
+      .refine((v) => !!(v.orderId || v.token || v.stopId || v.chargeId), "pedido")
       .parse(d),
   )
   .handler(async ({ data }): Promise<PixInfo> => {
