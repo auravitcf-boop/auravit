@@ -14,6 +14,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { previewImageMeta } from "@/utils/format";
 import heroGirlStanding from "@/assets/login-hero-girl.webp";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { Lock, MapPin, Package, Truck } from "lucide-react";
@@ -35,15 +36,15 @@ export const Route = createFileRoute("/")({
         name: "description",
         content: "Catálogo premium Auravit: produtos originais, lacrados de fábrica e pedido rápido pelo WhatsApp.",
       },
-      { property: "og:title", content: "Auravit | Saúde & Performance" },
+      { property: "og:title", content: "Auravit · Saúde & performance" },
       {
         property: "og:description",
-        content: "Catálogo premium de saúde e performance com pedido rápido pelo WhatsApp.",
+        content: "Produtos originais, lacrados de fábrica, com entrega rápida.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Auravit | Saúde & Performance" },
-      { name: "twitter:description", content: "Catálogo premium e pedidos exclusivos via WhatsApp." },
+      ...previewImageMeta("loja"),
+      { name: "twitter:title", content: "Auravit · Saúde & performance" },
+      { name: "twitter:description", content: "Produtos originais, lacrados de fábrica, com entrega rápida." },
     ],
   }),
 });
