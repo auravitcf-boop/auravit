@@ -22,7 +22,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { brl, maskPhone } from "@/utils/format";
+import { brl, maskPhone, previewImageMeta } from "@/utils/format";
 import { useRoutes, useRouteMutations, useRoutesByPhone, usePhoneRouteMutations } from "@/hooks/useRoutes";
 import { StopCard } from "@/components/routes/StopCard";
 import { getRouteLinkByCode, type DeliveryRoute } from "@/services/routes";
@@ -44,10 +44,10 @@ export const Route = createFileRoute("/rotas")({
         content: "Área do entregador Auravit: veja as entregas liberadas da sua rota, valores a cobrar e contatos.",
       },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Minhas rotas — Auravit" },
-      { property: "og:description", content: "Área do entregador Auravit." },
+      { property: "og:title", content: "Rota de entrega · Auravit" },
+      { property: "og:description", content: "Lista de paradas, endereços e botões de entregue." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...previewImageMeta("entregador"),
     ],
   }),
   component: RotasPage,
