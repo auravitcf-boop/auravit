@@ -6,24 +6,15 @@ import { Route as PedidoRoute } from "./routes/pedido.$token";
 import { Route as RastreioRoute } from "./routes/rastreio";
 import { Route as RotasRoute } from "./routes/rotas";
 import { preloadOrderByCode } from "@/services/order-links";
+import { orderLinkHead, previewImageMeta, previewOrderCode } from "@/utils/format";
 
 // Link curto do pedido: auravit.site/p/K7m2Qx9a (mesma página de /pedido/<token>).
 // Fica aqui porque o editor do Lovable não cria arquivos novos em src/routes.
-const ORDER_META = "Confira seu pedido, informe os dados de entrega e escolha o pagamento.";
 const ShortOrderRoute = createRoute({
   getParentRoute: () => routeTree,
   path: "/p/$code",
-  head: () => ({
-    meta: [
-      { title: "Confirmar pedido — Auravit" },
-      { name: "description", content: ORDER_META },
-      { property: "og:title", content: "Confirmar pedido — Auravit" },
-      { property: "og:description", content: ORDER_META },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  // Prévia do link: cartão azul "Seu pedido está pronto" e título com o número do pedido.
+  head: ({ loaderData }) => orderLinkHead((loaderData as { order?: { id: string } | null } | undefined)?.order),
   // Busca o pedido já no servidor: a página chega pronta, sem "Carregando pedido…".
   loader: ({ params }) => preloadOrderByCode((params as { code: string }).code),
   // Mesmo componente (já separado em pedaço próprio) da rota /pedido/$token.
@@ -33,31 +24,38 @@ const ShortOrderRoute = createRoute({
 const ShortTrackRoute = createRoute({
   getParentRoute: () => routeTree,
   path: "/r/$code",
-  head: () => ({
-    meta: [
-      { title: "Rastrear pedido | Auravit" },
-      { name: "description", content: "Acompanhe a entrega do seu pedido Auravit pelo número do pedido." },
-      { property: "og:title", content: "Rastrear pedido | Auravit" },
-      { property: "og:description", content: "Acompanhe a entrega do seu pedido Auravit pelo número do pedido." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: ({ params }) => {
+    const code = previewOrderCode((params as { code?: string }).code);
+    const title = code ? `Rastrear pedido ${code} · Auravit` : "Rastrear pedido · Auravit";
+    const description = "Veja o andamento da entrega do seu pedido.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        ...previewImageMeta("rastreio"),
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+    };
+  },
   component: RastreioRoute.options.component,
 });
 // Pontos de retirada da transportadora: auravit.site/pontos (mesmo componente do rastreio).
-const PICKUP_META = "Encontre um ponto de retirada perto de você para buscar seu pedido Auravit.";
+const PICKUP_META = "Encontre um ponto perto de você para buscar seu pedido.";
 const PickupPointsRoute = createRoute({
   getParentRoute: () => routeTree,
   path: "/pontos",
   head: () => ({
     meta: [
-      { title: "Pontos de retirada | Auravit" },
+      { title: "Pontos de retirada · Auravit" },
       { name: "description", content: PICKUP_META },
-      { property: "og:title", content: "Pontos de retirada | Auravit" },
+      { property: "og:title", content: "Pontos de retirada · Auravit" },
       { property: "og:description", content: PICKUP_META },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...previewImageMeta("pontos"),
     ],
   }),
   component: RastreioRoute.options.component,
@@ -71,10 +69,10 @@ const ShortDeliveryRoute = createRoute({
       { title: "Minhas rotas de entrega | Auravit" },
       { name: "description", content: "Área do entregador Auravit." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Minhas rotas — Auravit" },
-      { property: "og:description", content: "Área do entregador Auravit." },
+      { property: "og:title", content: "Rota de entrega · Auravit" },
+      { property: "og:description", content: "Lista de paradas, endereços e botões de entregue." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...previewImageMeta("entregador"),
     ],
   }),
   component: RotasRoute.options.component,
