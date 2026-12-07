@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { previewImageMeta } from "@/utils/format";
 import { useCartCount } from "@/hooks/useCart";
 import { PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
 import { nearbyPickupPoints, setTrackingWhatsapp, trackOrder } from "@/lib/tracking.functions";
@@ -41,12 +42,12 @@ export const Route = createFileRoute("/rastreio")({
   },
   head: () => ({
     meta: [
-      { title: "Rastrear pedido | Auravit" },
-      { name: "description", content: "Acompanhe a entrega do seu pedido Auravit pelo número do pedido." },
-      { property: "og:title", content: "Rastrear pedido | Auravit" },
-      { property: "og:description", content: "Acompanhe a entrega do seu pedido Auravit pelo número do pedido." },
+      { title: "Rastrear pedido · Auravit" },
+      { name: "description", content: "Veja o andamento da entrega do seu pedido." },
+      { property: "og:title", content: "Rastrear pedido · Auravit" },
+      { property: "og:description", content: "Veja o andamento da entrega do seu pedido." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...previewImageMeta("rastreio"),
     ],
   }),
   component: TrackPage,
