@@ -8,6 +8,7 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/pedido/") ||
     pathname.startsWith("/p/") ||
     pathname.startsWith("/r/") ||
-    pathname.startsWith("/e/")
+    pathname.startsWith("/e/") ||
+    pathname.startsWith("/pix/")
   );
 }
