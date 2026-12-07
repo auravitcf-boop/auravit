@@ -12,7 +12,7 @@ import {
 } from "@/services/order-links";
 import type { Order, PaymentMethod } from "@/types";
 import { promoSavings } from "@/types";
-import { brl, maskCPF, maskPhone, orderCode, waLink } from "@/utils/format";
+import { brl, maskCPF, maskPhone, orderCode, orderLinkHead, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { linkStage, orderSteps, resolveLinkFreight, type FreightQuote, type LinkState } from "@/utils/link-freight";
@@ -44,17 +44,8 @@ import { fmtDistance, pickupChoiceOf, type PickupPoint, type PickupSearch } from
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
 export const Route = createFileRoute("/pedido/$token")({
-  head: () => ({
-    meta: [
-      { title: "Confirmar pedido — Auravit" },
-      { name: "description", content: "Confira seu pedido, informe os dados de entrega e escolha o pagamento." },
-      { property: "og:title", content: "Confirmar pedido — Auravit" },
-      { property: "og:description", content: "Confira seu pedido, informe os dados de entrega e escolha o pagamento." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  // Prévia do link: cartão azul "Seu pedido está pronto" e título com o número do pedido.
+  head: ({ loaderData }) => orderLinkHead((loaderData as PreloadedOrder | undefined)?.order),
   // Busca o pedido já no servidor: a página chega pronta, sem "Carregando pedido…".
   loader: ({ params }) => preloadOrderByToken(params.token),
   component: OrderLinkRoute,
