@@ -971,6 +971,35 @@ function DelivererManager({
     }
   };
 
+  // Edição do cadastro (nome e telefone) direto na lista.
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const startEdit = (d: { id: string; name: string; phone: string }) => {
+    setEditId(d.id);
+    setEditName(d.name);
+    setEditPhone(d.phone);
+  };
+  const saveEdit = async (d: { id: string; name: string; phone: string; active: boolean }) => {
+    const n = editName.trim();
+    const ph = editPhone.trim();
+    if (!n || !ph) return toast.error("Preencha nome e telefone");
+    const digits = ph.replace(/\D/g, "");
+    if (digits.length < 10) return toast.error("Telefone incompleto");
+    const twin = deliverers.find((x) => x.id !== d.id && x.phone.replace(/\D/g, "").endsWith(digits.slice(-10)));
+    if (twin) return toast.error(`Esse telefone já é de ${twin.name}`);
+    const phoneChanged = digits !== d.phone.replace(/\D/g, "");
+    try {
+      await upsert.mutateAsync({ id: d.id, name: n, phone: ph, active: d.active });
+      setEditId(null);
+      toast.success(
+        phoneChanged ? "Salvo. O entregador agora entra nas rotas com o telefone novo." : "Entregador salvo",
+      );
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha ao salvar");
+    }
+  };
+
   const [q, setQ] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -1032,14 +1061,23 @@ function DelivererManager({
           <UserCog className="h-4 w-4" /> <span className="hidden sm:inline">Entregadores</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="admin-shell-content flex max-h-[92svh] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-2xl">
+      <DialogContent
+        onEscapeKeyDown={(e) => {
+          // Esc durante a edição cancela só a edição, sem fechar a janela.
+          if (editId) {
+            e.preventDefault();
+            setEditId(null);
+          }
+        }}
+        className="admin-shell-content flex max-h-[92svh] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-2xl"
+      >
         <DialogHeader className="space-y-0 p-6 pb-4 pr-14 text-left">
           <DialogTitle className="flex items-start gap-3">
             <Bike className="mt-0.5 h-8 w-8 shrink-0 text-primary" />
             <span>
               <span className="block text-xl font-bold tracking-tight text-foreground">Gestão de Entregadores</span>
               <span className="mt-1 block text-sm font-normal text-muted-foreground">
-                Cadastre e gerencie os entregadores da sua empresa.
+                Cadastre, edite e gerencie os entregadores da sua empresa.
               </span>
             </span>
           </DialogTitle>
@@ -1088,45 +1126,106 @@ function DelivererManager({
           </label>
 
           <ul className="mt-3 divide-y divide-border/60">
-            {shown.map((d) => (
-              <li key={d.id} className="flex items-center gap-3 py-3">
-                <span
-                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-sm font-bold ${d.active ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
-                >
-                  {ini(d.name)}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-foreground">{d.name}</span>
-                  <span className="num block text-xs text-muted-foreground">{fmt(d.phone)}</span>
-                </span>
-                <span
-                  className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex ${d.active ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${d.active ? "bg-success" : "bg-destructive"}`} />
-                  {d.active ? "Ativo" : "Inativo"}
-                </span>
-                <span className="w-16 text-center">
-                  <span className="num block text-sm font-semibold text-foreground">{counts[d.id] ?? 0}</span>
-                  <span className="block text-[11px] text-muted-foreground">entregas</span>
-                </span>
-                <button
-                  onClick={() => upsert.mutate({ ...d, active: !d.active })}
-                  title={d.active ? "Desativar" : "Ativar"}
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                >
-                  {d.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                </button>
-                <button
-                  onClick={() => {
-                    if (confirm("Excluir entregador?")) remove.mutate(d.id);
-                  }}
-                  title="Excluir"
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-border text-destructive transition hover:bg-destructive/10"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </li>
-            ))}
+            {shown.map((d) =>
+              editId === d.id ? (
+                <li key={d.id} className="py-3">
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <label className="flex-1 rounded-xl border border-primary/60 bg-input px-3 py-2">
+                      <span className="block text-[11px] text-muted-foreground">Nome</span>
+                      <input
+                        autoFocus
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") void saveEdit(d);
+                        }}
+                        className="w-full bg-transparent text-sm text-foreground outline-none"
+                      />
+                    </label>
+                    <label className="flex-1 rounded-xl border border-primary/60 bg-input px-3 py-2">
+                      <span className="block text-[11px] text-muted-foreground">Telefone</span>
+                      <input
+                        value={editPhone}
+                        inputMode="tel"
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") void saveEdit(d);
+                        }}
+                        className="num w-full bg-transparent text-sm text-foreground outline-none"
+                      />
+                    </label>
+                  </div>
+                  {editPhone.replace(/\D/g, "") !== d.phone.replace(/\D/g, "") && (
+                    <p className="mt-2 text-xs text-[#f7bd5a]">
+                      O entregador vai abrir as rotas com o telefone novo. O antigo deixa de funcionar.
+                    </p>
+                  )}
+                  <div className="mt-2 flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setEditId(null)} className="h-10 rounded-xl">
+                      Cancelar
+                    </Button>
+                    <Button
+                      onClick={() => void saveEdit(d)}
+                      disabled={upsert.isPending}
+                      className="h-10 rounded-xl font-bold"
+                    >
+                      {upsert.isPending ? (
+                        <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Check className="mr-1.5 h-4 w-4" />
+                      )}
+                      Salvar
+                    </Button>
+                  </div>
+                </li>
+              ) : (
+                <li key={d.id} className="flex items-center gap-2 py-3 sm:gap-3">
+                  <span
+                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-sm font-bold ${d.active ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                  >
+                    {ini(d.name)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground">{d.name}</span>
+                    <span className="num block text-xs text-muted-foreground">{fmt(d.phone)}</span>
+                  </span>
+                  <span
+                    className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex ${d.active ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${d.active ? "bg-success" : "bg-destructive"}`} />
+                    {d.active ? "Ativo" : "Inativo"}
+                  </span>
+                  <span className="w-14 shrink-0 text-center sm:w-16">
+                    <span className="num block text-sm font-semibold text-foreground">{counts[d.id] ?? 0}</span>
+                    <span className="block text-[11px] text-muted-foreground">entregas</span>
+                  </span>
+                  <button
+                    onClick={() => startEdit(d)}
+                    title="Editar nome e telefone"
+                    aria-label={`Editar ${d.name}`}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => upsert.mutate({ ...d, active: !d.active })}
+                    title={d.active ? "Desativar" : "Ativar"}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                  >
+                    {d.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm("Excluir entregador?")) remove.mutate(d.id);
+                    }}
+                    title="Excluir"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-destructive transition hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </li>
+              ),
+            )}
           </ul>
           {shown.length === 0 && (
             <p className="py-10 text-center text-sm text-muted-foreground">
