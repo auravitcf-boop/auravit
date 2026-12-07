@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import type { Order } from "@/types";
 import { brl } from "@/utils/format";
+import { buildOrderLink } from "@/lib/public-url";
 import { waNumber } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -78,14 +79,25 @@ export function renderOrderMessage(template: string, order: Order): string {
   return template.replace(/\{[a-z_]+\}/gi, (m) => map[m.toLowerCase()] ?? m);
 }
 
+/** Mensagem do pedido do admin no Pix: só a frase e o link (sem https://), que abre direto no Pix. */
+export function pixLinkMessage(order: Order): string | null {
+  if (!order.secureToken && !order.shortCode) return null;
+  const link = buildOrderLink(order.secureToken ?? "", order.shortCode).replace(/^https?:\/\//, "");
+  return `Pague com Pix aqui 👇
+${link}`;
+}
+
 export function OrderMessageDialog({
   open,
   order,
   onClose,
+  pixLink = false,
 }: {
   open: boolean;
   order: Order | null;
   onClose: () => void;
+  /** Logo depois de criar um pedido no Pix: a mensagem é só o link do Pix. */
+  pixLink?: boolean;
 }) {
   const [template, setTemplate] = useState<string>(() => loadTemplate());
   const [editing, setEditing] = useState(false);
@@ -98,8 +110,8 @@ export function OrderMessageDialog({
     setTemplate(t);
     setDraft(t);
     setEditing(false);
-    if (order) setMessage(renderOrderMessage(t, order));
-  }, [open, order]);
+    if (order) setMessage((pixLink && pixLinkMessage(order)) || renderOrderMessage(t, order));
+  }, [open, order, pixLink]);
 
   const number = useMemo(() => waNumber(order?.clientPhone), [order?.clientPhone]);
 
