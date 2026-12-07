@@ -1,5 +1,4 @@
-export const brl = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function maskPhone(v: string) {
   let d = v.replace(/\D/g, "");
@@ -8,8 +7,7 @@ export function maskPhone(v: string) {
   d = d.slice(0, 11);
   if (d.length <= 2) return d;
   if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 10)
-    return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
@@ -40,7 +38,6 @@ export function waLink(phone: string | null | undefined, message?: string): stri
   return `https://wa.me/${n}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 }
 
-
 export function formatDate(ts: number) {
   return new Date(ts).toLocaleString("pt-BR", {
     day: "2-digit",
@@ -53,9 +50,7 @@ export function formatDate(ts: number) {
 
 /** "novembro de 2026" -> "Novembro 2026" (sem o "de" e com a primeira letra maiúscula). */
 export function monthYearLabel(d: Date): string {
-  const s = d
-    .toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
-    .replace(/\s+de\s+/i, " ");
+  const s = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(/\s+de\s+/i, " ");
   return s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1);
 }
 
@@ -109,6 +104,50 @@ export function formatPersonName(name: string): string {
 
 /** Código oficial do pedido, ex.: #AV876C6B. */
 export const orderCode = (o: { id: string }) => `#AV${o.id.slice(0, 6).toUpperCase()}`;
+
+/** Imagens das prévias de link (WhatsApp etc.), servidas por /api/public/client-error?img=… */
+export type PreviewImage = "pedido" | "rastreio" | "pontos" | "entregador" | "loja" | "conta";
+
+/** Tags da imagem grande da prévia do link (cartão azul Auravit, 1200×630). */
+export function previewImageMeta(kind: PreviewImage) {
+  const url = `https://auravit.site/api/public/client-error?img=${kind}`;
+  return [
+    { property: "og:image", content: url },
+    { property: "og:image:type", content: "image/jpeg" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Auravit" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: url },
+  ];
+}
+
+/** Código do pedido para o título da prévia (sem o #). Aceita só letras e números. */
+export const previewOrderCode = (code: string | null | undefined) =>
+  String(code ?? "")
+    .replace(/[^0-9a-z]/gi, "")
+    .toUpperCase()
+    .slice(0, 12);
+
+/** Cabeçalho do link do pedido (/pedido/<token> e /p/<código>): título com o número do pedido. */
+export function orderLinkHead(order: { id: string } | null | undefined) {
+  const code = order?.id ? previewOrderCode(orderCode(order)) : "";
+  const title = code ? `Pedido ${code} · Auravit` : "Seu pedido · Auravit";
+  const description = "Seus dados já estão preenchidos. Confira o endereço e escolha o pagamento.";
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      ...previewImageMeta("pedido"),
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  };
+}
 
 /** Nome exibido do pedido: nome do cliente ou "Aguardando cliente" (pedido por link ainda não preenchido). */
 export function orderDisplayName(o: { id: string; clientName?: string | null }): string {
