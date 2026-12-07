@@ -15,7 +15,14 @@ import { promoSavings } from "@/types";
 import { brl, maskCPF, maskPhone, orderCode, orderLinkHead, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
-import { linkStage, orderSteps, resolveLinkFreight, type FreightQuote, type LinkState } from "@/utils/link-freight";
+import {
+  isPixDirect,
+  linkStage,
+  orderSteps,
+  resolveLinkFreight,
+  type FreightQuote,
+  type LinkState,
+} from "@/utils/link-freight";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo, SecureHeader, SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { useCartCount } from "@/hooks/useCart";
@@ -206,6 +213,16 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+  // Pedido do admin no Pix (link "Pague com Pix aqui"): abre direto na tela do Pix, uma vez.
+  const autoPix = useRef(false);
+  useEffect(() => {
+    if (autoPix.current || !order || !linkState || !isPixDirect(order)) return;
+    const freightOk = (freeShipping || order.deliveryFee > 0) && !!order.deliveryType;
+    const missing = missingOrderLinkFields(formFromOrder(order)).length > 0;
+    if (linkStage(linkState, missing, freightOk) !== "pagar") return;
+    autoPix.current = true;
+    setPixView(true);
+  }, [order, linkState, freeShipping]);
   /** Etapa aberta: 1 Seus dados, 2 Entrega, 3 Pagamento (o que já veio preenchido começa pronto). */
   const [step, setStep] = useState(() => {
     const m = missingOrderLinkFields(init);
