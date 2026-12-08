@@ -83,7 +83,10 @@ export function renderOrderMessage(template: string, order: Order): string {
 export function pixLinkMessage(order: Order): string | null {
   if (!order.secureToken && !order.shortCode) return null;
   const link = buildOrderLink(order.secureToken ?? "", order.shortCode).replace(/^https?:\/\//, "");
-  return `Pague com Pix aqui 👇
+  // Pago em parte (pedido editado depois de pago): avisa quanto falta.
+  const falta = !order.paymentReceived && (order.paidAmount ?? 0) > 0 ? order.total - (order.paidAmount ?? 0) : 0;
+  const antes = falta > 0.009 ? `Seu pedido mudou e ficou faltando ${brl(falta)}.\n` : "";
+  return `${antes}Pague com Pix aqui 👇
 ${link}`;
 }
 
