@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Heart } from "lucide-react";
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { announceCartAdd } from "@/components/brand/Logo";
 import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
 import { brl } from "@/utils/format";
@@ -46,6 +47,8 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const variantUnavailable = (variant === "unit" && !withAmpoule) || variantSoldOut;
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant, showLow);
+  const [added, setAdded] = useState(false);
+  const addedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const add = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -62,7 +65,16 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     cartStorage.set(c);
-    window.dispatchEvent(new CustomEvent("auravit:open-cart"));
+    // Aviso pequeno embaixo do carrinho (o carrinho inteiro só abre em "Ver carrinho").
+    announceCartAdd({
+      name: product.name,
+      variant: variant === "unit" && withAmpoule ? "Ampola" : "Caixa",
+      price: brl(activePrice),
+      image: product.image,
+    });
+    setAdded(true);
+    clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(false), 2000);
   };
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
@@ -163,9 +175,19 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <button
           onClick={add}
           disabled={!product.available || variantUnavailable}
-          className="inline-flex h-10 w-full items-center justify-center rounded-[10px] bg-primary px-1 text-xs font-extrabold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-[13px]"
+          className={`inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] px-1 text-xs font-extrabold text-primary-foreground transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-[13px] ${
+            added ? "bg-emerald-700 hover:bg-emerald-700" : "bg-primary hover:bg-primary/90"
+          }`}
         >
-          {variantSoldOut ? "Esgotado" : "Adicionar ao carrinho"}
+          {variantSoldOut ? (
+            "Esgotado"
+          ) : added ? (
+            <>
+              <Check className="h-4 w-4" strokeWidth={3} /> Adicionado
+            </>
+          ) : (
+            "Adicionar ao carrinho"
+          )}
         </button>
       </div>
     </article>
