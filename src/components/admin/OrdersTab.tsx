@@ -47,7 +47,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 import type { DiscountType, Order, OrderItem, OrderStatus, Product, Client, PaymentMethod } from "@/types";
-import { validateCoupon, type OrderInput } from "@/services/db";
+import { paidSoFar, validateCoupon, type OrderInput } from "@/services/db";
 import { applyCoupon, couponEligibility, type AppliedCoupon, type CouponRules } from "@/utils/coupon";
 import {
   computeLineTotal,
@@ -875,9 +875,26 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         onSubmit={async (input) => {
           if (!editing) return;
           try {
-            await update.mutateAsync({ id: editing.id, input });
-            toast.success("Pedido atualizado");
+            const ajuste = await update.mutateAsync({ id: editing.id, input });
             setEditing(null);
+            if (ajuste.falta > 0) {
+              // Ficou mais caro depois de pago: pago em parte; abre a mensagem com o Pix da diferença.
+              toast.success(`Pedido atualizado · falta pagar ${brl(ajuste.falta)}`);
+              const novo: Order = {
+                ...editing,
+                total: ajuste.paid + ajuste.falta,
+                paymentReceived: false,
+                paidAmount: ajuste.paid,
+              };
+              setTimeout(() => {
+                setMessagePix(true);
+                setMessageFor(novo);
+              }, 400);
+            } else if (ajuste.sobra > 0) {
+              toast.success(`Pedido atualizado · sobra ${brl(ajuste.sobra)} para devolver ao cliente`);
+            } else {
+              toast.success("Pedido atualizado");
+            }
           } catch (e: any) {
             console.error("Erro ao editar pedido:", e);
             toast.error(e?.message ?? "Falha ao salvar");
@@ -1622,6 +1639,9 @@ function OrderFormDialog({
   };
 
   const isEdit = mode === "edit";
+  // Editando pedido que já tinha pagamento: o resumo mostra "Já pago" e quanto falta (ou sobra).
+  const paidBefore = isEdit && initial ? paidSoFar(initial) : 0;
+  const paidHow = initial?.paymentMethod === "pix" ? "Pix" : initial?.paymentMethod === "cartao" ? "cartão" : "";
   const pendingLinkOrder = isEdit && initial?.status === "waiting_client" && !clientId;
   const close = () => {
     onClose();
@@ -1731,6 +1751,15 @@ function OrderFormDialog({
             <DialogTitle className="min-w-0 flex-1 truncate text-2xl font-extrabold leading-8 tracking-tight text-foreground">
               {isEdit ? "Editar pedido" : "Novo pedido"}
             </DialogTitle>
+            {paidBefore > 0 && (
+              <span
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
+                  initial?.paymentReceived ? "bg-success/15 text-success" : "bg-amber-500/15 text-amber-500"
+                }`}
+              >
+                {initial?.paymentReceived ? "Pago" : "Pago em parte"}
+              </span>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -1934,6 +1963,25 @@ function OrderFormDialog({
                     <span className="font-bold">Total</span>
                     <span className="num text-2xl font-extrabold text-foreground">{brl(totals.total)}</span>
                   </div>
+                  {paidBefore > 0 && (
+                    <div className="space-y-2 border-t border-border pt-3">
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Já pago{paidHow ? ` (${paidHow})` : ""}</span>
+                        <span className="num font-semibold text-foreground">{brl(paidBefore)}</span>
+                      </div>
+                      {totals.total - paidBefore > 0.009 ? (
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>Falta pagar</span>
+                          <span className="num font-extrabold text-amber-500">{brl(totals.total - paidBefore)}</span>
+                        </div>
+                      ) : paidBefore - totals.total > 0.009 ? (
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>Sobra para devolver</span>
+                          <span className="num font-extrabold text-success">{brl(paidBefore - totals.total)}</span>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
                 </div>
                 {isEdit && currentStep !== 3 && (
                   <Button
