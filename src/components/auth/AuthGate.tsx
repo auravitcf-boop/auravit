@@ -20,7 +20,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   return (
     <div className={sessionReady ? undefined : "ssr-auth page-aurora min-h-screen"}>
-      <AuthScreen redirectOnLogin={false} />
+      <AuthScreen redirectOnLogin={false} admin={pathname.startsWith("/admin")} />
     </div>
   );
 }
