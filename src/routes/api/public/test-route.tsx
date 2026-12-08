@@ -59,6 +59,7 @@ async function pixAvulso(db: any, valor: number, idem: string) {
   const info = (c: any) => ({
     kind: "ok",
     chargeId: c.id,
+    ...(c.short_code ? { shortCode: c.short_code } : {}),
     status: c.status === "paid" ? "paid" : "pending",
     copyPaste: c.copy_paste ?? "",
     expiresAt: c.expires_at ?? null,
