@@ -7,7 +7,15 @@ import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
-import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockRoom, type Product } from "@/types";
+import {
+  cartKey,
+  effectivePrice,
+  hasAmpouleVariant,
+  isRestrictedProduct,
+  stockHint,
+  stockRoom,
+  type Product,
+} from "@/types";
 import { regularListPrice } from "@/components/catalog/ProductCard";
 import { brl, waLink } from "@/utils/format";
 import { useProducts, useShowLowStock } from "@/hooks/useDb";
@@ -63,6 +71,8 @@ export const Route = createFileRoute("/produto/$id")({
         { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
+        // Tirzepatidas: a página abre normalmente, mas não aparece no Google.
+        ...(isRestrictedProduct(p) ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
