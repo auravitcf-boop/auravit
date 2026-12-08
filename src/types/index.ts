@@ -204,6 +204,12 @@ export function productAmpouleProfit(p: Product) {
   return p.ampoulePrice - (p.ampouleCostPrice ?? 0) - (p.ampouleShippingCost ?? 0);
 }
 
+/** Produto que não pode ser divulgado (tirzepatidas proibidas pela Anvisa): fora do sitemap e com noindex. */
+export function isRestrictedProduct(p: Pick<Product, "name" | "category">): boolean {
+  const txt = `${p.category ?? ""} ${p.name ?? ""}`.toLowerCase();
+  return /tirzep|tirzec|tirzedral|gluconex|lipoless|lipoland|\btg\b/.test(txt);
+}
+
 /** O produto também é vendido fracionado em ampolas? */
 export function hasAmpouleVariant(p: Product) {
   return !!(p.ampoulePrice && p.ampoulePrice > 0);
