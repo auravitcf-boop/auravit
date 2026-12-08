@@ -901,27 +901,28 @@ export function ProductsTab() {
         <span className="num rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
           {products.length}
         </span>
-        <Button onClick={openNew} className="ml-auto h-11 shrink-0 rounded-[10px] px-4 font-bold">
-          <Plus className="mr-1.5 h-4 w-4" /> Novo produto
+        {/* Aviso de poucas unidades: discreto, ao lado do "Novo produto". A explicação fica no title. */}
+        <label
+          title="Mostra “Só restam 2 caixas” no catálogo e na página do produto"
+          className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-semibold text-muted-foreground"
+        >
+          <span className="hidden sm:inline">Aviso de poucas unidades</span>
+          <span className="sm:hidden">Aviso</span>
+          <Switch
+            checked={
+              updateSettings.isPending ? !!updateSettings.variables?.showLowStock : (appSettings?.showLowStock ?? true)
+            }
+            disabled={!appSettings || updateSettings.isPending}
+            onCheckedChange={toggleLowStock}
+            aria-label="Aviso de poucas unidades no catálogo"
+            className="scale-[0.85]"
+          />
+        </label>
+        <Button onClick={openNew} className="h-11 shrink-0 rounded-[10px] px-3.5 font-bold sm:px-4">
+          <Plus className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">Novo</span>
+          <span className="hidden sm:inline">Novo produto</span>
         </Button>
       </div>
-
-      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-foreground">Aviso de poucas unidades</span>
-          <span className="mt-0.5 block text-[13px] text-muted-foreground">
-            Mostra “Só restam 2 caixas” no catálogo e na página do produto
-          </span>
-        </span>
-        <Switch
-          checked={
-            updateSettings.isPending ? !!updateSettings.variables?.showLowStock : (appSettings?.showLowStock ?? true)
-          }
-          disabled={!appSettings || updateSettings.isPending}
-          onCheckedChange={toggleLowStock}
-          aria-label="Aviso de poucas unidades no catálogo"
-        />
-      </label>
 
       <div className="relative">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
