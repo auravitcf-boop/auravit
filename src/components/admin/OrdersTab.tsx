@@ -319,13 +319,27 @@ function OrderMarks({ order: o, small, className }: { order: Order; small?: bool
   const DeliveryIcon = o.deliveryType === "motoboy" ? Bike : Truck;
   const pay = o.paymentMethod;
   const payName = pay === "pix" ? "Pix" : pay === "cartao" ? "Cartão" : pay === "dinheiro" ? "Dinheiro" : "A definir";
-  const payTitle = `${payName} · ${o.paymentReceived ? "pago" : "aguardando pagamento"}`;
+  const parcial = !o.paymentReceived && (o.paidAmount ?? 0) > 0;
+  const payTitle = `${payName} · ${
+    o.paymentReceived
+      ? "pago"
+      : parcial
+        ? `pago em parte, falta ${brl(Math.max(0, o.total - (o.paidAmount ?? 0)))}`
+        : "aguardando pagamento"
+  }`;
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
       <span className={ring} title={o.deliveryType === "motoboy" ? "Motoboy" : "Transportadora"}>
         <DeliveryIcon className={icon} />
       </span>
-      <span className={cn(ring, o.paymentReceived && "border-[1.5px] border-success text-success")} title={payTitle}>
+      <span
+        className={cn(
+          ring,
+          o.paymentReceived && "border-[1.5px] border-success text-success",
+          parcial && "border-[1.5px] border-dashed border-amber-500 text-amber-600",
+        )}
+        title={payTitle}
+      >
         {pay === "pix" ? (
           <PixMark className={icon} />
         ) : pay === "cartao" ? (
