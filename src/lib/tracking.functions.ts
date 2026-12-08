@@ -308,6 +308,29 @@ function pixInfo(c: any, code: string, jaPago = 0): PixInfo {
   };
 }
 
+const ERRO_LIMITE = "Muitas tentativas de gerar Pix. Aguarde alguns minutos e tente de novo.";
+/** Limites de cobranças novas em 10 minutos: por pedido e no site todo. */
+const LIMITE_POR_PEDIDO = 6;
+const LIMITE_GERAL = 60;
+
+/** true = já foram criadas cobranças demais nos últimos 10 minutos (no pedido ou no site todo). */
+async function muitasTentativas(db: any, orderId: string): Promise<boolean> {
+  const desde = new Date(Date.now() - 10 * 60_000).toISOString();
+  const [pedido, geral] = await Promise.all([
+    db
+      .from("pix_charges")
+      .select("id", { count: "exact", head: true })
+      .eq("order_id", orderId)
+      .gte("created_at", desde),
+    db.from("pix_charges").select("id", { count: "exact", head: true }).gte("created_at", desde),
+  ]);
+  if ((pedido.count ?? 0) >= LIMITE_POR_PEDIDO || (geral.count ?? 0) >= LIMITE_GERAL) {
+    console.error("pix limite", orderId, pedido.count, geral.count);
+    return true;
+  }
+  return false;
+}
+
 /** Soma dos Pix já pagos do pedido, na mesma parada da rota (ou fora da rota). */
 async function pagoAntes(db: any, orderId: string, stopId: string | null, semId?: string): Promise<number> {
   let q = db.from("pix_charges").select("id, amount").eq("order_id", orderId).eq("status", "paid");
@@ -541,6 +564,8 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
   }
 
   if (!linha) {
+    // Freio contra abuso: poucas cobranças novas por pedido e no site todo em 10 minutos.
+    if (await muitasTentativas(db, o.id)) return { kind: "erro", error: ERRO_LIMITE };
     // A chave de idempotência nasce gravada com a cobrança, antes de chamar a BrasPay.
     const { data: nova, error } = await db
       .from("pix_charges")
