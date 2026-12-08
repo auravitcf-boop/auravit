@@ -126,6 +126,8 @@ export type Order = {
   delivererId?: string | null;
   delivererName?: string | null;
   paymentReceived?: boolean;
+  /** Quanto já entrou (Pix). Com paymentReceived=false e valor > 0 = pago em parte. */
+  paidAmount?: number | null;
   paymentMethod?: PaymentMethod | null;
   installments?: number | null;
   /** Parte paga no Pix quando o pagamento é dividido com cartão. */
