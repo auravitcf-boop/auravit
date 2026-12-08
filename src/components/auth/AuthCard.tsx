@@ -1,6 +1,6 @@
 import type { ElementType, ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
-import logoAsset from "@/assets/auravit-logo-transparent.png.asset.json";
+import { LOGO_SRC } from "@/components/brand/Logo";
 import heroGirlImg from "@/assets/login-hero-girl.webp";
 
 /** Boneca estática usada na tela de entrada. */
@@ -65,7 +65,7 @@ export function BrandMark() {
     <div className="flex items-center gap-3">
       <div className="relative">
         <div className="absolute inset-0 rounded-full bg-primary/25 blur-lg" />
-        <img src={logoAsset.url} alt="Auravit" width={56} height={56} className="relative h-14 w-14 rounded-full" />
+        <img src={LOGO_SRC} alt="Auravit" width={56} height={56} className="relative h-14 w-14 rounded-full" />
       </div>
       <div className="text-left">
         <div className="font-display text-xl font-bold tracking-tight text-foreground">Auravit</div>
