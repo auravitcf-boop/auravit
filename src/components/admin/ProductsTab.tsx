@@ -108,7 +108,7 @@ const schema = z.object({
   description: z
     .string()
     .trim()
-    .max(400, "Descrição muito longa")
+    .max(5000, "Descrição muito longa (máximo de 5.000 caracteres)")
     .optional()
     .transform((v) => v ?? ""),
   category: z.string().trim().min(1, "Selecione uma categoria").max(40),
@@ -1182,8 +1182,16 @@ export function ProductsTab() {
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                     placeholder="Descreva as características principais..."
-                    className="min-h-[96px] resize-none rounded-xl border-border bg-muted/30 text-sm"
+                    maxLength={5000}
+                    className="min-h-[160px] resize-y rounded-xl border-border bg-muted/30 text-sm leading-relaxed"
                   />
+                  <p
+                    className={`mt-1.5 text-right text-xs tabular-nums ${
+                      form.description.length > 4800 ? "text-amber-600" : "text-muted-foreground"
+                    }`}
+                  >
+                    {form.description.length.toLocaleString("pt-BR")} / 5.000
+                  </p>
                 </Card>
               </div>
 
