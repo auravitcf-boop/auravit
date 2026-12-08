@@ -1196,9 +1196,15 @@ export async function markOrderPayment(orderId: string, received: boolean, metho
 
 // ---------- Settings ----------
 export async function getAppSettings(): Promise<AppSettings> {
-  const { data, error } = await supabase.from("app_settings").select("*").eq("id", 1).single();
+  // A tabela inteira só o admin lê (SQL 41). Loja, checkout e rota recebem só os campos que usam.
+  const { data, error } = await (supabase as any).from("app_settings").select("*").eq("id", 1).maybeSingle();
   if (error) throw error;
-  const d = data as any;
+  let d: any = data;
+  if (!d) {
+    const { data: pub, error: ePub } = await (supabase as any).rpc("public_app_settings");
+    if (ePub) throw ePub;
+    d = pub ?? {};
+  }
   return {
     id: d.id,
     feeCredit1x: Number(d.fee_credit_1x ?? 0),
