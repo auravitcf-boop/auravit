@@ -79,9 +79,12 @@ const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m)
 function SiteShell({ children }: { children: React.ReactNode }) {
   const cartCount = useCartCount();
   const [isCartOpen, setIsCartOpen] = useState(false);
+  // Em /pontos nenhum item do menu fica marcado (antes marcava "Rastrear").
+  const { pathname } = useLocation();
+  const current = pathname.startsWith("/pontos") ? null : "rastreio";
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="rastreio" />
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current={current} />
       <div className="flex-1">{children}</div>
       <SiteFooter />
       {isCartOpen && (
