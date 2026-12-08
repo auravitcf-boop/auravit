@@ -187,6 +187,7 @@ export function mapOrder(r: any, items: OrderItem[], history: OrderStatusHistory
     delivererId: r.deliverer_id ?? null,
     delivererName: r.deliverers?.name ?? null,
     paymentReceived: !!r.payment_received,
+    paidAmount: r.paid_amount == null ? null : Number(r.paid_amount),
     paymentMethod: (r.payment_method ?? null) as PaymentMethod | null,
     installments: r.installments ?? null,
     deliveryType: r.delivery_type ?? null,
