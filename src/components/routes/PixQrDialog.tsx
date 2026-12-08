@@ -49,13 +49,15 @@ export function usePixBraspay(alvo: PixAlvo | null) {
   const chargeId = info?.kind === "ok" ? info.chargeId : null;
   const [conferindo, setConferindo] = useState(false);
   /** Pergunta ao site se o Pix já caiu. Devolve a situação. */
-  const conferirAgora = async (): Promise<PixStatus> => {
+  const conferirAgora = async (): Promise<PixStatus | "parcial"> => {
     if (!chargeId) return status;
     setConferindo(true);
     try {
       const r = await conferir({ data: { chargeId } });
       if (r.status === "paid") setStatus("paid");
       else if (r.status === "expired") setStatus("expired");
+      // Entrou menos que o devido: gera o Pix do que falta.
+      else if (r.status === "parcial") setTentativa((n) => n + 1);
       return r.status;
     } catch {
       return "pending";
@@ -72,6 +74,7 @@ export function usePixBraspay(alvo: PixAlvo | null) {
         if (!vivo) return;
         if (r.status === "paid") setStatus("paid");
         else if (r.status === "expired") setStatus("expired");
+        else if (r.status === "parcial") setTentativa((n) => n + 1);
       } catch {
         /* sem internet agora: tenta na próxima */
       }
@@ -99,6 +102,16 @@ export function usePixBraspay(alvo: PixAlvo | null) {
   }, [restante, status]);
 
   return { info, status, restante, conferindo, conferirAgora, novo: () => setTentativa((n) => n + 1) };
+}
+
+/** Pix anterior caiu a menos: este QR cobra só o que falta. */
+function AvisoFalta({ jaPago, falta, entregador }: { jaPago: number; falta: number; entregador?: boolean }) {
+  return (
+    <div className="mt-3.5 rounded-[12px] border border-amber-300 bg-amber-50 px-3.5 py-3 text-left text-[13.5px] leading-snug text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+      <b className="font-extrabold">Recebemos {brl(jaPago)}.</b> Falta {brl(falta)}
+      {entregador ? ": não entregue antes deste Pix." : " para concluir o pedido. Este Pix é só do valor que falta."}
+    </div>
+  );
 }
 
 /** Segundos até vencer (null = sem prazo). */
@@ -300,6 +313,7 @@ export function PixTela({
             </div>
           ) : (
             <>
+              {ok!.jaPago ? <AvisoFalta jaPago={ok!.jaPago} falta={ok!.amount} /> : null}
               <p className="mt-4 text-sm font-semibold text-muted-foreground">Pague seu Pix dentro de</p>
               <p className="text-[30px] font-extrabold leading-tight tabular-nums tracking-wide text-primary">
                 {restante !== null ? mmss(restante) : "24:00:00"}
@@ -403,6 +417,7 @@ export function PixQrDialog({
             </div>
           ) : (
             <>
+              {!chave && ok?.jaPago ? <AvisoFalta jaPago={ok.jaPago} falta={ok.amount} entregador /> : null}
               <div className="rounded-xl bg-card p-3">
                 {src ? (
                   <img
@@ -435,6 +450,7 @@ export function PixQrDialog({
                       onClick={async () => {
                         const st = await bp.conferirAgora();
                         if (st === "pending") toast("Ainda não apareceu. Confira de novo em alguns segundos.");
+                        if (st === "parcial") toast("Entrou só parte do valor. Gerando o Pix do que falta.");
                       }}
                     >
                       {bp.conferindo ? (
