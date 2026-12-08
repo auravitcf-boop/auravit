@@ -487,6 +487,8 @@ export function OrderDetailView({
     .filter(Boolean)
     .join(" · ");
 
+  // Pix caiu a menos (o pedido mudou depois): entrou parte, falta o resto.
+  const parcial = !o.paymentReceived && (o.paidAmount ?? 0) > 0;
   const payDelivery = (
     <div className={blk}>
       <h3 className={blkTitle}>Pagamento e entrega</h3>
@@ -496,10 +498,23 @@ export function OrderDetailView({
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-bold text-foreground">
               {payLabel} ·{" "}
-              <span className={o.paymentReceived ? "text-success" : "text-muted-foreground"}>
-                {o.paymentReceived ? "pago" : "aguardando"}
+              <span
+                className={
+                  o.paymentReceived
+                    ? "text-success"
+                    : parcial
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-muted-foreground"
+                }
+              >
+                {o.paymentReceived ? "pago" : parcial ? "pago em parte" : "aguardando"}
               </span>
             </p>
+            {parcial && (
+              <span className={cn(small, "num")}>
+                Recebido {brl(o.paidAmount ?? 0)} · falta {brl(Math.max(0, o.total - (o.paidAmount ?? 0)))}
+              </span>
+            )}
             {credit?.isValid && (
               <span className={cn(small, "num")}>
                 Cobrar {brl(credit.charge)}
