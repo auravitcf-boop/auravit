@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
 
-import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { SecureHeader, SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { AuthPromo } from "@/components/auth/AuthCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,9 +41,12 @@ function validateSignup(v: { name: string; phone: string; email: string; passwor
 export function AuthScreen({
   initialMode,
   redirectOnLogin = true,
+  admin = false,
 }: {
   initialMode?: "login" | "signup";
   redirectOnLogin?: boolean;
+  /** Entrada do painel (/admin): cabeçalho simples, sem a busca e o carrinho da loja. */
+  admin?: boolean;
 }) {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
@@ -131,20 +134,20 @@ export function AuthScreen({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
+      {admin ? (
+        <SecureHeader label="Área restrita" />
+      ) : (
+        <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
+      )}
       <main className="flex flex-1 items-start justify-center px-4 py-4 sm:px-6 md:items-center md:py-10">
         <div className="grid w-full max-w-[940px] overflow-hidden rounded-[20px] border border-border bg-card md:grid-cols-2">
           <AuthPromo />
 
           <div className="p-6 md:p-10">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-              {isSignup ? "Criar conta" : "Entrar"}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {isSignup ? "Leva menos de 1 minuto." : "Para acompanhar pedidos e finalizar compras."}
-            </p>
+            {/* O título fica só para leitores de tela: na tela, "Olá!" e as abas já dizem o mesmo. */}
+            <h1 className="sr-only">{isSignup ? "Criar conta" : "Entrar"}</h1>
 
-            <div role="tablist" aria-label="Entrar ou criar conta" className="mb-[18px] mt-5 flex flex-wrap gap-2">
+            <div role="tablist" aria-label="Entrar ou criar conta" className="mb-[18px] flex flex-wrap gap-2">
               {(["login", "signup"] as const).map((m) => (
                 <button
                   key={m}
@@ -277,7 +280,7 @@ export function AuthScreen({
           </div>
         </div>
       </main>
-      <SiteFooter />
+      {!admin && <SiteFooter />}
       {isCartOpen && (
         <Suspense fallback={null}>
           <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
