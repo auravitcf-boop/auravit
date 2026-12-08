@@ -78,13 +78,15 @@ const ShortDeliveryRoute = createRoute({
   }),
   component: RotasRoute.options.component,
 });
-// Link do Pix mandado pela extensão: auravit.site/pix/<id da cobrança>. Id que não existe = 404 de verdade.
+// Link do Pix mandado pela extensão: auravit.site/pix/<código de 8 letras> (ou o id longo, nos links antigos). Id que não existe = 404 de verdade.
 const PixLinkRoute = createRoute({
   getParentRoute: () => routeTree,
   path: "/pix/$id",
   loader: async ({ params }) => {
     const id = (params as { id: string }).id;
-    const info = /^[0-9a-f-]{36}$/i.test(id) ? await pixLinkInfo({ data: { id } }).catch(() => null) : null;
+    const info = /^(?:[0-9a-f-]{36}|[A-Za-z0-9]{8})$/i.test(id)
+      ? await pixLinkInfo({ data: { id } }).catch(() => null)
+      : null;
     if (!info) throw notFound();
     return info;
   },
