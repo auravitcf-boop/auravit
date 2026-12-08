@@ -21,7 +21,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         try {
           const { listProducts } = await import("@/services/db");
           const products = await listProducts(true);
+          const { isRestrictedProduct } = await import("@/types");
           for (const p of products) {
+            // Tirzepatidas não vão para o Google.
+            if (isRestrictedProduct(p)) continue;
             entries.push({
               path: `/produto/${p.id}`,
               changefreq: "weekly",
