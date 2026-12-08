@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Activity, Search, ShieldCheck, Lock, ShoppingBag, Truck, UserRound } from "lucide-react";
-import { useState } from "react";
+import { Activity, Check, Search, ShieldCheck, Lock, ShoppingBag, Truck, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
 /** Logo em 120 px (webp, ~6 KB) embutida no código: a original tinha 457 KB e atrasava a abertura do site. */
@@ -69,6 +69,72 @@ export function SecureHeader({ label, linkHome = true }: { label: string; linkHo
 
 type SitePage = "loja" | "rastreio" | "conta" | "carrinho" | "painel" | null;
 
+/** Aviso de "adicionado ao carrinho": o cabeçalho mostra a janelinha embaixo do ícone do carrinho. */
+export type CartAdded = { name: string; variant: string; price: string; image?: string };
+export function announceCartAdd(detail: CartAdded) {
+  window.dispatchEvent(new CustomEvent<CartAdded>("auravit:added", { detail }));
+}
+
+/** Janelinha embaixo do carrinho: produto + "Continuar" e "Ver carrinho". Fecha sozinha em 4 s. */
+function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
+  const [item, setItem] = useState<CartAdded | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    const on = (e: Event) => {
+      setItem((e as CustomEvent<CartAdded>).detail);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setItem(null), 4000);
+    };
+    window.addEventListener("auravit:added", on);
+    return () => {
+      window.removeEventListener("auravit:added", on);
+      clearTimeout(timer.current);
+    };
+  }, []);
+  if (!item) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="absolute right-0 top-full z-50 mt-2 w-[270px] rounded-[14px] border border-border bg-card p-3 shadow-[0_12px_30px_rgba(15,39,64,0.18)] animate-in fade-in slide-in-from-top-1 duration-200"
+    >
+      <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-emerald-700">
+        <Check className="h-4 w-4" strokeWidth={3} /> Adicionado ao carrinho
+      </p>
+      <div className="my-2.5 flex items-center gap-2.5">
+        {item.image ? (
+          <img src={item.image} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-background object-contain p-0.5" />
+        ) : null}
+        <div className="min-w-0">
+          <b className="block truncate text-[13px] text-foreground">{item.name}</b>
+          <span className="text-xs text-muted-foreground">
+            {item.variant} · {item.price}
+          </span>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setItem(null)}
+          className="h-9 flex-1 rounded-[9px] border border-border bg-card text-[12.5px] font-extrabold text-foreground transition hover:bg-muted"
+        >
+          Continuar
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setItem(null);
+            onOpenCart();
+          }}
+          className="h-9 flex-1 rounded-[9px] bg-primary text-[12.5px] font-extrabold text-primary-foreground transition hover:bg-primary/90"
+        >
+          Ver carrinho
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Cabeçalho único do site público: logo, busca, Rastrear, Conta e Carrinho. */
 export function SiteHeader({
   cartCount,
@@ -131,7 +197,7 @@ export function SiteHeader({
           <Logo size={38} tagline={false} className="text-lg" />
         </Link>
         {searchBox("hidden max-w-[480px] flex-1 sm:flex")}
-        <nav className="ml-auto flex items-center gap-4 sm:gap-[26px]">
+        <nav className="relative ml-auto flex items-center gap-4 sm:gap-[26px]">
           {isAdmin && (
             <Link to="/admin" aria-label="Painel administrativo" className={item("painel")}>
               <ShieldCheck className="h-[22px] w-[22px]" /> Painel
@@ -159,6 +225,7 @@ export function SiteHeader({
             </span>
             Carrinho
           </button>
+          <CartAddedPopover onOpenCart={onOpenCart} />
         </nav>
       </div>
       <div className="px-4 pb-2.5 sm:hidden">{searchBox("flex")}</div>
