@@ -265,6 +265,8 @@ export type PixInfo =
       expiresAt: string | null;
       amount: number;
       code: string;
+      /** Código curto do link (auravit.site/pix/<código>). Falta só em Pix antigo. */
+      shortCode?: string;
       /** Já recebido antes por Pix neste pedido (o QR cobra só o que falta). */
       jaPago?: number;
     }
@@ -298,6 +300,7 @@ async function braspay(caminho: string, opt: { method: "GET" | "POST"; body?: un
 function pixInfo(c: any, code: string, jaPago = 0): PixInfo {
   return {
     ...(jaPago > 0 ? { jaPago: dinheiro(jaPago) } : {}),
+    ...(c.short_code ? { shortCode: c.short_code } : {}),
     kind: "ok",
     chargeId: c.id,
     status: c.status === "paid" ? "paid" : "pending",
@@ -374,6 +377,7 @@ async function abrirCobranca(db: any, id: string): Promise<PixInfo> {
   if (c.status === "pending" && c.copy_paste) return pixInfo(c, code);
   // Vencido, cancelado ou com falha: a tela mostra "Este Pix expirou".
   return {
+    ...(c.short_code ? { shortCode: c.short_code } : {}),
     kind: "ok",
     chargeId: c.id,
     status: "pending",
@@ -384,7 +388,12 @@ async function abrirCobranca(db: any, id: string): Promise<PixInfo> {
   };
 }
 
+/** O link do Pix aceita o id longo (links antigos) ou o código curto de 8 letras. */
+export const PIX_LINK_RE = /^(?:[0-9a-f-]{36}|[A-Za-z0-9]{8})$/i;
+
 export type PixLinkData = {
+  /** Id da cobrança (o link pode ter vindo com o código curto). */
+  chargeId: string;
   amount: number;
   /** Pix avulso (sem pedido): sem resumo e sem "Pedido #…". */
   avulso: boolean;
@@ -401,10 +410,11 @@ export type PixLinkData = {
 
 /** Dados públicos do link do Pix: valor e, se for de pedido, o resumo. Sem nome nem telefone. null = não existe. */
 export const pixLinkInfo = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ id: z.string().regex(PIX_LINK_RE) }).parse(d))
   .handler(async ({ data }): Promise<PixLinkData | null> => {
     const db = await dbAdmin();
-    const { data: c } = await db.from("pix_charges").select("id, order_id, amount").eq("id", data.id).maybeSingle();
+    const campo = data.id.length === 8 ? "short_code" : "id";
+    const { data: c } = await db.from("pix_charges").select("id, order_id, amount").eq(campo, data.id).maybeSingle();
     if (!c) return null;
     let pedido: PixLinkData["pedido"] = null;
     if (c.order_id) {
@@ -429,7 +439,7 @@ export const pixLinkInfo = createServerFn({ method: "GET" })
           total: dinheiro(o.total),
         };
     }
-    return { amount: dinheiro(c.amount), avulso: !c.order_id, pedido };
+    return { chargeId: c.id, amount: dinheiro(c.amount), avulso: !c.order_id, pedido };
   });
 
 /** Pergunta à BrasPay a situação da cobrança e grava (pago, vencido ou continua aguardando). */
@@ -512,7 +522,7 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
     orderId = s.order_id;
   }
 
-  let q = db.from("orders").select("id, total, status, payment_received");
+  let q = db.from("orders").select("id, total, status, payment_received, paid_amount");
   q = orderId ? q.eq("id", orderId) : q.eq("secure_token", d.token);
   const { data: o } = await q.maybeSingle();
   if (!o) return { kind: "erro", error: "Pedido não encontrado.", motivo: "sem_pedido" };
@@ -525,7 +535,8 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
   if (d.expected !== undefined && Math.abs(dinheiro(d.expected) - devido) > 0.009)
     return { kind: "erro", error: "O valor do pedido mudou.", motivo: "valor_diferente" };
   // Já entrou um Pix a menos neste pedido: cobra só a diferença.
-  const jaPago = await pagoAntes(db, o.id, stopId);
+  // Fora da rota, conta também o que já estava registrado como pago (pedido pago que foi editado e ficou mais caro).
+  const jaPago = Math.max(await pagoAntes(db, o.id, stopId), stopId ? 0 : dinheiro(o.paid_amount ?? 0));
   if (jaPago > 0 && devido - jaPago <= 0.009) return { kind: "pago", code };
   const valor = dinheiro(devido - jaPago);
   if (!(valor >= 1)) return { kind: "erro", error: "Valor inválido para Pix." };
