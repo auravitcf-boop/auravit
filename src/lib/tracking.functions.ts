@@ -265,6 +265,8 @@ export type PixInfo =
       expiresAt: string | null;
       amount: number;
       code: string;
+      /** Já recebido antes por Pix neste pedido (o QR cobra só o que falta). */
+      jaPago?: number;
     }
   | { kind: "pago"; code: string }
   | { kind: "erro"; error: string; motivo?: "valor_diferente" | "sem_pedido" };
@@ -293,8 +295,9 @@ async function braspay(caminho: string, opt: { method: "GET" | "POST"; body?: un
   return { status: r.status, body };
 }
 
-function pixInfo(c: any, code: string): PixInfo {
+function pixInfo(c: any, code: string, jaPago = 0): PixInfo {
   return {
+    ...(jaPago > 0 ? { jaPago: dinheiro(jaPago) } : {}),
     kind: "ok",
     chargeId: c.id,
     status: c.status === "paid" ? "paid" : "pending",
@@ -305,6 +308,30 @@ function pixInfo(c: any, code: string): PixInfo {
   };
 }
 
+/** Soma dos Pix já pagos do pedido, na mesma parada da rota (ou fora da rota). */
+async function pagoAntes(db: any, orderId: string, stopId: string | null, semId?: string): Promise<number> {
+  let q = db.from("pix_charges").select("id, amount").eq("order_id", orderId).eq("status", "paid");
+  q = stopId ? q.eq("stop_id", stopId) : q.is("stop_id", null);
+  const { data } = await q;
+  return dinheiro(
+    (data ?? []).filter((x: any) => x.id !== semId).reduce((t: number, x: any) => t + Number(x.amount), 0),
+  );
+}
+
+/** Pix pago, mas o pedido ainda não: quanto falta (0 = nada). */
+async function faltaDoPedido(db: any, c: any): Promise<number> {
+  if (!c.order_id) return 0;
+  const { data: o } = await db.from("orders").select("total, payment_received").eq("id", c.order_id).maybeSingle();
+  if (!o || o.payment_received) return 0;
+  let devido = dinheiro(o.total);
+  if (c.stop_id) {
+    const { data: s } = await db.from("delivery_route_stops").select("amount").eq("id", c.stop_id).maybeSingle();
+    if (s) devido = dinheiro(s.amount);
+  }
+  const falta = dinheiro(devido - (await pagoAntes(db, c.order_id, c.stop_id ?? null)));
+  return falta > 0.009 ? falta : 0;
+}
+
 type PixAlvo = { orderId?: string; token?: string; stopId?: string; chargeId?: string; expected?: number };
 
 /** Link do Pix (auravit.site/pix/<id>): mostra a cobrança que já existe, sem criar outra. */
@@ -312,7 +339,11 @@ async function abrirCobranca(db: any, id: string): Promise<PixInfo> {
   const { data: c } = await db.from("pix_charges").select("*").eq("id", id).maybeSingle();
   if (!c) return { kind: "erro", error: "Este Pix não existe.", motivo: "sem_pedido" };
   const code = c.order_id ? codeOf(c.order_id) : "";
-  if (c.status === "paid") return { kind: "pago", code };
+  if (c.status === "paid") {
+    // Pago a menos: abre o Pix do que falta no mesmo pedido.
+    if ((await faltaDoPedido(db, c)) > 0) return iniciarPix({ orderId: c.order_id, stopId: c.stop_id ?? undefined });
+    return { kind: "pago", code };
+  }
   if (c.order_id) {
     const { data: o } = await db.from("orders").select("payment_received").eq("id", c.order_id).maybeSingle();
     if (o?.payment_received) return { kind: "pago", code };
@@ -379,18 +410,19 @@ export const pixLinkInfo = createServerFn({ method: "GET" })
   });
 
 /** Pergunta à BrasPay a situação da cobrança e grava (pago, vencido ou continua aguardando). */
-async function atualizarCobranca(db: any, c: any): Promise<"pending" | "paid" | "expired"> {
+async function atualizarCobranca(db: any, c: any): Promise<"pending" | "paid" | "parcial" | "expired"> {
   await db.from("pix_charges").update({ updated_at: new Date().toISOString() }).eq("id", c.id);
   const r = await braspay(`/api/v2/charges/${c.braspay_id}/refresh`, { method: "POST" });
   const ch = r.body;
   if (r.status === 200 && (ch?.refreshOutcome === "paid" || ch?.status === "paid")) {
-    const { error } = await db.rpc("pix_mark_paid", {
+    const { data: r, error } = await db.rpc("pix_mark_paid", {
       _braspay_id: c.braspay_id,
       _paid_at: ch.paidAt ?? new Date().toISOString(),
       _end_to_end: ch.pix?.endToEndId ?? null,
     });
     if (error) throw error;
-    return "paid";
+    // Entrou menos que o devido (o pedido mudou depois do Pix): o pedido continua em aberto.
+    return r?.a_menos ? "parcial" : "paid";
   }
   if (r.status === 200 && (ch?.refreshOutcome === "expired" || ch?.status === "expired")) {
     await db.from("pix_charges").update({ status: "expired" }).eq("id", c.id).eq("status", "pending");
@@ -403,7 +435,12 @@ async function atualizarCobranca(db: any, c: any): Promise<"pending" | "paid" | 
  * Conferência automática (chamada a cada minuto): pergunta à BrasPay pelos Pix ainda aguardando
  * das últimas 48 h. Pega o pagamento mesmo com todas as telas do QR fechadas.
  */
-export async function conferirPixPendentes(): Promise<{ conferidos: number; pagos: number; vencidos: number }> {
+export async function conferirPixPendentes(): Promise<{
+  conferidos: number;
+  pagos: number;
+  parciais: number;
+  vencidos: number;
+}> {
   const db = await dbAdmin();
   const desde = new Date(Date.now() - 48 * 3600_000).toISOString();
   const parada = new Date(Date.now() - 50_000).toISOString();
@@ -416,12 +453,13 @@ export async function conferirPixPendentes(): Promise<{ conferidos: number; pago
     .lt("updated_at", parada)
     .order("updated_at", { ascending: true })
     .limit(20);
-  const res = { conferidos: 0, pagos: 0, vencidos: 0 };
+  const res = { conferidos: 0, pagos: 0, parciais: 0, vencidos: 0 };
   for (const c of data ?? []) {
     try {
       const st = await atualizarCobranca(db, c);
       res.conferidos++;
       if (st === "paid") res.pagos++;
+      if (st === "parcial") res.parciais++;
       if (st === "expired") res.vencidos++;
     } catch (e) {
       console.error("pix conferir auto", (e as Error).message);
@@ -459,11 +497,15 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
   if (o.payment_received) return { kind: "pago", code };
   if (o.status === "cancelled") return { kind: "erro", error: "Este pedido foi cancelado." };
 
-  const valor = valorParada ?? dinheiro(o.total);
-  if (!(valor >= 1)) return { kind: "erro", error: "Valor inválido para Pix." };
+  const devido = valorParada ?? dinheiro(o.total);
   // A tela mostra um valor; se o banco tiver outro, não cobra (ex.: frete ainda não gravado).
-  if (d.expected !== undefined && Math.abs(dinheiro(d.expected) - valor) > 0.009)
+  if (d.expected !== undefined && Math.abs(dinheiro(d.expected) - devido) > 0.009)
     return { kind: "erro", error: "O valor do pedido mudou.", motivo: "valor_diferente" };
+  // Já entrou um Pix a menos neste pedido: cobra só a diferença.
+  const jaPago = await pagoAntes(db, o.id, stopId);
+  if (jaPago > 0 && devido - jaPago <= 0.009) return { kind: "pago", code };
+  const valor = dinheiro(devido - jaPago);
+  if (!(valor >= 1)) return { kind: "erro", error: "Valor inválido para Pix." };
 
   // Reaproveita a cobrança aberta do mesmo valor; as que não servem mais são canceladas.
   let sel = db
@@ -480,7 +522,7 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
     const mesmoValor = dinheiro(c.amount) === valor;
     const viva = c.status === "pending" && c.expires_at && new Date(c.expires_at).getTime() - agora > 120_000;
     const criando = c.status === "creating" && agora - new Date(c.created_at).getTime() < 10 * 60_000;
-    if (!linha && mesmoValor && viva) return pixInfo(c, code);
+    if (!linha && mesmoValor && viva) return pixInfo(c, code, jaPago);
     if (!linha && mesmoValor && criando) {
       linha = c;
       continue;
@@ -489,6 +531,8 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
     if (c.braspay_id && c.status === "pending") {
       const st = await atualizarCobranca(db, c).catch(() => "pending" as const);
       if (st === "paid") return { kind: "pago", code };
+      // Essa cobrança caiu a menos agora: recomeça para cobrar só o que falta.
+      if (st === "parcial") return iniciarPix(d);
       if (st === "expired") continue;
     }
     if (c.braspay_id && c.status === "pending")
@@ -527,7 +571,7 @@ async function iniciarPix(d: PixAlvo): Promise<PixInfo> {
       updated_at: new Date().toISOString(),
     };
     await db.from("pix_charges").update(upd).eq("id", linha.id);
-    return pixInfo({ ...linha, ...upd }, code);
+    return pixInfo({ ...linha, ...upd }, code, jaPago);
   }
   console.error("braspay criar", r.status, ch?.code ?? "", ch?.detail ?? ch?.title ?? "");
   // Falha passageira: a linha fica "creating" e a próxima tentativa repete com a mesma chave.
@@ -563,12 +607,12 @@ export const startPix = createServerFn({ method: "POST" })
 /** Situação do Pix para a tela aberta. Pergunta à BrasPay no máximo a cada 30 s por cobrança. */
 export const checkPix = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ chargeId: z.string().uuid() }).parse(d))
-  .handler(async ({ data }): Promise<{ status: "pending" | "paid" | "expired" }> => {
+  .handler(async ({ data }): Promise<{ status: "pending" | "paid" | "parcial" | "expired" }> => {
     try {
       const db = await dbAdmin();
       const { data: c } = await db.from("pix_charges").select("*").eq("id", data.chargeId).maybeSingle();
       if (!c) return { status: "expired" };
-      if (c.status === "paid") return { status: "paid" };
+      if (c.status === "paid") return { status: (await faltaDoPedido(db, c)) > 0 ? "parcial" : "paid" };
       if (c.status === "expired" || c.status === "canceled" || c.status === "failed") return { status: "expired" };
       if (!c.braspay_id) return { status: "pending" };
       const agora = Date.now();
