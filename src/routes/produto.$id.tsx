@@ -3,7 +3,7 @@ import { Check, ChevronLeft, MessageCircle, Minus, Plus, ShoppingCart, Truck } f
 import { useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
-import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { announceCartAdd, SiteFooter, SiteHeader } from "@/components/brand/Logo";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
@@ -158,6 +158,11 @@ function ProductPage() {
 
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant, showLow);
+  const variantName = variant === "unit" && withAmpoule ? "Ampola" : "Caixa";
+  const atMax = room != null && room > 0 && qty >= room;
+  // Caixa x ampolas avulsas: preço por ampola e quanto economiza (só se a caixa sai mais barato).
+  const upb = product.unitsPerBox ?? 0;
+  const boxSaving = withAmpoule && upb > 1 && unitPrice > 0 ? unitPrice * upb - boxPrice : 0;
   const add = () => {
     if (!product.available) return;
     if (room === 0) {
@@ -171,30 +176,39 @@ function ProductPage() {
     c[key] = (c[key] ?? 0) + n;
     cartStorage.set(c);
     setQty(1);
-    setCartOpen(true);
+    // Aviso pequeno embaixo do carrinho (o carrinho inteiro só abre em "Ver carrinho").
+    announceCartAdd({
+      name: n > 1 ? `${n}× ${product.name}` : product.name,
+      variant: variantName,
+      price: brl(activePrice * n),
+      image: product.image,
+    });
   };
 
   const soldOutLink =
     waLink(STORE_WHATSAPP, `Olá! Quero saber quando o ${product.name} volta ao estoque.`) ?? undefined;
-  const variantName = variant === "unit" && withAmpoule ? "Ampola" : "Caixa";
 
   const qtyBox = (
-    <div className="flex h-12 w-[132px] shrink-0 items-center justify-between rounded-[10px] border border-border bg-card px-1.5">
-      <button
-        onClick={() => setQty((q) => Math.max(1, q - 1))}
-        aria-label="Diminuir"
-        className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
-      >
-        <Minus className="h-4 w-4" />
-      </button>
-      <span className="num text-base font-bold text-foreground">{qty}</span>
-      <button
-        onClick={() => setQty((q) => (room != null && q >= room ? q : q + 1))}
-        aria-label="Aumentar"
-        className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
-      >
-        <Plus className="h-4 w-4" />
-      </button>
+    <div className="shrink-0">
+      <div className="flex h-12 w-[132px] items-center justify-between rounded-[10px] border border-border bg-card px-1.5">
+        <button
+          onClick={() => setQty((q) => Math.max(1, q - 1))}
+          aria-label="Diminuir"
+          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <span className="num text-base font-bold text-foreground">{qty}</span>
+        <button
+          onClick={() => setQty((q) => (room != null && q >= room ? q : q + 1))}
+          disabled={atMax}
+          aria-label="Aumentar"
+          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+      {atMax && <p className="mt-1.5 text-[12.5px] font-bold text-amber-700">Máximo em estoque: {room}</p>}
     </div>
   );
 
@@ -299,7 +313,13 @@ function ProductPage() {
                     {label}
                     <span className="mt-0.5 block text-xs font-semibold tabular-nums text-muted-foreground">
                       {brl(price)}
+                      {v === "box" && boxSaving >= 1 ? ` · ${brl(boxPrice / upb)} por ampola` : ""}
                     </span>
+                    {v === "box" && boxSaving >= 1 && (
+                      <span className="mt-1.5 inline-block rounded-full bg-emerald-50 px-2.5 py-[3px] text-[11.5px] font-extrabold tabular-nums text-emerald-700">
+                        Economize {brl(boxSaving)}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
