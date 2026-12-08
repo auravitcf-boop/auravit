@@ -208,7 +208,6 @@ function ProductPage() {
           <Plus className="h-4 w-4" />
         </button>
       </div>
-      {atMax && <p className="mt-1.5 text-[12.5px] font-bold text-amber-700">Máximo em estoque: {room}</p>}
     </div>
   );
 
