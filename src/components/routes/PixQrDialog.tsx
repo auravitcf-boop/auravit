@@ -517,7 +517,7 @@ export function PixLinkPage() {
   const { id } = useParams({ strict: false }) as { id: string };
   const pedido = info?.pedido ?? null;
   // Pix de pedido vencido: "Gerar novo Pix" cria outro para o mesmo pedido.
-  const [alvo, setAlvo] = useState<PixAlvo>({ chargeId: id });
+  const [alvo, setAlvo] = useState<PixAlvo>({ chargeId: info?.chargeId ?? id });
   const wa =
     waLink(STORE_WHATSAPP, pedido ? `Olá! Sobre o Pix do pedido ${pedido.code}.` : "Olá! Sobre o meu Pix.") ??
     "https://wa.me/";
