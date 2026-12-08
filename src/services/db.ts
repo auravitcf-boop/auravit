@@ -846,7 +846,23 @@ export async function deleteOrder(id: string) {
 }
 
 /** Atualiza campos do pedido e substitui a lista de itens. */
-export async function updateOrder(id: string, input: OrderInput): Promise<void> {
+/** Quanto já entrou no pedido: pago = o total; pago em parte = paid_amount; senão 0. */
+export function paidSoFar(o: { total: number; paymentReceived?: boolean; paidAmount?: number | null }): number {
+  if (o.paymentReceived) return Number(o.total) || 0;
+  return Math.max(0, Number(o.paidAmount ?? 0));
+}
+
+/** Resultado de editar um pedido que já tinha pagamento: quanto falta cobrar ou sobra para devolver. */
+export type OrderPaymentAdjust = { paid: number; falta: number; sobra: number };
+
+export async function updateOrder(id: string, input: OrderInput): Promise<OrderPaymentAdjust> {
+  // Como estava o pagamento antes de editar (para cobrar só a diferença, igual à extensão).
+  const { data: antes, error: eAntes } = await (supabase as any)
+    .from("orders")
+    .select("total, payment_received, paid_amount, paid_at")
+    .eq("id", id)
+    .single();
+  if (eAntes) throw eAntes;
   const items = input.items.map((it) => ({
     ...it,
     itemDiscountType: it.itemDiscountType ?? "none",
@@ -928,6 +944,36 @@ export async function updateOrder(id: string, input: OrderInput): Promise<void> 
     const { error: eIns } = await supabase.from("order_items").insert(rows);
     if (eIns) throw eIns;
   }
+
+  // Pedido que já tinha pagamento: mais caro = "pago em parte" (o Pix e a rota cobram só a diferença);
+  // pago em parte que agora cabe no que entrou volta a "pago"; mais barato continua pago (sobra para devolver).
+  const paid = paidSoFar({
+    total: Number(antes.total),
+    paymentReceived: !!antes.payment_received,
+    paidAmount: antes.paid_amount == null ? null : Number(antes.paid_amount),
+  });
+  if (paid <= 0) return { paid: 0, falta: 0, sobra: 0 };
+  const cents = (v: number) => Math.round(v * 100) / 100;
+  if (total > paid + 0.009) {
+    const { error: eP } = await (supabase as any)
+      .from("orders")
+      .update({ payment_received: false, paid_amount: paid, paid_at: antes.paid_at ?? new Date().toISOString() })
+      .eq("id", id);
+    if (eP) throw eP;
+    const { error: eS } = await (supabase as any)
+      .from("delivery_route_stops")
+      .update({ amount: cents(total - paid) })
+      .eq("order_id", id)
+      .eq("done", false);
+    if (eS) throw eS;
+  } else if (!antes.payment_received) {
+    const { error: eP } = await (supabase as any)
+      .from("orders")
+      .update({ payment_received: true, paid_amount: paid })
+      .eq("id", id);
+    if (eP) throw eP;
+  }
+  return { paid, falta: Math.max(0, cents(total - paid)), sobra: Math.max(0, cents(paid - total)) };
 }
 
 /** Recalcula totais e persiste; útil ao editar descontos */
