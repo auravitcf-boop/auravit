@@ -1263,6 +1263,8 @@ function OrderFormDialog({
   const [deliveryDate, setDeliveryDate] = useState<string>("");
   const [createViaLink, setCreateViaLink] = useState(false);
   const [payOnDelivery, setPayOnDelivery] = useState(false);
+  /** Novo pedido: o cliente já pagou. */
+  const [markPaid, setMarkPaid] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
   const [installments, setInstallments] = useState(1);
   const { data: appSettings } = useAppSettings();
@@ -1321,6 +1323,7 @@ function OrderFormDialog({
   }, [coupon, baseTotals.subtotal, deliveryType]);
 
   const reset = () => {
+    setMarkPaid(false);
     setCurrentStep(0);
     setReached(0);
     setSummaryOpen(false);
@@ -1611,6 +1614,7 @@ function OrderFormDialog({
         notes: notes?.trim() || "",
         paymentMethod: createViaLink ? null : paymentMethod,
         installments: !createViaLink && paymentMethod === "cartao" ? installments : null,
+        ...(!isEdit && !createViaLink && markPaid ? { paid: true } : {}),
         deliveryType,
         trackingCode,
         clientEmail: addressSource?.email || email.trim(),
@@ -1703,7 +1707,9 @@ function OrderFormDialog({
       ? "Salvar alterações"
       : createViaLink
         ? "Criar link do pedido"
-        : `Salvar pedido · ${brl(totals.total)}`;
+        : markPaid
+          ? `Salvar como pago · ${brl(totals.total)}`
+          : `Salvar pedido · ${brl(totals.total)}`;
   const field = "h-[46px] rounded-[10px] border-border bg-[#12161b] text-sm text-foreground shadow-none";
   const label = "text-[13px] font-bold text-muted-foreground";
   const selectItem = "rounded-lg text-sm text-muted-foreground focus:bg-secondary focus:text-foreground";
@@ -2383,6 +2389,22 @@ function OrderFormDialog({
                           );
                         })}
                       </div>
+                    )}
+                    {!isEdit && (
+                      <label
+                        className={cn(
+                          "flex w-fit cursor-pointer select-none items-center gap-2 text-[13px] font-bold transition",
+                          markPaid ? "text-success" : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={markPaid}
+                          onChange={(e) => setMarkPaid(e.target.checked)}
+                          className="h-[18px] w-[18px] cursor-pointer rounded-[5px] accent-emerald-500"
+                        />
+                        Pago
+                      </label>
                     )}
                   </>
                 )}
