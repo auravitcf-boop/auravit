@@ -555,6 +555,23 @@
   background: var(--hero-gradient);
   color: var(--primary-foreground);
 }
+/* Sombra azul sobre a foto do banner: cobre o lado do texto e deixa a foto aparecer. */
+@utility hero-photo-shade {
+  background: linear-gradient(
+    180deg,
+    var(--hero-top) 0%,
+    color-mix(in oklab, var(--hero-top) 88%, transparent) 46%,
+    color-mix(in oklab, var(--hero-top) 12%, transparent) 78%
+  );
+  @media (width >= 48rem) {
+    background: linear-gradient(
+      90deg,
+      var(--hero-top) 0%,
+      color-mix(in oklab, var(--hero-top) 90%, transparent) 36%,
+      color-mix(in oklab, var(--hero-top) 8%, transparent) 70%
+    );
+  }
+}
 @utility photo-soft {
   background: var(--photo-gradient);
 }

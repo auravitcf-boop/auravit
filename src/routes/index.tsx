@@ -13,7 +13,11 @@
  * Não misture os dois temas. O preto, grafite e superfícies escuras NÃO devem aparecer nas páginas públicas.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteFooter, SiteHeader, TRUST_POINTS, WhatsAppHelp } from "@/components/brand/Logo";
+import { SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
+import { TrustPills } from "@/components/catalog/TrustPills";
+import { useAutoAdvance } from "@/hooks/useAutoAdvance";
+import boxesPhoto from "@/assets/vitrine-caixas-importacao.webp.asset.json";
+import perfumesPhoto from "@/assets/vitrine-perfumes-arabes.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { ChevronDown, Package, Search, ShoppingBag } from "lucide-react";
@@ -60,6 +64,28 @@ const onPromo = (p: Product) =>
   (hasAmpouleVariant(p) && (regularListPrice(p, "unit") ?? 0) > effectivePrice(p.ampoulePrice, p.ampoulePromoPrice));
 
 const PROMO = "Promoções";
+
+/** Banners do topo: o primeiro mostra o produto em destaque; os demais, uma foto de fundo. */
+const SLIDES = [
+  {
+    eyebrow: "",
+    title: "Saúde e performance em poucos cliques.",
+    text: "Produtos lacrados, Pix seguro e entrega com rastreio — com atendimento próprio do começo ao fim.",
+    photo: "",
+  },
+  {
+    eyebrow: "Do Paraguai à sua porta",
+    title: "Produtos originais, preços justos e sem fronteiras.",
+    text: "",
+    photo: boxesPhoto.url,
+  },
+  {
+    eyebrow: "",
+    title: "Importação sem fronteiras.",
+    text: "Do Paraguai direto para você.",
+    photo: perfumesPhoto.url,
+  },
+] as const;
 
 const STEPS = [
   ["Escolha", "Caixa fechada ou ampola avulsa, direto no catálogo."],
@@ -143,6 +169,7 @@ function Index() {
   }, []);
 
   const heroProduct = onSale[0];
+  const { index: slide, go: goSlide } = useAutoAdvance(SLIDES.length, 6000);
   const countOf = (g: string) =>
     g === "" ? onSale.length : onSale.filter((p) => (g === PROMO ? onPromo(p) : p.category === g)).length;
 
@@ -152,15 +179,56 @@ function Index() {
 
       <main className="flex-1">
         {/* Banner azul */}
-        <section className="rounded-b-[26px] pb-[76px] hero-blue sm:rounded-b-[36px] sm:pb-[92px]">
+        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] hero-blue sm:rounded-b-[36px] sm:pb-[92px]">
+          {SLIDES.map((s, i) =>
+            s.photo ? (
+              <div
+                key={s.title}
+                aria-hidden
+                className={`absolute inset-0 -z-10 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0"}`}
+              >
+                <img
+                  src={s.photo}
+                  alt=""
+                  width={1600}
+                  height={900}
+                  loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
+                  className="size-full object-cover object-right"
+                />
+                <span className="absolute inset-0 hero-photo-shade" />
+              </div>
+            ) : null,
+          )}
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-4 px-4 pt-3 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
             <div className="min-w-0">
-              <h1 className="text-[clamp(26px,8.4vw,32px)] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[44px] lg:text-[54px]">
-                Saúde e performance em poucos cliques.
-              </h1>
-              <p className="mt-3 max-w-[430px] text-[14.5px] leading-normal opacity-90 sm:mt-4 sm:text-[17px]">
-                Produtos lacrados, Pix seguro e entrega com rastreio — com atendimento próprio do começo ao fim.
-              </p>
+              <div className="grid" aria-live="off">
+                {SLIDES.map((s, i) => {
+                  const Title = i === 0 ? "h1" : "p";
+                  return (
+                    <div
+                      key={s.title}
+                      aria-hidden={i !== slide}
+                      className={`col-start-1 row-start-1 self-center transition-opacity duration-700 ${i === slide ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                    >
+                      {s.eyebrow && (
+                        <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.14em] opacity-85 sm:mb-3 sm:text-[13.5px]">
+                          {s.eyebrow}
+                        </p>
+                      )}
+                      <Title className="text-[clamp(26px,8.4vw,32px)] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[44px] lg:text-[54px]">
+                        {s.title}
+                      </Title>
+                      {s.text && (
+                        <p className="mt-3 max-w-[430px] text-[14.5px] leading-normal opacity-90 sm:mt-4 sm:text-[17px]">
+                          {s.text}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
               <form
                 role="search"
                 onSubmit={(e) => {
@@ -185,8 +253,26 @@ function Index() {
                   Buscar
                 </button>
               </form>
+              <div className="mt-4 flex gap-1.5 sm:mt-5">
+                {SLIDES.map((s, i) => (
+                  <button
+                    key={s.title}
+                    type="button"
+                    onClick={() => goSlide(i)}
+                    aria-label={`Mostrar banner ${i + 1} de ${SLIDES.length}`}
+                    aria-current={i === slide}
+                    className="grid h-7 place-items-center"
+                  >
+                    <span
+                      className={`block h-[7px] rounded-full bg-primary-foreground transition-all ${i === slide ? "w-[24px]" : "w-[7px] opacity-45"}`}
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="relative mx-auto grid h-[190px] w-full place-items-center sm:h-[280px] md:h-[330px]">
+            <div
+              className={`relative mx-auto grid h-[190px] w-full place-items-center transition-opacity duration-700 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0"}`}
+            >
               <span
                 aria-hidden
                 className="absolute h-[190px] w-[190px] rounded-full bg-primary-foreground/15 sm:h-[280px] sm:w-[280px] md:h-[320px] md:w-[320px]"
@@ -212,23 +298,7 @@ function Index() {
         </section>
 
         {/* Garantias */}
-        <section className="mx-auto -mt-[52px] max-w-[1200px] px-4 sm:px-6" aria-label="Garantias da loja">
-          <ul className="grid grid-cols-2 gap-x-1 p-1.5 card-float sm:p-2.5 lg:grid-cols-4">
-            {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-center gap-2 p-2 sm:gap-3 sm:p-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-primary-soft text-primary sm:h-[46px] sm:w-[46px] sm:rounded-[14px]">
-                  <Icon className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]" />
-                </span>
-                <span className="min-w-0 text-[12px] font-bold leading-tight text-foreground sm:text-sm">
-                  {title}
-                  <span className="mt-0.5 block text-[10.5px] font-medium leading-snug text-muted-foreground sm:text-[12.5px]">
-                    {text}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TrustPills />
 
         {/* Catálogo */}
         <section id="catalogo" className="scroll-mt-[70px] pt-7 sm:scroll-mt-[84px] sm:pt-10">

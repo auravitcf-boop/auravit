@@ -8,3 +8,7 @@
 - [ ] Depoimentos — aguardando depoimentos reais
 - [ ] Descrições dos produtos (todos os 7 estão sem descrição) — aguardando conteúdo
 - [ ] Foto melhor do TG 12,5 mg (baixa resolução) — aguardando arquivo
+
+## Banner rotativo e garantias em pílulas
+- [x] Banner da página inicial alternando fundos e textos (atual, caixas "Do Paraguai", perfumes árabes)
+- [x] Garantias em pílulas separadas; no celular, uma por vez com barrinhas
