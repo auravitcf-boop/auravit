@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Heart } from "lucide-react";
+import { Check, Heart, Plus } from "lucide-react";
 import { memo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -95,12 +95,12 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   };
 
   const pill = (v: "unit" | "box") =>
-    `flex-1 rounded-[8px] px-1.5 transition ${
+    `flex-1 rounded-full px-1.5 transition ${
       variant === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
 
   return (
-    <article className="group relative flex flex-col rounded-[16px] border border-border bg-card p-2.5 sm:p-3.5">
+    <article className="group relative flex flex-col overflow-hidden card-soft">
       {off > 0 && !variantUnavailable && (
         <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-primary px-2.5 py-1 text-[11.5px] font-extrabold leading-none text-primary-foreground sm:left-3.5 sm:top-3.5">
           -{off}%
@@ -110,7 +110,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         onClick={toggleFav}
         aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={isFav}
-        className={`absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/90 transition hover:bg-card sm:right-4 sm:top-4 ${
+        className={`absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/90 transition hover:bg-card sm:right-3.5 sm:top-3.5 ${
           isFav ? "text-rose-500" : "text-muted-foreground"
         }`}
       >
@@ -118,7 +118,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </button>
 
       <Link to="/produto/$id" params={{ id: product.id }} className="flex flex-col">
-        <span className="block h-[128px] overflow-hidden rounded-[12px] bg-background p-2 sm:h-[170px] sm:p-3">
+        <span className="block h-[136px] overflow-hidden p-3 photo-soft sm:h-[196px] sm:p-5">
           <img
             src={product.image}
             alt={product.name}
@@ -131,64 +131,73 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
             className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
           />
         </span>
-        <h3 className="mt-3 line-clamp-2 min-h-[38px] text-sm font-bold leading-[1.35] text-foreground">
-          {product.name}
-        </h3>
+        <span className="block px-3 pt-2 sm:px-4">
+          <span className="block min-h-[14px] truncate text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-primary">
+            {product.category}
+          </span>
+          <h3 className="mt-0.5 line-clamp-2 min-h-[38px] text-sm font-bold leading-[1.35] text-foreground sm:text-[15.5px] sm:leading-[1.3]">
+            {product.name}
+          </h3>
+        </span>
       </Link>
 
-      {withAmpoule ? (
-        <div className="mt-2 flex h-9 w-full rounded-[10px] bg-secondary p-[3px] text-[11.5px] font-bold sm:text-[12.5px]">
-          <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={pill("box")}>
-            Caixa
-          </button>
-          <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={pill("unit")}>
-            Ampola
-          </button>
-        </div>
-      ) : (
-        <p className="mt-2 flex h-9 items-center text-[12.5px] text-muted-foreground">Caixa</p>
-      )}
+      <div className="flex flex-1 flex-col px-3 pb-3 sm:px-4 sm:pb-4">
+        {withAmpoule ? (
+          <div className="mt-2 flex h-9 w-full rounded-full bg-secondary p-[3px] text-[11.5px] font-bold sm:text-[12.5px]">
+            <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={pill("box")}>
+              Caixa
+            </button>
+            <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={pill("unit")}>
+              Ampola
+            </button>
+          </div>
+        ) : (
+          <p className="mt-2 flex h-9 items-center text-[12.5px] text-muted-foreground">Caixa</p>
+        )}
 
-      <p
-        className={`mb-2 mt-2 flex items-center gap-1.5 text-[12.5px] font-bold ${
-          variantUnavailable || !product.available
-            ? "text-muted-foreground"
-            : hint
-              ? "text-amber-700"
-              : "text-emerald-700"
-        }`}
-      >
-        {!hint && product.available && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-        {!product.available ? "Indisponível" : hint || "Em estoque"}
-      </p>
-
-      <div className="mt-auto">
-        <span className="block min-h-[18px] text-xs tabular-nums text-muted-foreground line-through">
-          {off > 0 && !variantUnavailable ? brl(listPrice ?? 0) : ""}
-        </span>
-        <p className="mb-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-base font-extrabold tabular-nums text-primary sm:text-[19px]">
-          {brl(activePrice)}
-          <span className="rounded-full bg-primary px-2 py-[3px] text-[10.5px] leading-none text-primary-foreground">
-            no Pix
-          </span>
-        </p>
-        <button
-          onClick={add}
-          disabled={!product.available || variantUnavailable}
-          className={`inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] px-1 text-xs font-extrabold text-primary-foreground transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-[13px] ${
-            added ? "bg-emerald-700 hover:bg-emerald-700" : "bg-primary hover:bg-primary/90"
+        <p
+          className={`mb-2 mt-2 flex items-center gap-1.5 text-[12.5px] font-bold ${
+            variantUnavailable || !product.available
+              ? "text-muted-foreground"
+              : hint
+                ? "text-amber-700"
+                : "text-emerald-700"
           }`}
         >
-          {variantSoldOut ? (
-            "Esgotado"
-          ) : added ? (
-            <>
-              <Check className="h-4 w-4" strokeWidth={3} /> Adicionado
-            </>
-          ) : (
-            "Adicionar ao carrinho"
-          )}
-        </button>
+          {!hint && product.available && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+          {!product.available ? "Indisponível" : hint || "Em estoque"}
+        </p>
+
+        <div className="mt-auto">
+          <span className="block min-h-[18px] text-xs tabular-nums text-muted-foreground line-through">
+            {off > 0 && !variantUnavailable ? `De ${brl(listPrice ?? 0)}` : ""}
+          </span>
+          <p className="mb-3 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <span className="rounded-full bg-primary-soft px-2.5 py-1.5 text-[14.5px] font-extrabold leading-none tabular-nums text-primary sm:px-3 sm:text-[17px]">
+              {brl(activePrice)}
+            </span>
+            <span className="text-[11px] font-bold text-muted-foreground">no Pix</span>
+          </p>
+          <button
+            onClick={add}
+            disabled={!product.available || variantUnavailable}
+            className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-1 text-[13px] font-extrabold text-primary-foreground transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-sm ${
+              added ? "bg-emerald-700 hover:bg-emerald-700" : "bg-primary hover:bg-primary/90"
+            }`}
+          >
+            {variantSoldOut ? (
+              "Esgotado"
+            ) : added ? (
+              <>
+                <Check className="h-4 w-4" strokeWidth={3} /> Adicionado
+              </>
+            ) : (
+              <>
+                Adicionar <Plus className="h-4 w-4" strokeWidth={2.6} />
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </article>
   );

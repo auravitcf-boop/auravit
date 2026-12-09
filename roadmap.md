@@ -1,11 +1,10 @@
 # Roadmap
 
-## Visual profissional da loja, login e Minha conta
-- [x] Criar 3 novas prévias (auravit-nova-opcao-1/2/3)
-- [ ] Aguardando: usuário escolher uma das opções
-- [ ] Aplicar a opção na loja, catálogo, produto e carrinho
-- [ ] Confiança: garantias, "Como funciona", Sobre, dúvidas frequentes (texto "Sobre" e depoimentos dependem do usuário)
-- [ ] Navegação: busca em destaque, categorias fixas, barra do carrinho no celular
-- [ ] Aplicar em login/cadastro e Minha conta
-- [ ] Listar produtos com foto fraca ou sem descrição
-- [ ] Conferir em 320/360/390 px e computador
+## Visual profissional da loja, login e Minha conta (opção "Azul marcante")
+- [x] Prévias e escolha da opção 3
+- [x] Loja, cartões de produto, carrinho, rodapé, login, Minha conta e página do produto
+- [x] Garantias, "Como funciona", dúvidas frequentes, botão de WhatsApp, barra do carrinho no celular
+- [ ] Seção "Sobre a Auravit" — aguardando texto do usuário
+- [ ] Depoimentos — aguardando depoimentos reais
+- [ ] Descrições dos produtos (todos os 7 estão sem descrição) — aguardando conteúdo
+- [ ] Foto melhor do TG 12,5 mg (baixa resolução) — aguardando arquivo

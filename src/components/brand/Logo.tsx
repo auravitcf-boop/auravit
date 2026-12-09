@@ -1,5 +1,17 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Activity, Check, Search, ShieldCheck, Lock, ShoppingBag, Truck, UserRound } from "lucide-react";
+import {
+  Activity,
+  Check,
+  Search,
+  ShieldCheck,
+  Lock,
+  MapPin,
+  MessageCircle,
+  ShoppingBag,
+  Truck,
+  UserRound,
+} from "lucide-react";
+import { STORE_WHATSAPP } from "@/config/store";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -135,13 +147,14 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
   );
 }
 
-/** Cabeçalho único do site público: logo, busca, Rastrear, Conta e Carrinho. */
+/** Cabeçalho único do site público: faixa azul fixa com logo, busca, Rastrear, Conta e Carrinho. */
 export function SiteHeader({
   cartCount,
   onOpenCart,
   current = null,
   query,
   onQuery,
+  hideSearch = false,
 }: {
   cartCount: number;
   onOpenCart: () => void;
@@ -149,6 +162,8 @@ export function SiteHeader({
   /** Na loja, a busca filtra o catálogo na hora. Nas outras páginas, leva para a loja. */
   query?: string;
   onQuery?: (q: string) => void;
+  /** A página inicial já mostra a busca grande no banner. */
+  hideSearch?: boolean;
 }) {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -158,14 +173,14 @@ export function SiteHeader({
   const search = (e: React.FormEvent) => {
     e.preventDefault();
     if (onQuery) document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
-    else navigate({ to: "/", search: { q: typed.trim() || undefined } });
+    else navigate({ to: "/", search: typed.trim() ? { q: typed.trim() } : {} });
   };
 
   const searchBox = (cls: string) => (
     <form
       role="search"
       onSubmit={search}
-      className={`h-11 items-center rounded-full border border-border bg-card pl-[18px] pr-1 transition focus-within:border-primary sm:h-[46px] ${cls}`}
+      className={`h-11 items-center rounded-full bg-card pl-[18px] pr-1 text-foreground ${cls}`}
     >
       <input
         type="search"
@@ -185,68 +200,148 @@ export function SiteHeader({
     </form>
   );
 
-  const item = (page: SitePage) =>
-    `flex flex-col items-center gap-1 text-[11.5px] font-bold leading-none transition-colors hover:text-primary ${
-      current === page ? "text-primary" : "text-foreground"
+  const pill = (page: SitePage) =>
+    `inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-bold transition sm:h-11 sm:px-4 ${
+      current === page ? "bg-primary-foreground/30" : "bg-primary-foreground/15 hover:bg-primary-foreground/25"
     }`;
+  const navLink = "opacity-90 transition hover:opacity-100";
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
-      <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-3 px-4 sm:h-[74px] sm:gap-8 sm:px-6">
+    <header className="sticky top-0 z-40 w-full bg-hero-top text-primary-foreground">
+      <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
         <Link to="/" aria-label="Auravit — início" className="shrink-0">
-          <Logo size={38} tagline={false} className="text-lg" />
+          <Logo
+            size={38}
+            tagline={false}
+            className={`text-lg [&>div]:text-primary-foreground [&>img]:rounded-xl [&>img]:bg-card [&>img]:p-0.5 ${
+              isAdmin ? "max-[400px]:[&>div]:hidden" : ""
+            }`}
+          />
         </Link>
-        {searchBox("hidden max-w-[480px] flex-1 sm:flex")}
-        <nav className="relative ml-auto flex items-center gap-4 sm:gap-[26px]">
+        <nav aria-label="Seções" className="hidden items-center gap-6 text-sm font-semibold lg:flex">
+          <Link to="/" className={navLink}>
+            Início
+          </Link>
+          <Link to="/" hash="catalogo" className={navLink}>
+            Catálogo
+          </Link>
+          <Link to="/" hash="duvidas" className={navLink}>
+            Dúvidas
+          </Link>
+        </nav>
+        {!hideSearch && searchBox("hidden max-w-[360px] flex-1 md:flex")}
+        <div className="relative ml-auto flex items-center gap-1.5 sm:gap-2.5">
           {isAdmin && (
-            <Link to="/admin" aria-label="Painel administrativo" className={item("painel")}>
-              <ShieldCheck className="h-[22px] w-[22px]" /> Painel
+            <Link to="/admin" aria-label="Painel administrativo" className={pill("painel")}>
+              <ShieldCheck className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Painel</span>
             </Link>
           )}
-          <Link to="/rastreio" search={{ pedido: "" }} aria-label="Rastrear pedido" className={item("rastreio")}>
-            <Truck className="h-[22px] w-[22px]" /> Rastrear
+          <Link to="/rastreio" search={{ pedido: "" }} aria-label="Rastrear pedido" className={pill("rastreio")}>
+            <Truck className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Rastrear</span>
           </Link>
-          <Link to="/minha-conta" aria-label="Minha conta" className={item("conta")}>
-            <UserRound className="h-[22px] w-[22px]" /> Conta
+          <Link to="/minha-conta" aria-label="Minha conta" className={pill("conta")}>
+            <UserRound className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Conta</span>
           </Link>
           <button
             type="button"
             onClick={onOpenCart}
             aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
-            className={item("carrinho")}
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-[13px] font-extrabold tabular-nums text-primary transition hover:bg-card/90 sm:h-11 sm:px-4"
           >
-            <span className="relative">
-              <ShoppingBag className="h-[22px] w-[22px]" />
-              {cartCount > 0 && (
-                <span className="absolute -right-2.5 -top-2 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold tabular-nums text-primary-foreground">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </span>
-            Carrinho
+            <ShoppingBag className="h-[18px] w-[18px]" />
+            {cartCount > 99 ? "99+" : cartCount}
           </button>
           <CartAddedPopover onOpenCart={onOpenCart} />
-        </nav>
+        </div>
       </div>
-      <div className="px-4 pb-2.5 sm:hidden">{searchBox("flex")}</div>
+      {!hideSearch && <div className="px-4 pb-3 md:hidden">{searchBox("flex")}</div>}
     </header>
+  );
+}
+
+/** Garantias da loja, repetidas no banner, no carrinho e no rodapé. */
+export const TRUST_POINTS = [
+  { icon: ShieldCheck, title: "Produto lacrado", text: "Original, lacrado de fábrica" },
+  { icon: Lock, title: "Pix seguro", text: "QR Code ou copia e cola" },
+  { icon: Truck, title: "Motoboy e transportadora", text: "Frete calculado pelo CEP" },
+  { icon: MapPin, title: "Entrega com rastreio", text: "Acompanhe pelo site" },
+] as const;
+
+const HELP_LINK = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Olá! Vim pelo site e gostaria de atendimento.")}`;
+
+/** Botão flutuante de atendimento no WhatsApp, sempre visível nas páginas da loja. */
+export function WhatsAppHelp({ raised = false }: { raised?: boolean }) {
+  return (
+    <a
+      href={HELP_LINK}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Falar com a Auravit no WhatsApp"
+      className={`fixed right-4 z-30 grid h-[52px] w-[52px] place-items-center rounded-full bg-success text-primary-foreground shadow-[var(--shadow-float)] transition hover:scale-105 sm:bottom-6 sm:right-6 ${
+        raised ? "bottom-[88px]" : "bottom-4"
+      }`}
+    >
+      <MessageCircle className="h-6 w-6" />
+    </a>
   );
 }
 
 /** Rodapé único do site público. */
 export function SiteFooter() {
+  const col = "text-[13px] font-extrabold uppercase tracking-wide text-foreground";
+  const link = "block py-1 text-sm text-muted-foreground transition-colors hover:text-primary";
   return (
-    <footer className="mt-12 border-t border-border bg-card">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 text-[13px] font-semibold text-muted-foreground sm:px-6">
-        <Logo size={26} tagline={false} />
-        <span className="flex-1" />
-        <Link to="/rastreio" search={{ pedido: "" }} className="transition-colors hover:text-foreground">
-          Rastrear pedido
-        </Link>
-        <a href="/pontos" className="transition-colors hover:text-foreground">
-          Pontos de retirada
-        </a>
-        <span>© {new Date().getFullYear()} Auravit</span>
+    <footer className="mt-14 bg-card">
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div>
+          <Logo size={34} tagline={false} className="text-lg" />
+          <p className="mt-3 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
+            Saúde e performance com produtos lacrados, pagamento seguro e entrega com rastreio.
+          </p>
+        </div>
+        <div>
+          <p className={col}>Loja</p>
+          <div className="mt-2">
+            <Link to="/" hash="catalogo" className={link}>
+              Catálogo
+            </Link>
+            <Link to="/" hash="duvidas" className={link}>
+              Dúvidas frequentes
+            </Link>
+            <Link to="/minha-conta" className={link}>
+              Minha conta
+            </Link>
+          </div>
+        </div>
+        <div>
+          <p className={col}>Entrega</p>
+          <div className="mt-2">
+            <Link to="/rastreio" search={{ pedido: "" }} className={link}>
+              Rastrear pedido
+            </Link>
+            <a href="/pontos" className={link}>
+              Pontos de retirada
+            </a>
+            <span className={link}>Motoboy e transportadora</span>
+          </div>
+        </div>
+        <div>
+          <p className={col}>Atendimento</p>
+          <a
+            href={HELP_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
+          >
+            <MessageCircle className="h-[18px] w-[18px]" /> Falar no WhatsApp
+          </a>
+          <p className="mt-3 text-sm text-muted-foreground">Pix com QR Code ou cartão na entrega.</p>
+        </div>
+      </div>
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-[1200px] px-4 py-4 text-[12.5px] font-semibold text-muted-foreground sm:px-6">
+          © {new Date().getFullYear()} Auravit · Seus dados são tratados conforme a LGPD.
+        </p>
       </div>
     </footer>
   );

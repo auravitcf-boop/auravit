@@ -39,6 +39,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hero-top: var(--hero-top);
+  --color-primary-soft: var(--primary-soft);
 
   /* Shared Shadows */
   --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -536,4 +538,33 @@
   textarea {
     font-size: 16px;
   }
+}
+
+/* LOJA — "Azul marcante": faixa azul, cartões flutuantes e arredondados (páginas públicas) */
+:root {
+  --hero-top: #064f93;
+  --primary-soft: #e8f2fb;
+  --hero-gradient:
+    radial-gradient(55% 70% at 88% 78%, rgba(47, 149, 232, 0.85), transparent 70%),
+    linear-gradient(180deg, #064f93 0%, #0870c9 100%);
+  --photo-gradient: linear-gradient(180deg, #eef5fc 0%, #ffffff 100%);
+  --shadow-float: 0 20px 50px -24px rgba(10, 58, 100, 0.4);
+  --shadow-soft: 0 12px 34px -22px rgba(10, 58, 100, 0.34);
+}
+@utility hero-blue {
+  background: var(--hero-gradient);
+  color: var(--primary-foreground);
+}
+@utility photo-soft {
+  background: var(--photo-gradient);
+}
+@utility card-float {
+  background: var(--card);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-float);
+}
+@utility card-soft {
+  background: var(--card);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-soft);
 }

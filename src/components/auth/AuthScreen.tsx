@@ -1,10 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 
-import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, ShieldAlert } from "lucide-react";
 
-import { SecureHeader, SiteFooter, SiteHeader } from "@/components/brand/Logo";
-import { AuthPromo } from "@/components/auth/AuthCard";
+import { Logo, SecureHeader, SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -129,25 +128,36 @@ export function AuthScreen({
   };
 
   const fieldCls =
-    "h-[46px] w-full rounded-[10px] border border-border bg-card px-3 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
-  const fieldLabel = "mb-1.5 block text-[12.5px] font-bold text-foreground";
+    "h-12 w-full rounded-full border border-border bg-card px-4 text-[15px] text-foreground shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
+  const fieldLabel = "mb-1.5 block pl-1 text-[12.5px] font-bold text-foreground";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
+    <div className="flex min-h-dvh flex-col font-sans hero-blue">
       {admin ? (
         <SecureHeader label="Área restrita" />
       ) : (
         <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
       )}
-      <main className="flex flex-1 items-start justify-center px-4 py-4 sm:px-6 md:items-center md:py-10">
-        <div className="grid w-full max-w-[940px] overflow-hidden rounded-[20px] border border-border bg-card md:grid-cols-2">
-          <AuthPromo />
+      <main className="flex flex-1 items-start justify-center px-4 py-6 sm:px-6 md:items-center md:py-12">
+        <div className="w-full max-w-[440px] text-foreground card-float">
+          <div className="p-6 sm:p-9">
+            <Logo size={38} tagline={false} className="text-lg" />
+            <h1 className="mt-5 text-[26px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[28px]">
+              {isSignup ? "Crie sua conta" : "Que bom te ver!"}
+            </h1>
+            <p className="mt-2 text-sm leading-normal text-muted-foreground">
+              {admin
+                ? "Entre com a sua conta para acessar o painel."
+                : isSignup
+                  ? "Cadastre-se para comprar mais rápido e acompanhar seus dados."
+                  : "Entre para acompanhar seus dados e agilizar a compra."}
+            </p>
 
-          <div className="p-6 md:p-10">
-            {/* O título fica só para leitores de tela: na tela, "Olá!" e as abas já dizem o mesmo. */}
-            <h1 className="sr-only">{isSignup ? "Criar conta" : "Entrar"}</h1>
-
-            <div role="tablist" aria-label="Entrar ou criar conta" className="mb-[18px] flex flex-wrap gap-2">
+            <div
+              role="tablist"
+              aria-label="Entrar ou criar conta"
+              className="mb-[18px] mt-5 grid grid-cols-2 rounded-full bg-secondary p-1"
+            >
               {(["login", "signup"] as const).map((m) => (
                 <button
                   key={m}
@@ -156,10 +166,8 @@ export function AuthScreen({
                   aria-selected={mode === m}
                   disabled={busy}
                   onClick={() => switchMode(m)}
-                  className={`rounded-full border px-[17px] py-[9px] text-[13px] font-bold transition ${
-                    mode === m
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-foreground hover:border-primary/40"
+                  className={`h-10 rounded-full text-[13.5px] font-extrabold transition ${
+                    mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {m === "login" ? "Entrar" : "Criar conta"}
@@ -243,7 +251,7 @@ export function AuthScreen({
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -251,7 +259,7 @@ export function AuthScreen({
               </div>
 
               {error && (
-                <div className="flex items-start gap-2.5 rounded-[10px] border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive">
+                <div className="flex items-start gap-2.5 rounded-[16px] border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -260,7 +268,7 @@ export function AuthScreen({
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-1.5 inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-[15px] font-extrabold text-primary-foreground transition hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-1.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-extrabold text-primary-foreground transition hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? (
                   <>
@@ -274,8 +282,8 @@ export function AuthScreen({
               </button>
             </form>
 
-            <p className="mt-[18px] text-center text-xs text-muted-foreground md:hidden">
-              Seus dados são tratados conforme a LGPD.
+            <p className="mt-[18px] flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-muted-foreground">
+              <Lock className="h-3.5 w-3.5 text-primary" /> Seus dados são tratados conforme a LGPD.
             </p>
           </div>
         </div>

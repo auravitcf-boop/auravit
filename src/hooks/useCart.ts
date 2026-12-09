@@ -30,8 +30,10 @@ function getSnapshot(): Record<string, number> {
   return cachedSnapshot;
 }
 
+const EMPTY_CART: Record<string, number> = {};
+
 function getServerSnapshot(): Record<string, number> {
-  return {};
+  return EMPTY_CART;
 }
 
 export function useCart() {

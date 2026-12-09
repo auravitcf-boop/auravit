@@ -30,9 +30,9 @@ type TabValue = "orders" | "favorites" | "profile" | "settings";
 const STATUS_PILL: Record<string, string> = {
   pending: "bg-[#fff4dc] text-[#9a6200]",
   waiting_client: "bg-[#fff4dc] text-[#9a6200]",
-  confirmed: "bg-[#e5f0fc] text-primary",
-  delivering: "bg-[#e5f0fc] text-primary",
-  dispatched: "bg-[#e5f0fc] text-primary",
+  confirmed: "bg-primary-soft text-primary",
+  delivering: "bg-primary-soft text-primary",
+  dispatched: "bg-primary-soft text-primary",
   delivered: "bg-[#e6f6ed] text-emerald-700",
   cancelled: "bg-[#fdeaea] text-[#b42318]",
 };
@@ -145,53 +145,45 @@ function MyAccountPage() {
     { v: "profile" as const, label: "Dados pessoais", icon: UserRound, count: undefined },
   ];
   const current = activeTab === "favorites" || activeTab === "profile" ? activeTab : "orders";
-  const itemCls = "flex h-11 w-full items-center gap-[11px] rounded-[10px] px-3 text-sm font-bold transition";
-  const avatar = (size: string) => (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-[#e5f0fc] font-extrabold text-primary ${size}`}>
-      {initials}
-    </span>
-  );
-
+  const itemCls = "flex h-11 w-full items-center gap-[11px] rounded-full px-3 text-sm font-bold transition";
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="conta" />
 
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
-        {/* Celular: nome, Painel e Sair numa linha */}
-        <div className="mb-4 flex items-center gap-3 md:hidden">
-          {avatar("h-10 w-10 text-sm")}
+      <div className="rounded-b-[26px] pb-[70px] hero-blue sm:rounded-b-[36px] sm:pb-[84px]">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-3.5 px-4 pt-2 sm:px-6 sm:pt-5">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-card text-xl font-extrabold text-primary sm:h-[72px] sm:w-[72px] sm:text-[26px]">
+            {initials}
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-extrabold text-foreground">{fullName}</p>
-            <p className="truncate text-[12.5px] font-semibold text-muted-foreground">{email}</p>
+            <h1 className="truncate text-[21px] font-extrabold leading-tight tracking-tight sm:text-[28px]">
+              Olá, {fullName.split(" ")[0]}
+            </h1>
+            <p className="truncate text-[13px] font-medium opacity-90 sm:text-[14.5px]">{email}</p>
           </div>
           {isAdmin && (
             <Link
               to="/admin"
               aria-label="Painel"
-              className="grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-card text-muted-foreground"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 md:hidden"
             >
-              <LayoutGrid className="h-4 w-4" />
+              <LayoutGrid className="h-[18px] w-[18px]" />
             </Link>
           )}
           <button
             type="button"
             onClick={handleSignOut}
             aria-label="Sair"
-            className="grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-card text-muted-foreground"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 md:hidden"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-[18px] w-[18px]" />
           </button>
         </div>
+      </div>
 
+      <main className="mx-auto -mt-[52px] w-full max-w-[1200px] flex-1 px-4 pb-12 sm:-mt-[60px] sm:px-6">
         <div className="grid items-start gap-4 md:grid-cols-[250px_minmax(0,1fr)] md:gap-5">
-          <nav className="grid grid-cols-3 gap-1 rounded-[16px] border border-border bg-card p-1.5 md:block md:p-4">
-            <div className="hidden items-center gap-3 px-1 pb-4 pt-1 md:flex">
-              {avatar("h-[46px] w-[46px] text-[15px]")}
-              <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold text-foreground">{fullName}</p>
-                <p className="truncate text-xs font-semibold text-muted-foreground">{email}</p>
-              </div>
-            </div>
+          <nav className="grid grid-cols-3 gap-1 card-float p-1.5 md:block md:p-4">
             {tabs.map((t) => {
               const on = current === t.v;
               const Icon = t.icon;
@@ -201,8 +193,8 @@ function MyAccountPage() {
                   type="button"
                   onClick={() => openTab(t.v)}
                   aria-current={on ? "page" : undefined}
-                  className={`${itemCls} whitespace-nowrap max-md:h-10 max-md:justify-center max-md:gap-1 max-md:px-1 max-md:text-[13px] ${
-                    on ? "bg-[#e5f0fc] text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className={`${itemCls} whitespace-nowrap max-md:h-10 max-md:justify-center max-md:gap-1 max-md:px-0.5 max-md:text-[12px] ${
+                    on ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0 max-md:hidden" />
@@ -242,7 +234,7 @@ function MyAccountPage() {
 
           <section className="min-w-0">
             {current === "orders" && (
-              <div className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+              <div className="card-float p-[18px] sm:p-[22px]">
                 <h2 className="text-[17px] font-extrabold text-foreground">Meus pedidos</h2>
                 {orders.length === 0 ? (
                   <EmptyBox
@@ -268,7 +260,7 @@ function MyAccountPage() {
             )}
 
             {current === "favorites" && (
-              <div className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+              <div className="card-float p-[18px] sm:p-[22px]">
                 <h2 className="text-[17px] font-extrabold text-foreground">Favoritos</h2>
                 {favProducts.length === 0 ? (
                   <EmptyBox
@@ -287,7 +279,7 @@ function MyAccountPage() {
             )}
 
             {current === "profile" && (
-              <div className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+              <div className="card-float p-[18px] sm:p-[22px]">
                 <h2 className="text-[17px] font-extrabold text-foreground">Dados pessoais</h2>
                 <div className="mt-4">
                   <ProfileForm
@@ -308,7 +300,7 @@ function MyAccountPage() {
               href={HELP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3.5 text-sm font-bold text-foreground md:hidden"
+              className="mt-4 flex items-center gap-3 card-float px-4 py-3.5 text-sm font-bold text-foreground md:hidden"
             >
               <MessageCircle className="h-[18px] w-[18px] text-emerald-600" />
               <span className="flex-1">Precisa de ajuda?</span>
@@ -332,14 +324,14 @@ function MyAccountPage() {
 function EmptyBox({ icon: Icon, title, text }: { icon: React.ElementType; title: string; text: string }) {
   return (
     <div className="px-6 py-10 text-center">
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-[12px] bg-[#f1f6fb] text-muted-foreground">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-[12px] bg-primary-soft text-muted-foreground">
         <Icon className="h-5 w-5" />
       </span>
       <p className="mt-3 text-[15px] font-extrabold text-foreground">{title}</p>
       <p className="mt-1 text-[13.5px] text-muted-foreground">{text}</p>
       <Link
         to="/"
-        className="mt-5 inline-flex h-[46px] items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
+        className="mt-5 inline-flex h-[46px] items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
       >
         Ver produtos
       </Link>
@@ -362,7 +354,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
   return (
     <div className="py-4 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
-        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#f1f6fb] p-1">
+        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-primary-soft p-1">
           {image && (
             <img src={image} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />
           )}
@@ -382,7 +374,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
           {canTrack && (
             <Link
               to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
-              className="inline-flex h-10 items-center justify-center rounded-[10px] bg-primary px-4 text-[13px] font-extrabold text-primary-foreground transition hover:bg-primary/90 max-sm:flex-1"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 text-[13px] font-extrabold text-primary-foreground transition hover:bg-primary/90 max-sm:flex-1"
             >
               Rastrear
             </Link>
@@ -390,7 +382,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
           <button
             type="button"
             onClick={onRepeat}
-            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[10px] border border-border bg-card px-4 text-[13px] font-extrabold text-foreground transition hover:bg-secondary max-sm:flex-1"
+            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full border border-border bg-card px-4 text-[13px] font-extrabold text-foreground transition hover:bg-secondary max-sm:flex-1"
           >
             Repetir pedido
           </button>
@@ -408,7 +400,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
         </button>
       </div>
       {expanded && (
-        <div className="mt-2.5 space-y-2 rounded-[12px] bg-[#f1f6fb] p-4 sm:ml-[70px]">
+        <div className="mt-2.5 space-y-2 rounded-[12px] bg-primary-soft p-4 sm:ml-[70px]">
           {order.items.map((it, i) => (
             <div key={i} className="flex items-center justify-between gap-3 text-[13.5px]">
               <span className="min-w-0 font-semibold text-foreground">
@@ -427,7 +419,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
 
 function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () => void }) {
   return (
-    <div className="relative overflow-hidden rounded-[16px] border border-border bg-card">
+    <div className="relative overflow-hidden card-float">
       <button
         type="button"
         onClick={onRemove}
@@ -518,13 +510,13 @@ function ProfileForm({
 
   const labelCls = "mb-1.5 block text-[12.5px] font-bold text-foreground";
   const inputCls =
-    "h-[46px] rounded-[10px] border border-border bg-card text-[15px] shadow-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
+    "h-[46px] rounded-full border border-border bg-card text-[15px] shadow-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15 focus-visible:ring-offset-0";
 
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
         <p className={labelCls}>E-mail de acesso</p>
-        <div className="flex h-[46px] items-center gap-2.5 rounded-[10px] border border-border bg-secondary px-3 text-sm font-semibold text-muted-foreground">
+        <div className="flex h-[46px] items-center gap-2.5 rounded-full border border-border bg-secondary px-3 text-sm font-semibold text-muted-foreground">
           <UserRound className="h-4 w-4 shrink-0" />
           <span className="truncate">{email}</span>
         </div>
@@ -627,7 +619,7 @@ function ProfileForm({
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex h-[46px] w-full items-center justify-center rounded-[10px] bg-primary px-6 text-[15px] font-extrabold text-primary-foreground transition hover:opacity-95 disabled:opacity-60 sm:w-auto"
+        className="inline-flex h-[46px] w-full items-center justify-center rounded-full bg-primary px-6 text-[15px] font-extrabold text-primary-foreground transition hover:opacity-95 disabled:opacity-60 sm:w-auto"
       >
         {busy ? "Salvando..." : "Salvar alterações"}
       </button>

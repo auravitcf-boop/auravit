@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { Lock, Minus, Plus, ShieldCheck, ShoppingBag, Truck, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { cartStorage } from "@/services/storage";
 import { effectivePrice, parseCartKey, stockRoom, type Product } from "@/types";
@@ -100,6 +100,18 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <X size={22} />
           </button>
         </header>
+        {lines.length > 0 && (
+          <ol
+            aria-label="Etapas da compra"
+            className="mx-[22px] mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-muted-foreground"
+          >
+            <li className="rounded-full bg-primary px-3 py-1.5 text-primary-foreground">1 · Carrinho</li>
+            <li aria-hidden className="h-px flex-1 bg-border" />
+            <li className="rounded-full bg-secondary px-3 py-1.5">2 · Dados</li>
+            <li aria-hidden className="h-px flex-1 bg-border" />
+            <li className="rounded-full bg-secondary px-3 py-1.5">3 · Confirmação</li>
+          </ol>
+        )}
 
         <div className="custom-scrollbar flex-1 overflow-auto px-[22px]">
           {lines.length === 0 ? (
@@ -112,7 +124,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <Button
                 variant="outline"
                 onClick={onClose}
-                className="mt-6 h-[46px] rounded-[10px] px-6 font-extrabold shadow-none"
+                className="mt-6 h-12 rounded-full px-6 font-extrabold shadow-none"
               >
                 Ver catálogo
               </Button>
@@ -122,7 +134,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               {lines.map((l) => (
                 <li key={l.key} className="py-[18px]">
                   <div className="flex items-center gap-3">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#f1f6fb] p-1">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-primary-soft p-1">
                       <img
                         src={l.product.image}
                         alt={l.name}
@@ -141,7 +153,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     </p>
                   </div>
                   <div className="mt-3 flex items-center gap-4">
-                    <div className="inline-flex h-10 items-center rounded-[10px] border border-border">
+                    <div className="inline-flex h-10 items-center rounded-full border border-border">
                       <button
                         onClick={() => setQty(l.key, l.qty - 1)}
                         aria-label="Diminuir quantidade"
@@ -180,7 +192,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
         {lines.length > 0 && (
           <footer className="border-t border-border px-[22px] pb-[22px] pt-4">
-            <div className="rounded-[12px] bg-[#f1f6fb] p-4">
+            <div className="rounded-[18px] bg-primary-soft p-4">
               <div className="flex justify-between text-sm text-muted-foreground">
                 Subtotal <b className="tabular-nums text-foreground">{brl(total)}</b>
               </div>
@@ -189,7 +201,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             </div>
             <Button
-              className="mt-3.5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+              className="mt-3.5 h-12 w-full rounded-full text-[15px] font-extrabold shadow-none"
               onClick={() => {
                 onClose();
                 navigate({ to: "/checkout" });
@@ -200,10 +212,21 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <Button
               variant="outline"
               onClick={onClose}
-              className="mt-2.5 h-[46px] w-full rounded-[10px] text-sm font-extrabold shadow-none"
+              className="mt-2.5 h-12 w-full rounded-full text-sm font-extrabold shadow-none"
             >
               Escolher mais produtos
             </Button>
+            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] font-bold text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Produto lacrado
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Lock className="h-3.5 w-3.5 text-primary" /> Pix seguro
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Truck className="h-3.5 w-3.5 text-primary" /> Frete pelo CEP
+              </span>
+            </p>
           </footer>
         )}
       </aside>

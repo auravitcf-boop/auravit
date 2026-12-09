@@ -141,7 +141,7 @@ function ProductPage() {
         <p className="mt-2 text-sm text-muted-foreground">O produto pode ter sido removido.</p>
         <button
           onClick={() => navigate({ to: "/" })}
-          className="mt-8 inline-flex h-11 items-center gap-2 rounded-[10px] border border-border bg-card px-5 text-sm font-bold transition hover:bg-muted"
+          className="mt-8 inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-bold transition hover:bg-muted"
         >
           <ChevronLeft className="h-4 w-4" /> Voltar à loja
         </button>
@@ -190,7 +190,7 @@ function ProductPage() {
 
   const qtyBox = (
     <div className="shrink-0">
-      <div className="flex h-12 w-[132px] items-center justify-between rounded-[10px] border border-border bg-card px-1.5">
+      <div className="flex h-12 w-[132px] items-center justify-between rounded-full border border-border bg-card px-1.5">
         <button
           onClick={() => setQty((q) => Math.max(1, q - 1))}
           aria-label="Diminuir"
@@ -216,7 +216,7 @@ function ProductPage() {
       <button
         onClick={add}
         disabled={room === 0}
-        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-[15px] font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ShoppingCart className="h-[18px] w-[18px]" /> {label}
       </button>
@@ -225,7 +225,7 @@ function ProductPage() {
         href={soldOutLink}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700"
+        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700"
       >
         <MessageCircle className="h-[18px] w-[18px]" /> Esgotado · avisar pelo WhatsApp
       </a>
@@ -255,7 +255,7 @@ function ProductPage() {
         </nav>
 
         <div className="grid items-start gap-5 md:grid-cols-2 md:gap-8">
-          <div className="relative flex h-[260px] items-center justify-center rounded-[18px] border border-border bg-card p-6 sm:h-[460px] sm:p-10">
+          <div className="relative flex h-[260px] items-center justify-center card-soft p-6 sm:h-[460px] sm:p-10">
             <img
               src={product.image}
               alt={product.name}
@@ -305,8 +305,8 @@ function ProductPage() {
                     key={v}
                     onClick={() => setVariant(v)}
                     aria-pressed={variant === v}
-                    className={`rounded-[12px] border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
-                      variant === v ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/50"
+                    className={`rounded-[16px] border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
+                      variant === v ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/50"
                     }`}
                   >
                     {label}
@@ -330,7 +330,7 @@ function ProductPage() {
             </div>
             {product.available && <div className="mt-[18px] md:hidden">{qtyBox}</div>}
 
-            <ul className="mt-4 grid gap-[11px] rounded-[14px] border border-border bg-card p-[17px] text-sm font-bold text-foreground">
+            <ul className="mt-4 grid gap-[11px] card-soft p-[17px] text-sm font-bold text-foreground">
               <li className="flex items-center gap-2.5">
                 <Check className="h-[19px] w-[19px]" /> Original e lacrado
               </li>
