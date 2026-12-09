@@ -485,9 +485,9 @@ function Index() {
               </div>
             </div>
 
-            <div className="divide-y divide-border/70 px-5 sm:px-7">
+            <div className="divide-y divide-border/70 px-5 sm:px-7 lg:flex lg:flex-col">
               {FAQ.map(([question, answer]) => (
-                <details key={question} className="group">
+                <details key={question} className="group lg:flex lg:flex-1 lg:flex-col lg:justify-center">
                   <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] font-bold text-foreground [&::-webkit-details-marker]:hidden">
                     <span>{question}</span>
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition-colors group-open:bg-primary group-open:text-primary-foreground">
