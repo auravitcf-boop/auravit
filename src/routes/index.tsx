@@ -18,8 +18,8 @@ import { TrustPills } from "@/components/catalog/TrustPills";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
 import boxesMobilePhoto from "@/assets/banner-caixas-mobile.webp.asset.json";
-import perfumesPhoto from "@/assets/banner-perfumes-premium.webp.asset.json";
-import perfumesMobilePhoto from "@/assets/banner-perfumes-mobile.webp.asset.json";
+import perfumesPhoto from "@/assets/banner-perfumes-dourados.webp.asset.json";
+import perfumesMobilePhoto from "@/assets/banner-perfumes-dourados-mobile.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import {
@@ -241,7 +241,7 @@ function Index() {
                     loading="lazy"
                     fetchPriority="low"
                     decoding="async"
-                    className="size-full object-contain object-center md:object-right"
+                    className="size-full object-cover object-center md:object-contain md:object-right"
                   />
                 </picture>
                 <span className="absolute inset-0 hero-photo-shade" />

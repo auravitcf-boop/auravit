@@ -336,9 +336,6 @@ export function SiteFooter() {
             <Link to="/rastreio" search={{ pedido: "" }} className={link}>
               Rastrear pedido
             </Link>
-            <a href="/pontos" className={link}>
-              Pontos de retirada
-            </a>
             <span className={link}>Envio por transportadora</span>
           </div>
         </div>

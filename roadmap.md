@@ -15,3 +15,5 @@
 - [x] Novas fotos de caixas e perfumes, sem cortes, e topo transparente integrado ao banner
 - [x] "Como funciona" e "Dúvidas frequentes" com apresentação mais profissional
 - [x] Busca da página inicial logo abaixo dos ícones no celular
+- [x] Novo banner de perfumes com mistura das referências e estilo dourado
+- [x] Remover "Pontos de retirada" da coluna Entrega no rodapé
