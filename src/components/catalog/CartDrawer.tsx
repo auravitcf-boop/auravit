@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Lock, Minus, Plus, ShieldCheck, ShoppingBag, Truck, X } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { cartStorage } from "@/services/storage";
 import { effectivePrice, parseCartKey, stockRoom, variantLabel, type Product } from "@/types";
@@ -89,32 +89,31 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       <aside
         role="dialog"
         aria-label="Carrinho de compras"
-        className="relative flex h-full w-full max-w-[400px] flex-col bg-card animate-in slide-in-from-right duration-300"
+        aria-modal="true"
+        className="relative flex h-full w-full max-w-[460px] flex-col bg-card animate-in slide-in-from-right duration-300 motion-reduce:animate-none"
       >
-        <header className="flex items-center justify-between gap-4 px-[22px] pb-1 pt-5">
-          <h2 className="text-lg font-extrabold text-foreground">Carrinho</h2>
-          <button
+        <header className="flex shrink-0 items-center gap-3 px-6 pb-3 pt-6">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary" aria-hidden>
+            <ShoppingBag size={20} strokeWidth={1.6} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[23px] font-extrabold leading-tight text-foreground">Sua sacola</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {lines.length} {lines.length === 1 ? "produto" : "produtos"}
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
             aria-label="Fechar carrinho"
-            className="-mr-2 rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className="ml-auto h-9 w-9 shrink-0 rounded-full bg-secondary text-foreground"
           >
-            <X size={22} />
-          </button>
+            <X size={20} />
+          </Button>
         </header>
-        {lines.length > 0 && (
-          <ol
-            aria-label="Etapas da compra"
-            className="mx-[22px] mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-muted-foreground"
-          >
-            <li className="rounded-full bg-primary px-3 py-1.5 text-primary-foreground">1 · Carrinho</li>
-            <li aria-hidden className="h-px flex-1 bg-border" />
-            <li className="rounded-full bg-secondary px-3 py-1.5">2 · Dados</li>
-            <li aria-hidden className="h-px flex-1 bg-border" />
-            <li className="rounded-full bg-secondary px-3 py-1.5">3 · Confirmação</li>
-          </ol>
-        )}
 
-        <div className="custom-scrollbar flex-1 overflow-auto px-[22px]">
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-auto px-6">
           {lines.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
               <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5 ring-1 ring-primary/10">
@@ -133,9 +132,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           ) : (
             <ul className="divide-y divide-border">
               {lines.map((l) => (
-                <li key={l.key} className="py-[18px]">
-                  <div className="flex items-center gap-3">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-primary-soft p-1">
+                <li key={l.key} className="grid grid-cols-[92px_minmax(0,1fr)] gap-[18px] py-6">
+                    <div className="h-[125px] w-[92px] self-start overflow-hidden">
                       <img
                         src={l.product.image}
                         alt={l.name}
@@ -143,48 +141,52 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                         className="h-full w-full object-contain mix-blend-multiply"
                       />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-sm font-bold leading-snug text-foreground">{l.name}</p>
-                      <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-base font-extrabold leading-snug text-foreground">{l.name}</p>
+                      <p className="mb-3 mt-1 text-xs text-muted-foreground">
                         {l.variantLabel ? `${l.variantLabel} · ` : ""}
                         {l.qty}x
                       </p>
-                    </div>
-                    <p className="shrink-0 text-sm font-extrabold tabular-nums text-foreground">
+                    <p className="text-[17px] font-extrabold tabular-nums text-foreground">
                       {brl(l.price * l.qty)}
                     </p>
-                  </div>
-                  <div className="mt-3 flex items-center gap-4">
-                    <div className="inline-flex h-10 items-center rounded-full border border-border">
-                      <button
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex h-9 items-center rounded-full bg-secondary">
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setQty(l.key, l.qty - 1)}
                         aria-label="Diminuir quantidade"
-                        className="grid h-full w-10 place-items-center text-foreground transition hover:text-primary"
+                        className="h-9 w-8 rounded-full text-foreground hover:text-primary"
                       >
                         <Minus size={14} />
-                      </button>
+                      </Button>
                       <span className="w-6 text-center text-sm font-bold tabular-nums text-foreground">{l.qty}</span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setQty(l.key, l.qty + 1)}
                         disabled={l.room === 0}
                         aria-label="Aumentar quantidade"
-                        className="grid h-full w-10 place-items-center text-foreground transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
+                        className="h-9 w-8 rounded-full text-foreground hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Plus size={14} />
-                      </button>
+                      </Button>
                     </div>
                     {l.room === 0 && (
-                      <span className="text-[12px] font-semibold text-amber-700">
+                      <span className="text-xs font-semibold text-muted-foreground">
                         {l.qty === 1 ? "Só tem 1" : `Só tem ${l.qty}`}
                       </span>
                     )}
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => setQty(l.key, 0)}
                       aria-label={`Remover ${l.name}`}
-                      className="ml-auto text-[13px] font-bold text-muted-foreground transition hover:text-destructive"
+                      className="ml-auto h-8 px-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-destructive"
                     >
                       Remover
-                    </button>
+                    </Button>
+                  </div>
                   </div>
                 </li>
               ))}
@@ -193,41 +195,30 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
 
         {lines.length > 0 && (
-          <footer className="border-t border-border px-[22px] pb-[22px] pt-4">
-            <div className="rounded-[18px] bg-primary-soft p-4">
-              <div className="flex justify-between text-sm text-muted-foreground">
-                Subtotal <b className="tabular-nums text-foreground">{brl(total)}</b>
-              </div>
-              <div className="mt-3 flex justify-between text-lg font-extrabold text-primary">
-                Total <span className="tabular-nums">{brl(total)}</span>
-              </div>
+          <footer className="shrink-0 px-6 pb-6 pt-5">
+            <div className="mb-[18px] flex flex-wrap items-center justify-between gap-2 border-t border-border pt-[18px]">
+              <span className="text-sm text-muted-foreground">Total dos produtos</span>
+              <strong className="text-[25px] font-extrabold tabular-nums text-foreground">{brl(total)}</strong>
             </div>
             <Button
-              className="mt-3.5 h-12 w-full rounded-full text-[15px] font-extrabold shadow-none"
+              className="h-[52px] w-full justify-between rounded-full px-[22px] text-[15px] font-extrabold shadow-none"
               onClick={() => {
                 onClose();
                 navigate({ to: "/checkout" });
               }}
             >
               Finalizar pedido
+              <ArrowRight size={18} />
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               onClick={onClose}
-              className="mt-2.5 h-12 w-full rounded-full text-sm font-extrabold shadow-none"
+              className="mt-2 h-9 w-full rounded-full text-[13px] font-normal text-muted-foreground shadow-none"
             >
-              Escolher mais produtos
+              Continuar comprando
             </Button>
-            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] font-bold text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Produto lacrado
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Lock className="h-3.5 w-3.5 text-primary" /> Pix seguro
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Truck className="h-3.5 w-3.5 text-primary" /> Frete pelo CEP
-              </span>
+            <p className="mt-3 text-center text-[11px] text-muted-foreground">
+              Pix · Frete calculado pelo CEP
             </p>
           </footer>
         )}
