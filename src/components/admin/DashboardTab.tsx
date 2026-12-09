@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { brl } from "@/utils/format";
+import { brl, shortPersonName } from "@/utils/format";
 import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, type Order, type Product } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
@@ -343,7 +343,7 @@ export function DashboardTab() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-foreground">
                           {o.clientName.trim()
-                            ? o.clientName.split(/\s+/).slice(0, 3).join(" ")
+                            ? shortPersonName(o.clientName)
                             : `#${o.id.slice(0, 8).toUpperCase()}`}
                         </span>
                         <span className="num block text-xs text-muted-foreground">

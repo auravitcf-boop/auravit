@@ -91,6 +91,11 @@ export function normalizeText(v: string | null | undefined): string {
 }
 
 const NAME_PARTICLES = new Set(["da", "de", "do", "das", "dos", "e"]);
+/** Nome compacto para listas; não altera o nome completo do cadastro. */
+export function shortPersonName(name: string): string {
+  return name.trim().split(/\s+/).slice(0, 2).join(" ");
+}
+
 /** "ana FREITAS da silva" -> "Ana Freitas da Silva" */
 export function formatPersonName(name: string): string {
   return (name || "")

@@ -29,4 +29,5 @@
 - Automatic follow-ups run once per day (10h São Paulo) via `runFollowupsOncePerDay`, claimed by `whatsapp_settings.followups_last_run` and deduplicated by the `whatsapp_messages_log` unique (kind, ref_id) index; it is triggered when an admin opens the panel or by `/api/public/whatsapp-followups`, because no managed scheduler was available.
 
 - Keep the orders month container responsible for the responsive two-column grid and OrdersTab responsible for card actions, so list refactors cannot silently replace the selected card layout.
+- Use `shortPersonName` for compact dashboard customer labels only; keep stored names intact so display shortening never changes customer records.
 - Google Contatos: `google_sync.tick` searches Google by phone (last 8 digits) before `createContact` and links the existing contact, and a lost create response never re-creates blindly, so each client maps to one contact; duplicate cleanup only deletes after admin confirmation and never the contact linked to a client.
