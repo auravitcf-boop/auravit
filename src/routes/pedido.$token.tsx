@@ -106,13 +106,13 @@ function ShortOrderLink({ code, pre }: { code: string; pre: PreloadedOrder | und
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
+      <div className="w-full max-w-sm card-float p-8 text-center">
         <Logo size={32} className="justify-center" />
         {state === "error" ? (
           <>
             <p className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</p>
             <p className="mt-2 text-sm text-muted-foreground">Verifique sua conexão e tente novamente.</p>
-            <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => setAttempt((a) => a + 1)}>
+            <Button className="mt-6 h-11 w-full rounded-full font-bold" onClick={() => setAttempt((a) => a + 1)}>
               Tentar novamente
             </Button>
           </>
@@ -120,7 +120,7 @@ function ShortOrderLink({ code, pre }: { code: string; pre: PreloadedOrder | und
           <>
             <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
             <p className="mt-2 text-sm text-muted-foreground">Confira se o link foi copiado inteiro.</p>
-            <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => (window.location.href = "/")}>
+            <Button className="mt-6 h-11 w-full rounded-full font-bold" onClick={() => (window.location.href = "/")}>
               Ir para o início
             </Button>
           </>
@@ -396,14 +396,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   if (loadError) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
-        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center" role="alert">
+        <div className="w-full max-w-sm card-float p-8 text-center" role="alert">
           <Logo size={32} className="justify-center" />
           <h1 className="mt-6 font-display text-lg font-bold text-foreground">Não foi possível carregar o pedido</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Verifique sua conexão e tente novamente. Seu pedido não foi alterado.
           </p>
           <Button
-            className="mt-6 h-11 w-full rounded-[10px] font-bold"
+            className="mt-6 h-11 w-full rounded-full font-bold"
             onClick={() => setLoadAttempt((attempt) => attempt + 1)}
           >
             Tentar novamente
@@ -416,11 +416,11 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   if (!order) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
-        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
+        <div className="w-full max-w-sm card-float p-8 text-center">
           <Logo size={32} className="justify-center" />
           <p className="mt-6 font-display text-lg font-bold text-foreground">Pedido não encontrado</p>
           <p className="mt-2 text-sm text-muted-foreground">O link pode ter expirado ou o código está incorreto.</p>
-          <Button className="mt-6 h-11 w-full rounded-[10px] font-bold" onClick={() => (window.location.href = "/")}>
+          <Button className="mt-6 h-11 w-full rounded-full font-bold" onClick={() => (window.location.href = "/")}>
             Ir para o início
           </Button>
         </div>
@@ -526,7 +526,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     <ul className="space-y-3.5">
       {enrichedItems.map((item, idx) => (
         <li key={idx} className="flex items-center gap-3">
-          <div className="relative h-14 w-14 shrink-0 rounded-[12px] bg-[#f1f6fb] p-1">
+          <div className="relative h-14 w-14 shrink-0 rounded-[18px] bg-primary-soft p-1">
             {item.product?.image || item.productImage ? (
               <img
                 src={item.product?.image || item.productImage}
@@ -551,7 +551,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   );
 
   const totals = (
-    <div className="space-y-2.5 rounded-[12px] bg-[#f1f6fb] p-4 text-sm">
+    <div className="space-y-2.5 rounded-[18px] bg-primary-soft p-4 text-sm">
       <SummaryRow label="Subtotal" value={brl(order.subtotal + promoOff)} />
       {promoOff + order.discountAmount > 0 && (
         <SummaryRow label="Desconto" value={`− ${brl(promoOff + order.discountAmount)}`} muted />
@@ -569,7 +569,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         </span>
       </div>
       {freight.pending && (
-        <p className="rounded-[10px] bg-card px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
+        <p className="rounded-[18px] bg-card px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
           O frete será combinado pelo WhatsApp. O valor final é confirmado antes do envio.
         </p>
       )}
@@ -602,7 +602,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               {order.deliveryType === "standard" && (
                 <Link
                   to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-[15px] font-extrabold text-primary-foreground transition hover:opacity-90"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-extrabold text-primary-foreground transition hover:opacity-90"
                 >
                   Acompanhar entrega <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -611,7 +611,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                 href={waOrder}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-foreground transition hover:bg-secondary/60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-foreground transition hover:bg-secondary/60"
               >
                 <MessageCircle className="h-4 w-4" /> Falar com a Auravit
               </a>
@@ -622,7 +622,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               href={waOrder}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-600 text-[15px] font-extrabold text-white transition hover:bg-emerald-700"
             >
               <MessageCircle className="h-5 w-5" /> Falar com a Auravit no WhatsApp
             </a>
@@ -687,7 +687,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                         : "A Auravit já recebeu seu pedido e vai falar com você pelo WhatsApp."}
               </p>
             </div>
-            <section className="rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+            <section className="card-soft p-[18px] sm:p-[22px]">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[15px] font-extrabold text-foreground">Pedido {code}</h2>
                 <button
@@ -732,7 +732,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                     setPixView(true);
                     window.scrollTo({ top: 0 });
                   }}
-                  className="mt-5 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                  className="mt-5 h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
                 >
                   Pagar com Pix · {brl(freight.total)}
                 </Button>
@@ -740,14 +740,14 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               {order.deliveryType === "standard" && !cancelled && (
                 <Link
                   to={`/r/${encodeURIComponent(code.replace(/^#/, ""))}` as never}
-                  className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-primary transition hover:bg-secondary/60"
+                  className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-primary transition hover:bg-secondary/60"
                 >
                   Acompanhar entrega <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
             </section>
             <div className="grid gap-3.5 sm:grid-cols-2">
-              <section className="rounded-[16px] border border-border bg-card p-[18px] text-[13.5px] leading-relaxed sm:p-[22px]">
+              <section className="card-soft p-[18px] text-[13.5px] leading-relaxed sm:p-[22px]">
                 <h2 className="mb-1.5 text-[15px] font-extrabold text-foreground">Entrega</h2>
                 <p className="font-bold text-foreground">
                   {point ? `Retirada: ${point.nome}` : [street, number].filter(Boolean).join(", ")}
@@ -763,7 +763,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   </p>
                 )}
               </section>
-              <section className="rounded-[16px] border border-border bg-card p-[18px] text-[13.5px] leading-relaxed sm:p-[22px]">
+              <section className="card-soft p-[18px] text-[13.5px] leading-relaxed sm:p-[22px]">
                 <h2 className="mb-1.5 text-[15px] font-extrabold text-foreground">Pagamento</h2>
                 <p className="font-bold text-foreground">{payTxt}</p>
                 {payNote && <p className="text-muted-foreground">{payNote}</p>}
@@ -773,12 +773,12 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-sm font-bold text-foreground transition hover:bg-secondary/60"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-bold text-foreground transition hover:bg-secondary/60"
             >
               <MessageCircle className="h-4 w-4 text-emerald-600" /> Falar com a Auravit
             </a>
           </main>
-          <aside className="space-y-4 rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]">
+          <aside className="space-y-4 card-soft p-[18px] sm:p-[22px]">
             <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
             {totals}
             {productList}
@@ -792,7 +792,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     <Button
       onClick={handleConfirm}
       disabled={busy}
-      className="h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+      className="h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
     >
       {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       {pay === "pix" && !freight.pending ? `Pagar com Pix · ${brl(freight.total)}` : "Confirmar pedido"}
@@ -806,12 +806,12 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
       {header}
 
       {/* Celular: resumo recolhido no topo */}
-      <div className="border-b border-border bg-card lg:hidden">
+      <div className="bg-hero-top px-4 pt-1 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileSummary((v) => !v)}
           aria-expanded={mobileSummary}
-          className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-extrabold text-primary"
+          className={`flex w-full items-center justify-between bg-card px-4 py-3.5 text-[13.5px] font-extrabold text-primary ${mobileSummary ? "rounded-t-[20px]" : "rounded-[20px]"}`}
         >
           <span className="inline-flex items-center gap-1.5">
             {mobileSummary ? "Ocultar resumo" : "Ver resumo"} · {itemCount} {itemCount === 1 ? "item" : "itens"}
@@ -820,22 +820,26 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           <span className="text-base font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
         </button>
         {mobileSummary && (
-          <div className="space-y-4 px-4 pb-4">
+          <div className="space-y-4 rounded-b-[20px] bg-card px-4 pb-4">
             {totals}
             {productList}
           </div>
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1200px] items-start gap-7 px-4 pb-12 pt-4 sm:px-6 sm:pb-[60px] sm:pt-[26px] lg:grid-cols-[minmax(0,1fr)_370px]">
-        <main className="min-w-0">
-          <div>
-            <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-2xl">
-              Seu pedido {code}
-            </h1>
-          </div>
+      {/* Faixa azul com o título; os blocos flutuam sobre ela. */}
+      <div className="rounded-b-[26px] pb-[84px] hero-blue sm:rounded-b-[36px] sm:pb-[104px]">
+        <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 sm:pt-8">
+          <h1 className="font-display text-[24px] font-extrabold leading-tight tracking-tight text-primary-foreground sm:text-[32px]">
+            Seu pedido {code}
+          </h1>
+          <p className="mt-1 text-sm leading-relaxed text-primary-foreground/80">Confira os itens, preencha seus dados e confirme.</p>
+        </div>
+      </div>
 
-          <div className="mt-3.5 space-y-3.5">
+      <div className="relative mx-auto -mt-[68px] grid max-w-[1200px] items-start gap-7 px-4 pb-12 sm:-mt-[84px] sm:px-6 sm:pb-[60px] lg:grid-cols-[minmax(0,1fr)_370px]">
+        <main className="min-w-0">
+          <div className="space-y-3.5">
             {/* ---------- Seus dados ---------- */}
             <Block
               n={1}
@@ -884,7 +888,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               <Button
                 type="button"
                 onClick={() => checkStep(1) && setStep(2)}
-                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
               >
                 Ir para entrega
               </Button>
@@ -910,7 +914,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               ].filter(Boolean)}
             >
               {!addressOpen ? (
-                <div className="flex items-start gap-3 rounded-[12px] bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                <div className="flex items-start gap-3 rounded-[18px] bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
                   <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-bold text-foreground">
@@ -1068,7 +1072,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
                   )}
                 </div>
               ) : freight.type === "motoboy" ? (
-                <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border px-4 py-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-[18px] border border-border px-4 py-3.5">
                   <span>
                     <span className="block text-[14px] font-bold text-foreground">Motoboy</span>
                     <span className="block text-[13px] text-muted-foreground">Entrega combinada pelo WhatsApp</span>
@@ -1079,7 +1083,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               <Button
                 type="button"
                 onClick={() => checkStep(2) && setStep(3)}
-                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
               >
                 Ir para pagamento
               </Button>
@@ -1129,7 +1133,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           {showErrors && missingNow.length > 0 && (
             <p
               role="alert"
-              className="mt-4 flex items-center gap-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] font-semibold text-destructive"
+              className="mt-4 flex items-center gap-2 rounded-[18px] border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] font-semibold text-destructive"
             >
               <AlertCircle className="h-4 w-4 shrink-0" /> Preencha os campos destacados
             </p>
@@ -1137,7 +1141,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         </main>
 
         {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 rounded-[16px] border border-border bg-card p-[22px] lg:block">
+        <aside className="sticky top-6 hidden space-y-4 card-soft p-[22px] lg:block">
           <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
           {totals}
           {productList}
@@ -1148,7 +1152,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
 }
 
 const inputCls =
-  "h-[46px] rounded-[10px] border border-border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15";
+  "h-[46px] rounded-full border border-border bg-card px-5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15";
 
 /** Etapa numerada (igual ao checkout): aberta, pronta (linha compacta) ou ainda por vir. */
 function Block({
@@ -1176,7 +1180,7 @@ function Block({
     return (
       <section
         id={`pl-step-${n}`}
-        className="flex scroll-mt-4 items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-[15px] sm:px-[18px]"
+        className="flex scroll-mt-4 items-center gap-3 card-soft px-4 py-[15px] sm:px-[18px]"
       >
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white">
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -1195,7 +1199,7 @@ function Block({
           type="button"
           onClick={onEdit}
           aria-label={`Alterar ${title}`}
-          className="h-9 shrink-0 rounded-[10px] border border-border px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-secondary"
+          className="h-9 shrink-0 rounded-full border border-border px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-secondary"
         >
           Alterar
         </button>
@@ -1205,10 +1209,10 @@ function Block({
     return (
       <section
         id={`pl-step-${n}`}
-        className="rounded-[16px] border border-border bg-card p-[18px] opacity-55 sm:p-[22px]"
+        className="card-soft p-[18px] opacity-55 sm:p-[22px]"
       >
         <div className="flex items-center gap-2.5">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#dfe6ee] text-[12px] font-extrabold text-muted-foreground">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-muted text-[12px] font-extrabold text-muted-foreground">
             {n}
           </span>
           <h2 className="text-[17px] font-extrabold text-foreground">{title}</h2>
@@ -1219,7 +1223,7 @@ function Block({
   return (
     <section
       id={`pl-step-${n}`}
-      className="scroll-mt-4 rounded-[16px] border border-[#8fa5bb] bg-card p-[18px] sm:p-[22px]"
+      className="scroll-mt-4 card-float p-[18px] sm:p-[22px]"
     >
       <div className="flex items-center gap-2.5">
         <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
@@ -1323,12 +1327,12 @@ function RadioRow({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[12px] border-[1.5px] px-4 py-[14px] text-left transition-colors ${
-        selected ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/40"
+      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[18px] border-[1.5px] px-4 py-[14px] text-left transition-colors ${
+        selected ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/40"
       }`}
     >
       <span
-        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-[#cbd5e1]"}`}
+        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
       />
       <span className="min-w-0">
         <span className="block text-[14.5px] font-bold text-foreground">{title}</span>
@@ -1388,7 +1392,7 @@ function PickupList({
 }) {
   const points = search?.kind === "ok" ? search.pontos.slice(0, 10) : [];
   const [more, setMore] = useState(() => points.findIndex((p) => p.id === selectedId) >= 5);
-  const box = "rounded-[10px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
+  const box = "rounded-[18px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
   if (!cepOk) return <p className={box}>Preencha o CEP para ver os pontos perto de você.</p>;
   if (!points.length && (loading || !search))
     return (
@@ -1417,7 +1421,7 @@ function PickupList({
       <div
         role="radiogroup"
         aria-label="Pontos de retirada"
-        className="overflow-hidden rounded-[10px] border border-border"
+        className="overflow-hidden rounded-[18px] border border-border"
       >
         {shown.map((p) => {
           const on = p.id === selectedId;

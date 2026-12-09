@@ -17,3 +17,11 @@
 - [x] Busca da página inicial logo abaixo dos ícones no celular
 - [x] Novo banner de perfumes com mistura das referências e estilo dourado
 - [x] Remover "Pontos de retirada" da coluna Entrega no rodapé
+
+## Auditoria: levar o visual novo ao resto da loja
+- [x] Catálogo: vitrine de categorias, ordenação, cartão mais limpo, selo "Esgotado", busca vazia com WhatsApp
+- [x] Página do produto: faixa azul, garantias, ficha adaptável, "Você também pode gostar", dúvida pelo WhatsApp
+- [x] Rastreio: faixa azul, campo em pílula, tela inicial explicativa
+- [x] Checkout e link do pedido: mesma aparência (sem mudar regras)
+- [x] Favoritos: usuário decidiu manter
+- [x] Conferir aviso "Adicionado ao carrinho" com o carrinho aberto

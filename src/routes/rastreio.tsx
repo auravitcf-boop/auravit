@@ -96,34 +96,36 @@ function SiteShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Faixa azul-clara com o título e a busca (rastreio e pontos). */
+/** Faixa azul com o título e a busca em pílula (rastreio e pontos). */
 function SearchStrip({
   title,
+  text,
   onSubmit,
   children,
 }: {
   title: string;
+  text?: string;
   onSubmit: (e: React.FormEvent) => void;
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-[#e5f0fc]">
-      <form
-        onSubmit={onSubmit}
-        className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-4 sm:px-6 sm:py-[22px]"
-      >
-        <h1 className="w-full text-xl font-extrabold tracking-tight text-foreground md:mr-auto md:w-auto md:text-[22px]">
+    <div className="rounded-b-[26px] pb-[72px] hero-blue sm:rounded-b-[36px] sm:pb-[88px]">
+      <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6 sm:pt-9">
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-primary-foreground sm:text-[36px]">
           {title}
         </h1>
-        {children}
-      </form>
+        {text && <p className="mt-1.5 max-w-[520px] text-sm leading-relaxed text-primary-foreground/80 sm:text-[15px]">{text}</p>}
+        <form onSubmit={onSubmit} className="mt-4 flex max-w-[620px] flex-wrap items-center gap-2.5 sm:mt-5">
+          {children}
+        </form>
+      </div>
     </div>
   );
 }
 const stripInput =
-  "h-[46px] min-w-0 flex-1 rounded-[10px] border border-border bg-card px-3.5 text-base font-semibold text-foreground outline-none transition-shadow placeholder:font-medium placeholder:text-muted-foreground/70 focus:border-primary focus:ring-[3px] focus:ring-primary/15 sm:text-[15px] md:w-[280px] md:flex-none";
+  "h-12 min-w-0 flex-1 rounded-full bg-card px-5 text-base font-semibold text-foreground outline-none transition-shadow placeholder:font-medium placeholder:text-muted-foreground/70 focus:ring-[3px] focus:ring-primary-foreground/40 sm:h-[52px]";
 const stripButton =
-  "inline-flex h-[46px] shrink-0 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60";
+  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-card px-6 text-sm font-extrabold text-primary transition hover:bg-primary-soft disabled:opacity-60 sm:h-[52px]";
 
 /** /pontos usa o mesmo componente (rota registrada em src/router.tsx). */
 function TrackPage() {
@@ -167,7 +169,11 @@ function TrackOrderPage() {
 
   return (
     <SiteShell>
-      <SearchStrip title="Rastrear pedido" onSubmit={submit}>
+      <SearchStrip
+        title="Rastrear pedido"
+        text="Acompanhe a entrega com o número do seu pedido."
+        onSubmit={submit}
+      >
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -180,15 +186,33 @@ function TrackOrderPage() {
           {loading && <RotateCw className="h-4 w-4 animate-spin" />} Rastrear
         </button>
       </SearchStrip>
-      <main className="mx-auto max-w-[1200px] px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
+      <main className="relative mx-auto -mt-[48px] max-w-[1200px] px-4 pb-12 sm:-mt-[56px] sm:px-6">
         {!loading && !result && (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            Digite o número do pedido para acompanhar a entrega.
-          </p>
+          <div className="max-w-[860px] p-5 card-float sm:p-7">
+            <p className="text-[17px] font-extrabold text-foreground">Onde encontro o número do pedido?</p>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+              {[
+                [MessageCircle, "No WhatsApp", "Enviamos o número na mensagem de confirmação do pedido."],
+                [Package, "Começa com #AV", "É um código curto, como #AV171C61."],
+                [Truck, "Depois do envio", "O histórico aparece assim que a transportadora coleta o pedido."],
+              ].map(([Icon, title, text]) => {
+                const I = Icon as typeof Truck;
+                return (
+                  <li key={title as string} className="rounded-[20px] bg-primary-soft p-4">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-card text-primary">
+                      <I className="h-5 w-5" />
+                    </span>
+                    <b className="mt-3 block text-sm font-extrabold text-foreground">{title as string}</b>
+                    <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">{text as string}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         )}
 
         {loading && (
-          <div className="rounded-[16px] border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          <div className="p-8 text-center text-sm text-muted-foreground card-float">
             Consultando a entrega…
           </div>
         )}
@@ -198,7 +222,7 @@ function TrackOrderPage() {
   );
 }
 
-const cardCls = "rounded-[16px] border border-border bg-card p-[18px] sm:p-[22px]";
+const cardCls = "card-soft p-[18px] sm:p-[22px]";
 const labelCls = "text-[13px] font-bold text-muted-foreground";
 
 function Notice({
@@ -220,7 +244,7 @@ function Notice({
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
         >
           <RotateCw className="h-4 w-4" /> Tentar novamente
         </button>
@@ -241,7 +265,7 @@ function ProgressRing({ at }: { at: number }) {
   return (
     <div
       className="grid h-[148px] w-[148px] shrink-0 place-items-center rounded-full sm:h-[172px] sm:w-[172px]"
-      style={{ background: `conic-gradient(var(--primary) 0 ${pct}%, #e6edf5 ${pct}% 100%)` }}
+      style={{ background: `conic-gradient(var(--primary) 0 ${pct}%, var(--primary-soft) ${pct}% 100%)` }}
     >
       <div className="grid h-[120px] w-[120px] place-items-center sm:h-[140px] sm:w-[140px] rounded-full bg-card text-primary">
         <Icon className="h-12 w-12 sm:h-14 sm:w-14" strokeWidth={1.7} />
@@ -302,7 +326,7 @@ function WhatsappCard({ number, wa }: { number: string; wa: { on: boolean; phone
   };
   return (
     <div className={`${cardCls} flex items-center gap-3.5`}>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#16a34a]/10 text-[#16a34a]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-success/10 text-success">
         <MessageCircle className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
@@ -321,11 +345,11 @@ function WhatsappCard({ number, wa }: { number: string; wa: { on: boolean; phone
         disabled={busy}
         onClick={toggle}
         className={`relative h-7 w-[46px] shrink-0 rounded-full transition-colors disabled:opacity-70 ${
-          on ? "bg-[#16a34a]" : "bg-border"
+          on ? "bg-success" : "bg-border"
         }`}
       >
         <span
-          className={`absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow transition-transform ${
+          className={`absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full bg-card shadow transition-transform ${
             on ? "translate-x-[18px]" : ""
           }`}
         />
@@ -432,7 +456,7 @@ function ResultView({ r, number, onRetry }: { r: TrackResult; number: string; on
           <p className="mt-0.5 text-[26px] font-extrabold tracking-tight text-foreground sm:text-[30px]">{title}</p>
           <Stages at={at} />
           {r.kind === "ok" && r.eta && at < 3 && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] bg-[#f1f6fb] px-4 py-3 text-left text-[13.5px]">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-[18px] bg-primary-soft px-4 py-3 text-left text-[13.5px]">
               <span className="inline-flex items-center gap-2 text-muted-foreground">
                 <CalendarDays className="h-4 w-4" /> Previsão de entrega
               </span>
@@ -568,12 +592,12 @@ function PickupPage() {
           type="button"
           onClick={byLocation}
           disabled={loading}
-          className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-extrabold text-foreground transition hover:bg-secondary disabled:opacity-60 md:w-auto"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary-foreground/15 px-5 text-sm font-extrabold text-primary-foreground transition hover:bg-primary-foreground/25 disabled:opacity-60 sm:h-[52px] sm:w-auto"
         >
           <LocateFixed className="h-[18px] w-[18px]" /> Minha localização
         </button>
       </SearchStrip>
-      <main className="mx-auto max-w-[1200px] px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
+      <main className="relative mx-auto -mt-[48px] max-w-[1200px] px-4 pb-12 sm:-mt-[56px] sm:px-6">
         {!loading && !result && (
           <p className="py-10 text-center text-sm text-muted-foreground">
             Encontre um ponto perto de você para retirar seu pedido.
@@ -604,18 +628,18 @@ function PickupPage() {
           </p>
         )}
         {shown.length > 0 && (
-          <div className="overflow-hidden rounded-[16px] border border-border bg-card">
+          <div className="overflow-hidden card-soft">
             {shown.map((p, i) => {
               const on = p.id === selectedId;
               return (
-                <div key={p.id} className="border-t border-[#eef3f9] first:border-t-0">
+                <div key={p.id} className="border-t border-border first:border-t-0">
                   <button
                     type="button"
                     aria-expanded={on}
                     onClick={() => setSelectedId(on ? null : p.id)}
                     className="grid w-full grid-cols-[30px_minmax(0,1fr)_auto_18px] items-center gap-3.5 px-4 py-4 text-left transition-colors hover:bg-secondary/40 sm:px-[22px]"
                   >
-                    <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#e5f0fc] text-sm font-extrabold text-primary">
+                    <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">
                       {i + 1}
                     </span>
                     <span className="min-w-0">
@@ -710,14 +734,14 @@ function PickupDetail({ point: p }: { point: PickupPoint }) {
             href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[10px] bg-primary text-[13.5px] font-extrabold text-primary-foreground"
+            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full bg-primary text-[13.5px] font-extrabold text-primary-foreground"
           >
             <Navigation className="h-[15px] w-[15px]" /> Como chegar
           </a>
           <button
             type="button"
             onClick={copy}
-            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[10px] border border-border bg-card text-[13.5px] font-bold text-foreground"
+            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full border border-border bg-card text-[13.5px] font-bold text-foreground"
           >
             <Copy className="h-[15px] w-[15px]" /> Copiar endereço
           </button>
@@ -730,8 +754,8 @@ function PickupDetail({ point: p }: { point: PickupPoint }) {
             const h = p.horas[d];
             return (
               <tr key={d} className={d === todayIdx ? "font-extrabold text-primary" : "text-foreground"}>
-                <td className="border-b border-[#eef3f9] py-[7px]">{DAY_NAMES[d]}</td>
-                <td className="border-b border-[#eef3f9] py-[7px] text-right tabular-nums">
+                <td className="border-b border-border py-[7px]">{DAY_NAMES[d]}</td>
+                <td className="border-b border-border py-[7px] text-right tabular-nums">
                   {h ? `${h[0]} – ${h[1]}` : "Fechado"}
                 </td>
               </tr>

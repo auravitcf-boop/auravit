@@ -26,8 +26,11 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
+  LayoutGrid,
   MessageCircle,
   Package,
+  Sparkles,
+  Tag,
   QrCode,
   Search,
   ShoppingBag,
@@ -38,11 +41,20 @@ import { useProducts } from "@/hooks/useDb";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
+import { sortCatalog } from "@/utils/catalog-sort";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>): { q?: string } =>
-    typeof s.q === "string" && s.q ? { q: s.q.slice(0, 60) } : {},
+  validateSearch: (s: Record<string, unknown>): { q?: string; cat?: string; ordem?: string } => {
+    const text = (key: string) => {
+      const v = s[key];
+      return typeof v === "string" && v ? v.slice(0, 60) : undefined;
+    };
+    const q = text("q");
+    const cat = text("cat");
+    const ordem = text("ordem");
+    return { ...(q ? { q } : {}), ...(cat ? { cat } : {}), ...(ordem ? { ordem } : {}) };
+  },
   component: Index,
   head: () => ({
     meta: [
@@ -76,6 +88,17 @@ const onPromo = (p: Product) =>
   (hasAmpouleVariant(p) && (regularListPrice(p, "unit") ?? 0) > effectivePrice(p.ampoulePrice, p.ampoulePromoPrice));
 
 const PROMO = "Promoções";
+
+/** Ordenações do catálogo; a primeira é a ordem padrão da vitrine. */
+const SORTS = [
+  ["", "Destaques"],
+  ["menor-preco", "Menor preço"],
+  ["maior-desconto", "Maior desconto"],
+] as const;
+
+/** Ícone da pílula de categoria: perfumes ganham brilho; o resto, a caixa. */
+const groupIcon = (g: string) =>
+  g === "" ? LayoutGrid : g === PROMO ? Tag : /perfum|fragr|cosm/i.test(g) ? Sparkles : Package;
 
 /** Banners do topo: o primeiro mostra o produto em destaque; os demais, uma foto de fundo. */
 const SLIDES = [
@@ -159,7 +182,29 @@ function Index() {
 
   const search = Route.useSearch();
   const [q, setQ] = useState(search.q ?? "");
-  const [group, setGroup] = useState("");
+  const navigate = Route.useNavigate();
+  const group = search.cat ?? "";
+  const sort = SORTS.some(([v]) => v === search.ordem) ? (search.ordem ?? "") : "";
+  const setGroup = (g: string) =>
+    navigate({
+      to: ".",
+      search: (prev) => {
+        const { cat: _cat, ...rest } = prev;
+        return g ? { ...rest, cat: g } : rest;
+      },
+      replace: true,
+      resetScroll: false,
+    });
+  const setSort = (v: string) =>
+    navigate({
+      to: ".",
+      search: (prev) => {
+        const { ordem: _ordem, ...rest } = prev;
+        return v ? { ...rest, ordem: v } : rest;
+      },
+      replace: true,
+      resetScroll: false,
+    });
 
   // Esgotados saem da vitrine principal e aparecem pequenos no fim do catálogo.
   const onSale = useMemo(() => sortedProducts.filter((p) => p.available), [sortedProducts]);
@@ -167,17 +212,18 @@ function Index() {
 
   const groups = useMemo(() => {
     const cats = [...new Set(onSale.map((p) => p.category).filter(Boolean))];
-    return [...(onSale.some(onPromo) ? [PROMO] : []), ...(cats.length > 1 ? cats : [])];
+    return [...(onSale.some(onPromo) ? [PROMO] : []), ...cats];
   }, [onSale]);
   const activeGroup = groups.includes(group) ? group : "";
   const shown = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean);
-    return onSale.filter((p) => {
+    const list = onSale.filter((p) => {
       if (activeGroup && (activeGroup === PROMO ? !onPromo(p) : p.category !== activeGroup)) return false;
       const text = plain(`${p.name} ${p.category} ${p.subcategory} ${p.brand}`);
       return words.every((w) => text.includes(w));
     });
-  }, [onSale, q, activeGroup]);
+    return sortCatalog(list, sort);
+  }, [onSale, q, activeGroup, sort]);
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -330,12 +376,34 @@ function Index() {
         {/* Catálogo */}
         <section id="catalogo" className="scroll-mt-[70px] pt-7 sm:scroll-mt-[84px] sm:pt-10">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Produtos</h2>
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Produtos</h2>
+              <label className="relative inline-flex h-10 shrink-0 items-center rounded-full bg-card pl-4 pr-9 text-[13px] font-bold text-foreground shadow-[var(--shadow-subtle)]">
+                <span className="sr-only">Ordenar produtos</span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="absolute inset-0 cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-base font-bold text-foreground outline-none sm:text-[13px]"
+                >
+                  {SORTS.map(([v, label]) => (
+                    <option key={v} value={v}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <span aria-hidden className="invisible text-base sm:text-[13px]">
+                  {SORTS.find(([v]) => v === sort)?.[1]}
+                </span>
+                <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted-foreground" />
+              </label>
+            </div>
           </div>
           {groups.length > 0 && (
             <div className="sticky top-[62px] z-30 bg-background/95 py-2.5 backdrop-blur-sm sm:top-[76px]">
               <div className="mx-auto flex max-w-[1200px] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
-                {["", ...groups].map((g) => (
+                {["", ...groups].map((g) => {
+                  const Icon = groupIcon(g);
+                  return (
                   <button
                     key={g}
                     type="button"
@@ -347,10 +415,12 @@ function Index() {
                         : "bg-card text-foreground shadow-[var(--shadow-subtle)] hover:text-primary"
                     }`}
                   >
+                    <Icon className="h-4 w-4" aria-hidden />
                     {g || "Todos"}
                     <span className="text-[11.5px] tabular-nums opacity-70">{countOf(g)}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -373,17 +443,33 @@ function Index() {
                 </div>
               ) : shown.length === 0 ? (
                 <div className="col-span-full px-6 py-11 text-center card-soft">
-                  <p className="text-lg font-extrabold text-foreground">Nenhum produto encontrado</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQ("");
-                      setGroup("");
-                    }}
-                    className="mt-4 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
-                  >
-                    Ver todos
-                  </button>
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
+                    <Search className="h-7 w-7" />
+                  </span>
+                  <p className="mt-4 text-lg font-extrabold text-foreground">Nenhum produto encontrado</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    Tente outro nome ou pergunte para a nossa equipe se temos o que você procura.
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQ("");
+                        setGroup("");
+                      }}
+                      className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
+                    >
+                      Limpar busca
+                    </button>
+                    <a
+                      href={HELP_LINK}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-primary-soft px-6 text-sm font-extrabold text-primary transition hover:bg-primary/15"
+                    >
+                      <MessageCircle className="h-4 w-4" /> Perguntar no WhatsApp
+                    </a>
+                  </div>
                 </div>
               ) : (
                 shown.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)

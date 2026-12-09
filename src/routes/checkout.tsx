@@ -751,14 +751,14 @@ function CheckoutPage() {
             }
           }}
           pago={
-            <Button asChild className="h-12 rounded-[10px] text-[15px] font-extrabold shadow-none">
+            <Button asChild className="h-12 rounded-full text-[15px] font-extrabold shadow-none">
               <Link to="/minha-conta">Ver meus pedidos</Link>
             </Button>
           }
           semPix={
             <Button
               asChild
-              className="h-12 rounded-[10px] bg-emerald-600 text-[15px] font-extrabold text-white shadow-none hover:bg-emerald-700"
+              className="h-12 rounded-full bg-emerald-600 text-[15px] font-extrabold text-white shadow-none hover:bg-emerald-700"
             >
               <a href={waUrl(`Olá! Fiz o pedido ${codigo} no site e quero pagar.`)} target="_blank" rel="noreferrer">
                 <MessageCircle className="mr-2 h-[18px] w-[18px]" /> Falar com a Auravit no WhatsApp
@@ -774,13 +774,13 @@ function CheckoutPage() {
   if (lines.length === 0) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-secondary px-4 font-sans">
-        <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center">
+        <div className="w-full max-w-sm card-float p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <ShoppingBag className="h-6 w-6" />
           </div>
           <p className="font-display text-lg font-bold text-foreground">Seu carrinho está vazio</p>
           <p className="mt-2 text-sm text-muted-foreground">Adicione produtos para continuar com o pedido.</p>
-          <Button asChild className="mt-6 h-11 w-full rounded-[10px] font-bold">
+          <Button asChild className="mt-6 h-11 w-full rounded-full font-bold">
             <Link to="/">Ver catálogo</Link>
           </Button>
         </div>
@@ -794,7 +794,7 @@ function CheckoutPage() {
 
   /* ---------------- Resumo (direita / topo no celular) ---------------- */
   const couponBox = coupon ? (
-    <div className="flex items-center justify-between rounded-[10px] border border-primary/30 bg-primary/[0.07] px-3 py-2.5">
+    <div className="flex items-center justify-between rounded-[18px] border border-primary/30 bg-primary/[0.07] px-3 py-2.5">
       <span className="text-[13px] font-bold text-primary">Cupom {coupon.code} aplicado</span>
       <button
         type="button"
@@ -822,14 +822,14 @@ function CheckoutPage() {
           }}
           placeholder="Cupom de desconto"
           aria-label="Cupom de desconto"
-          className="h-[46px] rounded-[10px] border border-border bg-card text-[13.5px] font-semibold shadow-none"
+          className="h-[46px] rounded-full border border-border bg-card text-[13.5px] font-semibold shadow-none"
         />
         <Button
           type="button"
           variant="secondary"
           onClick={applyCouponCode}
           disabled={couponLoading || !couponInput.trim()}
-          className="h-[46px] rounded-[10px] px-4 text-[13px] font-extrabold shadow-none"
+          className="h-[46px] rounded-full px-4 text-[13px] font-extrabold shadow-none"
         >
           {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aplicar"}
         </Button>
@@ -851,7 +851,7 @@ function CheckoutPage() {
     !session && !authLoading ? (
       <Button
         onClick={() => navigate({ to: "/auth" })}
-        className="h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+        className="h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
       >
         Entrar para finalizar
       </Button>
@@ -859,7 +859,7 @@ function CheckoutPage() {
       <Button
         onClick={submit}
         disabled={busy}
-        className={`h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none ${
+        className={`h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none ${
           viaPix ? "" : "bg-emerald-600 text-white hover:bg-emerald-700"
         }`}
       >
@@ -877,12 +877,12 @@ function CheckoutPage() {
       <SecureHeader label="Pagamento seguro" />
 
       {/* Celular: resumo recolhido no topo */}
-      <div className="border-b border-border bg-card lg:hidden">
+      <div className="bg-hero-top px-4 pt-1 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileSummary((v) => !v)}
           aria-expanded={mobileSummary}
-          className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-extrabold text-primary"
+          className={`flex w-full items-center justify-between bg-card px-4 py-3.5 text-[13.5px] font-extrabold text-primary ${mobileSummary ? "rounded-t-[20px]" : "rounded-[20px]"}`}
         >
           <span className="inline-flex items-center gap-1.5">
             {mobileSummary ? "Ocultar resumo" : "Ver resumo"} · {itemCount} {itemCount === 1 ? "item" : "itens"}
@@ -891,7 +891,7 @@ function CheckoutPage() {
           <span className="text-base font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
         </button>
         {mobileSummary && (
-          <div className="space-y-4 px-4 pb-4">
+          <div className="space-y-4 rounded-b-[20px] bg-card px-4 pb-4">
             {couponBox}
             {totals}
             {productList}
@@ -899,10 +899,18 @@ function CheckoutPage() {
         )}
       </div>
 
-      <div className="mx-auto grid max-w-[1200px] items-start gap-7 px-4 pb-12 pt-4 sm:px-6 sm:pb-[60px] sm:pt-[26px] lg:grid-cols-[minmax(0,1fr)_370px]">
-        <main className="min-w-0">
-          <h1 className="sr-only">Finalizar pedido</h1>
+      {/* Faixa azul com o título; os blocos flutuam sobre ela. */}
+      <div className="rounded-b-[26px] pb-[84px] hero-blue sm:rounded-b-[36px] sm:pb-[104px]">
+        <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 sm:pt-8">
+          <h1 className="font-display text-[24px] font-extrabold leading-tight tracking-tight text-primary-foreground sm:text-[32px]">
+            Finalizar pedido
+          </h1>
+          <p className="mt-1 text-sm leading-relaxed text-primary-foreground/80">Confira seus dados, a entrega e pague com Pix.</p>
+        </div>
+      </div>
 
+      <div className="relative mx-auto -mt-[68px] grid max-w-[1200px] items-start gap-7 px-4 pb-12 sm:-mt-[84px] sm:px-6 sm:pb-[60px] lg:grid-cols-[minmax(0,1fr)_370px]">
+        <main className="min-w-0">
           <div className="space-y-3.5">
             {/* ---------- Identificação ---------- */}
             <Block
@@ -974,7 +982,7 @@ function CheckoutPage() {
               <Button
                 type="button"
                 onClick={() => validateAll(CONTACT_KEYS) && setStep(2)}
-                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
               >
                 Ir para entrega
               </Button>
@@ -1031,7 +1039,7 @@ function CheckoutPage() {
               </div>
 
               {addressReady ? (
-                <div className="flex items-start gap-3 rounded-[12px] bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                <div className="flex items-start gap-3 rounded-[18px] bg-secondary px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">
                   <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-bold text-foreground">{street}</span>
@@ -1182,7 +1190,7 @@ function CheckoutPage() {
               <Button
                 type="button"
                 onClick={() => validateAll(DELIVERY_KEYS) && setStep(3)}
-                className="mt-1 h-[46px] w-full rounded-[10px] text-[15px] font-extrabold shadow-none"
+                className="mt-1 h-[46px] w-full rounded-full text-[15px] font-extrabold shadow-none"
               >
                 Ir para pagamento
               </Button>
@@ -1223,12 +1231,12 @@ function CheckoutPage() {
           <div className="space-y-3">
             <ErrorBanner show={!!submitError} message={submitError ?? ""} />
             {pendingWaUrl && (
-              <div className="mt-5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
+              <div className="mt-5 rounded-[18px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
                 <p className="font-semibold">Pedido criado com sucesso!</p>
                 <p className="mt-1">O navegador bloqueou a abertura automática do WhatsApp.</p>
                 <Button
                   asChild
-                  className="mt-3 h-10 w-full rounded-[10px] bg-emerald-600 text-[13px] font-bold text-white hover:bg-emerald-700"
+                  className="mt-3 h-10 w-full rounded-full bg-emerald-600 text-[13px] font-bold text-white hover:bg-emerald-700"
                 >
                   <a href={pendingWaUrl} target="_blank" rel="noreferrer" onClick={() => cartStorage.set({})}>
                     <MessageCircle className="mr-2 h-4 w-4" /> Abrir WhatsApp
@@ -1240,7 +1248,7 @@ function CheckoutPage() {
         </main>
 
         {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 rounded-[16px] border border-border bg-card p-[22px] lg:block">
+        <aside className="sticky top-6 hidden space-y-4 card-soft p-[22px] lg:block">
           <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
           {couponBox}
           {totals}
@@ -1277,7 +1285,7 @@ function Block({
     return (
       <section
         id={`ck-step-${n}`}
-        className="flex scroll-mt-4 items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-[15px] sm:px-[18px]"
+        className="flex scroll-mt-4 items-center gap-3 card-soft px-4 py-[15px] sm:px-[18px]"
       >
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white">
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -1296,7 +1304,7 @@ function Block({
           type="button"
           onClick={onEdit}
           aria-label={`Alterar ${title}`}
-          className="h-9 shrink-0 rounded-[10px] border border-border px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-secondary"
+          className="h-9 shrink-0 rounded-full border border-border px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-secondary"
         >
           Alterar
         </button>
@@ -1306,10 +1314,10 @@ function Block({
     return (
       <section
         id={`ck-step-${n}`}
-        className="rounded-[16px] border border-border bg-card p-[18px] opacity-55 sm:p-[22px]"
+        className="card-soft p-[18px] opacity-55 sm:p-[22px]"
       >
         <div className="flex items-center gap-2.5">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#dfe6ee] text-[12px] font-extrabold text-muted-foreground">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-muted text-[12px] font-extrabold text-muted-foreground">
             {n}
           </span>
           <h2 className="text-[17px] font-extrabold text-foreground">{title}</h2>
@@ -1320,7 +1328,7 @@ function Block({
   return (
     <section
       id={`ck-step-${n}`}
-      className="scroll-mt-4 rounded-[16px] border border-[#8fa5bb] bg-card p-[18px] sm:p-[22px]"
+      className="scroll-mt-4 card-float p-[18px] sm:p-[22px]"
     >
       <div className="flex items-center gap-2.5">
         <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-[12px] font-extrabold text-primary-foreground">
@@ -1340,7 +1348,7 @@ function SummaryItems({ items }: { items: Resumo["items"] }) {
     <ul className="space-y-3.5">
       {items.map((l) => (
         <li key={l.key} className="flex items-center gap-3">
-          <div className="relative h-14 w-14 shrink-0 rounded-[12px] bg-[#f1f6fb] p-1">
+          <div className="relative h-14 w-14 shrink-0 rounded-[18px] bg-primary-soft p-1">
             {l.image ? (
               <img
                 src={l.image}
@@ -1367,7 +1375,7 @@ function SummaryItems({ items }: { items: Resumo["items"] }) {
 /** Valores do resumo. */
 function SummaryTotals({ rows, total, note }: { rows: Resumo["rows"]; total: number; note?: string }) {
   return (
-    <div className="space-y-2.5 rounded-[12px] bg-[#f1f6fb] p-4 text-sm">
+    <div className="space-y-2.5 rounded-[18px] bg-primary-soft p-4 text-sm">
       {rows.map((r) => (
         <SummaryRow key={r.label} label={r.label} value={r.value} muted={r.muted} />
       ))}
@@ -1404,12 +1412,12 @@ function RadioRow({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[12px] border-[1.5px] px-4 py-[14px] text-left transition-colors ${
-        selected ? "border-primary bg-[#eef6fe]" : "border-border bg-card hover:border-primary/40"
+      className={`grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-start gap-3.5 rounded-[18px] border-[1.5px] px-4 py-[14px] text-left transition-colors ${
+        selected ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/40"
       }`}
     >
       <span
-        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-[#cbd5e1]"}`}
+        className={`mt-px h-5 w-5 rounded-full bg-card ${selected ? "border-[6px] border-primary" : "border-[1.5px] border-border"}`}
       />
       <span className="min-w-0">
         <span className="block text-[14.5px] font-bold text-foreground">{title}</span>
@@ -1429,7 +1437,7 @@ function RadioRow({
 /* ---------- UI primitives ---------- */
 
 const inputCls = (invalid: boolean) =>
-  `h-[46px] rounded-[10px] border bg-card px-3.5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-primary/15 ${
+  `h-[46px] rounded-full border bg-card px-5 text-[15px] font-semibold shadow-none transition-colors placeholder:font-medium placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-primary/15 ${
     invalid ? "border-destructive focus-visible:ring-destructive/15" : "border-border focus:border-primary"
   }`;
 
@@ -1438,7 +1446,7 @@ function ErrorBanner({ show, message }: { show: boolean; message: string }) {
   return (
     <div
       role="alert"
-      className="mt-5 flex items-start gap-2.5 rounded-[10px] border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive animate-in fade-in duration-200"
+      className="mt-5 flex items-start gap-2.5 rounded-[18px] border border-destructive/25 bg-destructive/5 px-4 py-3 text-[13px] font-medium text-destructive animate-in fade-in duration-200"
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
@@ -1511,7 +1519,7 @@ function PickupList({
 }) {
   const points = search?.kind === "ok" ? search.pontos.slice(0, 10) : [];
   const [more, setMore] = useState(() => points.findIndex((p) => p.id === selectedId) >= 5);
-  const box = "rounded-[10px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
+  const box = "rounded-[18px] border border-border px-4 py-3.5 text-[13.5px] text-muted-foreground";
   if (!cepOk) return <p className={box}>Preencha o CEP para ver os pontos perto de você.</p>;
   if (!points.length && (loading || !search))
     return (
@@ -1540,7 +1548,7 @@ function PickupList({
       <div
         role="radiogroup"
         aria-label="Pontos de retirada"
-        className="overflow-hidden rounded-[10px] border border-border"
+        className="overflow-hidden rounded-[18px] border border-border"
       >
         {shown.map((p) => {
           const on = p.id === selectedId;
@@ -1610,7 +1618,7 @@ function ChoiceCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`relative grid content-start gap-2.5 rounded-[10px] border bg-card p-4 text-left transition-[border-color,box-shadow] ${
+      className={`relative grid content-start gap-2.5 rounded-[18px] border bg-card p-4 text-left transition-[border-color,box-shadow] ${
         selected ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/20"
       }`}
     >

@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronLeft, MessageCircle, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
-import { announceCartAdd, SiteFooter, SiteHeader } from "@/components/brand/Logo";
+import { announceCartAdd, SiteFooter, SiteHeader, TRUST_POINTS } from "@/components/brand/Logo";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
@@ -16,7 +16,7 @@ import { variantLabel,
   stockRoom,
   type Product,
 } from "@/types";
-import { regularListPrice } from "@/components/catalog/ProductCard";
+import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { brl, waLink } from "@/utils/format";
 import { useProducts, useShowLowStock } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
@@ -231,7 +231,18 @@ function ProductPage() {
       </a>
     );
 
+  const askLink =
+    waLink(STORE_WHATSAPP, `Olá! Tenho uma dúvida sobre o ${product.name}.`) ?? undefined;
+
+  // Mesma categoria primeiro; se não houver, outros produtos disponíveis.
+  const others = products.filter((p) => p.id !== product.id && p.available && p.publicVisible);
+  const sameCategory = others.filter((p) => p.category && p.category === product.category);
+  const related = (sameCategory.length > 0 ? sameCategory : others).slice(0, 4);
+
+  // Ficha montada só com o que está preenchido, para servir a qualquer tipo de item.
   const specs: [string, string][] = [];
+  if (product.brand) specs.push(["Marca", product.brand]);
+  if (product.subcategory) specs.push(["Versão", product.subcategory]);
   if (product.dosesPerUnit > 0) specs.push(["Doses", `Até ${product.dosesPerUnit} por ampola`]);
   if (product.weeksPerDose > 0)
     specs.push(["Intervalo", `${product.weeksPerDose} semana${product.weeksPerDose > 1 ? "s" : ""} entre doses`]);
@@ -239,23 +250,31 @@ function ProductPage() {
 
   return shell(
     <>
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <nav className="flex flex-wrap items-center gap-1.5 py-5 text-[13px] font-semibold text-muted-foreground">
-          <Link to="/" className="transition hover:text-foreground">
+      {/* Faixa azul com o caminho; os cartões flutuam sobre ela. */}
+      <div className="rounded-b-[26px] pb-[92px] hero-blue sm:rounded-b-[36px] sm:pb-[120px]">
+        <nav
+          aria-label="Você está em"
+          className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-1.5 px-4 pt-4 text-[13px] font-semibold text-primary-foreground/75 sm:px-6 sm:pt-6"
+        >
+          <Link to="/" className="transition hover:text-primary-foreground">
             Início
           </Link>
           {product.category && (
             <>
-              <span>/</span>
-              <span>{product.category}</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+              <Link to="/" search={{ cat: product.category }} hash="catalogo" className="transition hover:text-primary-foreground">
+                {product.category}
+              </Link>
             </>
           )}
-          <span>/</span>
-          <b className="text-foreground">{product.name}</b>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          <b className="text-primary-foreground">{product.name}</b>
         </nav>
+      </div>
 
-        <div className="grid items-start gap-5 md:grid-cols-2 md:gap-8">
-          <div className="relative flex h-[260px] items-center justify-center card-soft p-6 sm:h-[460px] sm:p-10">
+      <div className="mx-auto -mt-[72px] max-w-[1200px] px-4 sm:-mt-[92px] sm:px-6">
+        <div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
+          <div className="relative flex h-[280px] items-center justify-center p-6 card-float sm:h-[480px] sm:p-10 md:sticky md:top-[96px]">
             <img
               src={product.image}
               alt={product.name}
@@ -264,98 +283,148 @@ function ProductPage() {
               className={`max-h-full max-w-full object-contain ${product.available ? "" : "opacity-60 grayscale"}`}
             />
             {!product.available && (
-              <span className="absolute left-3 top-3 rounded-lg bg-secondary px-2.5 py-1 text-xs font-extrabold text-muted-foreground">
+              <span className="absolute left-4 top-4 rounded-full bg-foreground/85 px-3 py-1.5 text-xs font-extrabold leading-none text-background">
                 Esgotado
               </span>
             )}
           </div>
 
-          <div className="flex flex-col">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-foreground">{product.name}</h1>
-
-            {product.available && (
-              <>
-                <p
-                  className={`mb-3 mt-2 flex items-center gap-1.5 text-sm font-bold ${hint ? "text-amber-700" : "text-emerald-700"}`}
-                >
-                  {!hint && <Check className="h-[18px] w-[18px]" />}
-                  {hint || "Em estoque"}
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col p-5 card-float sm:p-7">
+              {product.category && (
+                <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-primary">
+                  {product.category}
                 </p>
-                {listPrice && listPrice > activePrice ? (
-                  <s className="text-sm tabular-nums text-muted-foreground">{brl(listPrice)}</s>
-                ) : null}
-                <p className="flex flex-wrap items-center gap-2 text-[30px] font-extrabold leading-tight tabular-nums text-primary">
-                  {brl(activePrice)}
-                  <span className="rounded-full bg-primary px-2.5 py-1 text-xs leading-none text-primary-foreground">
-                    no Pix
-                  </span>
-                </p>
-              </>
-            )}
+              )}
+              <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[30px]">
+                {product.name}
+              </h1>
 
-            {withAmpoule && (
-              <div className="mt-[18px] grid grid-cols-2 gap-2.5">
-                {(
-                  [
-                    ["box", "Caixa", boxPrice],
-                    ["unit", "Ampola", unitPrice],
-                  ] as const
-                ).map(([v, label, price]) => (
-                  <button
-                    key={v}
-                    onClick={() => setVariant(v)}
-                    aria-pressed={variant === v}
-                    className={`rounded-[16px] border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
-                      variant === v ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/50"
-                    }`}
+              {product.available && (
+                <>
+                  <p
+                    className={`mb-3 mt-2 flex items-center gap-1.5 text-sm font-bold ${hint ? "text-amber-700" : "text-emerald-700"}`}
                   >
-                    {label}
-                    <span className="mt-0.5 block text-xs font-semibold tabular-nums text-muted-foreground">
-                      {brl(price)}
-                      {v === "box" && boxSaving >= 1 ? ` · ${brl(boxPrice / upb)} por ampola` : ""}
+                    {!hint && <Check className="h-[18px] w-[18px]" />}
+                    {hint || "Em estoque"}
+                  </p>
+                  <p className="flex flex-wrap items-center gap-2.5">
+                    <span className="rounded-full bg-primary-soft px-4 py-2 text-[26px] font-extrabold leading-none tabular-nums text-primary sm:text-[30px]">
+                      {brl(activePrice)}
                     </span>
-                    {v === "box" && boxSaving >= 1 && (
-                      <span className="mt-1.5 inline-block rounded-full bg-emerald-50 px-2.5 py-[3px] text-[11.5px] font-extrabold tabular-nums text-emerald-700">
-                        Economize {brl(boxSaving)}
+                    {listPrice && listPrice > activePrice ? (
+                      <s className="text-sm tabular-nums text-muted-foreground">{brl(listPrice)}</s>
+                    ) : null}
+                    <span className="text-xs font-bold text-muted-foreground">no Pix</span>
+                  </p>
+                </>
+              )}
+
+              {withAmpoule && (
+                <div className="mt-[18px] grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      ["box", "Caixa", boxPrice],
+                      ["unit", "Ampola", unitPrice],
+                    ] as const
+                  ).map(([v, label, price]) => (
+                    <button
+                      key={v}
+                      onClick={() => setVariant(v)}
+                      aria-pressed={variant === v}
+                      className={`rounded-[16px] border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
+                        variant === v ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/50"
+                      }`}
+                    >
+                      {label}
+                      <span className="mt-0.5 block text-xs font-semibold tabular-nums text-muted-foreground">
+                        {brl(price)}
+                        {v === "box" && boxSaving >= 1 ? ` · ${brl(boxPrice / upb)} por ampola` : ""}
                       </span>
-                    )}
-                  </button>
-                ))}
+                      {v === "box" && boxSaving >= 1 && (
+                        <span className="mt-1.5 inline-block rounded-full bg-emerald-50 px-2.5 py-[3px] text-[11.5px] font-extrabold tabular-nums text-emerald-700">
+                          Economize {brl(boxSaving)}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+
+              <div className="mt-[18px] hidden gap-2.5 md:flex">
+                {product.available && qtyBox}
+                {buyButton("Adicionar ao carrinho")}
               </div>
-            )}
+              {product.available && <div className="mt-[18px] md:hidden">{qtyBox}</div>}
 
-            <div className="mt-[18px] hidden gap-2.5 md:flex">
-              {product.available && qtyBox}
-              {buyButton("Adicionar ao carrinho")}
+              <a
+                href={askLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary-soft px-5 text-sm font-extrabold text-primary transition hover:bg-primary/15"
+              >
+                <MessageCircle className="h-[18px] w-[18px]" /> Tirar dúvida sobre este produto
+              </a>
             </div>
-            {product.available && <div className="mt-[18px] md:hidden">{qtyBox}</div>}
 
-            <ul className="mt-4 grid gap-[11px] card-soft p-[17px] text-sm font-bold text-foreground">
-              <li className="flex items-center gap-2.5">
-                <Check className="h-[19px] w-[19px]" /> Original e lacrado
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Truck className="h-[19px] w-[19px]" /> Entrega com rastreio
-              </li>
+            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-label="Garantias da loja">
+              {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
+                <li
+                  key={title}
+                  className="flex items-center gap-3 rounded-full border border-primary/20 bg-card py-2 pl-2 pr-4 shadow-[var(--shadow-soft)]"
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 text-[13px] font-bold leading-tight text-foreground">
+                    {title}
+                    <span className="mt-0.5 block text-[11.5px] font-medium leading-snug text-muted-foreground">{text}</span>
+                  </span>
+                </li>
+              ))}
             </ul>
 
             {product.description && (
-              <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">
-                {product.description}
-              </p>
+              <section className="p-5 card-soft sm:p-6" aria-labelledby="sobre-produto">
+                <h2 id="sobre-produto" className="text-[17px] font-extrabold text-foreground">
+                  Sobre o produto
+                </h2>
+                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">
+                  {product.description}
+                </p>
+              </section>
             )}
             {specs.length > 0 && (
-              <dl className="mt-6 border-t border-border">
-                {specs.map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-border py-3 text-sm">
-                    <dt className="font-semibold text-muted-foreground">{k}</dt>
-                    <dd className="text-right font-bold text-foreground">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <section className="px-5 py-2 card-soft sm:px-6" aria-label="Detalhes do produto">
+                <dl>
+                  {specs.map(([k, v], i) => (
+                    <div
+                      key={k}
+                      className={`flex justify-between gap-4 py-3 text-sm ${i > 0 ? "border-t border-border" : ""}`}
+                    >
+                      <dt className="font-semibold text-muted-foreground">{k}</dt>
+                      <dd className="text-right font-bold text-foreground">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
             )}
           </div>
         </div>
+
+        {related.length > 0 && (
+          <section className="pb-10 pt-10 sm:pt-14" aria-labelledby="relacionados">
+            <h2 id="relacionados" className="text-[21px] font-extrabold tracking-tight text-foreground sm:text-[26px]">
+              Você também pode gostar
+            </h2>
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4">
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Celular: preço e botão presos no pé da tela */}

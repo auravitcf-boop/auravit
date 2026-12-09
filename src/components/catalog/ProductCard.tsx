@@ -10,16 +10,9 @@ import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations, useShowLowStock } from "@/hooks/useDb";
 import { useCart } from "@/hooks/useCart";
+import { regularListPrice } from "@/utils/catalog-sort";
 
-/** Valor "De": preço normal quando há promoção, senão o preço de lista. */
-export function regularListPrice(product: Product, variant: "unit" | "box") {
-  if (variant === "unit") {
-    return effectivePrice(product.ampoulePrice, product.ampoulePromoPrice) < (product.ampoulePrice ?? 0)
-      ? product.ampoulePrice
-      : product.ampouleListPrice;
-  }
-  return effectivePrice(product.price, product.promoPrice) < product.price ? product.price : product.listPrice;
-}
+export { regularListPrice };
 
 function ProductCardComponent({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
@@ -47,6 +40,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const variantUnavailable = (variant === "unit" && !withAmpoule) || variantSoldOut;
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant, showLow);
+  const soldOut = !product.available || variantUnavailable;
   const [added, setAdded] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const add = (e: React.MouseEvent) => {
@@ -101,7 +95,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
   return (
     <article className="group relative flex flex-col overflow-hidden card-soft">
-      {off > 0 && !variantUnavailable && (
+      {off > 0 && !soldOut && (
         <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-primary px-2.5 py-1 text-[11.5px] font-extrabold leading-none text-primary-foreground sm:left-3.5 sm:top-3.5">
           -{off}%
         </span>
@@ -118,7 +112,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </button>
 
       <Link to="/produto/$id" params={{ id: product.id }} className="flex flex-col">
-        <span className="block h-[136px] overflow-hidden p-3 photo-soft sm:h-[196px] sm:p-5">
+        <span className="relative block h-[136px] overflow-hidden p-3 photo-soft sm:h-[196px] sm:p-5">
           <img
             src={product.image}
             alt={product.name}
@@ -128,10 +122,17 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
             decoding="async"
             fetchPriority={priority ? "high" : "auto"}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
+            className={`h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] ${
+              soldOut ? "opacity-50 grayscale" : ""
+            }`}
           />
+          {soldOut && (
+            <span className="absolute inset-x-0 bottom-2.5 mx-auto w-fit rounded-full bg-foreground/85 px-3 py-1 text-[11.5px] font-extrabold leading-none text-background">
+              Esgotado
+            </span>
+          )}
         </span>
-        <span className="block px-3 pt-2 sm:px-4">
+        <span className="block px-3 pt-2.5 sm:px-4 sm:pt-3">
           <span className="block min-h-[14px] truncate text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-primary">
             {product.category}
           </span>
@@ -142,7 +143,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </Link>
 
       <div className="flex flex-1 flex-col px-3 pb-3 sm:px-4 sm:pb-4">
-        {withAmpoule ? (
+        {withAmpoule && (
           <div className="mt-2 flex h-9 w-full rounded-full bg-secondary p-[3px] text-[11.5px] font-bold sm:text-[12.5px]">
             <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={pill("box")}>
               Caixa
@@ -151,41 +152,28 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
               Ampola
             </button>
           </div>
-        ) : (
-          <p className="mt-2 flex h-9 items-center text-[12.5px] text-muted-foreground">Caixa</p>
         )}
 
-        <p
-          className={`mb-2 mt-2 flex items-center gap-1.5 text-[12.5px] font-bold ${
-            variantUnavailable || !product.available
-              ? "text-muted-foreground"
-              : hint
-                ? "text-amber-700"
-                : "text-emerald-700"
-          }`}
-        >
-          {!hint && product.available && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-          {!product.available ? "Indisponível" : hint || "Em estoque"}
-        </p>
-
-        <div className="mt-auto">
-          <span className="block min-h-[18px] text-xs tabular-nums text-muted-foreground line-through">
-            {off > 0 && !variantUnavailable ? `De ${brl(listPrice ?? 0)}` : ""}
-          </span>
-          <p className="mb-3 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        <div className="mt-auto pt-3">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="rounded-full bg-primary-soft px-2.5 py-1.5 text-[14.5px] font-extrabold leading-none tabular-nums text-primary sm:px-3 sm:text-[17px]">
               {brl(activePrice)}
             </span>
-            <span className="text-[11px] font-bold text-muted-foreground">no Pix</span>
+            {off > 0 && !variantUnavailable && (
+              <s className="text-xs tabular-nums text-muted-foreground">{brl(listPrice ?? 0)}</s>
+            )}
+          </p>
+          <p className={`mb-2.5 mt-1.5 min-h-[17px] text-[11.5px] font-bold ${hint && !soldOut ? "text-amber-700" : "text-muted-foreground"}`}>
+            {soldOut ? "Indisponível no momento" : hint || "no Pix"}
           </p>
           <button
             onClick={add}
-            disabled={!product.available || variantUnavailable}
+            disabled={soldOut}
             className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-1 text-[13px] font-extrabold text-primary-foreground transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-sm ${
               added ? "bg-emerald-700 hover:bg-emerald-700" : "bg-primary hover:bg-primary/90"
             }`}
           >
-            {variantSoldOut ? (
+            {soldOut ? (
               "Esgotado"
             ) : added ? (
               <>

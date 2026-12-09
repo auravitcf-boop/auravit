@@ -49,7 +49,7 @@ function NotFoundComponent() {
         <p className="mb-5 mt-2 text-sm text-muted-foreground">Confira o endereço ou volte para a loja.</p>
         <Link
           to="/"
-          className="inline-flex h-[46px] items-center justify-center rounded-[10px] bg-primary px-5 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
+          className="inline-flex h-[46px] items-center justify-center rounded-full bg-primary px-6 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
         >
           Voltar à loja
         </Link>

@@ -57,7 +57,7 @@ export function SecureHeader({ label, linkHome = true }: { label: string; linkHo
   const logo = <Logo size={40} tagline={false} className="text-lg [&>div]:text-white" />;
   const [first, ...rest] = label.split(" ");
   return (
-    <header className="bg-primary text-primary-foreground">
+    <header className="bg-hero-top text-primary-foreground">
       <div className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-4 sm:h-[70px] sm:px-6">
         {linkHome ? (
           <Link to="/" aria-label="Auravit — loja">
@@ -97,9 +97,13 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setItem(null), 4000);
     };
+    // O carrinho aberto já mostra o item: o aviso não fica por baixo dele.
+    const hide = () => setItem(null);
     window.addEventListener("auravit:added", on);
+    window.addEventListener("auravit:cart-opened", hide);
     return () => {
       window.removeEventListener("auravit:added", on);
+      window.removeEventListener("auravit:cart-opened", hide);
       clearTimeout(timer.current);
     };
   }, []);
