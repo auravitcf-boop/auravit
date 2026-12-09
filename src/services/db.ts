@@ -613,6 +613,8 @@ export type OrderInput = {
   couponCode?: string | null;
   /** Pedido por link: libera "Pagar na entrega" para o cliente. */
   allowPayOnDelivery?: boolean;
+  /** Novo pedido do admin que o cliente já pagou: nasce como pago. */
+  paid?: boolean;
 };
 
 export async function createOrder(input: OrderInput): Promise<Order> {
@@ -693,6 +695,15 @@ export async function createOrder(input: OrderInput): Promise<Order> {
       .update({ allow_pay_on_delivery: true })
       .eq("id", orderId);
     if (eLib) throw eLib;
+  }
+  if (input.paid) {
+    // Já pago: grava pago com o total que o banco calculou (o cupom pode mudar o valor).
+    const { data: t } = await (supabase as any).from("orders").select("total").eq("id", orderId).maybeSingle();
+    const { error: ePago } = await (supabase as any)
+      .from("orders")
+      .update({ payment_received: true, paid_amount: t?.total ?? total, paid_at: new Date().toISOString() })
+      .eq("id", orderId);
+    if (ePago) throw ePago;
   }
 
   // Relê o pedido criado para obter campos gerados pelo banco (ex.: secure_token).
