@@ -3,6 +3,11 @@
 ## Objetivo
 Dar acabamento profissional às telas que o cliente vê: página inicial e catálogo, carrinho, login/cadastro e Minha conta. Fundo claro, azul Auravit e fonte atual continuam. Painel administrativo, checkout, link do pedido e rotas não mudam.
 
+## Prioridades (o que você apontou)
+1. **Confiança** — o site precisa mostrar quem é a Auravit e por que comprar com segurança.
+2. **Fotos e textos** — produtos mais atraentes e descrições mais claras.
+3. **Navegação** — achar produto, carrinho e concluir a compra sem esforço.
+
 ## Etapa 1 · Novas opções em imagem (antes de qualquer mudança)
 Criar 3 novas prévias em tema claro, diferentes das três anteriores, cada uma mostrando computador e celular:
 - Página inicial com catálogo
@@ -22,6 +27,26 @@ Feitas com as fotos reais dos produtos e a logo da Auravit. Nada é aplicado ao 
 - Página do produto no mesmo padrão: foto maior, preço, escolha caixa/ampola e informações organizadas.
 - Carrinho: itens, quantidades e total com hierarquia clara e botão de finalizar em destaque.
 - Rodapé completo: contato, WhatsApp, links úteis (rastreio, conta), formas de pagamento e entrega.
+
+### Confiança
+- Faixa de garantias logo abaixo do banner e repetida no carrinho: produto lacrado, Pix seguro, entrega com rastreio, atendimento próprio.
+- Seção "Como funciona" em 3 passos: escolha, pagamento, entrega.
+- Seção "Sobre a Auravit" e perguntas frequentes (entrega, pagamento, prazos).
+- Botão de WhatsApp sempre visível para dúvidas.
+- Depoimentos só entram com textos reais de clientes; não invento depoimentos.
+
+### Fotos e textos
+- Fotos dos produtos em moldura padronizada (mesmo fundo, mesmo tamanho e enquadramento), para o catálogo ficar uniforme mesmo com fotos de origens diferentes.
+- Descrição do produto organizada em tópicos curtos: o que é, apresentação (caixa/ampola), conservação e entrega.
+- Textos do banner, botões e avisos revisados para um tom único e direto.
+- Produtos com foto ruim ou sem descrição serão listados para você enviar material melhor.
+
+### Navegação
+- Busca em destaque no topo, também no celular.
+- Categorias fixas ao rolar, para trocar sem voltar ao início.
+- Carrinho sempre acessível, com quantidade e total visíveis; no celular, barra fixa "Ver carrinho · total" quando houver itens.
+- Caminho da compra indicado no carrinho: Carrinho → Dados → Confirmação.
+- Links de Rastreio e Minha conta visíveis no topo e no rodapé.
 
 ### Login e cadastro
 - Tela no mesmo visual da loja, com título "Que bom te ver!" mantido.
@@ -53,6 +78,11 @@ Feitas com as fotos reais dos produtos e a logo da Auravit. Nada é aplicado ao 
 - Somente apresentação: hooks, consultas, RPCs e validações permanecem iguais; sem migrações.
 - Imagens do banner com dimensões fixas e carregamento prioritário; fotos do catálogo com lazy loading.
 
+## O que preciso de você
+- Texto curto sobre a Auravit (ou aprovo um rascunho com você).
+- Depoimentos reais, se quiser essa seção.
+- Fotos melhores dos produtos que eu apontar.
+
 ## Ideias opcionais
-- Depoimentos de clientes na página inicial (precisa de textos reais).
-- Seção "Sobre a Auravit" e perguntas frequentes.
+- Selos de "mais vendido" e "novidade" nos produtos.
+- Página própria de perguntas frequentes.
