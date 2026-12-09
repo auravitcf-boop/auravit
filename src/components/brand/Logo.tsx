@@ -284,7 +284,7 @@ export const TRUST_POINTS = [
   { icon: MapPin, title: "Entrega com rastreio", text: "Acompanhe pelo site" },
 ] as const;
 
-const HELP_LINK = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Olá! Vim pelo site e gostaria de atendimento.")}`;
+export const HELP_LINK = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Olá! Vim pelo site e gostaria de atendimento.")}`;
 
 /** Botão flutuante de atendimento no WhatsApp, sempre visível nas páginas da loja. */
 export function WhatsAppHelp({ raised = false }: { raised?: boolean }) {

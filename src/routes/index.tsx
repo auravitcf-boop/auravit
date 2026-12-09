@@ -13,7 +13,7 @@
  * Não misture os dois temas. O preto, grafite e superfícies escuras NÃO devem aparecer nas páginas públicas.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
+import { HELP_LINK, SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
 import { TrustPills } from "@/components/catalog/TrustPills";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
@@ -22,7 +22,17 @@ import perfumesPhoto from "@/assets/banner-perfumes-premium.webp.asset.json";
 import perfumesMobilePhoto from "@/assets/banner-perfumes-mobile.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
-import { ChevronDown, Package, Search, ShoppingBag } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  MessageCircle,
+  Package,
+  QrCode,
+  Search,
+  ShoppingBag,
+  Truck,
+} from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useProducts } from "@/hooks/useDb";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
@@ -97,6 +107,8 @@ const STEPS = [
   ["Pague", "Pix com QR Code ou copia e cola."],
   ["Receba", "Por transportadora, com frete calculado pelo CEP e rastreio."],
 ] as const;
+
+const STEP_ICONS = [Search, QrCode, Truck] as const;
 
 const FAQ = [
   [
@@ -394,42 +406,91 @@ function Index() {
           </div>
         </section>
 
-        {/* Como funciona */}
-        <section className="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 sm:pt-14" aria-labelledby="como-funciona">
-          <h2 id="como-funciona" className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">
-            Como funciona
-          </h2>
-          <ol className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-[18px]">
-            {STEPS.map(([title, text], i) => (
-              <li key={title} className="flex items-start gap-3.5 p-4 card-soft sm:block sm:p-6">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-[15px] font-extrabold text-primary-foreground">
-                  {i + 1}
-                </span>
-                <span className="block sm:mt-4">
-                  <span className="block text-[16px] font-extrabold text-foreground sm:text-[18px]">{title}</span>
-                  <span className="mt-1 block text-[13.5px] leading-relaxed text-muted-foreground">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+        {/* Como funciona: um único percurso visual, sem cartões soltos. */}
+        <section className="mx-auto max-w-[1200px] px-4 pt-12 sm:px-6 sm:pt-16" aria-labelledby="como-funciona">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary">Simples do início ao fim</p>
+              <h2 id="como-funciona" className="text-[25px] font-extrabold tracking-tight text-foreground sm:text-[30px]">
+                Como funciona
+              </h2>
+            </div>
+            <p className="max-w-[360px] text-sm leading-relaxed text-muted-foreground sm:text-right">
+              Do catálogo à entrega, você acompanha tudo por aqui.
+            </p>
+          </div>
+
+          <div className="mt-5 overflow-hidden rounded-[26px] border border-primary/10 bg-card shadow-[var(--shadow-soft)]">
+            <ol className="grid sm:grid-cols-3">
+              {STEPS.map(([title, text], i) => {
+                const Icon = STEP_ICONS[i];
+                return (
+                  <li key={title} className="relative p-5 sm:p-7 sm:[&+li]:border-l sm:[&+li]:border-primary/10">
+                    <div className="flex items-center justify-between">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary">
+                        {Icon ? <Icon className="h-[22px] w-[22px]" strokeWidth={1.9} /> : null}
+                      </span>
+                      <span className="font-display text-sm font-extrabold tabular-nums tracking-widest text-primary/45">
+                        0{i + 1}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-[18px] font-extrabold tracking-tight text-foreground">{title}</h3>
+                    <p className="mt-1.5 max-w-[290px] text-sm leading-relaxed text-muted-foreground">{text}</p>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="flex items-start gap-2.5 border-t border-primary/10 bg-primary-soft/45 px-5 py-3.5 text-[13px] font-semibold leading-relaxed text-foreground sm:items-center sm:px-7">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary sm:mt-0" strokeWidth={2.5} />
+              Pedido confirmado pela nossa equipe antes de seguir para a transportadora.
+            </p>
+          </div>
         </section>
 
-        {/* Dúvidas frequentes */}
+        {/* Dúvidas frequentes: apresentação e respostas em uma única área. */}
         <section
           id="duvidas"
-          className="mx-auto max-w-[1200px] scroll-mt-[70px] px-4 pt-10 sm:scroll-mt-[84px] sm:px-6 sm:pt-14"
+          className="mx-auto max-w-[1200px] scroll-mt-[70px] px-4 pt-12 sm:scroll-mt-[84px] sm:px-6 sm:pt-16"
+          aria-labelledby="duvidas-titulo"
         >
-          <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Dúvidas frequentes</h2>
-          <div className="mt-4 grid items-start gap-2.5 sm:grid-cols-2 sm:gap-3.5">
-            {FAQ.map(([question, answer]) => (
-              <details key={question} className="group rounded-[18px] bg-card px-5 py-1 shadow-[var(--shadow-soft)]">
-                <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-bold text-foreground [&::-webkit-details-marker]:hidden">
-                  {question}
-                  <ChevronDown className="h-[18px] w-[18px] shrink-0 text-primary transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="pb-4 text-sm leading-relaxed text-muted-foreground">{answer}</p>
-              </details>
-            ))}
+          <div className="overflow-hidden rounded-[26px] border border-primary/10 bg-card shadow-[var(--shadow-soft)] lg:grid lg:grid-cols-[0.76fr_1.24fr]">
+            <div className="relative overflow-hidden p-6 hero-blue sm:p-8">
+              <div className="relative z-10">
+                <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary-foreground/70">
+                  Antes de fechar seu pedido
+                </p>
+                <h2 id="duvidas-titulo" className="max-w-[280px] text-[27px] font-extrabold leading-[1.12] tracking-tight sm:text-[32px]">
+                  Dúvidas frequentes
+                </h2>
+                <p className="mt-4 max-w-[310px] text-sm leading-relaxed text-primary-foreground/80">
+                  Reunimos as principais respostas sobre pagamento, envio e acompanhamento.
+                </p>
+                <a
+                  href={HELP_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-5 text-sm font-extrabold text-primary transition-transform hover:-translate-y-0.5"
+                >
+                  <MessageCircle className="h-[18px] w-[18px]" />
+                  Falar com a Auravit
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+
+            <div className="divide-y divide-border/70 px-5 sm:px-7">
+              {FAQ.map(([question, answer]) => (
+                <details key={question} className="group">
+                  <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                    <span>{question}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition-colors group-open:bg-primary group-open:text-primary-foreground">
+                      <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+                    </span>
+                  </summary>
+                  <p className="max-w-[600px] pb-5 pr-10 text-sm leading-relaxed text-muted-foreground">{answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       </main>
