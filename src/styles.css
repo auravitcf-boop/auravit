@@ -596,3 +596,131 @@
   border-radius: 1.5rem;
   box-shadow: var(--shadow-soft);
 }
+
+/* ===== Tela de entrar / criar conta: entradas em cascata e acompanhamento animado ===== */
+@keyframes acct-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  60% {
+    scale: 1.15;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes acct-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+@keyframes acct-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(14px) rotate(4deg);
+  }
+}
+@keyframes acct-truck {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+@keyframes acct-track-fill {
+  0%,
+  6% {
+    width: 0;
+    opacity: 1;
+  }
+  66%,
+  92% {
+    width: 100%;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+@keyframes acct-dot-0 {
+  0%,
+  5% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+  8%, 92% { background: var(--primary-foreground); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary-foreground) 28%, transparent), 0 0 14px var(--primary-foreground); }
+  100% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+}
+@keyframes acct-dot-1 {
+  0%,
+  24% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+  28%, 92% { background: var(--primary-foreground); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary-foreground) 28%, transparent), 0 0 14px var(--primary-foreground); }
+  100% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+}
+@keyframes acct-dot-2 {
+  0%,
+  44% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+  48%, 92% { background: var(--primary-foreground); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary-foreground) 28%, transparent), 0 0 14px var(--primary-foreground); }
+  100% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+}
+@keyframes acct-dot-3 {
+  0%,
+  64% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+  68%, 92% { background: var(--primary-foreground); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary-foreground) 28%, transparent), 0 0 14px var(--primary-foreground); }
+  100% { background: color-mix(in oklab, var(--primary-foreground) 35%, transparent); box-shadow: none; }
+}
+.acct-in {
+  animation: auth-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+.acct-pop {
+  animation: acct-pop 0.35s ease-out both;
+}
+.acct-shake {
+  animation: acct-shake 0.4s ease-in-out both;
+}
+.acct-float {
+  animation: acct-float 9s ease-in-out infinite;
+}
+.acct-truck {
+  animation: acct-truck 1.6s ease-in-out infinite;
+}
+.acct-track-fill {
+  animation: acct-track-fill 7s linear infinite;
+}
+/* Sem animação (movimento reduzido), o exemplo fica parado em "A caminho". */
+.acct-dot {
+  background: var(--primary-foreground);
+}
+.acct-step-3 .acct-dot {
+  background: color-mix(in oklab, var(--primary-foreground) 35%, transparent);
+}
+.acct-step-0 .acct-dot { animation: acct-dot-0 7s linear infinite; }
+.acct-step-1 .acct-dot { animation: acct-dot-1 7s linear infinite; }
+.acct-step-2 .acct-dot { animation: acct-dot-2 7s linear infinite; }
+.acct-step-3 .acct-dot { animation: acct-dot-3 7s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .acct-in,
+  .acct-pop,
+  .acct-shake,
+  .acct-float,
+  .acct-truck,
+  .acct-track-fill,
+  .acct-dot {
+    animation: none !important;
+  }
+}
