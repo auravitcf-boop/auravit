@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Activity,
+  ArrowRight,
   Check,
   Search,
   ShieldCheck,
@@ -10,7 +11,9 @@ import {
   ShoppingBag,
   Truck,
   UserRound,
+  X,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { STORE_WHATSAPP } from "@/config/store";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -87,7 +90,7 @@ export function announceCartAdd(detail: CartAdded) {
   window.dispatchEvent(new CustomEvent<CartAdded>("auravit:added", { detail }));
 }
 
-/** Janelinha embaixo do carrinho: produto + "Continuar" e "Ver carrinho". Fecha sozinha em 4 s. */
+/** Mini sacola: produto, fechar e ação única para abrir o carrinho. Fecha sozinha em 4 s. */
 function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
   const [item, setItem] = useState<CartAdded | null>(null);
   // O topo rola com a página: longe dele, o aviso se prende ao canto da tela para continuar visível.
@@ -115,42 +118,44 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
     <div
       role="status"
       aria-live="polite"
-      className={`${floating ? "fixed right-4 top-3 sm:right-6" : "absolute right-0 top-full mt-2"} z-50 w-[270px] rounded-[14px] border border-border bg-card p-3 shadow-[0_12px_30px_rgba(15,39,64,0.18)] animate-in fade-in slide-in-from-top-1 duration-200`}
+      className={`${floating ? "fixed right-3 top-3 sm:right-6" : "absolute right-0 top-full mt-2"} z-50 w-[354px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[20px] border border-border bg-card text-foreground shadow-[var(--shadow-float)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none`}
     >
-      <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-emerald-700">
-        <Check className="h-4 w-4" strokeWidth={3} /> Adicionado ao carrinho
-      </p>
-      <div className="my-2.5 flex items-center gap-2.5">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 p-[18px]">
+        <div className="flex min-w-0 items-center gap-3">
         {item.image ? (
-          <img src={item.image} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-background object-contain p-0.5" />
+          <img src={item.image} alt="" width={48} height={58} className="h-[58px] w-12 shrink-0 object-contain" />
         ) : null}
-        <div className="min-w-0">
-          <b className="block truncate text-[13px] text-foreground">{item.name}</b>
-          <span className="text-xs text-muted-foreground">
+        <div className="min-w-0 flex-1">
+          <b className="block break-words text-[14px] leading-normal text-foreground">{item.name}</b>
+          <span className="mt-1 block text-xs leading-normal text-muted-foreground">
             {item.variant ? `${item.variant} · ` : ""}
-            {item.price}
+            Adicionado ao carrinho
           </span>
         </div>
-      </div>
-      <div className="flex gap-2">
-        <button
+        </div>
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Fechar aviso"
+          title="Fechar aviso"
           onClick={() => setItem(null)}
-          className="h-9 flex-1 rounded-[9px] border border-border bg-card text-[12.5px] font-extrabold text-foreground transition hover:bg-muted"
+          className="h-6 w-6 shrink-0 text-muted-foreground shadow-none"
         >
-          Continuar
-        </button>
-        <button
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+        <Button
           type="button"
           onClick={() => {
             setItem(null);
             onOpenCart();
           }}
-          className="h-9 flex-1 rounded-[9px] bg-primary text-[12.5px] font-extrabold text-primary-foreground transition hover:bg-primary/90"
+          className="h-12 w-full justify-between rounded-none px-[18px] text-[13px] font-bold shadow-none"
         >
           Ver carrinho
-        </button>
-      </div>
+          <ArrowRight className="h-[18px] w-[18px]" />
+        </Button>
     </div>
   );
 }
