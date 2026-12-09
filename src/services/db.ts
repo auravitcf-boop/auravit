@@ -281,6 +281,13 @@ export async function listProducts(publicOnly = false): Promise<Product[]> {
   return (data ?? []).map(mapProduct);
 }
 
+/** Ids dos produtos da loja, do mais vendido para o menos vendido (sem quantidades). */
+export async function listBestSellerIds(): Promise<string[]> {
+  const { data, error } = await supabase.rpc("get_best_seller_ids");
+  if (error) throw error;
+  return data ?? [];
+}
+
 /** Um produto do catálogo público, sem carregar a lista inteira. */
 export async function getPublicProduct(id: string): Promise<Product | null> {
   const { data, error } = await (supabase as any)

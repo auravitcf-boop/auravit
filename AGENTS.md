@@ -35,3 +35,4 @@
 - Timed carousels on the store home (hero banners, trust pills) share `useAutoAdvance`, where picking an item or touching stops the timer and reduced-motion visitors never get autoplay, so every rotating block stays stoppable.
 - Customer-facing variation labels come from `variantLabel` in `src/types`, which returns nothing for products without an ampoule variant, so non-medicine items never show "Caixa".
 - Catalog category and sort live in the home URL search (`cat`, `ordem`), chips derive from `products.category`, and ordering logic stays in `src/utils/catalog-sort.ts`, so filters are shareable and testable outside the route file.
+- "Mais vendidos" sorting reads the public `get_best_seller_ids` RPC, which returns only an ordered id list, so visitors never see sales quantities or order data.

@@ -37,7 +37,7 @@ import {
   Truck,
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
-import { useProducts } from "@/hooks/useDb";
+import { useBestSellerIds, useProducts } from "@/hooks/useDb";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
@@ -94,6 +94,7 @@ const SORTS = [
   ["", "Destaques"],
   ["menor-preco", "Menor preço"],
   ["maior-desconto", "Maior desconto"],
+  ["mais-vendidos", "Mais vendidos"],
 ] as const;
 
 /** Ícone da pílula de categoria: perfumes ganham brilho; o resto, a caixa. */
@@ -185,6 +186,7 @@ function Index() {
   const navigate = Route.useNavigate();
   const group = search.cat ?? "";
   const sort = SORTS.some(([v]) => v === search.ordem) ? (search.ordem ?? "") : "";
+  const { data: bestSellerIds } = useBestSellerIds(sort === "mais-vendidos");
   const setGroup = (g: string) =>
     navigate({
       to: ".",
@@ -222,8 +224,8 @@ function Index() {
       const text = plain(`${p.name} ${p.category} ${p.subcategory} ${p.brand}`);
       return words.every((w) => text.includes(w));
     });
-    return sortCatalog(list, sort);
-  }, [onSale, q, activeGroup, sort]);
+    return sortCatalog(list, sort, bestSellerIds);
+  }, [onSale, q, activeGroup, sort, bestSellerIds]);
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);

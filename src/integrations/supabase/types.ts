@@ -1823,6 +1823,10 @@ export type Database = {
         Returns: string
       }
       format_person_name: { Args: { _n: string }; Returns: string }
+      get_best_seller_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       get_carrier_fee: { Args: Record<PropertyKey, never>; Returns: number }
       get_order_by_token: { Args: { _token: string }; Returns: Json }
       get_order_history: { Args: { _order_id: string }; Returns: Json }

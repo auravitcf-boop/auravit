@@ -26,8 +26,22 @@ export const bestDiscount = (p: Product) => {
   );
 };
 
-/** Ordena a vitrine: "" mantém a ordem de destaque; os demais reordenam uma cópia. */
-export function sortCatalog<T extends Product>(list: T[], sort: string): T[] {
+/**
+ * Ordena a vitrine: "" mantém a ordem de destaque; os demais reordenam uma cópia.
+ * `bestSellerIds` traz os produtos do mais vendido para o menos vendido; quem nunca
+ * vendeu fica no fim, na ordem de destaque.
+ */
+export function sortCatalog<T extends Product>(list: T[], sort: string, bestSellerIds: string[] = []): T[] {
+  if (sort === "mais-vendidos") {
+    const rank = (p: T) => {
+      const i = bestSellerIds.indexOf(p.id);
+      return i < 0 ? Number.POSITIVE_INFINITY : i;
+    };
+    return list
+      .map((p, i) => [p, rank(p), i] as const)
+      .sort((x, y) => (x[1] === y[1] ? x[2] - y[2] : x[1] - y[1]))
+      .map(([p]) => p);
+  }
   if (sort === "menor-preco") return [...list].sort((a, b) => lowestPrice(a) - lowestPrice(b));
   if (sort === "maior-desconto") return [...list].sort((a, b) => bestDiscount(b) - bestDiscount(a));
   return list;

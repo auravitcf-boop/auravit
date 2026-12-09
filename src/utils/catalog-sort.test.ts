@@ -42,4 +42,8 @@ describe("ordenação do catálogo", () => {
   it("Maior desconto coloca primeiro quem tem o maior percentual de desconto", () => {
     expect(ids(sortCatalog([a, b, c], "maior-desconto"))).toEqual(["c", "a", "b"]);
   });
+
+  it("Mais vendidos segue o ranking de vendas e deixa quem nunca vendeu no fim", () => {
+    expect(ids(sortCatalog([a, b, c], "mais-vendidos", ["c", "a"]))).toEqual(["c", "a", "b"]);
+  });
 });

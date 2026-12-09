@@ -49,7 +49,7 @@ import {
 } from "@/services/db";
 import type { Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
-import { adjustStock, listStockMoves } from "@/services/db";
+import { adjustStock, listBestSellerIds, listStockMoves } from "@/services/db";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
@@ -61,6 +61,17 @@ export function useProducts(publicOnly = false) {
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
+  });
+}
+
+/** Ranking de vendas do catálogo; só é buscado quando a ordenação "Mais vendidos" está ativa. */
+export function useBestSellerIds(enabled: boolean) {
+  return useQuery({
+    queryKey: ["products", "best-sellers"],
+    queryFn: listBestSellerIds,
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
   });
 }
 

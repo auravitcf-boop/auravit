@@ -260,6 +260,13 @@
       "when": 1795820797922,
       "tag": "0036_stock_reserved_until_delete_link_stays_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796853693358,
+      "tag": "0037_best_seller_ranking",
+      "breakpoints": true
     }
   ]
 }
