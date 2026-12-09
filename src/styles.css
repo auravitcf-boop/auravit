@@ -624,10 +624,13 @@
   }
   @media (width >= 48rem) {
     & .hero-photo-mask {
-      position: static;
+      position: absolute;
+      right: 0;
+      width: auto;
+      max-width: 100%;
       height: 100%;
-      object-position: center;
-      mask-image: none;
+      object-position: right center;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 38%) !important;
     }
     & .hero-photo-shade {
       background: linear-gradient(90deg, var(--hero-perfumes-depth) 0%, color-mix(in oklab, var(--hero-perfumes-depth) 65%, transparent) 30%, transparent 65%);
