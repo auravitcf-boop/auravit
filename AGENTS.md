@@ -36,3 +36,4 @@
 - Customer-facing variation labels come from `variantLabel` in `src/types`, which returns nothing for products without an ampoule variant, so non-medicine items never show "Caixa".
 - Catalog category and sort live in the home URL search (`cat`, `ordem`), chips derive from `products.category`, and ordering logic stays in `src/utils/catalog-sort.ts`, so filters are shareable and testable outside the route file.
 - "Mais vendidos" sorting reads the public `get_best_seller_ids` RPC, which returns only an ordered id list, so visitors never see sales quantities or order data.
+- "Como funciona" lives in `src/components/catalog/HowItWorks.tsx` with its own timer (runs only while the section is on screen, stops on pick or the pause button, never starts under reduced motion), so the home route stays free of step state.

@@ -14,6 +14,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { HELP_LINK, SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
+import { HowItWorks } from "@/components/catalog/HowItWorks";
 import { TrustPills } from "@/components/catalog/TrustPills";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
@@ -24,17 +25,14 @@ import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
-  Check,
   ChevronDown,
   LayoutGrid,
   MessageCircle,
   Package,
   Sparkles,
   Tag,
-  QrCode,
   Search,
   ShoppingBag,
-  Truck,
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useBestSellerIds, useProducts } from "@/hooks/useDb";
@@ -125,14 +123,6 @@ const SLIDES = [
     mobilePhoto: perfumesMobilePhoto.url,
   },
 ] as const;
-
-const STEPS = [
-  ["Escolha", "Encontre o produto no catálogo e adicione ao carrinho."],
-  ["Pague", "Pix com QR Code ou copia e cola."],
-  ["Receba", "Por transportadora, com frete calculado pelo CEP e rastreio."],
-] as const;
-
-const STEP_ICONS = [Search, QrCode, Truck] as const;
 
 const FAQ = [
   [
@@ -501,46 +491,7 @@ function Index() {
           </div>
         </section>
 
-        {/* Como funciona: um único percurso visual, sem cartões soltos. */}
-        <section className="mx-auto max-w-[1200px] px-4 pt-12 sm:px-6 sm:pt-16" aria-labelledby="como-funciona">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-primary">Simples do início ao fim</p>
-              <h2 id="como-funciona" className="text-[25px] font-extrabold tracking-tight text-foreground sm:text-[30px]">
-                Como funciona
-              </h2>
-            </div>
-            <p className="max-w-[360px] text-sm leading-relaxed text-muted-foreground sm:text-right">
-              Do catálogo à entrega, você acompanha tudo por aqui.
-            </p>
-          </div>
-
-          <div className="mt-5 overflow-hidden rounded-[26px] border border-primary/10 bg-card shadow-[var(--shadow-soft)]">
-            <ol className="grid sm:grid-cols-3">
-              {STEPS.map(([title, text], i) => {
-                const Icon = STEP_ICONS[i];
-                return (
-                  <li key={title} className="relative p-5 sm:p-7 sm:[&+li]:border-l sm:[&+li]:border-primary/10">
-                    <div className="flex items-center justify-between">
-                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-                        {Icon ? <Icon className="h-[22px] w-[22px]" strokeWidth={1.9} /> : null}
-                      </span>
-                      <span className="font-display text-sm font-extrabold tabular-nums tracking-widest text-primary/45">
-                        0{i + 1}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 text-[18px] font-extrabold tracking-tight text-foreground">{title}</h3>
-                    <p className="mt-1.5 max-w-[290px] text-sm leading-relaxed text-muted-foreground">{text}</p>
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="flex items-start gap-2.5 border-t border-primary/10 bg-primary-soft/45 px-5 py-3.5 text-[13px] font-semibold leading-relaxed text-foreground sm:items-center sm:px-7">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary sm:mt-0" strokeWidth={2.5} />
-              Pedido confirmado pela nossa equipe antes de seguir para a transportadora.
-            </p>
-          </div>
-        </section>
+        <HowItWorks />
 
         {/* Dúvidas frequentes: apresentação e respostas em uma única área. */}
         <section
