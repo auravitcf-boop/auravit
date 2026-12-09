@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Heart, Plus } from "lucide-react";
+import { Check, Heart, ShoppingCart } from "lucide-react";
 import { memo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -88,23 +88,23 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     else addFav.mutate(product.id);
   };
 
-  const pill = (v: "unit" | "box") =>
-    `flex-1 rounded-full px-1.5 transition ${
-      variant === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+  const tab = (v: "unit" | "box") =>
+    `-mb-px border-b-2 pb-2 pt-1 transition-colors ${
+      variant === v ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden card-soft">
+    <article className="group relative flex flex-col">
       {off > 0 && !soldOut && (
-        <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-primary px-2.5 py-1 text-[11.5px] font-extrabold leading-none text-primary-foreground sm:left-3.5 sm:top-3.5">
-          -{off}%
+        <span className="absolute left-2.5 top-2.5 z-10 rounded-full border border-primary/20 bg-card px-2.5 py-1.5 text-[11px] font-extrabold leading-none text-primary sm:left-3.5 sm:top-3.5">
+          −{off}%
         </span>
       )}
       <button
         onClick={toggleFav}
         aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={isFav}
-        className={`absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/90 transition hover:bg-card sm:right-3.5 sm:top-3.5 ${
+        className={`absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/80 transition hover:bg-card sm:right-3.5 sm:top-3.5 ${
           isFav ? "text-rose-500" : "text-muted-foreground"
         }`}
       >
@@ -112,7 +112,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
       </button>
 
       <Link to="/produto/$id" params={{ id: product.id }} className="flex flex-col">
-        <span className="relative block h-[136px] overflow-hidden p-3 photo-soft sm:h-[196px] sm:p-5">
+        <span className="relative block h-[136px] overflow-hidden rounded-[18px] p-3 photo-soft sm:h-[204px] sm:rounded-[22px] sm:p-5">
           <img
             src={product.image}
             alt={product.name}
@@ -122,7 +122,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
             decoding="async"
             fetchPriority={priority ? "high" : "auto"}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className={`h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] ${
+            className={`h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.05] ${
               soldOut ? "opacity-50 grayscale" : ""
             }`}
           />
@@ -132,57 +132,61 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
             </span>
           )}
         </span>
-        <span className="block px-3 pt-2.5 sm:px-4 sm:pt-3">
-          <span className="block min-h-[14px] truncate text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-primary">
+        <span className="block px-1 pt-3 sm:pt-3.5">
+          <span className="block min-h-[13px] truncate text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-primary sm:text-[10.5px]">
             {product.category}
           </span>
-          <h3 className="mt-0.5 line-clamp-2 min-h-[38px] text-sm font-bold leading-[1.35] text-foreground sm:text-[15.5px] sm:leading-[1.3]">
+          <h3 className="mt-1 line-clamp-2 min-h-[38px] text-sm font-extrabold leading-[1.35] tracking-tight text-foreground sm:min-h-[42px] sm:text-base sm:leading-[1.3]">
             {product.name}
           </h3>
         </span>
       </Link>
 
-      <div className="flex flex-1 flex-col px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="flex flex-1 flex-col px-1">
         {withAmpoule && (
-          <div className="mt-2 flex h-9 w-full rounded-full bg-secondary p-[3px] text-[11.5px] font-bold sm:text-[12.5px]">
-            <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={pill("box")}>
+          <div className="mt-1.5 flex gap-4 border-b border-border text-[11.5px] font-bold sm:text-[12.5px]">
+            <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={tab("box")}>
               Caixa
             </button>
-            <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={pill("unit")}>
+            <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={tab("unit")}>
               Ampola
             </button>
           </div>
         )}
 
-        <div className="mt-auto pt-3">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="rounded-full bg-primary-soft px-2.5 py-1.5 text-[14.5px] font-extrabold leading-none tabular-nums text-primary sm:px-3 sm:text-[17px]">
+        <p
+          className={`mt-2.5 flex min-h-[17px] items-center gap-1.5 text-[11px] font-bold ${
+            soldOut ? "text-muted-foreground" : hint ? "text-amber-700" : "text-success"
+          }`}
+        >
+          {!soldOut && !hint && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success" />}
+          {soldOut ? "Indisponível no momento" : hint || "Em estoque"}
+        </p>
+
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+          <p className="min-w-0">
+            <s className="block min-h-[15px] text-[11px] tabular-nums text-muted-foreground">
+              {off > 0 && !variantUnavailable ? `De ${brl(listPrice ?? 0)}` : ""}
+            </s>
+            <span className="text-[16px] font-extrabold leading-tight tracking-tight tabular-nums text-foreground sm:text-[21px]">
               {brl(activePrice)}
-            </span>
-            {off > 0 && !variantUnavailable && (
-              <s className="text-xs tabular-nums text-muted-foreground">{brl(listPrice ?? 0)}</s>
-            )}
-          </p>
-          <p className={`mb-2.5 mt-1.5 min-h-[17px] text-[11.5px] font-bold ${hint && !soldOut ? "text-amber-700" : "text-muted-foreground"}`}>
-            {soldOut ? "Indisponível no momento" : hint || "no Pix"}
+            </span>{" "}
+            <span className="whitespace-nowrap text-[10px] text-muted-foreground sm:text-[11px]">no Pix</span>
           </p>
           <button
             onClick={add}
             disabled={soldOut}
-            className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-1 text-[13px] font-extrabold text-primary-foreground transition disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-sm ${
-              added ? "bg-emerald-700 hover:bg-emerald-700" : "bg-primary hover:bg-primary/90"
+            aria-label={added ? `${product.name} adicionado ao carrinho` : `Adicionar ${product.name} ao carrinho`}
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition duration-200 active:scale-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:h-11 sm:w-11 ${
+              added
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)]"
+                : "bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground"
             }`}
           >
-            {soldOut ? (
-              "Esgotado"
-            ) : added ? (
-              <>
-                <Check className="h-4 w-4" strokeWidth={3} /> Adicionado
-              </>
+            {added ? (
+              <Check key="ok" className="acct-pop h-[18px] w-[18px]" strokeWidth={3} />
             ) : (
-              <>
-                Adicionar <Plus className="h-4 w-4" strokeWidth={2.6} />
-              </>
+              <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={2} />
             )}
           </button>
         </div>
