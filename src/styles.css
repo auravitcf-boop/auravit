@@ -547,7 +547,7 @@
   --hero-tone-boxes: #014176;
   --hero-tone-perfumes: #855329;
   --hero-perfumes-glow: #bc8244;
-  --hero-perfumes-depth: #56351f;
+  --hero-perfumes-depth: #422818;
   --hero-perfumes-gradient: linear-gradient(160deg, var(--hero-perfumes-glow) 0%, var(--hero-tone-perfumes) 52%, var(--hero-perfumes-depth) 100%);
   --primary-soft: #e8f2fb;
   --hero-gradient:
@@ -607,23 +607,30 @@
     background: var(--hero-tone, var(--hero-top));
   }
 }
-/* Só perfumes: prolonga o cenário âmbar e dissolve a área azul da fotografia. */
+/* Só perfumes: foto integral no computador e contraste quente restrito à área do texto. */
 @utility hero-photo-perfumes {
   background: var(--hero-perfumes-gradient);
 
   & .hero-photo-mask {
-    mask-image: linear-gradient(180deg, transparent 49%, #000 59%);
-    mask-composite: add;
+    position: absolute;
+    bottom: 0;
+    height: auto;
+    object-fit: contain;
+    object-position: bottom;
+    mask-image: linear-gradient(180deg, transparent, #000 20%);
   }
   & .hero-photo-shade {
-    background: linear-gradient(180deg, var(--hero-tone-perfumes) 0%, var(--hero-tone-perfumes) 44%, transparent 59%);
+    background: linear-gradient(180deg, var(--hero-perfumes-depth) 0%, color-mix(in oklab, var(--hero-perfumes-depth) 65%, transparent) 38%, transparent 68%);
   }
   @media (width >= 48rem) {
     & .hero-photo-mask {
-      mask-image: linear-gradient(90deg, transparent 32%, #000 65%);
+      position: static;
+      height: 100%;
+      object-position: center;
+      mask-image: none;
     }
     & .hero-photo-shade {
-      background: linear-gradient(90deg, var(--hero-tone-perfumes) 0%, var(--hero-tone-perfumes) 32%, transparent 63%);
+      background: linear-gradient(90deg, var(--hero-perfumes-depth) 0%, color-mix(in oklab, var(--hero-perfumes-depth) 65%, transparent) 30%, transparent 65%);
     }
   }
 }

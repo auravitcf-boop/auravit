@@ -19,8 +19,7 @@ import { TrustPills } from "@/components/catalog/TrustPills";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
 import boxesMobilePhoto from "@/assets/banner-caixas-mobile.webp.asset.json";
-import perfumesPhoto from "@/assets/banner-perfumes-dourados.webp.asset.json";
-import perfumesMobilePhoto from "@/assets/banner-perfumes-dourados-mobile.webp.asset.json";
+import perfumesPhoto from "@/assets/banner-perfumes-contraste.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import {
@@ -124,7 +123,7 @@ const SLIDES = [
     title: "Importação sem fronteiras.",
     text: "Do Paraguai direto para você.",
     photo: perfumesPhoto.url,
-    mobilePhoto: perfumesMobilePhoto.url,
+    mobilePhoto: perfumesPhoto.url,
     tone: "var(--hero-tone-perfumes)",
     warm: true,
   },
@@ -267,7 +266,7 @@ function Index() {
 
       <main className="flex-1">
         {/* O banner começa no topo da página e continua atrás do cabeçalho transparente. */}
-        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
+        <section className={`relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px] ${SLIDES[slide]?.warm ? "md:aspect-video" : ""}`}>
           {SLIDES.map((s, i) =>
             s.photo ? (
               <div
