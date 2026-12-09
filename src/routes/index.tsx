@@ -376,7 +376,7 @@ function Index() {
         <TrustPills />
 
         {/* Catálogo */}
-        <section id="catalogo" className="scroll-mt-[70px] pt-7 sm:scroll-mt-[84px] sm:pt-10">
+        <section id="catalogo" className="scroll-mt-2 pt-7 sm:pt-10">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="flex items-end justify-between gap-3">
               <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Produtos</h2>
@@ -401,7 +401,7 @@ function Index() {
             </div>
           </div>
           {groups.length > 0 && (
-            <div className="sticky top-[62px] z-30 bg-background/95 py-2.5 backdrop-blur-sm sm:top-[76px]">
+            <div className="sticky top-0 z-30 bg-background/95 py-2.5 backdrop-blur-sm">
               <div className="mx-auto flex max-w-[1200px] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
                 {["", ...groups].map((g) => {
                   const Icon = groupIcon(g);
@@ -545,7 +545,7 @@ function Index() {
         {/* Dúvidas frequentes: apresentação e respostas em uma única área. */}
         <section
           id="duvidas"
-          className="mx-auto max-w-[1200px] scroll-mt-[70px] px-4 pt-12 sm:scroll-mt-[84px] sm:px-6 sm:pt-16"
+          className="mx-auto max-w-[1200px] scroll-mt-2 px-4 pt-12 sm:px-6 sm:pt-16"
           aria-labelledby="duvidas-titulo"
         >
           <div className="overflow-hidden rounded-[26px] border border-primary/10 bg-card shadow-[var(--shadow-soft)] lg:grid lg:grid-cols-[0.76fr_1.24fr]">

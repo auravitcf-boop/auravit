@@ -90,9 +90,12 @@ export function announceCartAdd(detail: CartAdded) {
 /** Janelinha embaixo do carrinho: produto + "Continuar" e "Ver carrinho". Fecha sozinha em 4 s. */
 function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
   const [item, setItem] = useState<CartAdded | null>(null);
+  // O topo rola com a página: longe dele, o aviso se prende ao canto da tela para continuar visível.
+  const [floating, setFloating] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     const on = (e: Event) => {
+      setFloating(window.scrollY > 40);
       setItem((e as CustomEvent<CartAdded>).detail);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setItem(null), 4000);
@@ -112,7 +115,7 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
     <div
       role="status"
       aria-live="polite"
-      className="absolute right-0 top-full z-50 mt-2 w-[270px] rounded-[14px] border border-border bg-card p-3 shadow-[0_12px_30px_rgba(15,39,64,0.18)] animate-in fade-in slide-in-from-top-1 duration-200"
+      className={`${floating ? "fixed right-4 top-3 sm:right-6" : "absolute right-0 top-full mt-2"} z-50 w-[270px] rounded-[14px] border border-border bg-card p-3 shadow-[0_12px_30px_rgba(15,39,64,0.18)] animate-in fade-in slide-in-from-top-1 duration-200`}
     >
       <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-emerald-700">
         <Check className="h-4 w-4" strokeWidth={3} /> Adicionado ao carrinho
@@ -152,7 +155,7 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
   );
 }
 
-/** Cabeçalho único do site público: faixa azul fixa com logo, busca, Rastrear, Conta e Carrinho. */
+/** Cabeçalho único do site público: faixa azul no topo da página (rola junto com ela) com logo, busca, Rastrear, Conta e Carrinho. */
 export function SiteHeader({
   cartCount,
   onOpenCart,
@@ -170,22 +173,13 @@ export function SiteHeader({
   onQuery?: (q: string) => void;
   /** A página inicial já mostra a busca grande no banner. */
   hideSearch?: boolean;
-  /** Na página inicial, o banner continua atrás do topo; ao rolar, o azul volta para dar contraste. */
+  /** Na página inicial, o banner continua atrás do topo. O topo nunca acompanha a rolagem. */
   transparent?: boolean;
 }) {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const [typed, setTyped] = useState("");
-  const [scrolled, setScrolled] = useState(false);
   const value = query ?? typed;
-
-  useEffect(() => {
-    if (!transparent) return;
-    const update = () => setScrolled(window.scrollY > 16);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, [transparent]);
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,9 +219,7 @@ export function SiteHeader({
 
   return (
     <header
-      className={`${transparent ? "fixed" : "sticky"} top-0 z-40 w-full text-primary-foreground transition-colors duration-300 ${
-        !transparent || scrolled ? "bg-hero-top" : "bg-transparent"
-      }`}
+      className={`${transparent ? "absolute bg-transparent" : "relative bg-hero-top"} top-0 z-40 w-full text-primary-foreground`}
     >
       <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
         <Link to="/" aria-label="Auravit — início" className="shrink-0">

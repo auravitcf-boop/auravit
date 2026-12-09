@@ -274,7 +274,7 @@ function ProductPage() {
 
       <div className="mx-auto -mt-[72px] max-w-[1200px] px-4 sm:-mt-[92px] sm:px-6">
         <div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
-          <div className="relative flex h-[280px] items-center justify-center p-6 card-float sm:h-[480px] sm:p-10 md:sticky md:top-[96px]">
+          <div className="relative flex h-[280px] items-center justify-center p-6 card-float sm:h-[480px] sm:p-10 md:sticky md:top-6">
             <img
               src={product.image}
               alt={product.name}
