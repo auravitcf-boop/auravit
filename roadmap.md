@@ -14,3 +14,4 @@
 - [x] Garantias em pílulas separadas; no celular, uma por vez com barrinhas
 - [x] Novas fotos de caixas e perfumes, sem cortes, e topo transparente integrado ao banner
 - [x] "Como funciona" e "Dúvidas frequentes" com apresentação mais profissional
+- [x] Busca da página inicial logo abaixo dos ícones no celular

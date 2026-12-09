@@ -190,6 +190,33 @@ function Index() {
   const countOf = (g: string) =>
     g === "" ? onSale.length : onSale.filter((p) => (g === PROMO ? onPromo(p) : p.category === g)).length;
 
+  const searchForm = (className: string) => (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
+      }}
+      className={`items-center gap-2.5 rounded-full bg-card pl-5 pr-1.5 text-foreground ${className}`}
+    >
+      <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Buscar produto"
+        aria-label="Buscar produto"
+        className="min-w-0 flex-1 appearance-none bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button
+        type="submit"
+        className="h-10 shrink-0 rounded-full bg-primary px-4 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90 sm:h-11 sm:px-5"
+      >
+        Buscar
+      </button>
+    </form>
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent />
@@ -221,7 +248,10 @@ function Index() {
               </div>
             ) : null,
           )}
-          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-4 px-4 pt-3 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
+          <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:hidden">
+            {searchForm("flex h-[52px]")}
+          </div>
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-4 px-4 pt-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
             <div className="min-w-0">
               <div className="grid" aria-live="off">
                 {SLIDES.map((s, i) => {
@@ -249,30 +279,7 @@ function Index() {
                   );
                 })}
               </div>
-              <form
-                role="search"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="mt-5 flex h-[52px] max-w-[480px] items-center gap-2.5 rounded-full bg-card pl-5 pr-1.5 text-foreground sm:mt-7 sm:h-[58px]"
-              >
-                <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-                <input
-                  type="search"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Buscar produto"
-                  aria-label="Buscar produto"
-                  className="min-w-0 flex-1 appearance-none bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-                />
-                <button
-                  type="submit"
-                  className="h-10 shrink-0 rounded-full bg-primary px-4 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90 sm:h-11 sm:px-5"
-                >
-                  Buscar
-                </button>
-              </form>
+              {searchForm("mt-5 hidden h-[52px] max-w-[480px] sm:mt-7 sm:flex sm:h-[58px]")}
               <div className="mt-4 flex gap-1.5 sm:mt-5">
                 {SLIDES.map((s, i) => (
                   <button
