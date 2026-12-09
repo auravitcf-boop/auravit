@@ -107,6 +107,7 @@ const SLIDES = [
     text: "Produtos lacrados, Pix seguro e entrega com rastreio — com atendimento próprio do começo ao fim.",
     photo: "",
     mobilePhoto: "",
+    tone: "",
   },
   {
     eyebrow: "Do Paraguai à sua porta",
@@ -114,6 +115,7 @@ const SLIDES = [
     text: "",
     photo: boxesPhoto.url,
     mobilePhoto: boxesMobilePhoto.url,
+    tone: "var(--hero-tone-boxes)",
   },
   {
     eyebrow: "",
@@ -121,6 +123,7 @@ const SLIDES = [
     text: "Do Paraguai direto para você.",
     photo: perfumesPhoto.url,
     mobilePhoto: perfumesMobilePhoto.url,
+    tone: "var(--hero-tone-perfumes)",
   },
 ] as const;
 
@@ -267,7 +270,8 @@ function Index() {
               <div
                 key={s.title}
                 aria-hidden
-                className={`absolute inset-0 -z-10 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0"}`}
+                style={{ "--hero-tone": s.tone } as React.CSSProperties}
+                className={`absolute inset-0 -z-10 transition-opacity duration-700 hero-photo-slide ${i === slide ? "opacity-100" : "opacity-0"}`}
               >
                 <picture className="block size-full">
                   <source media="(max-width: 767px)" srcSet={s.mobilePhoto} />

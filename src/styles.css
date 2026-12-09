@@ -543,6 +543,9 @@
 /* LOJA — "Azul marcante": faixa azul, cartões flutuantes e arredondados (páginas públicas) */
 :root {
   --hero-top: #064f93;
+  /* Azul da borda esquerda de cada foto de banner (medido na imagem). */
+  --hero-tone-boxes: #014176;
+  --hero-tone-perfumes: #023565;
   --primary-soft: #e8f2fb;
   --hero-gradient:
     radial-gradient(55% 70% at 88% 78%, rgba(47, 149, 232, 0.85), transparent 70%),
@@ -565,6 +568,10 @@
   @media (width >= 48rem) {
     mask-image: linear-gradient(90deg, transparent 20%, #000 48%, #000 100%);
   }
+  /* Em telas largas a foto aparece inteira: o fundo do banner assume a cor da própria foto. */
+  @media (width >= 64rem) {
+    mask-image: none;
+  }
 }
 @utility hero-photo-shade {
   background: linear-gradient(
@@ -581,6 +588,20 @@
       color-mix(in oklab, var(--hero-top) 90%, transparent) 36%,
       color-mix(in oklab, var(--hero-top) 8%, transparent) 70%
     );
+  }
+  @media (width >= 64rem) {
+    background: linear-gradient(
+      90deg,
+      var(--hero-tone, var(--hero-top)) 0%,
+      var(--hero-tone, var(--hero-top)) 26%,
+      transparent 50%
+    );
+  }
+}
+/* Fundo do banner com foto: usa o azul da borda da própria foto, para a emenda não aparecer. */
+@utility hero-photo-slide {
+  @media (width >= 64rem) {
+    background: var(--hero-tone, var(--hero-top));
   }
 }
 @utility photo-soft {
