@@ -543,9 +543,12 @@
 /* LOJA — "Azul marcante": faixa azul, cartões flutuantes e arredondados (páginas públicas) */
 :root {
   --hero-top: #064f93;
-  /* Azul da borda esquerda de cada foto de banner (medido na imagem). */
+  /* Tons próprios de cada foto; perfumes usam o cenário quente, não o azul da borda. */
   --hero-tone-boxes: #014176;
-  --hero-tone-perfumes: #023565;
+  --hero-tone-perfumes: #855329;
+  --hero-perfumes-glow: #bc8244;
+  --hero-perfumes-depth: #56351f;
+  --hero-perfumes-gradient: linear-gradient(160deg, var(--hero-perfumes-glow) 0%, var(--hero-tone-perfumes) 52%, var(--hero-perfumes-depth) 100%);
   --primary-soft: #e8f2fb;
   --hero-gradient:
     radial-gradient(55% 70% at 88% 78%, rgba(47, 149, 232, 0.85), transparent 70%),
@@ -602,6 +605,26 @@
 @utility hero-photo-slide {
   @media (width >= 64rem) {
     background: var(--hero-tone, var(--hero-top));
+  }
+}
+/* Só perfumes: prolonga o cenário âmbar e dissolve a área azul da fotografia. */
+@utility hero-photo-perfumes {
+  background: var(--hero-perfumes-gradient);
+
+  & .hero-photo-mask {
+    mask-image: linear-gradient(180deg, transparent 49%, #000 59%);
+    mask-composite: add;
+  }
+  & .hero-photo-shade {
+    background: linear-gradient(180deg, var(--hero-tone-perfumes) 0%, var(--hero-tone-perfumes) 44%, transparent 59%);
+  }
+  @media (width >= 48rem) {
+    & .hero-photo-mask {
+      mask-image: linear-gradient(90deg, transparent 32%, #000 65%);
+    }
+    & .hero-photo-shade {
+      background: linear-gradient(90deg, var(--hero-tone-perfumes) 0%, var(--hero-tone-perfumes) 32%, transparent 63%);
+    }
   }
 }
 @utility photo-soft {

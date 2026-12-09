@@ -108,6 +108,7 @@ const SLIDES = [
     photo: "",
     mobilePhoto: "",
     tone: "",
+    warm: false,
   },
   {
     eyebrow: "Do Paraguai à sua porta",
@@ -116,6 +117,7 @@ const SLIDES = [
     photo: boxesPhoto.url,
     mobilePhoto: boxesMobilePhoto.url,
     tone: "var(--hero-tone-boxes)",
+    warm: false,
   },
   {
     eyebrow: "",
@@ -124,6 +126,7 @@ const SLIDES = [
     photo: perfumesPhoto.url,
     mobilePhoto: perfumesMobilePhoto.url,
     tone: "var(--hero-tone-perfumes)",
+    warm: true,
   },
 ] as const;
 
@@ -271,7 +274,7 @@ function Index() {
                 key={s.title}
                 aria-hidden
                 style={{ "--hero-tone": s.tone } as React.CSSProperties}
-                className={`absolute inset-0 -z-10 transition-opacity duration-700 hero-photo-slide ${i === slide ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-0 -z-10 transition-opacity duration-700 hero-photo-slide ${s.warm ? "hero-photo-perfumes" : ""} ${i === slide ? "opacity-100" : "opacity-0"}`}
               >
                 <picture className="block size-full">
                   <source media="(max-width: 767px)" srcSet={s.mobilePhoto} />
