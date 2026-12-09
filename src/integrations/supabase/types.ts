@@ -37,6 +37,7 @@ export type Database = {
           pix_city: string | null
           pix_key: string | null
           pix_name: string | null
+          show_low_stock: boolean
           updated_at: string | null
           whatsapp_template: string | null
         }
@@ -63,6 +64,7 @@ export type Database = {
           pix_city?: string | null
           pix_key?: string | null
           pix_name?: string | null
+          show_low_stock?: boolean
           updated_at?: string | null
           whatsapp_template?: string | null
         }
@@ -88,6 +90,7 @@ export type Database = {
           pix_city?: string | null
           pix_key?: string | null
           pix_name?: string | null
+          show_low_stock?: boolean
           updated_at?: string | null
           whatsapp_template?: string | null
         }
@@ -1120,6 +1123,7 @@ export type Database = {
           payment_mode: string | null
           payment_received: boolean
           payment_status: string
+          picked_items: string | null
           pickup_point: Json | null
           receipt_url: string | null
           secure_token: string | null
@@ -1176,6 +1180,7 @@ export type Database = {
           payment_mode?: string | null
           payment_received?: boolean
           payment_status?: string
+          picked_items?: string | null
           pickup_point?: Json | null
           receipt_url?: string | null
           secure_token?: string | null
@@ -1231,6 +1236,7 @@ export type Database = {
           payment_mode?: string | null
           payment_received?: boolean
           payment_status?: string
+          picked_items?: string | null
           pickup_point?: Json | null
           receipt_url?: string | null
           secure_token?: string | null
@@ -1267,15 +1273,19 @@ export type Database = {
         Row: {
           amount: number
           braspay_id: string | null
+          cliente_nome: string | null
+          cliente_telefone: string | null
           copy_paste: string | null
           created_at: string
           end_to_end_id: string | null
           expires_at: string | null
           id: string
           idempotency_key: string
-          order_id: string
+          oculto_em: string | null
+          order_id: string | null
           origem: string
           paid_at: string | null
+          short_code: string | null
           status: string
           stop_id: string | null
           updated_at: string
@@ -1284,15 +1294,19 @@ export type Database = {
         Insert: {
           amount: number
           braspay_id?: string | null
+          cliente_nome?: string | null
+          cliente_telefone?: string | null
           copy_paste?: string | null
           created_at?: string
           end_to_end_id?: string | null
           expires_at?: string | null
           id?: string
           idempotency_key?: string
-          order_id: string
+          oculto_em?: string | null
+          order_id?: string | null
           origem: string
           paid_at?: string | null
+          short_code?: string | null
           status?: string
           stop_id?: string | null
           updated_at?: string
@@ -1300,15 +1314,19 @@ export type Database = {
         Update: {
           amount?: number
           braspay_id?: string | null
+          cliente_nome?: string | null
+          cliente_telefone?: string | null
           copy_paste?: string | null
           created_at?: string
           end_to_end_id?: string | null
           expires_at?: string | null
           id?: string
           idempotency_key?: string
-          order_id?: string
+          oculto_em?: string | null
+          order_id?: string | null
           origem?: string
           paid_at?: string | null
+          short_code?: string | null
           status?: string
           stop_id?: string | null
           updated_at?: string
@@ -1842,8 +1860,9 @@ export type Database = {
         Args: { _braspay_id: string; _end_to_end?: string; _paid_at?: string }
         Returns: Json
       }
+      public_app_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       quote_delivery_fee: {
-        Args: { _city: string; _neighborhood: string }
+        Args: { _city: string; _neighborhood: string; _type?: string }
         Returns: Json
       }
       route_link_by_code: { Args: { _code: string }; Returns: Json }
@@ -1953,6 +1972,38 @@ export type Database = {
         Returns: boolean
       }
       wa_ext_api_gerar: { Args: { p_token: string }; Returns: string }
+      wa_ext_automacao_ativar: {
+        Args: { p_ativa: boolean; p_id: number; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_automacao_disparar: {
+        Args: { p_id: number; p_telefone: string; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_automacao_excluir: {
+        Args: { p_id: number; p_token: string }
+        Returns: boolean
+      }
+      wa_ext_automacao_midia: {
+        Args: { p_midia: number; p_token: string }
+        Returns: Json
+      }
+      wa_ext_automacao_ordem: {
+        Args: { p_ids: number[]; p_token: string }
+        Returns: number
+      }
+      wa_ext_automacao_salvar: {
+        Args: {
+          p_ativa: boolean
+          p_dados: Json
+          p_emoji: string
+          p_id: number
+          p_nome: string
+          p_token: string
+        }
+        Returns: number
+      }
+      wa_ext_automacoes: { Args: { p_token: string }; Returns: Json }
       wa_ext_cancelar_lote: {
         Args: { p_lote: number; p_token: string }
         Returns: number
@@ -2002,6 +2053,20 @@ export type Database = {
         Args: { p_dados: Json; p_id: string; p_token: string }
         Returns: Json
       }
+      wa_ext_contato_campo_salvar: {
+        Args: {
+          p_chave: string
+          p_origem?: string
+          p_telefone: string
+          p_token: string
+          p_valor: string
+        }
+        Returns: boolean
+      }
+      wa_ext_contato_campos: {
+        Args: { p_telefone: string; p_token: string }
+        Returns: Json
+      }
       wa_ext_cupom: {
         Args: { p_codigo: string; p_token: string }
         Returns: Json
@@ -2021,6 +2086,16 @@ export type Database = {
         Returns: string
       }
       wa_ext_entregas: { Args: { p_token: string }; Returns: Json }
+      wa_ext_estoque: { Args: { p_token: string }; Returns: Json }
+      wa_ext_expedicao: { Args: { p_token: string }; Returns: Json }
+      wa_ext_expedicao_despachar: {
+        Args: { p_id: string; p_rastreio?: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_expedicao_separar: {
+        Args: { p_ids: string[]; p_marcas?: string[]; p_token: string }
+        Returns: number
+      }
       wa_ext_followup_feito: {
         Args: { p_feito: boolean; p_pedido: string; p_token: string }
         Returns: boolean
@@ -2056,9 +2131,39 @@ export type Database = {
         Args: { p_cliente: Json; p_items: Json; p_order: Json; p_token: string }
         Returns: Json
       }
+      wa_ext_pedido_editar: {
+        Args: {
+          p_id: string
+          p_items: Json
+          p_order: Json
+          p_token: string
+          p_versao: string
+        }
+        Returns: Json
+      }
       wa_ext_pedido_enviar: {
         Args: { p_id: string; p_rastreio?: string; p_token: string }
         Returns: Json
+      }
+      wa_ext_pedido_extra: {
+        Args: { p_id: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_historico: {
+        Args: { p_id: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_ler: {
+        Args: { p_id: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_pagar_entrega: {
+        Args: { p_id: string; p_liga?: boolean; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedido_pago: {
+        Args: { p_id: string; p_pago: boolean; p_token: string }
+        Returns: boolean
       }
       wa_ext_pedido_rastreio: {
         Args: { p_id: string; p_token: string }
@@ -2066,6 +2171,10 @@ export type Database = {
       }
       wa_ext_pedido_status: {
         Args: { p_id: string; p_status: string; p_token: string }
+        Returns: Json
+      }
+      wa_ext_pedidos_lista: {
+        Args: { p_busca?: string; p_limite?: number; p_token: string }
         Returns: Json
       }
       wa_ext_pegar: {
@@ -2076,6 +2185,21 @@ export type Database = {
         Args: { p_numero?: string; p_token: string; p_versao?: string }
         Returns: boolean
       }
+      wa_ext_pix_autorizar: { Args: { p_token: string }; Returns: boolean }
+      wa_ext_pix_cliente: {
+        Args: {
+          p_cobranca: string
+          p_nome: string
+          p_telefone: string
+          p_token: string
+        }
+        Returns: boolean
+      }
+      wa_ext_pix_excluir: {
+        Args: { p_excluir?: boolean; p_ids: string[]; p_token: string }
+        Returns: number
+      }
+      wa_ext_pix_lista: { Args: { p_token: string }; Returns: Json }
       wa_ext_rastreios: { Args: { p_token: string }; Returns: Json }
       wa_ext_resposta_excluir: {
         Args: { p_id: number; p_token: string }
