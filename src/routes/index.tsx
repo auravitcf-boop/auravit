@@ -266,7 +266,7 @@ function Index() {
 
       <main className="flex-1">
         {/* O banner começa no topo da página e continua atrás do cabeçalho transparente. */}
-        <section className={`relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px] ${SLIDES[slide]?.warm ? "md:aspect-video" : ""}`}>
+        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
           {SLIDES.map((s, i) =>
             s.photo ? (
               <div
