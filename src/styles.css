@@ -556,12 +556,23 @@
   color: var(--primary-foreground);
 }
 /* Sombra azul sobre a foto do banner: cobre o lado do texto e deixa a foto aparecer. */
+@utility hero-photo-mask {
+  mask-image:
+    linear-gradient(180deg, transparent 42%, #000 68%),
+    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+
+  @media (width >= 48rem) {
+    mask-image: linear-gradient(90deg, transparent 20%, #000 48%, #000 100%);
+  }
+}
 @utility hero-photo-shade {
   background: linear-gradient(
     180deg,
     var(--hero-top) 0%,
-    color-mix(in oklab, var(--hero-top) 88%, transparent) 46%,
-    color-mix(in oklab, var(--hero-top) 12%, transparent) 78%
+    var(--hero-top) 50%,
+    color-mix(in oklab, var(--hero-top) 45%, transparent) 64%,
+    transparent 78%
   );
   @media (width >= 48rem) {
     background: linear-gradient(

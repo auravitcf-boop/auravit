@@ -231,7 +231,7 @@ function Index() {
                 aria-hidden
                 className={`absolute inset-0 -z-10 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0"}`}
               >
-                <picture className="block size-full [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] md:[mask-image:none]">
+                <picture className="block size-full">
                   <source media="(max-width: 767px)" srcSet={s.mobilePhoto} />
                   <img
                     src={s.photo}
@@ -241,7 +241,7 @@ function Index() {
                     loading="lazy"
                     fetchPriority="low"
                     decoding="async"
-                    className="size-full object-cover object-center md:object-contain md:object-right"
+                    className="size-full object-cover object-center hero-photo-mask md:object-contain md:object-right"
                   />
                 </picture>
                 <span className="absolute inset-0 hero-photo-shade" />
