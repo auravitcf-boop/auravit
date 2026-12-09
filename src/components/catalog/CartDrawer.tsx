@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Lock, Minus, Plus, ShieldCheck, ShoppingBag, Truck, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { cartStorage } from "@/services/storage";
-import { effectivePrice, parseCartKey, stockRoom, type Product } from "@/types";
+import { effectivePrice, parseCartKey, stockRoom, variantLabel, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/useDb";
@@ -49,7 +49,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           qty,
           price,
           name: product.name,
-          variantLabel: variant === "unit" ? "Ampola" : "Caixa",
+          variantLabel: variantLabel(product, variant),
           room: stockRoom(product, cart, variant),
         };
       })
@@ -145,7 +145,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-2 text-sm font-bold leading-snug text-foreground">{l.name}</p>
                       <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                        {l.variantLabel} · {l.qty}x
+                        {l.variantLabel ? `${l.variantLabel} · ` : ""}
+                        {l.qty}x
                       </p>
                     </div>
                     <p className="shrink-0 text-sm font-extrabold tabular-nums text-foreground">

@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { cartStorage } from "@/services/storage";
-import { effectivePrice, parseCartKey, type Product } from "@/types";
+import { effectivePrice, parseCartKey, variantLabel, type Product } from "@/types";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
 import { findMotoboyRule, normalizePlace } from "@/utils/link-freight";
 import { calculateCreditCharge } from "@/utils/payment-fees";
@@ -320,7 +320,7 @@ function CheckoutPage() {
           qty,
           unitPrice,
           listPrice: (isAmpoule ? product.ampoulePrice : product.price) ?? unitPrice,
-          displayName: isAmpoule ? `${product.name} · Ampola` : `${product.name} · Caixa`,
+          displayName: [product.name, variantLabel(product, variant)].filter(Boolean).join(" · "),
         } as Line;
       })
       .filter(Boolean) as Line[];
@@ -473,7 +473,7 @@ function CheckoutPage() {
       key: l.key,
       name: l.product.name,
       image: l.product.image,
-      variant: l.variant === "box" ? "Caixa" : "Ampola",
+      variant: variantLabel(l.product, l.variant),
       qty: l.qty,
       total: l.unitPrice * l.qty,
     })),
@@ -1353,7 +1353,8 @@ function SummaryItems({ items }: { items: Resumo["items"] }) {
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-[13.5px] font-bold text-foreground">{l.name}</p>
             <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-              {l.variant} · {l.qty}x
+              {l.variant ? `${l.variant} · ` : ""}
+              {l.qty}x
             </p>
           </div>
           <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums text-foreground">{brl(l.total)}</span>

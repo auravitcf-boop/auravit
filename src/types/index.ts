@@ -215,6 +215,15 @@ export function hasAmpouleVariant(p: Product) {
   return !!(p.ampoulePrice && p.ampoulePrice > 0);
 }
 
+/**
+ * Rótulo da variação mostrado ao cliente. Só produtos vendidos em caixa e ampola têm rótulo;
+ * os demais (perfumes e outros itens) não mostram "Caixa".
+ */
+export function variantLabel(p: Product, variant: string): "" | "Caixa" | "Ampola" {
+  if (!hasAmpouleVariant(p)) return "";
+  return variant === "unit" ? "Ampola" : "Caixa";
+}
+
 /** Custo unitário (custo + frete) do item, considerando variante caixa/ampola. */
 export function itemUnitCost(item: Pick<OrderItem, "productId" | "variant" | "unitCost">, products: Product[]): number {
   if (item.unitCost != null) return item.unitCost;

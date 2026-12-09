@@ -120,7 +120,8 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
         <div className="min-w-0">
           <b className="block truncate text-[13px] text-foreground">{item.name}</b>
           <span className="text-xs text-muted-foreground">
-            {item.variant} · {item.price}
+            {item.variant ? `${item.variant} · ` : ""}
+            {item.price}
           </span>
         </div>
       </div>
@@ -296,7 +297,7 @@ export function SiteFooter() {
         <div>
           <Logo size={34} tagline={false} className="text-lg" />
           <p className="mt-3 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
-            Saúde e performance com produtos lacrados, pagamento seguro e entrega com rastreio.
+            Produtos originais e lacrados, pagamento seguro e entrega com rastreio.
           </p>
         </div>
         <div>

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { announceCartAdd } from "@/components/brand/Logo";
 import { cartStorage } from "@/services/storage";
-import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
+import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, variantLabel, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations, useShowLowStock } from "@/hooks/useDb";
@@ -68,7 +68,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     // Aviso pequeno embaixo do carrinho (o carrinho inteiro só abre em "Ver carrinho").
     announceCartAdd({
       name: product.name,
-      variant: variant === "unit" && withAmpoule ? "Ampola" : "Caixa",
+      variant: variantLabel(product, variant),
       price: brl(activePrice),
       image: product.image,
     });

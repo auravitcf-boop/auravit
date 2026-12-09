@@ -237,7 +237,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "Auravit",
           url: "https://auravit.site/",
           logo: "https://auravit.site/favicon.png",
-          slogan: "Saúde & Performance",
+          slogan: "Produtos originais, do Paraguai à sua porta",
         }),
       },
     ],

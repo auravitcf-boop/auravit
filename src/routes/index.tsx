@@ -34,19 +34,19 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Auravit | Catálogo premium de saúde & performance" },
+      { title: "Auravit | Produtos originais do Paraguai à sua porta" },
       {
         name: "description",
-        content: "Catálogo premium Auravit: produtos originais, lacrados de fábrica e pedido rápido pelo WhatsApp.",
+        content: "Auravit: produtos originais e lacrados, importados do Paraguai, com Pix seguro e envio com rastreio.",
       },
-      { property: "og:title", content: "Auravit · Saúde & performance" },
+      { property: "og:title", content: "Auravit · Produtos originais, do Paraguai à sua porta" },
       {
         property: "og:description",
         content: "Produtos originais, lacrados de fábrica, com entrega rápida.",
       },
       { property: "og:type", content: "website" },
       ...previewImageMeta("loja"),
-      { name: "twitter:title", content: "Auravit · Saúde & performance" },
+      { name: "twitter:title", content: "Auravit · Produtos originais, do Paraguai à sua porta" },
       { name: "twitter:description", content: "Produtos originais, lacrados de fábrica, com entrega rápida." },
     ],
   }),
@@ -69,7 +69,7 @@ const PROMO = "Promoções";
 const SLIDES = [
   {
     eyebrow: "",
-    title: "Saúde e performance em poucos cliques.",
+    title: "Tudo o que você procura, em poucos cliques.",
     text: "Produtos lacrados, Pix seguro e entrega com rastreio — com atendimento próprio do começo ao fim.",
     photo: "",
   },
@@ -88,7 +88,7 @@ const SLIDES = [
 ] as const;
 
 const STEPS = [
-  ["Escolha", "Caixa fechada ou ampola avulsa, direto no catálogo."],
+  ["Escolha", "Encontre o produto no catálogo e adicione ao carrinho."],
   ["Pague", "Pix com QR Code ou copia e cola."],
   ["Receba", "Por transportadora, com frete calculado pelo CEP e rastreio."],
 ] as const;

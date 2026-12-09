@@ -7,7 +7,7 @@ import { announceCartAdd, SiteFooter, SiteHeader } from "@/components/brand/Logo
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
-import {
+import { variantLabel,
   cartKey,
   effectivePrice,
   hasAmpouleVariant,
@@ -158,7 +158,7 @@ function ProductPage() {
 
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant, showLow);
-  const variantName = variant === "unit" && withAmpoule ? "Ampola" : "Caixa";
+  const variantName = variantLabel(product, variant);
   const atMax = room != null && room > 0 && qty >= room;
   // Caixa x ampolas avulsas: preço por ampola e quanto economiza (só se a caixa sai mais barato).
   const upb = product.unitsPerBox ?? 0;
@@ -363,7 +363,7 @@ function ProductPage() {
         {product.available && (
           <div className="min-w-0">
             <p className="truncate text-[11px] font-bold text-muted-foreground">
-              {qty}× {variantName}
+              {variantName ? `${qty}× ${variantName}` : qty > 1 ? `${qty} unidades` : "1 unidade"}
             </p>
             <p className="text-lg font-extrabold tabular-nums text-foreground">{brl(activePrice * qty)}</p>
           </div>
