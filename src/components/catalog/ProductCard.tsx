@@ -94,9 +94,9 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
 
   return (
-    <article className="group relative flex flex-col">
+    <article className="group relative flex flex-col rounded-2xl border border-border bg-card p-2.5">
       {off > 0 && !soldOut && (
-        <span className="absolute left-2.5 top-2.5 z-10 rounded-full border border-primary/20 bg-card px-2.5 py-1.5 text-[11px] font-extrabold leading-none text-primary sm:left-3.5 sm:top-3.5">
+        <span className="absolute left-5 top-5 z-10 rounded-full border border-primary/20 bg-card px-2.5 py-1.5 text-[11px] font-extrabold leading-none text-primary">
           −{off}%
         </span>
       )}
@@ -104,7 +104,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         onClick={toggleFav}
         aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={isFav}
-        className={`absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/80 transition hover:bg-card sm:right-3.5 sm:top-3.5 ${
+        className={`absolute right-5 top-5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/80 transition hover:bg-card ${
           isFav ? "text-rose-500" : "text-muted-foreground"
         }`}
       >
