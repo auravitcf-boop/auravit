@@ -12,3 +12,4 @@
 ## Banner rotativo e garantias em pílulas
 - [x] Banner da página inicial alternando fundos e textos (atual, caixas "Do Paraguai", perfumes árabes)
 - [x] Garantias em pílulas separadas; no celular, uma por vez com barrinhas
+- [x] Novas fotos de caixas e perfumes, sem cortes, e topo transparente integrado ao banner

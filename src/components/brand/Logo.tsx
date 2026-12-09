@@ -156,6 +156,7 @@ export function SiteHeader({
   query,
   onQuery,
   hideSearch = false,
+  transparent = false,
 }: {
   cartCount: number;
   onOpenCart: () => void;
@@ -165,11 +166,22 @@ export function SiteHeader({
   onQuery?: (q: string) => void;
   /** A página inicial já mostra a busca grande no banner. */
   hideSearch?: boolean;
+  /** Na página inicial, o banner continua atrás do topo; ao rolar, o azul volta para dar contraste. */
+  transparent?: boolean;
 }) {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const [typed, setTyped] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const value = query ?? typed;
+
+  useEffect(() => {
+    if (!transparent) return;
+    const update = () => setScrolled(window.scrollY > 16);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [transparent]);
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,7 +220,11 @@ export function SiteHeader({
   const navLink = "opacity-90 transition hover:opacity-100";
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-hero-top text-primary-foreground">
+    <header
+      className={`${transparent ? "fixed" : "sticky"} top-0 z-40 w-full text-primary-foreground transition-colors duration-300 ${
+        !transparent || scrolled ? "bg-hero-top" : "bg-transparent"
+      }`}
+    >
       <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
         <Link to="/" aria-label="Auravit — início" className="shrink-0">
           <Logo

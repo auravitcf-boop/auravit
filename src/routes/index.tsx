@@ -16,8 +16,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
 import { TrustPills } from "@/components/catalog/TrustPills";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
-import boxesPhoto from "@/assets/vitrine-caixas-importacao.webp.asset.json";
-import perfumesPhoto from "@/assets/vitrine-perfumes-arabes.webp.asset.json";
+import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
+import boxesMobilePhoto from "@/assets/banner-caixas-mobile.webp.asset.json";
+import perfumesPhoto from "@/assets/banner-perfumes-premium.webp.asset.json";
+import perfumesMobilePhoto from "@/assets/banner-perfumes-mobile.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import { ChevronDown, Package, Search, ShoppingBag } from "lucide-react";
@@ -72,18 +74,21 @@ const SLIDES = [
     title: "Tudo o que você procura, em poucos cliques.",
     text: "Produtos lacrados, Pix seguro e entrega com rastreio — com atendimento próprio do começo ao fim.",
     photo: "",
+    mobilePhoto: "",
   },
   {
     eyebrow: "Do Paraguai à sua porta",
     title: "Produtos originais, preços justos e sem fronteiras.",
     text: "",
     photo: boxesPhoto.url,
+    mobilePhoto: boxesMobilePhoto.url,
   },
   {
     eyebrow: "",
     title: "Importação sem fronteiras.",
     text: "Do Paraguai direto para você.",
     photo: perfumesPhoto.url,
+    mobilePhoto: perfumesMobilePhoto.url,
   },
 ] as const;
 
@@ -175,11 +180,11 @@ function Index() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch />
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent />
 
       <main className="flex-1">
-        {/* Banner azul */}
-        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] hero-blue sm:rounded-b-[36px] sm:pb-[92px]">
+        {/* O banner começa no topo da página e continua atrás do cabeçalho transparente. */}
+        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
           {SLIDES.map((s, i) =>
             s.photo ? (
               <div
@@ -187,16 +192,19 @@ function Index() {
                 aria-hidden
                 className={`absolute inset-0 -z-10 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0"}`}
               >
-                <img
-                  src={s.photo}
-                  alt=""
-                  width={1600}
-                  height={900}
-                  loading="lazy"
-                  fetchPriority="low"
-                  decoding="async"
-                  className="size-full object-cover object-right"
-                />
+                <picture className="block size-full [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] md:[mask-image:none]">
+                  <source media="(max-width: 767px)" srcSet={s.mobilePhoto} />
+                  <img
+                    src={s.photo}
+                    alt=""
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    fetchPriority="low"
+                    decoding="async"
+                    className="size-full object-contain object-center md:object-right"
+                  />
+                </picture>
                 <span className="absolute inset-0 hero-photo-shade" />
               </div>
             ) : null,
