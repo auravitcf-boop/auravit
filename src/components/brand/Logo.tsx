@@ -263,7 +263,7 @@ export function SiteHeader({
 export const TRUST_POINTS = [
   { icon: ShieldCheck, title: "Produto lacrado", text: "Original, lacrado de fábrica" },
   { icon: Lock, title: "Pix seguro", text: "QR Code ou copia e cola" },
-  { icon: Truck, title: "Motoboy e transportadora", text: "Frete calculado pelo CEP" },
+  { icon: Truck, title: "Envio por transportadora", text: "Frete calculado pelo CEP" },
   { icon: MapPin, title: "Entrega com rastreio", text: "Acompanhe pelo site" },
 ] as const;
 
@@ -322,7 +322,7 @@ export function SiteFooter() {
             <a href="/pontos" className={link}>
               Pontos de retirada
             </a>
-            <span className={link}>Motoboy e transportadora</span>
+            <span className={link}>Envio por transportadora</span>
           </div>
         </div>
         <div>
@@ -335,7 +335,7 @@ export function SiteFooter() {
           >
             <MessageCircle className="h-[18px] w-[18px]" /> Falar no WhatsApp
           </a>
-          <p className="mt-3 text-sm text-muted-foreground">Pix com QR Code ou cartão na entrega.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Pix com QR Code ou copia e cola.</p>
         </div>
       </div>
       <div className="border-t border-border">

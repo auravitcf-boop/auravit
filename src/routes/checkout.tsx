@@ -1208,7 +1208,6 @@ function CheckoutPage() {
                   right={brl(total)}
                 />
               </div>
-              <p className="text-[12.5px] text-muted-foreground">Cartão de crédito em breve.</p>
               <div className="space-y-2 pt-1">
                 {finishButton}
                 <p className="flex items-center justify-center gap-1.5 text-[12px] text-muted-foreground">

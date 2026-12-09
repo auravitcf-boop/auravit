@@ -89,16 +89,16 @@ const SLIDES = [
 
 const STEPS = [
   ["Escolha", "Caixa fechada ou ampola avulsa, direto no catálogo."],
-  ["Pague", "Pix com QR Code ou cartão na entrega."],
-  ["Receba", "Por motoboy ou transportadora, com frete calculado pelo CEP."],
+  ["Pague", "Pix com QR Code ou copia e cola."],
+  ["Receba", "Por transportadora, com frete calculado pelo CEP e rastreio."],
 ] as const;
 
 const FAQ = [
   [
     "Como funciona a entrega?",
-    "Entregamos por motoboy ou transportadora. O frete é calculado pelo seu CEP ao fechar o pedido; quando não há valor automático, combinamos com você antes de confirmar.",
+    "Entregamos por transportadora. O frete é calculado pelo seu CEP ao fechar o pedido; quando não há valor automático, combinamos com você antes de confirmar.",
   ],
-  ["Quais as formas de pagamento?", "Pix com QR Code (ou copia e cola) ou cartão na entrega."],
+  ["Quais as formas de pagamento?", "Pix, com QR Code ou copia e cola."],
   [
     "Como acompanho meu pedido?",
     "Pedidos enviados por transportadora podem ser acompanhados na página Rastrear pedido, com o código #AV do seu pedido.",
