@@ -16,7 +16,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappSend } from "@/hooks/useWhatsappSend";
-import type { Order } from "@/types";
+import { orderStatusLabel, type Order } from "@/types";
 import { renderOrderMessage } from "./OrderMessageDialog";
 import { waNumber } from "@/utils/format";
 
@@ -94,12 +94,7 @@ export function useMessageTemplates() {
   return { templates, addTemplate, updateTemplate, removeTemplate };
 }
 
-const STATUS_LABEL: Record<AutoStatus, string> = {
-  confirmed: "Confirmado",
-  delivering: "Motoboy",
-  delivered: "Entregue",
-  dispatched: "Despachado",
-};
+const AUTO_STATUSES: AutoStatus[] = ["confirmed", "delivering", "delivered", "dispatched"];
 
 export function OrderMessageDropdown({ order, trigger }: { order: Order; trigger?: React.ReactNode }) {
   const { templates, addTemplate, updateTemplate, removeTemplate } = useMessageTemplates();
@@ -280,9 +275,9 @@ export function OrderMessageDropdown({ order, trigger }: { order: Order; trigger
                   className="h-11 w-full rounded-lg border border-border bg-muted/30 px-3 text-sm text-foreground"
                 >
                   <option value="">Não enviar sozinho (só manual)</option>
-                  {(Object.keys(STATUS_LABEL) as AutoStatus[]).map((k) => (
-                    <option key={k} value={k}>
-                      {STATUS_LABEL[k]}
+                  {AUTO_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {orderStatusLabel(status)}
                     </option>
                   ))}
                 </select>

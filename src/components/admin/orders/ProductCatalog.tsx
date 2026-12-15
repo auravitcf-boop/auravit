@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { Client, Order, OrderItem } from "@/types";
+import { orderStatusLabel, type Client, type Order, type OrderItem } from "@/types";
 import { cn } from "@/lib/utils";
 import { brl, digitsOnly, normalizeText, orderCode, orderDisplayName, waLink } from "@/utils/format";
 import {
@@ -918,7 +918,7 @@ export function ExpeditionView() {
               rows(sent, (o) => (
                 <>
                   <span className={o.status === "delivered" ? "text-success" : undefined}>
-                    {o.status === "delivered" ? "Entregue" : o.status === "dispatched" ? "Despachado" : "Com o motoboy"}
+                    {orderStatusLabel(o.status)}
                   </span>
                   {o.trackingCode && <span className="num block font-normal">{o.trackingCode}</span>}
                 </>

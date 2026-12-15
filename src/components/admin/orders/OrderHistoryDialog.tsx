@@ -4,14 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import type { Order } from "@/types";
+import { orderStatusLabel, type Order } from "@/types";
 import { orderCode, orderDisplayName } from "@/utils/format";
 import { historyOrigin, HISTORY_MESSAGE_LABEL, type HistoryEvent } from "@/utils/order-history";
 
-const statusLabels: Record<string, string> = {
-  pending: "Pendente", waiting_client: "Aguardando cliente", confirmed: "Confirmado",
-  delivering: "Saiu para entrega", delivered: "Entregue", dispatched: "Despachado", cancelled: "Cancelado",
-};
 export function OrderHistoryDialog({ order, open, onClose }: { order: Order | null; open: boolean; onClose: () => void }) {
   const query = useQuery({
     queryKey: ["order-history", order?.id], enabled: open && !!order,
@@ -45,7 +41,7 @@ export function OrderHistoryDialog({ order, open, onClose }: { order: Order | nu
                 {index < events.length - 1 && <span className="absolute bottom-0 left-[5px] top-4 w-px bg-border" />}
                 <span className={cn("absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full", event.status === "delivered" ? "bg-success" : "bg-primary")} />
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                  <h3 className="text-sm font-bold text-foreground">{statusLabels[event.status] ?? event.status}</h3>
+                  <h3 className="text-sm font-bold text-foreground">{orderStatusLabel(event.status)}</h3>
                   <time className="shrink-0 text-[11px] text-muted-foreground" dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</time>
                 </div>
                 {event.eventType === "snapshot" ? <p className="mt-2 text-xs text-muted-foreground">Situação inicial registrada</p> :

@@ -26,7 +26,7 @@ import { pickupText } from "@/utils/tracking";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
-import { ORDER_STATUS_LABEL, promoSavings } from "@/types";
+import { orderStatusLabel, promoSavings } from "@/types";
 import { brl, formatDate, fullDeliveryAddress, maskPhone, waLink } from "@/utils/format";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import { buildOrderLink } from "@/lib/public-url";
@@ -591,7 +591,7 @@ export function OrderDetailView({
       </div>
     ) : null;
 
-  const nextLabel = nextStatus ? ORDER_STATUS_LABEL[nextStatus as keyof typeof ORDER_STATUS_LABEL] : "";
+  const nextLabel = nextStatus ? orderStatusLabel(nextStatus) : "";
   const advance = () => {
     if (!nextStatus) return;
     if (nextStatus === "dispatched") {
@@ -627,7 +627,7 @@ export function OrderDetailView({
                     done ? "text-foreground" : "text-muted-foreground",
                   )}
                 >
-                  {ORDER_STATUS_LABEL[s as keyof typeof ORDER_STATUS_LABEL]}
+                  {orderStatusLabel(s)}
                 </span>
               </li>
             );

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl, shortPersonName } from "@/utils/format";
-import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, type Order, type Product } from "@/types";
+import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, orderStatusLabel, type Order, type Product } from "@/types";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useClients, useOrders } from "@/hooks/useDb";
 import { cn } from "@/lib/utils";
@@ -27,14 +27,14 @@ function trendPct(cur: number, prev: number) {
 }
 
 /** Cor do ponto de cada situação do pedido (mesmas cores do restante do painel). */
-const STATUS_DOT: Record<string, { label: string; color: string }> = {
-  pending: { label: "Aguardando", color: "#f7bd5a" },
-  waiting_client: { label: "Aguardando", color: "#f7bd5a" },
-  confirmed: { label: "Confirmado", color: "#6db5f7" },
-  delivering: { label: "Motoboy", color: "#bda8ff" },
-  delivered: { label: "Entregue", color: "#4ade9c" },
-  dispatched: { label: "Despachado", color: "#4fd8c6" },
-  cancelled: { label: "Cancelado", color: "#ff8585" },
+const STATUS_DOT: Record<string, { color: string }> = {
+  pending: { color: "#f7bd5a" },
+  waiting_client: { color: "#f7bd5a" },
+  confirmed: { color: "#6db5f7" },
+  delivering: { color: "#bda8ff" },
+  delivered: { color: "#4ade9c" },
+  dispatched: { color: "#4fd8c6" },
+  cancelled: { color: "#ff8585" },
 };
 
 function StatusPill({ status }: { status: string }) {
@@ -44,7 +44,7 @@ function StatusPill({ status }: { status: string }) {
       className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold"
       style={{ color: s.color, backgroundColor: `${s.color}22` }}
     >
-      {s.label}
+      {orderStatusLabel(status)}
     </span>
   );
 }
@@ -411,9 +411,8 @@ export function DashboardTab() {
 }
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
-  const map: Record<string, { label: string; tone: string; icon?: any; color: string; bg: string; border: string }> = {
+  const map: Record<string, { tone: string; icon?: any; color: string; bg: string; border: string }> = {
     pending: {
-      label: "Pendente",
       tone: "warn",
       icon: Hourglass,
       color: "#f5b800",
@@ -421,17 +420,15 @@ export function StatusBadge({ status, className }: { status: string; className?:
       border: "#f5b800/20",
     },
     waiting_client: {
-      label: "Aguardando",
       tone: "warn",
       icon: Clock,
       color: "#f7bd5a",
       bg: "#f7bd5a/10",
       border: "#f7bd5a/20",
     },
-    confirmed: { label: "Confirmado", tone: "brand", color: "#6db5f7", bg: "#6db5f7/10", border: "#6db5f7/20" },
-    delivering: { label: "Motoboy", tone: "violet", color: "#bda8ff", bg: "#bda8ff/10", border: "#bda8ff/20" },
+    confirmed: { tone: "brand", color: "#6db5f7", bg: "#6db5f7/10", border: "#6db5f7/20" },
+    delivering: { tone: "violet", color: "#bda8ff", bg: "#bda8ff/10", border: "#bda8ff/20" },
     delivered: {
-      label: "Entregue",
       tone: "success",
       icon: CheckCircle2,
       color: "#4ade9c",
@@ -439,14 +436,13 @@ export function StatusBadge({ status, className }: { status: string; className?:
       border: "#4ade9c/20",
     },
     dispatched: {
-      label: "Despachado",
       tone: "success",
       icon: CheckCircle2,
       color: "#4fd8c6",
       bg: "#4fd8c6/10",
       border: "#4fd8c6/20",
     },
-    cancelled: { label: "Cancelado", tone: "danger", color: "#ff8585", bg: "#ff8585/10", border: "#ff8585/20" },
+    cancelled: { tone: "danger", color: "#ff8585", bg: "#ff8585/10", border: "#ff8585/20" },
   };
   const it = map[status] ?? map.pending;
   const Icon = it.icon;
@@ -462,7 +458,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
         borderColor: it.border.replace("/20", "33"),
       }}
     >
-      {Icon && <Icon className="h-3 w-3" />} {it.label}
+      {Icon && <Icon className="h-3 w-3" />} {orderStatusLabel(status)}
     </span>
   );
 }

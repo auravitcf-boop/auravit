@@ -20,7 +20,7 @@ import {
 } from "@/hooks/useDb";
 import { cartStorage } from "@/services/storage";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
-import { cartKey, ORDER_STATUS_LABEL, type Order, type Product } from "@/types";
+import { cartKey, orderStatusLabel, type Order, type Product } from "@/types";
 
 export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
@@ -131,7 +131,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <span className="truncate text-[11px] text-muted-foreground">
-                          {ORDER_STATUS_LABEL[o.status] ?? o.status}
+                          {orderStatusLabel(o.status)}
                         </span>
                         <Button variant="outline" size="sm" onClick={() => repeatOrder(o)}>
                           <RefreshCw className="mr-1 h-3 w-3" /> Repetir

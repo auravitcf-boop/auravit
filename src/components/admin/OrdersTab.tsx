@@ -56,7 +56,7 @@ import {
   effectivePrice,
   hasAmpouleVariant,
   promoSavings,
-  ORDER_STATUS_LABEL,
+  orderStatusLabel,
   isOrderCompleted,
 } from "@/types";
 import { findMotoboyRule } from "@/utils/link-freight";
@@ -147,10 +147,10 @@ const STATUS_GROUPS: {
   },
 ];
 const SUB_TAB: Record<string, { label: string; icon: typeof Clock }> = {
-  waiting_client: { label: "Aguardando", icon: Clock },
-  confirmed: { label: "Confirmado", icon: Check },
-  delivering: { label: "Motoboy", icon: Bike },
-  dispatched: { label: "Despachado", icon: Truck },
+  waiting_client: { label: orderStatusLabel("waiting_client"), icon: Clock },
+  confirmed: { label: orderStatusLabel("confirmed"), icon: Check },
+  delivering: { label: orderStatusLabel("delivering"), icon: Bike },
+  dispatched: { label: orderStatusLabel("dispatched"), icon: Truck },
   via_motoboy: { label: "Motoboy", icon: Bike },
   via_transportadora: { label: "Transportadora", icon: Truck },
 };
@@ -276,8 +276,6 @@ function StatusFilterSub({ group, sub, count, onChange }: FilterProps) {
     </div>
   );
 }
-
-const LABEL = ORDER_STATUS_LABEL;
 
 const DELIVERY_KEY = "auravit:orders-delivery-filter";
 
@@ -2274,7 +2272,7 @@ function OrderFormDialog({
 
                 <Fold
                   title="Mais opções"
-                  hint={`Observações, status e data · ${ORDER_STATUS_LABEL[status]}${notes.trim() ? " · com observação" : ""}`}
+                  hint={`Observações, status e data · ${orderStatusLabel(status)}${notes.trim() ? " · com observação" : ""}`}
                   icon={LayoutList}
                   solid
                 >
@@ -2298,7 +2296,7 @@ function OrderFormDialog({
                           <SelectContent>
                             {STATUSES.map((s) => (
                               <SelectItem key={s} value={s} className={selectItem}>
-                                {ORDER_STATUS_LABEL[s]}
+                                {orderStatusLabel(s)}
                               </SelectItem>
                             ))}
                           </SelectContent>

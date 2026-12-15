@@ -20,7 +20,7 @@ import {
 import { cartStorage } from "@/services/storage";
 import { STORE_WHATSAPP } from "@/config/store";
 import { brl, digitsOnly, formatDate, maskPhone, orderCode, previewImageMeta, waLink } from "@/utils/format";
-import { cartKey, ORDER_STATUS_LABEL, type Order, type Product, type Client } from "@/types";
+import { cartKey, orderStatusLabel, type Order, type Product, type Client } from "@/types";
 
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
@@ -368,7 +368,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
         <span
           className={`whitespace-nowrap rounded-full px-3 py-[5px] text-xs font-extrabold ${STATUS_PILL[order.status] ?? "bg-secondary text-muted-foreground"}`}
         >
-          {ORDER_STATUS_LABEL[order.status] ?? order.status}
+          {orderStatusLabel(order.status)}
         </span>
         <span className="flex items-center gap-2 max-sm:w-full">
           {canTrack && (

@@ -14,10 +14,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useOrderMutations } from "@/hooks/useDb";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@/types";
+import { orderStatusLabel, type OrderStatus } from "@/types";
 import { cn } from "@/lib/utils";
 
-/** Cor e ícone de cada status. O nome vem de ORDER_STATUS_LABEL (o mesmo em todo o sistema). */
+/** Cor e ícone de cada status. O nome vem do mapa central de status. */
 const TONE: Record<string, { color: string; icon: typeof Clock }> = {
   pending: { color: "#f7bd5a", icon: Hourglass },
   waiting_client: { color: "#f7bd5a", icon: Clock },
@@ -28,7 +28,6 @@ const TONE: Record<string, { color: string; icon: typeof Clock }> = {
   cancelled: { color: "#ff8585", icon: X },
 };
 const tone = (s: string) => TONE[s] ?? TONE.pending;
-const label = (s: string) => ORDER_STATUS_LABEL[s as OrderStatus] ?? s;
 
 /** Status = ponto colorido + nome (padrão do painel). */
 function Badge({ status, plain }: { status: string; plain?: boolean }) {
@@ -42,7 +41,7 @@ function Badge({ status, plain }: { status: string; plain?: boolean }) {
       style={{ color: it.color }}
     >
       {!plain && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: it.color }} />}
-      {label(status)}
+      {orderStatusLabel(status)}
     </span>
   );
 }
@@ -236,7 +235,7 @@ export function OrderStatusPicker({
                 }
               >
                 <Icon className="h-4 w-4" style={{ color: tone(s).color }} />
-                <span className="flex-1">{label(s)}</span>
+                <span className="flex-1">{orderStatusLabel(s)}</span>
                 {on && <span className="text-[10px] font-medium text-muted-foreground">atual</span>}
                 {isNext && (
                   <span

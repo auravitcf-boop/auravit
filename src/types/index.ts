@@ -88,17 +88,33 @@ export type OrderStatusHistory = {
 };
 
 export type OrderStatus =
-  "pending" | "waiting_client" | "confirmed" | "delivering" | "delivered" | "dispatched" | "cancelled";
+  | "pending"
+  | "waiting_client"
+  | "confirmed"
+  | "received"
+  | "separating"
+  | "delivering"
+  | "delivered"
+  | "dispatched"
+  | "completed"
+  | "cancelled";
 
+/** Único mapa de tradução dos códigos salvos no banco para os textos exibidos. */
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pendente",
   waiting_client: "Aguardando",
   confirmed: "Confirmado",
+  received: "Recebido",
+  separating: "Separando",
   delivering: "Motoboy",
   delivered: "Entregue",
   dispatched: "Despachado",
+  completed: "Concluído",
   cancelled: "Cancelado",
 };
+
+/** Códigos novos ou desconhecidos continuam visíveis como vieram do banco. */
+export const orderStatusLabel = (status: string): string => ORDER_STATUS_LABEL[status as OrderStatus] ?? status;
 
 /** Fluxo padrão que o admin percorre em pedidos vindos do catálogo. */
 /** Pedido finalizado: entregue pelo motoboy ou despachado pela transportadora. */
