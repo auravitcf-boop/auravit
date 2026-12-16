@@ -297,6 +297,16 @@ export async function listProducts(publicOnly = false): Promise<Product[]> {
   return (data ?? []).map(mapProduct);
 }
 
+/**
+ * Produtos ocultos da loja que estão no "Compre junto" de algum produto visível e ativos para compra.
+ * Só servem para o "Aproveite e leve junto", o carrinho e o checkout; não aparecem no catálogo.
+ */
+export async function listCompreJuntoHidden(): Promise<Product[]> {
+  const { data, error } = await (supabase as any).rpc("get_compre_junto_hidden");
+  if (error) throw error;
+  return ((data as any[]) ?? []).map(mapProduct);
+}
+
 /** Ids dos produtos da loja, do mais vendido para o menos vendido (sem quantidades). */
 export async function listBestSellerIds(): Promise<string[]> {
   const { data, error } = await supabase.rpc("get_best_seller_ids");
