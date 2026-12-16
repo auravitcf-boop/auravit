@@ -111,9 +111,22 @@ function mapProduct(r: any): Product {
     stockQuantity: r.stock_quantity != null ? Number(r.stock_quantity) : null,
     closedBoxes: r.closed_boxes != null ? Number(r.closed_boxes) : null,
     looseAmpoules: r.loose_ampoules != null ? Number(r.loose_ampoules) : null,
+    productType: r.product_type === "perfume" || r.product_type === "other" ? r.product_type : "medicine",
+    details: r.details && typeof r.details === "object" ? r.details : {},
+    relatedProductIds: Array.isArray(r.related_product_ids) ? r.related_product_ids : [],
     createdAt: new Date(r.created_at).getTime(),
   };
 }
+
+/** Colunas novas (tipo, detalhes e compre junto). Se o banco ainda não as tiver, o produto salva sem elas. */
+const NEW_PRODUCT_COLUMNS = ["product_type", "details", "related_product_ids"] as const;
+const isMissingColumn = (e: any) =>
+  e?.code === "PGRST204" || /column .* does not exist|schema cache/i.test(String(e?.message ?? ""));
+const withoutNewColumns = (row: any) => {
+  const r = { ...row };
+  for (const k of NEW_PRODUCT_COLUMNS) delete r[k];
+  return r;
+};
 
 function productToRow(p: Partial<Product>): any {
   return {
@@ -140,6 +153,9 @@ function productToRow(p: Partial<Product>): any {
     doses_per_unit: p.dosesPerUnit ?? 1,
     weeks_per_dose: p.weeksPerDose ?? 1,
     stock: p.stock ?? "ready",
+    product_type: p.productType ?? "medicine",
+    details: p.details ?? {},
+    related_product_ids: p.relatedProductIds ?? [],
     // Estoque (caixas/ampolas) não é gravado aqui: só por adjustStock, que registra o histórico.
   };
 }
@@ -351,14 +367,27 @@ export async function listStockMoves(productId: string, limit = 8): Promise<Stoc
 }
 
 export async function createProduct(p: Partial<Product>): Promise<Product> {
-  const { data, error } = await supabase.from("products").insert(productToRow(p)).select().maybeSingle();
+  const row = productToRow(p);
+  let { data, error } = await (supabase as any).from("products").insert(row).select().maybeSingle();
+  if (error && isMissingColumn(error)) {
+    ({ data, error } = await (supabase as any).from("products").insert(withoutNewColumns(row)).select().maybeSingle());
+  }
   if (error) throw error;
   if (!data) throw new Error("Falha ao inserir produto");
   return mapProduct(data);
 }
 
 export async function updateProduct(id: string, p: Partial<Product>): Promise<Product> {
-  const { data, error } = await supabase.from("products").update(productToRow(p)).eq("id", id).select().maybeSingle();
+  const row = productToRow(p);
+  let { data, error } = await (supabase as any).from("products").update(row).eq("id", id).select().maybeSingle();
+  if (error && isMissingColumn(error)) {
+    ({ data, error } = await (supabase as any)
+      .from("products")
+      .update(withoutNewColumns(row))
+      .eq("id", id)
+      .select()
+      .maybeSingle());
+  }
   if (error) throw error;
   if (!data) throw new Error("Produto não encontrado para atualização");
   return mapProduct(data);
