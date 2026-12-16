@@ -83,14 +83,14 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     <div className="fixed inset-0 z-[60] flex justify-end">
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-foreground/45 animate-in fade-in duration-300"
+        className="absolute inset-0 bg-foreground/45"
         aria-hidden
       />
       <aside
         role="dialog"
         aria-label="Carrinho de compras"
         aria-modal="true"
-        className="relative flex h-full w-full max-w-[460px] flex-col bg-card animate-in slide-in-from-right duration-300 motion-reduce:animate-none"
+        className="relative flex h-full w-full max-w-[460px] flex-col bg-card"
       >
         <header className="flex shrink-0 items-center gap-3 px-6 pb-3 pt-6">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary" aria-hidden>
@@ -207,15 +207,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 navigate({ to: "/checkout" });
               }}
             >
-              Finalizar pedido
+              Ir para o carrinho
               <ArrowRight size={18} />
             </Button>
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={onClose}
-              className="mt-2 h-9 w-full rounded-full text-[13px] font-normal text-muted-foreground shadow-none"
+              className="mt-2.5 h-12 w-full rounded-full text-[14px] font-extrabold shadow-none"
             >
-              Continuar comprando
+              Escolher mais produtos
             </Button>
             <p className="mt-3 text-center text-[11px] text-muted-foreground">
               Pix · Frete calculado pelo CEP
