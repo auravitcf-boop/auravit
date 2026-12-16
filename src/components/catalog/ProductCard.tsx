@@ -3,9 +3,11 @@ import { Check, Heart, ShoppingCart } from "lucide-react";
 import { memo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { announceCartAdd } from "@/components/brand/Logo";
 import { cartStorage } from "@/services/storage";
-import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, variantLabel, type Product } from "@/types";
+import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
+
+/** Pede à página para abrir o carrinho (a página que tem o carrinho escuta este evento). */
+export const openCart = () => window.dispatchEvent(new CustomEvent("auravit:open-cart"));
 import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations, useShowLowStock } from "@/hooks/useDb";
@@ -41,6 +43,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const room = stockRoom(product, cart, variant);
   const hint = stockHint(product, variant, showLow);
   const soldOut = !product.available || variantUnavailable;
+  const preorder = product.stock === "preorder";
   const [added, setAdded] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const add = (e: React.MouseEvent) => {
@@ -52,23 +55,15 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     }
     if (room === 0) {
       toast.error("Você já colocou todo o estoque no carrinho");
-      window.dispatchEvent(new CustomEvent("auravit:open-cart"));
+      openCart();
       return;
     }
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     c[key] = (c[key] ?? 0) + 1;
     cartStorage.set(c);
-    // Aviso pequeno embaixo do carrinho (o carrinho inteiro só abre em "Ver carrinho").
-    announceCartAdd({
-      name: product.name,
-      variant: variantLabel(product, variant),
-      price: brl(activePrice),
-      image: product.image,
-    });
-    setAdded(true);
-    clearTimeout(addedTimer.current);
-    addedTimer.current = setTimeout(() => setAdded(false), 2000);
+    // Sem animação nem aviso: só abre o carrinho e o cliente decide o que fazer.
+    openCart();
   };
 
   const pick = (e: React.MouseEvent, v: "unit" | "box") => {
@@ -156,11 +151,13 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
         <p
           className={`mt-2.5 flex min-h-[17px] items-center gap-1.5 text-[11px] font-bold ${
-            soldOut ? "text-muted-foreground" : hint ? "text-amber-700" : "text-success"
+            soldOut ? "text-muted-foreground" : hint ? "text-amber-700" : preorder ? "text-orange-600" : "text-success"
           }`}
         >
-          {!soldOut && !hint && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success" />}
-          {soldOut ? "Indisponível no momento" : hint || "Em estoque"}
+          {!soldOut && !hint && (
+            <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${preorder ? "bg-orange-500" : "bg-success"}`} />
+          )}
+          {soldOut ? "Indisponível no momento" : hint || (preorder ? "Por encomenda" : "Em estoque")}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
