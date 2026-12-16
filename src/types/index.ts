@@ -32,7 +32,21 @@ export type Product = {
   closedBoxes?: number | null;
   /** Ampolas soltas de caixas já abertas. */
   looseAmpoules?: number | null;
+  /** Medicamento (caixa/ampola), perfume ou outro item. */
+  productType?: ProductType;
+  /** Detalhes que dependem do tipo (ex.: concentração e gênero do perfume). */
+  details?: ProductDetails;
+  /** "Compre junto": produtos sugeridos para levar junto, na ordem escolhida. */
+  relatedProductIds?: string[];
   createdAt: number;
+};
+
+export type ProductType = "medicine" | "perfume" | "other";
+
+export type ProductDetails = {
+  concentration?: string;
+  gender?: string;
+  family?: string;
 };
 
 export type StockType = "ready" | "preorder";
