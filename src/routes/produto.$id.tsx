@@ -19,7 +19,7 @@ import { variantLabel,
 } from "@/types";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { brl, waLink } from "@/utils/format";
-import { useProducts, useShowLowStock } from "@/hooks/useDb";
+import { useProducts, useShopProducts, useShowLowStock } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/produto/$id")({
@@ -120,6 +120,8 @@ function ProductPage() {
   }, []);
 
   const { data: products = [], isLoading } = useProducts(true);
+  // Lista de compra (visíveis + ocultos do "Compre junto"): só para o "Aproveite e leve junto".
+  const { data: shopProducts = [] } = useShopProducts();
   const loaded = Route.useLoaderData();
   const product = products.find((p) => p.id === id && p.publicVisible) ?? loaded ?? undefined;
 
@@ -243,7 +245,7 @@ function ProductPage() {
   const related = (sameCategory.length > 0 ? sameCategory : others).slice(0, 4);
 
   // "Aproveite e leve junto": os produtos escolhidos no cadastro que ainda estão à venda.
-  const leveJunto = compreJuntoItems(product.relatedProductIds ?? [], products, [product.id]);
+  const leveJunto = compreJuntoItems(product.relatedProductIds ?? [], shopProducts, [product.id]);
 
   // Ficha montada só com o que está preenchido, para servir a qualquer tipo de item.
   const type = product.productType ?? "medicine";

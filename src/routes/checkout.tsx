@@ -32,7 +32,7 @@ import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/util
 import { findMotoboyRule, normalizePlace } from "@/utils/link-freight";
 import { calculateCreditCharge } from "@/utils/payment-fees";
 import {
-  useProducts,
+  useShopProducts,
   useMyClient,
   useMyClientMutations,
   useDeliveryRules,
@@ -125,7 +125,8 @@ const DELIVERY_KEYS = ["cep", "number", "street", "district", "city", "state", "
 function CheckoutPage() {
   const navigate = useNavigate();
   const { session, loading: authLoading } = useAuth();
-  const { data: products = [] } = useProducts(true);
+  // Inclui os ocultos que estão no "Compre junto", para o carrinho não perder esses itens.
+  const { data: products = [] } = useShopProducts();
   const { data: myClient } = useMyClient();
   const { update: updateMyClient } = useMyClientMutations();
   const { data: deliveryRules = [] } = useDeliveryRules();
