@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { SecureHeader } from "@/components/brand/Logo";
+import { CompreJunto, compreJuntoItems } from "@/components/catalog/CompreJunto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -839,6 +840,14 @@ function CheckoutPage() {
   );
 
   const productList = <SummaryItems items={resumo.items} />;
+
+  // "Aproveite e leve junto": sugestões dos produtos que estão no carrinho e que ainda não estão nele.
+  const cartIds = Object.keys(cart).map((k) => parseCartKey(k).productId);
+  const leveJunto = compreJuntoItems(
+    cartIds.flatMap((id) => products.find((p) => p.id === id)?.relatedProductIds ?? []),
+    products,
+    cartIds,
+  );
   const totals = (
     <SummaryTotals
       rows={resumo.rows}
@@ -912,6 +921,8 @@ function CheckoutPage() {
       <div className="relative mx-auto -mt-[68px] grid max-w-[1200px] items-start gap-7 px-4 pb-12 sm:-mt-[84px] sm:px-6 sm:pb-[60px] lg:grid-cols-[minmax(0,1fr)_370px]">
         <main className="min-w-0">
           <div className="space-y-3.5">
+            {/* Celular: "Aproveite e leve junto" fica à vista antes das etapas. */}
+            <CompreJunto items={leveJunto} cart={cart} className="lg:hidden" />
             {/* ---------- Identificação ---------- */}
             <Block
               n={1}
@@ -1253,6 +1264,11 @@ function CheckoutPage() {
           {couponBox}
           {totals}
           {productList}
+          {leveJunto.length > 0 && (
+            <div className="border-t border-border pt-4">
+              <CompreJunto bare items={leveJunto} cart={cart} />
+            </div>
+          )}
         </aside>
       </div>
     </div>
