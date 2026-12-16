@@ -7,6 +7,7 @@ import { brl } from "@/utils/format";
 
 /**
  * Produtos do "Compre junto" que ainda podem ser vendidos, na ordem escolhida no cadastro.
+ * Podem estar ocultos na loja: basta estarem ativos e com estoque (a lista vem de useShopProducts).
  * `ids` pode juntar as sugestões de vários produtos (no checkout); repetidos e os de `exclude` saem.
  */
 export function compreJuntoItems(ids: string[], products: Product[], exclude: string[] = []): Product[] {
@@ -16,7 +17,7 @@ export function compreJuntoItems(ids: string[], products: Product[], exclude: st
     if (seen.has(id)) continue;
     seen.add(id);
     const p = products.find((x) => x.id === id);
-    if (p && p.available && p.publicVisible && !isSoldOut(p)) out.push(p);
+    if (p && p.available && !isSoldOut(p)) out.push(p);
   }
   return out;
 }

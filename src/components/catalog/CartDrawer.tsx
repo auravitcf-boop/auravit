@@ -5,7 +5,7 @@ import { cartStorage } from "@/services/storage";
 import { effectivePrice, parseCartKey, stockRoom, variantLabel, type Product } from "@/types";
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
-import { useProducts } from "@/hooks/useDb";
+import { useShopProducts } from "@/hooks/useDb";
 
 function useCart(): Record<string, number> {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -31,7 +31,7 @@ type Line = {
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const cart = useCart();
   const navigate = useNavigate();
-  const { data: products = [] } = useProducts(true);
+  const { data: products = [] } = useShopProducts();
 
   const lines = useMemo<Line[]>(() => {
     return Object.entries(cart)
