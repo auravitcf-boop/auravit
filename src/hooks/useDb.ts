@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import {
   listProducts,
   createProduct,
@@ -49,7 +49,7 @@ import {
 } from "@/services/db";
 import type { Client, Deliverer, DiscountType, Order, OrderItem, PaymentMethod, Product } from "@/types";
 import type { CustomFollowUp } from "@/utils/customFollowUps";
-import { adjustStock, listBestSellerIds, listStockMoves } from "@/services/db";
+import { adjustStock, listBestSellerIds, listCompreJuntoHidden, listStockMoves } from "@/services/db";
 import { supabase } from "@/integrations/supabase/client";
 
 // -------- Products --------
@@ -62,6 +62,27 @@ export function useProducts(publicOnly = false) {
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
   });
+}
+
+/**
+ * Produtos que o cliente pode comprar: os visíveis da loja + os ocultos que estão em algum "Compre junto".
+ * Use no carrinho, no checkout e no "Aproveite e leve junto"; o catálogo continua com useProducts(true).
+ */
+export function useShopProducts() {
+  const visible = useProducts(true);
+  const hidden = useQuery({
+    queryKey: ["products", "compre-junto-hidden"],
+    queryFn: listCompreJuntoHidden,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+  const data = useMemo(() => {
+    const list = visible.data ?? [];
+    const extra = (hidden.data ?? []).filter((h) => !list.some((p) => p.id === h.id));
+    return extra.length ? [...list, ...extra] : list;
+  }, [visible.data, hidden.data]);
+  return { ...visible, data };
 }
 
 /** Ranking de vendas do catálogo; só é buscado quando a ordenação "Mais vendidos" está ativa. */
