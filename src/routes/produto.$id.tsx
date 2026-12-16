@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
-import { useState, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { toast } from "sonner";
 
-import { announceCartAdd, SiteFooter, SiteHeader, TRUST_POINTS } from "@/components/brand/Logo";
+import { SiteFooter, SiteHeader, TRUST_POINTS } from "@/components/brand/Logo";
+import { CompreJunto, compreJuntoItems } from "@/components/catalog/CompreJunto";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { STORE_WHATSAPP } from "@/config/store";
 import { cartStorage } from "@/services/storage";
@@ -111,6 +112,13 @@ function ProductPage() {
   const cart = useCart();
   const showLow = useShowLowStock();
 
+  // Os cartões de "Você também pode gostar" pedem para abrir o carrinho por este evento.
+  useEffect(() => {
+    const handler = () => setCartOpen(true);
+    window.addEventListener("auravit:open-cart", handler);
+    return () => window.removeEventListener("auravit:open-cart", handler);
+  }, []);
+
   const { data: products = [], isLoading } = useProducts(true);
   const loaded = Route.useLoaderData();
   const product = products.find((p) => p.id === id && p.publicVisible) ?? loaded ?? undefined;
@@ -176,13 +184,8 @@ function ProductPage() {
     c[key] = (c[key] ?? 0) + n;
     cartStorage.set(c);
     setQty(1);
-    // Aviso pequeno embaixo do carrinho (o carrinho inteiro só abre em "Ver carrinho").
-    announceCartAdd({
-      name: n > 1 ? `${n}× ${product.name}` : product.name,
-      variant: variantName,
-      price: brl(activePrice * n),
-      image: product.image,
-    });
+    // Sem animação nem aviso: só abre o carrinho e o cliente decide o que fazer.
+    setCartOpen(true);
   };
 
   const soldOutLink =
@@ -239,14 +242,27 @@ function ProductPage() {
   const sameCategory = others.filter((p) => p.category && p.category === product.category);
   const related = (sameCategory.length > 0 ? sameCategory : others).slice(0, 4);
 
+  // "Aproveite e leve junto": os produtos escolhidos no cadastro que ainda estão à venda.
+  const leveJunto = compreJuntoItems(product.relatedProductIds ?? [], products, [product.id]);
+
   // Ficha montada só com o que está preenchido, para servir a qualquer tipo de item.
+  const type = product.productType ?? "medicine";
   const specs: [string, string][] = [];
   if (product.brand) specs.push(["Marca", product.brand]);
-  if (product.subcategory) specs.push(["Versão", product.subcategory]);
-  if (product.dosesPerUnit > 0) specs.push(["Doses", `Até ${product.dosesPerUnit} por ampola`]);
-  if (product.weeksPerDose > 0)
-    specs.push(["Intervalo", `${product.weeksPerDose} semana${product.weeksPerDose > 1 ? "s" : ""} entre doses`]);
+  if (product.subcategory)
+    specs.push([type === "perfume" ? "Volume" : type === "medicine" ? "Dosagem" : "Versão", product.subcategory]);
+  if (type === "perfume") {
+    if (product.details?.concentration) specs.push(["Concentração", product.details.concentration]);
+    if (product.details?.family) specs.push(["Família olfativa", product.details.family]);
+    if (product.details?.gender) specs.push(["Gênero", product.details.gender]);
+  }
+  if (type === "medicine") {
+    if (product.dosesPerUnit > 0) specs.push(["Doses", `Até ${product.dosesPerUnit} por ampola`]);
+    if (product.weeksPerDose > 0)
+      specs.push(["Intervalo", `${product.weeksPerDose} semana${product.weeksPerDose > 1 ? "s" : ""} entre doses`]);
+  }
   if (withAmpoule && product.unitsPerBox) specs.push(["Caixa", `${product.unitsPerBox} ampolas`]);
+  const preorder = product.stock === "preorder";
 
   return shell(
     <>
@@ -303,10 +319,13 @@ function ProductPage() {
               {product.available && (
                 <>
                   <p
-                    className={`mb-3 mt-2 flex items-center gap-1.5 text-sm font-bold ${hint ? "text-amber-700" : "text-emerald-700"}`}
+                    className={`mb-3 mt-2 flex items-center gap-1.5 text-sm font-bold ${
+                      hint ? "text-amber-700" : preorder ? "text-orange-600" : "text-emerald-700"
+                    }`}
                   >
-                    {!hint && <Check className="h-[18px] w-[18px]" />}
-                    {hint || "Em estoque"}
+                    {!hint && !preorder && <Check className="h-[18px] w-[18px]" />}
+                    {!hint && preorder && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-orange-500" />}
+                    {hint || (preorder ? "Por encomenda" : "Em estoque")}
                   </p>
                   <p className="flex flex-wrap items-center gap-2.5">
                     <span className="rounded-full bg-primary-soft px-4 py-2 text-[26px] font-extrabold leading-none tabular-nums text-primary sm:text-[30px]">
@@ -367,6 +386,8 @@ function ProductPage() {
                 <MessageCircle className="h-[18px] w-[18px]" /> Tirar dúvida sobre este produto
               </a>
             </div>
+
+            <CompreJunto items={leveJunto} cart={cart} onAdded={() => setCartOpen(true)} />
 
             <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-label="Garantias da loja">
               {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
