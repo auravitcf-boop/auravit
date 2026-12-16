@@ -336,12 +336,24 @@ export const hasStockControl = (p: Product) => p.closedBoxes != null;
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
-/** "4 caixas + 3 ampolas" (ou "Lançar" quando ainda não tem estoque lançado). */
+/**
+ * Como o estoque é contado: medicamentos em caixas (e ampolas soltas, se vender ampola);
+ * perfumes e outros itens em unidades. No banco é o mesmo campo (closed_boxes).
+ */
+export function stockWords(p: Product) {
+  const caixas = (p.productType ?? "medicine") === "medicine" || hasAmpouleVariant(p);
+  return caixas
+    ? { um: "caixa", varios: "caixas", curto: "cx", campo: "Caixas fechadas", esgotado: "Caixa esgotada" }
+    : { um: "unidade", varios: "unidades", curto: "un", campo: "Unidades", esgotado: "Esgotado" };
+}
+
+/** "4 caixas + 3 ampolas" / "5 unidades" (ou "Lançar" quando ainda não tem estoque lançado). */
 export function stockLabel(p: Product, short = false) {
   if (!hasStockControl(p)) return short ? "Lançar" : "Sem controle";
   const b = p.closedBoxes ?? 0;
   const a = p.looseAmpoules ?? 0;
-  const cx = short ? `${b} cx` : plural(b, "caixa", "caixas");
+  const w = stockWords(p);
+  const cx = short ? `${b} ${w.curto}` : plural(b, w.um, w.varios);
   if (!a && !hasAmpouleVariant(p)) return cx;
   return `${cx} + ${short ? `${a} amp` : plural(a, "ampola", "ampolas")}`;
 }
@@ -377,7 +389,8 @@ export function stockHint(p: Product, variant: "unit" | "box", showLow = true): 
   const n = stockOf(p, variant);
   if (n == null) return "";
   const amp = variant === "unit" && hasAmpouleVariant(p);
-  if (n <= 0) return amp ? "Ampola esgotada" : "Caixa esgotada";
+  const w = amp ? { um: "ampola", varios: "ampolas", esgotado: "Ampola esgotada" } : stockWords(p);
+  if (n <= 0) return w.esgotado;
   if (n > 3 || !showLow) return "";
-  return n === 1 ? `Só resta 1 ${amp ? "ampola" : "caixa"}` : `Só restam ${n} ${amp ? "ampolas" : "caixas"}`;
+  return n === 1 ? `Só resta 1 ${w.um}` : `Só restam ${n} ${w.varios}`;
 }
