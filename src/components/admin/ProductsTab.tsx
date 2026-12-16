@@ -246,7 +246,7 @@ function situationTag(p: Product): { label: string; color: string } {
   const s = situationOf(p);
   if (s === "hidden") return { label: p.stock === "preorder" ? "Oculto · encomenda" : "Oculto", color: "#6f7780" };
   if (s === "soldout") return { label: isSoldOut(p) ? "Esgotado" : "Indisponível", color: "#f7bd5a" };
-  if (p.stock === "preorder") return { label: "Encomenda", color: "#6db5f7" };
+  if (p.stock === "preorder") return { label: "Encomenda", color: "#fb923c" };
   return { label: hasStockControl(p) ? `À venda · ${stockLabel(p, true)}` : "À venda", color: "#4ade9c" };
 }
 
@@ -474,10 +474,10 @@ function StockEditor({
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Cor do ponto do estoque: verde em estoque, amarelo pouco, vermelho esgotado, azul encomenda, cinza sem controle. */
+/** Cor do ponto do estoque: verde em estoque, amarelo pouco, vermelho esgotado, laranja encomenda, cinza sem controle. */
 function stockColor(p: Product) {
   if (isSoldOut(p)) return "#ff8585";
-  if (p.stock === "preorder") return "#6db5f7";
+  if (p.stock === "preorder") return "#fb923c";
   if (!hasStockControl(p)) return "#6f7780";
   return (p.closedBoxes ?? 0) <= 1 ? "#f7bd5a" : "#4ade9c";
 }
