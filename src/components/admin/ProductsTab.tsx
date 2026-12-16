@@ -88,11 +88,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { brl } from "@/utils/format";
 import {
   effectivePrice,
+  hasAmpouleVariant,
   hasStockControl,
   isSoldOut,
   productAmpouleProfit,
   productProfit,
   stockLabel,
+  stockWords,
   type Product,
   type ProductType,
 } from "@/types";
@@ -330,12 +332,14 @@ const REASON: Record<string, string> = {
   pedido: "Pedido",
   devolucao: "Devolução",
 };
-const fmtDelta = (b: number, a: number) =>
-  [b ? `${b > 0 ? "+" : ""}${b} cx` : "", a ? `${a > 0 ? "+" : ""}${a} amp` : ""].filter(Boolean).join(" ") || "0";
+const fmtDelta = (b: number, a: number, curto = "cx") =>
+  [b ? `${b > 0 ? "+" : ""}${b} ${curto}` : "", a ? `${a > 0 ? "+" : ""}${a} amp` : ""].filter(Boolean).join(" ") ||
+  "0";
 
 /** Últimos movimentos do produto. */
-function StockHistory({ productId }: { productId: string }) {
-  const { data: moves = [] } = useStockMoves(productId);
+function StockHistory({ product }: { product: Product }) {
+  const { data: moves = [] } = useStockMoves(product.id);
+  const curto = stockWords(product).curto;
   if (!moves.length) return <p className="text-[11px] text-muted-foreground">Nenhum movimento ainda.</p>;
   return (
     <ul className="space-y-1">
@@ -346,7 +350,7 @@ function StockHistory({ productId }: { productId: string }) {
             {REASON[m.reason] ?? m.reason}
           </span>
           <span className={cn("num font-semibold", m.boxes + m.ampoules >= 0 ? "text-success" : "text-destructive")}>
-            {fmtDelta(m.boxes, m.ampoules)}
+            {fmtDelta(m.boxes, m.ampoules, curto)}
           </span>
         </li>
       ))}
@@ -368,7 +372,9 @@ function StockEditor({
   showHistory?: boolean;
 }) {
   const adjust = useStockAdjust();
-  const amp = true; // caixas e ampolas sempre corrigíveis
+  // Ampolas só para quem vende ampola (ou ainda tem ampolas soltas lançadas); perfumes e outros contam unidades.
+  const amp = hasAmpouleVariant(product) || (product.looseAmpoules ?? 0) > 0;
+  const words = stockWords(product);
   const ctl = hasStockControl(product);
   const [tab, setTab] = useState<"entrada" | "ajuste">("ajuste");
   const [inBoxes, setInBoxes] = useState(1);
@@ -428,7 +434,7 @@ function StockEditor({
       {tab === "entrada" ? (
         <div className="space-y-3">
           <div className={cn("grid gap-2", amp ? "grid-cols-2" : "grid-cols-1")}>
-            <Stepper label="+ Caixas fechadas" value={inBoxes} onChange={setInBoxes} />
+            <Stepper label={`+ ${words.campo}`} value={inBoxes} onChange={setInBoxes} />
             {amp && <Stepper label="+ Ampolas soltas" value={inAmp} onChange={setInAmp} />}
           </div>
           <button
@@ -443,11 +449,13 @@ function StockEditor({
       ) : (
         <div className="space-y-3">
           <div className={cn("grid gap-2", amp ? "grid-cols-2" : "grid-cols-1")}>
-            <Stepper label="Caixas fechadas" value={fixBoxes} onChange={setFixBoxes} />
+            <Stepper label={words.campo} value={fixBoxes} onChange={setFixBoxes} />
             {amp && <Stepper label="Ampolas soltas" value={fixAmp} onChange={setFixAmp} />}
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Coloque o que tem de verdade na prateleira: caixas ainda lacradas e ampolas soltas de caixas abertas.
+            {amp
+              ? "Coloque o que tem de verdade na prateleira: caixas ainda lacradas e ampolas soltas de caixas abertas."
+              : `Coloque quantas ${words.varios} tem de verdade na prateleira.`}
           </p>
           <button
             type="button"
@@ -465,7 +473,7 @@ function StockEditor({
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Últimos movimentos
           </p>
-          <StockHistory productId={product.id} />
+          <StockHistory product={product} />
         </div>
       )}
     </div>
@@ -489,8 +497,9 @@ function StockText({ p, flipped }: { p: Product; flipped?: boolean }) {
   if (!hasStockControl(p)) return <span>Lançar</span>;
   const boxes = p.closedBoxes ?? 0;
   const loose = p.looseAmpoules ?? 0;
-  const main = boxes > 0 ? plural(boxes, "caixa", "caixas") : plural(loose, "ampola", "ampolas");
-  const perBox = p.unitsPerBox ?? 0;
+  const w = stockWords(p);
+  const main = boxes > 0 || !loose ? plural(boxes, w.um, w.varios) : plural(loose, "ampola", "ampolas");
+  const perBox = hasAmpouleVariant(p) ? (p.unitsPerBox ?? 0) : 0;
   if (boxes <= 0 || !perBox) return <span>{main}</span>;
   const total = plural(boxes * perBox + loose, "ampola", "ampolas");
   if (flipped != null) return <span>{flipped ? total : main}</span>;
@@ -894,10 +903,27 @@ export function ProductsTab() {
       setForm((f) => ({ ...f, ampoulePromoPrice: promoFromDiscount(f.ampoulePrice, next.type, next.value) }));
   };
 
-  // "Compre junto": só produtos ativos, visíveis e com estoque (ou sob encomenda).
-  const relatedCandidates = products.filter(
-    (p) => p.id !== editing?.id && isOnSale(p) && !isSoldOut(p) && !form.relatedProductIds.includes(p.id),
-  );
+  // "Compre junto": busca pelo nome; entra qualquer produto ativo para compra e com estoque
+  // (ou sob encomenda), mesmo oculto na loja.
+  const [relatedQuery, setRelatedQuery] = useState("");
+  const semAcento = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase();
+  const relatedTerm = semAcento(relatedQuery.trim());
+  const relatedCandidates = relatedTerm
+    ? products
+        .filter(
+          (p) =>
+            p.id !== editing?.id &&
+            p.available &&
+            !isSoldOut(p) &&
+            !form.relatedProductIds.includes(p.id) &&
+            semAcento(`${p.name} ${p.brand}`).includes(relatedTerm),
+        )
+        .slice(0, 8)
+    : [];
   const relatedChosen = form.relatedProductIds
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is Product => !!p);
@@ -1509,30 +1535,52 @@ export function ProductsTab() {
                     </div>
                   )}
                   {form.relatedProductIds.length < 3 && (
-                    <Select
-                      value=""
-                      onValueChange={(id) =>
-                        setForm((f) => ({ ...f, relatedProductIds: [...f.relatedProductIds, id] }))
-                      }
-                    >
-                      <SelectTrigger className="h-11 rounded-xl border-border bg-muted/30">
-                        <SelectValue placeholder={relatedChosen.length ? "+ Adicionar outro produto" : "Nenhum produto"} />
-                      </SelectTrigger>
-                      <SelectContent className="max-h-72 rounded-xl border-border bg-popover">
-                        {relatedCandidates.length === 0 ? (
-                          <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum produto à venda disponível</div>
-                        ) : (
-                          relatedCandidates.map((p) => (
-                            <SelectItem key={p.id} value={p.id}>
-                              {p.name} · {brl(effectivePrice(p.price, p.promoPrice))}
-                            </SelectItem>
-                          ))
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <div>
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          value={relatedQuery}
+                          onChange={(e) => setRelatedQuery(e.target.value)}
+                          placeholder={relatedChosen.length ? "Buscar outro produto pelo nome" : "Buscar produto pelo nome"}
+                          className="h-11 rounded-xl border-border bg-muted/30 pl-9"
+                        />
+                      </div>
+                      {relatedTerm && (
+                        <div className="mt-1.5 overflow-hidden rounded-xl border border-border bg-popover">
+                          {relatedCandidates.length === 0 ? (
+                            <div className="px-3 py-2.5 text-sm text-muted-foreground">
+                              Nenhum produto ativo com esse nome
+                            </div>
+                          ) : (
+                            relatedCandidates.map((p) => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => {
+                                  setForm((f) => ({ ...f, relatedProductIds: [...f.relatedProductIds, p.id] }));
+                                  setRelatedQuery("");
+                                }}
+                                className="flex w-full items-center justify-between gap-3 border-t border-border/60 px-3 py-2.5 text-left text-sm first:border-t-0 hover:bg-accent"
+                              >
+                                <span className="min-w-0 truncate font-semibold text-foreground">
+                                  {p.name}
+                                  {!p.publicVisible && (
+                                    <span className="ml-1.5 text-[11px] font-semibold text-muted-foreground">· oculto</span>
+                                  )}
+                                </span>
+                                <span className="num shrink-0 text-muted-foreground">
+                                  {brl(effectivePrice(p.price, p.promoPrice))}
+                                </span>
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
                   )}
                   <p className="mt-1.5 text-[11.5px] text-muted-foreground">
-                    Aparece como “Aproveite e leve junto”. Só entram produtos ativos e com estoque.
+                    Aparece como “Aproveite e leve junto”. Entram produtos ativos para compra e com estoque, mesmo
+                    ocultos na loja.
                   </p>
                 </Part>
               </AccordionPart>
