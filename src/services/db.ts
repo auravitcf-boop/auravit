@@ -290,11 +290,22 @@ function mapDeliveryConfig(r: any): DeliveryConfig {
 // which is admin-only via RLS.
 export async function listProducts(publicOnly = false): Promise<Product[]> {
   const source = publicOnly ? "products_public" : "products";
-  let q = (supabase as any).from(source).select("*").order("created_at", { ascending: false });
+  // Ordem da vitrine definida no admin (sort_order); produto novo, ainda sem posição, vem primeiro.
+  let q = (supabase as any)
+    .from(source)
+    .select("*")
+    .order("sort_order", { ascending: true, nullsFirst: true })
+    .order("created_at", { ascending: false });
   if (publicOnly) q = q.eq("public_visible", true);
   const { data, error } = await q;
   if (error) throw error;
   return (data ?? []).map(mapProduct);
+}
+
+/** Salva a ordem da vitrine: `ids` do primeiro ao último. */
+export async function setProductOrder(ids: string[]) {
+  const { error } = await (supabase as any).rpc("set_product_order", { p_ids: ids });
+  if (error) throw error;
 }
 
 /**
