@@ -6,6 +6,7 @@ import { effectivePrice, parseCartKey, stockRoom, variantLabel, type Product } f
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { useShopProducts } from "@/hooks/useDb";
+import { toast } from "sonner";
 
 function useCart(): Record<string, number> {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -63,6 +64,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     if (qty <= 0) delete c[key];
     else c[key] = qty;
     cartStorage.set(c);
+  };
+
+  // Remover tira o item na hora e dá alguns segundos para desfazer, sem perguntar antes.
+  const removeLine = (l: Line) => {
+    setQty(l.key, 0);
+    toast(`${l.name} removido da sacola`, {
+      action: { label: "Desfazer", onClick: () => setQty(l.key, (cartStorage.get()[l.key] ?? 0) + l.qty) },
+      duration: 5000,
+    });
   };
 
   useEffect(() => {
@@ -142,52 +152,56 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="line-clamp-2 text-base font-extrabold leading-snug text-foreground">{l.name}</p>
-                      <p className="mb-3 mt-1 text-xs text-muted-foreground">
+                      <div className="flex items-start gap-2">
+                        <p className="line-clamp-2 flex-1 text-base font-extrabold leading-snug text-foreground">
+                          {l.name}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => removeLine(l)}
+                          aria-label={`Remover ${l.name}`}
+                          title="Remover"
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <X size={14} strokeWidth={2.4} />
+                        </button>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {l.variantLabel ? `${l.variantLabel} · ` : ""}
                         {l.qty}x
                       </p>
-                    <p className="text-[17px] font-extrabold tabular-nums text-foreground">
-                      {brl(l.price * l.qty)}
-                    </p>
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex h-9 items-center rounded-full bg-secondary">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setQty(l.key, l.qty - 1)}
-                        aria-label="Diminuir quantidade"
-                        className="h-9 w-8 rounded-full text-foreground hover:text-primary"
-                      >
-                        <Minus size={14} />
-                      </Button>
-                      <span className="w-6 text-center text-sm font-bold tabular-nums text-foreground">{l.qty}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setQty(l.key, l.qty + 1)}
-                        disabled={l.room === 0}
-                        aria-label="Aumentar quantidade"
-                        className="h-9 w-8 rounded-full text-foreground hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-                      >
-                        <Plus size={14} />
-                      </Button>
+                      <div className="mt-3.5 flex items-center justify-between gap-2">
+                        <p className="text-[17px] font-extrabold tabular-nums text-foreground">{brl(l.price * l.qty)}</p>
+                        <div className="inline-flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setQty(l.key, l.qty - 1)}
+                            disabled={l.qty <= 1}
+                            aria-label="Diminuir quantidade"
+                            className="grid h-[34px] w-[34px] place-items-center rounded-[10px] border-[1.5px] border-[#d4e1ef] text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[#d4e1ef] disabled:hover:text-foreground"
+                          >
+                            <Minus size={15} strokeWidth={2.2} />
+                          </button>
+                          <span className="w-[22px] text-center text-[15px] font-extrabold tabular-nums text-foreground">
+                            {l.qty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQty(l.key, l.qty + 1)}
+                            disabled={l.room === 0}
+                            aria-label="Aumentar quantidade"
+                            className="grid h-[34px] w-[34px] place-items-center rounded-[10px] border-[1.5px] border-[#d4e1ef] text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[#d4e1ef] disabled:hover:text-foreground"
+                          >
+                            <Plus size={15} strokeWidth={2.2} />
+                          </button>
+                        </div>
+                      </div>
+                      {l.room === 0 && (
+                        <p className="mt-1.5 text-right text-xs font-semibold text-muted-foreground">
+                          {l.qty === 1 ? "Só tem 1" : `Só tem ${l.qty}`}
+                        </p>
+                      )}
                     </div>
-                    {l.room === 0 && (
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {l.qty === 1 ? "Só tem 1" : `Só tem ${l.qty}`}
-                      </span>
-                    )}
-                    <Button
-                      variant="ghost"
-                      onClick={() => setQty(l.key, 0)}
-                      aria-label={`Remover ${l.name}`}
-                      className="ml-auto h-8 px-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-destructive"
-                    >
-                      Remover
-                    </Button>
-                  </div>
-                  </div>
                 </li>
               ))}
             </ul>
