@@ -411,8 +411,15 @@ export async function deleteProduct(id: string) {
 const PRODUCT_IMAGE_BUCKET = "product-images";
 const PRODUCT_IMAGE_MAX_SIZE = 800;
 
-/** Reduz a foto e envia ao Storage: o produto guarda só a URL, deixando o catálogo leve. */
-export async function uploadProductImage(file: Blob): Promise<string> {
+/**
+ * Reduz a foto e envia ao Storage: o produto guarda só a URL, deixando o catálogo leve.
+ * Com `removeBg`, a Cloudflare tira o fundo da foto enviada e o resultado é salvo com fundo
+ * transparente (a original é apagada). Se a remoção falhar, fica a foto original e avisa por `onBgError`.
+ */
+export async function uploadProductImage(
+  file: Blob,
+  opts: { removeBg?: boolean; onBgStart?: () => void; onBgError?: (e: unknown) => void } = {},
+): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, PRODUCT_IMAGE_MAX_SIZE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -426,7 +433,22 @@ export async function uploadProductImage(file: Blob): Promise<string> {
   const bucket = supabase.storage.from(PRODUCT_IMAGE_BUCKET);
   const { error } = await bucket.upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
   if (error) throw error;
-  return bucket.getPublicUrl(path).data.publicUrl;
+  const originalUrl = bucket.getPublicUrl(path).data.publicUrl;
+
+  const { hasTransparentEdge, removeBackgroundFromUrl } = await import("@/lib/remove-background");
+  if (!opts.removeBg || hasTransparentEdge(canvas)) return originalUrl; // já sem fundo
+  try {
+    opts.onBgStart?.();
+    const cut = await removeBackgroundFromUrl(originalUrl);
+    const cutPath = `${crypto.randomUUID()}.${cut.type === "image/webp" ? "webp" : "png"}`;
+    const up = await bucket.upload(cutPath, cut, { contentType: cut.type, cacheControl: "31536000" });
+    if (up.error) throw up.error;
+    void bucket.remove([path]); // a original com fundo não é mais usada
+    return bucket.getPublicUrl(cutPath).data.publicUrl;
+  } catch (e) {
+    opts.onBgError?.(e);
+    return originalUrl;
+  }
 }
 
 // ---------- Categories ----------
