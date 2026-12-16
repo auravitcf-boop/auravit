@@ -2029,17 +2029,25 @@ function PriceSummary({
 
 function PhotoCircle({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [uploading, setUploading] = useState(false);
+  const [status, setStatus] = useState("Enviando...");
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (f.size > 4 * 1024 * 1024) return toast.error("Imagem até 4MB");
+    if (f.size > 8 * 1024 * 1024) return toast.error("Imagem até 8MB");
     setUploading(true);
     try {
-      onChange(await uploadProductImage(f));
+      // A Cloudflare tira o fundo (PNG transparente); se falhar, a foto fica como está.
+      const url = await uploadProductImage(f, {
+        removeBg: true,
+        onBgStart: () => setStatus("Tirando o fundo..."),
+        onBgError: () => toast.warning("Não deu para tirar o fundo desta foto. Ela foi enviada como está."),
+      });
+      onChange(url);
     } catch {
       toast.error("Não foi possível enviar a foto. Tente novamente.");
     } finally {
       setUploading(false);
+      setStatus("Enviando...");
       e.target.value = "";
     }
   };
@@ -2056,8 +2064,8 @@ function PhotoCircle({ value, onChange }: { value: string; onChange: (v: string)
         </span>
       )}
       {uploading && (
-        <span className="absolute inset-0 grid place-items-center bg-background/80 text-xs font-medium text-foreground">
-          Enviando...
+        <span className="absolute inset-0 grid place-items-center bg-background/80 px-2 text-center text-xs font-medium text-foreground">
+          {status}
         </span>
       )}
       <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={onFile} />
