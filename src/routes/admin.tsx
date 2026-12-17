@@ -215,6 +215,7 @@ function AdminLayout() {
               tab !== "dashboard" &&
               tab !== "followups" &&
               tab !== "products" &&
+              tab !== "categories" &&
               tab !== "feeCalculator" &&
               tab !== "orders" &&
               tab !== "clients" && (
