@@ -388,7 +388,7 @@ function Index() {
         <TrustPills />
 
         {/* Catálogo */}
-        <section id="catalogo" className="scroll-mt-2 pt-7 sm:pt-10">
+        <section id="catalogo" className="scroll-mt-2 overflow-x-clip pt-7 sm:pt-10">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="flex items-end justify-between gap-3">
               <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Produtos</h2>
