@@ -135,9 +135,6 @@ export function CategoryCarousel({
         <h3 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-foreground sm:text-[22px]">
           {title}
         </h3>
-        <span className="shrink-0 rounded-full bg-card px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-muted-foreground shadow-[var(--shadow-subtle)]">
-          {n}
-        </span>
         {onSeeAll && (
           <button
             type="button"
@@ -149,8 +146,9 @@ export function CategoryCarousel({
         )}
       </div>
 
+      {/* No computador, a linha fica entre duas margens onde moram as setas, para elas nunca cobrirem um produto. */}
       <div
-        className="relative mt-3"
+        className="relative mt-3 sm:px-12"
         onMouseEnter={() => (hovering.current = true)}
         onMouseLeave={() => {
           hovering.current = false;
@@ -166,7 +164,7 @@ export function CategoryCarousel({
             type="button"
             onClick={() => page(-1)}
             aria-label={`Produtos anteriores de ${title}`}
-            className="absolute -left-3 top-[34%] z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
+            className="absolute left-0 top-[34%] z-20 hidden h-10 w-10 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -192,7 +190,7 @@ export function CategoryCarousel({
             type="button"
             onClick={() => page(1)}
             aria-label={`Próximos produtos de ${title}`}
-            className="absolute -right-3 top-[34%] z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
+            className="absolute right-0 top-[34%] z-20 hidden h-10 w-10 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
