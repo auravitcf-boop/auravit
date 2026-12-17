@@ -89,7 +89,10 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
 
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-border bg-card p-2.5">
+    // Sem "Caixa / Ampola" o cartão não estica até a altura do vizinho e fica mais curto.
+    <article
+      className={`group relative flex flex-col rounded-2xl border border-border bg-card p-2.5 ${withAmpoule ? "" : "self-start"}`}
+    >
       {off > 0 && !soldOut && (
         <span className="absolute left-5 top-5 z-10 rounded-full border border-primary/20 bg-card px-2.5 py-1.5 text-[11px] font-extrabold leading-none text-primary">
           −{off}%
@@ -131,7 +134,11 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           <span className="block min-h-[13px] truncate text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-primary sm:text-[10.5px]">
             {product.category}
           </span>
-          <h3 className="mt-1 line-clamp-2 min-h-[38px] text-sm font-extrabold leading-[1.35] tracking-tight text-foreground sm:min-h-[42px] sm:text-base sm:leading-[1.3]">
+          <h3
+            className={`mt-1 line-clamp-2 text-sm font-extrabold leading-[1.35] tracking-tight text-foreground sm:text-base sm:leading-[1.3] ${
+              withAmpoule ? "min-h-[38px] sm:min-h-[42px]" : ""
+            }`}
+          >
             {product.name}
           </h3>
         </span>
@@ -150,7 +157,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         )}
 
         <p
-          className={`mt-2.5 flex min-h-[17px] items-center gap-1.5 text-[11px] font-bold ${
+          className={`${withAmpoule ? "mt-2.5" : "mt-1.5"} flex min-h-[17px] items-center gap-1.5 text-[11px] font-bold ${
             soldOut ? "text-muted-foreground" : hint ? "text-amber-700" : preorder ? "text-orange-600" : "text-success"
           }`}
         >
@@ -160,11 +167,14 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           {soldOut ? "Indisponível no momento" : hint || (preorder ? "Por encomenda" : "Em estoque")}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className={`mt-auto flex items-end justify-between gap-2 ${withAmpoule ? "pt-2" : "pt-1"}`}>
           <p className="min-w-0">
-            <s className="block min-h-[15px] text-[11px] tabular-nums text-muted-foreground">
-              {off > 0 && !variantUnavailable ? `De ${brl(listPrice ?? 0)}` : ""}
-            </s>
+            {/* O "De R$" guarda a linha só nos cartões com variação, para os preços ficarem alinhados entre caixa e ampola. */}
+            {(withAmpoule || (off > 0 && !variantUnavailable)) && (
+              <s className="block min-h-[15px] text-[11px] tabular-nums text-muted-foreground">
+                {off > 0 && !variantUnavailable ? `De ${brl(listPrice ?? 0)}` : ""}
+              </s>
+            )}
             <span className="text-[16px] font-extrabold leading-tight tracking-tight tabular-nums text-foreground sm:text-[21px]">
               {brl(activePrice)}
             </span>{" "}
