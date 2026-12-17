@@ -178,7 +178,7 @@ export function CategoryCarousel({
               <div
                 key={`${copy}-${p.id}`}
                 aria-hidden={copy !== 1 || undefined}
-                className="w-[46%] shrink-0 snap-start sm:w-[calc((100%-36px)/3)] lg:w-[calc((100%-54px)/4)]"
+                className="w-[46%] shrink-0 snap-start sm:w-[calc((100%-36px)/3)] lg:w-[calc((100%-54px)/4)] xl:w-[calc((100%-72px)/5)]"
               >
                 <ProductCard product={p} priority={priority && copy === 1 && i < 2} />
               </div>
