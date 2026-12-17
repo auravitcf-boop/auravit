@@ -20,6 +20,8 @@ import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard"
 import { brl, waLink } from "@/utils/format";
 import { useProducts, useShopProducts, useShowLowStock } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
+import { RichText } from "@/components/RichText";
+import { plainText } from "@/lib/rich-text";
 
 export const Route = createFileRoute("/produto/$id")({
   loader: async ({ params, context }) => {
@@ -47,7 +49,7 @@ export const Route = createFileRoute("/produto/$id")({
       };
     }
     const title = `${p.name} — Auravit`;
-    const description = (p.description || `${p.name} disponível no catálogo Auravit. Peça pelo WhatsApp.`).slice(
+    const description = (plainText(p.description) || `${p.name} disponível no catálogo Auravit. Peça pelo WhatsApp.`).slice(
       0,
       155,
     );
@@ -411,9 +413,10 @@ function ProductPage() {
                 <h2 id="sobre-produto" className="text-[17px] font-extrabold text-foreground">
                   Sobre o produto
                 </h2>
-                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">
-                  {product.description}
-                </p>
+                <RichText
+                  text={product.description}
+                  className="mt-2 text-[15px] leading-relaxed text-muted-foreground"
+                />
               </section>
             )}
             {specs.length > 0 && (

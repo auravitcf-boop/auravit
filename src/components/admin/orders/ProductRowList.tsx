@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Package, Plus, Search } from "lucide-react";
 import type { Product } from "@/types";
 import { effectivePrice, hasAmpouleVariant } from "@/types";
@@ -7,10 +7,23 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useCatalogCategories } from "@/hooks/useDb";
+import { CategoryIcon } from "@/components/catalog/category-icons";
+import { buildCategoryTree, pathStartsWith, productCategoryPath } from "@/utils/category-tree";
 
 type Variant = "box" | "unit";
 
-/** Lista de produtos em linhas: foto, nome, marca e botões Caixa/Ampola para adicionar. */
+const norm = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+
+/**
+ * Produtos do novo pedido: trilho de ícones das categorias à esquerda e abas das subcategorias em cima.
+ * Tocar no ícone mostra tudo da categoria; tocar numa aba filtra (tocar de novo na aba volta para tudo).
+ * Abre em Emagrecimento › Tirzepatida (carro-chefe); a busca procura em todos os produtos, ignorando o filtro.
+ */
 export function ProductRowList({
   products,
   counts,
@@ -22,10 +35,40 @@ export function ProductRowList({
 }) {
   const [term, setTerm] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  // null = ainda na escolha padrão (Emagrecimento › Tirzepatida), resolvida quando as categorias chegam
+  const [sel, setSel] = useState<string[] | null>(null);
+  const { data: cats = [] } = useCatalogCategories();
   const t = term.trim().toLowerCase();
-  const list = products.filter(
-    (p) => p.available && (!t || p.name.toLowerCase().includes(t) || (p.brand ?? "").toLowerCase().includes(t)),
+  const available = products.filter((p) => p.available);
+
+  const paths = useMemo(
+    () => new Map(available.map((p) => [p.id, productCategoryPath(p, cats)])),
+    [available, cats],
   );
+  // Só categorias e subcategorias que têm produto à venda
+  const tree = useMemo(() => {
+    const has = (path: string[]) => [...paths.values()].some((pp) => pathStartsWith(pp, path));
+    return buildCategoryTree(cats)
+      .filter((n) => has([n.name]))
+      .map((n) => ({ ...n, children: n.children.filter((c) => has([n.name, c.name])) }));
+  }, [cats, paths]);
+
+  const fallback = useMemo(() => {
+    const top = tree.find((n) => norm(n.name).includes("emagrec")) ?? tree[0];
+    if (!top) return [];
+    const sub = top.children.find((c) => norm(c.name).includes("tirzepat"));
+    return sub ? [top.name, sub.name] : [top.name];
+  }, [tree]);
+  const active = sel && tree.some((n) => n.name === sel[0]) ? sel : fallback;
+  const activeTop = tree.find((n) => n.name === active[0]);
+
+  const list = available.filter((p) =>
+    t
+      ? p.name.toLowerCase().includes(t) || (p.brand ?? "").toLowerCase().includes(t)
+      : !active.length || pathStartsWith(paths.get(p.id) ?? [], active),
+  );
+  const countIn = (path: string[]) => [...paths.values()].filter((pp) => pathStartsWith(pp, path)).length;
+  const showRail = !t && tree.length > 0;
 
   return (
     <div className="space-y-3">
@@ -38,7 +81,67 @@ export function ProductRowList({
           className="h-[46px] rounded-full border-border bg-[#12161b] pl-11 shadow-none"
         />
       </div>
-      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
+      <div className={cn("min-w-0", showRail && "gap-3 sm:grid sm:grid-cols-[54px_minmax(0,1fr)]")}>
+        {showRail && (
+          // Trilho R6: só o ícone da categoria em quadrados soltos; o nome aparece ao passar o mouse
+          <nav
+            aria-label="Categorias"
+            className="mb-3 flex gap-2 overflow-x-auto sm:mb-0 sm:flex-col sm:self-start sm:overflow-visible custom-scrollbar"
+          >
+            {tree.map((n) => {
+              const on = n.name === active[0];
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => setSel([n.name])}
+                  aria-current={on ? "true" : undefined}
+                  aria-label={n.name}
+                  title={n.name}
+                  className={cn(
+                    "grid h-[54px] w-[54px] shrink-0 place-items-center rounded-[14px] border transition",
+                    on
+                      ? "border-primary bg-[#12273b] text-primary"
+                      : "border-border bg-[#12161b] text-muted-foreground hover:border-[#3a434e] hover:text-foreground",
+                  )}
+                >
+                  <CategoryIcon name={n.icon} className="h-6 w-6" />
+                </button>
+              );
+            })}
+          </nav>
+        )}
+        <div className="min-w-0">
+          {showRail && activeTop && activeTop.children.length > 0 && (
+            <div
+              role="tablist"
+              aria-label={`Subcategorias de ${activeTop.name}`}
+              className="mb-3 flex gap-5 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]"
+            >
+              {activeTop.children.map((c) => {
+                const on = active[1] === c.name;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setSel(on ? [activeTop.name] : [activeTop.name, c.name])}
+                    className={cn(
+                      "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2.5 pt-1 text-sm font-semibold transition",
+                      on ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {c.name}
+                    <span className="num ml-1.5 text-[11px] font-medium opacity-55">
+                      {countIn([activeTop.name, c.name])}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:max-h-[440px] sm:flex-wrap sm:content-start sm:gap-4 sm:overflow-y-auto sm:p-4 custom-scrollbar">
         {list.map((p) => {
           const count = counts[p.id] ?? 0;
           // Mesmo preço do checkout: promocional quando preenchido e menor que a venda.
@@ -68,11 +171,17 @@ export function ProductRowList({
                       openId === p.id || count > 0 ? "border-primary" : "border-transparent",
                     )}
                   >
-                    <span className="grid h-full w-full place-items-center overflow-hidden rounded-[14px]">
+                    {/* Foto fora do fluxo: o quadrado não cresce com fotos altas (ex.: seringa).
+                        Margem igual em volta de todas (14%): fotos recortadas rente (Thera, perfumes,
+                        Retatrutida) não encostam na borda nem são cortadas pelo canto arredondado. */}
+                    {/* Sem grid aqui: num grid a foto ficava do tamanho original e era cortada (ex.: Thera). */}
+                    <span className="absolute inset-0 block overflow-hidden rounded-[14px] p-[14%]">
                       {p.image ? (
-                        <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-contain p-2" />
+                        <img src={p.image} alt={p.name} loading="lazy" className="block h-full w-full object-contain" />
                       ) : (
-                        <Package className="h-7 w-7 text-muted-foreground" />
+                        <span className="grid h-full w-full place-items-center">
+                          <Package className="h-7 w-7 text-muted-foreground" />
+                        </span>
                       )}
                     </span>
                     {count > 0 && (
@@ -124,6 +233,8 @@ export function ProductRowList({
             Nenhum produto encontrado
           </div>
         )}
+      </div>
+        </div>
       </div>
     </div>
   );
