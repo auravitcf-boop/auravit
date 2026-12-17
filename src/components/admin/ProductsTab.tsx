@@ -1197,34 +1197,34 @@ export function ProductsTab() {
 
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[860px] space-y-3 px-4 py-4 sm:py-5">
-              {/* Foto, tipo (só ícones) e nome */}
+              {/* Foto, tipo (escolhido pelo nome) e nome */}
               <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <PhotoCircle value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
-                  <div className="shrink-0">
-                    <FieldLabel>Tipo</FieldLabel>
-                    <div className="flex gap-2">
-                      {PRODUCT_TYPES.map(({ id, label, Icon }) => (
-                        <button
-                          key={id}
-                          type="button"
-                          title={label}
-                          aria-label={label}
-                          aria-pressed={form.productType === id}
-                          onClick={() => setForm((f) => ({ ...f, productType: id }))}
-                          className={cn(
-                            "grid h-12 w-12 place-items-center rounded-xl border-[1.5px] transition",
-                            form.productType === id
-                              ? "border-primary bg-primary/15 text-foreground"
-                              : "border-border text-muted-foreground hover:text-foreground",
-                          )}
+                  <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[200px_1fr]">
+                    <div>
+                      <FieldLabel>Tipo</FieldLabel>
+                      <Select
+                        value={form.productType}
+                        onValueChange={(v) => setForm((f) => ({ ...f, productType: v as ProductType }))}
+                      >
+                        <SelectTrigger
+                          aria-label="Tipo do produto"
+                          className="h-12 rounded-[10px] border-border bg-[#12161b] text-[15px] font-semibold text-foreground"
                         >
-                          <Icon className="h-[22px] w-[22px]" />
-                        </button>
-                      ))}
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-[10px]">
+                          {PRODUCT_TYPES.map(({ id, label, Icon }) => (
+                            <SelectItem key={id} value={id} className="py-2.5 font-semibold">
+                              <span className="flex items-center gap-2.5">
+                                <Icon className="h-4 w-4 text-primary" /> {label}
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-2">
                     <div>
                       <FieldLabel required>Nome do produto</FieldLabel>
                       <Input
@@ -1241,12 +1241,6 @@ export function ProductsTab() {
                         className="h-12 rounded-[10px] border-border bg-[#12161b] text-base font-semibold text-foreground"
                       />
                     </div>
-                    <Input
-                      value={form.image}
-                      onChange={(e) => setForm({ ...form, image: e.target.value })}
-                      placeholder="ou cole o link da imagem"
-                      className="h-9 rounded-[10px] border-border bg-[#12161b] text-xs text-foreground"
-                    />
                   </div>
                 </div>
               </section>
