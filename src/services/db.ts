@@ -92,6 +92,7 @@ function mapProduct(r: any): Product {
     name: r.name,
     description: r.description ?? "",
     category: r.category ?? "Geral",
+    categoryId: r.category_id ?? null,
     subcategory: r.subcategory ?? "",
     brand: r.brand ?? "",
     price: Number(r.price ?? 0),
@@ -160,6 +161,8 @@ function productToRow(p: Partial<Product>): any {
     product_type: p.productType ?? "medicine",
     details: p.details ?? {},
     related_product_ids: p.relatedProductIds ?? [],
+    // Só grava a categoria da árvore quando ela vem no produto, para nenhuma edição parcial apagá-la.
+    ...("categoryId" in p ? { category_id: p.categoryId ?? null } : {}),
     // Estoque (caixas/ampolas) não é gravado aqui: só por adjustStock, que registra o histórico.
   };
 }
@@ -466,9 +469,57 @@ export async function uploadProductImage(
   }
 }
 
+// ---------- Árvore de categorias (categoria > subcategoria > sub da sub) ----------
+export type CatalogCategory = { id: string; parentId: string | null; name: string; icon: string; position: number };
+
+export async function listCatalogCategories(): Promise<CatalogCategory[]> {
+  const { data, error } = await (supabase as any)
+    .from("catalog_categories")
+    .select("id, parent_id, name, icon, position")
+    .order("position")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({
+    id: r.id,
+    parentId: r.parent_id ?? null,
+    name: r.name,
+    icon: r.icon ?? "tag",
+    position: Number(r.position ?? 0),
+  }));
+}
+export async function createCatalogCategory(i: { name: string; parentId: string | null; icon: string; position: number }) {
+  const { error } = await (supabase as any)
+    .from("catalog_categories")
+    .insert({ name: i.name, parent_id: i.parentId, icon: i.icon, position: i.position });
+  if (error) throw error;
+}
+export async function updateCatalogCategory(id: string, patch: { name?: string; icon?: string }) {
+  const { error } = await (supabase as any).from("catalog_categories").update(patch).eq("id", id);
+  if (error) throw error;
+}
+/** Apaga a categoria e tudo dentro dela; os produtos dela ficam "Sem categoria". */
+export async function deleteCatalogCategory(id: string) {
+  const { error } = await (supabase as any).from("catalog_categories").delete().eq("id", id);
+  if (error) throw error;
+}
+/** Grava a ordem dos irmãos: `ids` do primeiro ao último. */
+export async function setCatalogCategoryOrder(ids: string[]) {
+  const results = await Promise.all(
+    ids.map((id, i) => (supabase as any).from("catalog_categories").update({ position: i + 1 }).eq("id", id)),
+  );
+  const failed = results.find((r: any) => r.error);
+  if (failed) throw failed.error;
+}
+
 // ---------- Categories ----------
+/** Nomes das categorias principais, na ordem da árvore. */
 export async function listCategories(): Promise<string[]> {
-  const { data, error } = await supabase.from("categories").select("name").order("name");
+  const { data, error } = await (supabase as any)
+    .from("catalog_categories")
+    .select("name")
+    .is("parent_id", null)
+    .order("position")
+    .order("name");
   if (error) throw error;
   return (data ?? []).map((c: any) => c.name);
 }
