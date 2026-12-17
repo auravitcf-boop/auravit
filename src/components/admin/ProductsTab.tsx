@@ -99,7 +99,11 @@ import {
   type Product,
   type ProductType,
 } from "@/types";
+import { CategoryIcon } from "@/components/catalog/category-icons";
+import { buildCategoryTree, categoryPathNames, flattenTree } from "@/utils/category-tree";
+import type { CatalogCategory } from "@/services/db";
 import {
+  useCatalogCategories,
   useCategories,
   useProducts,
   useProductMutations,
@@ -148,6 +152,8 @@ type Form = {
   name: string;
   description: string;
   category: string;
+  /** Nó da árvore de categorias ("" = nenhum). */
+  categoryId: string;
   subcategory: string;
   brand: string;
   price: string;
@@ -180,6 +186,7 @@ const empty: Form = {
   name: "",
   description: "",
   category: "",
+  categoryId: "",
   subcategory: "",
   brand: "",
   price: "",
@@ -732,6 +739,7 @@ function ProductGroups({
 export function ProductsTab() {
   const { data: products = [] } = useProducts();
   const { data: storedCats = [] } = useCategories();
+  const { data: treeCats = [] } = useCatalogCategories();
   const { data: storedSubs = [] } = useSubcategories();
   const { data: storedBrands = [] } = useBrands();
   const { create, update, remove } = useProductMutations();
@@ -834,6 +842,7 @@ export function ProductsTab() {
       name: p.name,
       description: p.description,
       category: p.category,
+      categoryId: p.categoryId ?? "",
       subcategory: p.subcategory ?? "",
       brand: p.brand ?? "",
       price: String(p.price),
@@ -865,11 +874,15 @@ export function ProductsTab() {
     setOpen(true);
   };
 
-  const setCategory = (v: string) => {
-    const isTirz = v.trim().toLowerCase() === "tirzepatida";
+  /** Escolhe um nó da árvore: o produto guarda o nó e o nome da categoria principal dele. */
+  const setCategory = (id: string) => {
+    const path = categoryPathNames(id, treeCats);
+    const v = path[0] ?? "";
+    const isTirz = path.some((n) => n.trim().toLowerCase() === "tirzepatida");
     setForm((f) => ({
       ...f,
       category: v,
+      categoryId: id,
       // reset subcategory when category changes
       subcategory: f.category === v ? f.subcategory : "",
       hasAmpoule: f.hasAmpoule || isTirz,
@@ -981,6 +994,7 @@ export function ProductsTab() {
           ? { concentration: form.concentration, gender: form.gender, family: form.family }
           : {},
       relatedProductIds: form.relatedProductIds,
+      categoryId: form.categoryId || null,
     };
 
     try {
@@ -1252,11 +1266,11 @@ export function ProductsTab() {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <FieldLabel required>Categoria</FieldLabel>
-                      <CategoryPicker
-                        value={form.category}
-                        options={categoryOptions}
+                      <TreeCategoryPicker
+                        valueId={form.categoryId}
+                        fallback={form.category}
+                        categories={treeCats}
                         onChange={setCategory}
-                        placeholder="Selecione"
                       />
                     </div>
                     <div>
@@ -1636,6 +1650,78 @@ export function ProductsTab() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+/** Escolhe a categoria na árvore (categoria, subcategoria ou sub da sub), com busca. */
+function TreeCategoryPicker({
+  valueId,
+  fallback,
+  categories,
+  onChange,
+}: {
+  valueId: string;
+  fallback: string;
+  categories: CatalogCategory[];
+  onChange: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [term, setTerm] = useState("");
+  const rows = useMemo(() => flattenTree(buildCategoryTree(categories)), [categories]);
+  const t = term.trim().toLowerCase();
+  const filtered = t ? rows.filter((r) => r.path.join(" ").toLowerCase().includes(t)) : rows;
+  const current = valueId ? categoryPathNames(valueId, categories) : [];
+  const label = current.length ? current.join(" › ") : fallback && fallback !== "Sem categoria" ? fallback : "";
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-muted/20 px-3.5 py-2 text-sm shadow-sm transition-all hover:bg-accent focus:border-primary focus:outline-none"
+        >
+          <span className={cn("truncate", label ? "font-medium text-foreground" : "text-muted-foreground")}>
+            {label || "Selecione"}
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-80 rounded-xl border-border bg-popover p-2 shadow-2xl">
+        <Input
+          placeholder="Buscar categoria..."
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          className="h-10 rounded-xl border-border bg-muted/20 text-sm text-foreground focus:border-primary"
+        />
+        <ul className="mt-2 max-h-72 space-y-0.5 overflow-y-auto pr-1">
+          {filtered.map(({ node, path }) => (
+            <li key={node.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(node.id);
+                  setOpen(false);
+                  setTerm("");
+                }}
+                style={{ paddingLeft: t ? 10 : 10 + (node.depth - 1) * 18 }}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-lg py-2 pr-3 text-left text-sm transition-all hover:bg-accent",
+                  valueId === node.id ? "bg-primary font-bold text-white" : "text-foreground",
+                  node.depth > 1 && valueId !== node.id && "text-muted-foreground",
+                )}
+              >
+                <CategoryIcon name={node.icon} className="h-4 w-4 shrink-0 opacity-80" />
+                <span className="truncate">{t ? path.join(" › ") : node.name}</span>
+              </button>
+            </li>
+          ))}
+          {filtered.length === 0 && (
+            <li className="px-3 py-3 text-xs text-muted-foreground">
+              Nenhuma categoria encontrada. Crie na aba Categorias.
+            </li>
+          )}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 
