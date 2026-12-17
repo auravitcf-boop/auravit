@@ -201,10 +201,8 @@ function Index() {
   const onSale = useMemo(() => sortedProducts.filter((p) => p.available), [sortedProducts]);
   const offSale = useMemo(() => sortedProducts.filter((p) => !p.available), [sortedProducts]);
 
-  const groups = useMemo(() => {
-    const cats = [...new Set(onSale.map((p) => p.category).filter(Boolean))];
-    return [...(onSale.some(onPromo) ? [PROMO] : []), ...cats];
-  }, [onSale]);
+  // O menu mostra só as categorias (a aba "Promoções" foi tirada a pedido da loja).
+  const groups = useMemo(() => [...new Set(onSale.map((p) => p.category).filter(Boolean))], [onSale]);
   const activeGroup = groups.includes(group) ? group : "";
   const shown = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean);
