@@ -5,10 +5,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
-import { useMemo, useState, useEffect, useCallback } from "react";
+import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Check,
   ChevronDown,
+  GripVertical,
   ImagePlus,
   Package,
   Pencil,
@@ -39,7 +41,6 @@ import {
   Eye,
   PackageCheck,
   ArrowLeft,
-  ArrowUpDown,
   Bell,
   Funnel,
 } from "lucide-react";
@@ -106,6 +107,7 @@ import { buildCategoryTree, categoryPathNames, flattenTree } from "@/utils/categ
 import type { CatalogCategory } from "@/services/db";
 import {
   useCatalogCategories,
+  useCatalogCategoryMutations,
   useCategories,
   useProducts,
   useProductMutations,
@@ -116,10 +118,10 @@ import {
   useAppSettings,
   useSettingsMutations,
 } from "@/hooks/useDb";
-import { uploadProductImage } from "@/services/db";
+import { setProductOrder, uploadProductImage } from "@/services/db";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
-import { CatalogOrderDialog } from "@/components/admin/products/CatalogOrderDialog";
 import { CatalogCategoriesDialog } from "@/components/admin/products/CatalogCategoriesDialog";
+import { useDragOrder } from "@/components/admin/products/useDragOrder";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
@@ -626,11 +628,18 @@ function ProductRow({
   onEdit,
   onDelete,
   onView,
+  grip,
+  rowRef,
+  dragging,
 }: {
   p: Product;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   onView: (p: Product) => void;
+  /** Alça de arrastar, quando a linha pode mudar de ordem. */
+  grip?: React.ReactNode;
+  rowRef?: (el: HTMLElement | null) => void;
+  dragging?: boolean;
 }) {
   const sale = effectivePrice(p.price, p.promoPrice);
   const noPrice = !(sale > 0);
@@ -639,7 +648,15 @@ function ProductRow({
   const [stockOpen, setStockOpen] = useState(false);
   const [flipped, setFlipped] = useState(false);
   return (
-    <div className="flex items-center gap-3 border-t border-[#222931] px-3 py-3 transition first:border-t-0 hover:bg-white/[0.025] sm:gap-4 sm:px-4">
+    <div
+      ref={rowRef}
+      className={cn(
+        "group/row flex items-center gap-3 border-t border-[#222931] py-3 transition first:border-t-0 sm:gap-4",
+        grip ? "pl-1 pr-3 sm:gap-3 sm:pr-4" : "px-3 sm:px-4",
+        dragging ? "relative z-10 bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-white/[0.025]",
+      )}
+    >
+      {grip}
       <button type="button" onClick={() => onEdit(p)} className="shrink-0" aria-label={`Editar ${p.name}`}>
         <ProductPhoto p={p} />
       </button>
@@ -725,6 +742,232 @@ function ProductRow({
   );
 }
 
+/**
+ * Alça ⋮⋮ de arrastar. Com mouse, aparece ao passar sobre a linha (grupo `row`);
+ * no celular (sem hover) fica sempre visível. Com o foco nela, ↑ ↓ também movem.
+ */
+function DragGrip({
+  label,
+  active,
+  small,
+  ...handlers
+}: {
+  label: string;
+  active?: boolean;
+  small?: boolean;
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type" | "aria-label">) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title="Arraste para mudar a ordem (ou use ↑ ↓)"
+      {...handlers}
+      className={cn(
+        "grid shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground transition hover:bg-white/[0.05] hover:text-foreground active:cursor-grabbing",
+        small ? "h-8 w-6" : "h-10 w-7",
+        active
+          ? "text-primary"
+          : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100",
+      )}
+    >
+      <GripVertical className={small ? "h-3.5 w-3.5" : "h-4 w-4"} />
+    </button>
+  );
+}
+
+/** Lista de produtos que se reordena arrastando; `onReorder` recebe a ordem antiga e a nova. */
+function SortableProducts({
+  items,
+  onReorder,
+  onEdit,
+  onDelete,
+  onView,
+}: {
+  items: Product[];
+  onReorder: (before: string[], after: string[]) => void;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
+}) {
+  const ids = items.map((p) => p.id);
+  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next));
+  const byId = new Map(items.map((p) => [p.id, p]));
+  return (
+    <>
+      {order.map((id) => {
+        const p = byId.get(id);
+        if (!p) return null;
+        return (
+          <ProductRow
+            key={id}
+            p={p}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onView={onView}
+            rowRef={rowRef(id)}
+            dragging={dragId === id}
+            grip={
+              items.length > 1 ? (
+                <DragGrip label={`Mover ${p.name} (setas para cima e para baixo)`} active={dragId === id} {...gripProps(id)} />
+              ) : (
+                <span className="w-7 shrink-0" />
+              )
+            }
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * Categorias da lateral, na ordem da loja. As cadastradas na árvore mudam de ordem arrastando a alça;
+ * subcategorias ficam recolhidas até abrir a seta (ou ao filtrar por uma delas).
+ */
+function SideCategories({
+  list,
+  filterCategory,
+  filterSubcategory,
+  canReorder,
+  onPick,
+  onReorder,
+}: {
+  list: SideCategory[];
+  filterCategory: string;
+  filterSubcategory: string;
+  canReorder: boolean;
+  onPick: (cat: string, sub?: string) => void;
+  onReorder: (before: string[], after: string[]) => void;
+}) {
+  const sortable = list.filter((c) => c.id);
+  const ids = sortable.map((c) => c.id!);
+  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next));
+  const byId = new Map(sortable.map((c) => [c.id!, c]));
+  const rest = list.filter((c) => !c.id);
+  const item = (c: SideCategory, grip: React.ReactNode, ref?: (el: HTMLElement | null) => void, dragging?: boolean) => (
+    <SideRoot
+      key={c.id ?? c.name}
+      c={c}
+      grip={grip}
+      rowRef={ref}
+      dragging={dragging}
+      filterCategory={filterCategory}
+      filterSubcategory={filterSubcategory}
+      canReorder={canReorder}
+      onPick={onPick}
+      onReorder={onReorder}
+    />
+  );
+  return (
+    <>
+      {order.map((id) => {
+        const c = byId.get(id);
+        if (!c) return null;
+        const grip =
+          canReorder && ids.length > 1 ? (
+            <DragGrip small label={`Mover categoria ${c.name} (setas para cima e para baixo)`} active={dragId === id} {...gripProps(id)} />
+          ) : (
+            <span className="w-6 shrink-0" />
+          );
+        return item(c, grip, rowRef(id), dragId === id);
+      })}
+      {rest.map((c) => item(c, <span className="w-6 shrink-0" />))}
+    </>
+  );
+}
+
+function SideRoot({
+  c,
+  grip,
+  rowRef,
+  dragging,
+  filterCategory,
+  filterSubcategory,
+  canReorder,
+  onPick,
+  onReorder,
+}: {
+  c: SideCategory;
+  grip: React.ReactNode;
+  rowRef?: (el: HTMLElement | null) => void;
+  dragging?: boolean;
+  filterCategory: string;
+  filterSubcategory: string;
+  canReorder: boolean;
+  onPick: (cat: string, sub?: string) => void;
+  onReorder: (before: string[], after: string[]) => void;
+}) {
+  const [openState, setOpen] = useState(false);
+  const open = openState || (filterCategory === c.name && !!filterSubcategory);
+  const subIds = c.subs.filter((s) => s.id).map((s) => s.id!);
+  const subs = useDragOrder(subIds, (next) => onReorder(subIds, next));
+  const subById = new Map(c.subs.filter((s) => s.id).map((s) => [s.id!, s]));
+  const subList = [...subs.order.map((id) => subById.get(id)!).filter(Boolean), ...c.subs.filter((s) => !s.id)];
+  return (
+    <div ref={rowRef} className={cn("rounded-xl", dragging && "relative z-10 bg-primary/10 ring-1 ring-primary/40")}>
+      <div className="group/row flex items-center">
+        {grip}
+        <div className="min-w-0 flex-1">
+          <SideItem
+            label={c.name}
+            n={c.n}
+            active={filterCategory === c.name && !filterSubcategory}
+            icon={<CategoryIcon name={c.icon} className="h-4 w-4" />}
+            onClick={() => onPick(c.name)}
+          />
+        </div>
+        {c.subs.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label={`${open ? "Fechar" : "Abrir"} subcategorias de ${c.name}`}
+            className="grid h-8 w-7 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-white/[0.05] hover:text-foreground"
+          >
+            <ChevronDown className={cn("h-4 w-4 transition-transform", !open && "-rotate-90")} aria-hidden />
+          </button>
+        ) : (
+          <span className="w-7 shrink-0" />
+        )}
+      </div>
+      {open &&
+        subList.map((s) => {
+          const sortable = !!s.id && canReorder && subIds.length > 1;
+          return (
+            <div
+              key={s.id ?? s.name}
+              ref={s.id ? subs.rowRef(s.id) : undefined}
+              className={cn(
+                "group/row flex items-center rounded-lg pl-5",
+                s.id && subs.dragId === s.id && "relative z-10 bg-primary/10 ring-1 ring-primary/40",
+              )}
+            >
+              {sortable ? (
+                <DragGrip
+                  small
+                  label={`Mover subcategoria ${s.name}`}
+                  active={subs.dragId === s.id}
+                  {...subs.gripProps(s.id!)}
+                />
+              ) : (
+                <span className="w-6 shrink-0" />
+              )}
+              <div className="min-w-0 flex-1 pr-7">
+                <SideItem
+                  sub
+                  label={s.name}
+                  n={s.n}
+                  active={filterCategory === c.name && filterSubcategory === s.name}
+                  onClick={() => onPick(c.name, s.name)}
+                />
+              </div>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
 /** Item da árvore de categorias da lateral. */
 function SideItem({
   label,
@@ -747,7 +990,7 @@ function SideItem({
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-2.5 rounded-xl px-2.5 text-left transition",
-        sub ? "h-9 pl-[42px] text-[13px] font-semibold" : "h-10 text-sm font-bold",
+        sub ? "h-9 text-[13px] font-semibold" : "h-10 text-sm font-bold",
         active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
         !sub && !active && "text-foreground",
       )}
@@ -933,49 +1176,135 @@ function SummaryBox({ label, valueClass, children }: { label: string; valueClass
     </div>
   );
 }
-const SITUATION_ORDER: Record<ProductSituation, number> = { sale: 0, soldout: 1, hidden: 2 };
 
-/** Um bloco por categoria; dentro dele, à venda primeiro, depois esgotados e ocultos. */
+type ProductGroup = { name: string; direct: Product[]; subs: { name: string; items: Product[] }[] };
+/** Categoria da lateral; `id` só existe para as cadastradas na árvore (essas podem mudar de ordem). */
+type SideCategory = {
+  id: string | null;
+  name: string;
+  icon?: string;
+  n: number;
+  subs: { id: string | null; name: string; n: number }[];
+};
+
+/**
+ * Um bloco por categoria, na ordem das categorias; dentro dele, os produtos na ordem da loja.
+ * Subcategorias ficam recolhidas (abrem sozinhas ao buscar ou filtrar por elas).
+ * Arrastar muda a ordem só dentro do mesmo bloco ou subcategoria.
+ */
 function ProductGroups({
-  products,
+  groups,
+  expandSubs,
+  onReorder,
   onEdit,
   onDelete,
   onView,
 }: {
-  products: Product[];
+  groups: ProductGroup[];
+  expandSubs: boolean;
+  onReorder: (before: string[], after: string[]) => void;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   onView: (p: Product) => void;
 }) {
-  const groups = new Map<string, Product[]>();
-  for (const p of products) {
-    const k = p.category || "Sem categoria";
-    groups.set(k, [...(groups.get(k) ?? []), p]);
-  }
-  const names = [...groups.keys()].sort((a, b) =>
-    a === "Sem categoria" ? 1 : b === "Sem categoria" ? -1 : a.localeCompare(b, "pt-BR"),
-  );
+  const rowProps = { onReorder, onEdit, onDelete, onView };
   return (
     <div className="space-y-5">
-      {names.map((name) => {
-        const list = [...groups.get(name)!].sort(
-          (a, b) =>
-            SITUATION_ORDER[situationOf(a)] - SITUATION_ORDER[situationOf(b)] || a.name.localeCompare(b.name, "pt-BR"),
-        );
-        return (
-          <section key={name}>
-            <h2 className="mb-2.5 flex items-baseline gap-2 px-0.5 text-base font-extrabold text-foreground">
-              {name}
-              <span className="num text-xs font-bold text-muted-foreground">{list.length}</span>
-            </h2>
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
-              {list.map((p) => (
-                <ProductRow key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} onView={onView} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      {groups.map((g) => (
+        <CategoryBlock key={g.name} group={g} expandSubs={expandSubs} {...rowProps} />
+      ))}
+    </div>
+  );
+}
+
+function CategoryBlock({
+  group,
+  expandSubs,
+  ...rowProps
+}: {
+  group: ProductGroup;
+  expandSubs: boolean;
+  onReorder: (before: string[], after: string[]) => void;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const total = group.direct.length + group.subs.reduce((n, s) => n + s.items.length, 0);
+  return (
+    <section>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="mb-2.5 flex w-full items-center gap-2 rounded-lg px-0.5 text-left text-base font-extrabold text-foreground"
+      >
+        {group.name}
+        <span className="num text-xs font-bold text-muted-foreground">{total}</span>
+        <ChevronDown
+          className={cn("ml-auto h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")}
+          aria-hidden
+        />
+      </button>
+      {open && (
+        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <SortableProducts items={group.direct} {...rowProps} />
+          {group.subs.map((s, i) => (
+            <SubcategoryBlock
+              key={s.name}
+              name={s.name}
+              items={s.items}
+              forceOpen={expandSubs}
+              first={group.direct.length === 0 && i === 0}
+              {...rowProps}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function SubcategoryBlock({
+  name,
+  items,
+  forceOpen,
+  first,
+  ...rowProps
+}: {
+  name: string;
+  items: Product[];
+  forceOpen: boolean;
+  first: boolean;
+  onReorder: (before: string[], after: string[]) => void;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
+}) {
+  const [openState, setOpen] = useState(false);
+  const open = forceOpen || openState;
+  return (
+    <div className={cn(!first && "border-t border-[#222931]")}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        disabled={forceOpen}
+        className="flex min-h-12 w-full items-center gap-2.5 bg-[#141a20] px-4 text-left text-sm font-bold text-foreground transition hover:bg-[#18202a] disabled:cursor-default disabled:hover:bg-[#141a20]"
+      >
+        <ChevronDown
+          className={cn("h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")}
+          aria-hidden
+        />
+        {name}
+        <span className="num text-xs font-bold text-muted-foreground">{items.length}</span>
+        {!open && <span className="ml-auto text-xs font-semibold text-muted-foreground">recolhida</span>}
+      </button>
+      {open && (
+        <div className="border-t border-[#222931] pl-3">
+          <SortableProducts items={items} {...rowProps} />
+        </div>
+      )}
     </div>
   );
 }
@@ -1010,8 +1339,86 @@ export function ProductsTab() {
   const [filterSituation, setFilterSituation] = useState<"" | SituationFilter>("");
   const [viewing, setViewing] = useState<Product | null>(null);
   const viewingLive = viewing ? (products.find((p) => p.id === viewing.id) ?? viewing) : null;
-  const [orderOpen, setOrderOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
+  const qc = useQueryClient();
+  const catMut = useCatalogCategoryMutations();
+
+  // Ordem da loja: muda arrastando na própria lista. Salva na hora, com "Desfazer" no aviso.
+  // Vários movimentos seguidos viram um só "Desfazer", que volta à ordem de antes do primeiro.
+  const productUndo = useRef<string[] | null>(null);
+  const saveProductOrder = (ids: string[], undoing = false) => {
+    const prev = products.map((p) => p.id);
+    const byId = new Map(products.map((p) => [p.id, p]));
+    const next = ids.map((id) => byId.get(id)).filter((p): p is Product => !!p);
+    qc.setQueryData(["products", "all"], next);
+    if (!undoing && !productUndo.current) productUndo.current = prev;
+    setProductOrder(ids)
+      .then(() => qc.invalidateQueries({ queryKey: ["products"] }))
+      .catch(() => {
+        productUndo.current = null;
+        qc.setQueryData(["products", "all"], prev.map((id) => byId.get(id)).filter(Boolean));
+        toast.error("Não foi possível salvar a ordem. Tente de novo.", { id: "product-order" });
+      });
+    if (undoing) {
+      toast.success("Ordem anterior de volta.", { id: "product-order" });
+      return;
+    }
+    const clear = () => (productUndo.current = null);
+    toast.success("Ordem salva. A loja já mostra assim.", {
+      id: "product-order",
+      action: {
+        label: "Desfazer",
+        onClick: () => {
+          const back = productUndo.current;
+          productUndo.current = null;
+          if (back) saveProductOrder(back, true);
+        },
+      },
+      onDismiss: clear,
+      onAutoClose: clear,
+    });
+  };
+  /** Troca a ordem de um grupo de produtos sem mexer nos outros: eles ocupam as mesmas posições de antes. */
+  const reorderProducts = (before: string[], after: string[]) => {
+    const all = products.map((p) => p.id);
+    const inGroup = new Set(before);
+    let k = 0;
+    saveProductOrder(all.map((id) => (inGroup.has(id) ? after[k++] : id)));
+  };
+
+  const catUndo = useRef<{ ids: string[] } | null>(null);
+  const saveCategoryOrder = (ids: string[], prevIds: string[], undoing = false) => {
+    const prevCats = qc.getQueryData<CatalogCategory[]>(["catalog-categories"]);
+    qc.setQueryData<CatalogCategory[]>(["catalog-categories"], (list) =>
+      list?.map((c) => (ids.includes(c.id) ? { ...c, position: ids.indexOf(c.id) + 1 } : c)),
+    );
+    if (!undoing && !catUndo.current) catUndo.current = { ids: prevIds };
+    catMut.reorder.mutate(ids, {
+      onError: () => {
+        catUndo.current = null;
+        qc.setQueryData(["catalog-categories"], prevCats);
+        toast.error("Não foi possível salvar a ordem das categorias. Tente de novo.", { id: "category-order" });
+      },
+    });
+    if (undoing) {
+      toast.success("Ordem anterior de volta.", { id: "category-order" });
+      return;
+    }
+    const clear = () => (catUndo.current = null);
+    toast.success("Ordem das categorias salva. A loja já mostra assim.", {
+      id: "category-order",
+      action: {
+        label: "Desfazer",
+        onClick: () => {
+          const back = catUndo.current;
+          catUndo.current = null;
+          if (back) saveCategoryOrder(back.ids, ids, true);
+        },
+      },
+      onDismiss: clear,
+      onAutoClose: clear,
+    });
+  };
   // o produto aberto no cadastro acompanha a lista (estoque atualizado após lançar)
   const editingLive = editing ? (products.find((p) => p.id === editing.id) ?? editing) : null;
 
@@ -1074,15 +1481,53 @@ export function ProductsTab() {
       if (p.subcategory) e.subs.set(p.subcategory, (e.subs.get(p.subcategory) ?? 0) + 1);
       cats.set(c, e);
     }
-    const list = [...cats.entries()]
-      .sort(([a], [b]) => (a === "Sem categoria" ? 1 : b === "Sem categoria" ? -1 : a.localeCompare(b, "pt-BR")))
-      .map(([name, e]) => ({
-        name,
-        n: e.n,
-        subs: [...e.subs.entries()].sort(([a], [b]) => a.localeCompare(b, "pt-BR")).map(([s, n]) => ({ name: s, n })),
-      }));
+    // Ordem da árvore de categorias (a mesma da loja); as sem cadastro na árvore vêm depois, por nome.
+    const searching = !!q.trim();
+    const byPos = (a: CatalogCategory, b: CatalogCategory) => a.position - b.position || a.name.localeCompare(b.name, "pt-BR");
+    const roots = treeCats.filter((c) => !c.parentId).sort(byPos);
+    const list: SideCategory[] = [];
+    const seen = new Set<string>();
+    const subsOf = (rootId: string | null, catName: string) => {
+      const e = cats.get(catName);
+      const out: SideCategory["subs"] = [];
+      const seenSub = new Set<string>();
+      if (rootId)
+        for (const s of treeCats.filter((c) => c.parentId === rootId).sort(byPos)) {
+          seenSub.add(s.name);
+          const n = e?.subs.get(s.name) ?? 0;
+          if (n || !searching) out.push({ id: s.id, name: s.name, n });
+        }
+      for (const [name, n] of [...(e?.subs.entries() ?? [])].sort(([a], [b]) => a.localeCompare(b, "pt-BR")))
+        if (!seenSub.has(name)) out.push({ id: null, name, n });
+      return out;
+    };
+    for (const r of roots) {
+      seen.add(r.name);
+      const n = cats.get(r.name)?.n ?? 0;
+      if (n || !searching) list.push({ id: r.id, name: r.name, icon: r.icon, n, subs: subsOf(r.id, r.name) });
+    }
+    for (const name of [...cats.keys()].filter((c) => !seen.has(c) && c !== "Sem categoria").sort((a, b) => a.localeCompare(b, "pt-BR")))
+      list.push({ id: null, name, n: cats.get(name)!.n, subs: subsOf(null, name) });
+    if (cats.has("Sem categoria")) list.push({ id: null, name: "Sem categoria", n: cats.get("Sem categoria")!.n, subs: [] });
     return { total: byQ.length, list };
-  }, [products, q]);
+  }, [products, q, treeCats]);
+
+  // Blocos da lista, na ordem da lateral; dentro de cada um, os produtos na ordem da loja.
+  const groups = useMemo<ProductGroup[]>(() => {
+    const out: ProductGroup[] = [];
+    for (const c of sideTree.list) {
+      const inCat = shown.filter((p) => (p.category || "Sem categoria") === c.name);
+      if (!inCat.length) continue;
+      out.push({
+        name: c.name,
+        direct: inCat.filter((p) => !p.subcategory),
+        subs: c.subs
+          .map((s) => ({ name: s.name, items: inCat.filter((p) => p.subcategory === s.name) }))
+          .filter((s) => s.items.length),
+      });
+    }
+    return out;
+  }, [sideTree, shown]);
   const pickCategory = (cat: string, sub = "") => {
     setFilterCategory(cat);
     setFilterSubcategory(sub);
@@ -1334,7 +1779,7 @@ export function ProductsTab() {
         <span className="num rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
           {products.length}
         </span>
-        {/* "Organizar" junta ordem na loja, categorias e o aviso de poucas unidades num só menu. */}
+        {/* "Organizar" junta categorias e o aviso de poucas unidades; a ordem da loja muda arrastando na lista. */}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button
@@ -1347,17 +1792,6 @@ export function ProductsTab() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={8} className="w-[320px] rounded-2xl p-1.5">
-            <DropdownMenuItem onClick={() => setOrderOpen(true)} className="gap-3 rounded-xl px-3 py-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
-                <ArrowUpDown className="h-4 w-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-extrabold text-foreground">Ordem na loja</span>
-                <span className="block text-xs font-medium text-muted-foreground">
-                  Arraste para mudar a ordem dos produtos
-                </span>
-              </span>
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setCatsOpen(true)} className="gap-3 rounded-xl px-3 py-2.5">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
                 <LayoutList className="h-4 w-4" />
@@ -1393,7 +1827,6 @@ export function ProductsTab() {
             </label>
           </DropdownMenuContent>
         </DropdownMenu>
-        <CatalogOrderDialog open={orderOpen} onOpenChange={setOrderOpen} products={products} />
         <CatalogCategoriesDialog open={catsOpen} onOpenChange={setCatsOpen} products={products} />
         <Button onClick={openNew} className="h-11 shrink-0 rounded-[10px] px-3.5 font-bold sm:px-4">
           <Plus className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">Novo</span>
@@ -1401,40 +1834,31 @@ export function ProductsTab() {
         </Button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <div className="grid gap-5 lg:grid-cols-[256px_minmax(0,1fr)]">
         {/* Categorias na lateral (computador); no celular elas ficam dentro do filtro */}
         <aside className="hidden self-start rounded-2xl border border-border bg-card p-2.5 lg:block">
           <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
             Categorias
           </p>
-          <SideItem
-            label="Todos"
-            n={sideTree.total}
-            active={!filterCategory}
-            icon={<LayoutList className="h-4 w-4" />}
-            onClick={() => pickCategory("")}
-          />
-          {sideTree.list.map((c) => (
-            <div key={c.name}>
+          <div className="flex items-center pl-6 pr-7">
+            <div className="min-w-0 flex-1">
               <SideItem
-                label={c.name}
-                n={c.n}
-                active={filterCategory === c.name && !filterSubcategory}
-                icon={<CategoryIcon name={treeCats.find((t) => t.name === c.name)?.icon} className="h-4 w-4" />}
-                onClick={() => pickCategory(c.name)}
+                label="Todos"
+                n={sideTree.total}
+                active={!filterCategory}
+                icon={<LayoutList className="h-4 w-4" />}
+                onClick={() => pickCategory("")}
               />
-              {c.subs.map((s) => (
-                <SideItem
-                  key={s.name}
-                  sub
-                  label={s.name}
-                  n={s.n}
-                  active={filterCategory === c.name && filterSubcategory === s.name}
-                  onClick={() => pickCategory(c.name, s.name)}
-                />
-              ))}
             </div>
-          ))}
+          </div>
+          <SideCategories
+            list={sideTree.list}
+            filterCategory={filterCategory}
+            filterSubcategory={filterSubcategory}
+            canReorder={!q.trim()}
+            onPick={pickCategory}
+            onReorder={(before, after) => saveCategoryOrder(after, before)}
+          />
         </aside>
 
         <div className="min-w-0 space-y-4">
@@ -1532,7 +1956,14 @@ export function ProductsTab() {
               Nenhum produto encontrado.
             </div>
           ) : (
-            <ProductGroups products={shown} onEdit={openEdit} onDelete={setToDelete} onView={setViewing} />
+            <ProductGroups
+              groups={groups}
+              expandSubs={!!q.trim() || !!filterSubcategory}
+              onReorder={reorderProducts}
+              onEdit={openEdit}
+              onDelete={setToDelete}
+              onView={setViewing}
+            />
           )}
         </div>
       </div>
