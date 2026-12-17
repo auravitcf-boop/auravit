@@ -434,7 +434,6 @@ function Index() {
                   >
                     <Icon className="h-4 w-4" aria-hidden />
                     {g || "Todos"}
-                    <span className="text-[11.5px] tabular-nums opacity-70">{countOf(g)}</span>
                   </button>
                   );
                 })}
