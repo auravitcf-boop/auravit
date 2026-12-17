@@ -113,6 +113,7 @@ import {
 import { uploadProductImage } from "@/services/db";
 import { CostAssistant, type CostBreakdown } from "@/components/admin/products/CostAssistant";
 import { CatalogOrderDialog } from "@/components/admin/products/CatalogOrderDialog";
+import { CatalogCategoriesDialog } from "@/components/admin/products/CatalogCategoriesDialog";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(80),
@@ -756,6 +757,7 @@ export function ProductsTab() {
   const [filterBrand, setFilterBrand] = useState<string>("");
   const [filterSituation, setFilterSituation] = useState<"" | ProductSituation>("");
   const [orderOpen, setOrderOpen] = useState(false);
+  const [catsOpen, setCatsOpen] = useState(false);
   // o produto aberto no cadastro acompanha a lista (estoque atualizado após lançar)
   const editingLive = editing ? (products.find((p) => p.id === editing.id) ?? editing) : null;
 
@@ -1068,6 +1070,16 @@ export function ProductsTab() {
           <span className="hidden sm:inline">Ordem na loja</span>
         </Button>
         <CatalogOrderDialog open={orderOpen} onOpenChange={setOrderOpen} products={products} />
+        <Button
+          variant="outline"
+          onClick={() => setCatsOpen(true)}
+          title="Onde cada categoria aparece na loja"
+          className="h-11 shrink-0 rounded-[10px] px-3 font-bold sm:px-3.5"
+        >
+          <LayoutList className="h-4 w-4 sm:mr-1.5" />
+          <span className="hidden sm:inline">Categorias</span>
+        </Button>
+        <CatalogCategoriesDialog open={catsOpen} onOpenChange={setCatsOpen} products={products} />
         <Button onClick={openNew} className="h-11 shrink-0 rounded-[10px] px-3.5 font-bold sm:px-4">
           <Plus className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">Novo</span>
           <span className="hidden sm:inline">Novo produto</span>
