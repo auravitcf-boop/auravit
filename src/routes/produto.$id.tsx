@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
-import { toast } from "sonner";
 
 import { SiteFooter, SiteHeader, TRUST_POINTS } from "@/components/brand/Logo";
 import { CompreJunto, compreJuntoItems } from "@/components/catalog/CompreJunto";
@@ -176,13 +175,12 @@ function ProductPage() {
   const add = () => {
     if (!product.available) return;
     if (room === 0) {
-      toast.error("Você já colocou todo o estoque no carrinho");
+      setCartOpen(true);
       return;
     }
     const c = { ...cartStorage.get() };
     const key = cartKey(product.id, variant);
     const n = room == null ? qty : Math.min(qty, room);
-    if (n < qty) toast(`Só tinha mais ${n} — adicionamos ${n}`);
     c[key] = (c[key] ?? 0) + n;
     cartStorage.set(c);
     setQty(1);

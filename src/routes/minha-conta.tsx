@@ -111,10 +111,7 @@ function MyAccountPage() {
       added++;
     }
     cartStorage.set(c);
-    if (added) {
-      toast.success("Produtos adicionados ao carrinho!");
-      navigate({ to: "/" });
-    }
+    if (added) navigate({ to: "/" });
   };
 
   if (loading || !session)
