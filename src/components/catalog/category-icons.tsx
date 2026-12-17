@@ -1,0 +1,60 @@
+import {
+  Activity,
+  Apple,
+  Baby,
+  Bone,
+  Brain,
+  Droplet,
+  Dumbbell,
+  FlaskConical,
+  Flower2,
+  HeartPulse,
+  Leaf,
+  Package,
+  Pill,
+  Scale,
+  Shield,
+  Smile,
+  Sparkles,
+  SprayCan,
+  Stethoscope,
+  Sun,
+  Syringe,
+  Tag,
+  TestTube,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+
+/** Ícones que o admin pode escolher para cada categoria (guardados pela chave). */
+export const CATEGORY_ICONS: { key: string; label: string; Icon: LucideIcon }[] = [
+  { key: "tag", label: "Etiqueta", Icon: Tag },
+  { key: "scale", label: "Balança", Icon: Scale },
+  { key: "syringe", label: "Seringa", Icon: Syringe },
+  { key: "pill", label: "Comprimido", Icon: Pill },
+  { key: "flask", label: "Frasco", Icon: FlaskConical },
+  { key: "test-tube", label: "Tubo", Icon: TestTube },
+  { key: "dumbbell", label: "Treino", Icon: Dumbbell },
+  { key: "heart", label: "Saúde", Icon: HeartPulse },
+  { key: "stethoscope", label: "Médico", Icon: Stethoscope },
+  { key: "activity", label: "Energia", Icon: Activity },
+  { key: "zap", label: "Raio", Icon: Zap },
+  { key: "brain", label: "Mente", Icon: Brain },
+  { key: "bone", label: "Ossos", Icon: Bone },
+  { key: "shield", label: "Proteção", Icon: Shield },
+  { key: "sparkles", label: "Estética", Icon: Sparkles },
+  { key: "smile", label: "Beleza", Icon: Smile },
+  { key: "spray", label: "Perfume", Icon: SprayCan },
+  { key: "flower", label: "Flor", Icon: Flower2 },
+  { key: "droplet", label: "Gota", Icon: Droplet },
+  { key: "leaf", label: "Natural", Icon: Leaf },
+  { key: "apple", label: "Nutrição", Icon: Apple },
+  { key: "sun", label: "Sol", Icon: Sun },
+  { key: "baby", label: "Infantil", Icon: Baby },
+  { key: "package", label: "Caixa", Icon: Package },
+];
+
+export function CategoryIcon({ name, className }: { name: string | undefined; className?: string }) {
+  const Icon = CATEGORY_ICONS.find((i) => i.key === name)?.Icon ?? Tag;
+  return <Icon className={className} aria-hidden />;
+}
