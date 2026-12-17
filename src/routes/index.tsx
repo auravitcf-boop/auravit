@@ -31,7 +31,16 @@ import {
   ShoppingBag,
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
-import { useAppSettings, useBestSellerIds, useProducts } from "@/hooks/useDb";
+import { useAppSettings, useBestSellerIds, useCatalogCategories, useProducts } from "@/hooks/useDb";
+import { CategoriesButton, CategoryDrawer } from "@/components/catalog/CategoryDrawer";
+import {
+  buildCategoryTree,
+  joinCategoryPath,
+  pathStartsWith,
+  productCategoryPath,
+  splitCategoryPath,
+  type CategoryNode,
+} from "@/utils/category-tree";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
@@ -43,7 +52,8 @@ export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { q?: string; cat?: string; ordem?: string } => {
     const text = (key: string) => {
       const v = s[key];
-      return typeof v === "string" && v ? v.slice(0, 60) : undefined;
+      // "cat" pode ser um caminho (Categoria/Subcategoria/Sub da sub), por isso cabe mais.
+      return typeof v === "string" && v ? v.slice(0, key === "cat" ? 190 : 60) : undefined;
     };
     const q = text("q");
     const cat = text("cat");
@@ -206,18 +216,71 @@ function Index() {
   const { data: settings } = useAppSettings();
   const hiddenTabs = settings?.catalogHiddenTabs;
   const hiddenRows = settings?.catalogHiddenRows;
-  const groups = useMemo(() => [...new Set(onSale.map((p) => p.category).filter(Boolean))], [onSale]);
+  // Árvore de categorias do admin: dá a ordem das categorias e as subcategorias do menu lateral.
+  const { data: cats = [] } = useCatalogCategories();
+  const rootOrder = useMemo(() => {
+    const roots = buildCategoryTree(cats).map((n) => n.name.toLowerCase());
+    return (name: string) => {
+      const i = roots.indexOf(name.toLowerCase());
+      return i < 0 ? roots.length : i;
+    };
+  }, [cats]);
+  const groups = useMemo(
+    () =>
+      [...new Set(onSale.map((p) => p.category).filter(Boolean))].sort(
+        (a, b) => rootOrder(a) - rootOrder(b) || (a === "Sem categoria" ? 1 : 0) - (b === "Sem categoria" ? 1 : 0),
+      ),
+    [onSale, rootOrder],
+  );
   const tabs = useMemo(() => groups.filter((g) => !hiddenTabs?.includes(g)), [groups, hiddenTabs]);
-  const activeGroup = groups.includes(group) ? group : "";
+  // "cat" é o caminho escolhido: a categoria principal precisa existir na loja; os níveis de baixo filtram mais.
+  const pickedPath = useMemo(() => splitCategoryPath(group), [group]);
+  const activeGroup = groups.find((g) => g.toLowerCase() === pickedPath[0]?.toLowerCase()) ?? "";
+  const activePath = useMemo(
+    () => (activeGroup ? [activeGroup, ...pickedPath.slice(1)] : []),
+    [activeGroup, pickedPath],
+  );
+  const pathOf = useMemo(() => {
+    const memo = new Map<string, string[]>();
+    return (p: Product) => {
+      let v = memo.get(p.id);
+      if (!v) memo.set(p.id, (v = productCategoryPath(p, cats)));
+      return v;
+    };
+  }, [cats]);
+
+  // Menu lateral: só as categorias que têm produto à venda e que não foram tiradas do menu no admin.
+  const [catsOpen, setCatsOpen] = useState(false);
+  const drawerTree = useMemo(() => {
+    const paths = onSale.map(pathOf);
+    const keep = (nodes: CategoryNode[], prefix: string[]): CategoryNode[] =>
+      nodes
+        .map((n) => {
+          const path = [...prefix, n.name];
+          return { ...n, path, children: keep(n.children, path) };
+        })
+        .filter(({ path, depth, name }) => {
+          if (depth === 1 && hiddenTabs?.includes(name)) return false;
+          return paths.some((pp) => pathStartsWith(pp, path));
+        })
+        .map(({ path: _path, ...n }) => n);
+    return keep(buildCategoryTree(cats), []);
+  }, [cats, onSale, pathOf, hiddenTabs]);
+  const pickPath = (path: string[]) => {
+    setCatsOpen(false);
+    setGroup(joinCategoryPath(path));
+    requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }));
+  };
+
   const shown = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean);
     const list = onSale.filter((p) => {
-      if (activeGroup && (activeGroup === PROMO ? !onPromo(p) : p.category !== activeGroup)) return false;
+      if (activePath.length && !pathStartsWith(pathOf(p), activePath)) return false;
       const text = plain(`${p.name} ${p.category} ${p.subcategory} ${p.brand}`);
       return words.every((w) => text.includes(w));
     });
     return sortCatalog(list, sort, bestSellerIds);
-  }, [onSale, q, activeGroup, sort, bestSellerIds]);
+  }, [onSale, q, activePath, pathOf, sort, bestSellerIds]);
 
   // Sem categoria escolhida e sem busca, o catálogo mostra uma linha em carrossel por categoria;
   // "Ver todos" escolhe a categoria e abre a grade completa dela.
@@ -228,11 +291,13 @@ function Index() {
       const key = p.category || "";
       byCat.set(key, [...(byCat.get(key) ?? []), p]);
     }
+    // Mesma ordem das categorias no admin; "Sem categoria" e os sem nome ficam por último.
+    const last = (c: string) => (c === "" ? 2 : c === "Sem categoria" ? 1 : 0);
     return [...byCat.entries()]
       .filter(([cat]) => !hiddenRows?.includes(cat))
-      .sort(([a], [b]) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0))
+      .sort(([a], [b]) => last(a) - last(b) || rootOrder(a) - rootOrder(b))
       .map(([cat, list]) => ({ cat, items: sortCatalog(list, sort, bestSellerIds) }));
-  }, [onSale, sort, bestSellerIds, hiddenRows]);
+  }, [onSale, sort, bestSellerIds, hiddenRows, rootOrder]);
   const seeAll = (cat: string) => {
     setGroup(cat);
     requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }));
@@ -392,7 +457,9 @@ function Index() {
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="flex items-end justify-between gap-3">
               <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Produtos</h2>
-              <label className="relative inline-flex h-10 shrink-0 items-center rounded-full bg-card pl-4 pr-9 text-[13px] font-bold text-foreground shadow-[var(--shadow-subtle)]">
+              <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
+              {drawerTree.length > 0 && <CategoriesButton open={catsOpen} onClick={() => setCatsOpen(true)} />}
+              <label className="relative inline-flex h-11 shrink-0 items-center rounded-full bg-card pl-4 pr-9 text-[13px] font-bold text-foreground shadow-[var(--shadow-subtle)]">
                 <span className="sr-only">Ordenar produtos</span>
                 <select
                   value={sort}
@@ -410,8 +477,16 @@ function Index() {
                 </span>
                 <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted-foreground" />
               </label>
+              </div>
             </div>
           </div>
+          <CategoryDrawer
+            open={catsOpen}
+            onClose={() => setCatsOpen(false)}
+            tree={drawerTree}
+            activePath={activePath}
+            onPick={pickPath}
+          />
           {groups.length > 0 && (
             <div className="sticky top-0 z-30 bg-background/95 pt-1.5 backdrop-blur-sm">
               {/* Menu em abas: a categoria escolhida ganha um traço azul embaixo. */}
@@ -438,6 +513,30 @@ function Index() {
           )}
 
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            {/* Dentro de uma subcategoria: mostra o caminho, e cada nível volta para ele. */}
+            {activePath.length > 1 && (
+              <nav aria-label="Categoria escolhida" className="mt-4 flex flex-wrap items-center gap-1.5 text-[13.5px] font-bold">
+                {activePath.map((name, i) => {
+                  const last = i === activePath.length - 1;
+                  return (
+                    <span key={i} className="flex items-center gap-1.5">
+                      {i > 0 && <ChevronDown aria-hidden className="h-3.5 w-3.5 -rotate-90 text-muted-foreground" />}
+                      {last ? (
+                        <span className="rounded-full bg-primary-soft px-3 py-1.5 text-primary">{name}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setGroup(joinCategoryPath(activePath.slice(0, i + 1)))}
+                          className="rounded-full px-1.5 py-1.5 text-muted-foreground transition hover:text-primary"
+                        >
+                          {name}
+                        </button>
+                      )}
+                    </span>
+                  );
+                })}
+              </nav>
+            )}
             {showRows ? (
               rows.map((r, i) => (
                 <CategoryCarousel

@@ -245,7 +245,11 @@ function TabCount({ tab }: { tab: Tab }) {
   });
   const { data: clients = [] } = useQuery<Client[]>({ queryKey: ["clients"], enabled: false, queryFn: async () => [] });
   const { data: orders = [] } = useQuery<Order[]>({ queryKey: ["orders"], enabled: false, queryFn: async () => [] });
-  const { data: cats = [] } = useQuery<string[]>({ queryKey: ["categories"], enabled: false, queryFn: async () => [] });
+  const { data: cats = [] } = useQuery<unknown[]>({
+    queryKey: ["catalog-categories"],
+    enabled: false,
+    queryFn: async () => [],
+  });
 
   const map: Record<Tab, number | null> = {
     dashboard: null,
@@ -256,7 +260,7 @@ function TabCount({ tab }: { tab: Tab }) {
     products: products.length,
     clients: clients.length,
     orders: orders.length,
-    categories: cats.length + Array.from(new Set(products.map((p) => p.category))).length,
+    categories: cats.length,
   };
   const n = map[tab];
   if (n == null) return null;
