@@ -2,7 +2,11 @@ export type Product = {
   id: string;
   name: string;
   description: string;
+  /** Nome da categoria principal (raiz da árvore); é o que o menu e os carrosséis da loja usam. */
   category: string;
+  /** Nó da árvore de categorias escolhido no cadastro (pode ser categoria, subcategoria ou sub da sub). */
+  categoryId?: string | null;
+  /** Dosagem / volume / versão do produto (não é a subcategoria da árvore). */
   subcategory: string;
   brand: string;
   /** Preço de venda da CAIXA (valor principal do produto) */
