@@ -25,11 +25,8 @@ import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
   ChevronDown,
-  LayoutGrid,
   MessageCircle,
   Package,
-  Sparkles,
-  Tag,
   Search,
   ShoppingBag,
 } from "lucide-react";
@@ -94,10 +91,6 @@ const SORTS = [
   ["maior-desconto", "Maior desconto"],
   ["mais-vendidos", "Mais vendidos"],
 ] as const;
-
-/** Ícone da pílula de categoria: perfumes ganham brilho; o resto, a caixa. */
-const groupIcon = (g: string) =>
-  g === "" ? LayoutGrid : g === PROMO ? Tag : /perfum|fragr|cosm/i.test(g) ? Sparkles : Package;
 
 /** Banners do topo: o primeiro mostra o produto em destaque; os demais, uma foto de fundo. */
 const SLIDES = [
@@ -416,27 +409,26 @@ function Index() {
             </div>
           </div>
           {groups.length > 0 && (
-            <div className="sticky top-0 z-30 bg-background/95 py-2.5 backdrop-blur-sm">
-              <div className="mx-auto flex max-w-[1200px] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
-                {["", ...groups].map((g) => {
-                  const Icon = groupIcon(g);
-                  return (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGroup(g)}
-                    aria-pressed={activeGroup === g}
-                    className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold transition ${
-                      activeGroup === g
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-foreground shadow-[var(--shadow-subtle)] hover:text-primary"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                    {g || "Todos"}
-                  </button>
-                  );
-                })}
+            <div className="sticky top-0 z-30 bg-background/95 pt-1.5 backdrop-blur-sm">
+              {/* Menu em abas: a categoria escolhida ganha um traço azul embaixo. */}
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+                <div className="flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden">
+                  {["", ...groups].map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGroup(g)}
+                      aria-pressed={activeGroup === g}
+                      className={`-mb-px shrink-0 whitespace-nowrap border-b-[3px] px-0.5 pb-2.5 pt-2 text-[14.5px] font-bold transition-colors ${
+                        activeGroup === g
+                          ? "border-primary text-primary"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {g || "Todos"}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
