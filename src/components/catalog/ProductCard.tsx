@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Heart, ShoppingCart } from "lucide-react";
 import { memo, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
@@ -49,12 +48,9 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   const add = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!product.available || variantUnavailable) {
-      toast.error("Indisponível");
-      return;
-    }
+    if (!product.available || variantUnavailable) return;
     if (room === 0) {
-      toast.error("Você já colocou todo o estoque no carrinho");
+      // Sem aviso: abre a sacola, onde o cliente já vê o que colocou.
       openCart();
       return;
     }

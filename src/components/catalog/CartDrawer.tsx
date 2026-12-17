@@ -6,7 +6,6 @@ import { effectivePrice, parseCartKey, stockRoom, variantLabel, type Product } f
 import { brl } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { useShopProducts } from "@/hooks/useDb";
-import { toast } from "sonner";
 
 function useCart(): Record<string, number> {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -66,14 +65,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     cartStorage.set(c);
   };
 
-  // Remover tira o item na hora e dá alguns segundos para desfazer, sem perguntar antes.
-  const removeLine = (l: Line) => {
-    setQty(l.key, 0);
-    toast(`${l.name} removido da sacola`, {
-      action: { label: "Desfazer", onClick: () => setQty(l.key, (cartStorage.get()[l.key] ?? 0) + l.qty) },
-      duration: 5000,
-    });
-  };
+  // Remover tira o item na hora, sem perguntar e sem aviso na tela.
+  const removeLine = (l: Line) => setQty(l.key, 0);
 
   useEffect(() => {
     if (!open) return;

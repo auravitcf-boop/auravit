@@ -28,10 +28,7 @@ export function CategoryCarousel({
   priority?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<HTMLDivElement>(null);
   const [loop, setLoop] = useState(false);
-  // A linha ocupa a tela toda; este recuo faz o primeiro cartão começar alinhado com o título.
-  const [pad, setPad] = useState<number | null>(null);
   const hovering = useRef(false);
   const pausedUntil = useRef(0);
   const onScreen = useRef(false);
@@ -53,15 +50,9 @@ export function CategoryCarousel({
     const t = trackRef.current;
     if (!t) return;
     const check = () => {
-      const h = headRef.current;
       const s = sizes();
-      const first = t.children[0] as HTMLElement | undefined;
-      const gap = s && first ? s.step - first.offsetWidth : 0;
-      // Quando a janela já mostra 5 cartões inteiros, eles a preenchem de ponta a ponta (sem recuo);
-      // em telas menores, o primeiro cartão começa alinhado com o título.
-      const fitsFive = !!s && t.clientWidth >= 5 * s.step - gap - 2;
-      if (h) setPad(fitsFive ? 0 : Math.max(0, Math.round(h.getBoundingClientRect().left - t.getBoundingClientRect().left)));
       if (!s) return setLoop(false);
+      const gap = s.step - (t.children[0] as HTMLElement).offsetWidth;
       setLoop(s.set - gap > t.clientWidth + 4);
     };
     check();
@@ -130,8 +121,8 @@ export function CategoryCarousel({
     const s = sizes();
     if (!t || !s) return;
     pause();
-    // Cartões inteiros que aparecem depois do recuo do título.
-    const cards = Math.max(1, Math.floor((t.clientWidth - (pad ?? 0)) / s.step));
+    // Cartões que aparecem na linha (2, 3 ou 4, sempre inteiros).
+    const cards = Math.max(1, Math.round((t.clientWidth + s.step - (t.children[0] as HTMLElement).offsetWidth) / s.step));
     // Parte do cartão encaixado, para o passo não variar com a rolagem ainda em andamento.
     const from = Math.round(t.scrollLeft / s.step) * s.step;
     t.scrollTo({ left: from + dir * cards * s.step, behavior: "smooth" });
@@ -141,7 +132,7 @@ export function CategoryCarousel({
 
   return (
     <section className="mt-7 first:mt-3 sm:mt-9 sm:first:mt-4" aria-label={title}>
-      <div ref={headRef} className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5">
         <h3 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-foreground sm:text-[22px]">
           {title}
         </h3>
@@ -156,11 +147,9 @@ export function CategoryCarousel({
         )}
       </div>
 
-      {/* A linha sai do limite da página: em telas grandes vira uma janela centralizada com 5 cartões
-          inteiros no tamanho da grade; em telas menores, vai de uma ponta à outra da tela. */}
-      <div className="mx-[calc(50%-50vw)] mt-3">
+      {/* A linha tem a largura da página e mostra só cartões inteiros: 2 no celular, 3 no tablet, 4 no computador. */}
       <div
-        className="relative mx-auto lg:max-w-[calc((min(100vw,1200px)-102px)*1.25+72px)]"
+        className="relative mt-3"
         onMouseEnter={() => (hovering.current = true)}
         onMouseLeave={() => {
           hovering.current = false;
@@ -171,30 +160,28 @@ export function CategoryCarousel({
         onWheel={pause}
         onFocus={pause}
       >
-        {/* Com sobra de tela, as setas ficam do lado de fora dos cartões; sem sobra, na borda. */}
+        {/* Com sobra de tela, as setas ficam do lado de fora dos cartões; sem sobra, metade na borda. */}
         {loop && (
           <button
             type="button"
             onClick={() => page(-1)}
             aria-label={`Produtos anteriores de ${title}`}
-            className="absolute left-3 top-[34%] min-[1560px]:left-[calc((100%-100vw)/4-22px)] z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
+            className="absolute -left-5 top-[34%] min-[1320px]:-left-16 z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
         )}
         <div
           ref={trackRef}
-          style={pad === null ? undefined : { paddingLeft: pad, paddingRight: pad, scrollPaddingLeft: pad }}
-          className="relative flex snap-x snap-mandatory scroll-pl-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:scroll-pl-6 sm:gap-[18px] sm:px-6 [&::-webkit-scrollbar]:hidden"
+          className="relative flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:gap-[18px] [&::-webkit-scrollbar]:hidden"
         >
           {copies.map((copy) =>
             products.map((p, i) => (
               <div
                 key={`${copy}-${p.id}`}
                 aria-hidden={copy !== 1 || undefined}
-                // Mesmo tamanho dos cartões da grade (2, 3 ou 4 por linha na largura da página);
-                // os que não cabem seguem para o lado.
-                className="w-[calc((100vw-32px)*0.46)] shrink-0 snap-start sm:w-[calc((100vw-84px)/3)] lg:w-[calc((min(100vw,1200px)-102px)/4)]"
+                // Mesmo tamanho dos cartões da grade; os que não cabem inteiros ficam escondidos ao lado.
+                className="w-[calc((100%-10px)/2)] shrink-0 snap-start sm:w-[calc((100%-36px)/3)] lg:w-[calc((100%-54px)/4)]"
               >
                 <ProductCard product={p} priority={priority && copy === 1 && i < 2} />
               </div>
@@ -206,12 +193,11 @@ export function CategoryCarousel({
             type="button"
             onClick={() => page(1)}
             aria-label={`Próximos produtos de ${title}`}
-            className="absolute right-3 top-[34%] min-[1560px]:right-[calc((100%-100vw)/4-22px)] z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
+            className="absolute -right-5 top-[34%] min-[1320px]:-right-16 z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         )}
-      </div>
       </div>
     </section>
   );

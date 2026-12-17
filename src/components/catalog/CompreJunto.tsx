@@ -1,5 +1,4 @@
 import { Check, Plus } from "lucide-react";
-import { toast } from "sonner";
 
 import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, isSoldOut, stockRoom, variantLabel, type Product } from "@/types";
@@ -29,10 +28,7 @@ export const inCart = (cart: Record<string, number>, id: string) =>
 /** Põe 1 unidade (a caixa, quando houver ampola) no carrinho. Devolve false se não couber no estoque. */
 export function addOneToCart(p: Product, cart: Record<string, number>): boolean {
   const room = stockRoom(p, cart, "box");
-  if (room === 0) {
-    toast.error("Você já colocou todo o estoque no carrinho");
-    return false;
-  }
+  if (room === 0) return false;
   const c = { ...cartStorage.get() };
   const key = cartKey(p.id, "box");
   c[key] = (c[key] ?? 0) + 1;
