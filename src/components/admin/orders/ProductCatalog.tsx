@@ -267,6 +267,33 @@ export function ExpeditionView() {
     setChecked(new Set(s === "motoboy" ? groups.motoboy.map((o) => o.id) : []));
   };
 
+  // Acabou uma etapa: segue direto para a próxima que tem pedidos (Separar → Despachar → Montar rota).
+  // Só segue quando a lista esvazia nesta tela (não ao desfazer nem ao abrir uma etapa vazia).
+  const stageCount = useRef<{ step: Step | null; count: number; pending: boolean }>({
+    step: null,
+    count: 0,
+    pending: false,
+  });
+  useEffect(() => {
+    const t = stageCount.current;
+    const count = step === "pick" || step === "carrier" ? groups[step].length : 0;
+    if (t.step !== step) Object.assign(t, { step, count, pending: false });
+    else {
+      if (t.count > 0 && count === 0) t.pending = true;
+      if (count > 0) t.pending = false;
+      t.count = count;
+    }
+    if (!t.pending || panel || busy) return;
+    if (step !== "pick" && step !== "carrier") return;
+    t.pending = false;
+    const next = step === "pick" && groups.carrier.length ? "carrier" : groups.motoboy.length ? "motoboy" : null;
+    if (!next) return;
+    go(next);
+    toast.success(
+      `${step === "pick" ? "Separação concluída" : "Despacho concluído"} · agora ${STAGE_TEXT[next]}`,
+    );
+  }, [step, panel, busy, groups]);
+
   const nextAfter = (id: string) => {
     const i = groups.pick.findIndex((o) => o.id === id);
     return (groups.pick[i + 1] ?? groups.pick.find((o) => o.id !== id))?.id ?? null;
@@ -287,6 +314,9 @@ export function ExpeditionView() {
           label: "Desfazer",
           onClick: () => {
             saveSkips(before);
+            // Se já tinha seguido para a próxima etapa, volta para Separar.
+            setStep("pick");
+            setQueueOpen(false);
             setCurrentId(o.id);
             void unpick(o, false);
           },
