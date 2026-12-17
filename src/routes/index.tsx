@@ -31,7 +31,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
-import { useBestSellerIds, useProducts } from "@/hooks/useDb";
+import { useAppSettings, useBestSellerIds, useProducts } from "@/hooks/useDb";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
@@ -202,7 +202,12 @@ function Index() {
   const offSale = useMemo(() => sortedProducts.filter((p) => !p.available), [sortedProducts]);
 
   // O menu mostra só as categorias (a aba "Promoções" foi tirada a pedido da loja).
+  // O admin pode tirar uma categoria do menu sem tirá-la da loja: o "Ver todos" do carrossel dela continua abrindo.
+  const { data: settings } = useAppSettings();
+  const hiddenTabs = settings?.catalogHiddenTabs;
+  const hiddenRows = settings?.catalogHiddenRows;
   const groups = useMemo(() => [...new Set(onSale.map((p) => p.category).filter(Boolean))], [onSale]);
+  const tabs = useMemo(() => groups.filter((g) => !hiddenTabs?.includes(g)), [groups, hiddenTabs]);
   const activeGroup = groups.includes(group) ? group : "";
   const shown = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean);
@@ -224,9 +229,10 @@ function Index() {
       byCat.set(key, [...(byCat.get(key) ?? []), p]);
     }
     return [...byCat.entries()]
+      .filter(([cat]) => !hiddenRows?.includes(cat))
       .sort(([a], [b]) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0))
       .map(([cat, list]) => ({ cat, items: sortCatalog(list, sort, bestSellerIds) }));
-  }, [onSale, sort, bestSellerIds]);
+  }, [onSale, sort, bestSellerIds, hiddenRows]);
   const seeAll = (cat: string) => {
     setGroup(cat);
     requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }));
@@ -411,7 +417,7 @@ function Index() {
               {/* Menu em abas: a categoria escolhida ganha um traço azul embaixo. */}
               <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
                 <div className="flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden">
-                  {["", ...groups].map((g) => (
+                  {["", ...tabs].map((g) => (
                     <button
                       key={g}
                       type="button"
