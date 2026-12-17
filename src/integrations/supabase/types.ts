@@ -1362,6 +1362,7 @@ export type Database = {
           cost_price: number
           created_at: string
           description: string | null
+          details: NonNullable<Json>
           doses_per_unit: number
           featured: boolean
           id: string
@@ -1370,8 +1371,10 @@ export type Database = {
           loose_ampoules: number | null
           name: string
           price: number
+          product_type: string
           promo_price: number | null
           public_visible: boolean
+          related_product_ids: string[]
           shipping_cost: number
           stock: string
           stock_quantity: number | null
@@ -1394,6 +1397,7 @@ export type Database = {
           cost_price?: number
           created_at?: string
           description?: string | null
+          details?: NonNullable<Json>
           doses_per_unit?: number
           featured?: boolean
           id?: string
@@ -1402,8 +1406,10 @@ export type Database = {
           loose_ampoules?: number | null
           name: string
           price?: number
+          product_type?: string
           promo_price?: number | null
           public_visible?: boolean
+          related_product_ids?: string[]
           shipping_cost?: number
           stock?: string
           stock_quantity?: number | null
@@ -1425,6 +1431,7 @@ export type Database = {
           cost_price?: number
           created_at?: string
           description?: string | null
+          details?: NonNullable<Json>
           doses_per_unit?: number
           featured?: boolean
           id?: string
@@ -1433,8 +1440,10 @@ export type Database = {
           loose_ampoules?: number | null
           name?: string
           price?: number
+          product_type?: string
           promo_price?: number | null
           public_visible?: boolean
+          related_product_ids?: string[]
           shipping_cost?: number
           stock?: string
           stock_quantity?: number | null
@@ -1723,6 +1732,7 @@ export type Database = {
           closed_boxes: number | null
           created_at: string | null
           description: string | null
+          details: Json | null
           doses_per_unit: number | null
           featured: boolean | null
           id: string | null
@@ -1731,8 +1741,10 @@ export type Database = {
           loose_ampoules: number | null
           name: string | null
           price: number | null
+          product_type: string | null
           promo_price: number | null
           public_visible: boolean | null
+          related_product_ids: string[] | null
           stock: string | null
           stock_quantity: number | null
           subcategory: string | null
@@ -1750,6 +1762,7 @@ export type Database = {
           closed_boxes?: number | null
           created_at?: string | null
           description?: string | null
+          details?: Json | null
           doses_per_unit?: number | null
           featured?: boolean | null
           id?: string | null
@@ -1758,8 +1771,10 @@ export type Database = {
           loose_ampoules?: number | null
           name?: string | null
           price?: number | null
+          product_type?: string | null
           promo_price?: number | null
           public_visible?: boolean | null
+          related_product_ids?: string[] | null
           stock?: string | null
           stock_quantity?: number | null
           subcategory?: string | null
@@ -1776,6 +1791,7 @@ export type Database = {
           closed_boxes?: number | null
           created_at?: string | null
           description?: string | null
+          details?: Json | null
           doses_per_unit?: number | null
           featured?: boolean | null
           id?: string | null
@@ -1784,8 +1800,10 @@ export type Database = {
           loose_ampoules?: number | null
           name?: string | null
           price?: number | null
+          product_type?: string | null
           promo_price?: number | null
           public_visible?: boolean | null
+          related_product_ids?: string[] | null
           stock?: string | null
           stock_quantity?: number | null
           subcategory?: string | null
