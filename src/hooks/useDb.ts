@@ -6,6 +6,11 @@ import {
   updateProduct,
   deleteProduct,
   listCategories,
+  listCatalogCategories,
+  createCatalogCategory,
+  updateCatalogCategory,
+  deleteCatalogCategory,
+  setCatalogCategoryOrder,
   createCategory,
   renameCategory,
   deleteCategory,
@@ -132,6 +137,35 @@ export function useProductMutations() {
       onSuccess: invalidate,
     }),
     remove: useMutation({ mutationFn: (id: string) => deleteProduct(id), onSuccess: invalidate }),
+  };
+}
+
+// -------- Árvore de categorias --------
+export function useCatalogCategories() {
+  return useQuery({
+    queryKey: ["catalog-categories"],
+    queryFn: listCatalogCategories,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+}
+export function useCatalogCategoryMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["catalog-categories"] });
+    qc.invalidateQueries({ queryKey: ["categories"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["settings"] });
+  };
+  return {
+    create: useMutation({ mutationFn: createCatalogCategory, onSuccess: invalidate }),
+    update: useMutation({
+      mutationFn: ({ id, patch }: { id: string; patch: { name?: string; icon?: string } }) =>
+        updateCatalogCategory(id, patch),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: deleteCatalogCategory, onSuccess: invalidate }),
+    reorder: useMutation({ mutationFn: setCatalogCategoryOrder, onSettled: invalidate }),
   };
 }
 
