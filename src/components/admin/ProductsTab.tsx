@@ -580,33 +580,21 @@ function StockPopover({ p }: { p: Product }) {
   );
 }
 
-/** Foto na "vitrine escura": fundo escuro com luz atrás e sombra embaixo (as fotos têm fundo transparente). */
+/** Foto com moldura branca: fundo branco, borda fina e sombra leve (as fotos têm fundo branco). */
 function ProductPhoto({ p, size = 56 }: { p: Product; size?: number }) {
   return (
     <span
-      className="relative grid shrink-0 place-items-center overflow-hidden rounded-[14px] border border-white/[0.06] shadow-[0_10px_22px_-12px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.05)]"
-      style={{
-        width: size,
-        height: size,
-        background:
-          "radial-gradient(85% 70% at 50% 28%, rgba(74,163,255,0.22), transparent 70%), linear-gradient(160deg, #232a33, #12161b)",
-      }}
+      className="relative grid shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white shadow-[inset_0_0_0_1px_rgba(15,39,64,0.08),0_6px_16px_-8px_rgba(0,0,0,0.6)]"
+      style={{ width: size, height: size }}
     >
       {p.image ? (
-        <img
-          src={p.image}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-[84%] w-[84%] rounded-[8px] object-contain [filter:drop-shadow(0_6px_6px_rgba(0,0,0,0.55))]"
-        />
+        <img src={p.image} alt="" loading="lazy" decoding="async" className="h-[86%] w-[86%] object-contain" />
       ) : (
-        <Package className="h-5 w-5 text-muted-foreground" />
+        <Package className="h-5 w-5 text-slate-400" />
       )}
     </span>
   );
 }
-
 /** Valor da caixa; com o mouse em cima (ou um toque, no celular) troca para o da ampola. */
 function Swap({ box, amp, flipped }: { box: React.ReactNode; amp?: React.ReactNode; flipped?: boolean }) {
   if (amp == null) return <>{box}</>;
