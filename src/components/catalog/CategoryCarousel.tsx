@@ -28,7 +28,10 @@ export function CategoryCarousel({
   priority?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
   const [loop, setLoop] = useState(false);
+  // A linha ocupa a tela toda; este recuo faz o primeiro cartão começar alinhado com o título.
+  const [pad, setPad] = useState<number | null>(null);
   const hovering = useRef(false);
   const pausedUntil = useRef(0);
   const onScreen = useRef(false);
@@ -50,6 +53,8 @@ export function CategoryCarousel({
     const t = trackRef.current;
     if (!t) return;
     const check = () => {
+      const h = headRef.current;
+      if (h) setPad(Math.max(0, Math.round(h.getBoundingClientRect().left - t.getBoundingClientRect().left)));
       const s = sizes();
       if (!s) return setLoop(false);
       setLoop(s.set > t.clientWidth + 4);
@@ -120,8 +125,8 @@ export function CategoryCarousel({
     const s = sizes();
     if (!t || !s) return;
     pause();
-    // Cartões inteiros que aparecem na linha (o último espaço entre cartões não conta).
-    const cards = Math.max(1, Math.round(t.clientWidth / s.step));
+    // Cartões inteiros que aparecem depois do recuo do título.
+    const cards = Math.max(1, Math.floor((t.clientWidth - (pad ?? 0)) / s.step));
     // Parte do cartão encaixado, para o passo não variar com a rolagem ainda em andamento.
     const from = Math.round(t.scrollLeft / s.step) * s.step;
     t.scrollTo({ left: from + dir * cards * s.step, behavior: "smooth" });
@@ -131,7 +136,7 @@ export function CategoryCarousel({
 
   return (
     <section className="mt-7 first:mt-3 sm:mt-9 sm:first:mt-4" aria-label={title}>
-      <div className="flex items-center gap-2.5">
+      <div ref={headRef} className="flex items-center gap-2.5">
         <h3 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-foreground sm:text-[22px]">
           {title}
         </h3>
@@ -146,9 +151,9 @@ export function CategoryCarousel({
         )}
       </div>
 
-      {/* No computador, a linha fica entre duas margens onde moram as setas, para elas nunca cobrirem um produto. */}
+      {/* A linha sai do limite da página e vai de uma ponta à outra da tela. */}
       <div
-        className="relative mt-3 sm:px-12"
+        className="relative mx-[calc(50%-50vw)] mt-3"
         onMouseEnter={() => (hovering.current = true)}
         onMouseLeave={() => {
           hovering.current = false;
@@ -164,21 +169,24 @@ export function CategoryCarousel({
             type="button"
             onClick={() => page(-1)}
             aria-label={`Produtos anteriores de ${title}`}
-            className="absolute left-0 top-[34%] z-20 hidden h-10 w-10 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
+            className="absolute left-4 top-[34%] z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
         )}
         <div
           ref={trackRef}
-          className="relative -mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:scroll-pl-0 sm:gap-[18px] sm:px-0 [&::-webkit-scrollbar]:hidden"
+          style={pad === null ? undefined : { paddingLeft: pad, paddingRight: pad, scrollPaddingLeft: pad }}
+          className="relative flex snap-x snap-mandatory scroll-pl-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:scroll-pl-6 sm:gap-[18px] sm:px-6 [&::-webkit-scrollbar]:hidden"
         >
           {copies.map((copy) =>
             products.map((p, i) => (
               <div
                 key={`${copy}-${p.id}`}
                 aria-hidden={copy !== 1 || undefined}
-                className="w-[46%] shrink-0 snap-start sm:w-[calc((100%-36px)/3)] lg:w-[calc((100%-54px)/4)] xl:w-[calc((100%-72px)/5)]"
+                // Mesmo tamanho dos cartões da grade (2, 3 ou 4 por linha na largura da página);
+                // os que não cabem seguem para o lado até a borda da tela.
+                className="w-[calc((100vw-32px)*0.46)] shrink-0 snap-start sm:w-[calc((100vw-84px)/3)] lg:w-[calc((min(100vw,1200px)-102px)/4)]"
               >
                 <ProductCard product={p} priority={priority && copy === 1 && i < 2} />
               </div>
@@ -190,7 +198,7 @@ export function CategoryCarousel({
             type="button"
             onClick={() => page(1)}
             aria-label={`Próximos produtos de ${title}`}
-            className="absolute right-0 top-[34%] z-20 hidden h-10 w-10 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
+            className="absolute right-4 top-[34%] z-20 hidden h-11 w-11 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-float)] transition hover:text-primary sm:grid"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
