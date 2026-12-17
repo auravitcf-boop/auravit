@@ -40,6 +40,8 @@ import {
   PackageCheck,
   ArrowLeft,
   ArrowUpDown,
+  Bell,
+  Funnel,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -254,6 +256,17 @@ const offReason = (p: Product) =>
 type ProductSituation = "sale" | "soldout" | "hidden";
 const situationOf = (p: Product): ProductSituation =>
   !p.publicVisible ? "hidden" : isOnSale(p) && !isSoldOut(p) ? "sale" : "soldout";
+/** Na loja, com controle de estoque e 1 caixa ou menos (mesma regra da cor laranja do estoque). */
+const isLowStock = (p: Product) =>
+  p.publicVisible && hasStockControl(p) && !isSoldOut(p) && p.stock !== "preorder" && (p.closedBoxes ?? 0) <= 1;
+type SituationFilter = ProductSituation | "low";
+const SITUATION_FILTERS: { id: "" | SituationFilter; label: string; color: string }[] = [
+  { id: "", label: "Todos", color: "#4aa3ff" },
+  { id: "sale", label: "À venda", color: "#4ade9c" },
+  { id: "low", label: "Pouco estoque", color: "#f7bd5a" },
+  { id: "soldout", label: "Esgotados", color: "#ff8585" },
+  { id: "hidden", label: "Ocultos", color: "#6f7780" },
+];
 function situationTag(p: Product): { label: string; color: string } {
   const s = situationOf(p);
   if (s === "hidden") return { label: p.stock === "preorder" ? "Oculto · encomenda" : "Oculto", color: "#6f7780" };
@@ -567,99 +580,132 @@ function StockPopover({ p }: { p: Product }) {
   );
 }
 
-/** Uma linha do bloco: foto, nome, situação · marca, lucro, preço e ⋯. */
+/** Foto na "vitrine escura": fundo escuro com luz atrás e sombra embaixo (as fotos têm fundo transparente). */
+function ProductPhoto({ p, size = 56 }: { p: Product; size?: number }) {
+  return (
+    <span
+      className="relative grid shrink-0 place-items-center overflow-hidden rounded-[14px] border border-white/[0.06] shadow-[0_10px_22px_-12px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.05)]"
+      style={{
+        width: size,
+        height: size,
+        background:
+          "radial-gradient(85% 70% at 50% 28%, rgba(74,163,255,0.22), transparent 70%), linear-gradient(160deg, #232a33, #12161b)",
+      }}
+    >
+      {p.image ? (
+        <img
+          src={p.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-[84%] w-[84%] rounded-[8px] object-contain [filter:drop-shadow(0_6px_6px_rgba(0,0,0,0.55))]"
+        />
+      ) : (
+        <Package className="h-5 w-5 text-muted-foreground" />
+      )}
+    </span>
+  );
+}
+
+/** Valor da caixa; com o mouse em cima (ou um toque, no celular) troca para o da ampola. */
+function Swap({ box, amp, flipped }: { box: React.ReactNode; amp?: React.ReactNode; flipped?: boolean }) {
+  if (amp == null) return <>{box}</>;
+  return (
+    <span className="inline-grid">
+      <span
+        className={cn(
+          "transition-opacity duration-150 [grid-area:1/1] group-hover/swap:opacity-0",
+          flipped && "opacity-0",
+        )}
+      >
+        {box}
+      </span>
+      <span
+        className={cn(
+          "opacity-0 transition-opacity duration-150 [grid-area:1/1] group-hover/swap:opacity-100",
+          flipped && "opacity-100",
+        )}
+      >
+        {amp}
+      </span>
+    </span>
+  );
+}
+
+/** Uma linha do bloco: foto, nome, preço (caixa/ampola), olho do resumo e ⋯. */
 function ProductRow({
   p,
   onEdit,
   onDelete,
+  onView,
 }: {
   p: Product;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
 }) {
   const sale = effectivePrice(p.price, p.promoPrice);
-  const profit = productProfit({ ...p, price: sale });
-  const pct = sale > 0 ? Math.round((profit / sale) * 100) : 0;
   const noPrice = !(sale > 0);
+  const amp = hasAmpouleVariant(p) ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice) : null;
   const tag = situationTag(p);
   const [stockOpen, setStockOpen] = useState(false);
-  const extra = [p.brand, p.ampoulePrice ? `ampola ${brl(effectivePrice(p.ampoulePrice, p.ampoulePromoPrice))}` : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const [flipped, setFlipped] = useState(false);
   return (
-    <div className="group/row flex items-center gap-3 border-t border-[#222931] px-4 py-3 transition first:border-t-0 hover:bg-white/[0.025] sm:gap-4">
+    <div className="flex items-center gap-3 border-t border-[#222931] px-3 py-3 transition first:border-t-0 hover:bg-white/[0.025] sm:gap-4 sm:px-4">
       <button type="button" onClick={() => onEdit(p)} className="shrink-0" aria-label={`Editar ${p.name}`}>
-        {p.image ? (
-          <img
-            src={p.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-12 w-12 rounded-[10px] bg-white object-contain p-0.5"
-          />
-        ) : (
-          <span className="grid h-12 w-12 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
-            <Package className="h-4 w-4" />
-          </span>
-        )}
+        <ProductPhoto p={p} />
       </button>
       <div className="min-w-0 flex-1">
         <button
           type="button"
           onClick={() => onEdit(p)}
-          className="block max-w-full truncate text-left text-[15px] font-bold text-foreground"
+          className="line-clamp-2 max-w-full text-left text-[15px] font-bold leading-snug text-foreground sm:line-clamp-1 sm:text-base"
         >
           {p.name}
         </button>
-        <p className="truncate text-[13px] text-muted-foreground">
-          {situationOf(p) !== "sale" && !(isSoldOut(p) && p.publicVisible) && (
-            <span className="font-semibold" style={{ color: tag.color }}>
-              {tag.label}
-              {extra && " · "}
-            </span>
-          )}
-          {extra}
-        </p>
-        <div className="num mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] font-bold text-foreground md:hidden">
-          {noPrice ? <span className="text-warning">sem preço</span> : brl(sale)}
-          <span className="text-muted-foreground">·</span>
-          <StockInline p={p} />
-        </div>
-      </div>
-      <div className="hidden w-[130px] shrink-0 text-right md:block">
-        <div className="text-xs text-muted-foreground">Lucro</div>
-        <div className="num whitespace-nowrap text-sm font-bold text-foreground">
-          {noPrice ? "—" : brl(profit)}{" "}
-          {!noPrice && (
-            <span className={cn("text-xs font-semibold", profit >= 0 ? "text-muted-foreground" : "text-destructive")}>
-              {pct}%
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="hidden w-[150px] shrink-0 text-right md:block">
-        <div className="text-xs text-muted-foreground">Preço</div>
-        {noPrice ? (
-          <div className="text-sm font-bold text-warning">sem preço</div>
-        ) : (
-          <div className="num whitespace-nowrap text-sm font-bold text-foreground">
-            {sale < p.price && (
-              <span className="mr-1.5 text-xs font-medium text-muted-foreground line-through">{brl(p.price)}</span>
-            )}
-            {brl(sale)}
-          </div>
+        {situationOf(p) !== "sale" && (
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold" style={{ color: tag.color }}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color }} />
+            {tag.label}
+          </span>
         )}
       </div>
-      <div className="hidden w-[116px] shrink-0 text-right md:block">
-        <div className="text-xs text-muted-foreground">Estoque</div>
-        <StockPopover p={p} />
-      </div>
+      <button
+        type="button"
+        onClick={() => amp != null && setFlipped((v) => !v)}
+        className={cn("group/swap shrink-0 text-right", amp == null && "cursor-default")}
+        title={amp != null ? "Passe o mouse para ver o preço da ampola" : undefined}
+      >
+        {noPrice ? (
+          <span className="text-sm font-bold text-warning">sem preço</span>
+        ) : (
+          <>
+            <span className="num block whitespace-nowrap text-[15px] font-extrabold text-foreground sm:text-base">
+              <Swap box={brl(sale)} amp={amp != null ? brl(amp) : undefined} flipped={flipped} />
+            </span>
+            {amp != null && (
+              <span className="block text-[11px] font-semibold text-muted-foreground">
+                <Swap box="caixa" amp="ampola" flipped={flipped} />
+              </span>
+            )}
+          </>
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={() => onView(p)}
+        aria-label={`Ver resumo de ${p.name}`}
+        title="Ver resumo"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-transparent text-muted-foreground transition hover:border-border hover:bg-secondary hover:text-foreground"
+      >
+        <Eye className="h-[18px] w-[18px]" />
+      </button>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
             aria-label="Mais ações"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
+            className="-ml-1 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground sm:ml-0"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
@@ -691,6 +737,214 @@ function ProductRow({
   );
 }
 
+/** Item da árvore de categorias da lateral. */
+function SideItem({
+  label,
+  n,
+  active,
+  icon,
+  sub,
+  onClick,
+}: {
+  label: string;
+  n: number;
+  active: boolean;
+  icon?: React.ReactNode;
+  sub?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center gap-2.5 rounded-xl px-2.5 text-left transition",
+        sub ? "h-9 pl-[42px] text-[13px] font-semibold" : "h-10 text-sm font-bold",
+        active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
+        !sub && !active && "text-foreground",
+      )}
+    >
+      {icon && (
+        <span
+          className={cn(
+            "grid h-7 w-7 shrink-0 place-items-center rounded-lg",
+            active ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground",
+          )}
+        >
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="num text-xs font-bold text-muted-foreground">{n}</span>
+    </button>
+  );
+}
+
+/** Etiqueta do filtro ativo, com × para limpar. */
+function FilterTag({ label, n, color, onClear }: { label: string; n?: number; color?: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex h-[34px] items-center gap-2 rounded-full border border-border bg-card pl-3 pr-1 text-[13px] font-bold text-foreground">
+      {color && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />}
+      {label}
+      {n != null && <span className="num text-[11px] font-bold text-muted-foreground">{n}</span>}
+      <button
+        type="button"
+        onClick={onClear}
+        aria-label={`Limpar filtro ${label}`}
+        className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </span>
+  );
+}
+
+/** Janela "Resumo do produto": preço, lucro, custo e estoque; nos que têm ampola, o mouse troca os números. */
+function ProductSummaryDialog({
+  product: p,
+  onOpenChange,
+  onEdit,
+  onToggleVisible,
+  busy,
+}: {
+  product: Product | null;
+  onOpenChange: (open: boolean) => void;
+  onEdit: (p: Product) => void;
+  onToggleVisible: (p: Product) => void;
+  busy?: boolean;
+}) {
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => setFlipped(false), [p?.id]);
+  if (!p) return <Dialog open={false} onOpenChange={onOpenChange} />;
+  const sale = effectivePrice(p.price, p.promoPrice);
+  const profit = productProfit({ ...p, price: sale });
+  const pct = sale > 0 ? Math.round((profit / sale) * 100) : 0;
+  const cost = (p.costPrice ?? 0) + (p.shippingCost ?? 0);
+  const hasAmp = hasAmpouleVariant(p);
+  const ampSale = hasAmp ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice) : 0;
+  const ampProfit = hasAmp ? productAmpouleProfit({ ...p, ampoulePrice: ampSale }) : 0;
+  const ampPct = ampSale > 0 ? Math.round((ampProfit / ampSale) * 100) : 0;
+  const ampCost = (p.ampouleCostPrice ?? 0) + (p.ampouleShippingCost ?? 0);
+  const off = sale < p.price && p.price > 0 ? Math.round((1 - sale / p.price) * 100) : 0;
+  const tag = situationTag(p);
+  const sit = situationOf(p);
+  const amp = <T,>(v: T) => (hasAmp ? v : undefined);
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100svh-2rem)] w-[calc(100vw-2rem)] max-w-[560px] overflow-y-auto rounded-[22px] border-border bg-[#1b2027] p-5 sm:p-6">
+        <DialogHeader className="space-y-0 text-left">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
+            Resumo do produto
+          </p>
+          <div className="flex items-center gap-4 pt-4">
+            <ProductPhoto p={p} size={88} />
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-extrabold leading-tight tracking-tight text-foreground sm:text-xl">
+                {p.name}
+              </DialogTitle>
+              <p className="mt-1 truncate text-[13px] font-semibold text-muted-foreground">
+                {[p.category, p.subcategory].filter(Boolean).join(" › ") || "Sem categoria"}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <span
+                  className="inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-extrabold"
+                  style={{ color: sit === "sale" ? "#4ade9c" : tag.color, backgroundColor: `${sit === "sale" ? "#4ade9c" : tag.color}1f` }}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  {sit === "sale" ? "À venda" : tag.label}
+                </span>
+                {off > 0 && (
+                  <span className="inline-flex h-6 items-center rounded-full bg-primary/15 px-2.5 text-[11.5px] font-extrabold text-primary">
+                    -{off}%
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <button
+          type="button"
+          onClick={() => hasAmp && setFlipped((v) => !v)}
+          className={cn("group/swap mt-5 grid w-full grid-cols-2 gap-2.5 text-left sm:grid-cols-4", !hasAmp && "cursor-default")}
+        >
+          <SummaryBox label="Preço">
+            <Swap box={brl(sale)} amp={amp(brl(ampSale))} flipped={flipped} />
+            <small className="mt-0.5 block text-xs font-medium text-muted-foreground [&_span]:line-through">
+              <Swap
+                box={sale < p.price ? brl(p.price) : " "}
+                amp={amp(ampSale < (p.ampoulePrice ?? 0) ? brl(p.ampoulePrice ?? 0) : " ")}
+                flipped={flipped}
+              />
+            </small>
+          </SummaryBox>
+          <SummaryBox label="Lucro" valueClass="text-[#4ade9c]">
+            <Swap box={brl(profit)} amp={amp(brl(ampProfit))} flipped={flipped} />
+            <small className="mt-0.5 block text-xs font-semibold text-muted-foreground">
+              <Swap box={`${pct}% de margem`} amp={amp(`${ampPct}% de margem`)} flipped={flipped} />
+            </small>
+          </SummaryBox>
+          <SummaryBox label="Custo">
+            <Swap box={brl(cost)} amp={amp(brl(ampCost))} flipped={flipped} />
+            <small className="mt-0.5 block text-xs font-semibold text-muted-foreground">com frete</small>
+          </SummaryBox>
+          <SummaryBox label="Estoque">
+            <span className="flex items-center gap-1.5">
+              <Swap box={<StockText p={p} flipped={false} />} amp={amp(<StockText p={p} flipped />)} flipped={flipped} />
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stockColor(p) }} />
+            </span>
+          </SummaryBox>
+        </button>
+
+        <div className="mt-3 overflow-hidden rounded-[13px] border border-border">
+          {[
+            ["Marca", p.brand || "—"],
+            ["Categoria", p.category || "—"],
+            ["Subcategoria", p.subcategory || "—"],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3 border-t border-border px-3.5 py-2.5 text-[13.5px] first:border-t-0">
+              <span className="font-semibold text-muted-foreground">{k}</span>
+              <span className="truncate text-right font-extrabold text-foreground">{v}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 flex gap-2.5">
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => onToggleVisible(p)}
+            className="h-11 flex-1 rounded-xl font-bold"
+          >
+            {p.publicVisible ? (
+              <>
+                <EyeOff className="mr-1.5 h-4 w-4" /> Ocultar
+              </>
+            ) : (
+              <>
+                <Eye className="mr-1.5 h-4 w-4" /> Mostrar na loja
+              </>
+            )}
+          </Button>
+          <Button onClick={() => onEdit(p)} className="h-11 flex-1 rounded-xl font-bold">
+            <Pencil className="mr-1.5 h-4 w-4" /> Editar produto
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SummaryBox({ label, valueClass, children }: { label: string; valueClass?: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-[13px] border border-border bg-[#141a20] px-3.5 py-3">
+      <span className="block text-[11px] font-extrabold uppercase tracking-[0.07em] text-muted-foreground/70">
+        {label}
+      </span>
+      <div className={cn("num mt-1 whitespace-nowrap text-[17px] font-extrabold text-foreground", valueClass)}>{children}</div>
+    </div>
+  );
+}
 const SITUATION_ORDER: Record<ProductSituation, number> = { sale: 0, soldout: 1, hidden: 2 };
 
 /** Um bloco por categoria; dentro dele, à venda primeiro, depois esgotados e ocultos. */
@@ -698,10 +952,12 @@ function ProductGroups({
   products,
   onEdit,
   onDelete,
+  onView,
 }: {
   products: Product[];
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
 }) {
   const groups = new Map<string, Product[]>();
   for (const p of products) {
@@ -724,9 +980,9 @@ function ProductGroups({
               {name}
               <span className="num text-xs font-bold text-muted-foreground">{list.length}</span>
             </h2>
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card">
               {list.map((p) => (
-                <ProductRow key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} />
+                <ProductRow key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} onView={onView} />
               ))}
             </div>
           </section>
@@ -763,7 +1019,9 @@ export function ProductsTab() {
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterSubcategory, setFilterSubcategory] = useState<string>("");
   const [filterBrand, setFilterBrand] = useState<string>("");
-  const [filterSituation, setFilterSituation] = useState<"" | ProductSituation>("");
+  const [filterSituation, setFilterSituation] = useState<"" | SituationFilter>("");
+  const [viewing, setViewing] = useState<Product | null>(null);
+  const viewingLive = viewing ? (products.find((p) => p.id === viewing.id) ?? viewing) : null;
   const [orderOpen, setOrderOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
   // o produto aberto no cadastro acompanha a lista (estoque atualizado após lançar)
@@ -798,19 +1056,50 @@ export function ProductsTab() {
         : `${p.name} ${p.category} ${p.subcategory} ${p.brand} ${p.description}`
             .toLowerCase()
             .includes(q.toLowerCase());
-      const matchCat = !filterCategory || p.category === filterCategory;
+      const matchCat =
+        !filterCategory || (filterCategory === "Sem categoria" ? !p.category : p.category === filterCategory);
       const matchSub = !filterSubcategory || p.subcategory === filterSubcategory;
       const matchBrand = !filterBrand || p.brand === filterBrand;
       return matchQ && matchCat && matchSub && matchBrand;
     });
   }, [products, q, filterCategory, filterSubcategory, filterBrand]);
-  const shown = filterSituation ? filtered.filter((p) => situationOf(p) === filterSituation) : filtered;
-  const situationChips = [
-    { id: "" as const, label: "Todos", n: filtered.length },
-    { id: "sale" as const, label: "À venda", n: filtered.filter((p) => situationOf(p) === "sale").length },
-    { id: "soldout" as const, label: "Esgotados", n: filtered.filter((p) => situationOf(p) === "soldout").length },
-    { id: "hidden" as const, label: "Ocultos", n: filtered.filter((p) => situationOf(p) === "hidden").length },
-  ];
+  const matchSituation = (p: Product, s: SituationFilter) => (s === "low" ? isLowStock(p) : situationOf(p) === s);
+  const shown = filterSituation ? filtered.filter((p) => matchSituation(p, filterSituation)) : filtered;
+  const situationChips = SITUATION_FILTERS.map((s) => ({
+    ...s,
+    n: s.id ? filtered.filter((p) => matchSituation(p, s.id as SituationFilter)).length : filtered.length,
+  }));
+  const activeSituation = situationChips.find((s) => s.id === filterSituation);
+
+  // Árvore lateral: categoria → subcategorias, contando os produtos que batem com a busca.
+  const sideTree = useMemo(() => {
+    const byQ = products.filter(
+      (p) =>
+        !q.trim() ||
+        `${p.name} ${p.category} ${p.subcategory} ${p.brand} ${p.description}`.toLowerCase().includes(q.toLowerCase()),
+    );
+    const cats = new Map<string, { n: number; subs: Map<string, number> }>();
+    for (const p of byQ) {
+      const c = p.category || "Sem categoria";
+      const e = cats.get(c) ?? { n: 0, subs: new Map<string, number>() };
+      e.n += 1;
+      if (p.subcategory) e.subs.set(p.subcategory, (e.subs.get(p.subcategory) ?? 0) + 1);
+      cats.set(c, e);
+    }
+    const list = [...cats.entries()]
+      .sort(([a], [b]) => (a === "Sem categoria" ? 1 : b === "Sem categoria" ? -1 : a.localeCompare(b, "pt-BR")))
+      .map(([name, e]) => ({
+        name,
+        n: e.n,
+        subs: [...e.subs.entries()].sort(([a], [b]) => a.localeCompare(b, "pt-BR")).map(([s, n]) => ({ name: s, n })),
+      }));
+    return { total: byQ.length, list };
+  }, [products, q]);
+  const pickCategory = (cat: string, sub = "") => {
+    setFilterCategory(cat);
+    setFilterSubcategory(sub);
+    setFilterBrand("");
+  };
 
   // Sanfona do cadastro: qual parte está aberta (0 Produto, 1 Venda, 2 Na loja; -1 = todas fechadas)
   const [section, setSection] = useState(0);
@@ -1057,42 +1346,66 @@ export function ProductsTab() {
         <span className="num rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
           {products.length}
         </span>
-        {/* Aviso de poucas unidades: discreto, ao lado do "Novo produto". A explicação fica no title. */}
-        <label
-          title="Mostra “Só restam 2 caixas” no catálogo e na página do produto"
-          className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 text-[12.5px] font-semibold text-muted-foreground"
-        >
-          <span className="hidden sm:inline">Aviso de poucas unidades</span>
-          <span className="sm:hidden">Aviso</span>
-          <Switch
-            checked={
-              updateSettings.isPending ? !!updateSettings.variables?.showLowStock : (appSettings?.showLowStock ?? true)
-            }
-            disabled={!appSettings || updateSettings.isPending}
-            onCheckedChange={toggleLowStock}
-            aria-label="Aviso de poucas unidades no catálogo"
-            className="scale-[0.85]"
-          />
-        </label>
-        <Button
-          variant="outline"
-          onClick={() => setOrderOpen(true)}
-          title="Ordem dos produtos na loja"
-          className="h-11 shrink-0 rounded-[10px] px-3 font-bold sm:px-3.5"
-        >
-          <ArrowUpDown className="h-4 w-4 sm:mr-1.5" />
-          <span className="hidden sm:inline">Ordem na loja</span>
-        </Button>
+        {/* "Organizar" junta ordem na loja, categorias e o aviso de poucas unidades num só menu. */}
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              className="group ml-auto h-11 shrink-0 gap-2 rounded-[10px] px-3 font-bold data-[state=open]:border-primary/50 data-[state=open]:bg-primary/10 sm:px-3.5"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              <span className="hidden sm:inline">Organizar</span>
+              <ChevronDown className="h-4 w-4 text-muted-foreground transition group-data-[state=open]:rotate-180" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={8} className="w-[320px] rounded-2xl p-1.5">
+            <DropdownMenuItem onClick={() => setOrderOpen(true)} className="gap-3 rounded-xl px-3 py-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
+                <ArrowUpDown className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-extrabold text-foreground">Ordem na loja</span>
+                <span className="block text-xs font-medium text-muted-foreground">
+                  Arraste para mudar a ordem dos produtos
+                </span>
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setCatsOpen(true)} className="gap-3 rounded-xl px-3 py-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
+                <LayoutList className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-extrabold text-foreground">Categorias</span>
+                <span className="block text-xs font-medium text-muted-foreground">Criar, renomear e organizar</span>
+              </span>
+            </DropdownMenuItem>
+            <div className="mx-2 my-1 h-px bg-border" />
+            <label
+              title="Mostra “Só restam 2 caixas” no catálogo e na página do produto"
+              className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-accent"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-secondary text-muted-foreground">
+                <Bell className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold text-foreground">Aviso de poucas unidades</span>
+                <span className="block text-xs font-medium text-muted-foreground">Mostra o alerta na loja</span>
+              </span>
+              <Switch
+                checked={
+                  updateSettings.isPending
+                    ? !!updateSettings.variables?.showLowStock
+                    : (appSettings?.showLowStock ?? true)
+                }
+                disabled={!appSettings || updateSettings.isPending}
+                onCheckedChange={toggleLowStock}
+                aria-label="Aviso de poucas unidades no catálogo"
+                className="scale-[0.85]"
+              />
+            </label>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <CatalogOrderDialog open={orderOpen} onOpenChange={setOrderOpen} products={products} />
-        <Button
-          variant="outline"
-          onClick={() => setCatsOpen(true)}
-          title="Onde cada categoria aparece na loja"
-          className="h-11 shrink-0 rounded-[10px] px-3 font-bold sm:px-3.5"
-        >
-          <LayoutList className="h-4 w-4 sm:mr-1.5" />
-          <span className="hidden sm:inline">Categorias</span>
-        </Button>
         <CatalogCategoriesDialog open={catsOpen} onOpenChange={setCatsOpen} products={products} />
         <Button onClick={openNew} className="h-11 shrink-0 rounded-[10px] px-3.5 font-bold sm:px-4">
           <Plus className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">Novo</span>
@@ -1100,62 +1413,160 @@ export function ProductsTab() {
         </Button>
       </div>
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar produto ou marca"
-          className="h-[46px] rounded-full border-border bg-card pl-11 pr-4 text-sm text-foreground shadow-none"
-        />
-      </div>
-      <div>
-        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-          {situationChips.map((s) => (
-            <button
-              key={s.id || "all"}
-              type="button"
-              onClick={() => setFilterSituation(s.id)}
-              className={cn(
-                "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-bold transition",
-                filterSituation === s.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {s.label} <span className="num text-[11px] opacity-70">{s.n}</span>
-            </button>
-          ))}
-          <Select
-            value={filterCategory || "__all"}
-            onValueChange={(v) => {
-              setFilterCategory(v === "__all" ? "" : v);
-              setFilterSubcategory("");
-              setFilterBrand("");
-            }}
-          >
-            <SelectTrigger className="h-9 w-auto shrink-0 gap-1.5 rounded-full border-border bg-card px-3.5 text-[13px] font-bold text-muted-foreground">
-              <span className="whitespace-nowrap">Categoria: {filterCategory || "todas"}</span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all">Todas</SelectItem>
-              {categoryOptions.map((cat) => (
-                <SelectItem key={cat} value={cat}>
-                  {cat}
-                </SelectItem>
+      <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+        {/* Categorias na lateral (computador); no celular elas ficam dentro do filtro */}
+        <aside className="hidden self-start rounded-2xl border border-border bg-card p-2.5 lg:block">
+          <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
+            Categorias
+          </p>
+          <SideItem
+            label="Todos"
+            n={sideTree.total}
+            active={!filterCategory}
+            icon={<LayoutList className="h-4 w-4" />}
+            onClick={() => pickCategory("")}
+          />
+          {sideTree.list.map((c) => (
+            <div key={c.name}>
+              <SideItem
+                label={c.name}
+                n={c.n}
+                active={filterCategory === c.name && !filterSubcategory}
+                icon={<CategoryIcon name={treeCats.find((t) => t.name === c.name)?.icon} className="h-4 w-4" />}
+                onClick={() => pickCategory(c.name)}
+              />
+              {c.subs.map((s) => (
+                <SideItem
+                  key={s.name}
+                  sub
+                  label={s.name}
+                  n={s.n}
+                  active={filterCategory === c.name && filterSubcategory === s.name}
+                  onClick={() => pickCategory(c.name, s.name)}
+                />
               ))}
-            </SelectContent>
-          </Select>
+            </div>
+          ))}
+        </aside>
+
+        <div className="min-w-0 space-y-4">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar produto ou marca"
+              className="h-[50px] truncate rounded-full border-border bg-card pl-11 pr-14 text-sm text-foreground shadow-none"
+            />
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Filtrar produtos"
+                  title="Filtrar"
+                  className={cn(
+                    "absolute right-1.5 top-1/2 grid h-[38px] w-[38px] -translate-y-1/2 place-items-center rounded-full transition data-[state=open]:bg-primary/15 data-[state=open]:text-primary",
+                    filterSituation || filterCategory
+                      ? "bg-primary/15 text-primary"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  <Funnel className="h-[17px] w-[17px]" />
+                  {(filterSituation || filterCategory) && (
+                    <span className="absolute right-[7px] top-[7px] h-[7px] w-[7px] rounded-full bg-primary ring-2 ring-card" />
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={8} className="max-h-[70vh] w-[250px] overflow-y-auto rounded-2xl p-1.5">
+                <p className="px-3 pb-1 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
+                  Situação
+                </p>
+                {situationChips.map((s) => (
+                  <DropdownMenuItem
+                    key={s.id || "all"}
+                    onClick={() => setFilterSituation(s.id)}
+                    className={cn(
+                      "gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold",
+                      filterSituation === s.id && "bg-primary/10",
+                    )}
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                    <span className="flex-1">{s.label}</span>
+                    <span className="num text-xs font-bold text-muted-foreground">{s.n}</span>
+                    {filterSituation === s.id && <Check className="h-4 w-4 text-primary" />}
+                  </DropdownMenuItem>
+                ))}
+                <div className="lg:hidden">
+                  <div className="mx-2 my-1 h-px bg-border" />
+                  <p className="px-3 pb-1 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
+                    Categoria
+                  </p>
+                  {[{ name: "", n: sideTree.total }, ...sideTree.list].map((c) => (
+                    <DropdownMenuItem
+                      key={c.name || "all"}
+                      onClick={() => pickCategory(c.name)}
+                      className={cn(
+                        "gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold",
+                        filterCategory === c.name && !filterSubcategory && "bg-primary/10",
+                      )}
+                    >
+                      <span className="flex-1">{c.name || "Todas"}</span>
+                      <span className="num text-xs font-bold text-muted-foreground">{c.n}</span>
+                      {filterCategory === c.name && !filterSubcategory && <Check className="h-4 w-4 text-primary" />}
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {(activeSituation?.id || filterCategory) && (
+            <div className="flex flex-wrap gap-2">
+              {activeSituation?.id && (
+                <FilterTag
+                  color={activeSituation.color}
+                  label={activeSituation.label}
+                  n={activeSituation.n}
+                  onClear={() => setFilterSituation("")}
+                />
+              )}
+              {filterCategory && (
+                <FilterTag
+                  label={filterSubcategory ? `${filterCategory} › ${filterSubcategory}` : filterCategory}
+                  onClear={() => pickCategory("")}
+                />
+              )}
+            </div>
+          )}
+
+          {shown.length === 0 ? (
+            <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-10">
+              Nenhum produto encontrado.
+            </div>
+          ) : (
+            <ProductGroups products={shown} onEdit={openEdit} onDelete={setToDelete} onView={setViewing} />
+          )}
         </div>
       </div>
 
-      {shown.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground sm:p-10">
-          Nenhum produto encontrado.
-        </div>
-      ) : (
-        <ProductGroups products={shown} onEdit={openEdit} onDelete={setToDelete} />
-      )}
+      <ProductSummaryDialog
+        product={viewingLive}
+        onOpenChange={(o) => !o && setViewing(null)}
+        onEdit={(p) => {
+          setViewing(null);
+          openEdit(p);
+        }}
+        onToggleVisible={(p) =>
+          update.mutate(
+            { id: p.id, patch: { publicVisible: !p.publicVisible } },
+            {
+              onSuccess: () => toast.success(p.publicVisible ? "Produto oculto na loja" : "Produto visível na loja"),
+              onError: () => toast.error("Não foi possível salvar. Tente de novo."),
+            },
+          )
+        }
+        busy={update.isPending}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="admin-shell-content flex h-[100svh] max-h-[100svh] w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-background p-0 shadow-none sm:rounded-none [&>button.absolute]:hidden">
