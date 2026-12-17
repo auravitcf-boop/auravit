@@ -38,6 +38,7 @@ import { useBestSellerIds, useProducts } from "@/hooks/useDb";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
+import { CategoryCarousel } from "@/components/catalog/CategoryCarousel";
 import { sortCatalog } from "@/utils/catalog-sort";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
@@ -221,6 +222,24 @@ function Index() {
     });
     return sortCatalog(list, sort, bestSellerIds);
   }, [onSale, q, activeGroup, sort, bestSellerIds]);
+
+  // Sem categoria escolhida e sem busca, o catálogo mostra uma linha em carrossel por categoria;
+  // "Ver todos" escolhe a categoria e abre a grade completa dela.
+  const showRows = !isLoading && onSale.length > 0 && !plain(q).trim() && !activeGroup;
+  const rows = useMemo(() => {
+    const byCat = new Map<string, Product[]>();
+    for (const p of onSale) {
+      const key = p.category || "";
+      byCat.set(key, [...(byCat.get(key) ?? []), p]);
+    }
+    return [...byCat.entries()]
+      .sort(([a], [b]) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0))
+      .map(([cat, list]) => ({ cat, items: sortCatalog(list, sort, bestSellerIds) }));
+  }, [onSale, sort, bestSellerIds]);
+  const seeAll = (cat: string) => {
+    setGroup(cat);
+    requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }));
+  };
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -424,6 +443,17 @@ function Index() {
           )}
 
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            {showRows ? (
+              rows.map((r, i) => (
+                <CategoryCarousel
+                  key={r.cat || "sem-categoria"}
+                  title={r.cat || "Mais produtos"}
+                  products={r.items}
+                  onSeeAll={r.cat ? () => seeAll(r.cat) : undefined}
+                  priority={i === 0}
+                />
+              ))
+            ) : (
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4">
               {isLoading ? (
                 Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
@@ -473,6 +503,7 @@ function Index() {
                 shown.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
               )}
             </div>
+            )}
 
             {!isLoading && !q && !activeGroup && offSale.length > 0 && (
               <div className="mt-10">
