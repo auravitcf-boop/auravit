@@ -120,8 +120,11 @@ export function CategoryCarousel({
     const s = sizes();
     if (!t || !s) return;
     pause();
-    const cards = Math.max(1, Math.floor(t.clientWidth / s.step));
-    t.scrollBy({ left: dir * cards * s.step, behavior: "smooth" });
+    // Cartões inteiros que aparecem na linha (o último espaço entre cartões não conta).
+    const cards = Math.max(1, Math.round(t.clientWidth / s.step));
+    // Parte do cartão encaixado, para o passo não variar com a rolagem ainda em andamento.
+    const from = Math.round(t.scrollLeft / s.step) * s.step;
+    t.scrollTo({ left: from + dir * cards * s.step, behavior: "smooth" });
   };
 
   const copies = loop ? [0, 1, 2] : [1];
