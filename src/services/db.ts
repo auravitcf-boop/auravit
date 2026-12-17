@@ -40,6 +40,10 @@ export type AppSettings = {
   feeMessageFooter: string | null;
   /** Mostra "Só restam 2 caixas" no catálogo e na página do produto. */
   showLowStock: boolean;
+  /** Categorias que não viram carrossel em "Todos" (a aba no menu continua). */
+  catalogHiddenRows: string[];
+  /** Categorias que não aparecem no menu de categorias (o carrossel em "Todos" continua). */
+  catalogHiddenTabs: string[];
   updatedAt: string | null;
 };
 
@@ -1318,6 +1322,8 @@ export async function getAppSettings(): Promise<AppSettings> {
     feeMessageHeader: d.fee_message_header ?? null,
     feeMessageFooter: d.fee_message_footer ?? null,
     showLowStock: d.show_low_stock ?? true,
+    catalogHiddenRows: Array.isArray(d.catalog_hidden_rows) ? d.catalog_hidden_rows : [],
+    catalogHiddenTabs: Array.isArray(d.catalog_hidden_tabs) ? d.catalog_hidden_tabs : [],
     updatedAt: d.updated_at,
   };
 }
@@ -1345,6 +1351,8 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.feeMessageHeader !== undefined) row.fee_message_header = patch.feeMessageHeader;
   if (patch.feeMessageFooter !== undefined) row.fee_message_footer = patch.feeMessageFooter;
   if (patch.showLowStock !== undefined) row.show_low_stock = patch.showLowStock;
+  if (patch.catalogHiddenRows !== undefined) row.catalog_hidden_rows = patch.catalogHiddenRows;
+  if (patch.catalogHiddenTabs !== undefined) row.catalog_hidden_tabs = patch.catalogHiddenTabs;
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);
   if (error) throw error;
