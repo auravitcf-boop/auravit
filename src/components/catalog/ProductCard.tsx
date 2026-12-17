@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Heart, ShoppingCart } from "lucide-react";
+import { Check, Clock, Heart, ShoppingCart } from "lucide-react";
 import { memo, useRef, useState } from "react";
 
 import { cartStorage } from "@/services/storage";
@@ -154,12 +154,11 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
 
         <p
           className={`${withAmpoule ? "mt-2.5" : "mt-1.5"} flex min-h-[17px] items-center gap-1.5 text-[11px] font-bold ${
-            soldOut ? "text-muted-foreground" : hint ? "text-amber-700" : preorder ? "text-orange-600" : "text-success"
+            soldOut ? "text-muted-foreground" : hint ? "text-amber-700" : preorder ? "text-slate-600" : "text-success"
           }`}
         >
-          {!soldOut && !hint && (
-            <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${preorder ? "bg-orange-500" : "bg-success"}`} />
-          )}
+          {!soldOut && !hint && preorder && <Clock aria-hidden className="h-3.5 w-3.5" strokeWidth={2.25} />}
+          {!soldOut && !hint && !preorder && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success" />}
           {soldOut ? "Indisponível no momento" : hint || (preorder ? "Por encomenda" : "Em estoque")}
         </p>
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronLeft, ChevronRight, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
 
 import { SiteFooter, SiteHeader, TRUST_POINTS } from "@/components/brand/Logo";
@@ -320,11 +320,11 @@ function ProductPage() {
                 <>
                   <p
                     className={`mb-3 mt-2 flex items-center gap-1.5 text-sm font-bold ${
-                      hint ? "text-amber-700" : preorder ? "text-orange-600" : "text-emerald-700"
+                      hint ? "text-amber-700" : preorder ? "text-slate-600" : "text-emerald-700"
                     }`}
                   >
                     {!hint && !preorder && <Check className="h-[18px] w-[18px]" />}
-                    {!hint && preorder && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-orange-500" />}
+                    {!hint && preorder && <Clock aria-hidden className="h-[18px] w-[18px]" />}
                     {hint || (preorder ? "Por encomenda" : "Em estoque")}
                   </p>
                   <p className="flex flex-wrap items-center gap-2.5">
