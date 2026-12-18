@@ -177,7 +177,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           </div>
         ) : (product.productType ?? "medicine") === "medicine" ? (
           <div className="mt-1.5 flex border-b border-border text-[11.5px] font-bold sm:text-[12.5px]">
-            <span className="-mb-px border-b-2 border-transparent pb-2 pt-1 text-muted-foreground">Caixa</span>
+            <span className="-mb-px border-b-2 border-primary pb-2 pt-1 text-primary">Caixa</span>
           </div>
         ) : (
           <div className="mt-2.5 border-b border-border" />
