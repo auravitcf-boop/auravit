@@ -583,39 +583,75 @@ export type BrandRow = { name: string; categoryId: string | null };
  * marca -> categoria fica num arquivo JSON no mesmo armazenamento das fotos
  * de produto, que o admin já consegue gravar.
  */
-const BRAND_CATS_PATH = "config/brand-categories.json";
+/*
+ * O armazenamento deixa criar arquivos, mas não substituir nem listar. Por isso cada
+ * gravação cria um arquivo novo numerado (config/brand-categories/1.json, 2.json, ...)
+ * com o mapa inteiro, e a leitura usa o de maior número. O arquivo antigo
+ * (config/brand-categories.json) vale enquanto não houver nenhum numerado.
+ */
+const BRAND_CATS_LEGACY = "config/brand-categories.json";
+const brandCatsPath = (n: number) => `config/brand-categories/${n}.json`;
 type BrandCatMap = Record<string, string>;
 
 async function hasBrandCategoryColumn(): Promise<boolean> {
   const { error } = await (supabase as any).from("brands").select("category_id").limit(1);
   return !error;
 }
-async function readBrandCats(): Promise<BrandCatMap> {
+async function fetchBrandCats(path: string): Promise<BrandCatMap | null> {
   try {
-    const url = supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(BRAND_CATS_PATH).data.publicUrl;
+    const url = supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
     const res = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return {};
+    if (!res.ok) return null;
     const data = await res.json();
-    return data && typeof data === "object" ? (data as BrandCatMap) : {};
+    return data && typeof data === "object" ? (data as BrandCatMap) : null;
   } catch {
-    return {};
+    return null;
   }
 }
-async function writeBrandCats(map: BrandCatMap) {
+/** Maior número de arquivo que existe (0 = nenhum), buscando em saltos e depois ao meio. */
+async function latestBrandCats(): Promise<{ n: number; map: BrandCatMap | null }> {
+  let map = await fetchBrandCats(brandCatsPath(1));
+  if (!map) return { n: 0, map: null };
+  let lo = 1;
+  let hi = 2;
+  for (;;) {
+    const m = await fetchBrandCats(brandCatsPath(hi));
+    if (!m) break;
+    lo = hi;
+    map = m;
+    hi *= 2;
+  }
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    const m = await fetchBrandCats(brandCatsPath(mid));
+    if (m) {
+      lo = mid;
+      map = m;
+    } else hi = mid;
+  }
+  return { n: lo, map };
+}
+async function readBrandCats(): Promise<BrandCatMap> {
+  const { map } = await latestBrandCats();
+  return map ?? (await fetchBrandCats(BRAND_CATS_LEGACY)) ?? {};
+}
+async function writeBrandCats(map: BrandCatMap, after: number) {
   const bucket = supabase.storage.from(PRODUCT_IMAGE_BUCKET);
-  const blob = new Blob([JSON.stringify(map)], { type: "application/json" });
+  const body = JSON.stringify(map);
   const opts = { contentType: "application/json", cacheControl: "0" };
-  const first = await bucket.upload(BRAND_CATS_PATH, blob, { ...opts, upsert: true });
-  if (!first.error) return;
-  // Sem permissão para sobrescrever: apaga e grava de novo.
-  await bucket.remove([BRAND_CATS_PATH]);
-  const again = await bucket.upload(BRAND_CATS_PATH, blob, opts);
-  if (again.error) throw again.error;
+  // Se outra gravação pegou o mesmo número, tenta os seguintes.
+  for (let n = after + 1; n <= after + 5; n++) {
+    const { error } = await bucket.upload(brandCatsPath(n), new Blob([body], { type: "application/json" }), opts);
+    if (!error) return;
+    if (!/exist|duplicate/i.test(error.message)) throw error;
+  }
+  throw new Error("Não foi possível salvar a categoria da marca. Tente de novo.");
 }
 async function updateBrandCats(change: (map: BrandCatMap) => void) {
-  const map = await readBrandCats();
+  const latest = await latestBrandCats();
+  const map = latest.map ?? (await fetchBrandCats(BRAND_CATS_LEGACY)) ?? {};
   change(map);
-  await writeBrandCats(map);
+  await writeBrandCats(map, latest.n);
 }
 
 export async function listBrandRows(): Promise<{ rows: BrandRow[]; hasCategory: boolean }> {
