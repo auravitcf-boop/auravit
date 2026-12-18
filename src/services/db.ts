@@ -575,8 +575,29 @@ export async function listBrands(): Promise<string[]> {
   if (error) throw error;
   return (data ?? []).map((r: any) => r.name);
 }
-export async function createBrand(name: string) {
-  const { error } = await (supabase as any).from("brands").insert({ name });
+export type BrandRow = { name: string; categoryId: string | null };
+/**
+ * Marcas com a categoria escolhida no admin (só organiza o painel; a loja não usa).
+ * Enquanto o banco não tiver a coluna category_id, devolve as marcas sem categoria e hasCategory = false.
+ */
+export async function listBrandRows(): Promise<{ rows: BrandRow[]; hasCategory: boolean }> {
+  const res = await (supabase as any).from("brands").select("name, category_id").order("name");
+  if (!res.error) {
+    const data = (res.data ?? []) as { name: string; category_id: string | null }[];
+    const rows = data.map((r) => ({ name: r.name, categoryId: r.category_id ?? null }));
+    return { rows, hasCategory: true };
+  }
+  const names = await listBrands();
+  return { rows: names.map((name) => ({ name, categoryId: null })), hasCategory: false };
+}
+export async function createBrand(name: string, categoryId: string | null = null) {
+  const { error } = await (supabase as any)
+    .from("brands")
+    .insert(categoryId ? { name, category_id: categoryId } : { name });
+  if (error) throw error;
+}
+export async function setBrandCategory(name: string, categoryId: string | null) {
+  const { error } = await (supabase as any).from("brands").update({ category_id: categoryId }).eq("name", name);
   if (error) throw error;
 }
 export async function renameBrand(oldName: string, newName: string) {

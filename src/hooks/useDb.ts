@@ -19,7 +19,9 @@ import {
   renameSubcategory,
   deleteSubcategory,
   listBrands,
+  listBrandRows,
   createBrand,
+  setBrandCategory,
   renameBrand,
   deleteBrand,
   listClients,
@@ -223,6 +225,10 @@ export function useSubcategoryMutations() {
 export function useBrands() {
   return useQuery({ queryKey: ["brands"], queryFn: listBrands, staleTime: 5 * 60_000 });
 }
+/** Marcas com a categoria do admin; hasCategory = false enquanto o banco não tiver a coluna. */
+export function useBrandRows() {
+  return useQuery({ queryKey: ["brands", "rows"], queryFn: listBrandRows, staleTime: 5 * 60_000 });
+}
 export function useBrandMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
@@ -230,7 +236,16 @@ export function useBrandMutations() {
     qc.invalidateQueries({ queryKey: ["products"] });
   };
   return {
-    create: useMutation({ mutationFn: (name: string) => createBrand(name), onSuccess: invalidate }),
+    create: useMutation({
+      mutationFn: ({ name, categoryId = null }: { name: string; categoryId?: string | null }) =>
+        createBrand(name, categoryId),
+      onSuccess: invalidate,
+    }),
+    setCategory: useMutation({
+      mutationFn: ({ name, categoryId }: { name: string; categoryId: string | null }) =>
+        setBrandCategory(name, categoryId),
+      onSuccess: invalidate,
+    }),
     rename: useMutation({
       mutationFn: ({ oldName, newName }: { oldName: string; newName: string }) => renameBrand(oldName, newName),
       onSuccess: invalidate,
