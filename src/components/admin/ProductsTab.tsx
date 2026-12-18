@@ -21,6 +21,7 @@ import {
   X,
   AlertCircle,
   LayoutList,
+  CircleHelp,
   FileText,
   Info,
   Calculator,
@@ -579,18 +580,23 @@ function StockPopover({ p }: { p: Product }) {
   );
 }
 
-/** Foto com moldura branca: fundo branco, borda fina e sombra leve (as fotos têm fundo branco). */
+/**
+ * Foto quadrada igual à de Pedidos: fundo branco e margem de 14% em volta.
+ * A foto fica fora do fluxo (absolute), senão fotos recortadas rente (Thera,
+ * perfumes) ficam no tamanho original e são cortadas pelo canto arredondado.
+ */
 function ProductPhoto({ p, size = 56 }: { p: Product; size?: number }) {
   return (
-    <span
-      className="relative grid shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white shadow-[inset_0_0_0_1px_rgba(15,39,64,0.08),0_6px_16px_-8px_rgba(0,0,0,0.6)]"
-      style={{ width: size, height: size }}
-    >
-      {p.image ? (
-        <img src={p.image} alt="" loading="lazy" decoding="async" className="h-[86%] w-[86%] object-contain" />
-      ) : (
-        <Package className="h-5 w-5 text-slate-400" />
-      )}
+    <span className="relative block shrink-0 rounded-2xl bg-tile" style={{ width: size, height: size }}>
+      <span className="absolute inset-0 block overflow-hidden rounded-[14px] p-[14%]">
+        {p.image ? (
+          <img src={p.image} alt="" loading="lazy" decoding="async" className="block h-full w-full object-contain" />
+        ) : (
+          <span className="grid h-full w-full place-items-center">
+            <Package className="h-5 w-5 text-slate-400" />
+          </span>
+        )}
+      </span>
     </span>
   );
 }
@@ -814,197 +820,6 @@ function SortableProducts({
         );
       })}
     </>
-  );
-}
-
-/**
- * Categorias da lateral, na ordem da loja. As cadastradas na árvore mudam de ordem arrastando a alça;
- * subcategorias ficam recolhidas até abrir a seta (ou ao filtrar por uma delas).
- */
-function SideCategories({
-  list,
-  filterCategory,
-  filterSubcategory,
-  canReorder,
-  onPick,
-  onReorder,
-}: {
-  list: SideCategory[];
-  filterCategory: string;
-  filterSubcategory: string;
-  canReorder: boolean;
-  onPick: (cat: string, sub?: string) => void;
-  onReorder: (before: string[], after: string[]) => void;
-}) {
-  const sortable = list.filter((c) => c.id);
-  const ids = sortable.map((c) => c.id!);
-  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next));
-  const byId = new Map(sortable.map((c) => [c.id!, c]));
-  const rest = list.filter((c) => !c.id);
-  const item = (c: SideCategory, grip: React.ReactNode, ref?: (el: HTMLElement | null) => void, dragging?: boolean) => (
-    <SideRoot
-      key={c.id ?? c.name}
-      c={c}
-      grip={grip}
-      rowRef={ref}
-      dragging={dragging}
-      filterCategory={filterCategory}
-      filterSubcategory={filterSubcategory}
-      canReorder={canReorder}
-      onPick={onPick}
-      onReorder={onReorder}
-    />
-  );
-  return (
-    <>
-      {order.map((id) => {
-        const c = byId.get(id);
-        if (!c) return null;
-        const grip =
-          canReorder && ids.length > 1 ? (
-            <DragGrip small label={`Mover categoria ${c.name} (setas para cima e para baixo)`} active={dragId === id} {...gripProps(id)} />
-          ) : (
-            <span className="w-6 shrink-0" />
-          );
-        return item(c, grip, rowRef(id), dragId === id);
-      })}
-      {rest.map((c) => item(c, <span className="w-6 shrink-0" />))}
-    </>
-  );
-}
-
-function SideRoot({
-  c,
-  grip,
-  rowRef,
-  dragging,
-  filterCategory,
-  filterSubcategory,
-  canReorder,
-  onPick,
-  onReorder,
-}: {
-  c: SideCategory;
-  grip: React.ReactNode;
-  rowRef?: (el: HTMLElement | null) => void;
-  dragging?: boolean;
-  filterCategory: string;
-  filterSubcategory: string;
-  canReorder: boolean;
-  onPick: (cat: string, sub?: string) => void;
-  onReorder: (before: string[], after: string[]) => void;
-}) {
-  const [openState, setOpen] = useState(false);
-  const open = openState || (filterCategory === c.name && !!filterSubcategory);
-  const subIds = c.subs.filter((s) => s.id).map((s) => s.id!);
-  const subs = useDragOrder(subIds, (next) => onReorder(subIds, next));
-  const subById = new Map(c.subs.filter((s) => s.id).map((s) => [s.id!, s]));
-  const subList = [...subs.order.map((id) => subById.get(id)!).filter(Boolean), ...c.subs.filter((s) => !s.id)];
-  return (
-    <div ref={rowRef} className={cn("rounded-xl", dragging && "relative z-10 bg-primary/10 ring-1 ring-primary/40")}>
-      <div className="group/row flex items-center">
-        {grip}
-        <div className="min-w-0 flex-1">
-          <SideItem
-            label={c.name}
-            n={c.n}
-            active={filterCategory === c.name && !filterSubcategory}
-            icon={<CategoryIcon name={c.icon} className="h-4 w-4" />}
-            onClick={() => onPick(c.name)}
-          />
-        </div>
-        {c.subs.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-label={`${open ? "Fechar" : "Abrir"} subcategorias de ${c.name}`}
-            className="grid h-8 w-7 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-white/[0.05] hover:text-foreground"
-          >
-            <ChevronDown className={cn("h-4 w-4 transition-transform", !open && "-rotate-90")} aria-hidden />
-          </button>
-        ) : (
-          <span className="w-7 shrink-0" />
-        )}
-      </div>
-      {open &&
-        subList.map((s) => {
-          const sortable = !!s.id && canReorder && subIds.length > 1;
-          return (
-            <div
-              key={s.id ?? s.name}
-              ref={s.id ? subs.rowRef(s.id) : undefined}
-              className={cn(
-                "group/row flex items-center rounded-lg pl-5",
-                s.id && subs.dragId === s.id && "relative z-10 bg-primary/10 ring-1 ring-primary/40",
-              )}
-            >
-              {sortable ? (
-                <DragGrip
-                  small
-                  label={`Mover subcategoria ${s.name}`}
-                  active={subs.dragId === s.id}
-                  {...subs.gripProps(s.id!)}
-                />
-              ) : (
-                <span className="w-6 shrink-0" />
-              )}
-              <div className="min-w-0 flex-1 pr-7">
-                <SideItem
-                  sub
-                  label={s.name}
-                  n={s.n}
-                  active={filterCategory === c.name && filterSubcategory === s.name}
-                  onClick={() => onPick(c.name, s.name)}
-                />
-              </div>
-            </div>
-          );
-        })}
-    </div>
-  );
-}
-
-/** Item da árvore de categorias da lateral. */
-function SideItem({
-  label,
-  n,
-  active,
-  icon,
-  sub,
-  onClick,
-}: {
-  label: string;
-  n: number;
-  active: boolean;
-  icon?: React.ReactNode;
-  sub?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-2.5 rounded-xl px-2.5 text-left transition",
-        sub ? "h-9 text-[13px] font-semibold" : "h-10 text-sm font-bold",
-        active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
-        !sub && !active && "text-foreground",
-      )}
-    >
-      {icon && (
-        <span
-          className={cn(
-            "grid h-7 w-7 shrink-0 place-items-center rounded-lg",
-            active ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground",
-          )}
-        >
-          {icon}
-        </span>
-      )}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="num text-xs font-bold text-muted-foreground">{n}</span>
-    </button>
   );
 }
 
@@ -1906,31 +1721,59 @@ export function ProductsTab() {
         </Button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[256px_minmax(0,1fr)]">
-        {/* Categorias na lateral (computador); no celular elas ficam dentro do filtro */}
+      <div className="grid gap-5 lg:grid-cols-[70px_minmax(0,1fr)]">
+        {/* Trilho de ícones das categorias (computador; E2): o nome aparece ao passar o mouse, a quantidade
+            fica no selo e o pontinho marca quem tem subcategorias (abas acima da lista).
+            No celular as categorias ficam dentro do filtro. A ordem muda em Organizar › Categorias. */}
         <aside className="hidden self-start rounded-2xl border border-border bg-card p-2.5 lg:block">
-          <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
-            Categorias
-          </p>
-          <div className="flex items-center pl-6 pr-7">
-            <div className="min-w-0 flex-1">
-              <SideItem
-                label="Todos"
-                n={sideTree.total}
-                active={!filterCategory}
-                icon={<LayoutList className="h-4 w-4" />}
-                onClick={() => pickCategory("")}
-              />
-            </div>
-          </div>
-          <SideCategories
-            list={sideTree.list}
-            filterCategory={filterCategory}
-            filterSubcategory={filterSubcategory}
-            canReorder={!q.trim()}
-            onPick={pickCategory}
-            onReorder={(before, after) => saveCategoryOrder(after, before)}
-          />
+          <nav aria-label="Categorias" className="flex flex-col gap-2">
+            {[
+              { name: "", label: "Todos", n: sideTree.total, icon: <LayoutList className="h-5 w-5" />, subs: 0 },
+              ...sideTree.list.map((c) => ({
+                name: c.name,
+                label: c.name,
+                n: c.n,
+                icon:
+                  c.name === "Sem categoria" ? (
+                    <CircleHelp className="h-5 w-5" />
+                  ) : (
+                    <CategoryIcon name={c.icon} className="h-5 w-5" />
+                  ),
+                subs: c.subs.length,
+              })),
+            ].map((c) => {
+              const on = filterCategory === c.name;
+              return (
+                <button
+                  key={c.name || "all"}
+                  type="button"
+                  onClick={() => pickCategory(c.name)}
+                  aria-current={on ? "true" : undefined}
+                  aria-label={`${c.label} (${c.n})`}
+                  title={c.label}
+                  className={cn(
+                    "relative grid h-12 w-12 place-items-center rounded-[13px] border transition",
+                    on
+                      ? "border-primary bg-[#12273b] text-primary"
+                      : "border-border bg-[#12161b] text-muted-foreground hover:border-[#3a434e] hover:text-foreground",
+                  )}
+                >
+                  {c.icon}
+                  <span
+                    className={cn(
+                      "num absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold",
+                      on ? "bg-primary text-primary-foreground" : "bg-[#2a313a] text-foreground",
+                    )}
+                  >
+                    {c.n}
+                  </span>
+                  {c.subs > 0 && (
+                    <span aria-hidden className="absolute bottom-[5px] right-[5px] h-[5px] w-[5px] rounded-full bg-muted-foreground/70" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </aside>
 
         <div className="min-w-0 space-y-4">
@@ -2004,8 +1847,43 @@ export function ProductsTab() {
             </DropdownMenu>
           </div>
 
+          {/* Subcategorias da categoria escolhida em abas (E2); tocar de novo na aba ativa volta para todas */}
+          {(() => {
+            const subs = sideTree.list.find((c) => c.name === filterCategory)?.subs.filter((s) => s.n > 0) ?? [];
+            if (!subs.length) return null;
+            return (
+              <div
+                role="tablist"
+                aria-label={`Subcategorias de ${filterCategory}`}
+                className="flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]"
+              >
+                {subs.map((s) => {
+                  const on = filterSubcategory === s.name;
+                  return (
+                    <button
+                      key={s.id ?? s.name}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => pickCategory(filterCategory, on ? "" : s.name)}
+                      className={cn(
+                        "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2.5 pt-1 text-sm font-semibold transition",
+                        on
+                          ? "border-primary text-foreground"
+                          : "border-transparent text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {s.name}
+                      <span className="num ml-1.5 text-[11px] font-medium opacity-55">{s.n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
+
           {(activeSituation?.id || filterCategory) && (
-            <div className="flex flex-wrap gap-2">
+            <div className={cn("flex flex-wrap gap-2", !activeSituation?.id && "lg:hidden")}>
               {activeSituation?.id && (
                 <FilterTag
                   color={activeSituation.color}
@@ -2015,10 +1893,13 @@ export function ProductsTab() {
                 />
               )}
               {filterCategory && (
+                // No computador o trilho e as abas já mostram a categoria; a etiqueta fica para o celular
+                <span className="contents lg:hidden">
                 <FilterTag
                   label={filterSubcategory ? `${filterCategory} › ${filterSubcategory}` : filterCategory}
                   onClear={() => pickCategory("")}
                 />
+                </span>
               )}
             </div>
           )}
