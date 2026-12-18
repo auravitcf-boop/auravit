@@ -20,7 +20,7 @@ import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { previewImageMeta } from "@/utils/format";
 import { useCartCount } from "@/hooks/useCart";
 import { PickupStatus, geocodeAddress } from "@/hooks/use-mobile";
-import { nearbyPickupPoints, setTrackingWhatsapp, trackOrder } from "@/lib/tracking.functions";
+import { nearbyPickupPoints, trackOrder } from "@/lib/tracking.functions";
 import {
   DAY_NAMES,
   fmtDistance,
@@ -302,62 +302,6 @@ function Stages({ at }: { at: number }) {
   );
 }
 
-/** Cartão "Receber atualizações no WhatsApp" com o botão liga/desliga. */
-function WhatsappCard({ number, wa }: { number: string; wa: { on: boolean; phone: string } }) {
-  const save = useServerFn(setTrackingWhatsapp);
-  const [on, setOn] = useState(wa.on);
-  const [busy, setBusy] = useState(false);
-  const toggle = async () => {
-    const next = !on;
-    setOn(next);
-    setBusy(true);
-    try {
-      const r = await save({ data: { number: number.slice(0, 40), on: next } });
-      if (!r.ok) throw new Error(r.error);
-      toast.success(
-        next ? "Pronto! Você vai receber as atualizações no WhatsApp." : "Atualizações no WhatsApp desativadas.",
-      );
-    } catch (e) {
-      setOn(!next);
-      toast.error((e as Error).message || "Não foi possível salvar agora.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className={`${cardCls} flex items-center gap-3.5`}>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-success/10 text-success">
-        <MessageCircle className="h-5 w-5" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <b className="block text-[14.5px] font-bold text-foreground">Receber atualizações no WhatsApp</b>
-        <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
-          {on
-            ? `Ativado. Cada novidade da entrega chega no ${wa.phone}.`
-            : "Avisamos no seu WhatsApp a cada novidade da entrega."}
-        </span>
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label="Receber atualizações no WhatsApp"
-        disabled={busy}
-        onClick={toggle}
-        className={`relative h-7 w-[46px] shrink-0 rounded-full transition-colors disabled:opacity-70 ${
-          on ? "bg-success" : "bg-border"
-        }`}
-      >
-        <span
-          className={`absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full bg-card shadow transition-transform ${
-            on ? "translate-x-[18px]" : ""
-          }`}
-        />
-      </button>
-    </div>
-  );
-}
-
 /** "Hoje", "Ontem" ou "18 de novembro" (horário de Brasília). */
 const dayLabel = (iso: string | null) => {
   if (!iso) return "Sem data";
@@ -481,7 +425,6 @@ function ResultView({ r, number, onRetry }: { r: TrackResult; number: string; on
       {side && (
         <div className="grid min-w-0 gap-4">
           {events.length > 0 && <LastUpdate events={events} />}
-          {r.wa && <WhatsappCard number={number} wa={r.wa} />}
         </div>
       )}
     </div>
