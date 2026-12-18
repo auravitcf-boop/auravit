@@ -500,8 +500,9 @@
   background: var(--popover);
   color: var(--popover-foreground);
   backdrop-filter: none;
-  border: 1px solid var(--border);
-  box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 30%, transparent);
+  /* Opção A (17/12): pílula sólida, sem sombra; o contorno vem só da borda fina */
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, var(--popover));
+  box-shadow: none;
   font-family: inherit;
 }
 .auravit-toast [data-icon] {

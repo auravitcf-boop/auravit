@@ -83,7 +83,6 @@ export function ProductRowList({
       ? p.name.toLowerCase().includes(t) || (p.brand ?? "").toLowerCase().includes(t)
       : !active.length || pathStartsWith(paths.get(p.id) ?? [], active),
   );
-  const countIn = (path: string[]) => [...paths.values()].filter((pp) => pathStartsWith(pp, path)).length;
   const showRail = !t && tree.length > 0;
 
   return (
@@ -150,21 +149,17 @@ export function ProductRowList({
                     )}
                   >
                     {c.name}
-                    <span className="num ml-1.5 text-[11px] font-medium opacity-55">
-                      {countIn([activeTop.name, c.name])}
-                    </span>
                   </button>
                 );
               })}
             </div>
           )}
-          {/* Sem subcategoria: a linha de abas mostra o nome da categoria (com a quantidade), no mesmo padrão,
+          {/* Sem subcategoria: a linha de abas mostra o nome da categoria, no mesmo padrão,
               para a área dos produtos ficar embaixo, do mesmo tamanho e na mesma altura de quando há abas */}
           {showRail && activeTop && activeTop.children.length === 0 && (
             <div className="mb-3 flex border-b border-border">
               <span className="-mb-px whitespace-nowrap border-b-2 border-transparent pb-2.5 pt-1 text-sm font-semibold text-muted-foreground">
                 {activeTop.name}
-                <span className="num ml-1.5 text-[11px] font-medium opacity-55">{countIn([activeTop.name])}</span>
               </span>
             </div>
           )}
