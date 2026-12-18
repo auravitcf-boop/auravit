@@ -1256,6 +1256,9 @@ export function ProductsTab() {
     [products, storedBrands],
   );
 
+  // Grupo dentro da categoria: perfumes por Feminino/Masculino (o "100 ml" é o tamanho), o resto pela subcategoria.
+  const groupOf = (p: Product) => (p.productType === "perfume" ? (p.details?.gender ?? "") : p.subcategory) || "";
+
   const filtered = useMemo(() => {
     return products.filter((p) => {
       const matchQ = !q.trim()
@@ -1265,7 +1268,7 @@ export function ProductsTab() {
             .includes(q.toLowerCase());
       const matchCat =
         !filterCategory || (filterCategory === "Sem categoria" ? !p.category : p.category === filterCategory);
-      const matchSub = !filterSubcategory || p.subcategory === filterSubcategory;
+      const matchSub = !filterSubcategory || groupOf(p) === filterSubcategory;
       const matchBrand = !filterBrand || p.brand === filterBrand;
       return matchQ && matchCat && matchSub && matchBrand;
     });
@@ -1290,7 +1293,8 @@ export function ProductsTab() {
       const c = p.category || "Sem categoria";
       const e = cats.get(c) ?? { n: 0, subs: new Map<string, number>() };
       e.n += 1;
-      if (p.subcategory) e.subs.set(p.subcategory, (e.subs.get(p.subcategory) ?? 0) + 1);
+      const g = groupOf(p);
+      if (g) e.subs.set(g, (e.subs.get(g) ?? 0) + 1);
       cats.set(c, e);
     }
     // Ordem da árvore de categorias (a mesma da loja); as sem cadastro na árvore vêm depois, por nome.
@@ -1332,9 +1336,9 @@ export function ProductsTab() {
       if (!inCat.length) continue;
       out.push({
         name: c.name,
-        direct: inCat.filter((p) => !p.subcategory),
+        direct: inCat.filter((p) => !groupOf(p)),
         subs: c.subs
-          .map((s) => ({ name: s.name, items: inCat.filter((p) => p.subcategory === s.name) }))
+          .map((s) => ({ name: s.name, items: inCat.filter((p) => groupOf(p) === s.name) }))
           .filter((s) => s.items.length),
       });
     }
