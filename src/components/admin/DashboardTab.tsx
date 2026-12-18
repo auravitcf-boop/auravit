@@ -16,15 +16,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { brl, shortPersonName } from "@/utils/format";
 import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, orderStatusLabel, type Order, type Product } from "@/types";
 import { followUpStatus } from "@/utils/followup";
-import { useProducts, useClients, useOrders } from "@/hooks/useDb";
+import { useProducts, useOrders } from "@/hooks/useDb";
 import { cn } from "@/lib/utils";
 
-const LOW_STOCK = 3;
 
-function trendPct(cur: number, prev: number) {
-  if (!prev) return null;
-  return Math.round(((cur - prev) / prev) * 100);
-}
 
 /** Cor do ponto de cada situação do pedido (mesmas cores do restante do painel). */
 const STATUS_DOT: Record<string, { color: string }> = {
@@ -58,38 +53,12 @@ const initialsOf = (n: string) =>
     .join("") || "?";
 
 /** Um dos 4 números da faixa do mês. */
-function MonthNumber({
-  label,
-  value,
-  trend,
-  prevName,
-  note,
-}: {
-  label: string;
-  value: string;
-  trend?: number | null;
-  prevName?: string;
-  note?: string;
-}) {
+function MonthNumber({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-card px-4 py-4 sm:px-5">
+    <div className="flex min-w-0 flex-col justify-center rounded-xl border border-border bg-card px-4 py-4 sm:px-5">
       <p className="text-xs text-muted-foreground sm:text-[13px]">{label}</p>
       <p className="num mt-1.5 truncate text-xl font-extrabold tracking-tight text-foreground sm:text-[26px] sm:leading-8">
         {value}
-      </p>
-      <p className="mt-1 truncate text-xs">
-        {note ? (
-          <span className="text-muted-foreground">{note}</span>
-        ) : trend == null ? (
-          <span className="text-muted-foreground">Sem mês anterior</span>
-        ) : (
-          <>
-            <span className={cn("font-semibold", trend >= 0 ? "text-success" : "text-destructive")}>
-              {trend >= 0 ? "↑" : "↓"} {Math.abs(trend)}%
-            </span>
-            <span className="ml-1 text-muted-foreground">vs. {prevName}</span>
-          </>
-        )}
       </p>
     </div>
   );
@@ -153,7 +122,6 @@ type Alert = { color: string; icon: typeof Clock; title: string; desc: string; t
 export function DashboardTab() {
   const navigate = useNavigate();
   const { data: products = [] } = useProducts();
-  const { data: clients = [] } = useClients();
   const { data: orders = [] } = useOrders();
 
   const now = new Date();
@@ -180,31 +148,24 @@ export function DashboardTab() {
   const [y, m] = selKey.split("-").map(Number);
   const monthStart = new Date(y, m, 1).getTime();
   const nextStart = new Date(y, m + 1, 1).getTime();
-  const prevStart = new Date(y, m - 1, 1).getTime();
   const days = new Date(y, m + 1, 0).getDate();
   const monthName = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long" });
-  const prevName = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
 
   const inRange = (o: Order, a: number, b: number) => o.createdAt >= a && o.createdAt < b;
   const monthOrders = orders.filter((o) => inRange(o, monthStart, nextStart));
-  const prevOrders = orders.filter((o) => inRange(o, prevStart, monthStart));
   const valid = (list: Order[]) => list.filter((o) => o.status !== "cancelled");
 
   const profitOf = (o: Order) => computeOrderProfit(o, products).profit;
 
   const revenue = valid(monthOrders).reduce((s, o) => s + o.total, 0);
-  const prevRevenue = valid(prevOrders).reduce((s, o) => s + o.total, 0);
   const delivered = monthOrders.filter((o) => isOrderCompleted(o.status));
   const profit = delivered.reduce((s, o) => s + profitOf(o), 0);
-  const prevProfit = prevOrders.filter((o) => isOrderCompleted(o.status)).reduce((s, o) => s + profitOf(o), 0);
 
   const revDaily = Array.from({ length: days }, () => 0);
   for (const o of valid(monthOrders)) revDaily[new Date(o.createdAt).getDate() - 1] += o.total;
 
   const validMonth = valid(monthOrders);
   const ticket = validMonth.length ? revenue / validMonth.length : 0;
-  const uniqueClients = new Set(validMonth.map((o) => o.clientPhone || o.clientName)).size;
-  const newClients = clients.filter((c) => c.createdAt >= monthStart && c.createdAt < nextStart).length;
 
   const followUps = orders.filter((o) => {
     const s = followUpStatus(o as Order);
@@ -213,9 +174,6 @@ export function DashboardTab() {
   const waitingList = orders.filter((o) => o.status === "waiting_client" || o.status === "pending");
   const waiting = waitingList.length;
   const onRoute = orders.filter((o) => o.status === "delivering").length;
-  const lowStock = products.filter(
-    (p) => p.available && typeof p.stockQuantity === "number" && p.stockQuantity <= LOW_STOCK,
-  );
   const plural = (n: number, s: string, p: string) => (n === 1 ? s : p);
 
   const alerts = [
@@ -246,17 +204,6 @@ export function DashboardTab() {
       to: "/admin/follow-ups",
       action: "Chamar",
     },
-    lowStock.length > 0 && {
-      color: "#ff8585",
-      icon: Package,
-      title: `${lowStock.length} ${plural(lowStock.length, "produto com estoque baixo", "produtos com estoque baixo")}`,
-      desc: lowStock
-        .slice(0, 2)
-        .map((p) => `${p.name} (${p.stockQuantity})`)
-        .join(", "),
-      to: "/admin/produtos",
-      action: "Ver",
-    },
   ].filter(Boolean) as Alert[];
 
   const recent = [...monthOrders].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
@@ -284,29 +231,10 @@ export function DashboardTab() {
       </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MonthNumber
-          label="Receita do mês"
-          value={brl(revenue)}
-          trend={trendPct(revenue, prevRevenue)}
-          prevName={prevName}
-        />
-        <MonthNumber
-          label="Lucro entregue"
-          value={brl(profit)}
-          trend={trendPct(profit, prevProfit)}
-          prevName={prevName}
-        />
-        <MonthNumber
-          label="Pedidos"
-          value={String(monthOrders.length)}
-          trend={trendPct(monthOrders.length, prevOrders.length)}
-          prevName={prevName}
-        />
-        <MonthNumber
-          label="Ticket médio"
-          value={brl(ticket)}
-          note={`${uniqueClients} ${plural(uniqueClients, "cliente", "clientes")} · ${newClients} ${plural(newClients, "novo", "novos")}`}
-        />
+        <MonthNumber label="Receita do mês" value={brl(revenue)} />
+        <MonthNumber label="Lucro entregue" value={brl(profit)} />
+        <MonthNumber label="Pedidos" value={String(monthOrders.length)} />
+        <MonthNumber label="Ticket médio" value={brl(ticket)} />
       </section>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
