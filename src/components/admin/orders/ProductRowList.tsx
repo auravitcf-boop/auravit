@@ -158,6 +158,16 @@ export function ProductRowList({
               })}
             </div>
           )}
+          {/* Sem subcategoria: a linha de abas mostra o nome da categoria (com a quantidade), no mesmo padrão,
+              para a área dos produtos ficar embaixo, do mesmo tamanho e na mesma altura de quando há abas */}
+          {showRail && activeTop && activeTop.children.length === 0 && (
+            <div className="mb-3 flex border-b border-border">
+              <span className="-mb-px whitespace-nowrap border-b-2 border-transparent pb-2.5 pt-1 text-sm font-semibold text-muted-foreground">
+                {activeTop.name}
+                <span className="num ml-1.5 text-[11px] font-medium opacity-55">{countIn([activeTop.name])}</span>
+              </span>
+            </div>
+          )}
       <div ref={rowRef} className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:flex-1 sm:items-center sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
         {list.map((p) => {
           const count = counts[p.id] ?? 0;
