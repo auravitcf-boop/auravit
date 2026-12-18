@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Clock, Heart, ShoppingCart } from "lucide-react";
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 import { cartStorage } from "@/services/storage";
 import { cartKey, effectivePrice, hasAmpouleVariant, stockHint, stockOf, stockRoom, type Product } from "@/types";
@@ -14,6 +14,37 @@ import { useCart } from "@/hooks/useCart";
 import { regularListPrice } from "@/utils/catalog-sort";
 
 export { regularListPrice };
+
+/** Nome em uma linha: diminui a letra só o necessário para o nome inteiro caber (até 12px; depois, "…"). */
+function FitName({ name }: { name: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth && size > 12) {
+        size -= 0.5;
+        el.style.fontSize = `${size}px`;
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [name]);
+  return (
+    <h3
+      ref={ref}
+      title={name}
+      className="mt-0.5 truncate text-sm font-extrabold leading-[1.35] tracking-tight text-foreground sm:text-base sm:leading-[1.3]"
+    >
+      {name}
+    </h3>
+  );
+}
 
 function ProductCardComponent({ product, priority = false }: { product: Product; priority?: boolean }) {
   const navigate = useNavigate();
@@ -85,8 +116,8 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
 
   return (
-    // Todos os cartões da fileira têm a mesma altura: nome em 1 linha, linha da variação
-    // em todos (vazia quando só há caixa) e disponibilidade + preço sempre no rodapé.
+    // Todos os cartões da fileira têm a mesma altura: nome em 1 linha, linha abaixo do nome
+    // (com Caixa / Ampola quando há ampola) e disponibilidade + preço sempre no rodapé.
     <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-2.5">
       {off > 0 && !soldOut && (
         <span className="absolute left-5 top-5 z-10 rounded-full border border-primary/20 bg-card px-2.5 py-1.5 text-[11px] font-extrabold leading-none text-primary">
@@ -129,33 +160,28 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
           <span className="block min-h-[13px] truncate text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-primary sm:text-[10.5px]">
             {product.category}
           </span>
-          <h3
-            title={product.name}
-            className="mt-0.5 truncate text-sm font-extrabold leading-[1.35] tracking-tight text-foreground sm:text-base sm:leading-[1.3]"
-          >
-            {product.name}
-          </h3>
+          <FitName name={product.name} />
         </span>
       </Link>
 
       <div className="flex flex-1 flex-col px-1">
-        {/* A linha fica em todos os cartões, na mesma altura; só quem tem ampola mostra Caixa / Ampola. */}
-        <div className="mt-1.5 flex gap-4 border-b border-border text-[11.5px] font-bold sm:text-[12.5px]">
-          {withAmpoule ? (
-            <>
-              <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={tab("box")}>
-                Caixa
-              </button>
-              <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={tab("unit")}>
-                Ampola
-              </button>
-            </>
-          ) : (
-            <span aria-hidden className="invisible -mb-px border-b-2 border-transparent pb-2 pt-1">
+        {/* Com ampola: Caixa / Ampola. Medicamento só em caixa: etiqueta "Caixa". Perfumes e outros: só a linha. */}
+        {withAmpoule ? (
+          <div className="mt-1.5 flex gap-4 border-b border-border text-[11.5px] font-bold sm:text-[12.5px]">
+            <button onClick={(e) => pick(e, "box")} aria-pressed={variant === "box"} className={tab("box")}>
               Caixa
-            </span>
-          )}
-        </div>
+            </button>
+            <button onClick={(e) => pick(e, "unit")} aria-pressed={variant === "unit"} className={tab("unit")}>
+              Ampola
+            </button>
+          </div>
+        ) : (product.productType ?? "medicine") === "medicine" ? (
+          <div className="mt-1.5 flex border-b border-border text-[11.5px] font-bold sm:text-[12.5px]">
+            <span className="-mb-px border-b-2 border-transparent pb-2 pt-1 text-muted-foreground">Caixa</span>
+          </div>
+        ) : (
+          <div className="mt-2.5 border-b border-border" />
+        )}
 
         <div className="mt-auto pt-2">
           <p
