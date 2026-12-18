@@ -21,6 +21,8 @@ import {
   X,
   AlertCircle,
   LayoutList,
+  LayoutGrid,
+  List as ListIcon,
   CircleHelp,
   FileText,
   Info,
@@ -631,7 +633,8 @@ const STOCK_TONE = { ok: "#00e676", low: "#ffb300", out: "#ff3b3b", pre: "#b0bac
 type StockBit = { n?: number; unit: string };
 
 /**
- * Pílula de estoque do cartão: "8 caixas" e, com o mouse no cartão, "32 ampolas".
+ * Pílula de estoque: só as caixas ("8 caixas") e, com o mouse em cima, o total em ampolas ("32 ampolas").
+ * Sem caixa fechada mostra as ampolas soltas.
  * Sem número (Esgotado, Encomenda, Lançar) mostra só o texto.
  */
 function stockBadge(p: Product): { color: string; box: StockBit; amp?: StockBit } {
@@ -643,7 +646,7 @@ function stockBadge(p: Product): { color: string; box: StockBit; amp?: StockBit 
   const w = stockWords(p);
   const color = boxes <= 1 ? STOCK_TONE.low : STOCK_TONE.ok;
   if (boxes <= 0) return { color, box: { n: loose, unit: loose === 1 ? "ampola" : "ampolas" } };
-  const box = { n: boxes, unit: (boxes === 1 ? w.um : w.varios) + (loose ? ` + ${loose} amp.` : "") };
+  const box = { n: boxes, unit: boxes === 1 ? w.um : w.varios };
   const perBox = hasAmpouleVariant(p) ? (p.unitsPerBox ?? 0) : 0;
   if (!perBox) return { color, box };
   const total = boxes * perBox + loose;
@@ -651,11 +654,22 @@ function stockBadge(p: Product): { color: string; box: StockBit; amp?: StockBit 
 }
 
 /** Troca `box` por `amp` com o mouse no cartão (grupo `row`) ou com um toque (`flipped`). */
-function CardSwap({ box, amp, flipped }: { box: React.ReactNode; amp?: React.ReactNode; flipped: boolean }) {
+function CardSwap({
+  box,
+  amp,
+  flipped,
+  end,
+}: {
+  box: React.ReactNode;
+  amp?: React.ReactNode;
+  flipped: boolean;
+  /** Alinha à direita (colunas de valores). */
+  end?: boolean;
+}) {
   if (amp == null) return <>{box}</>;
   const base = "inline-flex items-baseline gap-1 whitespace-nowrap transition duration-150 [grid-area:1/1]";
   return (
-    <span className="inline-grid">
+    <span className={cn("inline-grid", end && "justify-items-end")}>
       <span
         className={cn(
           base,
@@ -676,19 +690,19 @@ function CardSwap({ box, amp, flipped }: { box: React.ReactNode; amp?: React.Rea
   );
 }
 
-function StockBitView({ bit, color }: { bit: StockBit; color: string }) {
+function StockBitView({ bit, color, small }: { bit: StockBit; color: string; small?: boolean }) {
   if (bit.n == null)
     return (
-      <span className="text-xs font-extrabold" style={{ color }}>
+      <span className={cn("font-extrabold", small ? "text-[11px]" : "text-xs")} style={{ color }}>
         {bit.unit}
       </span>
     );
   return (
     <>
-      <b className="num text-[17px] font-extrabold leading-none" style={{ color }}>
+      <b className={cn("num font-extrabold leading-none", small ? "text-[14px]" : "text-[17px]")} style={{ color }}>
         {bit.n}
       </b>
-      <span className="text-[11px] font-bold text-[#cfd6dd]">{bit.unit}</span>
+      <span className={cn("font-bold text-[#cfd6dd]", small ? "text-[10.5px]" : "text-[11px]")}>{bit.unit}</span>
     </>
   );
 }
@@ -831,40 +845,196 @@ function ProductCard({
         >
           <Eye className="h-4 w-4" />
         </button>
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label="Mais ações"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-[10px] p-1.5">
-            <DropdownMenuItem onClick={() => onEdit(p)} className="gap-2.5 py-2 font-semibold">
-              <Pencil className="h-4 w-4" /> Editar produto
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setStockOpen(true)} className="gap-2.5 py-2 font-semibold">
-              <PackagePlus className="h-4 w-4" /> Ajustar estoque
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onDelete(p)}
-              className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
-            >
-              <Trash2 className="h-4 w-4" /> Excluir produto
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ProductMoreMenu p={p} onEdit={onEdit} onDelete={onDelete} onStock={() => setStockOpen(true)} />
       </div>
-      <Dialog open={stockOpen} onOpenChange={setStockOpen}>
-        <DialogContent className="max-w-sm rounded-xl border-border bg-popover p-5">
-          <DialogHeader>
-            <DialogTitle className="truncate pr-6 text-left text-base font-extrabold">{p.name}</DialogTitle>
-          </DialogHeader>
-          <StockEditor product={p} onDone={() => setStockOpen(false)} />
-        </DialogContent>
-      </Dialog>
+      <StockDialog p={p} open={stockOpen} onOpenChange={setStockOpen} />
+    </div>
+  );
+}
+
+/** ⋯ do produto: editar, ajustar estoque e excluir. */
+function ProductMoreMenu({
+  p,
+  onEdit,
+  onDelete,
+  onStock,
+  onView,
+}: {
+  p: Product;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  onStock: () => void;
+  /** Mostra "Ver resumo" no menu (na lista, que não tem o botão do olho). */
+  onView?: (p: Product) => void;
+}) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="Mais ações"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48 rounded-[10px] p-1.5">
+        {onView && (
+          <DropdownMenuItem onClick={() => onView(p)} className="gap-2.5 py-2 font-semibold">
+            <Eye className="h-4 w-4" /> Ver resumo
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={() => onEdit(p)} className="gap-2.5 py-2 font-semibold">
+          <Pencil className="h-4 w-4" /> Editar produto
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onStock} className="gap-2.5 py-2 font-semibold">
+          <PackagePlus className="h-4 w-4" /> Ajustar estoque
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => onDelete(p)}
+          className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+        >
+          <Trash2 className="h-4 w-4" /> Excluir produto
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function StockDialog({ p, open, onOpenChange }: { p: Product; open: boolean; onOpenChange: (o: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm rounded-xl border-border bg-popover p-5">
+        <DialogHeader>
+          <DialogTitle className="truncate pr-6 text-left text-base font-extrabold">{p.name}</DialogTitle>
+        </DialogHeader>
+        <StockEditor product={p} onDone={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Linha da lista, no formato de antes (16/12): foto, nome com marca e preço da ampola, e as colunas
+ * Lucro · Preço · Estoque. O estoque mostra as caixas e, com o mouse na linha, o total em ampolas;
+ * clicando nele abre o ajuste. No celular, preço e estoque vão para baixo do nome.
+ */
+function ProductListRow({
+  p,
+  onEdit,
+  onDelete,
+  onView,
+  grip,
+  rowRef,
+  dragging,
+}: {
+  p: Product;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
+  grip?: React.ReactNode;
+  rowRef?: (el: HTMLElement | null) => void;
+  dragging?: boolean;
+}) {
+  const sale = effectivePrice(p.price, p.promoPrice);
+  const noPrice = !(sale > 0);
+  const hasAmp = hasAmpouleVariant(p);
+  const ampSale = hasAmp ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice) : 0;
+  const hasCost = (p.costPrice ?? 0) > 0;
+  const profit = productProfit({ ...p, price: sale });
+  const pct = sale > 0 ? Math.round((profit / sale) * 100) : 0;
+  const tag = situationTag(p);
+  const sub = [p.brand, hasAmp && ampSale > 0 ? `ampola ${brl(ampSale)}` : ""].filter(Boolean).join(" · ");
+  const [stockOpen, setStockOpen] = useState(false);
+  return (
+    <div
+      ref={rowRef}
+      className={cn(
+        "group/row relative flex items-center gap-3 border-t border-[#222931] py-3 pr-3 transition first:border-t-0 sm:gap-4 sm:pr-4",
+        // Com mouse, a alça fica por cima da margem esquerda (não ocupa espaço); no celular, ao lado da foto.
+        grip ? "pl-1 [@media(hover:hover)]:pl-4" : "pl-3 sm:pl-4",
+        dragging ? "z-10 bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-white/[0.025]",
+      )}
+    >
+      {grip && (
+        <span className="flex shrink-0 items-center [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-y-0 [@media(hover:hover)]:left-0 [@media(hover:hover)]:[&>button]:w-4">
+          {grip}
+        </span>
+      )}
+      <button type="button" onClick={() => onEdit(p)} className="shrink-0" aria-label={`Editar ${p.name}`}>
+        <ProductPhoto p={p} size={48} />
+      </button>
+      <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={() => onEdit(p)}
+          className="block max-w-full truncate text-left text-[15px] font-bold text-foreground"
+        >
+          {p.name}
+        </button>
+        <p className="truncate text-[13px] text-muted-foreground">
+          {situationOf(p) !== "sale" && (
+            <span className="font-semibold" style={{ color: tag.color }}>
+              {tag.label}
+              {sub ? " · " : ""}
+            </span>
+          )}
+          {sub}
+        </p>
+        <div className="num mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] font-bold text-foreground md:hidden">
+          {noPrice ? <span className="text-warning">sem preço</span> : brl(sale)}
+          <span className="text-muted-foreground">·</span>
+          <StockInline p={p} />
+        </div>
+      </div>
+      <div className="hidden w-[130px] shrink-0 text-right md:block">
+        <div className="text-xs text-muted-foreground">Lucro</div>
+        <div className="num whitespace-nowrap text-sm font-bold text-foreground">
+          {hasCost && !noPrice ? (
+            <>
+              {brl(profit)}{" "}
+              <span className={cn("text-xs font-semibold", profit >= 0 ? "text-muted-foreground" : "text-destructive")}>
+                {pct}%
+              </span>
+            </>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+        </div>
+      </div>
+      <div className="hidden w-[150px] shrink-0 text-right md:block">
+        <div className="text-xs text-muted-foreground">Preço</div>
+        {noPrice ? (
+          <div className="text-sm font-bold text-warning">sem preço</div>
+        ) : (
+          <div className="num whitespace-nowrap text-sm font-bold text-foreground">
+            {sale < p.price && (
+              <span className="mr-1.5 text-xs font-medium text-muted-foreground line-through">{brl(p.price)}</span>
+            )}
+            {brl(sale)}
+          </div>
+        )}
+      </div>
+      <div className="hidden w-[116px] shrink-0 text-right md:block">
+        <div className="text-xs text-muted-foreground">Estoque</div>
+        <button
+          type="button"
+          onClick={() => setStockOpen(true)}
+          title="Ver e ajustar o estoque"
+          className="num inline-flex items-center justify-end gap-2 whitespace-nowrap text-sm font-bold text-foreground"
+        >
+          <StockText p={p} />
+          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stockColor(p) }} />
+        </button>
+      </div>
+      <ProductMoreMenu
+        p={p}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onStock={() => setStockOpen(true)}
+        onView={onView}
+      />
+      <StockDialog p={p} open={stockOpen} onOpenChange={setStockOpen} />
     </div>
   );
 }
@@ -909,24 +1079,34 @@ function SortableProducts({
   onEdit,
   onDelete,
   onView,
+  list,
 }: {
   items: Product[];
   onReorder: (before: string[], after: string[]) => void;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   onView: (p: Product) => void;
+  /** Linhas (lista de "Todos") em vez de cartões. */
+  list?: boolean;
 }) {
   const ids = items.map((p) => p.id);
-  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next), true);
+  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next), !list);
   const byId = new Map(items.map((p) => [p.id, p]));
   if (!items.length) return null;
+  const Item = list ? ProductListRow : ProductCard;
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+    <div
+      className={
+        list
+          ? undefined
+          : "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]"
+      }
+    >
       {order.map((id) => {
         const p = byId.get(id);
         if (!p) return null;
         return (
-          <ProductCard
+          <Item
             key={id}
             p={p}
             onEdit={onEdit}
@@ -936,7 +1116,12 @@ function SortableProducts({
             dragging={dragId === id}
             grip={
               items.length > 1 ? (
-                <DragGrip label={`Mover ${p.name} (setas para os lados)`} active={dragId === id} small {...gripProps(id)} />
+                <DragGrip
+                  label={list ? `Mover ${p.name} (setas para cima e para baixo)` : `Mover ${p.name} (setas para os lados)`}
+                  active={dragId === id}
+                  small
+                  {...gripProps(id)}
+                />
               ) : undefined
             }
           />
@@ -1136,45 +1321,77 @@ type SideCategory = {
 
 /**
  * Um bloco por categoria, na ordem das categorias; dentro dele, os produtos na ordem da loja.
- * Subcategorias ficam recolhidas (abrem sozinhas ao buscar ou filtrar por elas).
+ * Em "Todos" cada categoria é um cartão em lista (subcategorias em faixas); com categoria escolhida, cartões.
  * Arrastar muda a ordem só dentro do mesmo bloco ou subcategoria.
  */
 function ProductGroups({
   groups,
-  expandSubs,
   flat,
+  list,
   onReorder,
   onEdit,
   onDelete,
   onView,
 }: {
   groups: ProductGroup[];
-  expandSubs: boolean;
-  /** Categoria escolhida no trilho: um cartão só, sem o nome da categoria nem cabeçalhos de grupo. */
+  /** Categoria escolhida nos chips: sem o título da categoria. */
   flat?: boolean;
+  /** Lista (linhas) em vez de grade (cartões). */
+  list: boolean;
   onReorder: (before: string[], after: string[]) => void;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   onView: (p: Product) => void;
 }) {
   const rowProps = { onReorder, onEdit, onDelete, onView };
-  if (flat)
+  return (
+    <div className="space-y-5">
+      {groups.map((g) =>
+        flat ? (
+          <GroupBody key={g.name} group={g} list={list} {...rowProps} />
+        ) : (
+          <CategoryBlock key={g.name} group={g} list={list} {...rowProps} />
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Produtos de uma categoria: em lista, um cartão com as subcategorias em faixas; em grade, cartões com o nome da subcategoria em cima. */
+function GroupBody({
+  group,
+  list,
+  ...rowProps
+}: {
+  group: ProductGroup;
+  list: boolean;
+  onReorder: (before: string[], after: string[]) => void;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  onView: (p: Product) => void;
+}) {
+  if (list)
     return (
-      <div className="space-y-5">
-        {groups.map((g) => (
-          <div key={g.name} className="space-y-3">
-            <SortableProducts items={g.direct} {...rowProps} />
-            {g.subs.map((s) => (
-              <SortableProducts key={s.name} items={s.items} {...rowProps} />
-            ))}
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <SortableProducts items={group.direct} list {...rowProps} />
+        {group.subs.map((s, i) => (
+          <div key={s.name} className={cn((group.direct.length > 0 || i > 0) && "border-t border-[#222931]")}>
+            <div className="bg-[#141a20] px-4 py-2 text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
+              {s.name}
+            </div>
+            <SortableProducts items={s.items} list {...rowProps} />
           </div>
         ))}
       </div>
     );
   return (
-    <div className="space-y-5">
-      {groups.map((g) => (
-        <CategoryBlock key={g.name} group={g} expandSubs={expandSubs} {...rowProps} />
+    <div className="space-y-4">
+      <SortableProducts items={group.direct} {...rowProps} />
+      {group.subs.map((s) => (
+        <div key={s.name} className="space-y-2">
+          <p className="px-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-muted-foreground">{s.name}</p>
+          <SortableProducts items={s.items} {...rowProps} />
+        </div>
       ))}
     </div>
   );
@@ -1182,11 +1399,11 @@ function ProductGroups({
 
 function CategoryBlock({
   group,
-  expandSubs,
+  list,
   ...rowProps
 }: {
   group: ProductGroup;
-  expandSubs: boolean;
+  list: boolean;
   onReorder: (before: string[], after: string[]) => void;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
@@ -1207,57 +1424,21 @@ function CategoryBlock({
           aria-hidden
         />
       </button>
-      {open && (
-        <div className="space-y-3">
-          <SortableProducts items={group.direct} {...rowProps} />
-          {group.subs.map((s) => (
-            <SubcategoryBlock key={s.name} name={s.name} items={s.items} forceOpen={expandSubs} {...rowProps} />
-          ))}
-        </div>
-      )}
+      {open && <GroupBody group={group} list={list} {...rowProps} />}
     </section>
   );
 }
 
-function SubcategoryBlock({
-  name,
-  items,
-  forceOpen,
-  ...rowProps
-}: {
-  name: string;
-  items: Product[];
-  forceOpen: boolean;
-  onReorder: (before: string[], after: string[]) => void;
-  onEdit: (p: Product) => void;
-  onDelete: (p: Product) => void;
-  onView: (p: Product) => void;
-}) {
-  const [openState, setOpen] = useState(false);
-  const open = forceOpen || openState;
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        disabled={forceOpen}
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-border bg-[#141a20] px-4 text-left text-sm font-bold text-foreground transition hover:bg-[#18202a] disabled:cursor-default disabled:hover:bg-[#141a20]"
-      >
-        <ChevronDown
-          className={cn("h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")}
-          aria-hidden
-        />
-        {name}
-        {!open && <span className="ml-auto text-xs font-semibold text-muted-foreground">recolhida</span>}
-      </button>
-      {open && (
-        <div className="mt-3">
-          <SortableProducts items={items} {...rowProps} />
-        </div>
-      )}
-    </div>
-  );
+type ProductsView = "grid" | "list";
+const VIEW_KEY_ALL = "auravit:products-view-all";
+const VIEW_KEY_CAT = "auravit:products-view-category";
+function readView(key: string, fallback: ProductsView): ProductsView {
+  try {
+    const v = localStorage.getItem(key);
+    return v === "grid" || v === "list" ? v : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export function ProductsTab() {
@@ -1286,6 +1467,13 @@ export function ProductsTab() {
   const [form, setForm] = useState<Form>(empty);
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterSubcategory, setFilterSubcategory] = useState<string>("");
+  // Grade ou lista: uma escolha para "Todos" e outra para as categorias, lembradas neste navegador.
+  const [viewAll, setViewAll] = useState<ProductsView>("list");
+  const [viewCat, setViewCat] = useState<ProductsView>("grid");
+  useEffect(() => {
+    setViewAll(readView(VIEW_KEY_ALL, "list"));
+    setViewCat(readView(VIEW_KEY_CAT, "grid"));
+  }, []);
   const [filterBrand, setFilterBrand] = useState<string>("");
   const [filterSituation, setFilterSituation] = useState<"" | SituationFilter>("");
   const [viewing, setViewing] = useState<Product | null>(null);
@@ -1396,7 +1584,13 @@ export function ProductsTab() {
   );
 
   // Grupo dentro da categoria: perfumes por Feminino/Masculino (o "100 ml" é o tamanho), o resto pela subcategoria.
-  const groupOf = (p: Product) => (p.productType === "perfume" ? (p.details?.gender ?? "") : p.subcategory) || "";
+  // A subcategoria vem do texto ou, nos produtos ligados à árvore (Emagrecimento › Tirzepatida), do nó da árvore.
+  const subFromTree = (p: Product) => {
+    const node = p.categoryId ? treeCats.find((c) => c.id === p.categoryId) : undefined;
+    return node?.parentId ? node.name : "";
+  };
+  const groupOf = (p: Product) =>
+    (p.productType === "perfume" ? (p.details?.gender ?? "") : p.subcategory || subFromTree(p)) || "";
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
@@ -1411,7 +1605,8 @@ export function ProductsTab() {
       const matchBrand = !filterBrand || p.brand === filterBrand;
       return matchQ && matchCat && matchSub && matchBrand;
     });
-  }, [products, q, filterCategory, filterSubcategory, filterBrand]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- groupOf lê treeCats
+  }, [products, q, filterCategory, filterSubcategory, filterBrand, treeCats]);
   const matchSituation = (p: Product, s: SituationFilter) => (s === "low" ? isLowStock(p) : situationOf(p) === s);
   const shown = filterSituation ? filtered.filter((p) => matchSituation(p, filterSituation)) : filtered;
   const situationChips = SITUATION_FILTERS.map((s) => ({
@@ -1484,6 +1679,15 @@ export function ProductsTab() {
     }
     return out;
   }, [sideTree, shown]);
+  const view = filterCategory ? viewCat : viewAll;
+  const setView = (v: ProductsView) => {
+    (filterCategory ? setViewCat : setViewAll)(v);
+    try {
+      localStorage.setItem(filterCategory ? VIEW_KEY_CAT : VIEW_KEY_ALL, v);
+    } catch {
+      /* navegador sem armazenamento: vale só nesta visita */
+    }
+  };
   const pickCategory = (cat: string, sub = "") => {
     setFilterCategory(cat);
     setFilterSubcategory(sub);
@@ -1914,9 +2118,10 @@ export function ProductsTab() {
 
           {/* Categorias em chips (R8): ícone e nome, em cima da lista. O pontinho marca quem tem subcategorias
               (pílulas abaixo do título). No celular a fileira rola para o lado. A ordem muda em Organizar › Categorias. */}
+          <div className="flex items-start gap-2">
           <nav
             aria-label="Categorias"
-            className="-mx-1 flex gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+            className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
           >
             {[
               { name: "", label: "Todos", icon: <LayoutList className="h-[19px] w-[19px]" />, subs: 0 },
@@ -1953,12 +2158,47 @@ export function ProductsTab() {
               );
             })}
           </nav>
+            {/* Grade | Lista (V1): vale para a tela atual (Todos ou categoria) */}
+            <div
+              role="group"
+              aria-label="Ver produtos em"
+              className="mt-0.5 inline-flex shrink-0 gap-0.5 rounded-xl border border-border bg-card p-[3px]"
+            >
+              {(
+                [
+                  { v: "grid", label: "Grade", Icon: LayoutGrid },
+                  { v: "list", label: "Lista", Icon: ListIcon },
+                ] as const
+              ).map(({ v, label, Icon }) => {
+                const on = view === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setView(v)}
+                    aria-pressed={on}
+                    aria-label={label}
+                    title={label}
+                    className={cn(
+                      "grid h-9 w-[38px] place-items-center rounded-[9px] transition",
+                      on ? "bg-[#12273b] text-primary" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <Icon className="h-[18px] w-[18px]" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
+          {/* Mesma altura e recuo do título da categoria em "Todos", para não pular ao trocar */}
           {filterCategory && (
-            <CategoryTitle
-              name={filterCategory}
-              icon={sideTree.list.find((c) => c.name === filterCategory)?.icon}
-            />
+            <div className="flex min-h-11 items-center px-0.5">
+              <CategoryTitle
+                name={filterCategory}
+                icon={sideTree.list.find((c) => c.name === filterCategory)?.icon}
+              />
+            </div>
           )}
 
           {/* Grupos da categoria escolhida em pílulas: Todos e os grupos (perfumes: Feminino e Masculino) */}
@@ -2018,8 +2258,8 @@ export function ProductsTab() {
           ) : (
             <ProductGroups
               groups={groups}
-              expandSubs={!!q.trim() || !!filterSubcategory}
               flat={!!filterCategory}
+              list={view === "list"}
               onReorder={reorderProducts}
               onEdit={openEdit}
               onDelete={setToDelete}
