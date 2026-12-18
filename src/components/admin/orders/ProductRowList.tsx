@@ -141,7 +141,7 @@ export function ProductRowList({
               })}
             </div>
           )}
-      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:max-h-[440px] sm:flex-wrap sm:content-start sm:gap-4 sm:overflow-y-auto sm:p-4 custom-scrollbar">
+      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
         {list.map((p) => {
           const count = counts[p.id] ?? 0;
           // Mesmo preço do checkout: promocional quando preenchido e menor que a venda.
