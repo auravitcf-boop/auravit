@@ -1007,6 +1007,7 @@ type SideCategory = {
 function ProductGroups({
   groups,
   expandSubs,
+  flat,
   onReorder,
   onEdit,
   onDelete,
@@ -1014,12 +1015,29 @@ function ProductGroups({
 }: {
   groups: ProductGroup[];
   expandSubs: boolean;
+  /** Categoria escolhida no trilho: um cartão só, sem o nome da categoria nem cabeçalhos de grupo. */
+  flat?: boolean;
   onReorder: (before: string[], after: string[]) => void;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   onView: (p: Product) => void;
 }) {
   const rowProps = { onReorder, onEdit, onDelete, onView };
+  if (flat)
+    return (
+      <div className="space-y-5">
+        {groups.map((g) => (
+          <div key={g.name} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <SortableProducts items={g.direct} {...rowProps} />
+            {g.subs.map((s, i) => (
+              <div key={s.name} className={cn((g.direct.length > 0 || i > 0) && "border-t border-[#222931]")}>
+                <SortableProducts items={s.items} {...rowProps} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    );
   return (
     <div className="space-y-5">
       {groups.map((g) => (
@@ -1042,7 +1060,6 @@ function CategoryBlock({
   onView: (p: Product) => void;
 }) {
   const [open, setOpen] = useState(true);
-  const total = group.direct.length + group.subs.reduce((n, s) => n + s.items.length, 0);
   return (
     <section>
       <button
@@ -1052,7 +1069,6 @@ function CategoryBlock({
         className="mb-2.5 flex w-full items-center gap-2 rounded-lg px-0.5 text-left text-base font-extrabold text-foreground"
       >
         {group.name}
-        <span className="num text-xs font-bold text-muted-foreground">{total}</span>
         <ChevronDown
           className={cn("ml-auto h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")}
           aria-hidden
@@ -1109,7 +1125,6 @@ function SubcategoryBlock({
           aria-hidden
         />
         {name}
-        <span className="num text-xs font-bold text-muted-foreground">{items.length}</span>
         {!open && <span className="ml-auto text-xs font-semibold text-muted-foreground">recolhida</span>}
       </button>
       {open && (
@@ -1667,9 +1682,6 @@ export function ProductsTab() {
         <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
           Produtos
         </h1>
-        <span className="num rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
-          {products.length}
-        </span>
         {/* "Organizar" junta categorias e o aviso de poucas unidades; a ordem da loja muda arrastando na lista. */}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
@@ -1753,7 +1765,7 @@ export function ProductsTab() {
                   type="button"
                   onClick={() => pickCategory(c.name)}
                   aria-current={on ? "true" : undefined}
-                  aria-label={`${c.label} (${c.n})`}
+                  aria-label={c.label}
                   title={c.label}
                   className={cn(
                     "relative grid h-12 w-12 place-items-center rounded-[13px] border transition",
@@ -1763,14 +1775,6 @@ export function ProductsTab() {
                   )}
                 >
                   {c.icon}
-                  <span
-                    className={cn(
-                      "num absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold",
-                      on ? "bg-primary text-primary-foreground" : "bg-[#2a313a] text-foreground",
-                    )}
-                  >
-                    {c.n}
-                  </span>
                   {c.subs > 0 && (
                     <span aria-hidden className="absolute bottom-[5px] right-[5px] h-[5px] w-[5px] rounded-full bg-muted-foreground/70" />
                   )}
@@ -1823,7 +1827,6 @@ export function ProductsTab() {
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
                     <span className="flex-1">{s.label}</span>
-                    <span className="num text-xs font-bold text-muted-foreground">{s.n}</span>
                     {filterSituation === s.id && <Check className="h-4 w-4 text-primary" />}
                   </DropdownMenuItem>
                 ))}
@@ -1842,7 +1845,6 @@ export function ProductsTab() {
                       )}
                     >
                       <span className="flex-1">{c.name || "Todas"}</span>
-                      <span className="num text-xs font-bold text-muted-foreground">{c.n}</span>
                       {filterCategory === c.name && !filterSubcategory && <Check className="h-4 w-4 text-primary" />}
                     </DropdownMenuItem>
                   ))}
@@ -1853,8 +1855,13 @@ export function ProductsTab() {
 
           {/* Subcategorias da categoria escolhida em abas (E2); tocar de novo na aba ativa volta para todas */}
           {(() => {
-            const subs = sideTree.list.find((c) => c.name === filterCategory)?.subs.filter((s) => s.n > 0) ?? [];
-            if (!subs.length) return null;
+            const found = sideTree.list.find((c) => c.name === filterCategory)?.subs.filter((s) => s.n > 0) ?? [];
+            const isPerfume = products.some((p) => p.category === filterCategory && p.productType === "perfume");
+            const names = isPerfume
+              ? ["Feminino", "Masculino", ...found.map((x) => x.name).filter((n) => n !== "Feminino" && n !== "Masculino")]
+              : found.map((x) => x.name);
+            if (!names.length) return null;
+            const subs = [{ name: "" }, ...names.map((name) => ({ name }))];
             return (
               <div
                 role="tablist"
@@ -1863,13 +1870,14 @@ export function ProductsTab() {
               >
                 {subs.map((s) => {
                   const on = filterSubcategory === s.name;
+                  const label = s.name || "Todos";
                   return (
                     <button
-                      key={s.id ?? s.name}
+                      key={s.name || "all"}
                       type="button"
                       role="tab"
                       aria-selected={on}
-                      onClick={() => pickCategory(filterCategory, on ? "" : s.name)}
+                      onClick={() => pickCategory(filterCategory, s.name)}
                       className={cn(
                         "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2.5 pt-1 text-sm font-semibold transition",
                         on
@@ -1877,8 +1885,7 @@ export function ProductsTab() {
                           : "border-transparent text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {s.name}
-                      <span className="num ml-1.5 text-[11px] font-medium opacity-55">{s.n}</span>
+                      {label}
                     </button>
                   );
                 })}
@@ -1892,7 +1899,6 @@ export function ProductsTab() {
                 <FilterTag
                   color={activeSituation.color}
                   label={activeSituation.label}
-                  n={activeSituation.n}
                   onClear={() => setFilterSituation("")}
                 />
               )}
@@ -1916,6 +1922,7 @@ export function ProductsTab() {
             <ProductGroups
               groups={groups}
               expandSubs={!!q.trim() || !!filterSubcategory}
+              flat={!!filterCategory}
               onReorder={reorderProducts}
               onEdit={openEdit}
               onDelete={setToDelete}
