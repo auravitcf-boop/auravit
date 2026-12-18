@@ -353,20 +353,22 @@ function ProductPage() {
                       key={v}
                       onClick={() => setVariant(v)}
                       aria-pressed={variant === v}
-                      className={`rounded-[16px] border-[1.5px] px-3.5 py-3 text-left text-sm font-bold text-foreground transition ${
+                      className={`relative flex min-h-[96px] flex-col items-start rounded-[16px] border-[1.5px] px-4 py-3.5 text-left text-foreground transition ${
                         variant === v ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/50"
                       }`}
                     >
-                      {label}
-                      <span className="mt-0.5 block text-xs font-semibold tabular-nums text-muted-foreground">
-                        {brl(price)}
-                        {v === "box" && boxSaving >= 1 ? ` · ${brl(boxPrice / upb)} por ampola` : ""}
-                      </span>
                       {v === "box" && boxSaving >= 1 && (
-                        <span className="mt-1.5 inline-block rounded-full bg-emerald-50 px-2.5 py-[3px] text-[11.5px] font-extrabold tabular-nums text-emerald-700">
+                        <span className="absolute -top-2.5 right-2 whitespace-nowrap rounded-full bg-primary px-2 py-1 text-[10.5px] sm:right-2.5 sm:px-2.5 sm:text-[11px] font-extrabold leading-none tabular-nums text-primary-foreground">
                           Economize {brl(boxSaving)}
                         </span>
                       )}
+                      <span className="text-[12.5px] font-bold text-muted-foreground">{label}</span>
+                      <span className="mt-1 text-[19px] font-extrabold leading-tight tracking-tight tabular-nums sm:text-[22px]">
+                        {brl(price)}
+                      </span>
+                      <span className="mt-auto pt-1 text-xs font-semibold text-muted-foreground">
+                        {v === "box" ? `${upb} ampolas` : "1 unidade"}
+                      </span>
                     </button>
                   ))}
                 </div>
