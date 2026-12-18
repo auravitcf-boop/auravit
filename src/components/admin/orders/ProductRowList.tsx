@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Package, Plus, Search } from "lucide-react";
 import type { Product } from "@/types";
 import { effectivePrice, hasAmpouleVariant } from "@/types";
@@ -38,6 +38,22 @@ export function ProductRowList({
   // null = ainda na escolha padrão (Emagrecimento › Tirzepatida), resolvida quando as categorias chegam
   const [sel, setSel] = useState<string[] | null>(null);
   const { data: cats = [] } = useCatalogCategories();
+  // Roda do mouse rola a linha de produtos para o lado; nas pontas, deixa a página rolar normalmente.
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.shiftKey) return;
+      if (el.scrollWidth <= el.clientWidth) return; // sem rolagem lateral (ex.: celular em grade)
+      const max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
   const t = term.trim().toLowerCase();
   const available = products.filter((p) => p.available);
 
@@ -111,7 +127,8 @@ export function ProductRowList({
             })}
           </nav>
         )}
-        <div className="min-w-0">
+        {/* Coluna em pé: a área dos produtos vai até o fim do trilho, com ou sem abas de subcategoria */}
+        <div className="min-w-0 sm:flex sm:flex-col">
           {showRail && activeTop && activeTop.children.length > 0 && (
             <div
               role="tablist"
@@ -141,7 +158,7 @@ export function ProductRowList({
               })}
             </div>
           )}
-      <div className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
+      <div ref={rowRef} className="grid min-w-0 grid-cols-2 gap-3 rounded-xl bg-[#12161b] p-3 sm:flex sm:flex-1 sm:items-center sm:gap-4 sm:overflow-x-auto sm:p-4 custom-scrollbar">
         {list.map((p) => {
           const count = counts[p.id] ?? 0;
           // Mesmo preço do checkout: promocional quando preenchido e menor que a venda.
