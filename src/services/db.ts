@@ -576,10 +576,48 @@ export async function listBrands(): Promise<string[]> {
   return (data ?? []).map((r: any) => r.name);
 }
 export type BrandRow = { name: string; categoryId: string | null };
-/**
- * Marcas com a categoria escolhida no admin (só organiza o painel; a loja não usa).
- * Enquanto o banco não tiver a coluna category_id, devolve as marcas sem categoria e hasCategory = false.
+
+/*
+ * Categoria de cada marca (só organiza o admin; a loja não usa).
+ * Se a tabela brands tiver a coluna category_id, ela é usada. Senão, o mapa
+ * marca -> categoria fica num arquivo JSON no mesmo armazenamento das fotos
+ * de produto, que o admin já consegue gravar.
  */
+const BRAND_CATS_PATH = "config/brand-categories.json";
+type BrandCatMap = Record<string, string>;
+
+async function hasBrandCategoryColumn(): Promise<boolean> {
+  const { error } = await (supabase as any).from("brands").select("category_id").limit(1);
+  return !error;
+}
+async function readBrandCats(): Promise<BrandCatMap> {
+  try {
+    const url = supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(BRAND_CATS_PATH).data.publicUrl;
+    const res = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return {};
+    const data = await res.json();
+    return data && typeof data === "object" ? (data as BrandCatMap) : {};
+  } catch {
+    return {};
+  }
+}
+async function writeBrandCats(map: BrandCatMap) {
+  const bucket = supabase.storage.from(PRODUCT_IMAGE_BUCKET);
+  const blob = new Blob([JSON.stringify(map)], { type: "application/json" });
+  const opts = { contentType: "application/json", cacheControl: "0" };
+  const first = await bucket.upload(BRAND_CATS_PATH, blob, { ...opts, upsert: true });
+  if (!first.error) return;
+  // Sem permissão para sobrescrever: apaga e grava de novo.
+  await bucket.remove([BRAND_CATS_PATH]);
+  const again = await bucket.upload(BRAND_CATS_PATH, blob, opts);
+  if (again.error) throw again.error;
+}
+async function updateBrandCats(change: (map: BrandCatMap) => void) {
+  const map = await readBrandCats();
+  change(map);
+  await writeBrandCats(map);
+}
+
 export async function listBrandRows(): Promise<{ rows: BrandRow[]; hasCategory: boolean }> {
   const res = await (supabase as any).from("brands").select("name, category_id").order("name");
   if (!res.error) {
@@ -587,26 +625,43 @@ export async function listBrandRows(): Promise<{ rows: BrandRow[]; hasCategory: 
     const rows = data.map((r) => ({ name: r.name, categoryId: r.category_id ?? null }));
     return { rows, hasCategory: true };
   }
-  const names = await listBrands();
-  return { rows: names.map((name) => ({ name, categoryId: null })), hasCategory: false };
+  const [names, map] = await Promise.all([listBrands(), readBrandCats()]);
+  return { rows: names.map((name) => ({ name, categoryId: map[name] ?? null })), hasCategory: true };
 }
 export async function createBrand(name: string, categoryId: string | null = null) {
-  const { error } = await (supabase as any)
-    .from("brands")
-    .insert(categoryId ? { name, category_id: categoryId } : { name });
+  const { error } = await (supabase as any).from("brands").insert({ name });
   if (error) throw error;
+  if (categoryId) await setBrandCategory(name, categoryId);
 }
 export async function setBrandCategory(name: string, categoryId: string | null) {
-  const { error } = await (supabase as any).from("brands").update({ category_id: categoryId }).eq("name", name);
-  if (error) throw error;
+  if (await hasBrandCategoryColumn()) {
+    const { error } = await (supabase as any).from("brands").update({ category_id: categoryId }).eq("name", name);
+    if (error) throw error;
+    return;
+  }
+  await updateBrandCats((map) => {
+    if (categoryId) map[name] = categoryId;
+    else delete map[name];
+  });
 }
 export async function renameBrand(oldName: string, newName: string) {
   await (supabase as any).from("brands").update({ name: newName }).eq("name", oldName);
   await supabase.from("products").update({ brand: newName }).eq("brand", oldName);
+  if (oldName !== newName && !(await hasBrandCategoryColumn())) {
+    await updateBrandCats((map) => {
+      if (map[oldName]) map[newName] = map[oldName];
+      delete map[oldName];
+    }).catch(() => {});
+  }
 }
 export async function deleteBrand(name: string) {
   await supabase.from("products").update({ brand: "" }).eq("brand", name);
   await (supabase as any).from("brands").delete().eq("name", name);
+  if (!(await hasBrandCategoryColumn())) {
+    await updateBrandCats((map) => {
+      delete map[name];
+    }).catch(() => {});
+  }
 }
 
 /** Busca todas as linhas em lotes de 1.000 (o banco corta cada resposta em 1.000 linhas). */
