@@ -989,7 +989,19 @@ function SummaryBox({ label, valueClass, children }: { label: string; valueClass
   );
 }
 
-type ProductGroup = { name: string; direct: Product[]; subs: { name: string; items: Product[] }[] };
+type ProductGroup = { name: string; icon?: string; direct: Product[]; subs: { name: string; items: Product[] }[] };
+
+/** Título de categoria com o ícone dela: o mesmo em "Todos" (um por bloco) e com uma categoria escolhida. */
+function CategoryTitle({ name, icon }: { name: string; icon?: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5 text-lg font-extrabold text-foreground">
+      <span className="grid h-6 w-6 shrink-0 place-items-center text-[#6db5f7]">
+        {name === "Sem categoria" ? <CircleHelp className="h-5 w-5" /> : <CategoryIcon name={icon} className="h-5 w-5" />}
+      </span>
+      <span className="truncate">{name}</span>
+    </span>
+  );
+}
 /** Categoria da lateral; `id` só existe para as cadastradas na árvore (essas podem mudar de ordem). */
 type SideCategory = {
   id: string | null;
@@ -1066,9 +1078,9 @@ function CategoryBlock({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="mb-2.5 flex w-full items-center gap-2 rounded-lg px-0.5 text-left text-base font-extrabold text-foreground"
+        className="mb-2.5 flex min-h-11 w-full items-center gap-2 rounded-lg px-0.5 text-left"
       >
-        {group.name}
+        <CategoryTitle name={group.name} icon={group.icon} />
         <ChevronDown
           className={cn("ml-auto h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")}
           aria-hidden
@@ -1351,6 +1363,7 @@ export function ProductsTab() {
       if (!inCat.length) continue;
       out.push({
         name: c.name,
+        icon: c.icon,
         direct: inCat.filter((p) => !groupOf(p)),
         subs: c.subs
           .map((s) => ({ name: s.name, items: inCat.filter((p) => groupOf(p) === s.name) }))
@@ -1853,7 +1866,14 @@ export function ProductsTab() {
             </DropdownMenu>
           </div>
 
-          {/* Subcategorias da categoria escolhida em abas (E2); tocar de novo na aba ativa volta para todas */}
+          {filterCategory && (
+            <CategoryTitle
+              name={filterCategory}
+              icon={sideTree.list.find((c) => c.name === filterCategory)?.icon}
+            />
+          )}
+
+          {/* Grupos da categoria escolhida em pílulas: Todos e os grupos (perfumes: Feminino e Masculino) */}
           {(() => {
             const found = sideTree.list.find((c) => c.name === filterCategory)?.subs.filter((s) => s.n > 0) ?? [];
             const isPerfume = products.some((p) => p.category === filterCategory && p.productType === "perfume");
@@ -1866,7 +1886,7 @@ export function ProductsTab() {
               <div
                 role="tablist"
                 aria-label={`Subcategorias de ${filterCategory}`}
-                className="flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]"
+                className="flex flex-wrap gap-2"
               >
                 {subs.map((s) => {
                   const on = filterSubcategory === s.name;
@@ -1879,10 +1899,10 @@ export function ProductsTab() {
                       aria-selected={on}
                       onClick={() => pickCategory(filterCategory, s.name)}
                       className={cn(
-                        "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2.5 pt-1 text-sm font-semibold transition",
+                        "min-h-11 shrink-0 whitespace-nowrap rounded-full border px-[18px] text-sm font-bold transition",
                         on
-                          ? "border-primary text-foreground"
-                          : "border-transparent text-muted-foreground hover:text-foreground",
+                          ? "border-primary bg-primary/15 text-foreground"
+                          : "border-border bg-card text-[#cfd6dd] hover:border-[#3a434e] hover:text-foreground",
                       )}
                     >
                       {label}
