@@ -625,8 +625,80 @@ function Swap({ box, amp, flipped }: { box: React.ReactNode; amp?: React.ReactNo
   );
 }
 
-/** Uma linha do bloco: foto, nome, preço (caixa/ampola), olho do resumo e ⋯. */
-function ProductRow({
+/** Cores fortes da pílula de estoque (opção E4). */
+const STOCK_TONE = { ok: "#00e676", low: "#ffb300", out: "#ff3b3b", pre: "#b0bac5" };
+
+type StockBit = { n?: number; unit: string };
+
+/**
+ * Pílula de estoque do cartão: "8 caixas" e, com o mouse no cartão, "32 ampolas".
+ * Sem número (Esgotado, Encomenda, Lançar) mostra só o texto.
+ */
+function stockBadge(p: Product): { color: string; box: StockBit; amp?: StockBit } {
+  if (isSoldOut(p)) return { color: STOCK_TONE.out, box: { unit: "Esgotado" } };
+  if (p.stock === "preorder") return { color: STOCK_TONE.pre, box: { unit: "Encomenda" } };
+  if (!hasStockControl(p)) return { color: STOCK_TONE.pre, box: { unit: "Lançar" } };
+  const boxes = p.closedBoxes ?? 0;
+  const loose = p.looseAmpoules ?? 0;
+  const w = stockWords(p);
+  const color = boxes <= 1 ? STOCK_TONE.low : STOCK_TONE.ok;
+  if (boxes <= 0) return { color, box: { n: loose, unit: loose === 1 ? "ampola" : "ampolas" } };
+  const box = { n: boxes, unit: (boxes === 1 ? w.um : w.varios) + (loose ? ` + ${loose} amp.` : "") };
+  const perBox = hasAmpouleVariant(p) ? (p.unitsPerBox ?? 0) : 0;
+  if (!perBox) return { color, box };
+  const total = boxes * perBox + loose;
+  return { color, box, amp: { n: total, unit: total === 1 ? "ampola" : "ampolas" } };
+}
+
+/** Troca `box` por `amp` com o mouse no cartão (grupo `row`) ou com um toque (`flipped`). */
+function CardSwap({ box, amp, flipped }: { box: React.ReactNode; amp?: React.ReactNode; flipped: boolean }) {
+  if (amp == null) return <>{box}</>;
+  const base = "inline-flex items-baseline gap-1 whitespace-nowrap transition duration-150 [grid-area:1/1]";
+  return (
+    <span className="inline-grid">
+      <span
+        className={cn(
+          base,
+          flipped ? "-translate-y-1 opacity-0" : "group-hover/row:-translate-y-1 group-hover/row:opacity-0",
+        )}
+      >
+        {box}
+      </span>
+      <span
+        className={cn(
+          base,
+          flipped ? "opacity-100" : "translate-y-1 opacity-0 group-hover/row:translate-y-0 group-hover/row:opacity-100",
+        )}
+      >
+        {amp}
+      </span>
+    </span>
+  );
+}
+
+function StockBitView({ bit, color }: { bit: StockBit; color: string }) {
+  if (bit.n == null)
+    return (
+      <span className="text-xs font-extrabold" style={{ color }}>
+        {bit.unit}
+      </span>
+    );
+  return (
+    <>
+      <b className="num text-[17px] font-extrabold leading-none" style={{ color }}>
+        {bit.n}
+      </b>
+      <span className="text-[11px] font-bold text-[#cfd6dd]">{bit.unit}</span>
+    </>
+  );
+}
+
+/**
+ * Cartão da lista: foto quadrada com a pílula de estoque no canto de baixo, marca, nome e preço.
+ * Com o mouse em cima (ou um toque no preço, no celular) o cartão entra no "modo ampola":
+ * estoque em ampolas e preço da ampola.
+ */
+function ProductCard({
   p,
   onEdit,
   onDelete,
@@ -639,7 +711,7 @@ function ProductRow({
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   onView: (p: Product) => void;
-  /** Alça de arrastar, quando a linha pode mudar de ordem. */
+  /** Alça de arrastar, quando o cartão pode mudar de ordem. */
   grip?: React.ReactNode;
   rowRef?: (el: HTMLElement | null) => void;
   dragging?: boolean;
@@ -647,27 +719,71 @@ function ProductRow({
   const sale = effectivePrice(p.price, p.promoPrice);
   const noPrice = !(sale > 0);
   const amp = hasAmpouleVariant(p) ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice) : null;
+  const perBox = p.unitsPerBox ?? 0;
   const tag = situationTag(p);
+  const stock = stockBadge(p);
   const [stockOpen, setStockOpen] = useState(false);
   const [flipped, setFlipped] = useState(false);
   return (
     <div
       ref={rowRef}
       className={cn(
-        "group/row flex items-center gap-3 border-t border-[#222931] py-3 transition first:border-t-0 sm:gap-4",
-        grip ? "pl-1 pr-3 sm:gap-3 sm:pr-4" : "px-3 sm:px-4",
-        dragging ? "relative z-10 bg-primary/10 ring-1 ring-inset ring-primary/40" : "hover:bg-white/[0.025]",
+        "group/row relative flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-2.5 transition",
+        dragging ? "z-10 border-primary ring-1 ring-primary/40" : "border-border hover:border-[#3a434e]",
       )}
     >
-      {grip}
-      <button type="button" onClick={() => onEdit(p)} className="shrink-0" aria-label={`Editar ${p.name}`}>
-        <ProductPhoto p={p} />
-      </button>
-      <div className="min-w-0 flex-1">
+      <div className="relative">
         <button
           type="button"
           onClick={() => onEdit(p)}
-          className="line-clamp-2 max-w-full text-left text-[15px] font-bold leading-snug text-foreground sm:line-clamp-1 sm:text-base"
+          aria-label={`Editar ${p.name}`}
+          className="relative block aspect-square w-full rounded-xl bg-tile"
+        >
+          <span className="absolute inset-0 block overflow-hidden rounded-xl p-[14%]">
+            {p.image ? (
+              <img src={p.image} alt="" loading="lazy" decoding="async" className="block h-full w-full object-contain" />
+            ) : (
+              <span className="grid h-full w-full place-items-center">
+                <Package className="h-7 w-7 text-slate-400" />
+              </span>
+            )}
+          </span>
+        </button>
+        {grip && (
+          <span
+            className={cn(
+              "absolute left-1.5 top-1.5 rounded-lg bg-[#0d1013d9] transition-opacity",
+              !dragging &&
+                "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:group-hover/row:opacity-100",
+            )}
+          >
+            {grip}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setStockOpen(true)}
+          title="Ajustar estoque"
+          className="absolute bottom-2 left-2 inline-flex max-w-[calc(100%-1rem)] items-baseline gap-1 rounded-xl border-[1.5px] bg-[#0d1013e6] px-2.5 py-[5px]"
+          style={{ borderColor: stock.color }}
+        >
+          <CardSwap
+            box={<StockBitView bit={stock.box} color={stock.color} />}
+            amp={stock.amp && <StockBitView bit={stock.amp} color={stock.color} />}
+            flipped={flipped}
+          />
+        </button>
+      </div>
+      <div className="min-w-0 px-0.5">
+        {p.brand && (
+          <span className="block truncate text-[11px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
+            {p.brand}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => onEdit(p)}
+          className="line-clamp-2 max-w-full text-left text-[14px] font-extrabold leading-snug text-foreground"
         >
           {p.name}
         </button>
@@ -678,61 +794,69 @@ function ProductRow({
           </span>
         )}
       </div>
-      <button
-        type="button"
-        onClick={() => amp != null && setFlipped((v) => !v)}
-        className={cn("group/swap shrink-0 text-right", amp == null && "cursor-default")}
-        title={amp != null ? "Passe o mouse para ver o preço da ampola" : undefined}
-      >
-        {noPrice ? (
-          <span className="text-sm font-bold text-warning">sem preço</span>
-        ) : (
-          <>
-            <span className="num block whitespace-nowrap text-[15px] font-extrabold text-foreground sm:text-base">
-              <Swap box={brl(sale)} amp={amp != null ? brl(amp) : undefined} flipped={flipped} />
-            </span>
-            {amp != null && (
-              <span className="block text-[11px] font-semibold text-muted-foreground">
-                <Swap box="caixa" amp="ampola" flipped={flipped} />
+      <div className="mt-auto flex items-end gap-1 px-0.5">
+        <button
+          type="button"
+          onClick={() => amp != null && setFlipped((v) => !v)}
+          className={cn("min-w-0 flex-1 text-left", amp == null && "cursor-default")}
+          title={amp != null ? "Passe o mouse para ver a ampola" : undefined}
+        >
+          {noPrice ? (
+            <span className="text-sm font-bold text-warning">sem preço</span>
+          ) : (
+            <>
+              <span className="num block whitespace-nowrap text-[15px] font-extrabold text-foreground">
+                <CardSwap box={brl(sale)} amp={amp != null ? brl(amp) : undefined} flipped={flipped} />
               </span>
-            )}
-          </>
-        )}
-      </button>
-      <button
-        type="button"
-        onClick={() => onView(p)}
-        aria-label={`Ver resumo de ${p.name}`}
-        title="Ver resumo"
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-transparent text-muted-foreground transition hover:border-border hover:bg-secondary hover:text-foreground"
-      >
-        <Eye className="h-[18px] w-[18px]" />
-      </button>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-label="Mais ações"
-            className="-ml-1 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground sm:ml-0"
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48 rounded-[10px] p-1.5">
-          <DropdownMenuItem onClick={() => onEdit(p)} className="gap-2.5 py-2 font-semibold">
-            <Pencil className="h-4 w-4" /> Editar produto
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setStockOpen(true)} className="gap-2.5 py-2 font-semibold">
-            <PackagePlus className="h-4 w-4" /> Ajustar estoque
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => onDelete(p)}
-            className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
-          >
-            <Trash2 className="h-4 w-4" /> Excluir produto
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+              <span className="block truncate text-[11px] font-semibold text-muted-foreground">
+                {amp != null ? (
+                  <CardSwap
+                    box={perBox > 0 ? `a caixa (${plural(perBox, "ampola", "ampolas")})` : "a caixa"}
+                    amp="a ampola"
+                    flipped={flipped}
+                  />
+                ) : (
+                  "unidade"
+                )}
+              </span>
+            </>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => onView(p)}
+          aria-label={`Ver resumo de ${p.name}`}
+          title="Ver resumo"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+        >
+          <Eye className="h-4 w-4" />
+        </button>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Mais ações"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48 rounded-[10px] p-1.5">
+            <DropdownMenuItem onClick={() => onEdit(p)} className="gap-2.5 py-2 font-semibold">
+              <Pencil className="h-4 w-4" /> Editar produto
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setStockOpen(true)} className="gap-2.5 py-2 font-semibold">
+              <PackagePlus className="h-4 w-4" /> Ajustar estoque
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(p)}
+              className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" /> Excluir produto
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       <Dialog open={stockOpen} onOpenChange={setStockOpen}>
         <DialogContent className="max-w-sm rounded-xl border-border bg-popover p-5">
           <DialogHeader>
@@ -793,15 +917,16 @@ function SortableProducts({
   onView: (p: Product) => void;
 }) {
   const ids = items.map((p) => p.id);
-  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next));
+  const { order, dragId, rowRef, gripProps } = useDragOrder(ids, (next) => onReorder(ids, next), true);
   const byId = new Map(items.map((p) => [p.id, p]));
+  if (!items.length) return null;
   return (
-    <>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
       {order.map((id) => {
         const p = byId.get(id);
         if (!p) return null;
         return (
-          <ProductRow
+          <ProductCard
             key={id}
             p={p}
             onEdit={onEdit}
@@ -811,15 +936,13 @@ function SortableProducts({
             dragging={dragId === id}
             grip={
               items.length > 1 ? (
-                <DragGrip label={`Mover ${p.name} (setas para cima e para baixo)`} active={dragId === id} {...gripProps(id)} />
-              ) : (
-                <span className="w-7 shrink-0" />
-              )
+                <DragGrip label={`Mover ${p.name} (setas para os lados)`} active={dragId === id} small {...gripProps(id)} />
+              ) : undefined
             }
           />
         );
       })}
-    </>
+    </div>
   );
 }
 
@@ -1039,12 +1162,10 @@ function ProductGroups({
     return (
       <div className="space-y-5">
         {groups.map((g) => (
-          <div key={g.name} className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div key={g.name} className="space-y-3">
             <SortableProducts items={g.direct} {...rowProps} />
-            {g.subs.map((s, i) => (
-              <div key={s.name} className={cn((g.direct.length > 0 || i > 0) && "border-t border-[#222931]")}>
-                <SortableProducts items={s.items} {...rowProps} />
-              </div>
+            {g.subs.map((s) => (
+              <SortableProducts key={s.name} items={s.items} {...rowProps} />
             ))}
           </div>
         ))}
@@ -1087,17 +1208,10 @@ function CategoryBlock({
         />
       </button>
       {open && (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="space-y-3">
           <SortableProducts items={group.direct} {...rowProps} />
-          {group.subs.map((s, i) => (
-            <SubcategoryBlock
-              key={s.name}
-              name={s.name}
-              items={s.items}
-              forceOpen={expandSubs}
-              first={group.direct.length === 0 && i === 0}
-              {...rowProps}
-            />
+          {group.subs.map((s) => (
+            <SubcategoryBlock key={s.name} name={s.name} items={s.items} forceOpen={expandSubs} {...rowProps} />
           ))}
         </div>
       )}
@@ -1109,13 +1223,11 @@ function SubcategoryBlock({
   name,
   items,
   forceOpen,
-  first,
   ...rowProps
 }: {
   name: string;
   items: Product[];
   forceOpen: boolean;
-  first: boolean;
   onReorder: (before: string[], after: string[]) => void;
   onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
@@ -1124,13 +1236,13 @@ function SubcategoryBlock({
   const [openState, setOpen] = useState(false);
   const open = forceOpen || openState;
   return (
-    <div className={cn(!first && "border-t border-[#222931]")}>
+    <div>
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         disabled={forceOpen}
-        className="flex min-h-12 w-full items-center gap-2.5 bg-[#141a20] px-4 text-left text-sm font-bold text-foreground transition hover:bg-[#18202a] disabled:cursor-default disabled:hover:bg-[#141a20]"
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-border bg-[#141a20] px-4 text-left text-sm font-bold text-foreground transition hover:bg-[#18202a] disabled:cursor-default disabled:hover:bg-[#141a20]"
       >
         <ChevronDown
           className={cn("h-4 w-4 text-muted-foreground transition-transform", !open && "-rotate-90")}
@@ -1140,7 +1252,7 @@ function SubcategoryBlock({
         {!open && <span className="ml-auto text-xs font-semibold text-muted-foreground">recolhida</span>}
       </button>
       {open && (
-        <div className="border-t border-[#222931] pl-3">
+        <div className="mt-3">
           <SortableProducts items={items} {...rowProps} />
         </div>
       )}
@@ -1750,54 +1862,7 @@ export function ProductsTab() {
         </Button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[70px_minmax(0,1fr)]">
-        {/* Trilho de ícones das categorias (computador; E2): o nome aparece ao passar o mouse, a quantidade
-            fica no selo e o pontinho marca quem tem subcategorias (abas acima da lista).
-            No celular as categorias ficam dentro do filtro. A ordem muda em Organizar › Categorias. */}
-        <aside className="hidden self-start rounded-2xl border border-border bg-card p-2.5 lg:block">
-          <nav aria-label="Categorias" className="flex flex-col gap-2">
-            {[
-              { name: "", label: "Todos", n: sideTree.total, icon: <LayoutList className="h-5 w-5" />, subs: 0 },
-              ...sideTree.list.map((c) => ({
-                name: c.name,
-                label: c.name,
-                n: c.n,
-                icon:
-                  c.name === "Sem categoria" ? (
-                    <CircleHelp className="h-5 w-5" />
-                  ) : (
-                    <CategoryIcon name={c.icon} className="h-5 w-5" />
-                  ),
-                subs: c.subs.length,
-              })),
-            ].map((c) => {
-              const on = filterCategory === c.name;
-              return (
-                <button
-                  key={c.name || "all"}
-                  type="button"
-                  onClick={() => pickCategory(c.name)}
-                  aria-current={on ? "true" : undefined}
-                  aria-label={c.label}
-                  title={c.label}
-                  className={cn(
-                    "relative grid h-12 w-12 place-items-center rounded-[13px] border transition",
-                    on
-                      ? "border-primary bg-[#12273b] text-primary"
-                      : "border-border bg-[#12161b] text-muted-foreground hover:border-[#3a434e] hover:text-foreground",
-                  )}
-                >
-                  {c.icon}
-                  {c.subs > 0 && (
-                    <span aria-hidden className="absolute bottom-[5px] right-[5px] h-[5px] w-[5px] rounded-full bg-muted-foreground/70" />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        <div className="min-w-0 space-y-4">
+      <div className="min-w-0 space-y-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -1814,13 +1879,13 @@ export function ProductsTab() {
                   title="Filtrar"
                   className={cn(
                     "absolute right-1.5 top-1/2 grid h-[38px] w-[38px] -translate-y-1/2 place-items-center rounded-full transition data-[state=open]:bg-primary/15 data-[state=open]:text-primary",
-                    filterSituation || filterCategory
+                    filterSituation
                       ? "bg-primary/15 text-primary"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
                   <Funnel className="h-[17px] w-[17px]" />
-                  {(filterSituation || filterCategory) && (
+                  {filterSituation && (
                     <span className="absolute right-[7px] top-[7px] h-[7px] w-[7px] rounded-full bg-primary ring-2 ring-card" />
                   )}
                 </button>
@@ -1843,28 +1908,51 @@ export function ProductsTab() {
                     {filterSituation === s.id && <Check className="h-4 w-4 text-primary" />}
                   </DropdownMenuItem>
                 ))}
-                <div className="lg:hidden">
-                  <div className="mx-2 my-1 h-px bg-border" />
-                  <p className="px-3 pb-1 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground/70">
-                    Categoria
-                  </p>
-                  {[{ name: "", n: sideTree.total }, ...sideTree.list].map((c) => (
-                    <DropdownMenuItem
-                      key={c.name || "all"}
-                      onClick={() => pickCategory(c.name)}
-                      className={cn(
-                        "gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold",
-                        filterCategory === c.name && !filterSubcategory && "bg-primary/10",
-                      )}
-                    >
-                      <span className="flex-1">{c.name || "Todas"}</span>
-                      {filterCategory === c.name && !filterSubcategory && <Check className="h-4 w-4 text-primary" />}
-                    </DropdownMenuItem>
-                  ))}
-                </div>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+
+          {/* Categorias em chips (R8): ícone e nome, em cima da lista. O pontinho marca quem tem subcategorias
+              (pílulas abaixo do título). No celular a fileira rola para o lado. A ordem muda em Organizar › Categorias. */}
+          <nav
+            aria-label="Categorias"
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+          >
+            {[
+              { name: "", label: "Todos", icon: <LayoutList className="h-[19px] w-[19px]" />, subs: 0 },
+              ...sideTree.list.map((c) => ({
+                name: c.name,
+                label: c.name,
+                icon:
+                  c.name === "Sem categoria" ? (
+                    <CircleHelp className="h-[19px] w-[19px]" />
+                  ) : (
+                    <CategoryIcon name={c.icon} className="h-[19px] w-[19px]" />
+                  ),
+                subs: c.subs.length,
+              })),
+            ].map((c) => {
+              const on = filterCategory === c.name;
+              return (
+                <button
+                  key={c.name || "all"}
+                  type="button"
+                  onClick={() => pickCategory(c.name)}
+                  aria-current={on ? "true" : undefined}
+                  className={cn(
+                    "inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[14px] border bg-card pl-3 pr-4 text-sm font-bold transition",
+                    on
+                      ? "border-primary text-foreground ring-[0.5px] ring-inset ring-primary"
+                      : "border-border text-muted-foreground hover:border-[#3a434e] hover:text-foreground",
+                  )}
+                >
+                  <span className={cn("grid place-items-center", on && "text-primary")}>{c.icon}</span>
+                  {c.label}
+                  {c.subs > 0 && <span aria-hidden className="h-[5px] w-[5px] rounded-full bg-muted-foreground/70" />}
+                </button>
+              );
+            })}
+          </nav>
 
           {filterCategory && (
             <CategoryTitle
@@ -1913,24 +2001,13 @@ export function ProductsTab() {
             );
           })()}
 
-          {(activeSituation?.id || filterCategory) && (
-            <div className={cn("flex flex-wrap gap-2", !activeSituation?.id && "lg:hidden")}>
-              {activeSituation?.id && (
-                <FilterTag
-                  color={activeSituation.color}
-                  label={activeSituation.label}
-                  onClear={() => setFilterSituation("")}
-                />
-              )}
-              {filterCategory && (
-                // No computador o trilho e as abas já mostram a categoria; a etiqueta fica para o celular
-                <span className="contents lg:hidden">
-                <FilterTag
-                  label={filterSubcategory ? `${filterCategory} › ${filterSubcategory}` : filterCategory}
-                  onClear={() => pickCategory("")}
-                />
-                </span>
-              )}
+          {activeSituation?.id && (
+            <div className="flex flex-wrap gap-2">
+              <FilterTag
+                color={activeSituation.color}
+                label={activeSituation.label}
+                onClear={() => setFilterSituation("")}
+              />
             </div>
           )}
 
@@ -1949,7 +2026,6 @@ export function ProductsTab() {
               onView={setViewing}
             />
           )}
-        </div>
       </div>
 
       <ProductSummaryDialog
