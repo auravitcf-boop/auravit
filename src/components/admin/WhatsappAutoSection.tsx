@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Save, Send } from "lucide-react";
+import { KeyRound, Loader2, Save, Send } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { registerWhatsappHook, sendTestWhatsapp } from "@/lib/whatsapp.functions";
@@ -34,6 +34,22 @@ export function WhatsappAutoSection() {
     followups_auto: false,
   });
   const [testPhone, setTestPhone] = useState("");
+  const [chave, setChave] = useState("");
+  const chaveLimpa = chave.trim().toUpperCase();
+  const chaveValida = /^AV-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(chaveLimpa);
+
+  // Chave criada na extensão (Configurações › Envios automáticos). O banco guarda só o hash.
+  const salvarChave = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase as any).rpc("wa_ext_chave_definir", { p_chave: chaveLimpa });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setChave("");
+      toast.success("Chave salva! Na extensão, clique em “Já colei, testar”.");
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Não foi possível salvar a chave"),
+  });
 
   useEffect(() => {
     if (data)
@@ -100,7 +116,7 @@ export function WhatsappAutoSection() {
         <Switch checked={f.followups_auto} onCheckedChange={(v) => setF({ ...f, followups_auto: v })} />
       </div>
       <p className="text-xs text-muted-foreground">
-        Os textos das mensagens ficam em Configurações › Modelo de Mensagens.
+        Os textos das mensagens automáticas ficam na extensão, em Mensagens › Saem sozinhas, com as variações.
       </p>
 
       <div className="flex justify-end">
@@ -126,6 +142,33 @@ export function WhatsappAutoSection() {
         >
           {runTest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
           Enviar teste
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-2xl border border-border p-4 sm:flex-row sm:items-end">
+        <div className="flex-1 space-y-2">
+          <Label htmlFor="chave-extensao">Chave da extensão</Label>
+          <Input
+            id="chave-extensao"
+            value={chave}
+            onChange={(e) => setChave(e.target.value)}
+            placeholder="AV-XXXX-XXXX-XXXX"
+            autoComplete="off"
+            spellCheck={false}
+            className="font-mono uppercase tracking-wider"
+          />
+          <p className="text-xs text-muted-foreground">
+            Crie na extensão em Configurações › Envios automáticos, copie e cole aqui. Colar uma chave nova desliga a
+            anterior.
+          </p>
+        </div>
+        <Button onClick={() => salvarChave.mutate()} disabled={salvarChave.isPending || !chaveValida}>
+          {salvarChave.isPending ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <KeyRound className="mr-2 h-4 w-4" />
+          )}
+          Salvar chave
         </Button>
       </div>
     </div>

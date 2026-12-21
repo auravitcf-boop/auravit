@@ -1,5 +1,13 @@
 export type WaStatus = "confirmed" | "delivering" | "delivered" | "dispatched";
 
+/** Marca na 1ª linha das mensagens automáticas: a extensão Auravit lê, troca o texto pelo modelo dela
+ *  (Mensagens › Saem sozinhas) e tira a marca antes de enviar. O texto do site que vem depois não é usado.
+ *  t: confirmado | saiu | entregue | despachado | rastreio | followup */
+export function avisoExtensao(dados: Record<string, string | null | undefined>) {
+  const limpo = Object.fromEntries(Object.entries(dados).filter(([, v]) => v != null && v !== ""));
+  return `[[av:${JSON.stringify(limpo)}]]\n`;
+}
+
 export function fillTemplate(tpl: string, vars: Record<string, string>) {
   return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }

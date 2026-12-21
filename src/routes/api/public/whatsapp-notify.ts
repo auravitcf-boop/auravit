@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import {
+  avisoExtensao,
   fillTemplate,
   normalizePhone,
   orderTrackingLink,
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
 
         const { data: orderRow } = await supabaseAdmin
           .from("orders")
-          .select("id, client_name, client_phone, total, subtotal, discount_amount, delivery_fee, notes, pickup_point")
+          .select("id, client_name, client_phone, total, subtotal, discount_amount, delivery_fee, notes, pickup_point, delivery_type, tracking_code")
           .eq("id", orderId)
           .single();
         // pickup_point ainda não está nos tipos gerados do Supabase.
@@ -51,6 +52,8 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
           delivery_fee: number;
           notes: string | null;
           pickup_point: Parameters<typeof pickupPointText>[0];
+          delivery_type: string | null;
+          tracking_code: string | null;
         } | null;
         const phone = normalizePhone(o?.client_phone ?? "");
         let result: { ok: boolean; error?: string; queueId?: number } = { ok: false, error: "Pedido sem telefone" };
@@ -84,8 +87,18 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
               ponto_retirada: pickupPointText(o.pickup_point),
             });
           }
+          // O texto que vale é o modelo da extensão: a marca diz o que aconteceu e leva os dados do pedido.
+          const marca = avisoExtensao({
+            t: { confirmed: "confirmado", delivering: "saiu", delivered: "entregue", dispatched: "despachado" }[status],
+            p: o.id,
+            nome: o.client_name,
+            total: Number(o.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+            link: orderTrackingLink(o.id),
+            entrega: o.delivery_type === "standard" ? "transp" : "moto",
+            codigo: o.tracking_code,
+          });
           const { sendViaExtension } = await import("@/lib/whatsapp.server");
-          result = await sendViaExtension(s, phone, msg, "pedido");
+          result = await sendViaExtension(s, phone, marca + msg, "pedido");
         }
         await supabaseAdmin
           .from("whatsapp_notifications")

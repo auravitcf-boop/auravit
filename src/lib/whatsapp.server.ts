@@ -85,7 +85,15 @@ export async function runTrackingUpdates(
             .split("{local}").join(local)
             .split("{cidade}").join(e.city ?? "")
             .split("{link_rastreio}").join(`auravit.site/r/${code}`);
-          const r = await sendViaExtension(null, String(o.client_phone ?? ""), msg, "pedido");
+          const { avisoExtensao } = await import("@/lib/whatsapp-message");
+          const marca = avisoExtensao({
+            t: "rastreio",
+            p: String(o.id),
+            novidade: e.description,
+            cidade: e.city,
+            link: `auravit.site/r/${code}`,
+          });
+          const r = await sendViaExtension(null, String(o.client_phone ?? ""), marca + msg, "pedido");
           if (!r.ok) {
             console.error("wa rastreio envio", r.error);
             return;

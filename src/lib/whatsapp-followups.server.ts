@@ -1,4 +1,4 @@
-import { fillTemplate, normalizePhone } from "./whatsapp-message";
+import { avisoExtensao, fillTemplate, normalizePhone } from "./whatsapp-message";
 
 const DAY = 86_400_000;
 const BOX = 180,
@@ -79,7 +79,15 @@ export async function runDueFollowups(supabaseAdmin: any, s: any) {
       itens: j.itens,
       nota: j.nota,
     });
-    const r = await sendViaExtension(s, phone, msg, "followup");
+    // O texto que vale é o modelo "Follow-up" da extensão; a marca leva os dados.
+    const marca = avisoExtensao({
+      t: "followup",
+      p: j.ref.startsWith("o:") ? j.ref.slice(2) : undefined,
+      nome: j.name,
+      itens: j.itens,
+      nota: j.nota,
+    });
+    const r = await sendViaExtension(s, phone, marca + msg, "followup");
     await supabaseAdmin
       .from("whatsapp_messages_log")
       .update({ ok: r.ok, error: r.error ?? null })

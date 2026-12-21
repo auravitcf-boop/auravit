@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Loader2, Percent, Save, MessageSquare, QrCode, Bike, ChevronRight, Ticket } from "lucide-react";
 import { MessageTemplateSection } from "@/components/admin/MessageTemplateSection";
-import { AutoMessagesSection } from "@/components/admin/AutoMessagesSection";
 import { toast } from "sonner";
 import { useAppSettings, useSettingsMutations, useDeliveryRules, useCoupons } from "@/hooks/useDb";
 import { DeliveryAreasSection } from "@/components/admin/DeliveryAreasSection";
@@ -178,7 +177,7 @@ export function SettingsTab() {
       group: "WhatsApp",
       icon: <MessageSquare className="h-6 w-6" />,
       title: "Modelos de mensagem",
-      description: "Finalização, status, rastreio e follow-up",
+      description: "Mensagem de finalização do pedido",
       status: hasTemplate ? "Personalizado" : "Padrão",
       ok: hasTemplate,
       content: (
@@ -191,7 +190,6 @@ export function SettingsTab() {
             isSaving={updateFees.isPending}
             onCancel={() => setOpen(null)}
           />
-          <AutoMessagesSection />
         </div>
       ),
     },
