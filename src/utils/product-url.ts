@@ -20,6 +20,12 @@ export function slugify(text: string): string {
  * O link curto é só o nome (auravit.site/tg15mg): a página leva para o endereço completo.
  * Sem a árvore de categorias carregada, usa só a categoria principal; a página corrige o endereço ao abrir.
  */
+/** Só estes produtos podem aparecer no banner 1 da loja: Emagrecimento › Tirzepatida. */
+export const HERO_PRODUCT_PATH = ["Emagrecimento", "Tirzepatida"];
+export function isHeroProductPath(path: string[]): boolean {
+  return HERO_PRODUCT_PATH.every((name, i) => path[i] !== undefined && slugify(path[i]) === slugify(name));
+}
+
 export function productHref(p: Pick<Product, "name" | "category" | "categoryId">, cats: CatalogCategory[] = []): string {
   const parts = [...productCategoryPath(p, cats), p.name].map(slugify).filter(Boolean);
   return `/${parts.join("/")}`;

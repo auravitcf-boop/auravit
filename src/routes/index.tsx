@@ -40,6 +40,7 @@ import {
   splitCategoryPath,
   type CategoryNode,
 } from "@/utils/category-tree";
+import { isHeroProductPath } from "@/utils/product-url";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
 import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
@@ -304,9 +305,9 @@ function Index() {
 
   // Banners do topo: cada um leva para a categoria escolhida no painel (Produtos > Banner da loja).
   const heroBanner = settings?.heroBanner;
-  const bannerProduct = onSale.find((p) => p.id === heroBanner?.productId);
-  const firstCat = heroBanner?.categories[0];
-  const heroProduct = bannerProduct ?? (firstCat ? onSale.find((p) => p.category === firstCat) : undefined) ?? onSale[0];
+  // O banner 1 só mostra produtos de Emagrecimento › Tirzepatida (o escolhido no painel, senão o primeiro deles).
+  const heroChoices = onSale.filter((p) => isHeroProductPath(pathOf(p)));
+  const heroProduct = heroChoices.find((p) => p.id === heroBanner?.productId) ?? heroChoices[0] ?? onSale[0];
   const bannerCategory = (i: number) => {
     const chosen = heroBanner?.categories[i];
     if (chosen !== null && chosen !== undefined) return chosen;
@@ -486,7 +487,8 @@ function Index() {
           <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:hidden">
             {searchForm("flex h-[52px]")}
           </div>
-          <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)_116px] items-center gap-3 px-4 pt-3.5 sm:grid-cols-1 sm:gap-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
+          {/* No celular só o 1º banner tem o produto ao lado; nos outros o texto usa a largura toda. */}
+          <div className={`mx-auto grid max-w-[1200px] ${slide === 0 ? "grid-cols-[minmax(0,1fr)_116px]" : "grid-cols-1"} items-center gap-3 px-4 pt-3.5 sm:grid-cols-1 sm:gap-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8`}>
             <div className="min-w-0">
               <div className="grid" aria-live="off">
                 {SLIDES.map((s, i) => {
@@ -533,7 +535,7 @@ function Index() {
               </div>
             </div>
             <div
-              className={`relative mx-auto grid h-[116px] w-full place-items-center transition-opacity duration-700 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0 max-sm:opacity-100"}`}
+              className={`relative mx-auto grid h-[116px] w-full place-items-center transition-opacity duration-700 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0 max-sm:hidden"}`}
             >
               <span
                 aria-hidden

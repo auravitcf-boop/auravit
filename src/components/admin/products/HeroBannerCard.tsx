@@ -1,9 +1,12 @@
 import { useMemo } from "react";
 import { GalleryHorizontal } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSettings, useSettingsMutations } from "@/hooks/useDb";
+import { useAppSettings, useCatalogCategories, useSettingsMutations } from "@/hooks/useDb";
 import type { HeroBanner } from "@/services/db";
 import type { Product } from "@/types";
+import { friendlyError } from "@/utils/validation";
+import { productCategoryPath } from "@/utils/category-tree";
+import { HERO_PRODUCT_PATH, isHeroProductPath } from "@/utils/product-url";
 
 /** Os três banners do topo da loja, na mesma ordem de SLIDES em routes/index.tsx. */
 const BANNERS = [
@@ -17,22 +20,24 @@ const selectClass =
 
 /**
  * Cartão "Banner da loja": para qual categoria cada banner leva quem clica nele,
- * e qual produto aparece no banner 1 (só os da categoria dele).
+ * e qual produto aparece no banner 1 (só os de Emagrecimento › Tirzepatida).
  */
 export function HeroBannerCard({ products }: { products: Product[] }) {
   const { data: settings } = useAppSettings();
   const { update } = useSettingsMutations();
 
   const visible = useMemo(() => products.filter((p) => p.publicVisible && p.available && p.category), [products]);
+  const { data: tree = [] } = useCatalogCategories();
+  const heroChoices = useMemo(() => visible.filter((p) => isHeroProductPath(productCategoryPath(p, tree))), [visible, tree]);
   const categories = useMemo(() => [...new Set(visible.map((p) => p.category))].sort((a, b) => a.localeCompare(b, "pt-BR")), [visible]);
 
   const current: HeroBanner = settings?.heroBanner ?? { categories: [null, null, null], productId: null };
   const pending = update.isPending ? update.variables?.heroBanner : undefined;
   const hb = pending ?? current;
 
-  const firstCat = hb.categories[0] ?? visible.find((p) => p.id === hb.productId)?.category ?? visible[0]?.category ?? "";
-  const firstProducts = visible.filter((p) => p.category === firstCat);
-  const shown = firstProducts.find((p) => p.id === hb.productId) ?? firstProducts[0];
+  // Produto do banner 1: o escolhido (se for de Tirzepatida); senão o primeiro de Tirzepatida, igual à loja.
+  const shown = heroChoices.find((p) => p.id === hb.productId) ?? heroChoices[0];
+  const firstCat = hb.categories[0] ?? shown?.category ?? visible[0]?.category ?? "";
 
   /** Valor mostrado em cada banner: o escolhido ou, se ainda não escolheu, o padrão da loja. */
   const valueOf = (i: number) => {
@@ -48,13 +53,13 @@ export function HeroBannerCard({ products }: { products: Product[] }) {
       { heroBanner: next },
       {
         onSuccess: () => toast.success("Banner da loja salvo"),
-        onError: () => toast.error("Não foi possível salvar o banner. Tente de novo."),
+        onError: (e) => toast.error(friendlyError(e, "Não foi possível salvar o banner. Tente de novo.")),
       },
     );
 
   const setCategory = (i: number, cat: string) => {
     const cats = [0, 1, 2].map((k) => (k === i ? cat : (hb.categories[k] ?? valueOf(k))));
-    save({ categories: cats, productId: i === 0 ? null : hb.productId });
+    save({ categories: cats, productId: hb.productId });
   };
 
   return (
@@ -108,17 +113,20 @@ export function HeroBannerCard({ products }: { products: Product[] }) {
                 <select
                   className={selectClass}
                   value={shown?.id ?? ""}
-                  disabled={!settings || update.isPending || firstProducts.length === 0}
-                  onChange={(e) =>
-                    save({ categories: [0, 1, 2].map((k) => hb.categories[k] ?? valueOf(k)), productId: e.target.value })
-                  }
+                  disabled={!settings || update.isPending || heroChoices.length === 0}
+                  onChange={(e) => {
+                    const cats = [0, 1, 2].map((k) => hb.categories[k] ?? valueOf(k));
+                    save({ categories: cats, productId: e.target.value });
+                  }}
                 >
-                  {firstProducts.length === 0 && <option value="">Escolha uma categoria</option>}
-                  {firstProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
+                  {heroChoices.length === 0 && <option value="">Nenhum produto em {HERO_PRODUCT_PATH.join(" › ")}</option>}
+                  <optgroup label={HERO_PRODUCT_PATH.join(" › ")}>
+                    {heroChoices.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </>
             )}
