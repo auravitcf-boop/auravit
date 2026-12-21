@@ -1,6 +1,10 @@
+import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
+import { friendlyError } from "@/utils/validation";
 import { useState } from "react";
 import type React from "react";
-import { Bike, DollarSign, FileText, Globe, Loader2, Percent, Plus, Repeat, ShoppingCart, Ticket, Trash2, Truck } from "lucide-react";
+import { Bike, CalendarRange, DollarSign, FileText, Globe, Loader2, Percent, Plus, Repeat, ShoppingCart, Sparkles, Ticket, Truck, UserRound } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { brDate, couponRuleTags, readCouponRules, saveCouponRules, todaySaoPaulo } from "@/services/coupon-rules";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +26,13 @@ const SCOPES: { id: Coupon["deliveryScope"]; label: string }[] = [
   { id: "carrier", label: "Só transportadora" },
 ];
 
+/** Lê "1.234,56", "1.500", "20,5" ou "20.5": ponto seguido de 3 dígitos (ou antes de vírgula) é milhar. */
+const parseDecimal = (s: string) => {
+  const t = s.trim();
+  if (t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, "").replace(",", ".")) || 0;
+  return Number(t) || 0;
+};
+
 const describe = (c: Coupon) => {
   const base = c.type === "free_shipping" ? "Frete grátis" : c.type === "amount" ? `${brl(c.value)} de desconto` : `${c.value}% de desconto`;
   const extra = [
@@ -41,31 +52,61 @@ export function CouponsSection() {
   const [maxUses, setMaxUses] = useState("");
   const [minSubtotal, setMinSubtotal] = useState("");
   const [scope, setScope] = useState<Coupon["deliveryScope"]>("any");
+  // Validade e limites (guardados à parte, ver services/coupon-rules.ts).
+  const [startsOn, setStartsOn] = useState("");
+  const [endsOn, setEndsOn] = useState("");
+  const [perClient, setPerClient] = useState("");
+  const [firstPurchase, setFirstPurchase] = useState(false);
+  const qc = useQueryClient();
+  const { data: rules = {} } = useQuery({ queryKey: ["coupon-rules"], queryFn: readCouponRules, staleTime: 30_000 });
 
   const add = async () => {
     const c = code.trim();
-    const v = Number(value.replace(",", ".")) || 0;
+    const v = parseDecimal(value);
     if (c.length < 3) return toast.error("Informe um código com pelo menos 3 caracteres.");
     if (type !== "free_shipping" && v <= 0) return toast.error("Informe o valor do desconto.");
     if (type === "percent" && v > 100) return toast.error("A porcentagem máxima é 100%.");
     const m = unlimited ? null : Math.floor(Number(maxUses));
     if (!unlimited && (!m || m < 1)) return toast.error("Informe a quantidade de usos.");
-    const min = Number(minSubtotal.replace(/\./g, "").replace(",", ".")) || 0;
+    const min = parseDecimal(minSubtotal);
+    if (startsOn && endsOn && endsOn < startsOn) return toast.error("A data final precisa ser depois da data de início.");
+    if (endsOn && endsOn < todaySaoPaulo()) return toast.error("A data final já passou. Escolha uma data a partir de hoje.");
+    const per = Math.floor(Number(perClient)) || 0;
+    if (perClient && per < 1) return toast.error("Usos por cliente: informe 1 ou mais, ou deixe vazio.");
     try {
       await upsert.mutateAsync({ code: c, type, value: type === "free_shipping" ? 0 : v, maxUses: m, active: true, minSubtotal: min > 0 ? min : null, deliveryScope: scope });
+      try {
+        await saveCouponRules(c, { startsOn: startsOn || null, endsOn: endsOn || null, perClient: per || null, firstPurchase });
+        qc.invalidateQueries({ queryKey: ["coupon-rules"] });
+      } catch (e) {
+        toast.error(friendlyError(e, "O cupom foi criado, mas a validade não foi salva. Tente de novo."));
+      }
       setCode(""); setValue(""); setMaxUses(""); setMinSubtotal(""); setScope("any");
-      toast.success("Cupom criado!");
+      setStartsOn(""); setEndsOn(""); setPerClient(""); setFirstPurchase(false);
+      toast.success("Cupom criado");
     } catch (e: any) {
       toast.error(String(e?.message ?? "").includes("duplicate") ? "Já existe um cupom com esse código." : "Não foi possível criar o cupom.");
     }
   };
 
-  const v = Number(value.replace(",", ".")) || 0;
-  const min = Number(minSubtotal.replace(/\./g, "").replace(",", ".")) || 0;
+  const v = parseDecimal(value);
+  const min = parseDecimal(minSubtotal);
   const typeText = type === "free_shipping" ? "Frete grátis" : type === "amount" ? `${v > 0 ? brl(v) : "R$ —"} de desconto` : `${v > 0 ? v : "—"}% de desconto`;
   const scopeText = scope === "motoboy" ? "só motoboy" : scope === "carrier" ? "só transportadora" : "qualquer entrega";
   const limitText = unlimited ? "uso ilimitado" : `${Number(maxUses) || "—"} usos`;
-  const sentence = `${typeText}${min > 0 ? ` em compras a partir de ${brl(min)}` : ""}, ${scopeText}, ${limitText}.`;
+  const per = Math.floor(Number(perClient)) || 0;
+  const validText = endsOn
+    ? startsOn && startsOn > todaySaoPaulo()
+      ? `de ${brDate(startsOn)} até ${brDate(endsOn)}`
+      : `até ${brDate(endsOn)}`
+    : startsOn && startsOn > todaySaoPaulo()
+      ? `a partir de ${brDate(startsOn)}`
+      : "";
+  const extraText = [validText, per ? `${per} ${per === 1 ? "uso" : "usos"} por cliente` : "", firstPurchase ? "só na 1ª compra" : ""]
+    .filter(Boolean)
+    .map((t) => `, ${t}`)
+    .join("");
+  const sentence = `${typeText}${min > 0 ? ` em compras a partir de ${brl(min)}` : ""}, ${scopeText}, ${limitText}${extraText}.`;
 
   const choice = (active: boolean) =>
     `flex min-h-16 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-xs font-semibold leading-tight transition ${active ? "border-primary bg-primary/15 text-primary" : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"}`;
@@ -77,7 +118,7 @@ export function CouponsSection() {
           <Step n={1} title="Código e tipo" subtitle="Defina o código e o tipo de desconto.">
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Código do cupom</Label>
-              <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s/g, ""))} placeholder="Ex: BEMVINDO10" className="h-11 rounded-xl font-mono" />
+              <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g, ""))} placeholder="Ex: BEMVINDO10" className="h-11 rounded-xl font-mono" />
               <p className="text-[11px] text-muted-foreground">Letras maiúsculas e números, sem espaços.</p>
             </div>
             <div className="space-y-1.5">
@@ -100,7 +141,7 @@ export function CouponsSection() {
               {type !== "free_shipping" ? (
                 <div className="space-y-1.5">
                   <Label className="text-xs text-muted-foreground">Valor do desconto ({type === "percent" ? "%" : "R$"})</Label>
-                  <Input type="number" value={value} onChange={(e) => setValue(e.target.value)} placeholder={type === "percent" ? "10" : "20,00"} className="h-11 rounded-xl" />
+                  <Input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^0-9.,]/g, ""))} placeholder={type === "percent" ? "10" : "20,00"} className="h-11 rounded-xl" />
                 </div>
               ) : (
                 <div className="flex items-center gap-2 rounded-xl bg-muted/30 p-3 text-xs text-muted-foreground">
@@ -118,7 +159,34 @@ export function CouponsSection() {
             </div>
           </Step>
 
-          <Step n={3} title="Regras" subtitle="Quando o cupom pode ser usado.">
+          <Step n={3} title="Validade e limites" subtitle="Quando vale e quantas vezes cada cliente pode usar.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="cp-from" className="text-xs text-muted-foreground">Começa em (opcional)</Label>
+                <Input id="cp-from" type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} className="h-11 rounded-xl" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cp-to" className="text-xs text-muted-foreground">Termina em (opcional)</Label>
+                <Input id="cp-to" type="date" value={endsOn} min={startsOn || todaySaoPaulo()} onChange={(e) => setEndsOn(e.target.value)} className="h-11 rounded-xl" />
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="cp-per" className="text-xs text-muted-foreground">Usos por cliente</Label>
+                <Input id="cp-per" inputMode="numeric" value={perClient} onChange={(e) => setPerClient(e.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="Sem limite" className="h-11 rounded-xl" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Primeira compra</Label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <Switch checked={firstPurchase} onCheckedChange={setFirstPurchase} />
+                  <span className="text-sm font-medium text-foreground">Só na 1ª compra do cliente</span>
+                </label>
+              </div>
+            </div>
+            <p className="text-[11px] text-muted-foreground">Datas no horário de Brasília. O cupom vale até o fim do último dia.</p>
+          </Step>
+
+          <Step n={4} title="Regras" subtitle="Quando o cupom pode ser usado.">
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Compra mínima (opcional)</Label>
               <Input inputMode="decimal" value={minSubtotal} onChange={(e) => setMinSubtotal(e.target.value)} placeholder="Ex: 500,00" className="h-11 rounded-xl" />
@@ -160,6 +228,9 @@ export function CouponsSection() {
             <Row icon={ShoppingCart} label="Compra mínima" value={min > 0 ? brl(min) : "Sem mínimo"} />
             <Row icon={Truck} label="Entrega" value={SCOPES.find((s) => s.id === scope)?.label ?? ""} />
             <Row icon={Repeat} label="Limite" value={unlimited ? "Ilimitado" : `${Number(maxUses) || "—"} usos`} />
+            <Row icon={CalendarRange} label="Validade" value={endsOn ? `até ${brDate(endsOn)}` : startsOn ? `a partir de ${brDate(startsOn)}` : "Sem prazo"} />
+            <Row icon={UserRound} label="Por cliente" value={per ? `${per} ${per === 1 ? "uso" : "usos"}` : "Sem limite"} />
+            {firstPurchase && <Row icon={Sparkles} label="Quem pode usar" value="Só na 1ª compra" />}
           </dl>
           <Button onClick={add} disabled={upsert.isPending} className="h-12 w-full gap-2 rounded-xl font-bold">
             {upsert.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Criar cupom
@@ -179,18 +250,40 @@ export function CouponsSection() {
               <div key={c.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <span className="min-w-0 break-all rounded-lg bg-muted/40 px-2.5 py-1 font-mono text-sm font-bold text-foreground">{c.code}</span>
-                  <Button variant="ghost" size="icon" aria-label="Excluir cupom"
-                    onClick={() => { if (confirm(`Excluir o cupom ${c.code}?`)) remove.mutate(c.id); }}
-                    className="h-8 w-8 shrink-0 text-destructive/70 hover:text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <ConfirmDeleteButton
+                    label={`Excluir cupom ${c.code}`}
+                    onConfirm={() =>
+                      remove.mutate(c.id, {
+                        onSuccess: () => {
+                          toast.success(`Cupom ${c.code} excluído`);
+                          // Um cupom novo com o mesmo código não herda a validade do antigo.
+                          if (rules[c.code.toUpperCase()])
+                            void saveCouponRules(c.code, null).then(() => qc.invalidateQueries({ queryKey: ["coupon-rules"] }));
+                        },
+                        onError: (e) => toast.error(friendlyError(e, "Não foi possível excluir o cupom.")),
+                      })
+                    }
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-destructive/70 transition hover:bg-destructive/10 hover:text-destructive"
+                  />
                 </div>
                 <p className="text-xs text-muted-foreground">{describe(c)}</p>
+                {couponRuleTags(rules[c.code.toUpperCase()]).length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {couponRuleTags(rules[c.code.toUpperCase()]).map((t) => (
+                      <span
+                        key={t}
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${t.startsWith("venceu") ? "bg-amber-500/15 text-amber-400" : "bg-primary/15 text-primary"}`}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="mt-auto flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">{c.maxUses ? `${c.usedCount} de ${c.maxUses} usos` : `${c.usedCount} usos · ilimitado`}</span>
                   <label className="flex items-center gap-2">
                     <span className="text-[10px] font-bold uppercase text-muted-foreground">{c.active ? "Ativo" : "Pausado"}</span>
-                    <Switch checked={c.active} onCheckedChange={(on) => upsert.mutate({ id: c.id, active: on })} />
+                    <Switch checked={c.active} onCheckedChange={(on) => upsert.mutate({ id: c.id, active: on }, { onSuccess: () => toast.success(on ? `Cupom ${c.code} ativado` : `Cupom ${c.code} pausado`), onError: (e) => toast.error(friendlyError(e, "Não foi possível mudar o cupom.")) })} />
                   </label>
                 </div>
               </div>

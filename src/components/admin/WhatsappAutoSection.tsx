@@ -1,3 +1,4 @@
+import { friendlyError } from "@/utils/validation";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -48,7 +49,7 @@ export function WhatsappAutoSection() {
       setChave("");
       toast.success("Chave salva! Na extensão, clique em “Já colei, testar”.");
     },
-    onError: (e: any) => toast.error(e?.message ?? "Não foi possível salvar a chave"),
+    onError: (e: any) => toast.error(friendlyError(e, "Não foi possível salvar a chave")),
   });
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function WhatsappAutoSection() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("WhatsApp automático salvo!");
     },
-    onError: (e: any) => toast.error(e?.message ?? "Falha ao salvar"),
+    onError: (e: any) => toast.error(friendlyError(e, "Falha ao salvar")),
   });
 
   const runTest = useMutation({
@@ -81,7 +82,7 @@ export function WhatsappAutoSection() {
       r.ok
         ? toast.success("Teste na fila! Sai pelo WhatsApp Web em alguns segundos.")
         : toast.error(`Não entrou na fila: ${r.error}`),
-    onError: (e: any) => toast.error(e?.message ?? "Falha no teste"),
+    onError: (e: any) => toast.error(friendlyError(e, "Falha no teste")),
   });
 
   return (
@@ -108,9 +109,9 @@ export function WhatsappAutoSection() {
 
       <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-muted/40 p-4">
         <div>
-          <p className="font-semibold">Follow-ups automáticos</p>
+          <p className="font-semibold">Lembretes automáticos</p>
           <p className="text-xs text-muted-foreground">
-            Todo dia às 10h, os follow-ups que vencem são enviados sozinhos e marcados como concluídos.
+            Todo dia às 10h, os lembretes que vencem são enviados sozinhos e marcados como concluídos.
           </p>
         </div>
         <Switch checked={f.followups_auto} onCheckedChange={(v) => setF({ ...f, followups_auto: v })} />

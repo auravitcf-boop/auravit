@@ -1,3 +1,4 @@
+import { friendlyError } from "@/utils/validation";
 import { useEffect, useState } from "react";
 import { QrCode, Save, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ export function PixSettingsSection() {
 
   const save = () => {
     if (!f.pixKey.trim() || !f.pixName.trim() || !f.pixCity.trim()) return toast.error("Preencha chave, nome e cidade");
-    update.mutate(f, { onSuccess: () => toast.success("Chave Pix salva!"), onError: (e: any) => toast.error(e?.message ?? "Falha ao salvar") });
+    update.mutate(f, { onSuccess: () => toast.success("Chave Pix salva!"), onError: (e: any) => toast.error(friendlyError(e, "Falha ao salvar")) });
   };
 
   return (

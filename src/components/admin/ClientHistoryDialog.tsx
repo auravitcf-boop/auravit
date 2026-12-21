@@ -78,7 +78,7 @@ export function ClientHistoryDialog({
     const last = valid[0]?.createdAt ?? null;
     const first = valid[valid.length - 1]?.createdAt ?? null;
     const every = valid.length > 1 && last && first ? Math.round((last - first) / DAY / (valid.length - 1)) : null;
-    // Follow-up da compra mais recente que ainda não foi feito.
+    // Lembrete da compra mais recente que ainda não foi feito.
     const pending = valid
       .map((o) => ({ o, st: followUpStatus(o), at: orderFollowUpAt(o) }))
       .find((x) => x.st && x.st !== "done" && x.at);
@@ -149,15 +149,15 @@ export function ClientHistoryDialog({
             ? "Hora de chamar"
             : p.st === "due"
               ? "Hora de chamar"
-              : `Próximo follow-up em ${formatDate(p.at!)}`}
+              : `Próximo lembrete em ${formatDate(p.at!)}`}
         </p>
         <p className="text-xs text-muted-foreground">
           {[
             stats.every ? `Compra a cada ~${stats.every} dias` : null,
             p.st === "overdue"
-              ? `follow-up atrasado desde ${formatDate(p.at!)}`
+              ? `lembrete atrasado desde ${formatDate(p.at!)}`
               : p.st === "due"
-                ? `follow-up desde ${formatDate(p.at!)}`
+                ? `lembrete desde ${formatDate(p.at!)}`
                 : null,
           ]
             .filter(Boolean)
@@ -389,7 +389,7 @@ export function ClientHistoryDialog({
                             {fu && fuAt && (
                               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                                 <CalendarDays className="h-3.5 w-3.5" />
-                                follow-up{" "}
+                                lembrete{" "}
                                 {fu === "done"
                                   ? "feito"
                                   : fu === "overdue"

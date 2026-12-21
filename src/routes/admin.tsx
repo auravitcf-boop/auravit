@@ -77,7 +77,7 @@ const NAV: NavItem[] = [
   { id: "orders", label: "Pedidos", icon: ShoppingCart },
   { id: "routes", label: "Expedição", icon: PackageCheck },
   { id: "clients", label: "Clientes", icon: Users },
-  { id: "followups", label: "Follow-ups", icon: AlarmClock },
+  { id: "followups", label: "Lembretes", icon: AlarmClock },
   { id: "products", label: "Produtos", icon: Package },
   { id: "categories", label: "Categorias", icon: FolderTree },
   { id: "feeCalculator", label: "Calculadora", icon: Calculator },
@@ -118,8 +118,8 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
   },
   followups: {
     eyebrow: "Vendas",
-    title: "Follow-ups",
-    subtitle: "Retornos programados e anotações internas da equipe.",
+    title: "Lembretes",
+    subtitle: "Lembretes programados e anotações internas da equipe.",
   },
   feeCalculator: {
     eyebrow: "Financeiro",
@@ -146,7 +146,7 @@ function AdminLayout() {
     if (!loading && !session) navigate({ to: "/auth", replace: true });
   }, [session, loading, navigate]);
 
-  // Envia os follow-ups automáticos do dia (uma vez por dia, a partir das 10h).
+  // Envia os lembretes automáticos do dia (uma vez por dia, a partir das 10h).
   const runFollowups = useServerFn(runDailyFollowups);
   const queryClient = useQueryClient();
   useEffect(() => {
@@ -154,11 +154,11 @@ function AdminLayout() {
     runFollowups()
       .then((r) => {
         if (r && r.sent > 0) {
-          toast.success(`${r.sent} follow-up(s) enviados pelo WhatsApp`);
+          toast.success(`${r.sent} lembrete(s) enviados pelo WhatsApp`);
           queryClient.invalidateQueries();
         }
         if (r && r.failed > 0)
-          toast.warning(`${r.failed} follow-up(s) não foram enviados pela API — envie pelo botão.`);
+          toast.warning(`${r.failed} lembrete(s) não foram enviados pela API — envie pelo botão.`);
       })
       .catch(() => {});
   }, [isAdmin]);

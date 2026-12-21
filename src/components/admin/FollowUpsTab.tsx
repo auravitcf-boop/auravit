@@ -255,7 +255,7 @@ export function FollowUpsTab() {
     } else {
       await setCFDone.mutateAsync({ id: r.id, done: true });
     }
-    toast.success("Follow-up concluído");
+    toast.success("Lembrete concluído");
   };
   const reopen = async (r: Row) => {
     if (r.kind === "order") {
@@ -292,7 +292,7 @@ export function FollowUpsTab() {
   const header = (withActions: boolean) => (
     <div className="flex min-w-0 items-center gap-2.5">
       <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
-        Follow-ups
+        Lembretes
       </h1>
       {withActions && (
         <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -312,7 +312,7 @@ export function FollowUpsTab() {
             }}
             className="h-11 rounded-[10px] px-4 font-bold"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> Novo follow-up
+            <Plus className="mr-1.5 h-4 w-4" /> Novo lembrete
           </Button>
         </div>
       )}
@@ -454,7 +454,7 @@ export function FollowUpsTab() {
                   setEditingFu(cf);
                   setNewFuOpen(true);
                 }}
-                onDeleteCustom={(id) => removeCF.mutate(id, { onSuccess: () => toast.success("Follow-up removido") })}
+                onDeleteCustom={(id) => removeCF.mutate(id, { onSuccess: () => toast.success("Lembrete removido") })}
               />
             );
             const limit = g.id === "later" ? 3 : 8;
@@ -512,13 +512,13 @@ export function FollowUpsTab() {
         </div>
       )}
       {!situation && q.trim() && !anyMatch && (
-        <p className="py-10 text-center text-sm text-muted-foreground">Nenhum follow-up encontrado.</p>
+        <p className="py-10 text-center text-sm text-muted-foreground">Nenhum lembrete encontrado.</p>
       )}
 
       <Dialog open={!!selected} onOpenChange={(v) => !v && setSelectedKey(null)}>
         <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-0 bg-transparent p-0 shadow-none">
           <DialogHeader className="sr-only">
-            <DialogTitle>Follow-up</DialogTitle>
+            <DialogTitle>Lembrete</DialogTitle>
           </DialogHeader>
           {selected && (
             <FollowUpDetail
@@ -537,7 +537,7 @@ export function FollowUpsTab() {
               onDeleteCustom={(id) => {
                 removeCF.mutate(id, {
                   onSuccess: () => {
-                    toast.success("Follow-up removido");
+                    toast.success("Lembrete removido");
                     setSelectedKey(null);
                   },
                 });
@@ -588,14 +588,14 @@ export function FollowUpsTab() {
           } catch (err: any) {
             toast.error(
               err?.message
-                ? `Não foi possível salvar o follow-up: ${err.message}`
-                : "Não foi possível salvar o follow-up",
+                ? `Não foi possível salvar o lembrete: ${err.message}`
+                : "Não foi possível salvar o lembrete",
             );
             return;
           }
           setNewFuOpen(false);
           setEditingFu(null);
-          toast.success(editingFu ? "Follow-up atualizado" : "Follow-up criado");
+          toast.success(editingFu ? "Lembrete atualizado" : "Lembrete criado");
         }}
       />
     </div>
@@ -638,7 +638,7 @@ function AgendaRow({
   const since = isOrder ? Math.max(0, Math.floor((Date.now() - row.o.createdAt) / DAY)) : null;
   const what = isOrder
     ? `Último pedido há ${since} dia${since === 1 ? "" : "s"} · ${row.o.items[0]?.name ?? ""}`
-    : row.c.note || "Follow-up manual";
+    : row.c.note || "Lembrete manual";
 
   const vars = buildVars(row);
   const preferredTplId = isOrder ? undefined : row.c.templateId;
@@ -928,7 +928,7 @@ function RowItem({
             </span>
           ))
         ) : (
-          <span className="truncate text-xs text-muted-foreground">{row.c.note || "Follow-up manual"}</span>
+          <span className="truncate text-xs text-muted-foreground">{row.c.note || "Lembrete manual"}</span>
         )}
       </span>
       <span className="num text-sm font-semibold text-foreground">{isOrder ? brl(row.o.total) : "—"}</span>
@@ -1394,7 +1394,7 @@ function CustomFollowUpDialog({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Plus className="h-5 w-5" />
             </div>
-            {initial ? "Editar follow-up" : "Novo follow-up"}
+            {initial ? "Editar lembrete" : "Novo lembrete"}
           </DialogTitle>
         </DialogHeader>
 
@@ -1488,7 +1488,7 @@ function CustomFollowUpDialog({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-muted-foreground/80">Data do Follow-up</Label>
+                  <Label className="text-xs font-bold text-muted-foreground/80">Data do lembrete</Label>
                   <Input
                     type="date"
                     value={dueAt}
@@ -1542,7 +1542,7 @@ function CustomFollowUpDialog({
 
             onClick={handleSave}
           >
-            {initial ? "Atualizar Agendamento" : "Criar Follow-up"}
+            {initial ? "Atualizar Agendamento" : "Criar lembrete"}
           </Button>
         </DialogFooter>
       </DialogContent>

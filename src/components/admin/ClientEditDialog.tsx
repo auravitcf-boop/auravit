@@ -1,3 +1,4 @@
+import { friendlyError, isValidEmail, isValidUF } from "@/utils/validation";
 import { useEffect, useState } from "react";
 import { Check, MapPin, Building, Mail, Phone, User, CreditCard } from "lucide-react";
 import { toast } from "sonner";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { digitsOnly, maskPhone } from "@/utils/format";
+import { digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
 import { clientDuplicateNotice } from "@/utils/client-duplicates";
 import type { Client } from "@/types";
 import { useClientMutations } from "@/hooks/useDb";
@@ -29,16 +30,16 @@ function Section({ title, description, children, className }: { title: string; d
 const schema = z.object({
   name: z.string().trim().min(2, "Nome muito curto").max(80),
   whatsapp: z.string().refine((v) => digitsOnly(v).length >= 10, "WhatsApp inválido"),
-  email: z.string().email("E-mail inválido").optional().or(z.literal("")),
-  cpf: z.string().optional().or(z.literal("")),
-  cep: z.string().optional().or(z.literal("")),
+  email: z.string().trim().refine((v) => !v || isValidEmail(v), "E-mail inválido"),
+  cpf: z.string().refine((v) => !digitsOnly(v) || isValidCPF(v), "CPF inválido"),
+  cep: z.string().refine((v) => !digitsOnly(v) || digitsOnly(v).length === 8, "CEP inválido: use 8 números"),
   street: z.string().optional().or(z.literal("")),
   number: z.string().optional().or(z.literal("")),
   complement: z.string().optional().or(z.literal("")),
   reference: z.string().optional().or(z.literal("")),
   neighborhood: z.string().optional().or(z.literal("")),
   city: z.string().optional().or(z.literal("")),
-  state: z.string().optional().or(z.literal("")),
+  state: z.string().trim().refine((v) => !v || isValidUF(v), "UF inválida (use a sigla, ex.: RJ)"),
 });
 
 const fromClient = (c: Client | null) => {
@@ -92,7 +93,7 @@ export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
         toast.success("Cliente cadastrado");
       }
       onOpenChange(false); onSaved?.(saved as Client);
-    } catch (e: any) { toast.error(e?.message ?? "Falha ao salvar"); }
+    } catch (e: any) { toast.error(friendlyError(e, "Falha ao salvar")); }
   };
 
   return (
@@ -136,7 +137,7 @@ export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
                         <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">CPF</Label>
                         <div className="relative">
                           <CreditCard className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
+                          <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: maskCPF(e.target.value) })} inputMode="numeric" placeholder="000.000.000-00" className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md" />
                         </div>
                       </div>
                     </div>
@@ -160,7 +161,7 @@ export function ClientEditDialog({ open, onOpenChange, client, onSaved }: {
                           <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                           <Input 
                             value={form.cep} 
-                            onChange={(e) => setForm({ ...form, cep: e.target.value })} 
+                            onChange={(e) => setForm({ ...form, cep: maskCEP(e.target.value) })} inputMode="numeric" 
                             placeholder="00000-000" 
                             className="h-11 pl-9 border-border bg-muted/30 text-foreground focus:bg-muted/50 transition-all rounded-md"
                             onBlur={async () => {

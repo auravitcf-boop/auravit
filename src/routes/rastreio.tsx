@@ -376,7 +376,11 @@ function History({ events }: { events: TrackEvent[] }) {
 
 function ResultView({ r, number, onRetry }: { r: TrackResult; number: string; onRetry: () => void }) {
   if (r.kind === "not_found")
-    return <Notice title="Pedido não encontrado" text="Confira o número do pedido e tente de novo." />;
+    return r.limited ? (
+      <Notice title="Muitas tentativas" text="Aguarde alguns minutos e tente de novo, ou fale com a gente no WhatsApp." />
+    ) : (
+      <Notice title="Pedido não encontrado" text="Confira o número do pedido e tente de novo." />
+    );
   if (r.kind === "motoboy")
     return (
       <Notice

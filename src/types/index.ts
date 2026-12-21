@@ -51,6 +51,8 @@ export type ProductDetails = {
   concentration?: string;
   gender?: string;
   family?: string;
+  /** Fotos extras do produto (a principal continua em image). */
+  gallery?: string[];
 };
 
 export type StockType = "ready" | "preorder";

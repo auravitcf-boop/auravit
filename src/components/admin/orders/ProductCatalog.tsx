@@ -1,3 +1,4 @@
+import { friendlyError } from "@/utils/validation";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -325,7 +326,7 @@ export function ExpeditionView() {
     } catch (e: any) {
       setCurrentId(o.id);
       saveSkips(before);
-      toast.error(e?.message ?? "Não foi possível marcar como separado");
+      toast.error(friendlyError(e, "Não foi possível marcar como separado"));
     }
   };
 
@@ -335,7 +336,7 @@ export function ExpeditionView() {
       setChecked((c) => new Set([...c].filter((id) => id !== o.id)));
       if (tell) toast.success(`${orderDisplayName(o)} voltou para Separar`);
     } catch (e: any) {
-      toast.error(e?.message ?? "Não foi possível desfazer");
+      toast.error(friendlyError(e, "Não foi possível desfazer"));
     }
   };
 
@@ -431,7 +432,7 @@ export function ExpeditionView() {
       setChecked(new Set());
       setPanel({ kind: "routeDone", orders: free, route });
     } catch (e: any) {
-      toast.error(e?.message ?? "Não foi possível criar a rota. Confira em Rotas antes de tentar de novo.");
+      toast.error(friendlyError(e, "Não foi possível criar a rota. Confira em Rotas antes de tentar de novo."));
     } finally {
       setBusy(false);
     }

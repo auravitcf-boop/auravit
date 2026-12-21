@@ -1,3 +1,5 @@
+import { ConfirmDeleteButton, useConfirmTap } from "@/components/admin/ConfirmDeleteButton";
+import { friendlyError } from "@/utils/validation";
 import { isRouteCandidate, orderAddress } from "@/utils/delivery-kind";
 import { orderDisplayName } from "@/utils/format";
 import { useEffect, useMemo, useState } from "react";
@@ -78,6 +80,8 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
   const { data: orders = [] } = useOrders();
   const { data: clients = [] } = useClients();
   const { save, remove, release, stopDone, updateSecurity, archive } = useRouteMutations();
+  // Excluir rota pelo menu: o primeiro toque arma, o segundo exclui.
+  const delRoute = useConfirmTap();
 
   const [showArchived, setShowArchived] = useState(false);
   const activeRoutes = useMemo(() => routes.filter((r) => r.status !== "archived"), [routes]);
@@ -212,7 +216,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
       toast.success(editing?.id ? "Rota atualizada" : "Rota criada");
       setEditing(null);
     } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao salvar rota");
+      toast.error(friendlyError(e, "Falha ao salvar rota"));
     }
   };
 
@@ -305,12 +309,14 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={() => {
-              if (confirm("Excluir esta rota?")) remove.mutate(r.id);
+            onSelect={(e) => {
+              // Primeiro toque só arma (o menu continua aberto); o segundo exclui.
+              if (!delRoute.armed(r.id)) e.preventDefault();
+              delRoute.tap(r.id, () => remove.mutate(r.id));
             }}
-            className="gap-2.5 py-2 font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+            className={`gap-2.5 py-2 font-semibold ${delRoute.armed(r.id) ? "bg-destructive text-destructive-foreground focus:bg-destructive focus:text-destructive-foreground" : "text-destructive focus:bg-destructive/10 focus:text-destructive"}`}
           >
-            <Trash2 className="h-4 w-4" /> Excluir rota
+            <Trash2 className="h-4 w-4" /> {delRoute.armed(r.id) ? "Toque de novo para excluir" : "Excluir rota"}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -1062,17 +1068,11 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                       >
                         <ArchiveRestore className="mr-1.5 h-3.5 w-3.5" /> Desarquivar
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 w-8 rounded-full border border-border/60 bg-secondary/50 p-0 text-muted-foreground hover:bg-accent hover:text-foreground"
-                        onClick={() => {
-                          if (confirm("Excluir esta rota?")) remove.mutate(r.id);
-                        }}
-                        aria-label="Excluir rota"
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <ConfirmDeleteButton
+                        label="Excluir rota"
+                        onConfirm={() => remove.mutate(r.id)}
+                        className="grid h-8 w-8 place-items-center rounded-full border border-border/60 bg-secondary/50 text-destructive transition hover:bg-accent"
+                      />
                     </div>
                   </div>
                 );
@@ -1103,7 +1103,7 @@ function DelivererManager({
       setPhone("");
       toast.success("Entregador cadastrado");
     } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao salvar");
+      toast.error(friendlyError(e, "Falha ao salvar"));
     }
   };
 
@@ -1132,7 +1132,7 @@ function DelivererManager({
         phoneChanged ? "Salvo. O entregador agora entra nas rotas com o telefone novo." : "Entregador salvo",
       );
     } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao salvar");
+      toast.error(friendlyError(e, "Falha ao salvar"));
     }
   };
 
@@ -1350,15 +1350,11 @@ function DelivererManager({
                   >
                     {d.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
-                  <button
-                    onClick={() => {
-                      if (confirm("Excluir entregador?")) remove.mutate(d.id);
-                    }}
-                    title="Excluir"
+                  <ConfirmDeleteButton
+                    label={`Excluir entregador ${d.name}`}
+                    onConfirm={() => remove.mutate(d.id)}
                     className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-destructive transition hover:bg-destructive/10"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  />
                 </li>
               ),
             )}

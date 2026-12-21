@@ -6,9 +6,9 @@ const FollowUpsTab = lazy(() => import("@/components/admin/FollowUpsTab").then((
 
 export const Route = createFileRoute("/admin/follow-ups")({
   head: () => ({ meta: [
-    { title: "Follow-ups — Auravit" },
+    { title: "Lembretes — Auravit" },
     { name: "description", content: "Acompanhe os retornos de clientes Auravit." },
-    { property: "og:title", content: "Follow-ups — Auravit" },
+    { property: "og:title", content: "Lembretes — Auravit" },
     { property: "og:description", content: "Acompanhe os retornos de clientes Auravit." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

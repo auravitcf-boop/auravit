@@ -1,5 +1,7 @@
+import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
+import { friendlyError } from "@/utils/validation";
 import { useState } from "react";
-import { Package, Plus, Trash2, Save } from "lucide-react";
+import { Package, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,10 +28,11 @@ function CarrierRow({ c }: { c: Carrier }) {
         onClick={() => upsert.mutate({ ...c, name, fee: Number(fee) || 0 }, { onSuccess: () => toast.success("Transportadora atualizada") })}>
         <Save className="h-4 w-4" />
       </Button>
-      <Button size="icon" variant="ghost" className="h-9 w-9 text-destructive" aria-label="Excluir"
-        onClick={() => confirm(`Excluir ${c.name}?`) && remove.mutate(c.id, { onSuccess: () => toast.success("Transportadora excluída") })}>
-        <Trash2 className="h-4 w-4" />
-      </Button>
+      <ConfirmDeleteButton
+        label={`Excluir ${c.name}`}
+        onConfirm={() => remove.mutate(c.id, { onSuccess: () => toast.success("Transportadora excluída"), onError: (e) => toast.error(friendlyError(e, "Não foi possível excluir.")) })}
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-destructive transition hover:bg-destructive/10"
+      />
     </div>
   );
 }
@@ -44,7 +47,7 @@ export function CarriersSection() {
     if (!name.trim()) return toast.error("Informe o nome da transportadora");
     upsert.mutate({ name, fee: Number(fee) || 0 }, {
       onSuccess: () => { setName(""); setFee(""); toast.success("Transportadora adicionada"); },
-      onError: (e: any) => toast.error(e?.message ?? "Falha ao salvar"),
+      onError: (e: any) => toast.error(friendlyError(e, "Falha ao salvar")),
     });
   };
 

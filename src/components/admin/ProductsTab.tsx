@@ -1,10 +1,11 @@
+import { friendlyError } from "@/utils/validation";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal } from "lucide-react";
+import { Loader2, MoreHorizontal } from "lucide-react";
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -176,6 +177,8 @@ type Form = {
   dosesPerUnit: string;
   weeksPerDose: string;
   image: string;
+  /** Fotos extras (details.gallery). */
+  gallery: string[];
   available: boolean;
   featured: boolean;
   publicVisible: boolean;
@@ -209,6 +212,7 @@ const empty: Form = {
   dosesPerUnit: "",
   weeksPerDose: "",
   image: "",
+  gallery: [],
   available: true,
   featured: false,
   publicVisible: true,
@@ -422,7 +426,7 @@ function StockEditor({
       setInAmp(0);
       onDone?.();
     } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao salvar o estoque");
+      toast.error(friendlyError(e, "Falha ao salvar o estoque"));
     }
   };
 
@@ -1741,6 +1745,7 @@ export function ProductsTab() {
       dosesPerUnit: p.dosesPerUnit > 0 ? String(p.dosesPerUnit) : "",
       weeksPerDose: p.weeksPerDose > 0 ? String(p.weeksPerDose) : "",
       image: p.image,
+      gallery: Array.isArray(p.details?.gallery) ? p.details.gallery : [],
       available: p.available,
       featured: p.featured,
       publicVisible: p.publicVisible,
@@ -1888,6 +1893,20 @@ export function ProductsTab() {
     if (sellsAmpoule && !(num(form.ampoulePrice) > 0))
       return toast.error("Informe o preço de venda da ampola ou desligue a venda por ampola");
 
+    // A loja ignora promoção que não fica abaixo do preço normal: avisa em vez de salvar calado.
+    if (num(form.promoPrice) > 0 && num(form.promoPrice) >= num(form.price)) {
+      setStep(1);
+      return toast.error(
+        `O preço promocional (${brl(num(form.promoPrice))}) precisa ser menor que o preço de venda (${brl(num(form.price))}).`,
+      );
+    }
+    if (sellsAmpoule && num(form.ampoulePromoPrice) > 0 && num(form.ampoulePromoPrice) >= num(form.ampoulePrice)) {
+      setStep(2);
+      return toast.error(
+        `A promoção da ampola (${brl(num(form.ampoulePromoPrice))}) precisa ser menor que o preço da ampola (${brl(num(form.ampoulePrice))}).`,
+      );
+    }
+
     const ampouleFields: Partial<Product> = sellsAmpoule
       ? {
           ampoulePrice: num(form.ampoulePrice) || 0,
@@ -1917,10 +1936,13 @@ export function ProductsTab() {
       publicVisible: form.publicVisible,
       stock: form.stock,
       productType: form.productType,
-      details:
-        form.productType === "perfume"
+      details: {
+        ...(form.productType === "perfume"
           ? { concentration: form.concentration, gender: form.gender, family: form.family }
-          : {},
+          : {}),
+        // Fotos extras ficam em details para não precisar de coluna nova no banco.
+        ...(form.gallery.length ? { gallery: form.gallery } : {}),
+      },
       relatedProductIds: form.relatedProductIds,
       categoryId: form.categoryId || null,
     };
@@ -1931,7 +1953,7 @@ export function ProductsTab() {
       toast.success(editing ? "Produto atualizado" : "Produto cadastrado");
       setOpen(false);
     } catch (e: any) {
-      toast.error(e?.message ?? "Falha ao salvar");
+      toast.error(friendlyError(e, "Falha ao salvar"));
     }
   };
 
@@ -2397,8 +2419,31 @@ export function ProductsTab() {
                 <div className="space-y-4">
                   {step === 0 && (
                     <>
-                      <div className="grid gap-4 sm:grid-cols-[150px_minmax(0,1fr)]">
-                        <PhotoDrop value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} />
+                      <div className="grid gap-4 sm:grid-cols-[206px_minmax(0,1fr)]">
+                        {/* Foto principal + até 3 fotos extras ao lado (prévia "B"). */}
+                        <div>
+                          <div className="grid grid-cols-[minmax(0,1fr)_56px] grid-rows-3 gap-2 sm:grid-cols-[150px_48px]">
+                            <div className="row-span-3">
+                              <PhotoDrop value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} />
+                            </div>
+                            {[0, 1, 2].map((k) => (
+                              <ExtraPhotoSlot
+                                key={k}
+                                value={form.gallery[k] ?? ""}
+                                disabled={k > form.gallery.length}
+                                onChange={(url) =>
+                                  setForm((f) => {
+                                    const g = [...f.gallery];
+                                    if (url) g[k] = url;
+                                    else g.splice(k, 1);
+                                    return { ...f, gallery: g.filter(Boolean) };
+                                  })
+                                }
+                              />
+                            ))}
+                          </div>
+                          <p className="mt-1.5 text-[11px] text-muted-foreground">Principal + até 3 extras</p>
+                        </div>
                         <div className="min-w-0 space-y-4">
                           <div>
                             <StepLabel>Tipo de produto</StepLabel>
@@ -3468,6 +3513,70 @@ function ProfitLine({ profit, margin, label = "Lucro" }: { profit: number; margi
 }
 
 /** Foto do produto: arraste ou clique. A Cloudflare tira o fundo; se falhar, a foto fica como está. */
+/** Espaço pequeno para uma foto extra da galeria: clique para enviar, X para tirar. */
+function ExtraPhotoSlot({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  /** Os espaços enchem em ordem: o próximo só abre depois do anterior. */
+  disabled?: boolean;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const send = async (f: File) => {
+    if (!f.type.startsWith("image/")) return void toast.error("Envie uma imagem (JPG ou PNG)");
+    if (f.size > 8 * 1024 * 1024) return void toast.error("Imagem até 8MB");
+    setUploading(true);
+    try {
+      // Fotos extras vão como estão (embalagem, verso, rótulo): sem tirar o fundo.
+      onChange(await uploadProductImage(f));
+    } catch {
+      toast.error("Não foi possível enviar a foto. Tente novamente.");
+    } finally {
+      setUploading(false);
+    }
+  };
+  if (value)
+    return (
+      <div className="relative grid h-full min-h-[44px] place-items-center rounded-xl border-[1.5px] border-border bg-[#12161b]">
+        <img src={value} alt="Foto extra do produto" className="max-h-[40px] max-w-[85%] object-contain" />
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Tirar esta foto extra"
+          className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-destructive text-destructive-foreground"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </div>
+    );
+  return (
+    <label
+      className={cn(
+        "relative grid h-full min-h-[44px] place-items-center rounded-xl border-[1.5px] border-dashed border-border bg-[#12161b] text-muted-foreground transition",
+        disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:border-primary hover:text-primary",
+      )}
+      title={disabled ? "Envie as fotos em ordem" : "Enviar foto extra"}
+    >
+      {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+      <input
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        disabled={disabled || uploading}
+        aria-label="Enviar foto extra do produto"
+        onChange={(e) => {
+          const input = e.currentTarget;
+          const f = input.files?.[0];
+          if (f) void send(f).finally(() => (input.value = ""));
+        }}
+      />
+    </label>
+  );
+}
+
 function PhotoDrop({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState("Enviando...");

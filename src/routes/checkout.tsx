@@ -28,9 +28,9 @@ import { Label } from "@/components/ui/label";
 
 import { cartStorage } from "@/services/storage";
 import { effectivePrice, parseCartKey, variantLabel, type Product } from "@/types";
-import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone } from "@/utils/format";
+import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, orderCode } from "@/utils/format";
+import { friendlyError, isValidEmail, isValidUF } from "@/utils/validation";
 import { findMotoboyRule, normalizePlace } from "@/utils/link-freight";
-import { calculateCreditCharge } from "@/utils/payment-fees";
 import {
   useShopProducts,
   useMyClient,
@@ -47,6 +47,7 @@ import {
   type CouponRules,
 } from "@/utils/coupon";
 import { validateCoupon } from "@/services/db";
+import { couponExtraBlock, couponRulesFor, myCouponHistory } from "@/services/coupon-rules";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/checkout")({
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe seu nome completo").max(120),
-  email: z.string().trim().email("E-mail inválido").max(160),
+  email: z.string().trim().max(160).refine(isValidEmail, "E-mail inválido"),
   phone: z.string().refine((v) => digitsOnly(v).length >= 10, "Telefone inválido"),
   cpf: z.string().refine(isValidCPF, "CPF inválido"),
   cep: z.string().refine((v) => digitsOnly(v).length === 8, "CEP inválido"),
@@ -96,7 +97,7 @@ const schema = z.object({
   reference: z.string().trim().max(120).optional().or(z.literal("")),
   district: z.string().trim().min(2, "Informe o bairro").max(80),
   city: z.string().trim().min(2, "Informe a cidade").max(80),
-  state: z.string().trim().length(2, "UF inválida"),
+  state: z.string().trim().refine(isValidUF, "UF inválida"),
 });
 
 type Line = {
@@ -191,8 +192,6 @@ function CheckoutPage() {
   }, [step]);
 
   const [shippingMethod, setShippingMethod] = useState<"standard" | "motoboy">("standard");
-  const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
-  const [installments, setInstallments] = useState(1);
 
   // Transportadora: receber em casa ou retirar num ponto da SPX (opcional).
   const [deliveryMode, setDeliveryMode] = useState<"casa" | "ponto">("casa");
@@ -356,6 +355,13 @@ function CheckoutPage() {
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
+  /** Validade, usos por cliente e 1ª compra (regras guardadas fora do banco). */
+  const couponExtraCheck = async (code: string): Promise<string | null> => {
+    const rules = await couponRulesFor(code);
+    if (!rules.startsOn && !rules.endsOn && !rules.perClient && !rules.firstPurchase) return null;
+    const history = rules.perClient || rules.firstPurchase ? await myCouponHistory() : [];
+    return couponExtraBlock(rules, code, history);
+  };
   const applyCouponCode = async () => {
     const code = couponInput.trim();
     if (!code) return;
@@ -365,7 +371,7 @@ function CheckoutPage() {
       const res = await validateCoupon(code);
       if (res.ok) {
         const rules = { minSubtotal: res.minSubtotal, deliveryScope: res.deliveryScope };
-        const blocked = couponEligibility(subtotal, shippingMethod, rules);
+        const blocked = couponEligibility(subtotal, shippingMethod, rules) ?? (await couponExtraCheck(res.code));
         if (blocked) setCouponError(blocked);
         else {
           setCoupon({ code: res.code, type: res.type, value: res.value, ...rules });
@@ -396,20 +402,8 @@ function CheckoutPage() {
   const total = couponResult.total;
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
-  const isCredit = paymentMethod === "cartao";
-  const selectedCreditCharge = useMemo(
-    () => calculateCreditCharge(total, installments, appSettings as unknown as Record<string, unknown>),
-    [appSettings, installments, total],
-  );
-  const payableTotal = isCredit ? selectedCreditCharge.charge : total;
-  const creditSurcharge = isCredit ? selectedCreditCharge.feeAmount : 0;
-  const installmentValue = isCredit ? selectedCreditCharge.perInstallment : total;
-
-  /** Simulação de parcelas com a taxa da operadora configurada em Configurações → Taxas. */
-  const priceFor = (n: number) => {
-    const result = calculateCreditCharge(total, n, appSettings as unknown as Record<string, unknown>);
-    return { rate: result.rate, totalWithFee: result.charge, perInstallment: result.perInstallment };
-  };
+  // Só Pix: o valor a pagar é o total do pedido.
+  const payableTotal = total;
 
   const pickupChosen = shippingMethod === "standard" && deliveryMode === "ponto" ? pickup : null;
   const shippingLabel =
@@ -504,7 +498,7 @@ function CheckoutPage() {
     if (!digitsOnly(cpf)) next.cpf = "Informe seu CPF";
     else if (!isValidCPF(cpf)) next.cpf = "CPF inválido";
     if (!email.trim()) next.email = "Informe seu e-mail";
-    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "E-mail inválido";
+    else if (!isValidEmail(email)) next.email = "E-mail inválido";
     if (!digitsOnly(cep)) next.cep = "Informe o CEP";
     else if (digitsOnly(cep).length !== 8) next.cep = "CEP inválido";
     if (!number.trim()) next.number = "Informe o número";
@@ -513,7 +507,7 @@ function CheckoutPage() {
     if (!district.trim()) next.district = "Informe o bairro";
     if (!city.trim()) next.city = "Informe a cidade";
     if (!uf.trim()) next.state = "Informe o estado";
-    else if (uf.trim().length !== 2) next.state = "UF inválida";
+    else if (!isValidUF(uf)) next.state = "UF inválida (use a sigla, ex.: RJ)";
     if (shippingMethod === "standard" && deliveryMode === "ponto" && !pickup)
       next.pickup = "Escolha o ponto de retirada ou selecione Receber em casa.";
     if (only) for (const k of Object.keys(next)) if (!only.includes(k)) delete next[k];
@@ -579,6 +573,19 @@ function CheckoutPage() {
     // Abre a aba já no clique para não ser bloqueada pelo navegador
     const waWindow = !viaPix && typeof window !== "undefined" ? window.open("", "_blank") : null;
     setBusy(true);
+    // O cupom pode ter vencido (ou já ter sido usado) desde que foi aplicado.
+    if (coupon) {
+      const blocked = await couponExtraCheck(coupon.code).catch(() => null);
+      if (blocked) {
+        setCoupon(null);
+        setCouponError(blocked);
+        setSubmitError(`${blocked} O cupom foi removido; confira o total e finalize de novo.`);
+        if (waWindow && !waWindow.closed) waWindow.close();
+        setBusy(false);
+        return;
+      }
+    }
+    setBusy(true);
     try {
       const client = myClient ?? (await ensureMyClient({ name: parsed.data.name, whatsapp: parsed.data.phone }));
       await updateMyClient.mutateAsync({
@@ -606,8 +613,8 @@ function CheckoutPage() {
         deliveryFee: shipping,
         notes: "",
         status: "pending",
-        paymentMethod: paymentMethod === "cartao" ? "cartao" : (paymentMethod as any),
-        installments: isCredit ? installments : null,
+        paymentMethod: "pix",
+        installments: null,
         deliveryType: shippingMethod,
         clientEmail: parsed.data.email,
         clientCpf: parsed.data.cpf,
@@ -652,26 +659,29 @@ function CheckoutPage() {
         return;
       }
 
-      const installmentLabel = isCredit ? `${installments}x de ${brl(installmentValue)}` : "À vista";
-      const paymentLabel = paymentMethod === "pix" ? "Pix" : `Cartão de crédito (${installmentLabel})`;
+      const installmentLabel = "À vista";
+      const paymentLabel = "Pix";
+      const code = created?.id ? orderCode(created) : "#NOVO";
+      // Frete a consultar ainda não tem valor: a mensagem não pode dizer "R$ 0,00".
+      const freteTexto = shippingPriceLabel === "A consultar" ? "a combinar" : shippingPriceLabel;
 
       let message = "";
       const template = created?.whatsapp_template || appSettings?.whatsappTemplate;
 
       if (template) {
         message = template
-          .replace(/{numero_do_pedido}/g, created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO")
+          .replace(/{numero_do_pedido}/g, code)
           .replace(/{lista_de_itens}/g, lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"))
           .replace(/{subtotal}/g, brl(subtotal))
-          .replace(/{frete}/g, brl(shipping))
+          .replace(/{frete}/g, freteTexto)
           .replace(
             /{cupom}/g,
             coupon ? `${coupon.code}${couponDiscount > 0 ? ` (- ${brl(couponDiscount)})` : " (frete grátis)"}` : "",
           )
           .replace(/{total}/g, brl(payableTotal))
           .replace(/{parcelas}/g, installmentLabel)
-          .replace(/{valor_parcela}/g, isCredit ? brl(installmentValue) : brl(payableTotal))
-          .replace(/{taxa_cartao}/g, isCredit && creditSurcharge > 0 ? brl(creditSurcharge) : brl(0))
+          .replace(/{valor_parcela}/g, brl(payableTotal))
+          .replace(/{taxa_cartao}/g, brl(0))
           .replace(/{forma_de_pagamento}/g, paymentLabel)
           .replace(/{ponto_retirada}/g, pickupChosen ? pickupText(pickupChoiceOf(pickupChosen)) : "");
       } else {
@@ -683,7 +693,7 @@ function CheckoutPage() {
         message = [
           "Quero finalizar meu pedido! 🛍️",
           "",
-          `📦 *Pedido #${created?.id ? created.id.slice(0, 8).toUpperCase() : "NOVO"}*`,
+          `📦 *Pedido ${code}*`,
           "",
           `👤 *Cliente:* ${parsed.data.name}`,
           `📍 *Endereço:* ${address}`,
@@ -692,14 +702,12 @@ function CheckoutPage() {
           "*Itens:*",
           lines.map((l) => `• ${l.qty}x ${l.displayName}`).join("\n"),
           "",
-          `🚚 *Entrega:* ${shippingLabel} (${shippingPriceLabel})`,
+          `🚚 *Entrega:* ${shippingLabel}`,
           `💰 *Subtotal:* ${brl(subtotal)}`,
           ...(coupon
             ? [`🎟️ *Cupom ${coupon.code}:* ${couponDiscount > 0 ? `- ${brl(couponDiscount)}` : "Frete grátis"}`]
             : []),
-          `🚚 *Frete:* ${brl(shipping)}`,
-          ...(isCredit && creditSurcharge > 0 ? [`💳 *Acréscimo cartão:* ${brl(creditSurcharge)}`] : []),
-          ...(isCredit ? [`🧾 *Parcelamento:* ${installments}x de ${brl(installmentValue)}`] : []),
+          `🚚 *Frete:* ${freteTexto}`,
           `💳 *Total:* ${brl(payableTotal)}`,
           "",
           `*Forma de pagamento:* ${paymentLabel}`,
@@ -718,9 +726,10 @@ function CheckoutPage() {
     } catch (e: any) {
       console.error("Checkout error:", e);
       if (waWindow && !waWindow.closed) waWindow.close();
-      const detail = typeof e?.message === "string" ? e.message : "";
-      setSubmitError(`Não foi possível finalizar agora.${detail ? ` (${detail})` : ""} Tente novamente em instantes.`);
-      toast.error("Não foi possível finalizar agora. Tente novamente em instantes.");
+      // Mensagem clara para o cliente; o detalhe técnico fica só no console.
+      const msg = friendlyError(e, "Não foi possível finalizar agora. Tente novamente em instantes.");
+      setSubmitError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -853,7 +862,7 @@ function CheckoutPage() {
     <SummaryTotals
       rows={resumo.rows}
       total={payableTotal}
-      note={isCredit && installments > 1 ? `${installments}x de ${brl(installmentValue)}` : ""}
+      note=""
     />
   );
 
@@ -1218,7 +1227,7 @@ function CheckoutPage() {
               <div className="grid gap-2.5">
                 <RadioRow
                   selected
-                  onSelect={() => setPaymentMethod("pix")}
+                  onSelect={() => {}}
                   title="Pix"
                   description={
                     viaPix

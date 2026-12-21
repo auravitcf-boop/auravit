@@ -16,7 +16,7 @@ export const TEMPLATE_VARS: { key: string; label: string }[] = [
   { key: "data_pedido", label: "Data do pedido" },
   { key: "fim_tratamento", label: "Fim do tratamento" },
   { key: "dias_restantes", label: "Dias restantes" },
-  { key: "nota", label: "Nota do follow-up" },
+  { key: "nota", label: "Nota do lembrete" },
 ];
 
 const DEFAULTS: FollowUpTemplate[] = [

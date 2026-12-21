@@ -17,7 +17,7 @@ export type TrackEvent = { at: string | null; description: string; city: string 
 /** Aviso das atualizações no WhatsApp: ligado ou não, e o número da cliente mascarado. null = indisponível. */
 export type TrackWhatsapp = { on: boolean; phone: string } | null;
 export type TrackResult =
-  | { kind: "not_found" }
+  | { kind: "not_found"; limited?: boolean }
   | { kind: "motoboy"; code: string; status: string }
   | { kind: "no_tracking"; code: string; status: string; wa?: TrackWhatsapp }
   | { kind: "unavailable"; code: string; wa?: TrackWhatsapp }

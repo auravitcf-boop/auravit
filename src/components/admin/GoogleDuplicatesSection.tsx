@@ -3,6 +3,7 @@ import { Loader2, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useConfirmTap } from "@/components/admin/ConfirmDeleteButton";
 
 type Contact = { resourceName: string; name: string; phone: string };
 type Group = { key: string; client: { id: string; name: string; contact: string | null } | null; contacts: Contact[] };
@@ -11,6 +12,8 @@ type Group = { key: string; client: { id: string; name: string; contact: string 
 export function GoogleDuplicatesSection() {
   const [busy, setBusy] = useState(false);
   const [groups, setGroups] = useState<Group[] | null>(null);
+  // Apagar em dois toques: o primeiro arma o botão, o segundo apaga.
+  const confirmTap = useConfirmTap();
 
   const scan = async () => {
     setBusy(true);
@@ -40,7 +43,6 @@ export function GoogleDuplicatesSection() {
   const extras = (groups ?? []).flatMap((g) => g.contacts.filter((c) => c.resourceName !== keepOf(g)).map((c) => c.resourceName));
 
   const remove = async () => {
-    if (!confirm(`Apagar ${extras.length} contato(s) repetido(s) do Google?`)) return;
     setBusy(true);
     const { data, error } = await supabase.rpc("google_duplicates_delete" as never, { _resource_names: extras } as never);
     setBusy(false);
@@ -75,8 +77,11 @@ export function GoogleDuplicatesSection() {
               </li>
             ))}
           </ul>
-          <Button variant="destructive" onClick={remove} disabled={busy} className="w-full">
-            <Trash2 className="h-4 w-4" /> Apagar {extras.length} repetido(s)
+          <Button variant="destructive" onClick={() => confirmTap.tap("all", remove)} disabled={busy} className="w-full">
+            <Trash2 className="h-4 w-4" />{" "}
+            {confirmTap.armed("all")
+              ? `Toque de novo para apagar ${extras.length} do Google`
+              : `Apagar ${extras.length} repetido(s)`}
           </Button>
         </>
       )}

@@ -1,3 +1,4 @@
+import { friendlyError } from "@/utils/validation";
 import { isPixDirect } from "@/utils/link-freight";
 import { matchesDelivery, type DeliveryFilter } from "@/utils/delivery-kind";
 import { OrderHistoryDialog } from "./orders/OrderHistoryDialog";
@@ -442,7 +443,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
         }
       } catch (e: any) {
         console.error("Erro ao criar pedido:", e);
-        toast.error(e?.message ?? "Falha ao criar");
+        toast.error(friendlyError(e, "Falha ao criar"));
         throw e;
       }
     },
@@ -895,7 +896,7 @@ export function OrdersTab({ selectedId }: { selectedId?: string } = {}) {
             }
           } catch (e: any) {
             console.error("Erro ao editar pedido:", e);
-            toast.error(e?.message ?? "Falha ao salvar");
+            toast.error(friendlyError(e, "Falha ao salvar"));
             throw e;
           }
         }}
@@ -1634,7 +1635,7 @@ function OrderFormDialog({
       onClose();
     } catch (e: any) {
       console.error("[OrderFormDialog] Falha ao salvar pedido:", e);
-      toast.error(e?.message || "Erro ao salvar pedido");
+      toast.error(friendlyError(e, "Erro ao salvar pedido"));
     } finally {
       setSaving(false);
     }

@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { digitsOnly, maskPhone } from "@/utils/format";
+import { friendlyError, MIN_PASSWORD } from "@/utils/validation";
 
 // Validação sem a biblioteca zod (assim ela não entra no carregamento inicial do site).
 // Mesmas regras e mensagens de antes; devolve a primeira mensagem de erro ou null.
@@ -57,7 +58,9 @@ function validateSignup(v: {
     checkEmail(v.email) ??
     (v.password.length < 1
       ? "Informe a senha"
-      : v.password.length > 200
+      : v.password.length < MIN_PASSWORD
+        ? `A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres`
+        : v.password.length > 200
         ? "Senha muito longa"
         : null)
   );
@@ -221,12 +224,8 @@ export function AuthScreen({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const translateError = (msg: string): string => {
-    const m = msg.toLowerCase();
-    if (m.includes("invalid login credentials")) return "Email ou senha incorretos.";
-    if (m.includes("user already registered")) return "Este email já tem cadastro. Faça login.";
-    return msg;
-  };
+  const translateError = (msg: string): string =>
+    friendlyError(msg, "Não foi possível entrar agora. Tente de novo em instantes.");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

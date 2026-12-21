@@ -199,7 +199,7 @@ export function DashboardTab() {
     followUps > 0 && {
       color: "#6db5f7",
       icon: AlarmClock,
-      title: `${followUps} ${plural(followUps, "follow-up para hoje", "follow-ups para hoje")}`,
+      title: `${followUps} ${plural(followUps, "lembrete para hoje", "lembretes para hoje")}`,
       desc: "Clientes para entrar em contato",
       to: "/admin/follow-ups",
       action: "Chamar",

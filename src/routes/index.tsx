@@ -17,9 +17,6 @@ import { HELP_LINK, SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/br
 import { HowItWorks } from "@/components/catalog/HowItWorks";
 import { TrustPills } from "@/components/catalog/TrustPills";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
-import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
-import boxesMobilePhoto from "@/assets/banner-caixas-mobile.webp.asset.json";
-import perfumesPhoto from "@/assets/banner-perfumes-contraste.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useRef, useState, useMemo, lazy, Suspense } from "react";
 import {
@@ -49,6 +46,11 @@ import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 import { CategoryCarousel } from "@/components/catalog/CategoryCarousel";
 import { sortCatalog } from "@/utils/catalog-sort";
 import { useCart, useCartCount } from "@/hooks/useCart";
+
+// Fotos dos banners servidas pelo próprio site (o endereço /__l5e/ do Lovable dá 404 no auravit.site).
+const boxesPhoto = { url: "/banners/banner-caixas-premium.webp" };
+const boxesMobilePhoto = { url: "/banners/banner-caixas-mobile.webp" };
+const perfumesPhoto = { url: "/banners/banner-perfumes-contraste.webp" };
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { q?: string; cat?: string; ordem?: string } => {

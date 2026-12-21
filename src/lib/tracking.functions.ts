@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import {
   normalizeOrderNumber,
@@ -39,13 +40,50 @@ async function whatsappInfo(id: string): Promise<{ on: boolean; phone: string; u
   return { on: !!d.whatsapp_rastreio, phone, ultimo: d.whatsapp_rastreio_ultimo ?? null };
 }
 
+/**
+ * Limite de buscas erradas por IP: sem ele dava para chutar códigos #AV e ver pedidos dos outros.
+ * Conta só as buscas que não acham pedido; a contagem fica na memória do servidor (sem tabela nova),
+ * então é um freio por instância, suficiente para barrar varredura em sequência.
+ */
+const ERROS_POR_IP = 12;
+const JANELA_ERROS_MS = 10 * 60_000;
+const errosPorIp = new Map<string, number[]>();
+function ipDaRequisicao(): string {
+  try {
+    return getRequestHeader("cf-connecting-ip") || getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() || "sem-ip";
+  } catch {
+    return "sem-ip";
+  }
+}
+function errosRecentes(ip: string): number[] {
+  const agora = Date.now();
+  const lista = (errosPorIp.get(ip) ?? []).filter((t) => agora - t < JANELA_ERROS_MS);
+  errosPorIp.set(ip, lista);
+  if (errosPorIp.size > 5000) errosPorIp.clear();
+  return lista;
+}
+function bloqueado(ip: string): boolean {
+  return errosRecentes(ip).length >= ERROS_POR_IP;
+}
+function anotarErro(ip: string) {
+  errosRecentes(ip).push(Date.now());
+}
+/** Busca o pedido respeitando o limite de erros; null = não achou ou está bloqueado. */
+async function findOrderLimitado(number: string): Promise<{ row: TrackRow | null; limited: boolean }> {
+  const ip = ipDaRequisicao();
+  if (bloqueado(ip)) return { row: null, limited: true };
+  const row = await findOrder(number);
+  if (!row) anotarErro(ip);
+  return { row, limited: false };
+}
+
 const codeOf = (id: string) => `#AV${String(id).slice(0, 6).toUpperCase()}`;
 
 export const trackOrder = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ number: z.string().max(40) }).parse(d))
   .handler(async ({ data }): Promise<TrackResult> => {
-    const r = await findOrder(data.number);
-    if (!r) return { kind: "not_found" };
+    const { row: r, limited } = await findOrderLimitado(data.number);
+    if (!r) return limited ? { kind: "not_found", limited: true } : { kind: "not_found" };
     const code = codeOf(r.id);
     if (!canHaveTracking(r.delivery_type)) return { kind: "motoboy", code, status: r.status };
     const w = r.status === "cancelled" ? null : await whatsappInfo(r.id);
@@ -83,7 +121,8 @@ export const trackOrder = createServerFn({ method: "GET" })
 export const setTrackingWhatsapp = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ number: z.string().max(40), on: z.boolean() }).parse(d))
   .handler(async ({ data }): Promise<{ ok: boolean; on?: boolean; error?: string }> => {
-    const r = await findOrder(data.number);
+    const { row: r, limited } = await findOrderLimitado(data.number);
+    if (limited) return { ok: false, error: "Muitas tentativas. Aguarde alguns minutos e tente de novo." };
     if (!r || !canHaveTracking(r.delivery_type) || r.status === "cancelled")
       return { ok: false, error: "Pedido não encontrado." };
     const w = await whatsappInfo(r.id);

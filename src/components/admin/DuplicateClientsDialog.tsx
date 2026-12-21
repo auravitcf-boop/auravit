@@ -1,6 +1,8 @@
+import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
+import { friendlyError } from "@/utils/validation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Merge, EyeOff, Trash2 } from "lucide-react";
+import { Merge, EyeOff } from "lucide-react";
 import type { Client } from "@/types";
 import { digitsOnly, formatPersonName, maskPhone } from "@/utils/format";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -68,14 +70,11 @@ export function DuplicateClientsDialog({ open, onClose, groups }: { open: boolea
                         <p className="text-xs text-muted-foreground">{maskPhone(c.whatsapp)} {c.city ? `· ${c.city}` : ""} {c.email ? `· ${c.email}` : ""}</p>
                       </div>
                       {primaryId === c.id && <span className="text-[10px] font-bold uppercase text-primary">Principal</span>}
-                      <Button size="icon" variant="ghost" aria-label="Excluir cliente" className="h-8 w-8 text-destructive"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (!confirm(`Excluir ${c.name}?`)) return;
-                          remove.mutate(c.id, { onSuccess: () => toast.success("Cliente excluído"), onError: (err: any) => toast.error(err?.message ?? "Falha ao excluir") });
-                        }}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <ConfirmDeleteButton
+                        label={`Excluir ${c.name}`}
+                        onConfirm={() => remove.mutate(c.id, { onSuccess: () => toast.success("Cliente excluído"), onError: (err: any) => toast.error(friendlyError(err, "Falha ao excluir")) })}
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-destructive transition hover:bg-destructive/10"
+                      />
                     </label>
                   ))}
                 </div>
@@ -89,7 +88,7 @@ export function DuplicateClientsDialog({ open, onClose, groups }: { open: boolea
                       const p = g.clients.find((c) => c.id === primaryId)!;
                       merge.mutate({ primary: p, others: g.clients.filter((c) => c.id !== primaryId) }, {
                         onSuccess: () => toast.success(`Clientes combinados em ${p.name}`),
-                        onError: (err: any) => toast.error(err?.message ?? "Falha ao combinar"),
+                        onError: (err: any) => toast.error(friendlyError(err, "Falha ao combinar")),
                       });
                     }}>
                     <Merge className="mr-2 h-4 w-4" /> Combinar

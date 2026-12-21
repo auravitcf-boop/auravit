@@ -24,6 +24,7 @@ import { RichText } from "@/components/RichText";
 import { plainText } from "@/lib/rich-text";
 import { productHref } from "@/utils/product-url";
 import { ShareProduct } from "@/components/catalog/ShareProduct";
+import { ProductGallery, productImages } from "@/components/catalog/ProductGallery";
 
 /**
  * Endereço antigo (/produto/<código>): leva para o novo, /categoria/subcategoria/nome.
@@ -306,20 +307,25 @@ export function ProductPage({ id, loaded }: { id: string; loaded: Product | null
 
       <div className="mx-auto -mt-[72px] max-w-[1200px] px-4 sm:-mt-[92px] sm:px-6">
         <div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
-          <div className="relative flex h-[280px] items-center justify-center p-6 card-float sm:h-[480px] sm:p-10 md:sticky md:top-6">
-            <img
-              src={product.image}
-              alt={product.name}
-              fetchPriority="high"
-              decoding="async"
-              className={`max-h-full max-w-full object-contain ${product.available ? "" : "opacity-60 grayscale"}`}
-            />
-            {!product.available && (
-              <span className="absolute left-4 top-4 rounded-full bg-foreground/85 px-3 py-1.5 text-xs font-extrabold leading-none text-background">
-                Esgotado
-              </span>
-            )}
-          </div>
+          {productImages(product).length > 1 ? (
+            // Com fotos extras: galeria com setas e miniaturas embaixo.
+            <ProductGallery images={productImages(product)} name={product.name} available={product.available} />
+          ) : (
+            <div className="relative flex h-[280px] items-center justify-center p-6 card-float sm:h-[480px] sm:p-10 md:sticky md:top-6">
+              <img
+                src={product.image}
+                alt={product.name}
+                fetchPriority="high"
+                decoding="async"
+                className={`max-h-full max-w-full object-contain ${product.available ? "" : "opacity-60 grayscale"}`}
+              />
+              {!product.available && (
+                <span className="absolute left-4 top-4 rounded-full bg-foreground/85 px-3 py-1.5 text-xs font-extrabold leading-none text-background">
+                  Esgotado
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-col p-5 card-float sm:p-7">
