@@ -2,18 +2,22 @@ import type { Product } from "@/types";
 import type { CatalogCategory } from "@/services/db";
 import { productCategoryPath } from "@/utils/category-tree";
 
-/** "Peptídeos" → "peptideos"; "Durateston Plus 250mg/ml 10ml" → "durateston-plus-250mg-ml-10ml". */
+/**
+ * Palavras juntas, sem traço: "Peptídeos" → "peptideos"; "TG 15mg" → "tg15mg";
+ * "Durateston Plus 250mg/ml 10ml" → "duratestonplus250mgml10ml".
+ * Links antigos com traço (tg-15mg) dão o mesmo resultado e continuam abrindo.
+ */
 export function slugify(text: string): string {
   return text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^a-z0-9]+/g, "");
 }
 
 /**
- * Endereço do produto na loja: /categoria/subcategoria/nome (ex.: /emagrecimento/tirzepatida/tg-15mg).
+ * Endereço do produto na loja: /categoria/subcategoria/nome (ex.: /emagrecimento/tirzepatida/tg15mg).
+ * O link curto é só o nome (auravit.site/tg15mg): a página leva para o endereço completo.
  * Sem a árvore de categorias carregada, usa só a categoria principal; a página corrige o endereço ao abrir.
  */
 export function productHref(p: Pick<Product, "name" | "category" | "categoryId">, cats: CatalogCategory[] = []): string {

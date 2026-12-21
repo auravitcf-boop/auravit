@@ -4,7 +4,7 @@ import { ProductPage, productHead } from "@/routes/produto.$id";
 import { findProductBySlug, productHref } from "@/utils/product-url";
 
 /**
- * Página do produto no endereço /categoria/subcategoria/nome (ex.: /emagrecimento/tirzepatida/tg-15mg).
+ * Página do produto no endereço /categoria/subcategoria/nome (ex.: /emagrecimento/tirzepatida/tg15mg).
  * O produto é achado pelo nome no fim do endereço. Se a categoria mudou, leva para o endereço certo;
  * se não há produto com esse nome, mostra "Não encontramos esta página".
  */

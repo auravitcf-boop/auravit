@@ -23,6 +23,7 @@ import { useCart, useCartCount } from "@/hooks/useCart";
 import { RichText } from "@/components/RichText";
 import { plainText } from "@/lib/rich-text";
 import { productHref } from "@/utils/product-url";
+import { ShareProduct } from "@/components/catalog/ShareProduct";
 
 /**
  * Endereço antigo (/produto/<código>): leva para o novo, /categoria/subcategoria/nome.
@@ -402,6 +403,7 @@ export function ProductPage({ id, loaded }: { id: string; loaded: Product | null
               >
                 <MessageCircle className="h-[18px] w-[18px]" /> Tirar dúvida sobre este produto
               </a>
+              <ShareProduct name={product.name} />
             </div>
 
             <CompreJunto items={leveJunto} cart={cart} onAdded={() => setCartOpen(true)} />
