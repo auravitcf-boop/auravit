@@ -300,7 +300,19 @@ function Index() {
     return () => window.removeEventListener("auravit:open-cart", handler);
   }, []);
 
-  const heroProduct = onSale[0];
+  // Banners do topo: cada um leva para a categoria escolhida no painel (Produtos > Banner da loja).
+  const heroBanner = settings?.heroBanner;
+  const bannerProduct = onSale.find((p) => p.id === heroBanner?.productId);
+  const firstCat = heroBanner?.categories[0];
+  const heroProduct = bannerProduct ?? (firstCat ? onSale.find((p) => p.category === firstCat) : undefined) ?? onSale[0];
+  const bannerCategory = (i: number) => {
+    const chosen = heroBanner?.categories[i];
+    if (chosen !== null && chosen !== undefined) return chosen;
+    // Ainda não escolhido: o 1º leva à categoria do produto dele e o dos perfumes, a Perfumes.
+    if (i === 0) return heroProduct?.category ?? "";
+    if (SLIDES[i]?.warm) return onSale.some((p) => p.category === "Perfumes") ? "Perfumes" : "";
+    return "";
+  };
   // Foto de fundo que não carrega some (o banner fica só azul), em vez de mostrar a imagem quebrada.
   const hidePhotoSlide = (img: HTMLImageElement) => {
     const slideEl = img.closest<HTMLElement>(".hero-photo-slide");
@@ -434,7 +446,15 @@ function Index() {
         {!activeGroup && (
         <>
         {/* O banner começa no topo da página e continua atrás do cabeçalho transparente. */}
-        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[58px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
+        <section
+          onClick={(e) => {
+            // O banner inteiro abre a categoria dele; busca e pontinhos continuam fazendo o de sempre.
+            if ((e.target as HTMLElement).closest("form, button, input, a")) return;
+            const cat = bannerCategory(slide);
+            if (cat) openCategory(cat);
+          }}
+          className={`relative isolate overflow-hidden rounded-b-[26px] pb-[58px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px] ${bannerCategory(slide) ? "cursor-pointer" : ""}`}
+        >
           {SLIDES.map((s, i) =>
             s.photo ? (
               <div

@@ -44,8 +44,41 @@ export type AppSettings = {
   catalogHiddenRows: string[];
   /** Categorias que não aparecem no menu de categorias (o carrossel em "Todos" continua). */
   catalogHiddenTabs: string[];
+  /** Banners do topo da loja: categoria para onde cada um leva e o produto do banner 1. */
+  heroBanner: HeroBanner;
   updatedAt: string | null;
 };
+
+/** "" = o banner não leva a lugar nenhum; null = ainda não escolhido (usa o padrão). */
+export type HeroBanner = { categories: (string | null)[]; productId: string | null };
+
+/*
+ * Sem acesso para mudar o banco, a escolha dos banners vai junto da lista catalog_hidden_rows,
+ * que a loja já recebe, em itens marcados ("@banner:1=Perfumes", "@banner:produto=<id>").
+ * Nenhuma categoria começa com "@banner:", então a lista de carrosséis escondidos não muda.
+ */
+const BANNER_MARK = "@banner:";
+function splitHiddenRows(raw: unknown): { rows: string[]; heroBanner: HeroBanner } {
+  const list = Array.isArray(raw) ? (raw as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  const heroBanner: HeroBanner = { categories: [null, null, null], productId: null };
+  const rows: string[] = [];
+  for (const item of list) {
+    if (!item.startsWith(BANNER_MARK)) {
+      rows.push(item);
+      continue;
+    }
+    const [key, ...rest] = item.slice(BANNER_MARK.length).split("=");
+    const value = rest.join("=");
+    if (key === "produto") heroBanner.productId = value || null;
+    else if (/^[1-9]$/.test(key)) heroBanner.categories[Number(key) - 1] = value;
+  }
+  return { rows, heroBanner };
+}
+function joinHiddenRows(rows: string[], hb: HeroBanner): string[] {
+  const marks = hb.categories.flatMap((c, i) => (c === null ? [] : [`${BANNER_MARK}${i + 1}=${c}`]));
+  if (hb.productId) marks.push(`${BANNER_MARK}produto=${hb.productId}`);
+  return [...rows.filter((r) => !r.startsWith(BANNER_MARK)), ...marks];
+}
 
 export type DeliveryConfig = {
   id: string;
@@ -1485,7 +1518,8 @@ export async function getAppSettings(): Promise<AppSettings> {
     feeMessageHeader: d.fee_message_header ?? null,
     feeMessageFooter: d.fee_message_footer ?? null,
     showLowStock: d.show_low_stock ?? true,
-    catalogHiddenRows: Array.isArray(d.catalog_hidden_rows) ? d.catalog_hidden_rows : [],
+    catalogHiddenRows: splitHiddenRows(d.catalog_hidden_rows).rows,
+    heroBanner: splitHiddenRows(d.catalog_hidden_rows).heroBanner,
     catalogHiddenTabs: Array.isArray(d.catalog_hidden_tabs) ? d.catalog_hidden_tabs : [],
     updatedAt: d.updated_at,
   };
@@ -1514,7 +1548,12 @@ export async function updateAppSettings(patch: Partial<Omit<AppSettings, "id" | 
   if (patch.feeMessageHeader !== undefined) row.fee_message_header = patch.feeMessageHeader;
   if (patch.feeMessageFooter !== undefined) row.fee_message_footer = patch.feeMessageFooter;
   if (patch.showLowStock !== undefined) row.show_low_stock = patch.showLowStock;
-  if (patch.catalogHiddenRows !== undefined) row.catalog_hidden_rows = patch.catalogHiddenRows;
+  if (patch.catalogHiddenRows !== undefined || patch.heroBanner !== undefined) {
+    // As duas escolhas moram na mesma lista: o que não veio no pedido é mantido como está.
+    const { data: cur } = await (supabase as any).from("app_settings").select("catalog_hidden_rows").eq("id", 1).maybeSingle();
+    const now = splitHiddenRows(cur?.catalog_hidden_rows);
+    row.catalog_hidden_rows = joinHiddenRows(patch.catalogHiddenRows ?? now.rows, patch.heroBanner ?? now.heroBanner);
+  }
   if (patch.catalogHiddenTabs !== undefined) row.catalog_hidden_tabs = patch.catalogHiddenTabs;
 
   const { error } = await supabase.from("app_settings").update(row).eq("id", 1);

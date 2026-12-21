@@ -128,6 +128,7 @@ import { setProductOrder, uploadProductImage } from "@/services/db";
 import { RichTextEditor } from "@/components/admin/products/RichTextEditor";
 import { plainText } from "@/lib/rich-text";
 import { CatalogCategoriesDialog } from "@/components/admin/products/CatalogCategoriesDialog";
+import { HeroBannerCard } from "@/components/admin/products/HeroBannerCard";
 import { useDragOrder } from "@/components/admin/products/useDragOrder";
 
 const schema = z.object({
@@ -2067,6 +2068,7 @@ export function ProductsTab() {
       </div>
 
       <div className="min-w-0 space-y-4">
+          <HeroBannerCard products={products} />
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
             <Input
