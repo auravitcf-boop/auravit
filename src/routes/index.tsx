@@ -21,10 +21,12 @@ import boxesPhoto from "@/assets/banner-caixas-premium.webp.asset.json";
 import boxesMobilePhoto from "@/assets/banner-caixas-mobile.webp.asset.json";
 import perfumesPhoto from "@/assets/banner-perfumes-contraste.webp.asset.json";
 import { brl, previewImageMeta } from "@/utils/format";
-import { useEffect, useState, useMemo, lazy, Suspense } from "react";
+import { useEffect, useRef, useState, useMemo, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
+  Check,
   ChevronDown,
+  ChevronRight,
   MessageCircle,
   Package,
   Search,
@@ -32,7 +34,7 @@ import {
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useAppSettings, useBestSellerIds, useCatalogCategories, useProducts } from "@/hooks/useDb";
-import { CategoriesButton, CategoryDrawer } from "@/components/catalog/CategoryDrawer";
+import { CategoryIcon } from "@/components/catalog/category-icons";
 import {
   buildCategoryTree,
   joinCategoryPath,
@@ -232,7 +234,6 @@ function Index() {
       ),
     [onSale, rootOrder],
   );
-  const tabs = useMemo(() => groups.filter((g) => !hiddenTabs?.includes(g)), [groups, hiddenTabs]);
   // "cat" é o caminho escolhido: a categoria principal precisa existir na loja; os níveis de baixo filtram mais.
   const pickedPath = useMemo(() => splitCategoryPath(group), [group]);
   const activeGroup = groups.find((g) => g.toLowerCase() === pickedPath[0]?.toLowerCase()) ?? "";
@@ -250,7 +251,6 @@ function Index() {
   }, [cats]);
 
   // Menu lateral: só as categorias que têm produto à venda e que não foram tiradas do menu no admin.
-  const [catsOpen, setCatsOpen] = useState(false);
   const drawerTree = useMemo(() => {
     const paths = onSale.map(pathOf);
     const keep = (nodes: CategoryNode[], prefix: string[]): CategoryNode[] =>
@@ -266,11 +266,6 @@ function Index() {
         .map(({ path: _path, ...n }) => n);
     return keep(buildCategoryTree(cats), []);
   }, [cats, onSale, pathOf, hiddenTabs]);
-  const pickPath = (path: string[]) => {
-    setCatsOpen(false);
-    setGroup(joinCategoryPath(path));
-    requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }));
-  };
 
   const shown = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean);
@@ -298,10 +293,6 @@ function Index() {
       .sort(([a], [b]) => last(a) - last(b) || rootOrder(a) - rootOrder(b))
       .map(([cat, list]) => ({ cat, items: sortCatalog(list, sort, bestSellerIds) }));
   }, [onSale, sort, bestSellerIds, hiddenRows, rootOrder]);
-  const seeAll = (cat: string) => {
-    setGroup(cat);
-    requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }));
-  };
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -311,8 +302,92 @@ function Index() {
 
   const heroProduct = onSale[0];
   const { index: slide, go: goSlide } = useAutoAdvance(SLIDES.length, 6000);
-  const countOf = (g: string) =>
-    g === "" ? onSale.length : onSale.filter((p) => (g === PROMO ? onPromo(p) : p.category === g)).length;
+
+
+  // Página da categoria: subcategorias da categoria aberta e as outras categorias da loja.
+  const rootNode = drawerTree.find((n) => n.name.toLowerCase() === activeGroup.toLowerCase());
+  const subcats = rootNode?.children ?? [];
+  const activeSub = subcats.find((n) => n.name.toLowerCase() === activePath[1]?.toLowerCase())?.name;
+  const otherCats = drawerTree.filter((n) => n !== rootNode);
+  const pickSub = (name?: string) => setGroup(joinCategoryPath(name ? [activeGroup, name] : [activeGroup]));
+  const openCategory = (cat: string) => {
+    navigate({ to: ".", search: (prev) => {
+      const { cat: _cat, ...rest } = prev;
+      return cat ? { ...rest, cat } : rest;
+    } });
+    window.scrollTo({ top: 0 });
+  };
+
+  const sortSelect = (
+    <label className="relative inline-flex h-11 shrink-0 items-center rounded-full bg-card pl-4 pr-9 text-[13px] font-bold text-foreground shadow-[var(--shadow-subtle)]">
+      <span className="sr-only">Ordenar produtos</span>
+      <select
+        value={sort}
+        onChange={(e) => setSort(e.target.value)}
+        className="absolute inset-0 cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-base font-bold text-foreground outline-none sm:text-[13px]"
+      >
+        {SORTS.map(([v, label]) => (
+          <option key={v} value={v}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden className="invisible text-base sm:text-[13px]">
+        {SORTS.find(([v]) => v === sort)?.[1]}
+      </span>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted-foreground" />
+    </label>
+  );
+
+  const productGrid = (className: string) => (
+    <div className={className}>
+      {isLoading ? (
+        Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
+      ) : onSale.length === 0 ? (
+        <div className="col-span-full px-6 py-11 text-center card-soft">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
+            <Package className="h-7 w-7" />
+          </span>
+          <p className="mt-4 font-display text-xl font-extrabold tracking-tight text-foreground">Uau, nosso estoque esgotou!</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Saiu tudo. A reposição já está a caminho — volte em breve.
+          </p>
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="col-span-full px-6 py-11 text-center card-soft">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
+            <Search className="h-7 w-7" />
+          </span>
+          <p className="mt-4 text-lg font-extrabold text-foreground">Nenhum produto encontrado</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Tente outro nome ou pergunte para a nossa equipe se temos o que você procura.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setQ("");
+                setGroup("");
+              }}
+              className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
+            >
+              Limpar busca
+            </button>
+            <a
+              href={HELP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary-soft px-6 text-sm font-extrabold text-primary transition hover:bg-primary/15"
+            >
+              <MessageCircle className="h-4 w-4" /> Perguntar no WhatsApp
+            </a>
+          </div>
+        </div>
+      ) : (
+        shown.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
+      )}
+    </div>
+  );
 
   const searchForm = (className: string) => (
     <form
@@ -343,9 +418,11 @@ function Index() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent />
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent={!activeGroup} activeCategory={activeGroup || undefined} />
 
       <main className="flex-1">
+        {!activeGroup && (
+        <>
         {/* O banner começa no topo da página e continua atrás do cabeçalho transparente. */}
         <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
           {SLIDES.map((s, i) =>
@@ -451,152 +528,114 @@ function Index() {
 
         {/* Garantias */}
         <TrustPills />
+        </>
+        )}
 
-        {/* Catálogo */}
-        <section id="catalogo" className="scroll-mt-2 overflow-x-clip pt-7 sm:pt-10">
+        {/* Catálogo: na página inicial, uma linha em carrossel por categoria; com categoria escolhida, a página dela. */}
+        <section id="catalogo" className={`scroll-mt-2 overflow-x-clip ${activeGroup ? "pt-5 sm:pt-6" : "pt-3 sm:pt-4"}`}>
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <div className="flex items-end justify-between gap-3">
-              <h2 className="text-[23px] font-extrabold tracking-tight text-foreground sm:text-[28px]">Produtos</h2>
-              <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
-              {drawerTree.length > 0 && <CategoriesButton open={catsOpen} onClick={() => setCatsOpen(true)} />}
-              <label className="relative inline-flex h-11 shrink-0 items-center rounded-full bg-card pl-4 pr-9 text-[13px] font-bold text-foreground shadow-[var(--shadow-subtle)]">
-                <span className="sr-only">Ordenar produtos</span>
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  className="absolute inset-0 cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-base font-bold text-foreground outline-none sm:text-[13px]"
-                >
-                  {SORTS.map(([v, label]) => (
-                    <option key={v} value={v}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <span aria-hidden className="invisible text-base sm:text-[13px]">
-                  {SORTS.find(([v]) => v === sort)?.[1]}
-                </span>
-                <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted-foreground" />
-              </label>
-              </div>
-            </div>
-          </div>
-          <CategoryDrawer
-            open={catsOpen}
-            onClose={() => setCatsOpen(false)}
-            tree={drawerTree}
-            activePath={activePath}
-            onPick={pickPath}
-          />
-          {groups.length > 0 && (
-            <div className="sticky top-0 z-30 bg-background/95 pt-1.5 backdrop-blur-sm">
-              {/* Menu em abas: a categoria escolhida ganha um traço azul embaixo. */}
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-                <div className="flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden">
-                  {["", ...tabs].map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setGroup(g)}
-                      aria-pressed={activeGroup === g}
-                      className={`-mb-px shrink-0 whitespace-nowrap border-b-[3px] px-0.5 pb-2.5 pt-2 text-[14.5px] font-bold transition-colors ${
-                        activeGroup === g
-                          ? "border-primary text-primary"
-                          : "border-transparent text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {g || "Todos"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            {/* Dentro de uma subcategoria: mostra o caminho, e cada nível volta para ele. */}
-            {activePath.length > 1 && (
-              <nav aria-label="Categoria escolhida" className="mt-4 flex flex-wrap items-center gap-1.5 text-[13.5px] font-bold">
-                {activePath.map((name, i) => {
-                  const last = i === activePath.length - 1;
-                  return (
-                    <span key={i} className="flex items-center gap-1.5">
-                      {i > 0 && <ChevronDown aria-hidden className="h-3.5 w-3.5 -rotate-90 text-muted-foreground" />}
-                      {last ? (
-                        <span className="rounded-full bg-primary-soft px-3 py-1.5 text-primary">{name}</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setGroup(joinCategoryPath(activePath.slice(0, i + 1)))}
-                          className="rounded-full px-1.5 py-1.5 text-muted-foreground transition hover:text-primary"
+            {activeGroup ? (
+              <>
+                <nav aria-label="Você está em" className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
+                  <button type="button" onClick={() => openCategory("")} className="transition hover:text-primary">
+                    Início
+                  </button>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                  <span className="text-foreground">{activeGroup}</span>
+                </nav>
+                <h1 className="mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.025em] text-foreground sm:text-[30px]">
+                  {activeGroup}
+                </h1>
+                <div className="mt-4 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-[26px]">
+                  {/* Computador: coluna com as subcategorias e as outras categorias. */}
+                  <aside className="sticky top-6 hidden rounded-[20px] border border-border bg-card p-[18px] lg:block">
+                    {subcats.length > 0 && (
+                      <>
+                        <p className="mb-2 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
+                          Subcategorias
+                        </p>
+                        {[undefined, ...subcats.map((n) => n.name)].map((name) => {
+                          const on = name === activeSub;
+                          return (
+                            <button
+                              key={name ?? ""}
+                              type="button"
+                              onClick={() => pickSub(name)}
+                              aria-pressed={on}
+                              className={`flex w-full items-center gap-2.5 rounded-[10px] px-2 py-[9px] text-left text-[14px] font-bold text-foreground transition ${
+                                on ? "bg-primary-soft" : "hover:bg-secondary"
+                              }`}
+                            >
+                              <span
+                                aria-hidden
+                                className={`h-[18px] w-[18px] shrink-0 rounded-full ${on ? "border-[5px] border-primary" : "border-2 border-[#c9d3de]"}`}
+                              />
+                              {name ?? "Todos"}
+                            </button>
+                          );
+                        })}
+                      </>
+                    )}
+                    {otherCats.length > 0 && (
+                      <>
+                        <p
+                          className={`mb-2 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground ${subcats.length ? "mt-[22px]" : ""}`}
                         >
-                          {name}
-                        </button>
+                          Outras categorias
+                        </p>
+                        {otherCats.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => openCategory(n.name)}
+                            className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-[9px] text-left text-[14px] font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                          >
+                            <CategoryIcon name={n.icon} className="h-[18px] w-[18px] shrink-0" />
+                            {n.name}
+                          </button>
+                        ))}
+                      </>
+                    )}
+                  </aside>
+                  <div className="min-w-0">
+                    <div className="mb-4 flex items-center gap-2">
+                      {/* Celular: caixa com o nome da subcategoria; tocando, abre a lista embaixo. */}
+                      {subcats.length > 0 && (
+                        <SubcategoryPicker
+                          options={subcats.map((n) => n.name)}
+                          value={activeSub}
+                          onPick={pickSub}
+                          className="min-w-0 flex-1 lg:hidden"
+                        />
                       )}
-                    </span>
-                  );
-                })}
-              </nav>
-            )}
-            {showRows ? (
+                      {activeSub && (
+                        <span className="hidden text-[13.5px] font-bold text-muted-foreground lg:block">{activeSub}</span>
+                      )}
+                      <div className="ml-auto shrink-0">{sortSelect}</div>
+                    </div>
+                    {productGrid("grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px]")}
+                  </div>
+                </div>
+              </>
+            ) : showRows ? (
               rows.map((r, i) => (
                 <CategoryCarousel
                   key={r.cat || "sem-categoria"}
                   title={r.cat || "Mais produtos"}
                   products={r.items}
-                  onSeeAll={r.cat ? () => seeAll(r.cat) : undefined}
+                  onSeeAll={r.cat ? () => openCategory(r.cat) : undefined}
                   priority={i === 0}
                 />
               ))
             ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4">
-              {isLoading ? (
-                Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
-              ) : onSale.length === 0 ? (
-                <div className="col-span-full px-6 py-11 text-center card-soft">
-                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
-                    <Package className="h-7 w-7" />
-                  </span>
-                  <p className="mt-4 font-display text-xl font-extrabold tracking-tight text-foreground">
-                    Uau, nosso estoque esgotou!
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    Saiu tudo. A reposição já está a caminho — volte em breve.
-                  </p>
-                </div>
-              ) : shown.length === 0 ? (
-                <div className="col-span-full px-6 py-11 text-center card-soft">
-                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
-                    <Search className="h-7 w-7" />
-                  </span>
-                  <p className="mt-4 text-lg font-extrabold text-foreground">Nenhum produto encontrado</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    Tente outro nome ou pergunte para a nossa equipe se temos o que você procura.
-                  </p>
-                  <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQ("");
-                        setGroup("");
-                      }}
-                      className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90"
-                    >
-                      Limpar busca
-                    </button>
-                    <a
-                      href={HELP_LINK}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-primary-soft px-6 text-sm font-extrabold text-primary transition hover:bg-primary/15"
-                    >
-                      <MessageCircle className="h-4 w-4" /> Perguntar no WhatsApp
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                shown.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)
-              )}
-            </div>
+              <>
+                {plain(q).trim() && (
+                  <h2 className="mt-4 text-[19px] font-extrabold tracking-tight text-foreground sm:text-[22px]">
+                    Resultados para “{q.trim()}”
+                  </h2>
+                )}
+                {productGrid("mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4")}
+              </>
             )}
 
             {!isLoading && !q && !activeGroup && offSale.length > 0 && (
@@ -622,6 +661,8 @@ function Index() {
           </div>
         </section>
 
+        {!activeGroup && (
+        <>
         <HowItWorks />
 
         {/* Dúvidas frequentes: apresentação e respostas em uma única área. */}
@@ -670,6 +711,8 @@ function Index() {
             </div>
           </div>
         </section>
+        </>
+        )}
       </main>
 
       <SiteFooter />
@@ -691,6 +734,71 @@ function Index() {
         <Suspense fallback={null}>
           <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </Suspense>
+      )}
+    </div>
+  );
+}
+
+/** Celular: caixa com o nome da subcategoria escolhida; tocando, abre a lista logo embaixo. */
+function SubcategoryPicker({
+  options,
+  value,
+  onPick,
+  className = "",
+}: {
+  options: string[];
+  value?: string;
+  onPick: (name?: string) => void;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+  return (
+    <div ref={box} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Subcategoria: ${value ?? "Todos"}`}
+        className="flex h-11 w-full items-center justify-between gap-2 rounded-[14px] border border-[#d9e3ee] bg-card pl-4 pr-3.5 text-[15px] font-extrabold text-foreground"
+      >
+        <span className="truncate">{value ?? "Todos"}</span>
+        <ChevronDown className={`h-[18px] w-[18px] shrink-0 text-primary transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          className="absolute left-0 top-[calc(100%+6px)] z-30 w-[calc(100vw-32px)] max-w-[420px] rounded-2xl bg-card p-1.5 shadow-[0_18px_40px_-14px_rgba(15,39,64,.35)] animate-in fade-in slide-in-from-top-1 duration-150"
+        >
+          {[undefined, ...options].map((name) => {
+            const on = name === value;
+            return (
+              <button
+                key={name ?? ""}
+                type="button"
+                role="option"
+                aria-selected={on}
+                onClick={() => {
+                  setOpen(false);
+                  onPick(name);
+                }}
+                className={`flex w-full items-center justify-between rounded-[11px] px-3 py-3 text-left text-[15px] font-bold ${
+                  on ? "bg-primary-soft text-primary" : "text-foreground"
+                }`}
+              >
+                {name ?? "Todos"}
+                {on && <Check className="h-[18px] w-[18px]" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );

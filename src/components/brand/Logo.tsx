@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CategoriesNavMenu, CategoriesSheetButton } from "@/components/catalog/CategoriesMenu";
 import { STORE_WHATSAPP } from "@/config/store";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -169,6 +170,7 @@ export function SiteHeader({
   onQuery,
   hideSearch = false,
   transparent = false,
+  activeCategory,
 }: {
   cartCount: number;
   onOpenCart: () => void;
@@ -180,6 +182,8 @@ export function SiteHeader({
   hideSearch?: boolean;
   /** Na página inicial, o banner continua atrás do topo. O topo nunca acompanha a rolagem. */
   transparent?: boolean;
+  /** Categoria aberta na loja, marcada no menu Categorias. */
+  activeCategory?: string;
 }) {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -227,6 +231,10 @@ export function SiteHeader({
       className={`${transparent ? "absolute bg-transparent" : "relative bg-hero-top"} top-0 z-40 w-full text-primary-foreground`}
     >
       <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
+        <CategoriesSheetButton
+          active={activeCategory}
+          className="-ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 lg:hidden"
+        />
         <Link to="/" aria-label="Auravit — início" className="shrink-0">
           <Logo
             size={38}
@@ -240,9 +248,7 @@ export function SiteHeader({
           <Link to="/" className={navLink}>
             Início
           </Link>
-          <Link to="/" hash="catalogo" className={navLink}>
-            Catálogo
-          </Link>
+          <CategoriesNavMenu className={navLink} active={activeCategory} />
           <Link to="/" hash="duvidas" className={navLink}>
             Dúvidas
           </Link>
