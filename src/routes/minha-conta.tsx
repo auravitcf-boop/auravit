@@ -21,6 +21,7 @@ import { cartStorage } from "@/services/storage";
 import { STORE_WHATSAPP } from "@/config/store";
 import { brl, digitsOnly, formatDate, maskPhone, orderCode, previewImageMeta, waLink } from "@/utils/format";
 import { cartKey, orderStatusLabel, type Order, type Product, type Client } from "@/types";
+import { useProductHref } from "@/hooks/useProductHref";
 
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 
@@ -415,6 +416,7 @@ function OrderCard({ order, image, onRepeat }: { order: Order; image: string; on
 }
 
 function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () => void }) {
+  const hrefOf = useProductHref();
   return (
     <div className="relative overflow-hidden card-float">
       <button
@@ -425,7 +427,7 @@ function FavoriteCard({ product, onRemove }: { product: Product; onRemove: () =>
       >
         <Heart className="h-4 w-4 fill-current" />
       </button>
-      <Link to="/produto/$id" params={{ id: product.id }} className="block">
+      <Link to="/$" params={{ _splat: hrefOf(product).slice(1) }} className="block">
         <div className="m-2.5 h-[128px] rounded-[12px] bg-background sm:h-[170px]">
           <img
             src={product.image}

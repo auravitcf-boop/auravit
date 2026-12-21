@@ -19,14 +19,16 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         // Dynamic: one entry per publicly visible product
         try {
-          const { listProducts } = await import("@/services/db");
+          const { listProducts, listCatalogCategories } = await import("@/services/db");
+          const { productHref } = await import("@/utils/product-url");
           const products = await listProducts(true);
+          const cats = await listCatalogCategories().catch(() => []);
           const { isRestrictedProduct } = await import("@/types");
           for (const p of products) {
             // Tirzepatidas não vão para o Google.
             if (isRestrictedProduct(p)) continue;
             entries.push({
-              path: `/produto/${p.id}`,
+              path: productHref(p, cats),
               changefreq: "weekly",
               priority: "0.8",
               lastmod: today,

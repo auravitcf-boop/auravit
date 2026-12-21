@@ -21,6 +21,7 @@ import {
 import { cartStorage } from "@/services/storage";
 import { brl, digitsOnly, formatDate, maskPhone } from "@/utils/format";
 import { cartKey, orderStatusLabel, type Order, type Product } from "@/types";
+import { useProductHref } from "@/hooks/useProductHref";
 
 export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const { remove: rmFav } = useFavoriteMutations();
   const signOut = useSignOut();
 
+  const hrefOf = useProductHref();
   const favProducts = useMemo(
     () => favs.map((f) => products.find((p) => p.id === f.productId)).filter(Boolean) as Product[],
     [favs, products],
@@ -151,8 +153,8 @@ export function AccountDrawer({ open, onClose }: { open: boolean; onClose: () =>
                   {favProducts.map((p) => (
                     <li key={p.id} className="glass flex items-center gap-3 rounded-2xl border border-border/60 p-2">
                       <Link
-                        to="/produto/$id"
-                        params={{ id: p.id }}
+                        to="/$"
+                        params={{ _splat: hrefOf(p).slice(1) }}
                         onClick={onClose}
                         className="flex flex-1 items-center gap-3"
                       >

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, Clock, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
 
@@ -22,18 +22,34 @@ import { useProducts, useShopProducts, useShowLowStock } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
 import { RichText } from "@/components/RichText";
 import { plainText } from "@/lib/rich-text";
+import { productHref } from "@/utils/product-url";
 
+/**
+ * Endereço antigo (/produto/<código>): leva para o novo, /categoria/subcategoria/nome.
+ * Se o produto não existe mais, mostra "Produto indisponível" como antes.
+ */
 export const Route = createFileRoute("/produto/$id")({
   loader: async ({ params, context }) => {
-    const cached = context.queryClient.getQueryData<Product[]>(["products", "public"]);
-    const found = cached?.find((p) => p.id === params.id && p.publicVisible);
-    if (found) return found;
-    const { getPublicProduct } = await import("@/services/db");
-    return getPublicProduct(params.id);
+    const qc = context.queryClient;
+    const { getPublicProduct, listCatalogCategories } = await import("@/services/db");
+    const cached = qc.getQueryData<Product[]>(["products", "public"]);
+    const found = cached?.find((p) => p.id === params.id && p.publicVisible) ?? (await getPublicProduct(params.id));
+    if (found) {
+      const cats = await qc.ensureQueryData({ queryKey: ["catalog-categories"], queryFn: listCatalogCategories }).catch(() => []);
+      throw redirect({ href: productHref(found, cats), statusCode: 301 });
+    }
+    return null;
   },
-  head: ({ params, loaderData }) => {
-    const url = `https://auravit.site/produto/${params.id}`;
-    const p = loaderData;
+  head: ({ params, loaderData }) => productHead(loaderData ?? null, `https://auravit.site/produto/${params.id}`),
+  component: function OldProductRoute() {
+    const { id } = Route.useParams();
+    return <ProductPage id={id} loaded={Route.useLoaderData()} />;
+  },
+});
+
+/** Título, descrição, imagem e dados para o Google da página do produto. */
+export function productHead(p: Product | null, url: string) {
+    {
     if (!p) {
       return {
         meta: [
@@ -99,12 +115,10 @@ export const Route = createFileRoute("/produto/$id")({
         },
       ],
     };
-  },
-  component: ProductPage,
-});
+  }
+}
 
-function ProductPage() {
-  const { id } = Route.useParams();
+export function ProductPage({ id, loaded }: { id: string; loaded: Product | null | undefined }) {
   const navigate = useNavigate();
   const [cartOpen, setCartOpen] = useState(false);
   const [variant, setVariant] = useState<"unit" | "box">("box");
@@ -123,7 +137,6 @@ function ProductPage() {
   const { data: products = [], isLoading } = useProducts(true);
   // Lista de compra (visíveis + ocultos do "Compre junto"): só para o "Aproveite e leve junto".
   const { data: shopProducts = [] } = useShopProducts();
-  const loaded = Route.useLoaderData();
   const product = products.find((p) => p.id === id && p.publicVisible) ?? loaded ?? undefined;
 
   const shell = (children: React.ReactNode, withBar = false) => (

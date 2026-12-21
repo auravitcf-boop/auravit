@@ -11,6 +11,7 @@ import { brl } from "@/utils/format";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useFavoriteMutations, useShowLowStock } from "@/hooks/useDb";
 import { useCart } from "@/hooks/useCart";
+import { useProductHref } from "@/hooks/useProductHref";
 import { regularListPrice } from "@/utils/catalog-sort";
 
 export { regularListPrice };
@@ -55,6 +56,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
     withAmpoule && stockOf(product, "box") === 0 && (stockOf(product, "unit") ?? 0) > 0 ? "unit" : "box",
   );
   const cart = useCart();
+  const hrefOf = useProductHref();
   const showLow = useShowLowStock();
   const activePrice =
     variant === "unit" && withAmpoule
@@ -135,7 +137,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         <Heart className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
       </button>
 
-      <Link to="/produto/$id" params={{ id: product.id }} className="flex flex-col">
+      <Link to="/$" params={{ _splat: hrefOf(product).slice(1) }} className="flex flex-col">
         <span className="relative block h-[128px] overflow-hidden rounded-[18px] p-3 photo-soft sm:h-[188px] sm:rounded-[22px] sm:p-[18px]">
           <img
             src={product.image}
