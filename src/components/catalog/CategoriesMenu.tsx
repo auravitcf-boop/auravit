@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, ChevronDown, ChevronRight, Menu, Truck, UserRound, X } from "lucide-react";
 
 import { CategoryIcon } from "@/components/catalog/category-icons";
 import { useAppSettings, useCatalogCategories, useProducts } from "@/hooks/useDb";
@@ -129,7 +129,9 @@ export function CategoriesNavMenu({ className = "", active }: { className?: stri
   );
 }
 
-/** Botão de menu no celular: abre uma folha que sobe de baixo só com as categorias. */
+const capClass = "px-3 pb-1 pt-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-foreground";
+
+/** Botão de menu no celular: abre uma folha que sobe de baixo com as categorias, Rastrear pedido e Minha conta. */
 export function CategoriesSheetButton({ className = "", active }: { className?: string; active?: string }) {
   const list = useStoreCategories();
   const go = useGoToCategory();
@@ -159,7 +161,7 @@ export function CategoriesSheetButton({ className = "", active }: { className?: 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Categorias"
+        aria-label="Menu"
         aria-haspopup="dialog"
         aria-expanded={open}
         className={className}
@@ -167,7 +169,7 @@ export function CategoriesSheetButton({ className = "", active }: { className?: 
         <Menu className="h-5 w-5" aria-hidden />
       </button>
       {open && (
-        <div className="fixed inset-0 z-[60] text-foreground" role="dialog" aria-modal="true" aria-label="Categorias">
+        <div className="fixed inset-0 z-[60] text-foreground" role="dialog" aria-modal="true" aria-label="Menu">
           <button
             type="button"
             aria-label="Fechar categorias"
@@ -178,7 +180,7 @@ export function CategoriesSheetButton({ className = "", active }: { className?: 
           <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-[26px] bg-card pb-[max(16px,env(safe-area-inset-bottom))] shadow-[var(--shadow-float)] animate-in slide-in-from-bottom duration-300">
             <span aria-hidden className="mx-auto mt-2.5 h-[5px] w-10 rounded-full bg-border" />
             <div className="flex items-center justify-between px-5 pb-2 pt-3">
-              <p className="text-[19px] font-extrabold tracking-tight">Categorias</p>
+              <p className="text-[19px] font-extrabold tracking-tight">Menu</p>
               <button
                 ref={closeRef}
                 type="button"
@@ -190,11 +192,33 @@ export function CategoriesSheetButton({ className = "", active }: { className?: 
               </button>
             </div>
             <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-3">
+              <p className={capClass}>Categorias</p>
               {list.length ? (
                 <CategoryRows list={list} active={active} onPick={pick} />
               ) : (
                 <p className="px-3 py-4 text-sm font-semibold text-muted-foreground">Nenhuma categoria por aqui ainda.</p>
               )}
+              <p className={`${capClass} mt-1`}>Sua conta</p>
+              {(
+                [
+                  ["/rastreio", Truck, "Rastrear pedido"],
+                  ["/minha-conta", UserRound, "Minha conta"],
+                ] as const
+              ).map(([to, Icon, label]) => (
+                <Link
+                  key={to}
+                  to={to}
+                  search={to === "/rastreio" ? { pedido: "" } : undefined}
+                  onClick={() => setOpen(false)}
+                  className={rowClass}
+                >
+                  <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-xl bg-secondary text-foreground/75">
+                    <Icon className="h-[19px] w-[19px]" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{label}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden />
+                </Link>
+              ))}
             </nav>
             <button
               type="button"

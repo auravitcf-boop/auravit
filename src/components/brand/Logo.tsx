@@ -230,18 +230,21 @@ export function SiteHeader({
     <header
       className={`${transparent ? "absolute bg-transparent" : "relative bg-hero-top"} top-0 z-40 w-full text-primary-foreground`}
     >
-      <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
+      <div className="relative mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
         <CategoriesSheetButton
           active={activeCategory}
           className="-ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 lg:hidden"
         />
-        <Link to="/" aria-label="Auravit — início" className="shrink-0">
+        {/* No celular fica só o logo, no meio; Rastrear e Conta passam para dentro do menu. */}
+        <Link
+          to="/"
+          aria-label="Auravit — início"
+          className="shrink-0 max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2"
+        >
           <Logo
-            size={38}
+            size={40}
             tagline={false}
-            className={`text-lg [&>div]:text-primary-foreground [&>img]:rounded-xl [&>img]:bg-card [&>img]:p-0.5 ${
-              isAdmin ? "max-[400px]:[&>div]:hidden" : ""
-            }`}
+            className="text-lg max-lg:[&>div]:hidden [&>div]:text-primary-foreground [&>img]:rounded-xl [&>img]:bg-card [&>img]:p-0.5"
           />
         </Link>
         <nav aria-label="Seções" className="hidden items-center gap-6 text-sm font-semibold lg:flex">
@@ -260,10 +263,10 @@ export function SiteHeader({
               <ShieldCheck className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Painel</span>
             </Link>
           )}
-          <Link to="/rastreio" search={{ pedido: "" }} aria-label="Rastrear pedido" className={pill("rastreio")}>
+          <Link to="/rastreio" search={{ pedido: "" }} aria-label="Rastrear pedido" className={`${pill("rastreio")} max-lg:hidden`}>
             <Truck className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Rastrear</span>
           </Link>
-          <Link to="/minha-conta" aria-label="Minha conta" className={pill("conta")}>
+          <Link to="/minha-conta" aria-label="Minha conta" className={`${pill("conta")} max-lg:hidden`}>
             <UserRound className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Conta</span>
           </Link>
           <button

@@ -301,6 +301,16 @@ function Index() {
   }, []);
 
   const heroProduct = onSale[0];
+  // Foto de fundo que não carrega some (o banner fica só azul), em vez de mostrar a imagem quebrada.
+  const hidePhotoSlide = (img: HTMLImageElement) => {
+    const slideEl = img.closest<HTMLElement>(".hero-photo-slide");
+    if (slideEl) slideEl.style.display = "none";
+  };
+  useEffect(() => {
+    document
+      .querySelectorAll<HTMLImageElement>(".hero-photo-slide img")
+      .forEach((img) => img.complete && img.naturalWidth === 0 && hidePhotoSlide(img));
+  }, []);
   const { index: slide, go: goSlide } = useAutoAdvance(SLIDES.length, 6000);
 
 
@@ -424,7 +434,7 @@ function Index() {
         {!activeGroup && (
         <>
         {/* O banner começa no topo da página e continua atrás do cabeçalho transparente. */}
-        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[76px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
+        <section className="relative isolate overflow-hidden rounded-b-[26px] pb-[58px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px]">
           {SLIDES.map((s, i) =>
             s.photo ? (
               <div
@@ -443,6 +453,7 @@ function Index() {
                     loading="lazy"
                     fetchPriority="low"
                     decoding="async"
+                    onError={(e) => hidePhotoSlide(e.currentTarget)}
                     className="size-full object-cover object-center hero-photo-mask md:object-contain md:object-right"
                   />
                 </picture>
@@ -453,7 +464,7 @@ function Index() {
           <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:hidden">
             {searchForm("flex h-[52px]")}
           </div>
-          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-4 px-4 pt-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)_116px] items-center gap-3 px-4 pt-3.5 sm:grid-cols-1 sm:gap-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8">
             <div className="min-w-0">
               <div className="grid" aria-live="off">
                 {SLIDES.map((s, i) => {
@@ -469,11 +480,11 @@ function Index() {
                           {s.eyebrow}
                         </p>
                       )}
-                      <Title className="text-[clamp(26px,8.4vw,32px)] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[44px] lg:text-[54px]">
+                      <Title className="text-[24px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:leading-[1.06] sm:text-[44px] lg:text-[54px]">
                         {s.title}
                       </Title>
                       {s.text && (
-                        <p className="mt-3 max-w-[430px] text-[14.5px] leading-normal opacity-90 sm:mt-4 sm:text-[17px]">
+                        <p className="mt-2 max-w-[430px] text-[13px] leading-normal opacity-90 sm:mt-4 sm:text-[17px]">
                           {s.text}
                         </p>
                       )}
@@ -482,7 +493,7 @@ function Index() {
                 })}
               </div>
               {searchForm("mt-5 hidden h-[52px] max-w-[480px] sm:mt-7 sm:flex sm:h-[58px]")}
-              <div className="mt-4 flex gap-1.5 sm:mt-5">
+              <div className="mt-1.5 flex gap-1.5 sm:mt-5">
                 {SLIDES.map((s, i) => (
                   <button
                     key={s.title}
@@ -500,13 +511,13 @@ function Index() {
               </div>
             </div>
             <div
-              className={`relative mx-auto grid h-[190px] w-full place-items-center transition-opacity duration-700 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0"}`}
+              className={`relative mx-auto grid h-[116px] w-full place-items-center transition-opacity duration-700 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0 max-sm:opacity-100"}`}
             >
               <span
                 aria-hidden
-                className="absolute h-[190px] w-[190px] rounded-full bg-primary-foreground/15 sm:h-[280px] sm:w-[280px] md:h-[320px] md:w-[320px]"
+                className="absolute h-[116px] w-[116px] rounded-full bg-primary-foreground/15 sm:h-[280px] sm:w-[280px] md:h-[320px] md:w-[320px]"
               />
-              <span className="relative grid h-[168px] w-[168px] place-items-center rounded-[26px] bg-card p-3 shadow-[var(--shadow-float)] sm:h-[250px] sm:w-[250px] sm:rounded-[30px] sm:p-4 md:h-[290px] md:w-[290px]">
+              <span className="relative grid h-[104px] w-[104px] place-items-center overflow-hidden rounded-[20px] bg-card p-2 shadow-[var(--shadow-float)] sm:h-[250px] sm:w-[250px] sm:rounded-[30px] sm:p-4 md:h-[290px] md:w-[290px]">
                 {heroProduct ? (
                   <img
                     src={heroProduct.image}
@@ -516,7 +527,7 @@ function Index() {
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="h-full w-full object-contain"
+                    className="h-full min-h-0 w-full object-contain"
                   />
                 ) : (
                   <span className="h-full w-full animate-pulse rounded-[18px] bg-muted" />
