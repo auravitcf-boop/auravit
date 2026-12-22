@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
+import type { LucideIcon } from "lucide-react";
 import { TRUST_POINTS } from "@/components/brand/Logo";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 
+export type TrustPoint = { icon: LucideIcon; title: string; text: string };
+
 /** Garantias em pílulas separadas; no celular aparece uma por vez, em carrossel. */
-export function TrustPills() {
-  const { index, go, stop, setIndex } = useAutoAdvance(TRUST_POINTS.length, 3500);
+export function TrustPills({ points = TRUST_POINTS }: { points?: readonly TrustPoint[] }) {
+  const { index, go, stop, setIndex } = useAutoAdvance(points.length, 3500);
   const listRef = useRef<HTMLUListElement>(null);
   // Só o arrasto do dedo atualiza o índice; a rolagem feita pelo código não.
   const dragging = useRef(false);
@@ -23,8 +26,8 @@ export function TrustPills() {
   const syncFromScroll = () => {
     const list = listRef.current;
     if (!dragging.current || !list || list.scrollWidth <= list.clientWidth) return;
-    const step = list.scrollWidth / TRUST_POINTS.length;
-    setIndex(Math.min(TRUST_POINTS.length - 1, Math.round(list.scrollLeft / step)));
+    const step = list.scrollWidth / points.length;
+    setIndex(Math.min(points.length - 1, Math.round(list.scrollLeft / step)));
   };
 
   return (
@@ -36,7 +39,7 @@ export function TrustPills() {
         onScroll={syncFromScroll}
         className="flex snap-x snap-mandatory overflow-x-auto pb-3 pt-1 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
       >
-        {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
+        {points.map(({ icon: Icon, title, text }) => (
           <li key={title} className="w-full shrink-0 snap-center px-4 sm:w-auto sm:px-0">
             <div className="flex h-full items-center gap-3 rounded-full border border-primary/20 bg-card py-2.5 pl-2.5 pr-5 shadow-[var(--shadow-soft)]">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
@@ -51,7 +54,7 @@ export function TrustPills() {
         ))}
       </ul>
       <div className="flex justify-center gap-1.5 sm:hidden">
-        {TRUST_POINTS.map(({ title }, i) => (
+        {points.map(({ title }, i) => (
           <button
             key={title}
             type="button"

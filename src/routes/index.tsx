@@ -16,14 +16,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HELP_LINK, SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
 import { HowItWorks } from "@/components/catalog/HowItWorks";
 import { TrustPills } from "@/components/catalog/TrustPills";
+import { CategoryHero, SeeAlso, SubcategoryChips, categoryPoints } from "@/components/catalog/CategoryPage";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { brl, previewImageMeta } from "@/utils/format";
-import { useEffect, useRef, useState, useMemo, lazy, Suspense } from "react";
+import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
-  Check,
   ChevronDown,
-  ChevronRight,
   MessageCircle,
   Package,
   Search,
@@ -31,7 +30,6 @@ import {
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useAppSettings, useBestSellerIds, useCatalogCategories, useProducts } from "@/hooks/useDb";
-import { CategoryIcon } from "@/components/catalog/category-icons";
 import {
   buildCategoryTree,
   joinCategoryPath,
@@ -334,8 +332,26 @@ function Index() {
   const subcats = rootNode?.children ?? [];
   const activeSub = subcats.find((n) => n.name.toLowerCase() === activePath[1]?.toLowerCase())?.name;
   const otherCats = drawerTree.filter((n) => n !== rootNode);
+  // Cabeçalho da categoria: o texto cita as subcategorias (até 3) e a foto é de um produto dela, de preferência em oferta.
+  const categoryItems = activeGroup ? onSale.filter((p) => pathStartsWith(pathOf(p), activePath)) : [];
+  const categoryPhoto = categoryItems.find((p) => p.image && onPromo(p)) ?? categoryItems.find((p) => p.image);
+  const subNames = subcats.map((n) => n.name);
+  const categoryText =
+    subNames.length > 0 && subNames.length <= 3
+      ? `${new Intl.ListFormat("pt-BR").format(subNames)}. Originais e lacrados de fábrica.`
+      : "Produtos originais e lacrados de fábrica.";
+  // Categoria aberta sem filtro: uma fileira por subcategoria, como na página inicial. Com uma só, vai direto para a grade.
+  const subRows = (() => {
+    if (isLoading || activePath.length !== 1 || plain(q).trim() || sort || subcats.length < 2) return [];
+    const inSub = (p: Product) => subNames.some((n) => pathStartsWith(pathOf(p), [activeGroup, n]));
+    return [
+      ...subNames.map((name) => ({ name, items: shown.filter((p) => pathStartsWith(pathOf(p), [activeGroup, name])) })),
+      { name: "", items: shown.filter((p) => !inSub(p)) },
+    ].filter((r) => r.items.length > 0);
+  })();
   const pickSub = (name?: string) => setGroup(joinCategoryPath(name ? [activeGroup, name] : [activeGroup]));
   const openCategory = (cat: string) => {
+    setQ("");
     navigate({ to: ".", search: (prev) => {
       const { cat: _cat, ...rest } = prev;
       return cat ? { ...rest, cat } : rest;
@@ -414,7 +430,7 @@ function Index() {
     </div>
   );
 
-  const searchForm = (className: string) => (
+  const searchForm = (className: string, label = "Buscar produto") => (
     <form
       role="search"
       onSubmit={(e) => {
@@ -428,8 +444,8 @@ function Index() {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Buscar produto"
-        aria-label="Buscar produto"
+        placeholder={label}
+        aria-label={label}
         className="min-w-0 flex-1 appearance-none bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
       <button
@@ -443,7 +459,7 @@ function Index() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent={!activeGroup} activeCategory={activeGroup || undefined} />
+      <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent activeCategory={activeGroup || undefined} />
 
       <main className="flex-1">
         {!activeGroup && (
@@ -565,92 +581,52 @@ function Index() {
         <TrustPills />
         </>
         )}
+        {activeGroup && (
+          <>
+            <CategoryHero
+              title={activeGroup}
+              text={categoryText}
+              product={categoryPhoto}
+              onHome={() => openCategory("")}
+              mobileSearch={searchForm("mt-4 flex h-[52px] sm:hidden")}
+              desktopSearch={searchForm("mt-6 hidden h-[58px] max-w-[480px] sm:flex", `Buscar em ${activeGroup}`)}
+            />
+            <TrustPills key={activeGroup} points={categoryPoints(categoryItems.some(hasAmpouleVariant))} />
+          </>
+        )}
 
         {/* Catálogo: na página inicial, uma linha em carrossel por categoria; com categoria escolhida, a página dela. */}
-        <section id="catalogo" className={`scroll-mt-2 overflow-x-clip ${activeGroup ? "pt-5 sm:pt-6" : "pt-3 sm:pt-4"}`}>
+        <section id="catalogo" className="scroll-mt-2 overflow-x-clip pt-3 sm:pt-4">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             {activeGroup ? (
               <>
-                <nav aria-label="Você está em" className="flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
-                  <button type="button" onClick={() => openCategory("")} className="transition hover:text-primary">
-                    Início
-                  </button>
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                  <span className="text-foreground">{activeGroup}</span>
-                </nav>
-                <h1 className="mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.025em] text-foreground sm:text-[30px]">
-                  {activeGroup}
-                </h1>
-                <div className="mt-4 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-[26px]">
-                  {/* Computador: coluna com as subcategorias e as outras categorias. */}
-                  <aside className="sticky top-6 hidden rounded-[20px] border border-border bg-card p-[18px] lg:block">
-                    {subcats.length > 0 && (
-                      <>
-                        <p className="mb-2 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
-                          Subcategorias
-                        </p>
-                        {[undefined, ...subcats.map((n) => n.name)].map((name) => {
-                          const on = name === activeSub;
-                          return (
-                            <button
-                              key={name ?? ""}
-                              type="button"
-                              onClick={() => pickSub(name)}
-                              aria-pressed={on}
-                              className={`flex w-full items-center gap-2.5 rounded-[10px] px-2 py-[9px] text-left text-[14px] font-bold text-foreground transition ${
-                                on ? "bg-primary-soft" : "hover:bg-secondary"
-                              }`}
-                            >
-                              <span
-                                aria-hidden
-                                className={`h-[18px] w-[18px] shrink-0 rounded-full ${on ? "border-[5px] border-primary" : "border-2 border-[#c9d3de]"}`}
-                              />
-                              {name ?? "Todos"}
-                            </button>
-                          );
-                        })}
-                      </>
+                {subRows.length > 0 ? (
+                  subRows.map((r, i) => (
+                    <CategoryCarousel
+                      key={r.name}
+                      title={r.name || "Mais produtos"}
+                      products={r.items}
+                      onSeeAll={r.name ? () => openCategory(joinCategoryPath([activeGroup, r.name])) : undefined}
+                      priority={i === 0}
+                    />
+                  ))
+                ) : (
+                  <>
+                    {plain(q).trim() && (
+                      <h2 className="mt-4 text-[19px] font-extrabold tracking-tight text-foreground sm:text-[22px]">
+                        Resultados para “{q.trim()}”
+                      </h2>
                     )}
-                    {otherCats.length > 0 && (
-                      <>
-                        <p
-                          className={`mb-2 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground ${subcats.length ? "mt-[22px]" : ""}`}
-                        >
-                          Outras categorias
-                        </p>
-                        {otherCats.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            onClick={() => openCategory(n.name)}
-                            className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-[9px] text-left text-[14px] font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-                          >
-                            <CategoryIcon name={n.icon} className="h-[18px] w-[18px] shrink-0" />
-                            {n.name}
-                          </button>
-                        ))}
-                      </>
-                    )}
-                  </aside>
-                  <div className="min-w-0">
-                    <div className="mb-4 flex items-center gap-2">
-                      {/* Celular: caixa com o nome da subcategoria; tocando, abre a lista embaixo. */}
+                    <div className="mb-3 mt-4 flex flex-wrap items-center gap-2 sm:mb-4 sm:mt-6 sm:flex-nowrap">
                       {subcats.length > 0 && (
-                        <SubcategoryPicker
-                          options={subcats.map((n) => n.name)}
-                          value={activeSub}
-                          onPick={pickSub}
-                          className="min-w-0 flex-1 lg:hidden"
-                        />
-                      )}
-                      {activeSub && (
-                        <span className="hidden text-[13.5px] font-bold text-muted-foreground lg:block">{activeSub}</span>
+                        <SubcategoryChips options={subcats.map((n) => n.name)} value={activeSub} onPick={pickSub} />
                       )}
                       <div className="ml-auto shrink-0">{sortSelect}</div>
                     </div>
-                    {productGrid("grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px]")}
-                  </div>
-                </div>
+                    {productGrid("grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4")}
+                  </>
+                )}
+                <SeeAlso names={otherCats.map((n) => n.name)} onPick={openCategory} />
               </>
             ) : showRows ? (
               rows.map((r, i) => (
@@ -769,71 +745,6 @@ function Index() {
         <Suspense fallback={null}>
           <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </Suspense>
-      )}
-    </div>
-  );
-}
-
-/** Celular: caixa com o nome da subcategoria escolhida; tocando, abre a lista logo embaixo. */
-function SubcategoryPicker({
-  options,
-  value,
-  onPick,
-  className = "",
-}: {
-  options: string[];
-  value?: string;
-  onPick: (name?: string) => void;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [open]);
-  return (
-    <div ref={box} className={`relative ${className}`}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`Subcategoria: ${value ?? "Todos"}`}
-        className="flex h-11 w-full items-center justify-between gap-2 rounded-[14px] border border-[#d9e3ee] bg-card pl-4 pr-3.5 text-[15px] font-extrabold text-foreground"
-      >
-        <span className="truncate">{value ?? "Todos"}</span>
-        <ChevronDown className={`h-[18px] w-[18px] shrink-0 text-primary transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
-      </button>
-      {open && (
-        <div
-          role="listbox"
-          className="absolute left-0 top-[calc(100%+6px)] z-30 w-[calc(100vw-32px)] max-w-[420px] rounded-2xl bg-card p-1.5 shadow-[0_18px_40px_-14px_rgba(15,39,64,.35)] animate-in fade-in slide-in-from-top-1 duration-150"
-        >
-          {[undefined, ...options].map((name) => {
-            const on = name === value;
-            return (
-              <button
-                key={name ?? ""}
-                type="button"
-                role="option"
-                aria-selected={on}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(name);
-                }}
-                className={`flex w-full items-center justify-between rounded-[11px] px-3 py-3 text-left text-[15px] font-bold ${
-                  on ? "bg-primary-soft text-primary" : "text-foreground"
-                }`}
-              >
-                {name ?? "Todos"}
-                {on && <Check className="h-[18px] w-[18px]" aria-hidden />}
-              </button>
-            );
-          })}
-        </div>
       )}
     </div>
   );
