@@ -48,7 +48,6 @@ import { useCart, useCartCount } from "@/hooks/useCart";
 
 // Fotos dos banners servidas pelo próprio site (o endereço /__l5e/ do Lovable dá 404 no auravit.site).
 const deliveryPhoto = { url: "/banners/banner-entrega.webp" };
-const deliveryMap = { url: "/banners/banner-entrega-mapa.svg", mobileUrl: "/banners/banner-entrega-mapa-mobile.svg" };
 const perfumesPhoto = { url: "/banners/banner-perfumes-contraste.webp" };
 
 export const Route = createFileRoute("/")({
@@ -105,7 +104,7 @@ const SORTS = [
   ["mais-vendidos", "Mais vendidos"],
 ] as const;
 
-/** Banners do topo: o primeiro mostra o produto em destaque; o de entrega, a cena 3D sobre o mapa; o último, uma foto de fundo. */
+/** Banners do topo: o primeiro mostra o produto em destaque; o de entrega, a cena 3D; o último, uma foto de fundo. */
 const SLIDES = [
   {
     eyebrow: "",
@@ -483,10 +482,6 @@ function Index() {
                 aria-hidden
                 className={`absolute inset-0 -z-10 transition-opacity duration-700 hero-delivery ${i === slide ? "opacity-100" : "opacity-0"}`}
               >
-                <picture>
-                  <source media="(max-width: 767px)" srcSet={deliveryMap.mobileUrl} />
-                  <img src={deliveryMap.url} alt="" loading="lazy" fetchPriority="low" decoding="async" className="absolute inset-0 size-full object-cover object-right" />
-                </picture>
                 <img
                   src={s.photo}
                   alt=""

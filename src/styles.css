@@ -549,7 +549,10 @@
   --hero-perfumes-glow: #bc8244;
   --hero-perfumes-depth: #422818;
   --hero-perfumes-gradient: linear-gradient(160deg, var(--hero-perfumes-glow) 0%, var(--hero-tone-perfumes) 52%, var(--hero-perfumes-depth) 100%);
-  --hero-delivery-gradient: linear-gradient(115deg, #053f30 0%, #0a5f45 60%, #0d7353 100%);
+  /* Mesma receita do --hero-gradient, em verde, para os banners parecerem da mesma família. */
+  --hero-delivery-gradient:
+    radial-gradient(55% 70% at 88% 78%, rgba(52, 178, 116, 0.8), transparent 70%),
+    linear-gradient(180deg, #07523a 0%, #0c7a55 100%);
   --primary-soft: #e8f2fb;
   --hero-gradient:
     radial-gradient(55% 70% at 88% 78%, rgba(47, 149, 232, 0.85), transparent 70%),
@@ -608,7 +611,7 @@
     background: var(--hero-tone, var(--hero-top));
   }
 }
-/* Entrega: verde da própria cena 3D, com o mapa em linhas finas por trás do celular e do furgão. */
+/* Entrega: verde da própria cena 3D. */
 @utility hero-delivery {
   background: var(--hero-delivery-gradient);
 }
