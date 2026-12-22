@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   Download,
   LayoutGrid,
   List,
@@ -44,7 +46,7 @@ const FORMATOS = [
   { altura: 1080, nome: "Quadrado", icon: Square },
   { altura: 1920, nome: "Story", icon: Smartphone },
 ];
-const MAX_CATALOGO = 12;
+const MAX_REVISTA = 12;
 
 const brl = (v: number) =>
   v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -101,6 +103,9 @@ const botao = "grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-
 export function ArtsTab() {
   const { data: products = [], isLoading } = useProducts();
   const { data: categorias = [] } = useCatalogCategories();
+  const [revista, setRevista] = useState(false);
+  /** Categoria ou subcategoria escolhida; vazio = todas. */
+  const [categoria, setCategoria] = useState("");
   const [marcados, setMarcados] = useState<string[]>([]);
   const [estilo, setEstilo] = useState<EstiloArte>(1);
   const [altura, setAltura] = useState(1350);
@@ -112,14 +117,47 @@ export function ArtsTab() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const faixa = useRef<HTMLDivElement>(null);
 
-  const lista = useMemo(() => products.filter((p) => p.publicVisible && p.image), [products]);
+  const visiveis = useMemo(() => products.filter((p) => p.publicVisible && p.image), [products]);
+
+  /** Caminho de cada categoria ("Emagrecimento » Tirzepatida") e os produtos dela, contando as subcategorias. */
+  const arvore = useMemo(() => {
+    const porId = new Map(categorias.map((c) => [c.id, c]));
+    const acima = (id?: string | null) => {
+      const ids: string[] = [];
+      for (let c = porId.get(id ?? ""); c && !ids.includes(c.id); c = porId.get(c.parentId ?? ""))
+        ids.unshift(c.id);
+      return ids;
+    };
+    const produtos = new Map<string, Product[]>();
+    for (const p of visiveis)
+      for (const id of acima(p.categoryId)) produtos.set(id, [...(produtos.get(id) ?? []), p]);
+    const itens: { id: string; nome: string; caminho: string }[] = [];
+    const descer = (pai: string | null) => {
+      for (const c of categorias.filter((x) => (x.parentId ?? null) === pai)) {
+        if (!produtos.has(c.id)) continue;
+        const caminho = acima(c.id).map((id) => porId.get(id)!.name);
+        itens.push({ id: c.id, nome: c.name, caminho: caminho.join(" » ") });
+        descer(c.id);
+      }
+    };
+    descer(null);
+    return { itens, produtos };
+  }, [categorias, visiveis]);
+
+  /** Todos os produtos, com os da categoria escolhida na frente: dá para misturar categorias. */
+  const daVez = useMemo(
+    () => arvore.produtos.get(categoria) ?? visiveis,
+    [arvore, categoria, visiveis],
+  );
+  const lista = useMemo(
+    () => [...daVez, ...visiveis.filter((p) => !daVez.includes(p))],
+    [daVez, visiveis],
+  );
   const sel = useMemo(() => {
-    const achados = marcados
-      .map((id) => lista.find((p) => p.id === id))
-      .filter((p): p is Product => !!p);
-    return achados.length ? achados : lista.slice(0, 1);
-  }, [marcados, lista]);
-  const catalogo = sel.length > 1;
+    const achados = lista.filter((p) => marcados.includes(p.id));
+    if (revista) return achados.length ? achados : daVez.slice(0, MAX_REVISTA);
+    return (achados.length ? achados : lista).slice(0, 1);
+  }, [marcados, lista, daVez, revista]);
 
   const opcoes = useMemo<OpcoesArte | null>(() => {
     if (!sel.length) return null;
@@ -127,9 +165,14 @@ export function ArtsTab() {
       categorias.find((c) => c.id === p.categoryId)?.name || p.category;
     const produtos = sel.map((p) => paraArte(p, nomeCat(p)));
     const unico = (l: string[]) => (new Set(l).size === 1 ? l[0] : "");
+    const daCategoria =
+      !!categoria && sel.every((p) => arvore.produtos.get(categoria)?.includes(p));
     const titulo =
-      unico(sel.map(nomeCat)) || unico(sel.map((p) => p.category)) || "Destaques da loja";
-    if (produtos.length === 1) {
+      (daCategoria && arvore.itens.find((c) => c.id === categoria)?.nome) ||
+      unico(sel.map(nomeCat)) ||
+      unico(sel.map((p) => p.category)) ||
+      "Destaques da loja";
+    if (!revista) {
       const p = produtos[0];
       if (texto.nome?.trim()) p.nome = texto.nome.trim();
       const v = texto.preco != null ? lerPreco(texto.preco) : 0;
@@ -140,14 +183,15 @@ export function ArtsTab() {
       }
     }
     return {
+      revista,
       estilo,
       altura,
       layout,
       produtos,
-      titulo: (produtos.length > 1 && texto.nome?.trim()) || titulo,
+      titulo: (revista && texto.nome?.trim()) || titulo,
       sub: unico(produtos.map((p) => p.tag)),
     };
-  }, [sel, categorias, estilo, altura, layout, texto]);
+  }, [sel, revista, categoria, arvore, categorias, estilo, altura, layout, texto]);
 
   useEffect(() => {
     if (!opcoes) return;
@@ -174,7 +218,21 @@ export function ArtsTab() {
     };
   }, [opcoes]);
 
-  // A roda do mouse anda pela faixa de produtos.
+  // Setas da faixa: aparecem só quando há mais produtos daquele lado.
+  const [setas, setSetas] = useState({ antes: false, depois: false });
+  const medir = () => {
+    const el = faixa.current;
+    if (!el) return;
+    const antes = el.scrollLeft > 4;
+    const depois = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setSetas((v) => (v.antes === antes && v.depois === depois ? v : { antes, depois }));
+  };
+  const andar = (lado: 1 | -1) => {
+    const el = faixa.current;
+    el?.scrollBy({ left: lado * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
+  // A roda do mouse também anda pela faixa de produtos.
   const temLista = lista.length > 0;
   useEffect(() => {
     const el = faixa.current;
@@ -185,17 +243,24 @@ export function ArtsTab() {
       el.scrollLeft += e.deltaY;
     };
     el.addEventListener("wheel", roda, { passive: false });
-    return () => el.removeEventListener("wheel", roda);
+    const tamanho = new ResizeObserver(medir);
+    tamanho.observe(el);
+    return () => {
+      el.removeEventListener("wheel", roda);
+      tamanho.disconnect();
+    };
   }, [temLista]);
 
+  /** Na revista, tocar na foto põe ou tira o produto; fora dela, troca o produto da arte. */
   const marcar = (id: string) => {
     const ids = sel.map((p) => p.id);
-    if (ids.includes(id)) {
+    if (!revista) setMarcados([id]);
+    else if (ids.includes(id)) {
       if (ids.length === 1) return;
       setMarcados(ids.filter((v) => v !== id));
     } else {
-      if (ids.length >= MAX_CATALOGO) {
-        toast.info(`O catálogo aceita até ${MAX_CATALOGO} produtos.`);
+      if (ids.length >= MAX_REVISTA) {
+        toast.info(`A revista aceita até ${MAX_REVISTA} produtos.`);
         return;
       }
       setMarcados([...ids, id]);
@@ -203,9 +268,29 @@ export function ArtsTab() {
     setTexto({});
   };
 
+  /** A revista abre com a categoria do produto que estava na tela. */
+  const trocarModo = (paraRevista: boolean) => {
+    if (paraRevista === revista) return;
+    const atual = sel[0];
+    if (paraRevista) {
+      if (!categoria && atual?.categoryId && arvore.produtos.has(atual.categoryId))
+        setCategoria(atual.categoryId);
+      setMarcados([]);
+    } else setMarcados(atual ? [atual.id] : []);
+    setRevista(paraRevista);
+    setTexto({});
+  };
+
+  const trocarCategoria = (id: string) => {
+    setCategoria(id);
+    setMarcados([]);
+    setTexto({});
+    if (faixa.current) faixa.current.scrollLeft = 0;
+  };
+
   const baixar = () => {
     if (!opcoes || !canvas.current) return;
-    const nome = `auravit-${arquivo(catalogo ? `catalogo ${opcoes.titulo}` : opcoes.produtos[0].nome)}.png`;
+    const nome = `auravit-${arquivo(revista ? `revista ${opcoes.titulo}` : opcoes.produtos[0].nome)}.png`;
     canvas.current.toBlob((blob) => {
       if (!blob) {
         toast.error("Não foi possível salvar a imagem. Tente de novo.");
@@ -245,7 +330,7 @@ export function ArtsTab() {
           width={1080}
           height={altura}
           role="img"
-          aria-label={catalogo ? `Catálogo ${opcoes.titulo}` : `Arte de ${unicoProduto.nome}`}
+          aria-label={revista ? `Revista ${opcoes.titulo}` : `Arte de ${unicoProduto.nome}`}
           className={cn(
             "absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full rounded-2xl transition-opacity",
             erro ? "opacity-0" : desenhando && "opacity-70",
@@ -262,47 +347,120 @@ export function ArtsTab() {
       </div>
 
       <div className="grid w-full min-w-0 max-w-[720px] shrink-0 grid-cols-1 gap-1.5 rounded-[20px] border border-border bg-card p-2">
-        <div
-          ref={faixa}
-          role="group"
-          aria-label="Produtos"
-          className="flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {lista.map((p) => {
-            const ativo = sel.includes(p);
-            return (
+        <div className="flex min-w-0 flex-col gap-1.5 px-1 sm:flex-row sm:gap-2">
+          <div
+            role="group"
+            aria-label="O que criar"
+            className="flex shrink-0 rounded-xl bg-background"
+          >
+            {[false, true].map((r) => (
               <button
-                key={p.id}
+                key={String(r)}
                 type="button"
-                onClick={() => marcar(p.id)}
-                aria-pressed={ativo}
-                aria-label={p.name}
-                title={p.name}
+                onClick={() => trocarModo(r)}
+                aria-pressed={revista === r}
                 className={cn(
-                  "h-14 w-14 shrink-0 rounded-[14px] border-2 p-0.5 transition-opacity",
-                  ativo ? "border-primary" : "border-transparent opacity-55 hover:opacity-100",
+                  "h-11 flex-1 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-colors sm:flex-none",
+                  revista === r
+                    ? "bg-accent text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <img
-                  src={p.image}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full rounded-[10px] bg-white object-contain"
-                />
+                {r ? "Revista" : "Um produto"}
               </button>
-            );
-          })}
+            ))}
+          </div>
+          {arvore.itens.length > 0 && (
+            <select
+              aria-label="Categoria e subcategoria"
+              value={categoria}
+              onChange={(e) => trocarCategoria(e.target.value)}
+              className={cn(
+                campo,
+                "w-full shrink-0 cursor-pointer text-ellipsis sm:w-auto sm:flex-1 sm:shrink",
+              )}
+            >
+              <option value="" className="bg-card">
+                Todas as categorias
+              </option>
+              {arvore.itens.map((c) => (
+                <option key={c.id} value={c.id} className="bg-card">
+                  {c.caminho}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        <div className="relative min-w-0">
+          <div
+            ref={faixa}
+            onScroll={medir}
+            role="group"
+            aria-label="Produtos"
+            className="flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {lista.map((p) => {
+              const ativo = sel.includes(p);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => marcar(p.id)}
+                  aria-pressed={ativo}
+                  aria-label={p.name}
+                  title={p.name}
+                  className={cn(
+                    "h-14 w-14 shrink-0 rounded-[14px] border-2 p-0.5 transition-opacity",
+                    ativo ? "border-primary" : "border-transparent opacity-55 hover:opacity-100",
+                  )}
+                >
+                  <img
+                    src={p.image}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full rounded-[10px] bg-white object-contain"
+                  />
+                </button>
+              );
+            })}
+          </div>
+          {([-1, 1] as const).map(
+            (lado) =>
+              (lado < 0 ? setas.antes : setas.depois) && (
+                <button
+                  key={lado}
+                  type="button"
+                  onClick={() => andar(lado)}
+                  aria-label={lado < 0 ? "Produtos anteriores" : "Mais produtos"}
+                  className={cn(
+                    "absolute inset-y-0 flex w-14 items-center from-card via-card/90 to-transparent text-foreground",
+                    lado < 0
+                      ? "left-0 justify-start bg-gradient-to-r"
+                      : "right-0 justify-end bg-gradient-to-l",
+                  )}
+                >
+                  <span className="grid h-9 w-9 place-items-center rounded-full border border-border bg-accent">
+                    {lado < 0 ? (
+                      <ChevronLeft className="h-5 w-5" />
+                    ) : (
+                      <ChevronRight className="h-5 w-5" />
+                    )}
+                  </span>
+                </button>
+              ),
+          )}
         </div>
 
         {editando && (
           <div className="flex gap-2 px-1">
             <input
-              aria-label={catalogo ? "Título do catálogo" : "Nome na arte"}
+              aria-label={revista ? "Título da revista" : "Nome na arte"}
               className={cn(campo, "flex-1")}
-              value={texto.nome ?? (catalogo ? opcoes.titulo : unicoProduto.nome)}
+              value={texto.nome ?? (revista ? opcoes.titulo : unicoProduto.nome)}
               onChange={(e) => setTexto((t) => ({ ...t, nome: e.target.value }))}
             />
-            {!catalogo && (
+            {!revista && (
               <input
                 aria-label="Preço no Pix"
                 inputMode="decimal"
@@ -351,7 +509,7 @@ export function ArtsTab() {
             ))}
           </div>
           <div className="flex w-full gap-1 px-1 sm:w-auto sm:px-0">
-            {catalogo && (
+            {revista && (
               <button
                 type="button"
                 onClick={() => setLayout(layout === "grade" ? "lista" : "grade")}
@@ -370,8 +528,8 @@ export function ArtsTab() {
               type="button"
               onClick={() => setEditando(!editando)}
               aria-pressed={editando}
-              aria-label={catalogo ? "Editar título" : "Editar nome e preço"}
-              title={catalogo ? "Editar título" : "Editar nome e preço"}
+              aria-label={revista ? "Editar título" : "Editar nome e preço"}
+              title={revista ? "Editar título" : "Editar nome e preço"}
               className={cn(
                 botao,
                 editando

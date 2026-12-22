@@ -21,7 +21,8 @@ export type EstiloArte = 1 | 2 | 5;
 export type OpcoesArte = {
   estilo: EstiloArte;
   altura: number;
-  /** Um produto faz a arte dele; dois ou mais fazem o catálogo. */
+  /** Revista: vários produtos na mesma imagem. Senão, só o primeiro. */
+  revista: boolean;
   produtos: ProdutoArte[];
   layout: "grade" | "lista";
   titulo: string;
@@ -433,7 +434,7 @@ async function catalogo(s: EstiloArte, L: ProdutoArte[], H: number, o: OpcoesArt
   y += 36;
   const bot = H - 88,
     g = 24,
-    cols = lista ? (n > 7 ? 2 : 1) : n <= 2 ? 1 : n <= (H < 1200 ? 4 : 8) ? 2 : 3,
+    cols = lista ? (n > 7 ? 2 : 1) : n <= 2 ? 1 : n <= (H < 1200 ? 4 : H < 1700 ? 6 : 8) ? 2 : 3,
     rows = Math.ceil(n / cols),
     cw = (W - 112 - g * (cols - 1)) / cols,
     chh = Math.min((bot - y - g * (rows - 1)) / rows, lista ? 250 : n <= 2 ? 520 : 620),
@@ -602,7 +603,7 @@ export async function desenharArte(alvo: HTMLCanvasElement, o: OpcoesArte) {
       b.width = W;
       b.height = o.altura;
       c = b.getContext("2d")!;
-      if (o.produtos.length > 1) await catalogo(o.estilo, o.produtos, o.altura, o);
+      if (o.revista) await catalogo(o.estilo, o.produtos, o.altura, o);
       else await UM[o.estilo](o.produtos[0], o.altura);
       alvo.width = W;
       alvo.height = o.altura;
