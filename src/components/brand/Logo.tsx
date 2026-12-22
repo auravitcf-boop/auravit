@@ -23,7 +23,7 @@ const ROUTE = "M9 73 C36 84 66 74 80 46";
 
 /**
  * Símbolo da Auravit (o "A" com a rota que chega), sem fundo. Um só azul (#0870C9) e um só verde (#43A83F);
- * nas faixas azuis (`onBlue`) e no tema escuro o azul vira branco e o verde continua o mesmo.
+ * nas faixas coloridas (`onBlue`) fica todo branco; no tema escuro só o azul vira branco.
  */
 export function LogoMark({ size = 40, onBlue = false, className = "" }: { size?: number; onBlue?: boolean; className?: string }) {
   const mask = useId();
@@ -43,7 +43,7 @@ export function LogoMark({ size = 40, onBlue = false, className = "" }: { size?:
         strokeLinejoin="round"
         mask={`url(#${mask})`}
       />
-      <g className="text-[#43A83F]" stroke="currentColor">
+      <g className={onBlue ? "text-white" : "text-[#43A83F]"} stroke="currentColor">
         <path d={ROUTE} strokeWidth="8.5" strokeLinecap="round" />
         <path d="M70 45 L88 29 L92 52Z" fill="currentColor" strokeWidth="3" strokeLinejoin="round" />
       </g>
@@ -51,12 +51,12 @@ export function LogoMark({ size = 40, onBlue = false, className = "" }: { size?:
   );
 }
 
-/** Nome da loja nos mesmos tons do símbolo: "Aura" em azul (branco nas faixas azuis) e "vit" em verde. */
+/** Nome da loja nos mesmos tons do símbolo: "Aura" em azul e "vit" em verde; todo branco nas faixas coloridas. */
 export function LogoName({ onBlue = false }: { onBlue?: boolean }) {
   return (
     <>
       <span className={onBlue ? "text-white" : "text-[#0870C9] dark:text-white"}>Aura</span>
-      <span className="text-[#43A83F]">vit</span>
+      <span className={onBlue ? "text-white" : "text-[#43A83F]"}>vit</span>
     </>
   );
 }
