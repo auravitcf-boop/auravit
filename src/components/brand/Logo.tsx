@@ -297,15 +297,15 @@ export const TRUST_POINTS = [
 export const HELP_LINK = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Olá! Vim pelo site e gostaria de atendimento.")}`;
 
 /** Botão flutuante de atendimento no WhatsApp, sempre visível nas páginas da loja. */
-export function WhatsAppHelp({ raised = false }: { raised?: boolean }) {
+export function WhatsAppHelp({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
   return (
     <a
       href={HELP_LINK}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com a Auravit no WhatsApp"
-      className={`fixed right-4 z-30 grid h-[52px] w-[52px] place-items-center rounded-full bg-success text-primary-foreground shadow-[var(--shadow-float)] transition hover:scale-105 sm:bottom-6 sm:right-6 ${
-        raised ? "bottom-[88px]" : "bottom-4"
+      className={`fixed bottom-4 right-4 z-30 h-[52px] w-[52px] place-items-center rounded-full bg-success text-primary-foreground shadow-[var(--shadow-float)] transition hover:scale-105 sm:bottom-6 sm:right-6 ${
+        hideOnMobile ? "hidden sm:grid" : "grid"
       }`}
     >
       <MessageCircle className="h-6 w-6" />
@@ -323,7 +323,7 @@ export function SiteFooter() {
         <div>
           <Logo size={34} tagline={false} className="text-lg" />
           <p className="mt-3 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
-            Produtos originais e lacrados, pagamento seguro e entrega com rastreio.
+            Sua loja de importados do Paraguai.
           </p>
         </div>
         <div>
@@ -359,7 +359,7 @@ export function SiteFooter() {
           >
             <MessageCircle className="h-[18px] w-[18px]" /> Falar no WhatsApp
           </a>
-          <p className="mt-3 text-sm text-muted-foreground">Pix com QR Code ou copia e cola.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Tire suas dúvidas antes de comprar.</p>
         </div>
       </div>
       <div className="border-t border-border">

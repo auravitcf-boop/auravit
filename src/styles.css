@@ -780,15 +780,3 @@
   }
 }
 
-/* "Como funciona": barrinha que enche enquanto o passo está em destaque */
-@keyframes how-progress {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-.how-progress {
-  animation: how-progress 4s linear both;
-}

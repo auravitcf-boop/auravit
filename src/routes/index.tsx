@@ -110,7 +110,7 @@ const SLIDES = [
   {
     eyebrow: "",
     title: "Tudo o que você procura, em poucos cliques.",
-    text: "Produtos lacrados, Pix seguro e entrega com rastreio — com atendimento próprio do começo ao fim.",
+    text: "Busque pelo nome ou escolha uma categoria.",
     photo: "",
     mobilePhoto: "",
     tone: "",
@@ -118,7 +118,7 @@ const SLIDES = [
   },
   {
     eyebrow: "Do Paraguai à sua porta",
-    title: "Produtos originais, preços justos e sem fronteiras.",
+    title: "Preços justos, com atendimento de verdade.",
     text: "",
     photo: boxesPhoto.url,
     mobilePhoto: boxesMobilePhoto.url,
@@ -127,8 +127,8 @@ const SLIDES = [
   },
   {
     eyebrow: "",
-    title: "Importação sem fronteiras.",
-    text: "Do Paraguai direto para você.",
+    title: "Perfumes árabes para todos os estilos.",
+    text: "Veja as fragrâncias disponíveis.",
     photo: perfumesPhoto.url,
     mobilePhoto: perfumesPhoto.url,
     tone: "var(--hero-tone-perfumes)",
@@ -457,7 +457,7 @@ function Index() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className={`flex min-h-screen flex-col bg-background ${cartCount > 0 ? "max-sm:pb-[calc(62px+env(safe-area-inset-bottom))]" : ""}`}>
       <SiteHeader cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} current="loja" hideSearch transparent activeCategory={activeGroup || undefined} />
 
       <main className="flex-1">
@@ -727,17 +727,31 @@ function Index() {
       <SiteFooter />
 
       {cartCount > 0 && !isCartOpen && (
-        <button
-          type="button"
-          onClick={() => setIsCartOpen(true)}
-          className="fixed inset-x-3 bottom-3 z-30 flex h-14 items-center gap-2.5 rounded-[18px] bg-primary px-[18px] text-[15px] font-extrabold text-primary-foreground shadow-[var(--shadow-float)] sm:hidden"
-        >
-          <ShoppingBag className="h-5 w-5" />
-          Ver carrinho · {cartCount} {cartCount === 1 ? "item" : "itens"}
-          <span className="ml-auto tabular-nums">{brl(cartTotal)}</span>
-        </button>
+        // Celular: WhatsApp e carrinho numa barra só, encostada no rodapé, sem cobrir os produtos.
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
+          <div className="flex h-[61px] items-center gap-2.5 px-3.5">
+            <a
+              href={HELP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Falar com a Auravit no WhatsApp"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-success/10 text-success"
+            >
+              <MessageCircle className="h-[22px] w-[22px]" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="flex h-[46px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-primary px-[18px] text-[14.5px] font-extrabold text-primary-foreground"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              Ver carrinho
+              <span className="ml-auto tabular-nums">{brl(cartTotal)}</span>
+            </button>
+          </div>
+        </div>
       )}
-      <WhatsAppHelp raised={cartCount > 0} />
+      <WhatsAppHelp hideOnMobile={cartCount > 0} />
 
       {isCartOpen && (
         <Suspense fallback={null}>
