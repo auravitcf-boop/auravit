@@ -993,7 +993,9 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     .maybeSingle();
 
   if (fresh) {
-    return mapOrder(fresh, ((fresh as any).order_items ?? []).map(mapOrderItem));
+    // O cliente não lê order_items direto (tem o custo): nesse caso valem os itens que ele acabou de enviar.
+    const saved = ((fresh as any).order_items ?? []).map(mapOrderItem);
+    return mapOrder(fresh, saved.length ? saved : items);
   }
 
   return mapOrder({ id: orderId, ...orderRow, created_at: orderRow.created_at ?? new Date().toISOString() }, items);
@@ -1407,10 +1409,13 @@ export async function listMyOrders(): Promise<Order[]> {
     .eq("client_id", client.id)
     .order("created_at", { ascending: false });
   if (error) throw error;
+  // Itens sem o preço de custo. Enquanto o banco não tiver a função, valem os que vieram no pedido.
+  const { data: own, error: eOwn } = await (supabase as any).rpc("my_order_items");
+  if (eOwn && eOwn.code !== "PGRST202") throw eOwn;
   return (data ?? []).map((r: any) =>
     mapOrder(
       r,
-      (r.order_items ?? [])
+      (eOwn ? (r.order_items ?? []) : (own ?? []).filter((i: any) => i.order_id === r.id))
         .map(mapOrderItem)
         .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
     ),
