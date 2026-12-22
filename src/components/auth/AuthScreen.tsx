@@ -19,7 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { LOGO_SRC, SecureHeader } from "@/components/brand/Logo";
+import { LogoMark, LogoName, SecureHeader } from "@/components/brand/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,8 +109,10 @@ function AccountShowcase() {
 
       <div className="acct-in flex items-center justify-between gap-3" style={stagger(0)}>
         <Link to="/" aria-label="Auravit: voltar à loja" className="flex items-center gap-2.5">
-          <img src={LOGO_SRC} alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
-          <span className="text-lg font-extrabold tracking-tight">Auravit</span>
+          <LogoMark size={40} onBlue />
+          <span className="text-lg font-extrabold tracking-tight">
+            <LogoName onBlue />
+          </span>
         </Link>
         <Link
           to="/"
