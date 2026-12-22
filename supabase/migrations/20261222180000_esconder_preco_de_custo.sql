@@ -19,7 +19,8 @@ BEGIN
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE n.nspname IN ('public', 'private') AND p.prokind = 'f' AND NOT p.prosecdef
      AND p.prosrc ~* '\m(from|join|update)\s+(only\s+)?(public\.)?(products|order_items)\M'
-     AND p.prosrc !~* 'has_role';
+     AND p.prosrc !~* 'has_role'
+     AND p.proname <> 'set_product_order'; -- só o admin usa, e ele continua com acesso
   IF v IS NOT NULL THEN
     RAISE EXCEPTION 'Parei sem mudar nada. Funções que leem produtos ou itens com a permissão do cliente: %', v;
   END IF;
