@@ -19,6 +19,7 @@ import { Route as RastreioRouteImport } from './routes/rastreio'
 import { Route as RotasRouteImport } from './routes/rotas'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminArtesRouteImport } from './routes/admin.artes'
 import { Route as AdminCalculadoraRouteImport } from './routes/admin.calculadora'
 import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
@@ -83,6 +84,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminArtesRoute = AdminArtesRouteImport.update({
+  id: '/artes',
+  path: '/artes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCalculadoraRoute = AdminCalculadoraRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/rastreio': typeof RastreioRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/artes': typeof AdminArtesRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/rastreio': typeof RastreioRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/artes': typeof AdminArtesRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
@@ -226,6 +234,7 @@ export interface FileRoutesById {
   '/rastreio': typeof RastreioRoute
   '/rotas': typeof RotasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/artes': typeof AdminArtesRoute
   '/admin/calculadora': typeof AdminCalculadoraRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/rastreio'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/artes'
     | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/rastreio'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/artes'
     | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/rastreio'
     | '/rotas'
     | '/sitemap.xml'
+    | '/admin/artes'
     | '/admin/calculadora'
     | '/admin/categorias'
     | '/admin/clientes'
@@ -414,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/artes': {
+      id: '/admin/artes'
+      path: '/artes'
+      fullPath: '/admin/artes'
+      preLoaderRoute: typeof AdminArtesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/calculadora': {
@@ -525,6 +544,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminArtesRoute: typeof AdminArtesRoute
   AdminCalculadoraRoute: typeof AdminCalculadoraRoute
   AdminCategoriasRoute: typeof AdminCategoriasRoute
   AdminClientesRoute: typeof AdminClientesRoute
@@ -538,6 +558,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminArtesRoute: AdminArtesRoute,
   AdminCalculadoraRoute: AdminCalculadoraRoute,
   AdminCategoriasRoute: AdminCategoriasRoute,
   AdminClientesRoute: AdminClientesRoute,

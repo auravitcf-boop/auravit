@@ -8,6 +8,7 @@ import {
   BarChart3,
   Calculator,
   FolderTree,
+  Image,
   LogOut,
   MoreHorizontal,
   Package,
@@ -33,6 +34,7 @@ type AdminTab =
   | "routes"
   | "followups"
   | "feeCalculator"
+  | "arts"
   | "settings";
 
 export const Route = createFileRoute("/admin")({
@@ -62,6 +64,7 @@ export const TAB_PATH: Record<Tab, string> = {
   routes: "/admin/rotas",
   followups: "/admin/follow-ups",
   feeCalculator: "/admin/calculadora",
+  arts: "/admin/artes",
   settings: "/admin/configuracoes",
 };
 
@@ -81,6 +84,7 @@ const NAV: NavItem[] = [
   { id: "products", label: "Produtos", icon: Package },
   { id: "categories", label: "Categorias", icon: FolderTree },
   { id: "feeCalculator", label: "Calculadora", icon: Calculator },
+  { id: "arts", label: "Criar artes", icon: Image },
 ];
 
 /** Celular: os 4 mais usados ficam na barra de baixo; o resto vai para "Mais". */
@@ -125,6 +129,11 @@ export const TAB_META: Record<Tab, { title: string; subtitle: string; eyebrow: s
     eyebrow: "Financeiro",
     title: "Calculadora de Taxas",
     subtitle: "Informe quanto quer receber e veja o valor a cobrar do cliente de 1x a 12x.",
+  },
+  arts: {
+    eyebrow: "Catálogo",
+    title: "Criar artes",
+    subtitle: "Imagens dos produtos prontas para postar.",
   },
   settings: {
     eyebrow: "Sistema",
@@ -217,6 +226,7 @@ function AdminLayout() {
               tab !== "products" &&
               tab !== "categories" &&
               tab !== "feeCalculator" &&
+              tab !== "arts" &&
               tab !== "orders" &&
               tab !== "clients" && (
                 <div className="mb-5 flex min-w-0 items-center gap-3">
@@ -256,6 +266,7 @@ function TabCount({ tab }: { tab: Tab }) {
     dashboard: null,
     followups: null,
     feeCalculator: null,
+    arts: null,
     settings: null,
     routes: null,
     products: products.length,
