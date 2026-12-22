@@ -524,14 +524,17 @@ function Index() {
           {/* No celular só o 1º banner tem o produto ao lado; nos outros o texto usa a largura toda. */}
           <div className={`mx-auto grid max-w-[1200px] ${slide === 0 ? "grid-cols-[minmax(0,1fr)_116px]" : "grid-cols-1"} items-center gap-3 px-4 pt-3.5 sm:grid-cols-1 sm:gap-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8`}>
             <div className="min-w-0">
-              <div className="grid" aria-live="off">
+              <div className="relative grid" aria-live="off">
                 {SLIDES.map((s, i) => {
                   const Title = i === 0 ? "h1" : "p";
                   return (
                     <div
                       key={s.title}
                       aria-hidden={i !== slide}
-                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"} ${s.delivery ? "text-balance max-md:pr-[168px]" : ""}`}
+                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"} ${s.delivery ? "text-balance max-md:pr-[168px]" : ""} ${
+                        // No celular o 1º banner tem a coluna estreita: os textos escondidos não podem esticar a altura dele.
+                        slide === 0 && i !== slide ? "max-sm:absolute max-sm:inset-x-0 max-sm:top-0" : ""
+                      }`}
                     >
                       {s.eyebrow && (
                         <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.14em] opacity-85 sm:mb-3 sm:text-[13.5px]">
