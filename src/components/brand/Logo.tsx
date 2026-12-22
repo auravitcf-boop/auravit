@@ -145,7 +145,7 @@ function CartAddedPopover({ onOpenCart }: { onOpenCart: () => void }) {
     <div
       role="status"
       aria-live="polite"
-      className={`${floating ? "fixed right-3 top-3 sm:right-6" : "absolute right-0 top-full mt-2"} z-50 w-[354px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[20px] border border-border bg-card text-foreground shadow-[var(--shadow-float)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none`}
+      className={`${floating ? "fixed right-3 top-[60px] sm:right-6 sm:top-[68px] lg:top-3" : "absolute right-0 top-full mt-2"} z-50 w-[354px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[20px] border border-border bg-card text-foreground shadow-[var(--shadow-float)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none`}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 p-[18px]">
         <div className="flex min-w-0 items-center gap-3">
@@ -215,6 +215,14 @@ export function SiteHeader({
   const navigate = useNavigate();
   const [typed, setTyped] = useState("");
   const value = query ?? typed;
+  // No celular o carrinho fica preso no canto; fora da faixa azul ele fica azul, para aparecer no fundo claro.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
@@ -295,11 +303,15 @@ export function SiteHeader({
           <Link to="/minha-conta" aria-label="Minha conta" className={`${pill("conta")} max-lg:hidden`}>
             <UserRound className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Conta</span>
           </Link>
+          {/* Guarda o lugar do carrinho no topo, já que no celular ele é fixo na tela. */}
+          <span aria-hidden className="h-10 w-[68px] shrink-0 lg:hidden" />
           <button
             type="button"
             onClick={onOpenCart}
             aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-[13px] font-extrabold tabular-nums text-primary transition hover:bg-card/90 sm:h-11 sm:px-4"
+            className={`inline-flex h-10 min-w-[68px] shrink-0 items-center justify-center gap-2 rounded-full bg-card px-3.5 text-[13px] font-extrabold tabular-nums text-primary transition hover:bg-card/90 max-lg:fixed max-lg:right-4 max-lg:top-[11px] sm:h-11 sm:px-4 sm:max-lg:right-6 sm:max-lg:top-4 ${
+              scrolled ? "max-lg:bg-primary max-lg:text-primary-foreground max-lg:shadow-[var(--shadow-float)]" : ""
+            }`}
           >
             <ShoppingBag className="h-[18px] w-[18px]" />
             {cartCount > 99 ? "99+" : cartCount}
@@ -322,17 +334,15 @@ export const TRUST_POINTS = [
 
 export const HELP_LINK = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Olá! Vim pelo site e gostaria de atendimento.")}`;
 
-/** Botão flutuante de atendimento no WhatsApp, sempre visível nas páginas da loja. */
-export function WhatsAppHelp({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
+/** Botão flutuante de atendimento no WhatsApp, só no computador (no celular ele cobria os produtos). */
+export function WhatsAppHelp() {
   return (
     <a
       href={HELP_LINK}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com a Auravit no WhatsApp"
-      className={`fixed bottom-4 right-4 z-30 h-[52px] w-[52px] place-items-center rounded-full bg-success text-primary-foreground shadow-[var(--shadow-float)] transition hover:scale-105 sm:bottom-6 sm:right-6 ${
-        hideOnMobile ? "hidden sm:grid" : "grid"
-      }`}
+      className="fixed bottom-4 right-4 z-30 hidden h-[52px] w-[52px] place-items-center rounded-full bg-success text-primary-foreground shadow-[var(--shadow-float)] transition hover:scale-105 sm:bottom-6 sm:right-6 sm:grid"
     >
       <MessageCircle className="h-6 w-6" />
     </a>

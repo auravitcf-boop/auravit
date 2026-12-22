@@ -18,7 +18,7 @@ import { HowItWorks } from "@/components/catalog/HowItWorks";
 import { TrustPills } from "@/components/catalog/TrustPills";
 import { CategoryHero, SubcategoryChips, categoryPoints } from "@/components/catalog/CategoryPage";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
-import { brl, previewImageMeta } from "@/utils/format";
+import { previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
 import {
   ArrowUpRight,
@@ -26,7 +26,6 @@ import {
   MessageCircle,
   Package,
   Search,
-  ShoppingBag,
 } from "lucide-react";
 const CartDrawer = lazy(() => import("@/components/catalog/CartDrawer").then((m) => ({ default: m.CartDrawer })));
 import { useAppSettings, useBestSellerIds, useCatalogCategories, useProducts } from "@/hooks/useDb";
@@ -40,11 +39,11 @@ import {
 } from "@/utils/category-tree";
 import { isHeroProductPath } from "@/utils/product-url";
 import { ProductCard, regularListPrice } from "@/components/catalog/ProductCard";
-import { effectivePrice, hasAmpouleVariant, parseCartKey, type Product } from "@/types";
+import { effectivePrice, hasAmpouleVariant, type Product } from "@/types";
 import { ProductCardSkeleton } from "@/components/catalog/ProductCardSkeleton";
 import { CategoryCarousel } from "@/components/catalog/CategoryCarousel";
 import { sortCatalog } from "@/utils/catalog-sort";
-import { useCart, useCartCount } from "@/hooks/useCart";
+import { useCartCount } from "@/hooks/useCart";
 
 // Fotos dos banners servidas pelo próprio site (o endereço /__l5e/ do Lovable dá 404 no auravit.site).
 const deliveryPhoto = { url: "/banners/banner-entrega-rota.webp" };
@@ -154,20 +153,7 @@ const FAQ = [
 function Index() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const cartCount = useCartCount();
-  const cart = useCart();
   const { data: products = [], isLoading } = useProducts(true);
-  const cartTotal = useMemo(
-    () =>
-      Object.entries(cart).reduce((sum, [key, qty]) => {
-        const { productId, variant } = parseCartKey(key);
-        const p = products.find((x) => x.id === productId);
-        if (!p) return sum;
-        const price =
-          variant === "unit" ? effectivePrice(p.ampoulePrice, p.ampoulePromoPrice) : effectivePrice(p.price, p.promoPrice);
-        return sum + price * qty;
-      }, 0),
-    [cart, products],
-  );
 
   const sortedProducts = useMemo(() => {
     const order = ["tirzepatida", "retatrutida", "peptideo", "botox"];
@@ -746,32 +732,7 @@ function Index() {
 
       <SiteFooter />
 
-      {cartCount > 0 && !isCartOpen && (
-        // Celular: WhatsApp e carrinho numa barra só, encostada no rodapé, sem cobrir os produtos.
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
-          <div className="flex h-[61px] items-center gap-2.5 px-3.5">
-            <a
-              href={HELP_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Falar com a Auravit no WhatsApp"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-success/10 text-success"
-            >
-              <MessageCircle className="h-[22px] w-[22px]" />
-            </a>
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="flex h-[46px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-primary px-[18px] text-[14.5px] font-extrabold text-primary-foreground"
-            >
-              <ShoppingBag className="h-5 w-5" />
-              Ver carrinho
-              <span className="ml-auto tabular-nums">{brl(cartTotal)}</span>
-            </button>
-          </div>
-        </div>
-      )}
-      <WhatsAppHelp hideOnMobile={cartCount > 0} />
+      <WhatsAppHelp />
 
       {isCartOpen && (
         <Suspense fallback={null}>
