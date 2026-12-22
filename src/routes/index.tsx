@@ -521,20 +521,18 @@ function Index() {
           <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:hidden">
             {searchForm("flex h-[52px]")}
           </div>
-          {/* No celular só o 1º banner tem o produto ao lado; nos outros o texto usa a largura toda. */}
-          <div className={`mx-auto grid max-w-[1200px] ${slide === 0 ? "grid-cols-[minmax(0,1fr)_116px]" : "grid-cols-1"} items-center gap-3 px-4 pt-3.5 sm:grid-cols-1 sm:gap-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8`}>
+          {/* No celular o texto ocupa sempre a largura toda (assim os 3 banners têm a mesma altura);
+              a foto do produto do 1º banner fica por cima, à direita, e o texto dele abre espaço para ela. */}
+          <div className={`relative mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-3 px-4 pt-3.5 sm:grid-cols-1 sm:gap-4 sm:px-6 sm:pt-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8`}>
             <div className="min-w-0">
-              <div className="relative grid" aria-live="off">
+              <div className="grid" aria-live="off">
                 {SLIDES.map((s, i) => {
                   const Title = i === 0 ? "h1" : "p";
                   return (
                     <div
                       key={s.title}
                       aria-hidden={i !== slide}
-                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"} ${s.delivery ? "text-balance max-md:pr-[168px]" : ""} ${
-                        // No celular o 1º banner tem a coluna estreita: os textos escondidos não podem esticar a altura dele.
-                        slide === 0 && i !== slide ? "max-sm:absolute max-sm:inset-x-0 max-sm:top-0" : ""
-                      }`}
+                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"} ${s.delivery ? "text-balance max-md:pr-[168px]" : ""} ${i === 0 ? "max-sm:pr-[128px]" : ""}`}
                     >
                       {s.eyebrow && (
                         <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.14em] opacity-85 sm:mb-3 sm:text-[13.5px]">
@@ -572,7 +570,7 @@ function Index() {
               </div>
             </div>
             <div
-              className={`relative mx-auto grid h-[116px] w-full place-items-center transition-opacity duration-700 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0 max-sm:hidden"}`}
+              className={`relative mx-auto grid h-[116px] w-full place-items-center transition-opacity duration-700 max-sm:absolute max-sm:right-4 max-sm:top-[calc(50%+7px)] max-sm:w-[116px] max-sm:-translate-y-1/2 sm:h-[280px] md:h-[330px] ${slide === 0 ? "opacity-100" : "opacity-0 max-sm:hidden"}`}
             >
               <span
                 aria-hidden
