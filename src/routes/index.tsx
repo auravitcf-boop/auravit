@@ -497,7 +497,7 @@ function Index() {
                     <div
                       key={s.title}
                       aria-hidden={i !== slide}
-                      className={`col-start-1 row-start-1 self-center transition-opacity duration-700 ${i === slide ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"}`}
                     >
                       {s.eyebrow && (
                         <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.14em] opacity-85 sm:mb-3 sm:text-[13.5px]">
