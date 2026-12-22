@@ -1,3 +1,4 @@
+import { createOrdersSync, type OrderStamp } from "@/services/orders-sync";
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Client,
@@ -839,25 +840,44 @@ export async function findClientByPhone(digits: string): Promise<Client | null> 
 }
 
 // ---------- Orders ----------
-export async function listOrders(): Promise<Order[]> {
-  const data = await fetchAllRows<any>((from, to) =>
-    supabase
-      .from("orders")
-      .select("*, order_items(*, products(image)), deliverers(name), whatsapp_template")
-      .order("created_at", { ascending: false })
-      .order("id")
-      .range(from, to),
+const ORDER_COLUMNS = "*, order_items(*, products(image)), deliverers(name), whatsapp_template";
+const mapOrderRow = (r: any): Order =>
+  mapOrder(
+    r,
+    (r.order_items ?? [])
+      .map(mapOrderItem)
+      .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
+    [],
   );
-  return data.map((r: any) =>
-    mapOrder(
-      r,
-      (r.order_items ?? [])
-        .map(mapOrderItem)
-        .sort((a: OrderItem, b: OrderItem) => (a.id ?? "").localeCompare(b.id ?? "")),
-      [],
+
+/** Todos os pedidos, do mais novo ao mais antigo; depois da primeira vez, baixa só os que mudaram. */
+export const listOrders: () => Promise<Order[]> = createOrdersSync<Order>({
+  stamps: () =>
+    fetchAllRows<OrderStamp>((from, to) =>
+      supabase
+        .from("orders")
+        .select("id, updated_at, order_items(id, quantity, price, line_total)")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
     ),
-  );
-}
+  all: async () => {
+    const data = await fetchAllRows<any>((from, to) =>
+      supabase
+        .from("orders")
+        .select(ORDER_COLUMNS)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    );
+    return data.map(mapOrderRow);
+  },
+  byIds: async (ids) => {
+    const { data, error } = await supabase.from("orders").select(ORDER_COLUMNS).in("id", ids);
+    if (error) throw error;
+    return (data ?? []).map(mapOrderRow);
+  },
+});
 
 export type OrderInput = {
   clientId?: string | null;
