@@ -11,7 +11,7 @@ import { HERO_PRODUCT_PATH, isHeroProductPath } from "@/utils/product-url";
 /** Os três banners do topo da loja, na mesma ordem de SLIDES em routes/index.tsx. */
 const BANNERS = [
   { label: "Banner 1", hint: "Tudo o que você procura", tone: "bg-[linear-gradient(135deg,#2a8ae0,#074c92)]" },
-  { label: "Banner 2", hint: "Caixas", tone: "bg-[linear-gradient(135deg,#1d5f9e,#0b3c6e)]" },
+  { label: "Banner 2", hint: "Entregas", tone: "bg-[linear-gradient(135deg,#0d7353,#053f30)]" },
   { label: "Banner 3", hint: "Perfumes", tone: "bg-[linear-gradient(135deg,#8a5a2b,#4a2a12)]" },
 ];
 

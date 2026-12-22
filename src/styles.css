@@ -545,11 +545,11 @@
 :root {
   --hero-top: #064f93;
   /* Tons próprios de cada foto; perfumes usam o cenário quente, não o azul da borda. */
-  --hero-tone-boxes: #014176;
   --hero-tone-perfumes: #855329;
   --hero-perfumes-glow: #bc8244;
   --hero-perfumes-depth: #422818;
   --hero-perfumes-gradient: linear-gradient(160deg, var(--hero-perfumes-glow) 0%, var(--hero-tone-perfumes) 52%, var(--hero-perfumes-depth) 100%);
+  --hero-delivery-gradient: linear-gradient(115deg, #053f30 0%, #0a5f45 60%, #0d7353 100%);
   --primary-soft: #e8f2fb;
   --hero-gradient:
     radial-gradient(55% 70% at 88% 78%, rgba(47, 149, 232, 0.85), transparent 70%),
@@ -606,6 +606,27 @@
 @utility hero-photo-slide {
   @media (width >= 64rem) {
     background: var(--hero-tone, var(--hero-top));
+  }
+}
+/* Entrega: verde da própria cena 3D, com o mapa em linhas finas por trás do celular e do furgão. */
+@utility hero-delivery {
+  background: var(--hero-delivery-gradient);
+}
+@utility hero-delivery-scene {
+  top: 118px;
+  right: -6px;
+  width: 196px;
+  max-width: none;
+
+  @media (width >= 48rem) {
+    top: 110px;
+    right: 4px;
+    width: 46vw;
+  }
+  @media (width >= 69rem) {
+    top: 58px;
+    right: max(0px, calc((100vw - 1200px) / 2 - 24px));
+    width: 590px;
   }
 }
 /* Só perfumes: foto integral no computador e contraste quente restrito à área do texto. */

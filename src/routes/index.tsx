@@ -47,8 +47,8 @@ import { sortCatalog } from "@/utils/catalog-sort";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
 // Fotos dos banners servidas pelo próprio site (o endereço /__l5e/ do Lovable dá 404 no auravit.site).
-const boxesPhoto = { url: "/banners/banner-caixas-premium.webp" };
-const boxesMobilePhoto = { url: "/banners/banner-caixas-mobile.webp" };
+const deliveryPhoto = { url: "/banners/banner-entrega.webp" };
+const deliveryMap = { url: "/banners/banner-entrega-mapa.svg", mobileUrl: "/banners/banner-entrega-mapa-mobile.svg" };
 const perfumesPhoto = { url: "/banners/banner-perfumes-contraste.webp" };
 
 export const Route = createFileRoute("/")({
@@ -105,7 +105,7 @@ const SORTS = [
   ["mais-vendidos", "Mais vendidos"],
 ] as const;
 
-/** Banners do topo: o primeiro mostra o produto em destaque; os demais, uma foto de fundo. */
+/** Banners do topo: o primeiro mostra o produto em destaque; o de entrega, a cena 3D sobre o mapa; o último, uma foto de fundo. */
 const SLIDES = [
   {
     eyebrow: "",
@@ -115,15 +115,17 @@ const SLIDES = [
     mobilePhoto: "",
     tone: "",
     warm: false,
+    delivery: false,
   },
   {
-    eyebrow: "Do Paraguai à sua porta",
-    title: "Preços justos, com atendimento de verdade.",
-    text: "",
-    photo: boxesPhoto.url,
-    mobilePhoto: boxesMobilePhoto.url,
-    tone: "var(--hero-tone-boxes)",
+    eyebrow: "Enviamos para você",
+    title: "Do Paraguai até a sua porta.",
+    text: "A gente cuida do envio e você acompanha cada etapa.",
+    photo: deliveryPhoto.url,
+    mobilePhoto: deliveryPhoto.url,
+    tone: "",
     warm: false,
+    delivery: true,
   },
   {
     eyebrow: "",
@@ -133,6 +135,7 @@ const SLIDES = [
     mobilePhoto: perfumesPhoto.url,
     tone: "var(--hero-tone-perfumes)",
     warm: true,
+    delivery: false,
   },
 ] as const;
 
@@ -474,7 +477,28 @@ function Index() {
           className={`relative isolate overflow-hidden rounded-b-[26px] pb-[58px] pt-[62px] hero-blue sm:rounded-b-[36px] sm:pb-[92px] sm:pt-[76px] ${bannerCategory(slide) ? "cursor-pointer" : ""}`}
         >
           {SLIDES.map((s, i) =>
-            s.photo ? (
+            s.delivery ? (
+              <div
+                key={s.title}
+                aria-hidden
+                className={`absolute inset-0 -z-10 transition-opacity duration-700 hero-delivery ${i === slide ? "opacity-100" : "opacity-0"}`}
+              >
+                <picture>
+                  <source media="(max-width: 767px)" srcSet={deliveryMap.mobileUrl} />
+                  <img src={deliveryMap.url} alt="" loading="lazy" fetchPriority="low" decoding="async" className="absolute inset-0 size-full object-cover object-right" />
+                </picture>
+                <img
+                  src={s.photo}
+                  alt=""
+                  width={1800}
+                  height={1380}
+                  loading="lazy"
+                  fetchPriority="low"
+                  decoding="async"
+                  className="absolute h-auto hero-delivery-scene"
+                />
+              </div>
+            ) : s.photo ? (
               <div
                 key={s.title}
                 aria-hidden
@@ -512,7 +536,7 @@ function Index() {
                     <div
                       key={s.title}
                       aria-hidden={i !== slide}
-                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"}`}
+                      className={`col-start-1 row-start-1 self-center transition-opacity ${i === slide ? "opacity-100 delay-150 duration-500" : "pointer-events-none opacity-0 duration-150"} ${s.delivery ? "text-balance max-md:pr-[168px]" : ""}`}
                     >
                       {s.eyebrow && (
                         <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.14em] opacity-85 sm:mb-3 sm:text-[13.5px]">
