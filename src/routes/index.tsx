@@ -16,7 +16,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HELP_LINK, SiteFooter, SiteHeader, WhatsAppHelp } from "@/components/brand/Logo";
 import { HowItWorks } from "@/components/catalog/HowItWorks";
 import { TrustPills } from "@/components/catalog/TrustPills";
-import { CategoryHero, SeeAlso, SubcategoryChips, categoryPoints } from "@/components/catalog/CategoryPage";
+import { CategoryHero, SubcategoryChips, categoryPoints } from "@/components/catalog/CategoryPage";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { brl, previewImageMeta } from "@/utils/format";
 import { useEffect, useState, useMemo, lazy, Suspense } from "react";
@@ -327,11 +327,10 @@ function Index() {
   const { index: slide, go: goSlide } = useAutoAdvance(SLIDES.length, 6000);
 
 
-  // Página da categoria: subcategorias da categoria aberta e as outras categorias da loja.
+  // Página da categoria: subcategorias da categoria aberta.
   const rootNode = drawerTree.find((n) => n.name.toLowerCase() === activeGroup.toLowerCase());
   const subcats = rootNode?.children ?? [];
   const activeSub = subcats.find((n) => n.name.toLowerCase() === activePath[1]?.toLowerCase())?.name;
-  const otherCats = drawerTree.filter((n) => n !== rootNode);
   // Cabeçalho da categoria: o texto cita as subcategorias (até 3) e a foto é de um produto dela, de preferência em oferta.
   const categoryItems = activeGroup ? onSale.filter((p) => pathStartsWith(pathOf(p), activePath)) : [];
   const categoryPhoto = categoryItems.find((p) => p.image && onPromo(p)) ?? categoryItems.find((p) => p.image);
@@ -626,7 +625,6 @@ function Index() {
                     {productGrid("grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px] lg:grid-cols-4")}
                   </>
                 )}
-                <SeeAlso names={otherCats.map((n) => n.name)} onPick={openCategory} />
               </>
             ) : showRows ? (
               rows.map((r, i) => (

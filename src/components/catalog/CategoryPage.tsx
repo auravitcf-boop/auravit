@@ -104,38 +104,3 @@ export function SubcategoryChips({
     </div>
   );
 }
-
-/** Faixa azul baixinha com as outras categorias da loja. */
-export function SeeAlso({ names, onPick }: { names: string[]; onPick: (name: string) => void }) {
-  if (!names.length) return null;
-  return (
-    <nav
-      aria-label="Outras categorias"
-      className="relative isolate mt-9 overflow-hidden rounded-[20px] px-[18px] pb-2 pt-3.5 hero-blue sm:mt-12 sm:rounded-[24px] sm:px-[30px] sm:pb-3 sm:pt-4"
-    >
-      <span
-        aria-hidden
-        className="absolute -right-[50px] -top-[110px] -z-10 h-[170px] w-[170px] rounded-full bg-primary-foreground/[0.07] sm:h-[240px] sm:w-[240px]"
-      />
-      <h2 className="text-[13px] font-extrabold tracking-[-0.01em] opacity-85 sm:text-[15px]">Veja também</h2>
-      <ul className="flex flex-wrap gap-x-[9px] sm:gap-x-3.5">
-        {names.map((name, i) => (
-          <li key={name} className="flex items-center gap-[9px] text-[19px] font-extrabold tracking-[-0.02em] sm:gap-3.5 sm:text-[26px]">
-            <button
-              type="button"
-              onClick={() => onPick(name)}
-              className="min-h-11 text-left underline-offset-[5px] hover:underline"
-            >
-              {name}
-            </button>
-            {i < names.length - 1 && (
-              <span aria-hidden className="font-medium opacity-40">
-                /
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
