@@ -158,6 +158,13 @@ export function WhatsappAutoSection() {
             spellCheck={false}
             className="font-mono uppercase tracking-wider"
           />
+          {chaveLimpa && !chaveValida && (
+            <p className="text-xs font-semibold text-destructive">
+              {chaveLimpa.length > 17
+                ? "Esta chave é do formato antigo, comprido. Na extensão, clique em “Criar chave nova” e cole a curta aqui."
+                : "A chave tem o formato AV-XXXX-XXXX-XXXX. Confira se copiou inteira."}
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             Crie na extensão em Configurações › Envios automáticos, copie e cole aqui. Colar uma chave nova desliga a
             anterior.
