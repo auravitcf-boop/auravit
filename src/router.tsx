@@ -1,5 +1,5 @@
 import "@/lib/storage-fallback";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, dehydrate, hydrate } from "@tanstack/react-query";
 import { createRoute, createRouter, lazyRouteComponent, notFound } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { Route as PedidoRoute } from "./routes/pedido.$token";
@@ -139,6 +139,10 @@ export const getRouter = () => {
     defaultPreloadDelay: 0,
     defaultPreloadStaleTime: 60_000,
     defaultStaleTime: 30_000,
+    // O que o servidor já buscou vai junto com a página: sem isto o navegador montava a tela
+    // sem os produtos, diferente da que veio pronta, e o React refazia tudo.
+    dehydrate: () => ({ queries: dehydrate(queryClient) }) as never,
+    hydrate: (data) => hydrate(queryClient, (data as { queries?: unknown }).queries),
   });
 
   return router;

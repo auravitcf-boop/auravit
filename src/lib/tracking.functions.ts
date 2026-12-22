@@ -752,10 +752,12 @@ export const linkPayOnDelivery = createServerFn({ method: "POST" })
       const db = await dbAdmin();
       const { data: o } = await db
         .from("orders")
-        .select("id, allow_pay_on_delivery, delivery_type")
+        .select("id, allow_pay_on_delivery, delivery_type, payment_received, status")
         .eq("secure_token", data.token)
         .maybeSingle();
       if (!o?.allow_pay_on_delivery || o.delivery_type !== "motoboy") return { ok: false };
+      // Pedido pago, cancelado ou entregue não muda mais a forma de pagamento.
+      if (o.payment_received || o.status === "cancelled" || o.status === "delivered") return { ok: false };
       const { error } = await db
         .from("orders")
         .update({ payment_mode: "entrega", payment_method: null })

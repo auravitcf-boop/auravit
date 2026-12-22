@@ -804,3 +804,9 @@
   }
 }
 
+/* Loja: segurar o dedo na foto não abre "salvar imagem". */
+.content-shield img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}

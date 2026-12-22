@@ -20,10 +20,18 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Dynamic: one entry per publicly visible product
         try {
           const { listProducts, listCatalogCategories } = await import("@/services/db");
-          const { productHref } = await import("@/utils/product-url");
+          const { productHref, slugify } = await import("@/utils/product-url");
+          const { buildCategoryTree, flattenTree, pathStartsWith, productCategoryPath } = await import(
+            "@/utils/category-tree"
+          );
           const products = await listProducts(true);
           const cats = await listCatalogCategories().catch(() => []);
           const { isRestrictedProduct } = await import("@/types");
+          for (const { path } of flattenTree(buildCategoryTree(cats))) {
+            const inside = products.filter((p) => pathStartsWith(productCategoryPath(p, cats), path));
+            if (!inside.some((p) => p.available && p.publicVisible) || inside.some((p) => isRestrictedProduct(p))) continue;
+            entries.push({ path: `/${path.map(slugify).join("/")}`, changefreq: "weekly", priority: "0.9", lastmod: today });
+          }
           for (const p of products) {
             // Tirzepatidas não vão para o Google.
             if (isRestrictedProduct(p)) continue;

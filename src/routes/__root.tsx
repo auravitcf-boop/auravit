@@ -19,6 +19,7 @@ import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { AlertProvider } from "@/components/ui/AlertProvider";
 import { useAuth } from "@/hooks/useAuth";
+import { useContentShield } from "@/hooks/useContentShield";
 import { useCartCount } from "@/hooks/useCart";
 
 /** Fonte Manrope (Google). Carregada sem bloquear a primeira pintura da tela. */
@@ -275,6 +276,9 @@ function RootComponent() {
     // Tema escuro "Vidro" só no painel; demais páginas mantêm fundo claro.
     return path.startsWith("/admin");
   }, [router.state.location.pathname, session, loading]);
+
+  // No painel o botão direito continua livre (é a sua ferramenta de trabalho).
+  useContentShield(!isDarkTheme);
 
   useEffect(() => {
     if (isDarkTheme) {

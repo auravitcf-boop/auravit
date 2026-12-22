@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown, ChevronRight, Menu, Truck, UserRound, X } from
 import { CategoryIcon } from "@/components/catalog/category-icons";
 import { useAppSettings, useCatalogCategories, useProducts } from "@/hooks/useDb";
 import { buildCategoryTree, pathStartsWith, productCategoryPath, type CategoryNode } from "@/utils/category-tree";
+import { slugify } from "@/utils/product-url";
 
 /**
  * Categorias da loja com produto à venda, na ordem do admin, sem as que o admin tirou do menu.
@@ -29,7 +30,7 @@ export function useStoreCategories(): CategoryNode[] {
 function useGoToCategory() {
   const navigate = useNavigate();
   return (name: string) => {
-    navigate({ to: "/", search: name ? { cat: name } : {} });
+    void (name ? navigate({ to: "/$", params: { _splat: slugify(name) } }) : navigate({ to: "/" }));
     window.scrollTo({ top: 0 });
   };
 }

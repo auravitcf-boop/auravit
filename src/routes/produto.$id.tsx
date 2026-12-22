@@ -22,7 +22,7 @@ import { useProducts, useShopProducts, useShowLowStock } from "@/hooks/useDb";
 import { useCart, useCartCount } from "@/hooks/useCart";
 import { RichText } from "@/components/RichText";
 import { plainText } from "@/lib/rich-text";
-import { productHref } from "@/utils/product-url";
+import { productHref, slugify } from "@/utils/product-url";
 import { ShareProduct } from "@/components/catalog/ShareProduct";
 import { ProductGallery, productImages } from "@/components/catalog/ProductGallery";
 
@@ -295,7 +295,7 @@ export function ProductPage({ id, loaded }: { id: string; loaded: Product | null
           {product.category && (
             <>
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              <Link to="/" search={{ cat: product.category }} hash="catalogo" className="transition hover:text-primary-foreground">
+              <Link to="/$" params={{ _splat: slugify(product.category) }} className="transition hover:text-primary-foreground">
                 {product.category}
               </Link>
             </>

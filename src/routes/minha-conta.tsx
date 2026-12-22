@@ -56,7 +56,7 @@ export const Route = createFileRoute("/minha-conta")({
       ...previewImageMeta("conta"),
       { name: "robots", content: "noindex, nofollow" },
     ],
-    links: [{ rel: "canonical", href: "https://auravit.lovable.app/minha-conta" }],
+    links: [{ rel: "canonical", href: "https://auravit.site/minha-conta" }],
   }),
   component: MyAccountPage,
 });
