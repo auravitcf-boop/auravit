@@ -611,25 +611,25 @@
     background: var(--hero-tone, var(--hero-top));
   }
 }
-/* Entrega: verde da própria cena 3D. */
+/* Entrega: verde da própria cena 3D. A imagem cabe inteira entre a busca/cabeçalho e os cartões de garantia. */
 @utility hero-delivery {
   background: var(--hero-delivery-gradient);
 }
 @utility hero-delivery-scene {
-  top: 118px;
-  right: -6px;
-  width: 196px;
+  top: 140px;
+  right: -12px;
+  height: 172px;
   max-width: none;
 
   @media (width >= 48rem) {
-    top: 110px;
-    right: 4px;
-    width: 46vw;
+    top: 100px;
+    right: 8px;
+    height: 38vw;
   }
   @media (width >= 69rem) {
-    top: 58px;
-    right: max(0px, calc((100vw - 1200px) / 2 - 24px));
-    width: 590px;
+    top: 78px;
+    right: max(24px, calc((100vw - 1200px) / 2 + 24px));
+    height: 404px;
   }
 }
 /* Só perfumes: foto integral no computador e contraste quente restrito à área do texto. */

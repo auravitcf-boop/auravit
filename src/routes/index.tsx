@@ -47,7 +47,7 @@ import { sortCatalog } from "@/utils/catalog-sort";
 import { useCart, useCartCount } from "@/hooks/useCart";
 
 // Fotos dos banners servidas pelo próprio site (o endereço /__l5e/ do Lovable dá 404 no auravit.site).
-const deliveryPhoto = { url: "/banners/banner-entrega.webp" };
+const deliveryPhoto = { url: "/banners/banner-entrega-rota.webp" };
 const perfumesPhoto = { url: "/banners/banner-perfumes-contraste.webp" };
 
 export const Route = createFileRoute("/")({
@@ -485,12 +485,12 @@ function Index() {
                 <img
                   src={s.photo}
                   alt=""
-                  width={1800}
-                  height={1380}
+                  width={1314}
+                  height={1239}
                   loading="lazy"
                   fetchPriority="low"
                   decoding="async"
-                  className="absolute h-auto hero-delivery-scene"
+                  className="absolute w-auto hero-delivery-scene"
                 />
               </div>
             ) : s.photo ? (
