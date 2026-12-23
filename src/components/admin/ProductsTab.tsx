@@ -63,7 +63,7 @@ import {
 import { RichTextEditor } from "@/components/admin/products/RichTextEditor";
 import { plainText } from "@/lib/rich-text";
 import { CatalogCategoriesDialog } from "@/components/admin/products/CatalogCategoriesDialog";
-import { HeroBannerCard } from "@/components/admin/products/HeroBannerCard";
+import { HeroBannerButton } from "@/components/admin/products/HeroBannerButton";
 import {
   type Form,
   empty,
@@ -741,12 +741,13 @@ export function ProductsTab() {
         <h1 className="min-w-0 truncate font-display text-2xl font-extrabold tracking-tight text-foreground">
           Produtos
         </h1>
+        <HeroBannerButton products={products} />
         {/* "Organizar" junta categorias e o aviso de poucas unidades; a ordem da loja muda arrastando na lista. */}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button
               variant="outline"
-              className="group ml-auto h-11 shrink-0 gap-2 rounded-[10px] px-3 font-bold data-[state=open]:border-primary/50 data-[state=open]:bg-primary/10 sm:px-3.5"
+              className="group h-11 shrink-0 gap-2 rounded-[10px] px-3 font-bold data-[state=open]:border-primary/50 data-[state=open]:bg-primary/10 sm:px-3.5"
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span className="hidden sm:inline">Organizar</span>
@@ -806,7 +807,6 @@ export function ProductsTab() {
       </div>
 
       <div className="min-w-0 space-y-4">
-        <HeroBannerCard products={products} />
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
           <Input
