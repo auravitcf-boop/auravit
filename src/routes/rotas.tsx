@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useParams, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -16,6 +16,7 @@ import {
 
 import { AccessShell } from "@/components/auth/AccessShell";
 import { Logo } from "@/components/brand/Logo";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ import {
   useRoutesByPhone,
   usePhoneRouteMutations,
 } from "@/hooks/useRoutes";
+import { PixConfirmed, PixWatcher } from "@/components/routes/PixConfirmed";
 import { RouteStopCard } from "@/components/routes/RouteStopCard";
 import { getRouteLinkByCode, type DeliveryRoute } from "@/services/routes";
 import type { PaymentMethod } from "@/types";
@@ -395,13 +397,88 @@ function RoutesScreen({
   onToggleTheme: () => void;
   onStart: (routeId: string) => void;
   startingRouteId?: string;
-  onToggleDone: (stopId: string, done: boolean) => void;
+  onToggleDone: (stopId: string, done: boolean) => Promise<unknown>;
   onUpdatePayment: (stopId: string, method: PaymentMethod, installments: number | null) => void;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [tab, setTab] = useState<"faltam" | "entregues">("faltam");
   /** Entregas com Pix confirmado agora: não voltam a mostrar "Cobrar" ao trocar de aba. */
   const [pixPaid, setPixPaid] = useState<string[]>([]);
+  /** Entregas com QR Code já mostrado: o Pix continua sendo conferido com a janela fechada. */
+  const [waiting, setWaiting] = useState<string[]>([]);
+  const [qrOpen, setQrOpen] = useState<string | null>(null);
+  /** Avisos de Pix confirmado, na ordem em que caíram (o primeiro ocupa a tela). */
+  const [confirmed, setConfirmed] = useState<
+    { id: string; name: string; amount: number; saving: "saving" | "saved" | "failed" }[]
+  >([]);
+  const handled = useRef(new Set<string>());
+
+  const toggleDone = (id: string, done: boolean) => {
+    if (done) setWaiting((ids) => ids.filter((x) => x !== id));
+    return onToggleDone(id, done).catch(() => {
+      toast.error(
+        done
+          ? "Não deu para marcar a entrega. Tente de novo."
+          : "Não deu para desfazer. Tente de novo.",
+      );
+    });
+  };
+  const saveConfirmed = (id: string) => {
+    const mark = (saving: "saving" | "saved" | "failed") =>
+      setConfirmed((list) => list.map((c) => (c.id === id ? { ...c, saving } : c)));
+    mark("saving");
+    onToggleDone(id, true).then(
+      () => mark("saved"),
+      () => mark("failed"),
+    );
+  };
+  /** O Pix caiu: avisa o motoboy e já marca a entrega como feita (uma vez só por entrega). */
+  const pixArrived = (id: string) => {
+    setWaiting((ids) => ids.filter((x) => x !== id));
+    setQrOpen(null);
+    setPixPaid((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    const stop = routes.flatMap((r) => r.stops).find((s) => s.id === id);
+    if (!stop || stop.done || handled.current.has(id)) return;
+    handled.current.add(id);
+    setConfirmed((list) => [
+      ...list,
+      { id, name: stop.clientName || "Cliente", amount: stop.amount, saving: "saving" },
+    ]);
+    saveConfirmed(id);
+  };
+  const closeConfirmed = () => {
+    setConfirmed((list) => list.slice(1));
+    setTab("faltam");
+    window.scrollTo({ top: 0 });
+  };
+  const notice = confirmed[0];
+  const noticeRoute = notice && routes.find((r) => r.stops.some((s) => s.id === notice.id));
+  const pixLayer = (
+    <>
+      {waiting
+        .filter((id) => id !== qrOpen)
+        .map((id) => (
+          <PixWatcher key={id} stopId={id} onPaid={() => pixArrived(id)} />
+        ))}
+      {notice && (
+        <PixConfirmed
+          key={notice.id}
+          name={notice.name}
+          amount={notice.amount}
+          saving={notice.saving}
+          next={
+            noticeRoute?.stops.find((s) => !s.done && s.id !== notice.id)?.clientName || undefined
+          }
+          onContinue={closeConfirmed}
+          onRetry={() => saveConfirmed(notice.id)}
+          onUndo={() => {
+            void toggleDone(notice.id, false);
+            closeConfirmed();
+          }}
+        />
+      )}
+    </>
+  );
   const shell = { onRefresh, refreshing, onLogout, theme, onToggleTheme };
   const route = routes.find((r) => r.id === picked) ?? routes[0];
 
@@ -415,6 +492,7 @@ function RoutesScreen({
         ) : (
           <Notice icon={<Truck className="h-6 w-6" />} title={emptyTitle} text={emptyText} />
         )}
+        {pixLayer}
       </Shell>
     );
 
@@ -430,6 +508,7 @@ function RoutesScreen({
       subtitle={route.routeDate ? routeDay(route.routeDate) : null}
       progress={started && stops.length ? delivered.length / stops.length : undefined}
     >
+      {pixLayer}
       {routes.length > 1 && (
         <Segmented
           label="Escolher a rota"
@@ -483,8 +562,16 @@ function RoutesScreen({
                     stop={stop}
                     number={number}
                     pixPaid={pixPaid.includes(stop.id)}
-                    onPixPaid={() => setPixPaid((ids) => [...ids, stop.id])}
-                    onDone={() => onToggleDone(stop.id, true)}
+                    onPixPaid={() => pixArrived(stop.id)}
+                    onQr={(state) => {
+                      setQrOpen(state === "open" ? stop.id : null);
+                      setWaiting((ids) =>
+                        state === "cancelled"
+                          ? ids.filter((x) => x !== stop.id)
+                          : [...new Set([...ids, stop.id])],
+                      );
+                    }}
+                    onDone={() => void toggleDone(stop.id, true)}
                     onUpdatePayment={(method, n) => onUpdatePayment(stop.id, method, n)}
                   />
                 ))}
@@ -515,7 +602,7 @@ function RoutesScreen({
                   </div>
                   <button
                     type="button"
-                    onClick={() => onToggleDone(stop.id, false)}
+                    onClick={() => void toggleDone(stop.id, false)}
                     className="h-11 px-2 text-sm font-bold text-primary"
                   >
                     Desfazer
@@ -683,7 +770,7 @@ function PhoneRoutesView({
       onToggleTheme={onToggleTheme}
       onStart={(routeId) => start.mutate({ routeId })}
       startingRouteId={start.isPending ? start.variables?.routeId : undefined}
-      onToggleDone={(id, done) => stopDone.mutate({ id, done })}
+      onToggleDone={(id, done) => stopDone.mutateAsync({ id, done })}
       onUpdatePayment={(id, method, installments) =>
         updatePayment.mutate({ id, method, installments })
       }
@@ -746,7 +833,7 @@ function TokenRoutesView({
       onToggleTheme={onToggleTheme}
       onStart={(id) => start.mutate({ routeId: id, token })}
       startingRouteId={start.isPending ? routeId : undefined}
-      onToggleDone={(id, done) => stopDone.mutate({ id, done })}
+      onToggleDone={(id, done) => stopDone.mutateAsync({ id, done })}
       onUpdatePayment={(id, method, installments) =>
         updatePayment.mutate({ id, method, installments })
       }

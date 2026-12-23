@@ -20,6 +20,7 @@ export function RouteStopCard({
   number,
   pixPaid,
   onPixPaid,
+  onQr,
   onDone,
   onUpdatePayment,
 }: {
@@ -28,6 +29,8 @@ export function RouteStopCard({
   /** O Pix desta entrega caiu com a tela aberta. */
   pixPaid: boolean;
   onPixPaid: () => void;
+  /** Janela do QR Code: aberta, fechada (segue conferindo o Pix) ou trocada por crédito. */
+  onQr: (state: "open" | "closed" | "cancelled") => void;
   onDone: () => void;
   onUpdatePayment: (method: PaymentMethod, installments: number | null) => void;
 }) {
@@ -46,6 +49,7 @@ export function RouteStopCard({
     setMethod(next);
     setInstallments(n);
     onUpdatePayment(next, n);
+    if (next === "cartao") onQr("cancelled");
   };
   const finish = () => {
     if (isCard && !installments) return toast.error("Escolha o número de parcelas");
@@ -56,6 +60,7 @@ export function RouteStopCard({
     if (!stop.id && (!fees?.pixKey || !fees?.pixName || !fees?.pixCity))
       return toast.error("Cadastre a chave Pix em Configurações");
     setView("pix");
+    onQr("open");
   };
 
   return (
@@ -110,7 +115,10 @@ export function RouteStopCard({
         )}
       </div>
 
-      <Dialog open={view === "cobrar"} onOpenChange={(o) => !o && setView(null)}>
+      <Dialog
+        open={view === "cobrar"}
+        onOpenChange={(o) => !o && setView((v) => (v === "cobrar" ? null : v))}
+      >
         <DialogContent
           onOpenAutoFocus={(e) => {
             e.preventDefault();
@@ -189,14 +197,20 @@ export function RouteStopCard({
       {view === "pix" && (
         <PixQrDialog
           open
-          onClose={() => setView(null)}
+          onClose={() => {
+            setView(null);
+            onQr("closed");
+          }}
           amount={stop.amount}
           clientName={name}
           pixKey={fees?.pixKey ?? ""}
           pixName={fees?.pixName ?? ""}
           pixCity={fees?.pixCity ?? ""}
           stopId={stop.id}
-          onPaid={onPixPaid}
+          onPaid={() => {
+            setView(null);
+            onPixPaid();
+          }}
         />
       )}
     </article>
