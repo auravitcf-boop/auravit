@@ -12,6 +12,12 @@ import {
 } from "@/services/order-links";
 import type { Order, PaymentMethod } from "@/types";
 import { promoSavings } from "@/types";
+import {
+  SummaryCollapsed,
+  SummaryItems,
+  SummaryPanel,
+  SummaryTotals,
+} from "@/components/checkout/OrderSummary";
 import { brl, maskCPF, maskPhone, orderCode, orderLinkHead, waLink } from "@/utils/format";
 import { STORE_WHATSAPP } from "@/config/store";
 import { calculateCreditCharge } from "@/utils/payment-fees";
@@ -31,7 +37,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
-  ChevronDown,
   Copy,
   Loader2,
   Lock,
@@ -167,7 +172,6 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [mobileSummary, setMobileSummary] = useState(false);
   const { data: settings } = useAppSettings();
   const { data: products = [] } = useProducts(true);
 
@@ -522,58 +526,37 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     freight.type === "motoboy" ? "Motoboy" : pickupChosen ? "Frete · retirada no ponto" : "Frete · transportadora";
   const itemCount = enrichedItems.reduce((n, i) => n + (i.quantity || 0), 0);
 
-  const productList = (
-    <ul className="space-y-3.5">
-      {enrichedItems.map((item, idx) => (
-        <li key={idx} className="flex items-center gap-3">
-          <div className="relative h-14 w-14 shrink-0 rounded-[18px] bg-primary-soft p-1">
-            {item.product?.image || item.productImage ? (
-              <img
-                src={item.product?.image || item.productImage}
-                alt={item.productName}
-                loading="lazy"
-                className="h-full w-full object-contain mix-blend-multiply"
-              />
-            ) : null}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[13.5px] font-bold text-foreground">{item.productName}</p>
-            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-              {item.variantLabel} · {item.quantity}x
+  const orderSummary = (
+    <>
+      <SummaryItems
+        items={enrichedItems.map((item, idx) => ({
+          key: String(idx),
+          name: item.productName,
+          image: item.product?.image || item.productImage || undefined,
+          variant: item.variantLabel,
+          qty: item.quantity,
+          total: item.lineTotal || 0,
+        }))}
+      />
+      <SummaryTotals
+        rows={[
+          { label: "Subtotal", value: brl(order.subtotal + promoOff) },
+          ...(promoOff + order.discountAmount > 0
+            ? [{ label: "Desconto", value: `− ${brl(promoOff + order.discountAmount)}`, muted: true }]
+            : []),
+          { label: freight.pending ? "Frete" : shippingLabel, value: freightLabel, muted: freight.pending },
+        ]}
+        total={payableTotal}
+        note={isCredit && installments > 1 ? `${installments}x de ${brl(credit.perInstallment)}` : undefined}
+        footer={
+          freight.pending && (
+            <p className="rounded-[18px] bg-primary-soft px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
+              O frete será combinado pelo WhatsApp. O valor final é confirmado antes do envio.
             </p>
-          </div>
-          <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums text-foreground">
-            {brl(item.lineTotal || 0)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-
-  const totals = (
-    <div className="space-y-2.5 rounded-[18px] bg-primary-soft p-4 text-sm">
-      <SummaryRow label="Subtotal" value={brl(order.subtotal + promoOff)} />
-      {promoOff + order.discountAmount > 0 && (
-        <SummaryRow label="Desconto" value={`− ${brl(promoOff + order.discountAmount)}`} muted />
-      )}
-      <SummaryRow label={freight.pending ? "Frete" : shippingLabel} value={freightLabel} muted={freight.pending} />
-      <div className="flex items-start justify-between gap-3 pt-1">
-        <span className="text-[18px] font-extrabold text-primary">Total</span>
-        <span className="text-right">
-          <span className="block text-[18px] font-extrabold tabular-nums text-primary">{brl(payableTotal)}</span>
-          {isCredit && installments > 1 && (
-            <span className="block text-[12px] font-semibold text-muted-foreground">
-              {installments}x de {brl(credit.perInstallment)}
-            </span>
-          )}
-        </span>
-      </div>
-      {freight.pending && (
-        <p className="rounded-[18px] bg-card px-3 py-2.5 text-[12.5px] font-semibold text-muted-foreground">
-          O frete será combinado pelo WhatsApp. O valor final é confirmado antes do envio.
-        </p>
-      )}
-    </div>
+          )
+        }
+      />
+    </>
   );
 
   const header = <SecureHeader label="Pedido seguro" linkHome={false} />;
@@ -589,12 +572,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
         {header}
         <PixTela
           alvo={{ token, expected: freight.total }}
-          resumo={
-            <>
-              {totals}
-              {productList}
-            </>
-          }
+          resumo={orderSummary}
           resumoTotal={freight.total}
           resumoItens={itemCount}
           pago={
@@ -778,11 +756,7 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
               <MessageCircle className="h-4 w-4 text-emerald-600" /> Falar com a Auravit
             </a>
           </main>
-          <aside className="space-y-4 card-soft p-[18px] sm:p-[22px]">
-            <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
-            {totals}
-            {productList}
-          </aside>
+          <SummaryPanel itemCount={itemCount}>{orderSummary}</SummaryPanel>
         </div>
       </ShopShell>
     );
@@ -805,28 +779,6 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
     <div className="min-h-screen bg-background font-sans text-foreground">
       {header}
 
-      {/* Celular: resumo recolhido no topo */}
-      <div className="bg-hero-top px-4 pt-1 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileSummary((v) => !v)}
-          aria-expanded={mobileSummary}
-          className={`flex w-full items-center justify-between bg-card px-4 py-3.5 text-[13.5px] font-extrabold text-primary ${mobileSummary ? "rounded-t-[20px]" : "rounded-[20px]"}`}
-        >
-          <span className="inline-flex items-center gap-1.5">
-            {mobileSummary ? "Ocultar resumo" : "Ver resumo"} · {itemCount} {itemCount === 1 ? "item" : "itens"}
-            <ChevronDown className={`h-4 w-4 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
-          </span>
-          <span className="text-base font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
-        </button>
-        {mobileSummary && (
-          <div className="space-y-4 rounded-b-[20px] bg-card px-4 pb-4">
-            {totals}
-            {productList}
-          </div>
-        )}
-      </div>
-
       {/* Faixa azul com o título; os blocos flutuam sobre ela. */}
       <div className="rounded-b-[26px] pb-[84px] hero-blue sm:rounded-b-[36px] sm:pb-[104px]">
         <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 sm:pt-8">
@@ -840,6 +792,9 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
       <div className="relative mx-auto -mt-[68px] grid max-w-[1200px] items-start gap-7 px-4 pb-12 sm:-mt-[84px] sm:px-6 sm:pb-[60px] lg:grid-cols-[minmax(0,1fr)_370px]">
         <main className="min-w-0">
           <div className="space-y-3.5">
+            <SummaryCollapsed itemCount={itemCount} total={payableTotal}>
+              {orderSummary}
+            </SummaryCollapsed>
             {/* ---------- Seus dados ---------- */}
             <Block
               n={1}
@@ -1140,12 +1095,9 @@ function OrderLinkPage({ token, initialOrder }: { token: string; initialOrder?: 
           )}
         </main>
 
-        {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 card-soft p-[22px] lg:block">
-          <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
-          {totals}
-          {productList}
-        </aside>
+        <SummaryPanel itemCount={itemCount} className="sticky top-6 hidden lg:block">
+          {orderSummary}
+        </SummaryPanel>
       </div>
     </div>
   );
@@ -1363,15 +1315,6 @@ function ShopShell({ children }: { children: React.ReactNode }) {
           <CartDrawer open={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </Suspense>
       )}
-    </div>
-  );
-}
-
-function SummaryRow({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={`font-medium tabular-nums ${muted ? "text-emerald-600" : "text-foreground"}`}>{value}</span>
     </div>
   );
 }

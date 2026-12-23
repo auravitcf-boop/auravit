@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
-  ChevronDown,
   Loader2,
   Lock,
   MessageCircle,
@@ -28,6 +27,14 @@ import { Label } from "@/components/ui/label";
 
 import { cartStorage } from "@/services/storage";
 import { effectivePrice, parseCartKey, variantLabel, type Product } from "@/types";
+import {
+  SummaryCollapsed,
+  SummaryItems,
+  SummaryPanel,
+  SummaryTotals,
+  type SummaryLine,
+  type SummaryRowData,
+} from "@/components/checkout/OrderSummary";
 import { brl, digitsOnly, isValidCPF, maskCEP, maskCPF, maskPhone, orderCode } from "@/utils/format";
 import { friendlyError, isValidEmail, isValidUF } from "@/utils/validation";
 import { findMotoboyRule, normalizePlace } from "@/utils/link-freight";
@@ -114,8 +121,8 @@ type Line = {
 /** Pedido feito, esperando o Pix. O resumo é só para mostrar na tela (o carrinho já foi esvaziado). */
 type PixOrder = { orderId: string; expected: number; at: number; resumo?: Resumo };
 type Resumo = {
-  items: { key: string; name: string; image?: string; variant: string; qty: number; total: number }[];
-  rows: { label: string; value: string; muted?: boolean }[];
+  items: SummaryLine[];
+  rows: SummaryRowData[];
   total: number;
 };
 
@@ -177,7 +184,6 @@ function CheckoutPage() {
   const [cepLoading, setCepLoading] = useState(false);
   const [editAddress, setEditAddress] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [mobileSummary, setMobileSummary] = useState(false);
   /** Etapa aberta: 1 Identificação, 2 Entrega, 3 Pagamento. */
   const [step, setStep] = useState(1);
   const firstStepRender = useRef(true);
@@ -474,8 +480,8 @@ function CheckoutPage() {
     })),
     rows: [
       { label: "Subtotal", value: brl(subtotal + promoDiscount) },
-      ...(promoDiscount > 0 ? [{ label: "Desconto", value: `− ${brl(promoDiscount)}` }] : []),
-      ...(couponDiscount > 0 ? [{ label: `Cupom ${coupon?.code}`, value: `− ${brl(couponDiscount)}` }] : []),
+      ...(promoDiscount > 0 ? [{ label: "Desconto", value: `− ${brl(promoDiscount)}`, muted: true }] : []),
+      ...(couponDiscount > 0 ? [{ label: `Cupom ${coupon?.code}`, value: `− ${brl(couponDiscount)}`, muted: true }] : []),
       { label: shippingRowLabel, value: shippingPriceLabel, muted: shipping === 0 },
     ],
     total,
@@ -746,8 +752,8 @@ function CheckoutPage() {
           resumo={
             r && (
               <>
-                <SummaryTotals rows={r.rows} total={r.total} />
                 <SummaryItems items={r.items} />
+                <SummaryTotals rows={r.rows} total={r.total} />
               </>
             )
           }
@@ -848,8 +854,6 @@ function CheckoutPage() {
     </div>
   );
 
-  const productList = <SummaryItems items={resumo.items} />;
-
   // "Aproveite e leve junto": sugestões dos produtos que estão no carrinho e que ainda não estão nele.
   const cartIds = Object.keys(cart).map((k) => parseCartKey(k).productId);
   const leveJunto = compreJuntoItems(
@@ -857,12 +861,12 @@ function CheckoutPage() {
     products,
     cartIds,
   );
-  const totals = (
-    <SummaryTotals
-      rows={resumo.rows}
-      total={payableTotal}
-      note=""
-    />
+  const orderSummary = (
+    <>
+      <SummaryItems items={resumo.items} />
+      <div className="border-t border-border py-3.5">{couponBox}</div>
+      <SummaryTotals rows={resumo.rows} total={payableTotal} />
+    </>
   );
 
   const finishButton =
@@ -894,29 +898,6 @@ function CheckoutPage() {
     <div className="min-h-screen bg-background font-sans text-foreground">
       <SecureHeader label="Pagamento seguro" />
 
-      {/* Celular: resumo recolhido no topo */}
-      <div className="bg-hero-top px-4 pt-1 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileSummary((v) => !v)}
-          aria-expanded={mobileSummary}
-          className={`flex w-full items-center justify-between bg-card px-4 py-3.5 text-[13.5px] font-extrabold text-primary ${mobileSummary ? "rounded-t-[20px]" : "rounded-[20px]"}`}
-        >
-          <span className="inline-flex items-center gap-1.5">
-            {mobileSummary ? "Ocultar resumo" : "Ver resumo"} · {itemCount} {itemCount === 1 ? "item" : "itens"}
-            <ChevronDown className={`h-4 w-4 transition-transform ${mobileSummary ? "rotate-180" : ""}`} />
-          </span>
-          <span className="text-base font-extrabold tabular-nums text-foreground">{brl(payableTotal)}</span>
-        </button>
-        {mobileSummary && (
-          <div className="space-y-4 rounded-b-[20px] bg-card px-4 pb-4">
-            {couponBox}
-            {totals}
-            {productList}
-          </div>
-        )}
-      </div>
-
       {/* Faixa azul com o título; os blocos flutuam sobre ela. */}
       <div className="rounded-b-[26px] pb-[84px] hero-blue sm:rounded-b-[36px] sm:pb-[104px]">
         <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 sm:pt-8">
@@ -930,6 +911,9 @@ function CheckoutPage() {
       <div className="relative mx-auto -mt-[68px] grid max-w-[1200px] items-start gap-7 px-4 pb-12 sm:-mt-[84px] sm:px-6 sm:pb-[60px] lg:grid-cols-[minmax(0,1fr)_370px]">
         <main className="min-w-0">
           <div className="space-y-3.5">
+            <SummaryCollapsed itemCount={itemCount} total={payableTotal}>
+              {orderSummary}
+            </SummaryCollapsed>
             {/* Celular: "Aproveite e leve junto" fica à vista antes das etapas. */}
             <CompreJunto items={leveJunto} cart={cart} className="lg:hidden" />
             {/* ---------- Identificação ---------- */}
@@ -1267,18 +1251,14 @@ function CheckoutPage() {
           </div>
         </main>
 
-        {/* Computador: resumo fixo */}
-        <aside className="sticky top-6 hidden space-y-4 card-soft p-[22px] lg:block">
-          <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
-          {couponBox}
-          {totals}
-          {productList}
+        <SummaryPanel itemCount={itemCount} className="sticky top-6 hidden lg:block">
+          {orderSummary}
           {leveJunto.length > 0 && (
-            <div className="border-t border-border pt-4">
+            <div className="mt-4 border-t border-border pt-4">
               <CompreJunto bare items={leveJunto} cart={cart} />
             </div>
           )}
-        </aside>
+        </SummaryPanel>
       </div>
     </div>
   );
@@ -1364,54 +1344,6 @@ function Block({
       {intro && <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{intro}</p>}
       <div className="mt-4 space-y-3.5">{children}</div>
     </section>
-  );
-}
-
-/** Produtos do resumo. */
-function SummaryItems({ items }: { items: Resumo["items"] }) {
-  return (
-    <ul className="space-y-3.5">
-      {items.map((l) => (
-        <li key={l.key} className="flex items-center gap-3">
-          <div className="relative h-14 w-14 shrink-0 rounded-[18px] bg-primary-soft p-1">
-            {l.image ? (
-              <img
-                src={l.image}
-                alt={l.name}
-                loading="lazy"
-                className="h-full w-full object-contain mix-blend-multiply"
-              />
-            ) : null}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[13.5px] font-bold text-foreground">{l.name}</p>
-            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-              {l.variant ? `${l.variant} · ` : ""}
-              {l.qty}x
-            </p>
-          </div>
-          <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums text-foreground">{brl(l.total)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Valores do resumo. */
-function SummaryTotals({ rows, total, note }: { rows: Resumo["rows"]; total: number; note?: string }) {
-  return (
-    <div className="space-y-2.5 rounded-[18px] bg-primary-soft p-4 text-sm">
-      {rows.map((r) => (
-        <SummaryRow key={r.label} label={r.label} value={r.value} muted={r.muted} />
-      ))}
-      <div className="flex items-start justify-between gap-3 pt-1">
-        <span className="text-[18px] font-extrabold text-primary">Total</span>
-        <span className="text-right">
-          <span className="block text-[18px] font-extrabold tabular-nums text-primary">{brl(total)}</span>
-          {note && <span className="block text-[12px] font-semibold text-muted-foreground">{note}</span>}
-        </span>
-      </div>
-    </div>
   );
 }
 
@@ -1514,15 +1446,6 @@ function Field({
           {error}
         </p>
       )}
-    </div>
-  );
-}
-
-function SummaryRow({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={`font-medium tabular-nums ${muted ? "text-emerald-600" : "text-foreground"}`}>{value}</span>
     </div>
   );
 }

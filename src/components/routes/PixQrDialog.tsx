@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { toast } from "sonner";
-import { Check, ChevronDown, Copy, Loader2, RefreshCw } from "lucide-react";
+import { Check, Copy, Loader2, RefreshCw } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  SummaryCollapsed,
+  SummaryItems,
+  SummaryPanel,
+  SummaryTotals,
+} from "@/components/checkout/OrderSummary";
 import { brl } from "@/utils/format";
 import { buildPixPayload } from "@/utils/pix";
 import { startPix, checkPix, type PixInfo, type PixLinkData } from "@/lib/tracking.functions";
@@ -203,7 +209,6 @@ export function PixTela({
   resumoTotal?: number;
   resumoItens?: number;
 }) {
-  const [verResumo, setVerResumo] = useState(false);
   const { info, status, restante, novo } = usePixBraspay(alvo);
   const ok = info?.kind === "ok" ? info : null;
   const qr = useQr(ok?.copyPaste ?? "");
@@ -267,23 +272,10 @@ export function PixTela({
   return (
     <>
       {resumo && (
-        <div className="border-b border-border bg-card lg:hidden">
-          <button
-            type="button"
-            onClick={() => setVerResumo((v) => !v)}
-            aria-expanded={verResumo}
-            className="flex w-full items-center justify-between px-4 py-3.5 text-[13.5px] font-extrabold text-primary"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              {verResumo ? "Ocultar resumo" : "Ver resumo"}
-              {resumoItens ? ` · ${resumoItens} ${resumoItens === 1 ? "item" : "itens"}` : ""}
-              <ChevronDown className={`h-4 w-4 transition-transform ${verResumo ? "rotate-180" : ""}`} />
-            </span>
-            <span className="text-base font-extrabold tabular-nums text-foreground">
-              {brl(resumoTotal ?? ok!.amount)}
-            </span>
-          </button>
-          {verResumo && <div className="space-y-4 px-4 pb-4">{resumo}</div>}
+        <div className="px-4 pt-4 sm:px-6 lg:hidden">
+          <SummaryCollapsed itemCount={resumoItens ?? 0} total={resumoTotal ?? ok!.amount}>
+            {resumo}
+          </SummaryCollapsed>
         </div>
       )}
       <div
@@ -348,10 +340,9 @@ export function PixTela({
           )}
         </main>
         {resumo && (
-          <aside className="hidden space-y-4 rounded-[16px] border border-border bg-card p-[22px] lg:block">
-            <h2 className="text-[17px] font-extrabold text-foreground">Resumo</h2>
+          <SummaryPanel itemCount={resumoItens ?? 0} className="hidden lg:block">
             {resumo}
-          </aside>
+          </SummaryPanel>
         )}
       </div>
     </>
@@ -476,37 +467,26 @@ export function PixQrDialog({
 
 /* ================= Link do Pix: auravit.site/pix/<id> ================= */
 
-function LinhaResumo({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {
-  return (
-    <div
-      className={`flex items-start justify-between gap-3 ${forte ? "pt-1 text-[18px] font-extrabold text-primary" : "text-sm text-muted-foreground"}`}
-    >
-      <span>{rotulo}</span>
-      <span className="text-right tabular-nums">{valor}</span>
-    </div>
-  );
-}
-
 function ResumoPix({ pedido }: { pedido: NonNullable<PixLinkData["pedido"]> }) {
   return (
     <>
-      <ul className="space-y-3">
-        {pedido.itens.map((it, i) => (
-          <li key={i} className="flex items-start justify-between gap-3 text-sm">
-            <span className="min-w-0 text-foreground">
-              <b className="font-extrabold">{it.qtd}x</b> {it.nome}
-              <span className="block text-xs text-muted-foreground">{it.formato === "box" ? "Caixa" : "Ampola"}</span>
-            </span>
-            <span className="shrink-0 font-bold tabular-nums text-foreground">{brl(it.valor)}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="space-y-2 border-t border-border pt-4">
-        <LinhaResumo rotulo="Subtotal" valor={brl(pedido.subtotal)} />
-        {pedido.desconto > 0 && <LinhaResumo rotulo="Desconto" valor={`− ${brl(pedido.desconto)}`} />}
-        <LinhaResumo rotulo="Frete" valor={pedido.frete > 0 ? brl(pedido.frete) : "Grátis"} />
-        <LinhaResumo rotulo="Total" valor={brl(pedido.total)} forte />
-      </div>
+      <SummaryItems
+        items={pedido.itens.map((it, i) => ({
+          key: String(i),
+          name: it.nome,
+          variant: it.formato === "box" ? "Caixa" : "Ampola",
+          qty: it.qtd,
+          total: it.valor,
+        }))}
+      />
+      <SummaryTotals
+        rows={[
+          { label: "Subtotal", value: brl(pedido.subtotal) },
+          ...(pedido.desconto > 0 ? [{ label: "Desconto", value: `− ${brl(pedido.desconto)}`, muted: true }] : []),
+          { label: "Frete", value: pedido.frete > 0 ? brl(pedido.frete) : "Grátis", muted: pedido.frete <= 0 },
+        ]}
+        total={pedido.total}
+      />
     </>
   );
 }
