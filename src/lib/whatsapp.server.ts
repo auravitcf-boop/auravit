@@ -6,6 +6,8 @@ export async function sendViaExtension(
   phone: string,
   message: string,
   origem = "site",
+  /** Espera na fila antes de sair: tempo de o admin escolher "não avisar". */
+  segundos = 0,
 ): Promise<{ ok: boolean; error?: string; queueId?: number }> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -13,6 +15,7 @@ export async function sendViaExtension(
       p_telefone: phone,
       p_mensagem: message,
       p_origem: origem,
+      p_segundos: segundos,
     });
     if (error) return { ok: false, error: String(error.message ?? error).slice(0, 300) };
     const queueId = Number(data?.id);

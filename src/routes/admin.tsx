@@ -19,6 +19,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { NoticeBell } from "@/components/admin/NoticeBell";
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
@@ -241,6 +242,7 @@ function AdminLayout() {
           </div>
         </main>
 
+        <NoticeBell />
         <AdminTabBar tab={tab} setTab={setTab} onLogout={logout} moreOpen={moreOpen} setMoreOpen={setMoreOpen} />
       </div>
     </TooltipProvider>

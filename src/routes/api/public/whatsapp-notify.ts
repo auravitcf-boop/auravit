@@ -98,7 +98,7 @@ export const Route = createFileRoute("/api/public/whatsapp-notify")({
             codigo: o.tracking_code,
           });
           const { sendViaExtension } = await import("@/lib/whatsapp.server");
-          result = await sendViaExtension(s, phone, marca + msg, "pedido");
+          result = await sendViaExtension(s, phone, marca + msg, "pedido", 12);
         }
         await supabaseAdmin
           .from("whatsapp_notifications")

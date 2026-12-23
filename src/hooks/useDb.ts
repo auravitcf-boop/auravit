@@ -1,3 +1,4 @@
+import { announceStatusChange } from "@/services/notice-hold";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import {
@@ -308,13 +309,19 @@ export function useOrderMutations() {
     }),
     update: useMutation({
       mutationFn: ({ id, input }: { id: string; input: OrderInput }) => updateOrder(id, input),
-      onSuccess: invalidate,
+      onSuccess: () => {
+        announceStatusChange();
+        invalidate();
+      },
     }),
 
     setStatus: useMutation({
       mutationFn: ({ id, status, trackingCode }: { id: string; status: any; trackingCode?: string }) =>
         updateOrderStatus(id, status, trackingCode),
-      onSuccess: invalidate,
+      onSuccess: () => {
+        announceStatusChange();
+        invalidate();
+      },
     }),
     setFollowUp: useMutation({
       mutationFn: ({ id, done }: { id: string; done: boolean }) => updateOrderFollowUp(id, done),
@@ -347,6 +354,7 @@ export function useExpeditionMutations() {
     }),
     dispatch: useMutation({
       mutationFn: ({ id, trackingCode }: { id: string; trackingCode: string }) => dispatchOrder(id, trackingCode),
+      onSuccess: announceStatusChange,
       onSettled: refresh,
     }),
   };

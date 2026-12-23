@@ -1,6 +1,6 @@
-export type HistoryMessageState = "sent" | "failed" | "queued" | "pending" | "unrecorded";
+export type HistoryMessageState = "sent" | "failed" | "queued" | "pending" | "skipped" | "unrecorded";
 export const HISTORY_MESSAGE_LABEL: Record<HistoryMessageState, string> = {
-  sent: "Enviada", failed: "Falhou", queued: "Na fila", pending: "Pendente", unrecorded: "Sem registro",
+  sent: "Enviada", failed: "Falhou", queued: "Na fila", pending: "Pendente", skipped: "Sem aviso", unrecorded: "Sem registro",
 };
 export type HistoryEvent = {
   id: string; status: string; source: string; eventType: string;

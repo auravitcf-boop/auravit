@@ -1,3 +1,4 @@
+import { announceStatusChange } from "@/services/notice-hold";
 import { supabase } from "@/integrations/supabase/client";
 import type { PaymentMethod } from "@/types";
 
@@ -252,6 +253,7 @@ export async function setStopDone(id: string, done: boolean, ctx?: { routeId?: s
       .update({ status: done ? "delivered" : "delivering" })
       .eq("id", orderId)
       .neq("status", "cancelled");
+    announceStatusChange();
   }
 }
 
