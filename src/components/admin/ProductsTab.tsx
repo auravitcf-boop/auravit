@@ -153,11 +153,11 @@ const schema = z.object({
     .max(40)
     .optional()
     .transform((v) => v ?? ""),
-  price: z.number({ invalid_type_error: "Preço" }).nonnegative(),
-  costPrice: z.number({ invalid_type_error: "Custo" }).nonnegative(),
-  shippingCost: z.number({ invalid_type_error: "Frete" }).nonnegative(),
-  dosesPerUnit: z.number({ invalid_type_error: "Doses/ampola" }).nonnegative(),
-  weeksPerDose: z.number({ invalid_type_error: "Semanas/dose" }).nonnegative(),
+  price: z.number({ error: "Preço" }).nonnegative(),
+  costPrice: z.number({ error: "Custo" }).nonnegative(),
+  shippingCost: z.number({ error: "Frete" }).nonnegative(),
+  dosesPerUnit: z.number({ error: "Doses/ampola" }).nonnegative(),
+  weeksPerDose: z.number({ error: "Semanas/dose" }).nonnegative(),
   image: z.string().trim().min(1, "Envie uma imagem do produto"),
 });
 
