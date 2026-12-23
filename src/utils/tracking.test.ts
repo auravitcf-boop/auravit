@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalizeOrderNumber, canHaveTracking, parseSpx } from "./tracking";
+import { normalizeOrderNumber, canHaveTracking, isDeliveredText, parseSpx, trackStage } from "./tracking";
 
 const rec = (t: string, desc: string, city = "", display = 1) => ({
   actual_time: Math.floor(new Date(t).getTime() / 1000),
@@ -74,4 +74,31 @@ describe("tracking", () => {
   it("rejeita curto", () => expect(normalizeOrderNumber("AV12")).toBeNull());
   it("motoboy sem rastreio", () => expect(canHaveTracking("motoboy")).toBe(false));
   it("transportadora com rastreio", () => expect(canHaveTracking("standard")).toBe(true));
+});
+
+describe("etapas do rastreio", () => {
+  const ok = (current: string, status = "dispatched") =>
+    trackStage({ kind: "ok", code: "#AV1", current, events: [], eta: null, status });
+  it("pendente envio até a transportadora receber", () => {
+    expect(trackStage({ kind: "no_tracking", code: "#AV1", status: "confirmed" })).toBe(0);
+    expect(ok("O seu pedido está sendo preparado para envio.")).toBe(0);
+  });
+  it("em trânsito", () => {
+    expect(ok("Seu pedido foi enviado e já está com a transportadora.")).toBe(1);
+    expect(ok("Seu pedido chegou ao centro de distribuição em Duque de Caxias - RJ.")).toBe(1);
+    expect(trackStage({ kind: "unavailable", code: "#AV1", status: "dispatched" })).toBe(1);
+  });
+  it("saiu para entrega", () => {
+    expect(ok("Seu pedido saiu para entrega.")).toBe(2);
+    expect(ok("O pedido está em rota de entrega")).toBe(2);
+  });
+  it("entregue pelo texto ou pelo status do pedido", () => {
+    expect(ok("Pedido entregue")).toBe(3);
+    expect(ok("Seu pedido saiu para entrega.", "delivered")).toBe(3);
+    expect(trackStage({ kind: "unavailable", code: "#AV1", status: "delivered" })).toBe(3);
+  });
+  it("tentativa sem sucesso não conta como entregue", () => {
+    expect(isDeliveredText("O pedido não foi entregue: destinatário ausente")).toBe(false);
+    expect(ok("O pedido não foi entregue: destinatário ausente")).toBe(1);
+  });
 });

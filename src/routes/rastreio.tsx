@@ -9,11 +9,8 @@ import {
   Copy,
   LocateFixed,
   Navigation,
-  Check,
-  CalendarDays,
   MessageCircle,
   Package,
-  Home,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteFooter, SiteHeader } from "@/components/brand/Logo";
@@ -28,6 +25,8 @@ import {
   pickupText,
   pointStatus,
   type PickupPoint,
+  TRACK_STAGES,
+  isDeliveredText,
   trackStage,
   type PickupSearch,
   type TrackEvent,
@@ -143,15 +142,18 @@ function TrackOrderPage() {
   const [value, setValue] = useState(pedido);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<TrackResult | null>(null);
+  /** A consulta falhou (sem internet, por exemplo): não dá para dizer a etapa. */
+  const [failed, setFailed] = useState(false);
 
   const search = async (num: string) => {
     if (!num.trim()) return;
     setLoading(true);
+    setFailed(false);
     setResult(null);
     try {
       setResult(await run({ data: { number: num.slice(0, 40) } }));
     } catch {
-      setResult({ kind: "unavailable", code: num });
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -167,27 +169,46 @@ function TrackOrderPage() {
     else navigate({ to: trackPath(value) as never });
   };
 
+  const staged = hasStage(result) ? result : null;
+  /** Volta para a busca vazia, para consultar outro pedido. */
+  const other = () => {
+    setValue("");
+    setResult(null);
+    navigate({ to: "/rastreio", search: { pedido: "" } });
+  };
+
   return (
     <SiteShell>
-      <SearchStrip
-        title="Rastrear pedido"
-        text="Acompanhe a entrega com o número do seu pedido."
-        onSubmit={submit}
-      >
-        <input
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="#AV000000"
-          maxLength={20}
-          aria-label="Número do pedido"
-          className={`${stripInput} uppercase`}
-        />
-        <button type="submit" disabled={loading} className={stripButton}>
-          {loading && <RotateCw className="h-4 w-4 animate-spin" />} Rastrear
-        </button>
-      </SearchStrip>
+      {staged ? (
+        <StatusHero r={staged} onRetry={() => search(pedido || value)} onOther={other} />
+      ) : (
+        <SearchStrip
+          title="Rastrear pedido"
+          text="Acompanhe a entrega com o número do seu pedido."
+          onSubmit={submit}
+        >
+          <input
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="#AV000000"
+            maxLength={20}
+            aria-label="Número do pedido"
+            className={`${stripInput} uppercase`}
+          />
+          <button type="submit" disabled={loading} className={stripButton}>
+            {loading && <RotateCw className="h-4 w-4 animate-spin" />} Rastrear
+          </button>
+        </SearchStrip>
+      )}
       <main className="relative mx-auto -mt-[48px] max-w-[1200px] px-4 pb-12 sm:-mt-[56px] sm:px-6">
-        {!loading && !result && (
+        {failed && (
+          <Notice
+            title="Não foi possível consultar agora"
+            text="Confira sua internet e tente de novo."
+            onRetry={() => search(pedido || value)}
+          />
+        )}
+        {!loading && !result && !failed && (
           <div className="max-w-[860px] p-5 card-float sm:p-7">
             <p className="text-[17px] font-extrabold text-foreground">Onde encontro o número do pedido?</p>
             <ol className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -216,14 +237,14 @@ function TrackOrderPage() {
             Consultando a entrega…
           </div>
         )}
-        {result && <ResultView r={result} number={value || pedido} onRetry={() => search(value || pedido)} />}
+        {result && !staged && <ResultNotice r={result} />}
+        {staged?.kind === "ok" && <History events={staged.events} delivered={trackStage(staged) === 3} />}
       </main>
     </SiteShell>
   );
 }
 
 const cardCls = "card-soft p-[18px] sm:p-[22px]";
-const labelCls = "text-[13px] font-bold text-muted-foreground";
 
 function Notice({
   title,
@@ -253,128 +274,136 @@ function Notice({
   );
 }
 
-const STAGES = ["Confirmado", "Enviado", "Em trânsito", "Entregue"];
-const STAGE_TITLES = ["Pedido confirmado", "Pedido enviado", "A caminho", "Entregue"];
-
-const STAGE_ICONS = [Check, Package, Truck, Home];
-
-/** Círculo de progresso com o ícone da etapa atual (estilo app de entrega). */
-function ProgressRing({ at }: { at: number }) {
-  const pct = at >= 3 ? 100 : Math.round(((at + 1) / 4) * 100);
-  const Icon = STAGE_ICONS[Math.min(at, 3)];
-  return (
-    <div
-      className="grid h-[148px] w-[148px] shrink-0 place-items-center rounded-full sm:h-[172px] sm:w-[172px]"
-      style={{ background: `conic-gradient(var(--primary) 0 ${pct}%, var(--primary-soft) ${pct}% 100%)` }}
-    >
-      <div className="grid h-[120px] w-[120px] place-items-center sm:h-[140px] sm:w-[140px] rounded-full bg-card text-primary">
-        <Icon className="h-12 w-12 sm:h-14 sm:w-14" strokeWidth={1.7} />
-      </div>
-    </div>
-  );
-}
-
-/** As 4 etapas em etiquetas: Confirmado, Enviado, Em trânsito, Entregue. */
-function Stages({ at }: { at: number }) {
-  const done = at >= 3;
-  return (
-    <div className="mt-4 flex flex-wrap justify-center gap-1.5 sm:justify-start">
-      {STAGES.map((n, i) => {
-        const ok = i < at || (done && i === 3);
-        const cur = i === at && !done;
-        return (
-          <span
-            key={n}
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-              cur
-                ? "bg-primary text-primary-foreground"
-                : ok
-                  ? "bg-primary/10 text-primary"
-                  : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {ok && "✓ "}
-            {n}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-/** "Hoje", "Ontem" ou "18 de novembro" (horário de Brasília). */
-const dayLabel = (iso: string | null) => {
-  if (!iso) return "Sem data";
-  const key = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const d = new Date(iso);
-  const today = new Date();
-  if (key(d) === key(today)) return "Hoje";
-  if (key(d) === key(new Date(today.getTime() - 86400000))) return "Ontem";
-  return fmt(iso, false);
-};
-const hourOf = (iso: string | null) =>
+const TZ = "America/Sao_Paulo";
+const dayKey = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: TZ });
+/** "Hoje" ou "27 de dezembro" (horário de Brasília). */
+const dayLabel = (iso: string) => (dayKey(new Date(iso)) === dayKey(new Date()) ? "Hoje" : fmt(iso, false));
+/** "22/12, 08:40" */
+const shortWhen = (iso: string | null) =>
   iso
-    ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })
+    ? new Date(iso).toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: TZ,
+      })
     : "";
 
-/** Histórico agrupado por dia; mostra os 2 primeiros dias e o resto no "Ver histórico completo". */
-function History({ events }: { events: TrackEvent[] }) {
-  const [all, setAll] = useState(true);
-  const groups = useMemo(() => {
-    const out: { day: string; items: TrackEvent[] }[] = [];
-    for (const e of events) {
-      const day = dayLabel(e.at);
-      const last = out[out.length - 1];
-      if (last && last.day === day) last.items.push(e);
-      else out.push({ day, items: [e] });
-    }
-    return out;
-  }, [events]);
-  const shown = all ? groups : groups.slice(0, 2);
+/** Resultado com etapa (Pendente Envio até Entregue): faixa com o status e histórico sempre aberto. */
+type StageResult = Extract<TrackResult, { kind: "ok" | "no_tracking" | "unavailable" }>;
+const hasStage = (r: TrackResult | null): r is StageResult =>
+  !!r &&
+  (r.kind === "ok" || r.kind === "unavailable" || (r.kind === "no_tracking" && r.status !== "cancelled"));
+
+/** Faixa do topo: etapa em destaque, as 4 barras e a previsão. Fica verde quando o pedido é entregue. */
+function StatusHero({ r, onRetry, onOther }: { r: StageResult; onRetry: () => void; onOther: () => void }) {
+  const at = trackStage(r);
+  const events = r.kind === "ok" ? r.events : [];
+  const text =
+    r.kind === "ok"
+      ? r.current
+      : at === 3
+        ? "Seu pedido foi entregue."
+        : r.kind === "unavailable"
+          ? "A transportadora ainda não mandou atualizações."
+          : at === 1
+            ? "Seu pedido foi enviado. O rastreio aparece aqui em breve."
+            : "Estamos preparando seu pedido. Assim que ele for enviado, o rastreio aparece aqui.";
+  const deliveredAt = at === 3 ? (events.find((e) => isDeliveredText(e.description))?.at ?? null) : null;
+  const when: [string, string] | null =
+    at === 3
+      ? deliveredAt
+        ? ["Entregue em", fmt(deliveredAt, false)]
+        : null
+      : r.kind === "ok" && r.eta
+        ? ["Previsão de entrega", dayLabel(r.eta)]
+        : at === 0
+          ? ["Previsão de entrega", "Após o envio"]
+          : null;
   return (
-    <div className={cardCls}>
-      <p className="mb-3.5 text-[15px] font-extrabold text-foreground">Histórico</p>
-      <ol className="m-0 list-none p-0">
-        {shown.map((g, gi) => (
-          <li key={g.day + gi} className="pb-1.5">
-            <span className={`${labelCls} block pb-2.5`}>{g.day}</span>
-            <ol className="m-0 list-none p-0">
-              {g.items.map((e, k) => {
-                const first = gi === 0 && k === 0;
-                const lastOfAll = gi === shown.length - 1 && k === g.items.length - 1;
-                return (
-                  <li key={k} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-3.5 pb-5 last:pb-4">
-                    {!lastOfAll && <span className="absolute bottom-0 left-2 top-[18px] w-0.5 bg-muted" />}
-                    <span
-                      className={`relative z-[1] mt-px h-[18px] w-[18px] rounded-full border-[3px] ${
-                        first ? "border-primary bg-primary ring-4 ring-primary/15" : "border-border bg-card"
-                      }`}
-                    />
-                    <span>
-                      <b className={`block text-sm text-foreground ${first ? "font-extrabold" : "font-semibold"}`}>
-                        {e.description}
-                      </b>
-                      <small className="mt-[3px] block text-[12.5px] text-muted-foreground">
-                        {[hourOf(e.at), e.city].filter(Boolean).join(" · ")}
-                      </small>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+    <section
+      aria-label="Situação do pedido"
+      className={`rounded-b-[26px] text-primary-foreground sm:rounded-b-[36px] ${events.length ? "pb-[62px] sm:pb-[76px]" : "pb-7 sm:pb-10"} ${
+        at === 3 ? "[background:var(--hero-delivery-gradient)]" : "hero-blue"
+      }`}
+    >
+      <div className="mx-auto max-w-[1200px] px-4 pt-5 sm:px-6 sm:pt-9">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13.5px] font-bold text-primary-foreground/85">Pedido {r.code}</p>
+          <button
+            type="button"
+            onClick={onOther}
+            className="inline-flex h-11 shrink-0 items-center rounded-full border-[1.5px] border-primary-foreground/40 px-4 text-[13px] font-extrabold transition hover:bg-primary-foreground/15"
+          >
+            Rastrear outro
+          </button>
+        </div>
+        <h1 className="mt-2 text-[32px] font-extrabold leading-tight tracking-tight sm:text-[42px]">{TRACK_STAGES[at]}</h1>
+        <p className="mt-1 max-w-[560px] text-sm leading-relaxed text-primary-foreground/90 sm:text-[15px]">
+          {text}
+          {r.kind === "unavailable" && at !== 3 && (
+            <button type="button" onClick={onRetry} className="ml-1.5 font-extrabold underline underline-offset-2">
+              Tentar de novo
+            </button>
+          )}
+        </p>
+        <ol className="mt-5 grid grid-cols-4 gap-[7px] sm:gap-3">
+          {TRACK_STAGES.map((name, i) => (
+            <li
+              key={name}
+              aria-current={i === at ? "step" : undefined}
+              className={`text-[11.5px] font-bold leading-tight sm:text-sm ${i <= at ? "" : "text-primary-foreground/75"}`}
+            >
+              <span
+                aria-hidden
+                className={`mb-2 block h-1.5 rounded-full ${i <= at ? "bg-primary-foreground" : "bg-primary-foreground/25"}`}
+              />
+              {name}
+            </li>
+          ))}
+        </ol>
+        {when && (
+          <p className="mt-5 flex items-center justify-between gap-3 border-t border-primary-foreground/25 pt-4 text-sm font-semibold text-primary-foreground/85">
+            {when[0]}
+            <b className="text-right text-lg font-extrabold text-primary-foreground">{when[1]}</b>
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Todas as movimentações, da mais nova para a mais antiga, sempre à vista. */
+function History({ events, delivered }: { events: TrackEvent[]; delivered: boolean }) {
+  return (
+    <section className={cardCls}>
+      <h2 className="text-base font-extrabold text-foreground">Histórico</h2>
+      <ol className="mt-3.5">
+        {events.map((e, i) => (
+          <li key={i} className="relative pb-5 pl-[26px] last:pb-0.5">
+            {i < events.length - 1 && <span aria-hidden className="absolute -bottom-1 left-[7px] top-[19px] w-0.5 bg-border" />}
+            <span
+              aria-hidden
+              className={`absolute left-0.5 top-1 h-3 w-3 rounded-full ${
+                i > 0 ? "bg-[#c3d3e3]" : delivered ? "bg-success" : "bg-primary"
+              }`}
+            />
+            <b className={`block text-sm leading-snug text-foreground ${i === 0 ? "font-extrabold" : "font-semibold"}`}>
+              {e.description}
+            </b>
+            <small className="mt-0.5 block text-[12.5px] text-muted-foreground">
+              {[shortWhen(e.at), e.city && !e.description.includes(e.city) ? e.city : ""].filter(Boolean).join(" · ")}
+            </small>
           </li>
         ))}
       </ol>
-      {!all && groups.length > 2 && (
-        <button onClick={() => setAll(true)} className="mt-1 text-[13.5px] font-bold text-primary">
-          Ver histórico completo
-        </button>
-      )}
-    </div>
+    </section>
   );
 }
 
-function ResultView({ r, number, onRetry }: { r: TrackResult; number: string; onRetry: () => void }) {
+/** Pedido sem etapa para mostrar: não encontrado, motoboy ou cancelado. */
+function ResultNotice({ r }: { r: TrackResult }) {
   if (r.kind === "not_found")
     return r.limited ? (
       <Notice title="Muitas tentativas" text="Aguarde alguns minutos e tente de novo, ou fale com a gente no WhatsApp." />
@@ -389,72 +418,8 @@ function ResultView({ r, number, onRetry }: { r: TrackResult; number: string; on
         text="Este pedido é entregue pelo nosso próprio entregador. Em caso de dúvida, fale conosco pelo WhatsApp."
       />
     );
-  if (r.kind === "no_tracking" && r.status === "cancelled")
-    return <Notice title={`Pedido ${r.code}`} text="Este pedido foi cancelado." />;
-  const at = trackStage(r);
-  const title = STAGE_TITLES[at];
-  const events = r.kind === "ok" ? r.events : [];
-  const side = events.length > 0 || !!r.wa;
-  return (
-    <div className={`grid items-start gap-4 ${side ? "lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-5" : ""}`}>
-      <div className={`${cardCls} flex flex-col items-center gap-5 sm:flex-row sm:gap-8 sm:p-8`}>
-        <ProgressRing at={at} />
-        <div className="w-full min-w-0 flex-1 text-center sm:text-left">
-          <p className="text-[13.5px] font-bold text-muted-foreground">Pedido {r.code}</p>
-          <p className="mt-0.5 text-[26px] font-extrabold tracking-tight text-foreground sm:text-[30px]">{title}</p>
-          <Stages at={at} />
-          {r.kind === "ok" && r.eta && at < 3 && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-[18px] bg-primary-soft px-4 py-3 text-left text-[13.5px]">
-              <span className="inline-flex items-center gap-2 text-muted-foreground">
-                <CalendarDays className="h-4 w-4" /> Previsão de entrega
-              </span>
-              <b className="text-primary">{fmt(r.eta, false)}</b>
-            </div>
-          )}
-          {r.kind === "no_tracking" && (
-            <p className="mt-4 text-sm text-muted-foreground">
-              Estamos preparando seu pedido. Assim que ele for enviado, o rastreio aparece aqui.
-            </p>
-          )}
-          {r.kind === "unavailable" && (
-            <p className="mt-4 text-sm text-muted-foreground">
-              A transportadora ainda não mandou atualizações.{" "}
-              <button onClick={onRetry} className="font-bold text-primary">
-                Tentar de novo
-              </button>
-            </p>
-          )}
-        </div>
-      </div>
-      {side && (
-        <div className="grid min-w-0 gap-4">
-          {events.length > 0 && <LastUpdate events={events} />}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Só a última atualização; o histórico completo abre num toque. */
-function LastUpdate({ events }: { events: TrackEvent[] }) {
-  const [open, setOpen] = useState(false);
-  if (open) return <History events={events} />;
-  const e = events[0];
-  return (
-    <div className={cardCls}>
-      <span className="text-xs font-bold text-muted-foreground">
-        Última atualização · {dayLabel(e.at).toLowerCase()}
-        {hourOf(e.at) ? `, ${hourOf(e.at)}` : ""}
-      </span>
-      <b className="mt-1 block text-[15px] font-extrabold text-foreground">{e.description}</b>
-      {e.city && <span className="block text-[12.5px] text-muted-foreground">{e.city}</span>}
-      {events.length > 1 && (
-        <button onClick={() => setOpen(true)} className="mt-2.5 text-[13.5px] font-bold text-primary">
-          Ver histórico completo
-        </button>
-      )}
-    </div>
-  );
+  if (r.kind === "no_tracking") return <Notice title={`Pedido ${r.code}`} text="Este pedido foi cancelado." />;
+  return null;
 }
 
 /* ---------------- Pontos de retirada: auravit.site/pontos ---------------- */

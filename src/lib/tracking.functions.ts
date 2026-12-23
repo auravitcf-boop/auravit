@@ -91,7 +91,7 @@ export const trackOrder = createServerFn({ method: "GET" })
     if (!r.tracking_code) return { kind: "no_tracking", code, status: r.status, wa };
     try {
       const { events, eta } = await fetchSpxEvents(String(r.tracking_code));
-      if (!events.length) return { kind: "unavailable", code, wa };
+      if (!events.length) return { kind: "unavailable", code, status: r.status, wa };
       let status = r.status;
       if (r.status === "dispatched" && isDeliveredText(events[0].description)) {
         try {
@@ -113,7 +113,7 @@ export const trackOrder = createServerFn({ method: "GET" })
       };
     } catch (e) {
       console.error("spx", (e as Error).message);
-      return { kind: "unavailable", code, wa };
+      return { kind: "unavailable", code, status: r.status, wa };
     }
   });
 

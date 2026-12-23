@@ -20,7 +20,7 @@ export type TrackResult =
   | { kind: "not_found"; limited?: boolean }
   | { kind: "motoboy"; code: string; status: string }
   | { kind: "no_tracking"; code: string; status: string; wa?: TrackWhatsapp }
-  | { kind: "unavailable"; code: string; wa?: TrackWhatsapp }
+  | { kind: "unavailable"; code: string; status?: string; wa?: TrackWhatsapp }
   | {
       kind: "ok";
       code: string;
@@ -45,15 +45,29 @@ export async function fetchSpxEvents(trackingCode: string): Promise<{ events: Tr
 export const eventKey = (e: TrackEvent) => `${e.at ?? ""}|${e.description}`.slice(0, 300);
 
 /** O evento diz que o pedido foi entregue? */
-export const isDeliveredText = (s: string) => /(^|\b(foi|pedido|pacote) )entregue\b/.test(plain(s));
+export const isDeliveredText = (s: string) =>
+  /(^|\b(foi|pedido|pacote) )entregue\b/.test(plain(s)) && !/\bnao (foi |pode ser )?entregue\b/.test(plain(s));
 
-/** Etapa do pedido na barra: 0 confirmado, 1 enviado, 2 em trânsito, 3 entregue. */
+/** O evento diz que o pedido saiu com o entregador? */
+export const isOutForDeliveryText = (s: string) =>
+  /\bsaiu para (a )?entrega\b|\brota de entrega\b|\bout for delivery\b/.test(plain(s)) &&
+  !/\bnao saiu\b/.test(plain(s));
+
+/** Aviso de antes da coleta: a transportadora ainda não recebeu o pedido. */
+const isPreparingText = (s: string) => /\bpreparado para (o )?envio\b/.test(plain(s));
+
+/** Nomes das etapas mostradas ao cliente, na ordem de trackStage. */
+export const TRACK_STAGES = ["Pendente Envio", "Em trânsito", "Saiu para entrega", "Entregue"] as const;
+
+/** Etapa do pedido: 0 pendente envio, 1 em trânsito, 2 saiu para entrega, 3 entregue. */
 export function trackStage(r: TrackResult): number {
-  if (r.kind === "no_tracking") return 0;
+  if (r.kind === "not_found" || r.kind === "motoboy") return 0;
+  if (r.status === "delivered") return 3;
+  if (r.kind === "no_tracking") return r.status === "dispatched" ? 1 : 0;
   if (r.kind === "unavailable") return 1;
-  if (r.kind !== "ok") return 0;
-  if (r.status === "delivered" || isDeliveredText(r.current)) return 3;
-  return r.events.length > 1 ? 2 : 1;
+  if (isDeliveredText(r.current)) return 3;
+  if (isOutForDeliveryText(r.current)) return 2;
+  return isPreparingText(r.current) ? 0 : 1;
 }
 
 /** "(21) •••••-5432": mostra só o DDD e o fim do número. */
