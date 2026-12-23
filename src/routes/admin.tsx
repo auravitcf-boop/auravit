@@ -418,7 +418,7 @@ function AdminTabBar({
             onClick={() => go(n.id)}
             aria-current={tab === n.id ? "page" : undefined}
             className={cn(
-              "flex w-16 flex-col items-center gap-1 text-[11px] font-semibold",
+              "tap flex w-16 flex-col items-center gap-1 text-[11px] font-semibold",
               tab === n.id ? "text-primary" : "text-muted-foreground",
             )}
           >
@@ -431,7 +431,7 @@ function AdminTabBar({
           onClick={() => setMoreOpen(!moreOpen)}
           aria-expanded={moreOpen}
           className={cn(
-            "flex w-16 flex-col items-center gap-1 text-[11px] font-semibold",
+            "tap flex w-16 flex-col items-center gap-1 text-[11px] font-semibold",
             moreOpen || inMore ? "text-primary" : "text-muted-foreground",
           )}
         >

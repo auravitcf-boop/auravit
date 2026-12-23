@@ -247,7 +247,7 @@ export function SiteHeader({
       <button
         type="submit"
         aria-label="Buscar"
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition hover:bg-primary/90"
+        className="tap grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition hover:bg-primary/90"
       >
         <Search className="h-[18px] w-[18px]" />
       </button>
@@ -255,7 +255,7 @@ export function SiteHeader({
   );
 
   const pill = (page: SitePage) =>
-    `inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-bold transition sm:h-11 sm:px-4 ${
+    `tap inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-bold transition sm:h-11 sm:px-4 ${
       current === page ? "bg-primary-foreground/30" : "bg-primary-foreground/15 hover:bg-primary-foreground/25"
     }`;
   const navLink = "opacity-90 transition hover:opacity-100";
@@ -267,7 +267,7 @@ export function SiteHeader({
       <div className="relative mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 sm:h-[76px] sm:gap-6 sm:px-6">
         <CategoriesSheetButton
           active={activeCategory}
-          className="-ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 lg:hidden"
+          className="tap -ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 lg:hidden"
         />
         {/* No celular fica só o logo, no meio; Rastrear e Conta passam para dentro do menu. */}
         <Link
@@ -309,7 +309,7 @@ export function SiteHeader({
             type="button"
             onClick={onOpenCart}
             aria-label={cartCount > 0 ? `Abrir carrinho — ${cartCount} itens` : "Abrir carrinho"}
-            className={`inline-flex h-10 min-w-[68px] shrink-0 items-center justify-center gap-2 rounded-full bg-card px-3.5 text-[13px] font-extrabold tabular-nums text-primary transition hover:bg-card/90 max-lg:fixed max-lg:right-4 max-lg:top-[11px] sm:h-11 sm:px-4 sm:max-lg:right-6 sm:max-lg:top-4 ${
+            className={`tap inline-flex h-10 min-w-[68px] shrink-0 items-center justify-center gap-2 rounded-full bg-card px-3.5 text-[13px] font-extrabold tabular-nums text-primary transition hover:bg-card/90 max-lg:fixed max-lg:right-4 max-lg:top-[11px] sm:h-11 sm:px-4 sm:max-lg:right-6 sm:max-lg:top-4 ${
               scrolled ? "max-lg:bg-primary max-lg:text-primary-foreground max-lg:shadow-[var(--shadow-float)]" : ""
             }`}
           >

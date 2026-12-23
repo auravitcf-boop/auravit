@@ -64,7 +64,7 @@ export function TrustPills({ points = TRUST_POINTS }: { points?: readonly TrustP
             }}
             aria-label={`Mostrar: ${title}`}
             aria-current={i === index}
-            className="grid h-6 place-items-center"
+            className="tap tap-y grid h-6 place-items-center"
           >
             <span
               className={`block h-[7px] rounded-full transition-all ${i === index ? "w-[22px] bg-primary" : "w-[7px] bg-border"}`}

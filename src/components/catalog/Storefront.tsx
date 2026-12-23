@@ -418,7 +418,7 @@ export function Storefront({ group = "", search }: { group?: string; search: Sto
       />
       <button
         type="submit"
-        className="h-10 shrink-0 rounded-full bg-primary px-4 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90 sm:h-11 sm:px-5"
+        className="tap h-10 shrink-0 rounded-full bg-primary px-4 text-sm font-extrabold text-primary-foreground transition hover:bg-primary/90 sm:h-11 sm:px-5"
       >
         Buscar
       </button>
@@ -538,7 +538,7 @@ export function Storefront({ group = "", search }: { group?: string; search: Sto
                         onClick={() => goSlide(i)}
                         aria-label={`Mostrar banner ${i + 1} de ${SLIDES.length}`}
                         aria-current={i === slide}
-                        className="grid h-7 place-items-center"
+                        className="tap tap-y grid h-7 place-items-center"
                       >
                         <span
                           className={`block h-[7px] rounded-full bg-primary-foreground transition-all ${i === slide ? "w-[24px]" : "w-[7px] opacity-45"}`}

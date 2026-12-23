@@ -246,7 +246,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
           <button
             type="button"
             aria-label="Mais ações da rota"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
+            className="tap grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
@@ -404,7 +404,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                 type="button"
                 onClick={onBack}
                 aria-label="Voltar para a Expedição"
-                className="grid h-10 w-10 place-items-center rounded-[10px] border border-border bg-card text-foreground hover:bg-accent"
+                className="tap grid h-10 w-10 place-items-center rounded-[10px] border border-border bg-card text-foreground hover:bg-accent"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -492,7 +492,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
               type="button"
               onClick={() => setEditing(null)}
               aria-label="Fechar"
-              className="grid h-10 w-10 place-items-center rounded-[10px] border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
+              className="tap grid h-10 w-10 place-items-center rounded-[10px] border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -637,7 +637,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                                     onClick={() => moveStop(i, -1)}
                                     disabled={i === 0}
                                     aria-label="Subir"
-                                    className="grid h-9 w-8 place-items-center rounded-lg text-muted-foreground disabled:opacity-25"
+                                    className="tap grid h-9 w-8 place-items-center rounded-lg text-muted-foreground disabled:opacity-25"
                                   >
                                     <ChevronUp className="h-4 w-4" />
                                   </button>
@@ -646,7 +646,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                                     onClick={() => moveStop(i, 1)}
                                     disabled={i === stops.length - 1}
                                     aria-label="Descer"
-                                    className="grid h-9 w-8 place-items-center rounded-lg text-muted-foreground disabled:opacity-25"
+                                    className="tap grid h-9 w-8 place-items-center rounded-lg text-muted-foreground disabled:opacity-25"
                                   >
                                     <ChevronDown className="h-4 w-4" />
                                   </button>
@@ -656,7 +656,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                                   onClick={() => setEditStop(open ? null : i)}
                                   aria-label={`Editar entrega ${i + 1}`}
                                   className={cn(
-                                    "grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground",
+                                    "tap grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground",
                                     open && "bg-accent text-foreground",
                                   )}
                                 >
@@ -666,7 +666,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                                   type="button"
                                   onClick={() => removeStop(i)}
                                   aria-label={`Tirar entrega ${i + 1} da rota`}
-                                  className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                  className="tap grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                 >
                                   <X className="h-4 w-4" />
                                 </button>
@@ -1071,7 +1071,7 @@ export function RoutesTab({ onBack }: { onBack?: () => void } = {}) {
                       <ConfirmDeleteButton
                         label="Excluir rota"
                         onConfirm={() => remove.mutate(r.id)}
-                        className="grid h-8 w-8 place-items-center rounded-full border border-border/60 bg-secondary/50 text-destructive transition hover:bg-accent"
+                        className="tap grid h-8 w-8 place-items-center rounded-full border border-border/60 bg-secondary/50 text-destructive transition hover:bg-accent"
                       />
                     </div>
                   </div>
@@ -1339,21 +1339,21 @@ function DelivererManager({
                     onClick={() => startEdit(d)}
                     title="Editar nome e telefone"
                     aria-label={`Editar ${d.name}`}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                    className="tap grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => upsert.mutate({ ...d, active: !d.active })}
                     title={d.active ? "Desativar" : "Ativar"}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                    className="tap grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition hover:bg-accent hover:text-foreground"
                   >
                     {d.active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
                   <ConfirmDeleteButton
                     label={`Excluir entregador ${d.name}`}
                     onConfirm={() => remove.mutate(d.id)}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-destructive transition hover:bg-destructive/10"
+                    className="tap grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-destructive transition hover:bg-destructive/10"
                   />
                 </li>
               ),

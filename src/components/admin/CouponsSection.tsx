@@ -263,7 +263,7 @@ export function CouponsSection() {
                         onError: (e) => toast.error(friendlyError(e, "Não foi possível excluir o cupom.")),
                       })
                     }
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-destructive/70 transition hover:bg-destructive/10 hover:text-destructive"
+                    className="tap grid h-8 w-8 shrink-0 place-items-center rounded-md text-destructive/70 transition hover:bg-destructive/10 hover:text-destructive"
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">{describe(c)}</p>

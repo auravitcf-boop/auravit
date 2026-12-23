@@ -132,7 +132,7 @@ export function RichTextEditor({
               aria-pressed={!!active[t.cmd]}
               onClick={() => run(t.cmd)}
               className={cn(
-                "grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-accent hover:text-foreground",
+                "tap grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-accent hover:text-foreground",
                 active[t.cmd] &&
                   "bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary",
               )}

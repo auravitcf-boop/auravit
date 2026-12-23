@@ -183,7 +183,7 @@ export function CategoryTreePanel({ products, newRequest = 0 }: { products: Prod
               onClick={() => toggle(n.id)}
               aria-label={isOpen ? `Recolher ${n.name}` : `Expandir ${n.name}`}
               aria-expanded={isOpen}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted/30 hover:text-foreground"
+              className="tap grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted/30 hover:text-foreground"
             >
               <ChevronDown className={cn("h-4 w-4 transition-transform", !isOpen && "-rotate-90")} />
             </button>

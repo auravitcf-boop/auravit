@@ -73,7 +73,7 @@ export function CategoryHero({
               <button
                 type="button"
                 onClick={onHome}
-                className="-my-3 py-3 opacity-85 transition hover:opacity-100"
+                className="tap -my-3 py-3 opacity-85 transition hover:opacity-100"
               >
                 Início
               </button>

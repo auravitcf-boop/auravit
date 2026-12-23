@@ -214,7 +214,7 @@ export function ProductPage({ id, loaded }: { id: string; loaded: Product | null
         <button
           onClick={() => setQty((q) => Math.max(1, q - 1))}
           aria-label="Diminuir"
-          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+          className="tap grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -223,7 +223,7 @@ export function ProductPage({ id, loaded }: { id: string; loaded: Product | null
           onClick={() => setQty((q) => (room != null && q >= room ? q : q + 1))}
           disabled={atMax}
           aria-label="Aumentar"
-          className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
+          className="tap grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -289,13 +289,13 @@ export function ProductPage({ id, loaded }: { id: string; loaded: Product | null
           aria-label="Você está em"
           className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-1.5 px-4 pt-4 text-[13px] font-semibold text-primary-foreground/75 sm:px-6 sm:pt-6"
         >
-          <Link to="/" className="transition hover:text-primary-foreground">
+          <Link to="/" className="tap transition hover:text-primary-foreground">
             Início
           </Link>
           {product.category && (
             <>
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              <Link to="/$" params={{ _splat: slugify(product.category) }} className="transition hover:text-primary-foreground">
+              <Link to="/$" params={{ _splat: slugify(product.category) }} className="tap transition hover:text-primary-foreground">
                 {product.category}
               </Link>
             </>

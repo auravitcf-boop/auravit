@@ -163,7 +163,7 @@ function MyAccountPage() {
             <Link
               to="/admin"
               aria-label="Painel"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 md:hidden"
+              className="tap grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 md:hidden"
             >
               <LayoutGrid className="h-[18px] w-[18px]" />
             </Link>
@@ -172,7 +172,7 @@ function MyAccountPage() {
             type="button"
             onClick={handleSignOut}
             aria-label="Sair"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 md:hidden"
+            className="tap grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition hover:bg-primary-foreground/25 md:hidden"
           >
             <LogOut className="h-[18px] w-[18px]" />
           </button>

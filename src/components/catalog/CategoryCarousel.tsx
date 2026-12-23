@@ -140,7 +140,7 @@ export function CategoryCarousel({
           <button
             type="button"
             onClick={onSeeAll}
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[14px] font-extrabold text-primary hover:underline"
+            className="tap ml-auto inline-flex shrink-0 items-center gap-1.5 text-[14px] font-extrabold text-primary hover:underline"
           >
             Ver todos <ArrowRight className="h-4 w-4" aria-hidden />
           </button>

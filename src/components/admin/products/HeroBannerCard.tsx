@@ -16,7 +16,7 @@ const BANNERS = [
 ];
 
 const selectClass =
-  "h-10 w-full rounded-[10px] border border-border bg-card px-2.5 text-sm font-bold text-foreground outline-none focus:border-primary disabled:opacity-60";
+  "h-11 w-full rounded-[10px] lg:h-10 border border-border bg-card px-2.5 text-sm font-bold text-foreground outline-none focus:border-primary disabled:opacity-60";
 
 /**
  * Cartão "Banner da loja": para qual categoria cada banner leva quem clica nele,

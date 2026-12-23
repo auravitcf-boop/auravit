@@ -94,7 +94,7 @@ const ordersText = (n: number) => `${n} ${n === 1 ? "pedido" : "pedidos"}`;
 const isCarrier = (o: Order) => o.deliveryType === "standard";
 const box = "rounded-xl border border-border bg-card";
 const iconBtn =
-  "grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40";
+  "tap grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40";
 const mainBtn = "h-11 rounded-[10px] font-bold";
 
 async function copy(text: string, done: string) {
@@ -1149,7 +1149,7 @@ function ExpeditionPanel({
                           disabled={i === 0}
                           onClick={() => move(i, -1)}
                           aria-label={`Subir ${orderDisplayName(o)}`}
-                          className="grid h-8 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent disabled:opacity-30"
+                          className="tap grid h-8 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent disabled:opacity-30"
                         >
                           ↑
                         </button>
@@ -1158,7 +1158,7 @@ function ExpeditionPanel({
                           disabled={i === order.length - 1}
                           onClick={() => move(i, 1)}
                           aria-label={`Descer ${orderDisplayName(o)}`}
-                          className="grid h-8 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent disabled:opacity-30"
+                          className="tap grid h-8 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent disabled:opacity-30"
                         >
                           ↓
                         </button>

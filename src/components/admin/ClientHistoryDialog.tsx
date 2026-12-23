@@ -169,7 +169,7 @@ export function ClientHistoryDialog({
           href={waHref}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-[#25d366] px-4 text-sm font-bold text-[#04210f] hover:opacity-90"
+          className="tap inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-[#25d366] px-4 text-sm font-bold text-[#04210f] hover:opacity-90"
         >
           Chamar
         </a>
@@ -216,7 +216,7 @@ export function ClientHistoryDialog({
                 onClick={() => onEdit(client)}
                 aria-label="Editar cliente"
                 title="Editar cliente"
-                className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-border/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="tap ml-auto grid h-9 w-9 place-items-center rounded-full border border-border/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 <Pencil className="h-4 w-4" />
               </button>

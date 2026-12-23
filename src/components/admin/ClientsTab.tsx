@@ -225,7 +225,7 @@ export function ClientsTab() {
         <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
           <SelectTrigger
             aria-label="Ordenar clientes"
-            className="h-10 w-auto gap-2 rounded-[10px] border-border bg-card px-3 text-[13px] font-bold text-foreground"
+            className="tap h-10 w-auto gap-2 rounded-[10px] border-border bg-card px-3 text-[13px] font-bold text-foreground"
           >
             <SelectValue />
           </SelectTrigger>
@@ -263,7 +263,7 @@ export function ClientsTab() {
             const wa = waLink(c.whatsapp);
             const lastText = st.last ? new Date(st.last).toLocaleDateString("pt-BR") : "Nunca";
             const iconBtn =
-              "grid h-9 w-9 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground";
+              "tap grid h-9 w-9 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-accent hover:text-foreground";
             return (
               <div
                 key={c.id}

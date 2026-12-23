@@ -113,7 +113,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
   };
 
   const tab = (v: "unit" | "box") =>
-    `-mb-px border-b-2 pb-2 pt-1 transition-colors ${
+    `tap -mb-px border-b-2 pb-2 pt-1 transition-colors ${
       variant === v ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
     } ${stockOf(product, v) === 0 ? "line-through opacity-50" : ""}`;
 
@@ -130,7 +130,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
         onClick={toggleFav}
         aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={isFav}
-        className={`absolute right-5 top-5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/80 transition hover:bg-card ${
+        className={`tap absolute right-5 top-5 z-10 grid h-8 w-8 place-items-center rounded-full bg-card/80 transition hover:bg-card ${
           isFav ? "text-rose-500" : "text-muted-foreground"
         }`}
       >
@@ -211,7 +211,7 @@ function ProductCardComponent({ product, priority = false }: { product: Product;
             onClick={add}
             disabled={soldOut}
             aria-label={added ? `${product.name} adicionado ao carrinho` : `Adicionar ${product.name} ao carrinho`}
-            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition duration-200 active:scale-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:h-11 sm:w-11 ${
+            className={`tap grid h-10 w-10 shrink-0 place-items-center rounded-full transition duration-200 active:scale-90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:h-11 sm:w-11 ${
               added
                 ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)]"
                 : "bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground"

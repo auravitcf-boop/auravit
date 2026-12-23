@@ -361,7 +361,8 @@ export function FollowUpsTab() {
           />
         </div>
       </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div>
+      <div className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
         {[
           { id: "", label: "Todos", n: clients.length, color: "" },
           ...SITUATIONS.map((s) => ({
@@ -376,7 +377,7 @@ export function FollowUpsTab() {
             type="button"
             aria-pressed={situation === c.id}
             onClick={() => setSituation(c.id)}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-bold transition ${
+            className={`tap inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-bold transition ${
               situation === c.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -386,6 +387,7 @@ export function FollowUpsTab() {
             {c.label} <span className="num text-[11px] opacity-70">{c.n}</span>
           </button>
         ))}
+      </div>
       </div>
 
       {situation && (
@@ -416,7 +418,7 @@ export function FollowUpsTab() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`WhatsApp de ${c.name}`}
-                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25"
+                        className="tap inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25"
                       >
                         <MessageCircle className="h-4 w-4" /> <span className="hidden sm:inline">WhatsApp</span>
                       </a>
@@ -692,7 +694,7 @@ function AgendaRow({
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25 sm:flex-none">
+              <button className="tap inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-success/15 px-3 text-[13px] font-bold text-success transition hover:bg-success/25 sm:flex-none">
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </button>
             </DropdownMenuTrigger>
@@ -736,7 +738,7 @@ function AgendaRow({
           <button
             type="button"
             onClick={() => onReopen(row)}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary sm:flex-none"
+            className="tap inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary sm:flex-none"
           >
             <AlarmClock className="h-4 w-4" /> Reabrir
           </button>
@@ -744,7 +746,7 @@ function AgendaRow({
           <button
             type="button"
             onClick={() => onDone(row)}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary sm:flex-none"
+            className="tap inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-bold text-foreground transition hover:bg-secondary sm:flex-none"
           >
             <Check className="h-4 w-4" /> Feito
           </button>
@@ -753,7 +755,7 @@ function AgendaRow({
           <DropdownMenuTrigger asChild>
             <button
               aria-label="Mais opções"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+              className="tap grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition hover:bg-secondary hover:text-foreground"
             >
               <MoreHorizontal className="h-4 w-4" />
             </button>
@@ -897,7 +899,7 @@ function RowItem({
           : "bg-primary/15 text-primary";
   const prazo = status === "overdue" ? `há ${Math.abs(d)} dia${Math.abs(d) === 1 ? "" : "s"}` : label;
   const iconBtn =
-    "grid h-9 w-9 place-items-center rounded-xl border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+    "tap grid h-9 w-9 place-items-center rounded-xl border border-border bg-secondary/50 text-muted-foreground transition hover:bg-secondary hover:text-foreground";
 
   return (
     <li
@@ -947,7 +949,7 @@ function RowItem({
             <DropdownMenuTrigger asChild>
               <button
                 aria-label="Enviar WhatsApp"
-                className="grid h-9 w-9 place-items-center rounded-xl bg-success text-primary-foreground transition hover:opacity-90"
+                className="tap grid h-9 w-9 place-items-center rounded-xl bg-success text-primary-foreground transition hover:opacity-90"
               >
                 <MessageCircle className="h-4 w-4" />
               </button>
@@ -2074,7 +2076,7 @@ function NoteCard({
 }) {
   const href = note.clientPhone ? waLink(note.clientPhone) : null;
   const iconBtn =
-    "grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border text-foreground transition hover:bg-secondary";
+    "tap grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border text-foreground transition hover:bg-secondary";
   return (
     <article
       className={`flex min-h-40 flex-col rounded-2xl border border-t-[3px] border-border bg-card p-3.5 ${border}`}
@@ -2130,7 +2132,7 @@ function NoteCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Abrir conversa no WhatsApp"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-success text-primary-foreground transition hover:opacity-90"
+            className="tap grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-success text-primary-foreground transition hover:opacity-90"
           >
             <MessageCircle className="h-4 w-4" />
           </a>

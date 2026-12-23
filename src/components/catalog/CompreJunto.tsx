@@ -86,7 +86,7 @@ export function CompreJunto({
                   onClick={() => {
                     if (addOneToCart(p, cart)) onAdded?.(p);
                   }}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground"
+                  className="tap inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-3.5 text-[13px] font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground"
                 >
                   <Plus className="h-4 w-4" /> Adicionar
                 </button>

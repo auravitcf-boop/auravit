@@ -31,7 +31,7 @@ function CarrierRow({ c }: { c: Carrier }) {
       <ConfirmDeleteButton
         label={`Excluir ${c.name}`}
         onConfirm={() => remove.mutate(c.id, { onSuccess: () => toast.success("Transportadora excluída"), onError: (e) => toast.error(friendlyError(e, "Não foi possível excluir.")) })}
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-destructive transition hover:bg-destructive/10"
+        className="tap grid h-9 w-9 shrink-0 place-items-center rounded-md text-destructive transition hover:bg-destructive/10"
       />
     </div>
   );

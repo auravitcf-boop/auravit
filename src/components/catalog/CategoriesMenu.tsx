@@ -187,7 +187,7 @@ export function CategoriesSheetButton({ className = "", active }: { className?: 
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Fechar"
-                className="grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground transition hover:text-foreground"
+                className="tap grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground transition hover:text-foreground"
               >
                 <X className="h-[18px] w-[18px]" />
               </button>

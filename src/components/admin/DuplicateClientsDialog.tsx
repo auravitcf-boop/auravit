@@ -73,7 +73,7 @@ export function DuplicateClientsDialog({ open, onClose, groups }: { open: boolea
                       <ConfirmDeleteButton
                         label={`Excluir ${c.name}`}
                         onConfirm={() => remove.mutate(c.id, { onSuccess: () => toast.success("Cliente excluído"), onError: (err: any) => toast.error(friendlyError(err, "Falha ao excluir")) })}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-destructive transition hover:bg-destructive/10"
+                        className="tap grid h-8 w-8 shrink-0 place-items-center rounded-md text-destructive transition hover:bg-destructive/10"
                       />
                     </label>
                   ))}

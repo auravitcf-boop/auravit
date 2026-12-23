@@ -68,7 +68,7 @@ export function CategoriesTab() {
         </div>
         <Button
           onClick={() => setNewRequest((n) => n + 1)}
-          className="h-10 shrink-0 rounded-[10px] px-4 font-extrabold"
+          className="tap h-10 shrink-0 rounded-[10px] px-4 font-extrabold"
         >
           <Plus className="mr-1.5 h-4 w-4" /> Nova categoria
         </Button>
@@ -99,7 +99,7 @@ export function CategoriesTab() {
           <Button
             variant="outline"
             onClick={() => navigate({ to: "/admin/produtos" })}
-            className="h-9 shrink-0 rounded-lg border-[#5a4a1c] bg-transparent px-3 text-[12.5px] font-semibold text-foreground hover:bg-[#2c2614] sm:h-8"
+            className="tap h-9 shrink-0 rounded-lg border-[#5a4a1c] bg-transparent px-3 text-[12.5px] font-semibold text-foreground hover:bg-[#2c2614] sm:h-8"
           >
             Organizar
           </Button>
