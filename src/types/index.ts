@@ -270,6 +270,16 @@ export function itemUnitCost(item: Pick<OrderItem, "productId" | "variant" | "un
   return (p.costPrice ?? 0) + (p.shippingCost ?? 0);
 }
 
+/**
+ * Preço de venda para ganhar o que se quer: margem (% do preço de venda) ou lucro em reais.
+ * Retorna null quando não dá para calcular (sem custo, sem alvo ou margem de 100% para cima).
+ */
+export function priceFromProfit(cost: number, mode: "margin" | "money", target: number): number | null {
+  if (!(cost > 0) || !(target > 0)) return null;
+  if (mode === "money") return cost + target;
+  return target < 100 ? cost / (1 - target / 100) : null;
+}
+
 /** Custo, receita e lucro de um pedido. A taxa de entrega é neutra (repassada). */
 export function computeOrderProfit(
   order: { items: OrderItem[]; total: number; deliveryFee?: number },

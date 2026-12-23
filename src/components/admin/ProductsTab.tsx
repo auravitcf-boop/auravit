@@ -45,7 +45,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { brl } from "@/utils/format";
-import { effectivePrice, isSoldOut, productProfit, type Product, type ProductType } from "@/types";
+import { effectivePrice, isSoldOut, priceFromProfit, productProfit, type Product, type ProductType } from "@/types";
 import { CategoryIcon } from "@/components/catalog/category-icons";
 import { categoryPathNames } from "@/utils/category-tree";
 import { type CatalogCategory, setProductOrder } from "@/services/db";
@@ -389,7 +389,8 @@ export function ProductsTab() {
   const [ampPromoOpen, setAmpPromoOpen] = useState(false);
   /** Perfume: o freteiro é uma % do valor da caixa. */
   const [freightPct, setFreightPct] = useState("");
-  const [profitMode, setProfitMode] = useState<"pct" | "fix">("pct");
+  /** Calculadora do preço: último campo digitado (margem ou reais). null = os dois acompanham o preço. */
+  const [profitMode, setProfitMode] = useState<"margin" | "money" | null>(null);
   const [profitTarget, setProfitTarget] = useState("");
   const resetFormUi = (f: Form) => {
     setStep(0);
@@ -404,7 +405,7 @@ export function ProductsTab() {
         ? money2((s / c) * 100).replace(/,00$/, "")
         : "",
     );
-    setProfitMode("pct");
+    setProfitMode(null);
     setProfitTarget("");
   };
 
@@ -486,11 +487,10 @@ export function ProductsTab() {
   const costTotal = (num(form.costPrice) || 0) + (num(form.shippingCost) || 0);
   /** Com freteiro, o campo Custo mostra a soma; digitar nele vira o custo inteiro. */
   const costDisplay = num(form.shippingCost) > 0 ? money2(costTotal) : form.costPrice;
-  /** Preço de venda pelo lucro que quer ganhar sobre o custo. */
-  const priceFor = (cost: number, mode: "pct" | "fix", target: string) => {
-    const t = num(target);
-    if (!(cost > 0) || !(t > 0)) return "";
-    return money2(mode === "pct" ? cost * (1 + t / 100) : cost + t);
+  /** Preço de venda pela margem ou pelo lucro em reais. */
+  const priceFor = (cost: number, mode: "margin" | "money" | null, target: string) => {
+    const p = mode ? priceFromProfit(cost, mode, num(target)) : null;
+    return p === null ? "" : money2(p);
   };
   /** O custo mudou: com lucro escolhido, o preço de venda acompanha. */
   const withCost = (f: Form): Form => {
@@ -521,12 +521,29 @@ export function ProductsTab() {
       setForm((f) => withCost({ ...f, shippingCost: shipFromPct(f.costPrice, v) }));
     } else setForm((f) => withCost({ ...f, shippingCost: v }));
   };
-  const setTarget = (mode: "pct" | "fix", target: string) => {
+  const setTarget = (mode: "margin" | "money", target: string) => {
     setProfitMode(mode);
     setProfitTarget(target);
     const p = priceFor(costTotal, mode, target);
     if (p) setForm((f) => ({ ...f, price: p }));
   };
+  /** Preço digitado à mão: margem e lucro passam a acompanhar o preço. */
+  const setPrice = (v: string) => {
+    setProfitMode(null);
+    setProfitTarget("");
+    setForm((f) => ({ ...f, price: v }));
+  };
+  const listPrice = num(form.price) || 0;
+  const listProfit = listPrice - costTotal;
+  const hasProfit = costTotal > 0 && listPrice > 0;
+  const marginField =
+    profitMode === "margin"
+      ? profitTarget
+      : hasProfit
+        ? String(Math.round((listProfit / listPrice) * 1000) / 10).replace(".", ",")
+        : "";
+  const moneyField = profitMode === "money" ? profitTarget : hasProfit ? money2(listProfit) : "";
+  const marginTooHigh = profitMode === "margin" && num(profitTarget) >= 100;
   const changeType = (t: ProductType) => {
     if (t === form.productType) return;
     setFreightPct("");
@@ -1319,7 +1336,7 @@ export function ProductsTab() {
                           <NumBox
                             ariaLabel="Preço de venda"
                             value={form.price}
-                            onChange={(v) => setForm((f) => ({ ...f, price: v }))}
+                            onChange={setPrice}
                             action={{
                               icon: <Percent className="h-[18px] w-[18px]" />,
                               label: "Calcular pelo lucro",
@@ -1328,32 +1345,35 @@ export function ProductsTab() {
                             }}
                           />
                           {priceCalc && (
-                            <div className="mt-2 grid grid-cols-2 items-end gap-2 rounded-xl border border-border bg-background/40 p-3">
-                              <div className="min-w-0">
-                                <StepLabel small>Lucro em</StepLabel>
-                                <Seg
-                                  label="Lucro em"
-                                  value={profitMode}
-                                  options={[
-                                    ["pct", "%"],
-                                    ["fix", "R$"],
-                                  ]}
-                                  onChange={(m) => setTarget(m, "")}
-                                />
+                            <div className="mt-2 rounded-xl border border-border bg-background/40 p-3">
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="min-w-0">
+                                  <StepLabel small>Margem</StepLabel>
+                                  <NumBox
+                                    ariaLabel="Margem em porcentagem do preço de venda"
+                                    prefix=""
+                                    suffix="%"
+                                    money={false}
+                                    placeholder="Ex.: 43"
+                                    value={marginField}
+                                    onChange={(v) => setTarget("margin", v)}
+                                    autoFocus
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <StepLabel small>Lucro em reais</StepLabel>
+                                  <NumBox
+                                    ariaLabel="Lucro em reais"
+                                    value={moneyField}
+                                    onChange={(v) => setTarget("money", v)}
+                                  />
+                                </div>
                               </div>
-                              <div className="min-w-0">
-                                <StepLabel small>Quanto quer ganhar</StepLabel>
-                                <NumBox
-                                  ariaLabel="Quanto quer ganhar"
-                                  prefix={profitMode === "fix" ? "R$" : ""}
-                                  suffix={profitMode === "pct" ? "%" : undefined}
-                                  money={profitMode === "fix"}
-                                  placeholder={profitMode === "pct" ? "Ex.: 50" : "0,00"}
-                                  value={profitTarget}
-                                  onChange={(v) => setTarget(profitMode, v)}
-                                  autoFocus
-                                />
-                              </div>
+                              {marginTooHigh && (
+                                <p role="alert" className="mt-2 text-xs font-semibold text-red-400">
+                                  A margem precisa ser menor que 100%.
+                                </p>
+                              )}
                             </div>
                           )}
                         </div>
