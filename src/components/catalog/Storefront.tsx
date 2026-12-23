@@ -166,7 +166,7 @@ export function Storefront({ group = "", search }: { group?: string; search: Sto
       resetScroll: false,
     });
 
-  // Esgotados saem da vitrine principal e aparecem pequenos no fim do catálogo.
+  // Esgotados saem da grade e da busca; nos carrosséis da página inicial vão para o fim da categoria.
   const onSale = useMemo(() => sortedProducts.filter((p) => p.available), [sortedProducts]);
   const offSale = useMemo(() => sortedProducts.filter((p) => !p.available), [sortedProducts]);
 
@@ -244,13 +244,24 @@ export function Storefront({ group = "", search }: { group?: string; search: Sto
       const key = p.category || "";
       byCat.set(key, [...(byCat.get(key) ?? []), p]);
     }
+    const soldByCat = new Map<string, Product[]>();
+    for (const p of offSale) {
+      const key = p.category || "";
+      soldByCat.set(key, [...(soldByCat.get(key) ?? []), p]);
+    }
+    for (const key of soldByCat.keys()) if (!byCat.has(key)) byCat.set(key, []);
     // Mesma ordem das categorias no admin; "Sem categoria" e os sem nome ficam por último.
     const last = (c: string) => (c === "" ? 2 : c === "Sem categoria" ? 1 : 0);
     return [...byCat.entries()]
       .filter(([cat]) => !hiddenRows?.includes(cat))
       .sort(([a], [b]) => last(a) - last(b) || rootOrder(a) - rootOrder(b))
-      .map(([cat, list]) => ({ cat, items: sortCatalog(list, sort, bestSellerIds) }));
-  }, [onSale, sort, bestSellerIds, hiddenRows, rootOrder]);
+      .map(([cat, list]) => ({
+        cat,
+        items: [...sortCatalog(list, sort, bestSellerIds), ...(soldByCat.get(cat) ?? [])],
+        // Categoria só com esgotados não tem "Ver todos": a grade dela estaria vazia.
+        hasOnSale: list.length > 0,
+      }));
+  }, [onSale, offSale, sort, bestSellerIds, hiddenRows, rootOrder]);
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -646,7 +657,7 @@ export function Storefront({ group = "", search }: { group?: string; search: Sto
                   key={r.cat || "sem-categoria"}
                   title={r.cat || "Mais produtos"}
                   products={r.items}
-                  onSeeAll={r.cat ? () => openCategory(r.cat) : undefined}
+                  onSeeAll={r.cat && r.hasOnSale ? () => openCategory(r.cat) : undefined}
                   priority={i === 0}
                 />
               ))
@@ -663,30 +674,6 @@ export function Storefront({ group = "", search }: { group?: string; search: Sto
               </>
             )}
 
-            {!isLoading && !q && !activeGroup && offSale.length > 0 && (
-              <div className="mt-10">
-                <h3 className="text-base font-extrabold text-muted-foreground">
-                  Esgotados no momento
-                </h3>
-                <div className="mt-3 grid grid-cols-3 gap-2 opacity-60 sm:grid-cols-4 lg:grid-cols-6">
-                  {offSale.map((p) => (
-                    <div key={p.id} className="rounded-2xl bg-card p-2 text-center">
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="mx-auto aspect-square w-full object-contain grayscale"
-                      />
-                      <p className="mt-1 line-clamp-1 text-[11px] font-semibold text-foreground">
-                        {p.name}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">Indisponível</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </section>
 

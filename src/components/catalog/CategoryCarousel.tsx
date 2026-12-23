@@ -3,6 +3,35 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import type { Product } from "@/types";
 
+/**
+ * Esgotado no fim do carrossel (prévia "3"): mesma moldura e altura dos outros cartões;
+ * a foto ocupa o lugar das abas e do preço, e o nome e "Indisponível" ficam embaixo, no centro.
+ */
+function SoldOutCard({ product }: { product: Product }) {
+  return (
+    <article className="relative flex h-full flex-col rounded-2xl border border-border bg-card p-2.5">
+      <span className="relative block min-h-[128px] flex-1 overflow-hidden rounded-[18px] p-3 photo-soft sm:min-h-[188px] sm:rounded-[22px] sm:p-[18px]">
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 m-auto h-full w-full object-contain p-3 opacity-50 mix-blend-multiply grayscale sm:p-[18px]"
+        />
+      </span>
+      <div className="px-1 pb-1 pt-2.5 text-center sm:pt-3">
+        <h3
+          title={product.name}
+          className="truncate text-sm font-extrabold leading-[1.35] tracking-tight text-muted-foreground sm:text-base sm:leading-[1.3]"
+        >
+          {product.name}
+        </h3>
+        <p className="text-[11px] font-bold text-muted-foreground sm:text-[12px]">Indisponível</p>
+      </div>
+    </article>
+  );
+}
+
 /** Tempo entre um passo automático e outro, e a pausa depois que o cliente mexe. */
 const STEP_MS = 3500;
 const RESUME_MS = 5000;
@@ -183,7 +212,11 @@ export function CategoryCarousel({
                 // Mesmo tamanho dos cartões da grade; os que não cabem inteiros ficam escondidos ao lado.
                 className="w-[calc((100%-10px)/2)] shrink-0 snap-start sm:w-[calc((100%-36px)/3)] lg:w-[calc((100%-54px)/4)]"
               >
-                <ProductCard product={p} priority={priority && copy === 1 && i < 2} />
+                {p.available ? (
+                  <ProductCard product={p} priority={priority && copy === 1 && i < 2} />
+                ) : (
+                  <SoldOutCard product={p} />
+                )}
               </div>
             )),
           )}
